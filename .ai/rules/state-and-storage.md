@@ -1,0 +1,233 @@
+# State and Storage
+
+Three different kinds of state exist in this app, and each has exactly one tool. Don't blur them —
+putting server data in Zustand, or persisting client state that doesn't need to survive a reload,
+each throws away what the right tool already solves for free.
+
+## Client/UI state → Zustand
+
+State the UI owns directly — not fetched, not cached, just read and written (auth tokens, an
+in-progress MFA ticket, a toggle). Why Zustand over Context or Redux: no Provider tree to wrap
+around the app (Context re-renders every consumer on every change unless carefully split; a
+Provider is also awkward to place correctly in the Next.js App Router's server/client component
+split), and selector-based subscriptions (`useAuthStore((state) => state.x)`) mean a component only
+re-renders when the slice it actually reads changes, not on every store update.
+
+**Never write to a Zustand store during render — only from an effect or an event handler, even
+when the write is conditional on a changed value.** React's "adjust state while rendering" pattern
+(recompute a `prevX` local via `useState`, compare it to the current value, and call the setter
+inline in the render body if it changed — `app/(dashboard)/layout.tsx`'s `prevSidebarPathname` is
+the reference example) is only safe for a component's **own** local `useState` setter, because
+React specifically recognizes that case and just re-renders the same component again before
+painting. `hooks/use-scope-selector.ts` used to apply the identical trick to `setRegion`/
+`setDistrict` (writes into `lib/scope-store.ts`, an external Zustand store) to auto-pick the first
+Region/Assembly once a query resolved — calling an external store's setter synchronously during
+render notifies every subscriber immediately (via `useSyncExternalStore`), including the very same
+`DashboardLayout` render that's already in progress (it also reads `region`/`district` off that
+store), and React has no way to recognize that as "the same component updating itself" the way it
+does for local `useState` — the result was a real runtime error, "Cannot update a component
+(`DashboardLayout`) while rendering a different component (`DashboardLayout`)". Fixed by moving
+both auto-select checks into `useEffect`s keyed on the query data (plus the current
+`region`/`district` and the setter, for the lint-correct dependency list) — an effect runs after
+commit, in its own phase, so writing to an external store there never conflicts with an
+in-progress render the way doing it inline does.
+
+**SSR-safe initialization**: a store's initial state should be computed synchronously at
+store-creation time — inline in the `create<T>((set) => ({ ...readInitialState(), ... }))` call —
+rather than starting empty and patching itself in from a `useEffect`. A component's very first
+render can read the store before any effect has run; if the store started empty, that render could
+act on "no session" (e.g. redirect away) before the correction ever landed. Computing it up front
+removes that window entirely.
+
+## Server state → TanStack Query
+
+Anything that originates from the backend and can go stale belongs in a `useQuery`/`useMutation`,
+never duplicated into Zustand. This is a standard React data-fetching split, not specific to this
+app: a state library like Zustand has no concept of "this data might be out of date" or "two
+components asked for the same thing at once" — TanStack Query solves both, once, for every query,
+instead of every feature reimplementing loading/error/staleness/deduplication by hand.
+
+- **Caching**: two components calling `useQuery` with an identical query key share one cached
+  result and one in-flight request — the second caller doesn't trigger a second network call.
+  `staleTime` controls how long that cached result is considered fresh (no automatic refetch on
+  mount/window-focus during that window). This app sets a non-zero default (`staleTime: 60_000` in
+  `makeQueryClient()`, `providers/query-provider.tsx`) at the `QueryClient` level, overriding React
+  Query's own out-of-the-box default of `0` (always stale, refetches on every mount/focus) — a
+  specific query can still override this per-call if it genuinely needs fresher or staler data than
+  that baseline.
+- **Invalidation**: after a mutation changes server state, call `queryClient.invalidateQueries({
+  queryKey: queryKeys.<feature>.all })` in its `onSuccess` (see `data-fetching.md`). This marks
+  matching cached queries stale and triggers a refetch for any currently-mounted observer.
+  Invalidate-and-refetch is the default; manually calling `setQueryData` to patch the cache in
+  place is an opt-in optimization for a specific UX need (e.g. optimistic updates), not the
+  starting point — it's easy to leave the cache holding a shape that doesn't match what a real
+  refetch would have returned.
+- **One `QueryClient` per browser tab, a new one per server request**: `getQueryClient()`'s
+  `isServer` branch (`@tanstack/react-query`'s own flag) creates a fresh client for every server
+  render, but reuses one client across the whole browser session once client-side. This is the
+  official TanStack Query + Next.js App Router pattern — a shared client on the server would leak
+  cached data across different users' requests; a new client on every browser render would throw
+  the cache away on every navigation.
+- **Logout teardown runs in `onSettled`, never `onSuccess`, and ends in a hard navigation**:
+  `useLogoutMutation` calls `clearAuth()` then `clearSessionQueries(queryClient)` whether
+  `POST /v1/auth/logout` succeeds, fails, or never gets a response. Server-side revocation is
+  best-effort (RFC 7009); gating the local wipe on a 200 lets a network drop, a 5xx, or an
+  already-expired token trap the user signed in on a shared terminal. The caller
+  (`app/(dashboard)/layout.tsx`) likewise redirects in `onSettled`, via
+  `window.location.replace("/auth/login")` rather than `router.replace` — a client-side navigation
+  keeps the in-memory `QueryClient` and Next's router cache alive, and the still-mounted dashboard
+  re-creates query entries after the clear. Tokens are cleared before the cache so a mid-teardown
+  re-render sees a signed-out store and keeps protected queries disabled. The forced-401 path in
+  `utils/axios.ts` does the same wipe and redirects to `/auth/login?expired=1`, which the login page
+  turns into the "Your session expired" banner — keep that param and banner; test flakes from
+  unmocked requests are fixed with route mocks (see `testing.md`), not by removing the feedback.
+- The React Query Devtools only mount in development (`process.env.NODE_ENV === "development"`) —
+  never ship them to a production bundle.
+
+## Persisted state → browser storage
+
+Only state that must survive a reload or a new tab belongs in `localStorage`/`sessionStorage` —
+it's not a general-purpose second state store, and anything that doesn't need to survive a
+navigation should just be component state or the Zustand store above.
+
+**All app state lives in one `localStorage` entry, `shikaly`, holding a single JSON object** —
+`{ auth: { access_token, refresh_token, mfa_state }, tenancy: { scope }, gis: { basemap }, ui:
+{ sidebar_collapsed } }`. `lib/local-storage.ts`'s `getItem`/`setItem`/`removeItem` take a dot
+*path* into that object, not a top-level key, and `lib/storage-keys.ts`'s `STORAGE_KEYS` values are
+those paths (`auth.access_token`, `ui.sidebar_collapsed`, …). Rules that follow from it:
+
+- **The name `shikaly` appears once**, as the entry's name (`STORAGE_ROOT_KEY`). Never put a
+  `shikaly.` prefix on a path or a nested key, and never write a `shikaly.*` top-level key — it would
+  be picked up as a legacy key (below). Persisting a new value means adding a `STORAGE_KEYS` path,
+  not calling `localStorage` (only `lib/local-storage.ts` may; `tests/architecture` enforces it), and
+  never an inline string like the sidebar's old `"sidebar.collapsed"`.
+- **Recorded decision (supersedes the paragraph this replaces): logout wipes *all* persisted
+  storage, not just `auth`.** `clearAuth` still removes only the three `auth.*` paths (it's also
+  called from the forced-401 path in `utils/axios.ts`, which should keep being narrowly scoped to
+  auth), but `useLogoutMutation` (`hooks/use-auth.ts`) additionally calls
+  `clearAllStorage()` (`lib/local-storage.ts`) in the same `onSettled`, which runs
+  `localStorage.clear()` + `sessionStorage.clear()` — removing the entire `shikaly` entry (scope,
+  basemap, sidebar included) and the separate un-namespaced `theme` key. This was originally
+  "signing out clears only `auth`, so scope/basemap/sidebar survive on a shared terminal" — that
+  reasoning still holds for the *forced-401* auto-logout (`utils/axios.ts`), which is left
+  untouched, but an explicit, user-initiated logout is now a deliberate full reset instead. Don't
+  re-narrow `useLogoutMutation`'s teardown back to `clearAuth()` alone without checking this note
+  first.
+- **Every call reads the object fresh from storage and writes it back whole** — nothing is cached
+  in memory, so a write from another tab is never overwritten by a stale copy. Keep it that way; a
+  cached root would lose updates across tabs.
+- **A `storage` event now fires for the whole entry, whatever path changed.**
+  `hooks/use-local-storage.ts` ignores events for other keys and compares its own path's serialized
+  value before re-rendering, so a write to `ui.*` doesn't re-render a component that only reads
+  `gis.basemap`. A new subscriber must do the same comparison. (The Zustand stores don't listen to
+  `storage` events at all, as before.)
+- **Existing users are migrated, not reset.** The first read or write of a page load moves every old
+  top-level `shikaly.<path>` key into the object and deletes it (`shikaly.sidebar.collapsed` becomes
+  `ui.sidebar_collapsed`, via `LEGACY_PATH_RENAMES`; a value already at the new path wins). It runs
+  before any read, so the stores' module-evaluation-time init sees migrated tokens and nobody is
+  signed out. A legacy key with unparseable JSON is dropped. Keep it as long as old sessions might
+  exist; delete it (and `LEGACY_PATH_RENAMES`) once they can't.
+- **Malformed storage degrades, never throws**: a corrupt or non-object `shikaly` entry reads as
+  empty and is replaced by the next write; a failing `localStorage` (private mode, quota, disabled)
+  reads as "no value" and writes are dropped. A path that is empty or contains `__proto__`,
+  `constructor` or `prototype` is a programmer error and does throw.
+- **e2e/unit tests seed the object through `tests/e2e/support/local-storage.ts`**
+  (`seedAuthTokens`, `seedLocalStorageEntries`, `setLocalStorageEntries`), which merge `STORAGE_KEYS`
+  paths into `shikaly` — never `localStorage.setItem("shikaly.…")` inline. It merges rather than
+  replaces so a per-page-load init script doesn't wipe state a test set in between.
+
+**Recorded decision — the theme stays its own key.** `next-themes` keeps its default, un-namespaced
+`theme` key (`storageKey` isn't set). The library reads and writes that key as a plain string, both
+in its own code and in the inline script that sets the theme class before first paint (that script
+is what prevents the flash), so it can't be pointed at a path inside a JSON object without giving up
+the anti-flash script. Every other persisted value goes through `lib/local-storage.ts`; `theme` is
+the one deliberate exception, and the migration leaves it alone.
+
+**Filter/search state is the one exception that belongs in the URL instead**: it should survive a
+reload *and* be shareable/bookmarkable, and back/forward should step through it — none of which
+`localStorage` gives you. Use `hooks/use-filters.ts`'s `nuqs`-backed hooks
+(`useTableUrlState` for a table, `useFilterParams` for anything else) rather than either `useState` or
+storage — see `architecture.md`'s "Reusable data tables" section for the full contract.
+
+**Gotcha: that URL exception is for a *page's own* filter/search state — don't reach for it for
+state a caller expects to carry across an in-app navigation, like `DashboardHeader`'s Region →
+Assembly "Scope" selector.** `hooks/use-scope-selector.ts` originally kept its selection in
+`?region=...&district=...` via `useFilterParams`, on the reasoning that a reload or a shared link
+should restore it — but the URL is per-route: a plain `<Link>` to a different dashboard page
+doesn't carry query params over, so every in-app navigation silently reset the Scope selection back
+to "nothing selected," which the Region/Assembly `Select`s can't tell apart from "the API returned
+zero Regions/Assemblies" (both render the same disabled/empty-state label). `lib/scope-store.ts`
+now holds it instead — the same synchronous-init, `localStorage`-backed Zustand pattern
+`lib/auth-store.ts` uses — so the selection survives both a reload and every route change, and only
+changes when the caller actually picks something. Reach for this pattern (a persisted Zustand
+store, not the URL) for any other state that's conceptually "the caller's current context," not
+one page's filters — `architecture.md`'s "Breadcrumbs are page routes, not scope" section has the
+same Scope-is-global framing from the UI side.
+
+**`region`/`district` hold one more sentinel besides `""` ("not resolved yet"): `SCOPE_ALL_VALUE`
+(`"all"`)**, meaning "no single one chosen — viewing the broader scope" (a national caller's "All
+Regions," or any unlocked caller's "All MMDAs in Region"). The store itself stays dumb (just
+persists whatever string it's given, same as before); the locking/defaulting logic that decides
+*when* a level is forced to a concrete id vs. `SCOPE_ALL_VALUE` lives in `useScopeSelector`, keyed
+off the caller's own tenancy scope (`useCallerScope` — see `.ai/rules/authorization.md`'s "Tenancy
+scope" section). Any consumer reading `region`/`district` directly (`property-create-drawer.tsx`'s
+`assembly_id`, the `/properties` table and `PropertiesStatCards`' filter) has to treat `""` and
+`SCOPE_ALL_VALUE` the same way — "no concrete id to act on" — not just check truthiness, since
+`SCOPE_ALL_VALUE` is itself a non-empty, truthy string.
+
+**Next.js-specific gotcha**: `localStorage`/`sessionStorage` don't exist during server rendering —
+every read/write must guard for `typeof window === "undefined"`. A component whose first render
+depends on stored data needs either the store's synchronous-init pattern above, or a hydration gate
+(`useIsHydrated`, built on `useSyncExternalStore` — React's own recommended mechanism for a value
+that legitimately differs between server and client) — not a naive `useState` + `useEffect` pair,
+which causes an extra render and a visible flash of the wrong content before the effect corrects
+it.
+
+**Gotcha: the store's synchronous-init pattern (above) reads storage *before React renders at
+all*, which is earlier than `useIsHydrated` can account for.** `lib/auth-store.ts`'s
+`readInitialState()` runs at module-evaluation time, not inside a component — so on the client,
+`isAuthenticated` is already `true` (a returning user's real token) from the very first tick,
+strictly before `useIsHydrated`'s `useSyncExternalStore` has a chance to gate anything. Everything
+downstream that's correctly gated on `mounted && isAuthenticated` (e.g.
+`hooks/use-scope-selector.ts`'s queries) still resolves to the same disabled/loading value on the
+server and on the client's hydration-matching render — `mounted` alone already forces that — but a
+returning user's browser extension or autofill manager touching a disabled/aria attribute on a
+form control between the server response and React attaching is a real, app-independent source of
+a one-attribute hydration mismatch that no amount of gating in our own code prevents (React's own
+hydration-mismatch docs name this explicitly). Where that's shown up
+(`components/layout/scope-select.tsx`'s `SelectTrigger`), the fix is a narrowly-scoped
+`suppressHydrationWarning` on that one attribute-bearing element, not broader gating — the
+underlying value is already provably correct by the time our own render runs, and the control
+still self-corrects within one tick after mount regardless.
+
+**`suppressHydrationWarning` doesn't cascade to descendants — a mismatch one level deeper needs its
+own copy.** `scope-select.tsx`'s nested `SelectValue` hit this separately from the `SelectTrigger`
+case above: server-side the query is disabled/has no data yet, so Base UI's `Select.Value` renders
+its own internal placeholder mode (a bare `data-placeholder` span, no text) — but the first client
+render can already have real `level.options` (a query cache hit, or simply resolving faster than
+the server snapshot implied), so the formatter passed as `SelectValue`'s children runs and fills in
+actual label text instead. That's a second, distinct text-content mismatch on the child `span`, not
+covered by the `suppressHydrationWarning` already sitting on the parent `SelectTrigger`. Same fix,
+applied again at that specific node (`SelectValue` also takes `suppressHydrationWarning` and
+forwards it through to Base UI's underlying span) — don't try to solve it by gating the whole
+`Select` behind a `mounted` check, which would reintroduce the extra-render flash this pattern
+exists to avoid.
+
+**Never persist a bearer-capable token to `localStorage`/`sessionStorage`.** If a value is, by
+itself, sufficient for a client to complete a sensitive server action — a password-reset
+`reset_ticket` is the clearest example: api-1.yaml's `ResetPasswordRequest` accepts
+`{reset_ticket, otp, password, password_confirmation}` with no identifier field at all — treat it
+as a credential, not ordinary UI state. Persisting it (even under a short TTL) means anyone who
+later reads that storage — a shared/public device, or an unrelated stored-XSS payload running at
+any point in that window — can complete the sensitive action themselves as long as they also
+obtain the matching OTP, without ever having to know the account identifier that's supposed to gate
+the flow in the first place. Keep tokens like this in plain component state only; accept that a
+reload drops the in-progress flow back to its starting step rather than trying to preserve it.
+`app/auth/forgot-password/page.tsx`'s `resetTicket` is the reference example of this — it used to
+be persisted alongside the identifier under a 15-minute TTL to survive a reload, which was exactly
+this hole, and was deliberately changed to in-memory-only state instead.
+
+## Related
+
+- `data-fetching.md` — the query-key factory shape, the `services/`/`hooks/` split.
+- `architecture.md` — where the store and storage helper live in the directory layout.

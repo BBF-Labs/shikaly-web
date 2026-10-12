@@ -1,0 +1,45 @@
+# Shikaly Web Architecture (PWA & Dashboard)
+
+Governs: `app/**`, `components/**`, `hooks/**`, `interface/**`, `services/**`, `lib/**`.
+
+---
+
+## 1. Application Overview
+
+**Shikaly Web** is an installable, offline-capable Progressive Web App (PWA) built with **Next.js (App Router)**, **TypeScript**, **TanStack Query**, **TanStack Table**, **nuqs**, **Zustand**, and **Tailwind CSS**. It serves as the primary point-of-sale, inventory, reporting, and store management interface for retail and pharmacy merchants in Ghana.
+
+### Primary Capabilities (SRS Phase 1)
+- **Point of Sale (POS)**: Rapid scanning, search, cart management, cash/card/momo tender, splits, and discounts (SRS-POS-FR-001..004).
+- **Thermal Receipt Printing**: ESC/POS printing over Web Bluetooth (BLE) and WebUSB, plus browser print dialog and digital PDF receipts (SRS-POS-FR-011, 012).
+- **Offline Resilience**: Offline caching of products and carts in IndexedDB/localStorage, with queued synchronization upon reconnection (SRS-SYN-FR-007..010).
+- **Inventory & Batches**: Branch stock, FEFO batch and expiry tracking, and controlled-substance compliance for pharmacies (SRS-INV-FR-001..010).
+- **Shift & Cash Reconciliation**: Cash drawer open/close with expected vs. counted cash-up (SRS-POS-FR-006).
+
+---
+
+## 2. Directory Layout & Architecture Roles
+
+```
+shikaly-web/
+├── app/                  # Pure Next.js route files only: page.tsx, layout.tsx, loading.tsx
+├── components/
+│   ├── dashboard/        # Route containers (read/write managers) and domain UI sections
+│   ├── layout/           # Global header, sidebar, navigation, access guards
+│   ├── pos/              # Point of sale cart, barcode listener, tender modals
+│   ├── tables/           # TanStack table engine, column definitions, pagination
+│   └── ui/               # Reusable primitive UI components (shadcn / Radix primitives)
+├── hooks/                # React hooks: use-<domain>.ts queries, use-<domain>-actions.ts mutations
+├── interface/            # TypeScript interfaces (I/T prefix) per API domain
+├── lib/                  # Navigation, route access, auth store, query keys, constants
+├── services/             # Axios API service functions returning unboxed data
+├── providers/            # React Query provider, Theme provider, PWA offline provider
+└── utils/                # Axios instance, formatting helpers, CN class merger
+```
+
+### Core Architecture Rules
+
+1. **Pages are Pure**: `app/**/page.tsx` renders a single route container component. No business logic, direct API calls, or ad-hoc layouts inside `app/` files.
+2. **Writes in Route Containers**: Only route containers (in `components/dashboard/`) or dedicated action hooks trigger mutations and state updates. Child components receive data and callback props purely.
+3. **Table State in URL**: Search queries, filters, and pagination are stored in URL search parameters via `nuqs` and `useTableUrlState` so URLs remain shareable and state survives page reload.
+4. **Offline Queue with Idempotency**: Offline writes (sales, shifts) queue in local storage with client-generated UUID idempotency keys before sync (SRS-SYN-FR-003, SRS-SYN-FR-007).
+5. **No Floating Point Money**: Monetary values are displayed from integer pesewas (`minor units`) divided by 100 for display (e.g. `1050 pesewas -> GHS 10.50`). Never do math with raw floats.
