@@ -1,0 +1,16 @@
+# Review routing for shikaly-web.
+#
+# NOTE: these teams must have write access to this repo for GitHub to honor
+# them — until then, GitHub silently ignores unmatched entries and no review
+# is auto-requested. See scripts/setup-branch-protection.sh for the related
+# note on enabling "require code owner reviews".
+
+# Default: general application changes.
+*                               @BBF-Labs/frontend
+
+# Infra-sensitive paths: route to DevOps.
+/Dockerfile                     @BBF-Labs/devops
+/docker-compose*.yml            @BBF-Labs/devops
+/Makefile                       @BBF-Labs/devops
+/.github/workflows/             @BBF-Labs/devops
+/scripts/                       @BBF-Labs/devops

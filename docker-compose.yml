@@ -1,0 +1,31 @@
+name: shikaly-web
+
+# Base stack, shared by every environment — defaults to the production
+# build target, no bind mounts, no published port. Local dev adds those
+# back via docker-compose.override.yml (auto-loaded); servers add
+# docker-compose.prod.yml instead (see Makefile's `deploy`).
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
+        NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${NEXT_PUBLIC_GOOGLE_MAPS_API_KEY:-}
+        NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY: ${NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY:-}
+    # `.env` isn't loaded here: in dev the bind-mounted `.env` is read (and hot-reloaded) by
+    # `next dev` itself, and a copy injected at container creation would shadow every later edit
+    # (Next never overrides a variable that's already in the process env). Servers load it in
+    # docker-compose.prod.yml. Compose still reads the host `.env` for `${…}` build-arg
+    # substitution above when you `make deploy`.
+    environment:
+      - HOSTNAME=0.0.0.0
+      - PORT=3000
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s

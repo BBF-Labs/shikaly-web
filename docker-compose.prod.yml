@@ -1,0 +1,16 @@
+# Self-hosted production override for shikaly-web.
+# Host Nginx terminates SSL and proxies to Next.js on 127.0.0.1:3001.
+#
+# Deploy with:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# or:
+#   make deploy
+
+services:
+  web:
+    # Runtime env for the standalone server. NEXT_PUBLIC_* are compiled into the image from the
+    # build args in docker-compose.yml, so changing one needs a rebuild (`make deploy`), not a restart.
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:3001:3000"

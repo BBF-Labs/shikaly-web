@@ -1,0 +1,5 @@
+# CVE/GHSA IDs to ignore in the fixable-CRITICAL Trivy gate in
+# .github/workflows/web-ci.yml, with a comment explaining why each is safe
+# to ignore here and when to remove it. Empty for now — see
+# shikaly-backend's .trivyignore for the pattern to follow if this ever
+# needs an entry.
