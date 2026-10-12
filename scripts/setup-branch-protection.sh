@@ -8,7 +8,7 @@
 #   ./scripts/setup-branch-protection.sh <owner>/<repo>
 #
 # Example:
-#   ./scripts/setup-branch-protection.sh sirateqgh/shikaly-web
+#   ./scripts/setup-branch-protection.sh BBF-Labs/shikaly-web
 
 set -euo pipefail
 
