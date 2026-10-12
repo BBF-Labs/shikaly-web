@@ -1,0 +1,122 @@
+import axios from "axios";
+
+import type { IRefreshTokenResponse } from "@/interface";
+import {
+  ALL_AUTH_ENDPOINTS,
+  AUTH_ENDPOINTS,
+  UNAUTHENTICATED_ENDPOINTS,
+  clearSessionQueries,
+  getItem,
+  STORAGE_KEYS,
+  useAuthStore,
+} from "@/lib";
+import { CONFIG } from "@/utils/config";
+
+// axios already sets "Content-Type: application/json" on its own whenever
+// the request body is a plain object (every request in this app), so
+// there's no need to declare it as a default here.
+const Axios = axios.create({
+  baseURL: CONFIG.API_BASE_URL,
+  timeout: 10000,
+});
+
+/** Endpoints that create a session or don't need one — no access token to attach. */
+function isUnauthenticatedEndpoint(url?: string) {
+  return (
+    !!url &&
+    UNAUTHENTICATED_ENDPOINTS.some((endpoint) => url.includes(endpoint))
+  );
+}
+
+/** Any auth endpoint at all — these should never trigger a refresh-and-retry themselves. */
+function isAuthEndpoint(url?: string) {
+  return !!url && ALL_AUTH_ENDPOINTS.some((endpoint) => url.includes(endpoint));
+}
+
+Axios.interceptors.request.use(
+  (requestConfig) => {
+    if (!isUnauthenticatedEndpoint(requestConfig.url)) {
+      // The *access* token authorizes requests — not the refresh token.
+      const token = getItem<string>(STORAGE_KEYS.ACCESS_TOKEN);
+      if (token) {
+        requestConfig.headers.Authorization = `Bearer ${token}`;
+      }
+    }
+    return requestConfig;
+  },
+  (error) => Promise.reject(error),
+);
+
+// Coalesces concurrent 401s into a single refresh call instead of firing one
+// refresh request per failed request.
+let refreshPromise: Promise<string | null> | null = null;
+
+function refreshAccessToken(): Promise<string | null> {
+  if (refreshPromise) return refreshPromise;
+
+  const refreshToken = getItem<string>(STORAGE_KEYS.REFRESH_TOKEN);
+  if (!refreshToken) return Promise.resolve(null);
+
+  // Plain axios (not the `Axios` instance above) so a failed refresh can't
+  // recurse back into this same response interceptor.
+  refreshPromise = axios
+    .post<IRefreshTokenResponse>(
+      `${CONFIG.API_BASE_URL}${AUTH_ENDPOINTS.tokenRefresh}`,
+      { refresh_token: refreshToken },
+    )
+    .then(({ data }) => {
+      const tokens = data.data;
+      if (!tokens?.access_token) return null;
+      // Let the store persist both tokens the same way everywhere else in
+      // the app does — no need to write to storage twice.
+      useAuthStore.getState().setTokens(tokens);
+      return tokens.access_token;
+    })
+    .catch(() => null)
+    .finally(() => {
+      refreshPromise = null;
+    });
+
+  return refreshPromise;
+}
+
+Axios.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config as
+      | (typeof error.config & { _retry?: boolean })
+      | undefined;
+
+    const shouldAttemptRefresh =
+      error.response?.status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !isAuthEndpoint(originalRequest.url);
+
+    // `_retry` only lives on this one request config. A React Query retry builds a fresh config, so
+    // a 401 that survives the refresh must never be retried by the query layer — `shouldRetryQuery`
+    // (`lib/query-client.ts`) never retries a 4xx, which is what keeps this to one refresh per request.
+    if (shouldAttemptRefresh) {
+      originalRequest._retry = true;
+      const newToken = await refreshAccessToken();
+
+      if (newToken) {
+        originalRequest.headers = {
+          ...originalRequest.headers,
+          Authorization: `Bearer ${newToken}`,
+        };
+        return Axios(originalRequest);
+      }
+
+      useAuthStore.getState().clearAuth();
+      clearSessionQueries();
+      if (typeof window !== "undefined") {
+        window.location.replace("/auth/login?expired=1");
+      }
+    }
+
+    return Promise.reject(error);
+  },
+);
+
+export default Axios;
