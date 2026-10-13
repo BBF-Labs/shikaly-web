@@ -1,11 +1,11 @@
-import { Geist_Mono, Inter } from "next/font/google";
-
+import { Bricolage_Grotesque, Geist_Mono } from "next/font/google";
 import { cn } from "@/lib/utils";
 
-export const inter = Inter({
+export const bricolageGrotesque = Bricolage_Grotesque({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 export const geistMono = Geist_Mono({
@@ -14,4 +14,6 @@ export const geistMono = Geist_Mono({
   display: "swap",
 });
 
-export const fontVariables = cn(inter.variable, geistMono.variable);
+export const fontVariables = cn(bricolageGrotesque.variable, geistMono.variable);
+
+
