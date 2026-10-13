@@ -2,8 +2,8 @@ import Image from "next/image";
 
 import { cn } from "@/lib/utils";
 
-const SHIKALY_LOGO_SRC = "/assets/logo/shikaly-landscape.png";
-const SHIKALY_ICON_SRC = "/assets/logo/shikaly-icon.png";
+const SHIKALY_LOGO_SRC = "/shikaly.png";
+const SHIKALY_ICON_SRC = "/shikaly.png";
 const SIZES = {
   sm: {
     logo: "h-8",
