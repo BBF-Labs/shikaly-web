@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Mail, CheckCircle2 } from "lucide-react";
-import { BrandLockup } from "@/components/layout/brand-lockup";
+import { BrandLockup } from "@/components/layout";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");

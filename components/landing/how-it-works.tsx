@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { EASINGS, BUTTON_PRESS } from "@/lib/motion";
+import { EASINGS, BUTTON_PRESS } from "@/lib";
 
 export function HowItWorks() {
   const shouldReduceMotion = useReducedMotion();

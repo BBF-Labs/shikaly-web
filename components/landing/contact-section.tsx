@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Mail, Phone, MapPin, CheckCircle2 } from "lucide-react";
-import { EASINGS, BUTTON_PRESS } from "@/lib/motion";
+import { EASINGS, BUTTON_PRESS } from "@/lib";
 
 export function ContactSection() {
   const shouldReduceMotion = useReducedMotion();

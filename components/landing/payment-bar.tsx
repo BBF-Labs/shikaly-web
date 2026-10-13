@@ -3,8 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { IMAGES } from "@/lib/assets";
-import { EASINGS } from "@/lib/motion";
+import { EASINGS, IMAGES } from "@/lib";
 
 export function PaymentBar() {
   const shouldReduceMotion = useReducedMotion();

@@ -11,7 +11,7 @@ import {
   Lock,
   BarChart3,
 } from "lucide-react";
-import { EASINGS } from "@/lib/motion";
+import { EASINGS } from "@/lib";
 
 export function OverviewBento() {
   const shouldReduceMotion = useReducedMotion();
