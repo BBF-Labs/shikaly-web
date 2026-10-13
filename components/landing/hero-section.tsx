@@ -148,7 +148,7 @@ export function HeroSection() {
               className="inline-flex items-center gap-2 rounded-full bg-[#FFF5EA] px-4 py-1.5 text-xs sm:text-[13px] font-extrabold uppercase tracking-wider text-[#EA580C] border border-[#EA580C]/15"
             >
               <span>✦</span>
-              <span>For shops, pharmacies & retail chains in Ghana</span>
+              <span>For physical shops, pharmacies, students & social sellers</span>
             </motion.div>
 
             {/* Main Headline */}
@@ -168,9 +168,10 @@ export function HeroSection() {
               variants={itemFadeUp}
               className="max-w-xl text-base sm:text-lg text-[#555655] leading-relaxed font-normal"
             >
-              One simple app for your sales, stock and money. It keeps working
-              when the internet goes off, prevents missing cash with manager PINs,
-              and tells you what&apos;s happening in every shop.
+              One simple app for your sales, stock and money. Built for physical
+              counters, campus hustles, and social sellers on WhatsApp &amp; Snapchat.
+              Keep selling when the internet dies, drop instant MoMo checkout links,
+              and see every sale in real time.
             </motion.p>
 
             {/* CTA Buttons */}
@@ -209,7 +210,7 @@ export function HeroSection() {
               </div>
               <span className="text-[#141514] font-extrabold">4.9 / 5</span>
               <span>·</span>
-              <span>Trusted by 120+ retail shops in Accra, Kumasi & Tema</span>
+              <span>Trusted by 150+ shops, campus hustles &amp; social sellers</span>
             </motion.div>
           </motion.div>
 

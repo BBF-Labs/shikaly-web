@@ -23,18 +23,18 @@ export function HowItWorks() {
   const steps = [
     {
       num: "1",
-      title: "Add your shop and products",
-      description: "Scan barcodes or upload your price list.",
+      title: "Add your shop or social catalog",
+      description: "Scan barcodes, upload inventory, or snap items from your phone in under 2 minutes.",
     },
     {
       num: "2",
-      title: "Invite your staff",
-      description: "Give each cashier a PIN and pick what they can do.",
+      title: "Invite staff or sell solo",
+      description: "Give cashiers a PIN, or manage sales solo from your mobile phone with complete control.",
     },
     {
       num: "3",
-      title: "Start selling",
-      description: "Watch sales, stock and money come in from your phone.",
+      title: "Start selling anywhere",
+      description: "Ring up counter sales, drop MoMo checkout links on WhatsApp & Snapchat, and watch revenue land live.",
     },
   ];
 
@@ -106,10 +106,10 @@ export function HowItWorks() {
         >
           <div className="max-w-2xl mx-auto space-y-4">
             <h3 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-              Bring your business onto Shikaly ✦
+              Bring your shop or side-hustle onto Shikaly ✦
             </h3>
             <p className="text-sm sm:text-base text-white/80 leading-relaxed font-normal">
-              Start on the free pilot plan, or talk to us about setting up many branches.
+              Start on the free pilot plan — perfect for students, social sellers and growing retail shops.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
               <motion.div whileTap={BUTTON_PRESS}>

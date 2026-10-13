@@ -80,7 +80,7 @@ export function PricingSection() {
                 Free
               </div>
               <p className="text-sm text-[#555655] mb-8">
-                For one shop just getting started.
+                For students, solo creators, and shops just getting started.
               </p>
 
               {/* Button */}
@@ -97,23 +97,23 @@ export function PricingSection() {
               <ul className="space-y-3.5 text-sm text-[#444544]">
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#141514] shrink-0 mt-0.5" />
-                  <span>Sell, track stock and print receipts</span>
+                  <span>Sell at counter or share links on WhatsApp &amp; Snapchat</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#141514] shrink-0 mt-0.5" />
-                  <span>One shop, one offline device</span>
+                  <span>Accept MoMo &amp; cards with zero monthly software fee</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#141514] shrink-0 mt-0.5" />
-                  <span>Accept MoMo and cards</span>
+                  <span>Great for campus hustles, thrift drops &amp; single tills</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#141514] shrink-0 mt-0.5" />
-                  <span>Safe fingerprint and code sign-in</span>
+                  <span>1 phone or offline counter device</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#141514] shrink-0 mt-0.5" />
-                  <span>Simple reports</span>
+                  <span>Instant receipts for dispatch riders &amp; customers</span>
                 </li>
               </ul>
             </div>

@@ -18,6 +18,7 @@ import {
   Store,
   CheckCircle2,
   Sparkles,
+  Share2,
 } from "lucide-react";
 import { EASINGS, SPRINGS } from "@/lib/motion";
 
@@ -53,9 +54,9 @@ export function FeaturesSection() {
     {
       id: "02",
       num: "02",
-      icon: <Package className="w-4 h-4 text-[#EA580C]" />,
-      title: "Stock on your shelves",
-      description: "See what you have, what's expiring and what's running low, in every shop.",
+      icon: <Share2 className="w-4 h-4 text-[#EA580C]" />,
+      title: "Selling on WhatsApp & Snapchat",
+      description: "Drop MoMo payment links in DMs and stories. Customers pay securely without calling for your number, and riders get digital receipts.",
       bgClass: "bg-[#FDE7D1] text-[#141514]",
       textClass: "text-[#444544]",
       category: "all",
@@ -63,6 +64,16 @@ export function FeaturesSection() {
     {
       id: "03",
       num: "03",
+      icon: <Package className="w-4 h-4 text-[#EA580C]" />,
+      title: "Stock on your shelves & catalogs",
+      description: "See what you have, what's expiring and what's running low, in every shop.",
+      bgClass: "bg-white text-[#141514] border border-black/5 shadow-sm",
+      textClass: "text-[#555655]",
+      category: "all",
+    },
+    {
+      id: "04",
+      num: "04",
       icon: <Smartphone className="w-4 h-4 text-[#0D6832]" />,
       title: "Getting paid",
       description: "Accept MoMo and cards. See when money lands in your account.",
@@ -71,8 +82,8 @@ export function FeaturesSection() {
       category: "all",
     },
     {
-      id: "04",
-      num: "04",
+      id: "05",
+      num: "05",
       icon: <Tag className="w-4 h-4 text-[#EA580C]" />,
       title: "Your product list",
       description: "Names, sizes, prices and barcodes, all in one tidy list.",
@@ -81,8 +92,8 @@ export function FeaturesSection() {
       category: "all",
     },
     {
-      id: "05",
-      num: "05",
+      id: "06",
+      num: "06",
       icon: <FileSpreadsheet className="w-4 h-4 text-[#EA580C]" />,
       title: "Money record",
       description: "Every cedi in and out, written down for good and never edited.",
@@ -91,8 +102,8 @@ export function FeaturesSection() {
       category: "all",
     },
     {
-      id: "06",
-      num: "06",
+      id: "07",
+      num: "07",
       icon: <Wifi className="w-4 h-4 text-[#EA580C]" />,
       title: "Works without internet",
       description: "Keep selling offline. Sales catch up on their own when you reconnect.",
@@ -101,8 +112,8 @@ export function FeaturesSection() {
       category: "all",
     },
     {
-      id: "07",
-      num: "07",
+      id: "08",
+      num: "08",
       icon: <Lock className="w-4 h-4 text-[#2563EB]" />,
       title: "Safe sign-in",
       description: "Fingerprint or face sign-in, extra codes, and control over who sees what.",
@@ -111,8 +122,8 @@ export function FeaturesSection() {
       category: "all",
     },
     {
-      id: "08",
-      num: "08",
+      id: "09",
+      num: "09",
       icon: <Users className="w-4 h-4 text-[#EA580C]" />,
       title: "Your staff",
       description: "Add workers, give them jobs, track their shifts and activity.",
@@ -121,8 +132,8 @@ export function FeaturesSection() {
       category: "all",
     },
     {
-      id: "09",
-      num: "09",
+      id: "10",
+      num: "10",
       icon: <Handshake className="w-4 h-4 text-[#EA580C]" />,
       title: "Second okay",
       description: "Big refunds and price changes wait for a manager to approve.",
@@ -131,8 +142,8 @@ export function FeaturesSection() {
       category: "all",
     },
     {
-      id: "10",
-      num: "10",
+      id: "11",
+      num: "11",
       icon: <Eye className="w-4 h-4 text-[#EA580C]" />,
       title: "Activity history",
       description: "A permanent list of every important action, and who did it.",
@@ -141,8 +152,8 @@ export function FeaturesSection() {
       category: "all",
     },
     {
-      id: "11",
-      num: "11",
+      id: "12",
+      num: "12",
       icon: <Receipt className="w-4 h-4 text-[#EA580C]" />,
       title: "Receipts and invoices",
       description: "Neatly numbered receipts, invoices and credit notes. None go missing.",
@@ -151,8 +162,8 @@ export function FeaturesSection() {
       category: "all",
     },
     {
-      id: "12",
-      num: "12",
+      id: "13",
+      num: "13",
       icon: <BarChart3 className="w-4 h-4 text-[#EA580C]" />,
       title: "Easy reports",
       description: "Sales, stock and staff reports you can read and download.",
@@ -161,8 +172,8 @@ export function FeaturesSection() {
       category: "all",
     },
     {
-      id: "13",
-      num: "13",
+      id: "14",
+      num: "14",
       icon: <Store className="w-4 h-4 text-[#EA580C]" />,
       title: "Business setup",
       description: "Your shop details, branches, type of business and currency.",
@@ -171,8 +182,8 @@ export function FeaturesSection() {
       category: "all",
     },
     {
-      id: "14",
-      num: "14",
+      id: "15",
+      num: "15",
       icon: <CheckCircle2 className="w-4 h-4 text-[#0D6832]" />,
       title: "Getting verified",
       description: "Upload your licences and papers so you're ready to receive payments.",

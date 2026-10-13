@@ -46,7 +46,7 @@ export function PricingCalculator() {
               {/* Slider Control */}
               <div className="pt-4 space-y-3">
                 <div className="flex items-center justify-between text-xs sm:text-sm font-bold">
-                  <span className="text-gray-400">Your shop&apos;s monthly sales:</span>
+                  <span className="text-gray-400">Monthly sales (counter + social links):</span>
                   <span className="text-2xl font-extrabold text-[#EA580C] tabular-nums">
                     GH₵ {monthlyTurnover.toLocaleString()}
                   </span>
@@ -54,16 +54,16 @@ export function PricingCalculator() {
 
                 <input
                   type="range"
-                  min={5000}
+                  min={1000}
                   max={200000}
-                  step={5000}
+                  step={1000}
                   value={monthlyTurnover}
                   onChange={(e) => setMonthlyTurnover(Number(e.target.value))}
                   className="w-full h-2.5 bg-white/20 rounded-lg appearance-none cursor-pointer accent-[#EA580C]"
                 />
 
                 <div className="flex justify-between text-[11px] text-gray-500 font-semibold">
-                  <span>GH₵ 5,000 / mo</span>
+                  <span>GH₵ 1,000 / mo</span>
                   <span>GH₵ 100,000 / mo</span>
                   <span>GH₵ 200,000 / mo</span>
                 </div>

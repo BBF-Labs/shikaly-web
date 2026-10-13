@@ -7,15 +7,14 @@ import {
   Shirt,
   ShoppingCart,
   Wrench,
+  Smartphone,
   Check,
   Barcode,
-  Layers,
-  Calendar,
-  CreditCard,
+  Share2,
 } from "lucide-react";
 import { EASINGS, SPRINGS } from "@/lib/motion";
 
-type IndustryKey = "pharmacy" | "boutique" | "supermarket" | "hardware";
+type IndustryKey = "pharmacy" | "boutique" | "supermarket" | "hardware" | "social";
 
 interface IndustryData {
   key: IndustryKey;
@@ -112,6 +111,42 @@ export function IndustrySwitcher() {
       ],
     },
     {
+      key: "social",
+      label: "Students & Social Sellers",
+      icon: <Smartphone className="w-4 h-4" />,
+      tagline: "Sell on WhatsApp, Snapchat & TikTok from your phone",
+      summary: "No physical shop or expensive POS machine needed. Perfect for campus side-hustles, thrift clothing drops, cosmetics and packed food. Drop payment links in DMs and stories, collect MoMo securely, and send automated receipts to dispatch riders.",
+      badge: "CAMPUS & SOCIAL COMMERCE",
+      sampleItems: [
+        {
+          name: "Vintage Oversized Thrift Hoodie",
+          detail: "Snapchat Story Drop · 1 piece only",
+          price: "GH₵ 140.00",
+          tag: "Snap Link Paid",
+          tagColor: "bg-[#DDF5EB] text-[#0D6832]",
+        },
+        {
+          name: "Campus Jollof & Grilled Chicken Pack",
+          detail: "Legon Hostel Delivery · 12:30pm Order",
+          price: "GH₵ 55.00",
+          tag: "MoMo Verified",
+          tagColor: "bg-[#FDE7D1] text-[#9A3412]",
+        },
+        {
+          name: "Organic Glow Face Oil 50ml",
+          detail: "WhatsApp Catalog Order #89",
+          price: "GH₵ 95.00",
+          tag: "Rider Waybill Ready",
+          tagColor: "bg-[#E8EEFF] text-[#2563EB]",
+        },
+      ],
+      perks: [
+        "Drop quick checkout links straight into your WhatsApp chats, Snapchat stories & TikTok bio",
+        "Buyers approve MoMo securely on their phone without you giving out your personal number",
+        "Instant digital receipts with delivery notes and hostel/house directions for delivery riders",
+      ],
+    },
+    {
       key: "supermarket",
       label: "Supermarket & Mart",
       icon: <ShoppingCart className="w-4 h-4" />,
@@ -142,7 +177,7 @@ export function IndustrySwitcher() {
         },
       ],
       perks: [
-        "Scan barcodes instantly with camera or USB handheld scanner",
+        "Scan barcodes instantly with phone camera or USB handheld scanner",
         "Close each cashier's register with blind cash float counting",
         "Move stock between store warehouse and retail shelves",
       ],
@@ -200,8 +235,8 @@ export function IndustrySwitcher() {
             <span className="text-[#EA580C]">No setup headaches.</span>
           </h2>
           <p className="mt-4 text-base sm:text-lg text-[#555655] leading-relaxed">
-            Whether you sell medicines, clothes, groceries or electricals,
-            Shikaly has your exact workflows ready from day one.
+            Whether you run a physical retail counter, a pharmacy, or sell online
+            from your phone on WhatsApp and Snapchat, Shikaly gives you the exact tools you need.
           </p>
 
           {/* Industry Tabs Pill Switcher */}
@@ -289,11 +324,20 @@ export function IndustrySwitcher() {
                 <div className="rounded-3xl bg-[#FAF8F5] p-6 border border-black/5 space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-black/5">
                     <div className="text-xs font-extrabold uppercase tracking-wider text-[#777877] flex items-center gap-1.5">
-                      <Barcode className="w-3.5 h-3.5 text-[#EA580C]" />
-                      <span>Live register view</span>
+                      {current.key === "social" ? (
+                        <>
+                          <Share2 className="w-3.5 h-3.5 text-[#EA580C]" />
+                          <span>Social link & checkout view</span>
+                        </>
+                      ) : (
+                        <>
+                          <Barcode className="w-3.5 h-3.5 text-[#EA580C]" />
+                          <span>Live register view</span>
+                        </>
+                      )}
                     </div>
                     <span className="text-xs font-extrabold text-[#0D6832] bg-[#D4F4E4] px-2.5 py-0.5 rounded-full">
-                      Offline Ready
+                      {current.key === "social" ? "Phone Ready" : "Offline Ready"}
                     </span>
                   </div>
 
@@ -328,9 +372,11 @@ export function IndustrySwitcher() {
                   </div>
 
                   <div className="pt-2 flex items-center justify-between text-xs text-[#666666] font-medium">
-                    <span>Quick total: 3 items</span>
+                    <span>
+                      {current.key === "social" ? "No card or POS device needed" : "Quick total: 3 items"}
+                    </span>
                     <span className="font-extrabold text-[#141514] text-sm">
-                      Ready to charge MoMo / Cash →
+                      {current.key === "social" ? "Paid directly to your MoMo →" : "Ready to charge MoMo / Cash →"}
                     </span>
                   </div>
                 </div>

@@ -207,6 +207,8 @@ export function ContactSection() {
                           <option value="Pharmacy">Pharmacy</option>
                           <option value="Supermarket">Supermarket</option>
                           <option value="Retail Boutique">Retail Boutique</option>
+                          <option value="Student / Campus Hustle">Student / Campus Hustle</option>
+                          <option value="Social Seller (WhatsApp / Snapchat / IG)">Social Seller (WhatsApp / Snapchat / IG)</option>
                           <option value="Hardware / Electricals">Hardware / Electricals</option>
                           <option value="Wholesale Distributor">Wholesale Distributor</option>
                           <option value="Restaurant / Cafe">Restaurant / Cafe</option>
@@ -222,6 +224,7 @@ export function ContactSection() {
                           onChange={(e) => setShopsCount(e.target.value)}
                           className="w-full rounded-2xl bg-[#F6F4F0] px-4 py-3 text-sm font-medium text-[#141514] border-0 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 transition-all cursor-pointer"
                         >
+                          <option value="0 (Online / Social selling only)">0 (Online / Social only)</option>
                           <option value="1">1 shop</option>
                           <option value="2–5">2–5</option>
                           <option value="6–10">6–10</option>

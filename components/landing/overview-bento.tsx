@@ -47,14 +47,14 @@ export function OverviewBento() {
           className="text-center max-w-3xl mx-auto mb-20 sm:mb-24"
         >
           <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#141514] leading-[1.12]">
-            Running a shop isn&apos;t the hard part.
+            Running a business isn&apos;t the hard part.
             <br />
             <span className="text-[#EA580C]">
               Keeping track of everything is.
             </span>
           </h2>
           <p className="mt-5 text-base sm:text-lg text-[#555655] leading-relaxed max-w-2xl mx-auto">
-            Missing cash, expired stock, a sale lost when the network died.
+            Missing cash, expired stock, messy WhatsApp DMs, or a sale lost when the network died.
             Shikaly takes care of the boring stuff so you can focus on your
             customers.
           </p>
@@ -72,7 +72,7 @@ export function OverviewBento() {
             ✦ What you get
           </div>
           <h3 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#141514]">
-            Everything your shop needs, in one place.
+            Everything your shop or side-hustle needs, in one place.
           </h3>
         </motion.div>
 
@@ -128,10 +128,10 @@ export function OverviewBento() {
             </div>
             <div>
               <h4 className="text-xl sm:text-2xl font-extrabold text-[#141514] tracking-tight mb-3">
-                Get paid by MoMo and card.
+                Get paid by MoMo, cards &amp; chat links.
               </h4>
               <p className="text-sm sm:text-base text-[#444544] leading-relaxed">
-                Money goes straight to your bank account, and you can see every fee clearly.
+                Ring sales at the till or drop instant payment links in WhatsApp DMs and Snapchat stories.
               </p>
             </div>
           </motion.div>
