@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Mail, Phone, MapPin, CheckCircle2 } from "lucide-react";
+import { Mail, Phone, MapPin, CheckCircle2, MessageSquare } from "lucide-react";
 import { EASINGS, BUTTON_PRESS } from "@/lib/motion";
 
 export function ContactSection() {
@@ -12,6 +12,7 @@ export function ContactSection() {
   const [email, setEmail] = useState("ama@pharmacy.com.gh");
   const [businessType, setBusinessType] = useState("Pharmacy");
   const [shopsCount, setShopsCount] = useState("2–5");
+  const [preferWhatsApp, setPreferWhatsApp] = useState(true);
   const [notes, setNotes] = useState(
     "Selling without internet and tracking expiry dates"
   );
@@ -23,7 +24,7 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="scroll-mt-24 py-20 sm:py-28 bg-[#FAF7F2] relative overflow-hidden">
+    <section id="contact" className="scroll-mt-24 py-20 sm:py-28 bg-[#FAF7F2] relative overflow-hidden border-t border-black/5">
       {/* Decorative peach glow blob in bottom left */}
       <motion.div
         initial={{ opacity: 0 }}
@@ -58,7 +59,7 @@ export function ContactSection() {
             </h2>
 
             <p className="text-base sm:text-lg text-[#555655] leading-relaxed max-w-md">
-              A friendly 30-minute chat with our team. We&apos;ll show you selling,
+              A friendly 30-minute chat with our team in Accra. We&apos;ll show you selling,
               working without internet, getting paid and managing staff, all set up
               for your kind of business.
             </p>
@@ -103,11 +104,14 @@ export function ContactSection() {
               whileInView={{ opacity: 1, transform: "translateY(0)" }}
               viewport={{ once: true, margin: "-40px" }}
               transition={{ duration: 0.5, ease: EASINGS.easeOut }}
-              className="rounded-[32px] bg-white p-8 sm:p-10 lg:p-12 shadow-xl shadow-black/5 border border-black/5"
+              className="rounded-[36px] bg-white p-8 sm:p-10 lg:p-12 card-sheen border border-black/5"
             >
-              <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#141514] mb-6">
+              <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#141514] mb-2">
                 Book a demo
               </h3>
+              <p className="text-xs sm:text-sm text-[#666666] mb-6">
+                Tell us about your business and we&apos;ll set up a tailored walkthrough.
+              </p>
 
               <AnimatePresence mode="wait">
                 {submitted ? (
@@ -127,7 +131,7 @@ export function ContactSection() {
                     </h4>
                     <p className="text-sm text-[#555655] max-w-sm mx-auto">
                       Thank you, {name}. Our team in Accra will reach out to{" "}
-                      <strong>{phone}</strong> within one working day.
+                      <strong>{phone}</strong> {preferWhatsApp ? "via WhatsApp" : "by phone"} within one working day.
                     </p>
                     <button
                       type="button"
@@ -237,6 +241,19 @@ export function ContactSection() {
                         onChange={(e) => setNotes(e.target.value)}
                         className="w-full rounded-2xl bg-[#F6F4F0] px-4 py-3 text-sm font-medium text-[#141514] border-0 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 transition-all placeholder:text-[#999999] resize-none"
                       />
+                    </div>
+
+                    {/* WhatsApp Preference Checkbox */}
+                    <div className="pt-1">
+                      <label className="flex items-center gap-2.5 text-xs font-semibold text-[#141514] cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={preferWhatsApp}
+                          onChange={(e) => setPreferWhatsApp(e.target.checked)}
+                          className="h-4 w-4 rounded border-gray-300 text-[#EA580C] focus:ring-[#EA580C]/20 cursor-pointer"
+                        />
+                        <span>Prefer to connect with our team on WhatsApp instead of a direct phone call</span>
+                      </label>
                     </div>
 
                     {/* Submit Button */}
