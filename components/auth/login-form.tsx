@@ -1,0 +1,114 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { FingerprintPattern, Store } from "lucide-react";
+import { useForm } from "react-hook-form";
+
+import { loginSchema, type LoginErrorDetail, type LoginValues } from "@/lib";
+
+import { AuthHeading } from "./auth-heading";
+import { FormField, TextInput } from "./form-field";
+import { RequestErrorBanner } from "./notice-banner";
+import { PillButton, PillButtonLink } from "./pill-button";
+import { TextDivider } from "./text-divider";
+import { PromptLine, TextLink } from "./text-link";
+
+export interface LoginFormProps {
+  onSubmit: (values: LoginValues) => void;
+  onPasskeySignIn: () => void;
+  pending?: boolean;
+  passkeyPending?: boolean;
+  error?: LoginErrorDetail | null;
+  forgotPasswordHref: string;
+  cashierSignInHref: string;
+  signUpHref: string;
+}
+
+/** Email-or-phone and password sign-in, with passkey and cashier-PIN alternatives. */
+export function LoginForm({
+  onSubmit,
+  onPasskeySignIn,
+  pending,
+  passkeyPending,
+  error,
+  forgotPasswordHref,
+  cashierSignInHref,
+  signUpHref,
+}: LoginFormProps) {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { identifier: "", password: "" },
+  });
+
+  return (
+    <div className="flex flex-col">
+      <AuthHeading title="Welcome back" description="Sign in with your email or phone number." />
+
+      <PillButton
+        variant="dark"
+        className="mt-8"
+        icon={<FingerprintPattern />}
+        pending={passkeyPending}
+        onClick={onPasskeySignIn}
+      >
+        Sign in with passkey
+      </PillButton>
+
+      <TextDivider className="my-4">or</TextDivider>
+
+      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+        <FormField label="Email or phone" htmlFor="identifier" error={errors.identifier?.message}>
+          <TextInput
+            id="identifier"
+            type="text"
+            inputMode="email"
+            autoComplete="username"
+            placeholder="ama@pharmacy.com.gh"
+            invalid={!!errors.identifier}
+            {...register("identifier")}
+          />
+        </FormField>
+
+        <FormField
+          label="Password"
+          htmlFor="password"
+          error={errors.password?.message}
+          action={<TextLink href={forgotPasswordHref}>Forgot password?</TextLink>}
+        >
+          <TextInput
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            placeholder="Your password"
+            invalid={!!errors.password}
+            {...register("password")}
+          />
+        </FormField>
+
+        <RequestErrorBanner error={error} />
+
+        <PillButton type="submit" arrow pending={pending}>
+          Continue
+        </PillButton>
+      </form>
+
+      <PillButtonLink
+        href={cashierSignInHref}
+        variant="soft"
+        size="md"
+        icon={<Store />}
+        className="mt-4 h-auto min-h-12 py-3 whitespace-normal [&>span]:whitespace-normal"
+      >
+        Cashier? Sign in with your PIN on a shop device
+      </PillButtonLink>
+
+      <PromptLine className="mt-6">
+        New to Shikaly? <TextLink href={signUpHref}>Create an account</TextLink>
+      </PromptLine>
+    </div>
+  );
+}
