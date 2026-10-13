@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, Calendar, ArrowRight } from "lucide-react";
+import { CheckCircle2, Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 const PHASES = [
