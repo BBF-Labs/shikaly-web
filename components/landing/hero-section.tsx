@@ -1,20 +1,83 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
+  Wifi,
   WifiOff,
   Coins,
   Receipt,
   Smartphone,
   AlertCircle,
   Check,
+  Star,
+  RefreshCw,
+  Plus,
 } from "lucide-react";
 import { EASINGS, SPRINGS, BUTTON_PRESS } from "@/lib/motion";
 
 export function HeroSection() {
   const shouldReduceMotion = useReducedMotion();
+  
+  // Interactive Offline Simulator State
+  const [isOffline, setIsOffline] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [salesCount, setSalesCount] = useState(412);
+  const [moneyIn, setMoneyIn] = useState(18240);
+  const [simulatedSales, setSimulatedSales] = useState<
+    { id: string; name: string; amount: number; time: string; offline: boolean }[]
+  >([]);
+
+  const handleToggleNetwork = () => {
+    if (!isOffline) {
+      // Go Offline
+      setIsOffline(true);
+      // Simulate taking a sale immediately while offline
+      const newAmount = 45;
+      setSalesCount((prev) => prev + 1);
+      setMoneyIn((prev) => prev + newAmount);
+      setSimulatedSales((prev) => [
+        {
+          id: Math.random().toString(),
+          name: "Amoxicillin 500mg (2 strips)",
+          amount: newAmount,
+          time: "Just now",
+          offline: true,
+        },
+        ...prev,
+      ]);
+    } else {
+      // Reconnecting -> Syncing
+      setSyncing(true);
+      setTimeout(() => {
+        setIsOffline(false);
+        setSyncing(false);
+      }, 700);
+    }
+  };
+
+  const handleAddQuickSale = () => {
+    const saleItems = [
+      { name: "Paracetamol Syrup 100ml", amount: 35 },
+      { name: "Vitamin C 1000mg Tabs", amount: 60 },
+      { name: "Lonart DS Malaria Pack", amount: 85 },
+      { name: "Surgical Spirit 200ml", amount: 25 },
+    ];
+    const picked = saleItems[Math.floor(Math.random() * saleItems.length)];
+    setSalesCount((prev) => prev + 1);
+    setMoneyIn((prev) => prev + picked.amount);
+    setSimulatedSales((prev) => [
+      {
+        id: Math.random().toString(),
+        name: picked.name,
+        amount: picked.amount,
+        time: "Just now",
+        offline: isOffline,
+      },
+      ...prev,
+    ]);
+  };
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -58,18 +121,6 @@ export function HeroSection() {
     },
   };
 
-  const metricItemVariants = {
-    hidden: {
-      opacity: 0,
-      transform: shouldReduceMotion ? "translateY(0)" : "translateY(8px)",
-    },
-    visible: {
-      opacity: 1,
-      transform: "translateY(0)",
-      transition: { duration: 0.35, ease: EASINGS.easeOut },
-    },
-  };
-
   return (
     <section className="relative overflow-hidden pt-12 pb-20 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28">
       {/* Soft warm peach ambient glow shape in top right */}
@@ -84,7 +135,7 @@ export function HeroSection() {
       <div className="mx-auto max-w-7xl px-6 lg:px-12">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
           
-          {/* Left Column: Headline & Value Prop */}
+          {/* Left Column: Headline, Social Proof & CTAs */}
           <motion.div
             variants={containerVariants}
             initial="hidden"
@@ -94,10 +145,10 @@ export function HeroSection() {
             {/* Eyebrow */}
             <motion.div
               variants={itemFadeUp}
-              className="inline-flex items-center gap-2 text-xs sm:text-[13px] font-extrabold uppercase tracking-wider text-[#EA580C]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FFF5EA] px-4 py-1.5 text-xs sm:text-[13px] font-extrabold uppercase tracking-wider text-[#EA580C] border border-[#EA580C]/15"
             >
               <span>✦</span>
-              <span>For shops, pharmacies & growing businesses in Ghana</span>
+              <span>For shops, pharmacies & retail chains in Ghana</span>
             </motion.div>
 
             {/* Main Headline */}
@@ -118,8 +169,8 @@ export function HeroSection() {
               className="max-w-xl text-base sm:text-lg text-[#555655] leading-relaxed font-normal"
             >
               One simple app for your sales, stock and money. It keeps working
-              when the internet goes off, and tells you what&apos;s happening in
-              every shop.
+              when the internet goes off, prevents missing cash with manager PINs,
+              and tells you what&apos;s happening in every shop.
             </motion.p>
 
             {/* CTA Buttons */}
@@ -130,7 +181,7 @@ export function HeroSection() {
               <motion.div whileTap={BUTTON_PRESS}>
                 <Link
                   href="/signup"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-8 py-3.5 text-base font-bold text-white shadow-sm transition-colors hover:bg-[#D04A08]"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-8 py-3.5 text-base font-bold text-white shadow-md shadow-[#EA580C]/20 transition-colors hover:bg-[#D04A08]"
                 >
                   <span>Start free pilot</span>
                   <span>→</span>
@@ -139,81 +190,96 @@ export function HeroSection() {
               <motion.div whileTap={BUTTON_PRESS}>
                 <a
                   href="#contact"
-                  className="inline-flex items-center justify-center rounded-full border border-[#141514] bg-transparent px-8 py-3.5 text-base font-bold text-[#141514] transition-colors hover:bg-black/5"
+                  className="inline-flex items-center justify-center rounded-full border border-[#141514] bg-white px-8 py-3.5 text-base font-bold text-[#141514] shadow-sm transition-colors hover:bg-black/5"
                 >
                   Book a demo
                 </a>
               </motion.div>
             </motion.div>
+
+            {/* Social Proof Micro-Row */}
+            <motion.div
+              variants={itemFadeUp}
+              className="flex items-center gap-3 pt-3 text-xs text-[#666766] font-semibold"
+            >
+              <div className="flex items-center text-amber-500">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                ))}
+              </div>
+              <span className="text-[#141514] font-extrabold">4.9 / 5</span>
+              <span>·</span>
+              <span>Trusted by 120+ retail shops in Accra, Kumasi & Tema</span>
+            </motion.div>
           </motion.div>
 
-          {/* Right Column: Live Store Card Mockup */}
+          {/* Right Column: Interactive Live Till Simulator */}
           <div className="lg:col-span-6">
             <motion.div
               variants={cardVariants}
               initial="hidden"
               animate="visible"
-              className="relative mx-auto max-w-lg rounded-3xl bg-white p-6 sm:p-7 shadow-xl shadow-black/5 border border-black/5"
+              className={`relative mx-auto max-w-lg rounded-[32px] bg-white p-6 sm:p-7 card-sheen border transition-all duration-300 ${
+                isOffline ? "border-[#0D6832]/30 ring-4 ring-[#0D6832]/10" : "border-black/5"
+              }`}
             >
-              {/* Header */}
-              <div className="flex items-center justify-between pb-5 border-b border-black/5">
-                <div className="text-lg font-extrabold text-[#141514]">
-                  Osu Branch · Today
+              {/* Header with Interactive Network Switch */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-black/5">
+                <div>
+                  <div className="text-lg font-extrabold text-[#141514] flex items-center gap-2">
+                    <span>Osu Branch · Till 1</span>
+                    <span className="flex h-2 w-2 rounded-full bg-[#0D6832]" />
+                  </div>
+                  <div className="text-[11px] font-semibold text-[#777877]">
+                    Tap below to simulate internet cuts
+                  </div>
                 </div>
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-[#D4F4E4] px-3 py-1 text-xs font-bold text-[#0D6832]">
-                  <motion.span
-                    animate={
-                      shouldReduceMotion
-                        ? {}
-                        : { opacity: [0.5, 1, 0.5] }
-                    }
-                    transition={{
-                      duration: 2,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    }}
-                    className="inline-flex"
-                  >
-                    <WifiOff className="w-3.5 h-3.5" />
-                  </motion.span>
-                  <span>Offline · 14 sales will sync</span>
-                </div>
+
+                {/* Network Simulator Toggle Pill */}
+                <button
+                  type="button"
+                  onClick={handleToggleNetwork}
+                  className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer shadow-sm select-none ${
+                    isOffline
+                      ? "bg-[#D4F4E4] text-[#0D6832] border border-[#0D6832]/20 hover:bg-[#C2EED7]"
+                      : "bg-[#F3F4F6] text-[#374151] border border-black/5 hover:bg-[#E5E7EB]"
+                  }`}
+                  title="Click to toggle network simulation"
+                >
+                  {syncing ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#EA580C]" />
+                      <span>Syncing sales...</span>
+                    </>
+                  ) : isOffline ? (
+                    <>
+                      <WifiOff className="w-3.5 h-3.5 text-[#0D6832]" />
+                      <span>Offline Mode active</span>
+                    </>
+                  ) : (
+                    <>
+                      <Wifi className="w-3.5 h-3.5 text-[#0D6832]" />
+                      <span>Online · Cloud synced</span>
+                    </>
+                  )}
+                </button>
               </div>
 
               {/* 2x2 Metric Cards Grid */}
-              <motion.div
-                variants={{
-                  hidden: { opacity: 0 },
-                  visible: {
-                    opacity: 1,
-                    transition: {
-                      staggerChildren: 0.05,
-                      delayChildren: 0.15,
-                    },
-                  },
-                }}
-                initial="hidden"
-                animate="visible"
-                className="grid grid-cols-2 gap-3.5 my-5"
-              >
+              <div className="grid grid-cols-2 gap-3.5 my-5">
                 {/* 1. Money in today */}
                 <motion.div
-                  variants={metricItemVariants}
-                  whileHover={
-                    shouldReduceMotion
-                      ? {}
-                      : { transform: "translateY(-2px)" }
-                  }
+                  whileHover={shouldReduceMotion ? {} : { transform: "translateY(-2px)" }}
                   transition={{ duration: 0.16, ease: EASINGS.easeOut }}
-                  className="rounded-2xl bg-[#FFF5EA] p-4 flex flex-col justify-between transition-shadow hover:shadow-sm cursor-default"
+                  className="rounded-2xl bg-[#FFF5EA] p-4 flex flex-col justify-between transition-shadow hover:shadow-sm cursor-default border border-[#EA580C]/10"
                 >
                   <div className="flex items-center gap-2 text-xs font-semibold text-[#666666] mb-2">
                     <Coins className="w-4 h-4 text-[#EA580C]" />
                     <span>Money in today</span>
                   </div>
                   <div>
-                    <div className="text-xl sm:text-2xl font-extrabold text-[#141514] tracking-tight">
-                      GH₵ 18,240
+                    <div className="text-xl sm:text-2xl font-extrabold text-[#141514] tracking-tight tabular-nums">
+                      GH₵ {moneyIn.toLocaleString()}
                     </div>
                     <div className="text-[11px] sm:text-xs font-semibold text-[#0D6832] mt-0.5">
                       ↑ 12.4% vs last week
@@ -223,22 +289,17 @@ export function HeroSection() {
 
                 {/* 2. Sales made */}
                 <motion.div
-                  variants={metricItemVariants}
-                  whileHover={
-                    shouldReduceMotion
-                      ? {}
-                      : { transform: "translateY(-2px)" }
-                  }
+                  whileHover={shouldReduceMotion ? {} : { transform: "translateY(-2px)" }}
                   transition={{ duration: 0.16, ease: EASINGS.easeOut }}
-                  className="rounded-2xl bg-[#E5F7EE] p-4 flex flex-col justify-between transition-shadow hover:shadow-sm cursor-default"
+                  className="rounded-2xl bg-[#E5F7EE] p-4 flex flex-col justify-between transition-shadow hover:shadow-sm cursor-default border border-[#0D6832]/10"
                 >
                   <div className="flex items-center gap-2 text-xs font-semibold text-[#666666] mb-2">
                     <Receipt className="w-4 h-4 text-[#0D6832]" />
                     <span>Sales made</span>
                   </div>
                   <div>
-                    <div className="text-xl sm:text-2xl font-extrabold text-[#141514] tracking-tight">
-                      412
+                    <div className="text-xl sm:text-2xl font-extrabold text-[#141514] tracking-tight tabular-nums">
+                      {salesCount}
                     </div>
                     <div className="text-[11px] sm:text-xs font-medium text-[#666666] mt-0.5">
                       3 cashiers on shift
@@ -248,14 +309,9 @@ export function HeroSection() {
 
                 {/* 3. MoMo received */}
                 <motion.div
-                  variants={metricItemVariants}
-                  whileHover={
-                    shouldReduceMotion
-                      ? {}
-                      : { transform: "translateY(-2px)" }
-                  }
+                  whileHover={shouldReduceMotion ? {} : { transform: "translateY(-2px)" }}
                   transition={{ duration: 0.16, ease: EASINGS.easeOut }}
-                  className="rounded-2xl bg-[#EDF2FE] p-4 flex flex-col justify-between transition-shadow hover:shadow-sm cursor-default"
+                  className="rounded-2xl bg-[#EDF2FE] p-4 flex flex-col justify-between transition-shadow hover:shadow-sm cursor-default border border-[#2563EB]/10"
                 >
                   <div className="flex items-center gap-2 text-xs font-semibold text-[#666666] mb-2">
                     <Smartphone className="w-4 h-4 text-[#2563EB]" />
@@ -273,14 +329,9 @@ export function HeroSection() {
 
                 {/* 4. Expiring soon */}
                 <motion.div
-                  variants={metricItemVariants}
-                  whileHover={
-                    shouldReduceMotion
-                      ? {}
-                      : { transform: "translateY(-2px)" }
-                  }
+                  whileHover={shouldReduceMotion ? {} : { transform: "translateY(-2px)" }}
                   transition={{ duration: 0.16, ease: EASINGS.easeOut }}
-                  className="rounded-2xl bg-[#FFEAE8] p-4 flex flex-col justify-between transition-shadow hover:shadow-sm cursor-default"
+                  className="rounded-2xl bg-[#FFEAE8] p-4 flex flex-col justify-between transition-shadow hover:shadow-sm cursor-default border border-[#DC2626]/10"
                 >
                   <div className="flex items-center gap-2 text-xs font-semibold text-[#666666] mb-2">
                     <AlertCircle className="w-4 h-4 text-[#DC2626]" />
@@ -295,18 +346,57 @@ export function HeroSection() {
                     </div>
                   </div>
                 </motion.div>
-              </motion.div>
+              </div>
 
-              {/* What happened today notification box */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.35, duration: 0.4 }}
-                className="rounded-2xl bg-[#FAF8F5] p-4 border border-black/5 space-y-2"
-              >
-                <div className="text-xs font-extrabold text-[#141514]">
-                  What happened today
+              {/* What happened today notification box with simulator action */}
+              <div className="rounded-2xl bg-[#FAF8F5] p-4 border border-black/5 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="text-xs font-extrabold text-[#141514]">
+                    Live till activity
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddQuickSale}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#EA580C] hover:underline cursor-pointer select-none"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>Simulate sale</span>
+                  </button>
                 </div>
+
+                {/* Simulated Realtime Feed */}
+                <AnimatePresence initial={false}>
+                  {simulatedSales.slice(0, 2).map((sale) => (
+                    <motion.div
+                      key={sale.id}
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.25, ease: EASINGS.easeOut }}
+                      className="flex items-center justify-between text-xs py-1 border-b border-black/5"
+                    >
+                      <div className="flex items-center gap-2 text-[#141514]">
+                        <span className="flex h-2 w-2 rounded-full bg-[#EA580C]" />
+                        <span className="font-semibold">{sale.name}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-extrabold text-[#0D6832]">
+                          GH₵ {sale.amount}
+                        </span>
+                        {sale.offline ? (
+                          <span className="rounded bg-[#D4F4E4] px-1.5 py-0.5 text-[9px] font-bold text-[#0D6832]">
+                            Saved on till
+                          </span>
+                        ) : (
+                          <span className="rounded bg-[#EDF2FE] px-1.5 py-0.5 text-[9px] font-bold text-[#2563EB]">
+                            Cloud synced
+                          </span>
+                        )}
+                      </div>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+
                 <div className="flex items-start gap-2 text-xs text-[#444544]">
                   <Check className="w-3.5 h-3.5 text-[#0D6832] shrink-0 mt-0.5" />
                   <span>
@@ -319,7 +409,7 @@ export function HeroSection() {
                     Kofi wants to change 38 prices, waiting for a second okay
                   </span>
                 </div>
-              </motion.div>
+              </div>
             </motion.div>
           </div>
 

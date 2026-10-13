@@ -4,11 +4,14 @@ import {
   HeroSection,
   PaymentBar,
   OverviewBento,
+  IndustrySwitcher,
   HowItWorks,
   FeaturesSection,
+  PricingCalculator,
   PricingSection,
   AboutSection,
   ContactSection,
+  WhatsAppPill,
   LandingFooter,
 } from "@/components/landing";
 
@@ -25,30 +28,39 @@ export default function LandingPage() {
       <LandingHeader />
 
       <main>
-        {/* Page 1: Hero & Real-Time Store Graphic */}
+        {/* 1. Hero & Interactive Offline Till Simulator */}
         <HeroSection />
 
-        {/* Page 1: Payment Methods Partner Bar */}
+        {/* 2. Payment Methods Partner Bar */}
         <PaymentBar />
 
-        {/* Page 1: Value Headline & 7 Bento Cards */}
+        {/* 3. Value Headline & 7 Bento Cards */}
         <OverviewBento />
 
-        {/* Page 1: 3-Step Setup & Bottom CTA Banner */}
+        {/* 4. Industry Switcher (Pharmacy, Boutique, Supermarket, Hardware) */}
+        <IndustrySwitcher />
+
+        {/* 5. 3-Step Setup & Bottom CTA Banner */}
         <HowItWorks />
 
-        {/* Page 2: Features Section (Everything Shikaly Does) */}
+        {/* 6. Features Directory with Filter Tabs */}
         <FeaturesSection />
 
-        {/* Page 3: Pricing Section (Start free. Grow when you're ready.) */}
+        {/* 7. Transparent Fee Math & Turnover Calculator */}
+        <PricingCalculator />
+
+        {/* 8. Pricing Section (Pilot, Business, Enterprise) */}
         <PricingSection />
 
-        {/* Page 4: About Us Section (Made for the shops that keep Ghana running) */}
+        {/* 9. Ghanaian Compliance Guarantees & Promises */}
         <AboutSection />
 
-        {/* Page 5: Say Hello / Book a Demo Form */}
+        {/* 10. Book a Demo Form + WhatsApp Connect */}
         <ContactSection />
       </main>
+
+      {/* Floating WhatsApp Quick-Chat Action */}
+      <WhatsAppPill />
 
       {/* Global Footer */}
       <LandingFooter />
