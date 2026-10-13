@@ -9,7 +9,7 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "./globals.css";
 
 export const viewport: Viewport = {
-  themeColor: "#09090b",
+  themeColor: "#FAF7F2",
   width: "device-width",
   initialScale: 1,
 };
@@ -65,11 +65,11 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: SIDEBAR_PREFERENCE_SCRIPT }}
         />
       </head>
-      <body className="min-h-screen flex flex-col overflow-x-hidden antialiased bg-background text-foreground selection:bg-primary/20 selection:text-primary">
+      <body className="min-h-screen flex flex-col overflow-x-hidden antialiased bg-[#FAF7F2] text-[#191A19] selection:bg-[#EA580C]/20 selection:text-[#EA580C]">
         <NuqsAdapter>
           <ThemeProvider
             attribute="class"
-            defaultTheme="dark"
+            defaultTheme="light"
             enableSystem={false}
           >
             <QueryProvider>{children}</QueryProvider>

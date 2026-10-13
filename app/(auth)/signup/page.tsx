@@ -2,267 +2,226 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { AlertCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
 import { BrandLockup } from "@/components/layout/brand-lockup";
-import { PasswordInput } from "@/components/ui/password-input";
+import { EASINGS, BUTTON_PRESS } from "@/lib/motion";
 
 export default function SignupPage() {
-  const [fullName, setFullName] = useState("");
-  const [businessName, setBusinessName] = useState("");
-  const [emailOrPhone, setEmailOrPhone] = useState("");
-  const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+  const shouldReduceMotion = useReducedMotion();
+  const [name, setName] = useState("Ama Mensah");
+  const [businessName, setBusinessName] = useState("Mensah Pharmacy");
+  const [emailOrPhone, setEmailOrPhone] = useState("+233 24 000 0000");
+  const [password, setPassword] = useState("••••••••••••");
+  const [loading, setLoading] = useState(false);
 
-  const passwordStrength = React.useMemo(() => {
-    if (!password) return { percentage: 0, label: "", color: "text-gray-400", strokeColor: "#e5e7eb" };
-    let score = 0;
-    if (password.length >= 6) score += 20;
-    if (password.length >= 10) score += 20;
-    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score += 20;
-    if (/\d/.test(password)) score += 20;
-    if (/[^a-zA-Z0-9]/.test(password)) score += 20;
-
-    if (score <= 40) {
-      return { percentage: score, label: "Weak", color: "text-rose-500", strokeColor: "#f43f5e" };
-    } else if (score <= 75) {
-      return { percentage: score, label: "Medium", color: "text-amber-500", strokeColor: "#f59e0b" };
-    } else {
-      return { percentage: score, label: "Strong", color: "text-emerald-600", strokeColor: "#10b981" };
-    }
-  }, [password]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-
-    if (!fullName.trim()) {
-      setError("Please enter your name.");
-      return;
-    }
-
-    if (!businessName.trim()) {
-      setError("Please enter your business name.");
-      return;
-    }
-
-    if (!emailOrPhone.trim()) {
-      setError("Please enter your email or phone number.");
-      return;
-    }
-
-    if (!password) {
-      setError("Please enter your password.");
-      return;
-    }
-
-    setIsLoading(true);
+    setLoading(true);
+    // Advance to confirmation / 2FA check step
     setTimeout(() => {
-      setIsLoading(false);
-      setIsSuccess(true);
-    }, 700);
+      setLoading(false);
+      router.push("/verify");
+    }, 400);
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#e8ecef] p-2 sm:p-3 lg:p-3.5 flex items-center justify-center font-sans antialiased text-gray-900 select-none box-border">
-      {/* Viewport-Locked Window Container on Desktop, Adaptive on Mobile */}
-      <div className="w-full min-h-[92vh] lg:h-[94vh] max-w-6xl bg-white rounded-2xl sm:rounded-3xl shadow-sm p-2 sm:p-2.5 flex flex-col lg:flex-row items-stretch gap-4 lg:gap-0 border border-gray-200/50">
+    <div className="min-h-screen w-full bg-[#FAF7F2] p-4 sm:p-6 lg:p-10 flex items-center justify-center font-sans antialiased text-[#141514]">
+      {/* Outer Card Container */}
+      <div className="w-full max-w-6xl min-h-160 lg:min-h-180 bg-transparent flex flex-col lg:flex-row items-stretch gap-6 lg:gap-10">
         
-        {/* LEFT SECTION: Contained Hero Banner on Mobile, Full-Height on Desktop */}
-        <div className="lg:w-1/2 w-full h-48 sm:h-64 lg:h-full rounded-xl sm:rounded-2xl overflow-hidden relative flex flex-col justify-between p-5 sm:p-8 lg:p-10 bg-[#f4f6f8] shrink-0">
-          {/* Direct Asset */}
-          <img
-            src="/login_hero.jpg"
-            alt="Shikaly Smart Inventory Terminal"
-            className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
-          />
-
-          {/* Clean legibility gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-b from-white/70 via-transparent to-white/90 pointer-events-none" />
-
-          {/* Top Left: Logo */}
-          <div className="relative z-10 flex items-center">
-            <BrandLockup wordmark size="md" priority />
+        {/* LEFT COLUMN: Deep Forest Green Hero Card */}
+        <motion.div
+          initial={{
+            opacity: 0,
+            transform: shouldReduceMotion ? "translateY(0)" : "translateY(16px)",
+          }}
+          animate={{ opacity: 1, transform: "translateY(0)" }}
+          transition={{ duration: 0.5, ease: EASINGS.easeOut }}
+          className="lg:w-1/2 w-full rounded-[36px] bg-[#144A3C] p-8 sm:p-12 lg:p-14 text-white flex flex-col justify-between shadow-xl shadow-[#144A3C]/10 min-h-95 lg:min-h-170"
+        >
+          {/* Top Logo */}
+          <div className="flex items-center">
+            <BrandLockup inverse size="md" href="/" />
           </div>
 
-          {/* Bottom Left: Editorial Serif Title */}
-          <div className="relative z-10 max-w-md pt-4 lg:pt-8">
-            <h2 className="text-xl sm:text-2xl lg:text-[36px] font-serif font-bold text-gray-950 tracking-tight leading-[1.15]">
-              One Click Away from<br className="hidden sm:inline" /> Complete Store Control
+          {/* Middle Content */}
+          <div className="my-auto py-8 space-y-6">
+            <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#FDE7D1] mb-2">
+              <span>✦</span>
+              <span>Step 1 of 3</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.12]">
+              Set up your business in minutes.
             </h2>
-          </div>
-        </div>
 
-        {/* RIGHT SECTION: Pure Light Mode Authentication Form */}
-        <div className="lg:w-1/2 w-full overflow-y-auto no-scrollbar flex flex-col justify-center items-center px-4 sm:px-12 lg:px-16 py-6 lg:py-8">
-          <div className="w-full max-w-[420px] my-auto">
-            {/* Title & Subtitle */}
-            <div className="mb-5">
-              <h1 className="text-2xl sm:text-[28px] font-serif font-bold text-gray-900 tracking-tight leading-tight">
-                Create Account
+            {/* Steps Pills Indicator */}
+            <div className="space-y-3 pt-4 max-w-md">
+              {/* Step 1 - Active */}
+              <div className="flex items-center gap-3.5 rounded-full bg-white px-5 py-3.5 text-[#141514] shadow-sm">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EA580C] text-xs font-black text-white">
+                  1
+                </span>
+                <span className="text-sm font-extrabold">Create your account</span>
+              </div>
+
+              {/* Step 2 - Upcoming */}
+              <div className="flex items-center gap-3.5 rounded-full bg-[#113E32] px-5 py-3.5 text-white/75">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1A5243] text-xs font-bold text-white/80">
+                  2
+                </span>
+                <span className="text-sm font-semibold">Confirm your email or phone</span>
+              </div>
+
+              {/* Step 3 - Upcoming */}
+              <div className="flex items-center gap-3.5 rounded-full bg-[#113E32] px-5 py-3.5 text-white/75">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1A5243] text-xs font-bold text-white/80">
+                  3
+                </span>
+                <span className="text-sm font-semibold">
+                  Add fingerprint sign-in or a code app
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Copyright */}
+          <div className="text-xs text-white/75 font-medium">
+            © 2026 BetaForge Labs
+          </div>
+        </motion.div>
+
+        {/* RIGHT COLUMN: Sign Up Form */}
+        <motion.div
+          initial={{
+            opacity: 0,
+            transform: shouldReduceMotion ? "translateY(0)" : "translateY(16px)",
+          }}
+          animate={{ opacity: 1, transform: "translateY(0)" }}
+          transition={{ duration: 0.5, delay: 0.08, ease: EASINGS.easeOut }}
+          className="lg:w-1/2 w-full flex flex-col justify-between px-2 sm:px-6 lg:px-10 py-4 lg:py-6"
+        >
+          <div className="w-full max-w-md mx-auto my-auto space-y-5">
+            
+            {/* Header */}
+            <div>
+              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#141514] flex items-center gap-2">
+                <span>Create your account</span>
+                <span className="text-[#EA580C] text-2xl">✦</span>
               </h1>
-              <p className="text-xs text-gray-500 mt-1">
-                You are few moments away from getting started!
+              <p className="mt-2 text-sm sm:text-base text-[#555655]">
+                One account works across all BetaForge apps.
               </p>
             </div>
 
-            {/* Error Message */}
-            {error && (
-              <div className="mb-3.5 p-3 rounded-xl bg-rose-50 text-rose-600 text-xs flex items-center gap-2 font-medium border border-rose-200">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{error}</span>
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Your name */}
+              <div>
+                <label className="block text-xs font-bold text-[#141514] mb-1.5">
+                  Your name
+                </label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Ama Mensah"
+                  required
+                  className="w-full rounded-2xl bg-[#F6F4F0] px-4 py-3.5 text-sm font-medium text-[#141514] border-0 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 transition-all placeholder:text-[#888888]"
+                />
               </div>
-            )}
 
-            {isSuccess ? (
-              <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center">
-                <div className="w-12 h-12 bg-emerald-600 text-white rounded-full flex items-center justify-center mx-auto mb-3 font-bold text-lg shadow-sm">
-                  ✓
-                </div>
-                <h3 className="text-lg font-bold text-gray-900 mb-1">
-                  Account Created!
-                </h3>
-                <p className="text-xs text-gray-600 mb-4">
-                  Welcome to Shikaly. You can now access your business terminal.
-                </p>
-                <Link
-                  href="/login"
-                  className="inline-block w-full bg-[#e8650a] hover:bg-[#d85805] text-white py-2.5 rounded-xl font-bold text-xs transition-colors shadow-md shadow-[#e8650a]/20"
-                >
-                  Proceed to Sign In
-                </Link>
+              {/* Business name */}
+              <div>
+                <label className="block text-xs font-bold text-[#141514] mb-1.5">
+                  Business name
+                </label>
+                <input
+                  type="text"
+                  value={businessName}
+                  onChange={(e) => setBusinessName(e.target.value)}
+                  placeholder="Mensah Pharmacy"
+                  required
+                  className="w-full rounded-2xl bg-[#F6F4F0] px-4 py-3.5 text-sm font-medium text-[#141514] border-0 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 transition-all placeholder:text-[#888888]"
+                />
               </div>
-            ) : (
-              /* Form */
-              <form onSubmit={handleSubmit} className="space-y-3">
-                {/* Your Name Input */}
-                <div>
-                  <label className="block text-xs font-semibold text-gray-800 mb-1">
-                    Your name
-                  </label>
-                  <input
-                    type="text"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Ama Mensah"
-                    autoComplete="name"
-                    className="w-full bg-[#2525250b] hover:bg-[#ffede0] focus:bg-[#fff4ec] border-0 rounded-lg sm:rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-gray-900 placeholder:text-gray-400/80 focus:outline-none focus:ring-2 focus:ring-[#e8650a]/25 transition-all font-medium"
-                    required
-                  />
-                </div>
 
-                {/* Business Name Input */}
-                <div>
-                  <label className="block text-xs font-semibold text-gray-800 mb-1">
-                    Business name
-                  </label>
-                  <input
-                    type="text"
-                    value={businessName}
-                    onChange={(e) => setBusinessName(e.target.value)}
-                    placeholder="Mensah Pharmacy"
-                    className="w-full bg-[#2525250b] hover:bg-[#ffede0] focus:bg-[#fff4ec] border-0 rounded-lg sm:rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-gray-900 placeholder:text-gray-400/80 focus:outline-none focus:ring-2 focus:ring-[#e8650a]/25 transition-all font-medium"
-                    required
-                  />
-                </div>
+              {/* Email or phone */}
+              <div>
+                <label className="block text-xs font-bold text-[#141514] mb-1.5">
+                  Email or phone
+                </label>
+                <input
+                  type="text"
+                  value={emailOrPhone}
+                  onChange={(e) => setEmailOrPhone(e.target.value)}
+                  placeholder="+233 24 000 0000"
+                  required
+                  className="w-full rounded-2xl bg-[#F6F4F0] px-4 py-3.5 text-sm font-medium text-[#141514] border-0 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 transition-all placeholder:text-[#888888]"
+                />
+              </div>
 
-                {/* Email or Phone Input */}
-                <div>
-                  <label className="block text-xs font-semibold text-gray-800 mb-1">
-                    Email or phone
-                  </label>
-                  <input
-                    type="text"
-                    value={emailOrPhone}
-                    onChange={(e) => setEmailOrPhone(e.target.value)}
-                    placeholder="+233 24 000 0000"
-                    autoComplete="username"
-                    className="w-full bg-[#2525250b] hover:bg-[#ffede0] focus:bg-[#fff4ec] border-0 rounded-lg sm:rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-gray-900 placeholder:text-gray-400/80 focus:outline-none focus:ring-2 focus:ring-[#e8650a]/25 transition-all font-medium"
-                    required
-                  />
-                </div>
+              {/* Password with strength bar */}
+              <div>
+                <label className="block text-xs font-bold text-[#141514] mb-1.5">
+                  Password
+                </label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  required
+                  className="w-full rounded-2xl bg-[#F6F4F0] px-4 py-3.5 text-sm font-medium text-[#141514] border-0 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 transition-all placeholder:text-[#888888]"
+                />
 
-                {/* Password Input with Inline Circular Percentage Meter and Show/Hide toggle */}
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-semibold text-gray-800">
-                      Password
-                    </label>
-                    {password.length > 0 && (
-                      <span className={`text-[11px] font-bold ${passwordStrength.color} transition-colors`}>
-                        {passwordStrength.label}
-                      </span>
-                    )}
+                {/* Password strength indicators */}
+                <div className="mt-2.5 flex items-center justify-between gap-3">
+                  <div className="flex flex-1 items-center gap-1.5">
+                    <div className="h-1 flex-1 rounded-full bg-[#0D6832]" />
+                    <div className="h-1 flex-1 rounded-full bg-[#0D6832]" />
+                    <div className="h-1 flex-1 rounded-full bg-[#0D6832]" />
                   </div>
-                  <div className="relative">
-                    <PasswordInput
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••••••"
-                      autoComplete="new-password"
-                      className="w-full bg-[#2525250b] hover:bg-[#ffede0] focus:bg-[#fff4ec] border-0 rounded-lg sm:rounded-xl pl-3.5 pr-20 py-2.5 text-xs sm:text-sm text-gray-900 placeholder:text-gray-400/80 focus:outline-none focus:ring-2 focus:ring-[#e8650a]/25 transition-all font-medium"
-                      required
-                    />
-                    {/* Circular Strength Percentage Ring (only appears when typing) */}
-                    {password.length > 0 && (
-                      <div
-                        className="absolute right-10 top-1/2 -translate-y-1/2 flex items-center justify-center w-7 h-7 select-none pointer-events-none"
-                        title={`Password strength: ${passwordStrength.label} (${passwordStrength.percentage}%)`}
-                      >
-                        <svg className="w-7 h-7 -rotate-90" viewBox="0 0 28 28">
-                          <circle cx="14" cy="14" r="11" stroke="#ffedd5" strokeWidth="2.5" fill="transparent" />
-                          <circle
-                            cx="14" cy="14" r="11"
-                            stroke={passwordStrength.strokeColor}
-                            strokeWidth="2.5"
-                            strokeDasharray={69.12}
-                            strokeDashoffset={69.12 - (passwordStrength.percentage / 100) * 69.12}
-                            strokeLinecap="round"
-                            fill="transparent"
-                            className="transition-all duration-300 ease-out"
-                          />
-                        </svg>
-                        <span className={`absolute text-[8px] font-black tracking-tighter ${passwordStrength.color}`}>
-                          {passwordStrength.percentage}%
-                        </span>
-                      </div>
-                    )}
-                  </div>
+                  <span className="text-xs font-bold text-[#0D6832]">
+                    Strong password
+                  </span>
                 </div>
+              </div>
 
-                {/* Terms */}
-                <p className="text-[10.5px] text-gray-500 leading-normal pt-0.5">
-                  By signing up, you accept Shikaly{" "}
-                  <span className="font-bold text-gray-900 underline cursor-pointer">privacy policy</span>{" "}
-                  and{" "}
-                  <span className="font-bold text-gray-900 underline cursor-pointer">terms of service</span>.
-                </p>
+              {/* Terms & Privacy */}
+              <p className="text-xs text-[#777877] leading-relaxed pt-1">
+                By continuing you agree to the Terms and Privacy Policy.
+                We&apos;ll send you a code to confirm it&apos;s you.
+              </p>
 
-                {/* Primary Action Button (Brand Orange) */}
-                <button
+              {/* Submit Button */}
+              <div className="pt-2">
+                <motion.button
+                  whileTap={BUTTON_PRESS}
                   type="submit"
-                  disabled={isLoading}
-                  className="w-full py-3 rounded-lg sm:rounded-xl bg-[#e8650a] hover:bg-[#d85805] active:bg-[#c94e02] text-white font-semibold text-xs sm:text-sm transition-all shadow-lg shadow-[#e8650a]/25 cursor-pointer disabled:opacity-50 mt-1 flex items-center justify-center gap-1.5"
+                  disabled={loading}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] py-4 text-sm font-bold text-white shadow-sm hover:bg-[#D04A08] transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  <span>{isLoading ? "Creating account..." : "Create account"}</span>
-                  <span className="font-bold">→</span>
-                </button>
-              </form>
-            )}
+                  <span>{loading ? "Creating..." : "Create account"}</span>
+                  <span>→</span>
+                </motion.button>
+              </div>
+            </form>
 
-            {/* Bottom Footer Note */}
-            <div className="mt-5 text-center text-xs text-gray-500">
-              Already have an account?{" "}
+            {/* Sign In Link */}
+            <div className="text-center text-xs sm:text-sm text-[#555655] pt-2">
+              Already have a BetaForge account?{" "}
               <Link
                 href="/login"
-                className="font-bold text-[#e8650a] hover:underline cursor-pointer ml-0.5"
+                className="font-bold text-[#EA580C] hover:underline ml-1"
               >
-                Log In
+                Sign in
               </Link>
             </div>
           </div>
-        </div>
+        </motion.div>
+
       </div>
     </div>
   );
