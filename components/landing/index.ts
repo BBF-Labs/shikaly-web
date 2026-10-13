@@ -1,8 +1,10 @@
-export { LandingHeader } from "./landing-header";
-export { CountdownTimer } from "./countdown-timer";
-export { ProductPreview } from "./product-preview";
-export { FeatureGrid } from "./feature-grid";
-export { RoadmapTimeline } from "./roadmap-timeline";
-export { WaitlistForm } from "./waitlist-form";
-export { FaqAccordion } from "./faq-accordion";
-export { LandingFooter } from "./landing-footer";
+export * from "./landing-header";
+export * from "./hero-section";
+export * from "./payment-bar";
+export * from "./overview-bento";
+export * from "./how-it-works";
+export * from "./features-section";
+export * from "./pricing-section";
+export * from "./about-section";
+export * from "./contact-section";
+export * from "./landing-footer";
