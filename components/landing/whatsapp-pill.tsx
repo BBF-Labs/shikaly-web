@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageCircle, X } from "lucide-react";
-import { BUTTON_PRESS, EASINGS } from "@/lib/motion";
+import { BUTTON_PRESS, EASINGS } from "@/lib";
 
 export function WhatsAppPill() {
   const [visible, setVisible] = useState(true);
