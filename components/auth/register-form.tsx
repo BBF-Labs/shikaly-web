@@ -54,15 +54,19 @@ export function RegisterForm({
     <div className="flex flex-col">
       <AuthHeading
         title={
-          <span className="inline-flex items-center gap-3">
+          <span className="inline-flex items-center gap-2.5 sm:gap-3">
             Create your account
-            <SparkleIcon className="size-7 sm:size-9" />
+            <SparkleIcon className="size-6 sm:size-8 lg:size-7 xl:size-8" />
           </span>
         }
         description="One account works across all BetaForge apps."
       />
 
-      <form noValidate onSubmit={handleSubmit(onSubmit)} className="mt-6 flex flex-col gap-5">
+      <form
+        noValidate
+        onSubmit={handleSubmit(onSubmit)}
+        className="mt-4 flex flex-col gap-3.5 sm:mt-6 sm:gap-5 lg:mt-3 lg:gap-2.5 xl:mt-4 xl:gap-3.5"
+      >
         <FormField label="Your name" htmlFor="name" error={errors.name?.message}>
           <TextInput
             id="name"
@@ -93,7 +97,7 @@ export function RegisterForm({
           />
         </FormField>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2 lg:gap-1.5 xl:gap-2">
           <FormField label="Password" htmlFor="password" error={errors.password?.message}>
             <TextInput
               id="password"
@@ -107,19 +111,24 @@ export function RegisterForm({
           <PasswordStrengthMeter strength={scorePassword(password)} />
         </div>
 
-        <p className="font-body text-sm leading-relaxed text-stone">
+        <p className="font-body text-xs leading-normal text-stone sm:text-sm sm:leading-relaxed">
           By continuing you agree to the Terms and Privacy Policy. We&apos;ll send you a code to
           confirm it&apos;s you.
         </p>
 
         <RequestErrorBanner error={error} />
 
-        <PillButton type="submit" arrow pending={pending}>
+        <PillButton
+          type="submit"
+          arrow
+          pending={pending}
+          className="h-11 text-[0.9375rem] sm:h-13 sm:text-base lg:h-10.5 xl:h-12"
+        >
           Create account
         </PillButton>
       </form>
 
-      <PromptLine className="mt-6">
+      <PromptLine className="mt-4 sm:mt-6 lg:mt-2.5 xl:mt-4 text-xs sm:text-sm">
         Already have a BetaForge account? <TextLink href={signInHref}>Sign in</TextLink>
       </PromptLine>
     </div>

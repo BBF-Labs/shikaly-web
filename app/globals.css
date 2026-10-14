@@ -343,4 +343,18 @@
       transform: none;
     }
   }
+
+  /* Tactile and brutalist utilities */
+  .shadow-brutalist-orange {
+    box-shadow: 6px 6px 0px #EA580C;
+  }
+  .shadow-brutalist-emerald {
+    box-shadow: 6px 6px 0px #0F5132;
+  }
+  .shadow-tactile-card {
+    box-shadow: 0 20px 40px -28px rgba(11, 44, 46, 0.35);
+  }
+  .shadow-floating-badge {
+    box-shadow: 0 24px 50px -18px rgba(15, 81, 50, 0.25);
+  }
 }

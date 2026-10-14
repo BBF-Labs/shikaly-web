@@ -19,16 +19,16 @@ export function fieldErrorId(htmlFor: string): string {
 /** A label, its control and its error, stacked. */
 export function FormField({ label, htmlFor, error, action, children, className }: FormFieldProps) {
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
+    <div className={cn("flex flex-col gap-1.5 sm:gap-2", className)}>
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor={htmlFor} className="font-body text-sm font-semibold text-charcoal">
+        <label htmlFor={htmlFor} className="font-body text-xs sm:text-sm font-semibold text-charcoal">
           {label}
         </label>
-        {action && <div className="text-sm">{action}</div>}
+        {action && <div className="text-xs sm:text-sm">{action}</div>}
       </div>
       {children}
       {error && (
-        <p id={fieldErrorId(htmlFor)} className="font-body text-sm text-alert-ink">
+        <p id={fieldErrorId(htmlFor)} className="font-body text-xs sm:text-sm text-alert-ink">
           {error}
         </p>
       )}
@@ -47,7 +47,7 @@ export function TextInput({
       aria-invalid={invalid || undefined}
       aria-describedby={invalid && props.id ? fieldErrorId(props.id) : undefined}
       className={cn(
-        "h-[3.125rem] w-full min-w-0 rounded-xl bg-white px-3.5 font-body text-base text-charcoal shadow-[0_1px_2px_rgb(29_30_27/0.04)] ring-1 ring-charcoal/5 transition-shadow outline-none placeholder:text-stone/80 focus-visible:ring-2 focus-visible:ring-ember disabled:opacity-60 aria-invalid:ring-2 aria-invalid:ring-alert-ink/70",
+        "h-11 sm:h-12.5 lg:h-10.5 xl:h-11 w-full min-w-0 rounded-xl bg-white px-3.5 font-body text-sm sm:text-base text-charcoal shadow-[0_1px_2px_rgb(29_30_27/0.04)] ring-1 ring-charcoal/5 transition-shadow outline-none placeholder:text-stone/80 focus-visible:ring-2 focus-visible:ring-ember disabled:opacity-60 aria-invalid:ring-2 aria-invalid:ring-alert-ink/70",
         className,
       )}
       {...props}

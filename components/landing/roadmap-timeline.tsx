@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, Calendar, ArrowRight } from "lucide-react";
+import { CheckCircle2, Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 const PHASES = [
@@ -84,7 +84,7 @@ export function RoadmapTimeline() {
           {PHASES.map((p, i) => (
             <div
               key={i}
-              className="relative flex flex-col justify-between rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-black/30 p-6 backdrop-blur-xl transition-all duration-300 hover:border-white/20"
+              className="relative flex flex-col justify-between rounded-3xl border border-white/10 bg-linear-to-b from-white/4 to-black/30 p-6 backdrop-blur-xl transition-all duration-300 hover:border-white/20"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
@@ -99,7 +99,7 @@ export function RoadmapTimeline() {
                 <p className="text-xs text-muted-foreground leading-relaxed mb-4">{p.description}</p>
               </div>
 
-              <div className="pt-4 border-t border-white/[0.08] space-y-2">
+              <div className="pt-4 border-t border-white/8 space-y-2">
                 <span className="text-[11px] font-semibold text-white/80 block">Key Milestones:</span>
                 <ul className="space-y-1.5 text-xs text-muted-foreground">
                   {p.deliverables.map((item, idx) => (

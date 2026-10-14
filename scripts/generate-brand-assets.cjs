@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 const path = require('path');
 const sharp = require(path.join(__dirname, '../node_modules/sharp'));
 const fs = require('fs');

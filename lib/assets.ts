@@ -37,6 +37,14 @@ export const HERO_GRAPHICS = {
   LOGIN_HERO: "/login_hero.jpg",
 } as const;
 
+export const LIFESTYLE_IMAGES = {
+  PHARMACY_COUNTER: "/images/pharmacy-counter.jpg",
+  STUDENT_SELLER: "/images/student-seller.jpg",
+  BOUTIQUE_RETAIL: "/images/boutique-retail.jpg",
+  SUPERMARKET_COUNTER: "/images/supermarket-counter.jpg",
+  CTA_BANNER: "/images/heroic-cta-banner.jpg",
+} as const;
+
 export const IMAGES = {
   LOGO: LOGOS.PRIMARY,
   LOGO_ICON: LOGOS.ICON,
@@ -47,6 +55,11 @@ export const IMAGES = {
   DASHBOARD_HERO: HERO_GRAPHICS.MODERN_RETAIL_DASHBOARD,
   RITEMART_HERO: HERO_GRAPHICS.RITEMART_DASHBOARD,
   PAYMENTS: PAYMENT_METHODS,
+  PHARMACY_COUNTER: LIFESTYLE_IMAGES.PHARMACY_COUNTER,
+  STUDENT_SELLER: LIFESTYLE_IMAGES.STUDENT_SELLER,
+  BOUTIQUE_RETAIL: LIFESTYLE_IMAGES.BOUTIQUE_RETAIL,
+  SUPERMARKET_COUNTER: LIFESTYLE_IMAGES.SUPERMARKET_COUNTER,
+  CTA_BANNER: LIFESTYLE_IMAGES.CTA_BANNER,
 } as const;
 
 export const ASSETS = {
@@ -54,6 +67,7 @@ export const ASSETS = {
   LOGOS,
   PAYMENT_METHODS,
   HERO_GRAPHICS,
+  LIFESTYLE_IMAGES,
 } as const;
 
 export default ASSETS;

@@ -6,7 +6,6 @@ import {
   canAll,
   canAny,
   hasRole,
-  hasPermission,
   hasPermissionPrefix,
   meetsAccessRequirement,
   resolveEffectiveScope,

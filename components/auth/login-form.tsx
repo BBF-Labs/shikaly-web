@@ -50,7 +50,7 @@ export function LoginForm({
 
       <PillButton
         variant="dark"
-        className="mt-8"
+        className="mt-5 sm:mt-8 lg:mt-4 xl:mt-6 h-11 text-[0.9375rem] sm:h-13 sm:text-base lg:h-10.5 xl:h-12"
         icon={<FingerprintPattern />}
         pending={passkeyPending}
         onClick={onPasskeySignIn}
@@ -58,9 +58,13 @@ export function LoginForm({
         Sign in with passkey
       </PillButton>
 
-      <TextDivider className="my-4">or</TextDivider>
+      <TextDivider className="my-3 sm:my-4 lg:my-2.5 xl:my-3">or</TextDivider>
 
-      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+      <form
+        noValidate
+        onSubmit={handleSubmit(onSubmit)}
+        className="flex flex-col gap-3.5 sm:gap-5 lg:gap-3 xl:gap-3.5"
+      >
         <FormField label="Email or phone" htmlFor="identifier" error={errors.identifier?.message}>
           <TextInput
             id="identifier"
@@ -91,7 +95,12 @@ export function LoginForm({
 
         <RequestErrorBanner error={error} />
 
-        <PillButton type="submit" arrow pending={pending}>
+        <PillButton
+          type="submit"
+          arrow
+          pending={pending}
+          className="h-11 text-[0.9375rem] sm:h-13 sm:text-base lg:h-10.5 xl:h-12"
+        >
           Continue
         </PillButton>
       </form>
@@ -101,12 +110,12 @@ export function LoginForm({
         variant="soft"
         size="md"
         icon={<Store />}
-        className="mt-4 h-auto min-h-12 py-3 whitespace-normal [&>span]:whitespace-normal"
+        className="mt-3.5 sm:mt-4 lg:mt-3 h-auto min-h-11 py-2.5 sm:py-3 whitespace-normal [&>span]:whitespace-normal text-xs sm:text-[0.9375rem]"
       >
         Cashier? Sign in with your PIN on a shop device
       </PillButtonLink>
 
-      <PromptLine className="mt-6">
+      <PromptLine className="mt-4 sm:mt-6 lg:mt-3 xl:mt-4 text-xs sm:text-sm">
         New to Shikaly? <TextLink href={signUpHref}>Create an account</TextLink>
       </PromptLine>
     </div>

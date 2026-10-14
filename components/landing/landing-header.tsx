@@ -11,55 +11,49 @@ export function LandingHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const shouldReduceMotion = useReducedMotion();
 
+  const navLinks = [
+    { label: "Features", href: "#features" },
+    { label: "Industries", href: "#industry" },
+    { label: "Calculator", href: "#calculator" },
+    { label: "Pricing", href: "#pricing" },
+    { label: "About", href: "#about" },
+    { label: "Contact", href: "#contact" },
+  ];
+
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#FAF7F2]/90 backdrop-blur-md transition-all">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-12">
+    <header className="sticky top-0 z-50 w-full h-18 bg-[#FAF7F2]/90 backdrop-blur-xl border-b border-[#E5DFD3]/70">
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-6 lg:px-12">
         {/* Brand Logo */}
         <BrandLockup size="md" />
 
-        {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-9 text-[15px] font-semibold text-[#343534]">
-          <a
-            href="#features"
-            className="transition-colors hover:text-[#EA580C]"
-          >
-            Features
-          </a>
-          <a
-            href="#pricing"
-            className="transition-colors hover:text-[#EA580C]"
-          >
-            Pricing
-          </a>
-          <a
-            href="#about"
-            className="transition-colors hover:text-[#EA580C]"
-          >
-            About
-          </a>
-          <a
-            href="#contact"
-            className="transition-colors hover:text-[#EA580C]"
-          >
-            Contact
-          </a>
+        {/* Desktop Nav Links — Pill hover states */}
+        <nav className="hidden md:flex items-center gap-1">
+          {navLinks.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              className="rounded-full px-3 py-2 text-[15px] font-semibold text-[#141514] transition-colors hover:bg-[#F3EDE4]"
+            >
+              {link.label}
+            </a>
+          ))}
         </nav>
 
         {/* Right Actions */}
-        <div className="hidden md:flex items-center gap-7">
+        <div className="hidden md:flex items-center gap-5">
           <Link
             href="/login"
-            className="text-[15px] font-semibold text-[#141514] hover:text-[#EA580C] transition-colors"
+            className="text-[15px] font-semibold text-[#141514] transition-colors hover:text-[#444544]"
           >
             Sign in
           </Link>
           <motion.div whileTap={BUTTON_PRESS}>
             <a
               href="#contact"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#181918] px-6 py-2.5 text-[14px] font-bold text-white transition-colors hover:bg-[#2A2B2A] shadow-sm"
+              className="pressable inline-flex items-center gap-1.5 rounded-full bg-[#141514] px-5 min-h-11 text-[15px] font-bold text-white transition-colors hover:bg-[#2A2B2A]"
             >
-              <span>Book a demo</span>
-              <span className="text-sm font-normal">↗</span>
+              <span>Book demo</span>
+              <span className="text-xs font-normal">↗</span>
             </a>
           </motion.div>
         </div>
@@ -75,7 +69,7 @@ export function LandingHeader() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 text-[#141514] hover:text-[#EA580C] cursor-pointer"
+            className="pressable p-2 text-[#141514] cursor-pointer"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -94,50 +88,32 @@ export function LandingHeader() {
               duration: shouldReduceMotion ? 0 : 0.22,
               ease: EASINGS.easeOut,
             }}
-            className="overflow-hidden md:hidden border-b border-black/5 bg-[#FAF7F2] px-6 py-6 space-y-4"
+            className="overflow-hidden md:hidden border-b border-[#E5DFD3]/70 bg-[#FAF7F2] px-6 py-6 space-y-4"
           >
-            <nav className="flex flex-col gap-4 text-base font-semibold text-[#343534]">
-              <a
-                href="#features"
-                onClick={() => setMobileMenuOpen(false)}
-                className="hover:text-[#EA580C]"
-              >
-                Features
-              </a>
-              <a
-                href="#pricing"
-                onClick={() => setMobileMenuOpen(false)}
-                className="hover:text-[#EA580C]"
-              >
-                Pricing
-              </a>
-              <a
-                href="#about"
-                onClick={() => setMobileMenuOpen(false)}
-                className="hover:text-[#EA580C]"
-              >
-                About
-              </a>
-              <a
-                href="#contact"
-                onClick={() => setMobileMenuOpen(false)}
-                className="hover:text-[#EA580C]"
-              >
-                Contact
-              </a>
+            <nav className="flex flex-col gap-1">
+              {navLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-2xl px-4 py-3 text-base font-semibold text-[#141514] transition-colors hover:bg-[#F3EDE4]"
+                >
+                  {link.label}
+                </a>
+              ))}
             </nav>
-            <div className="pt-4 border-t border-black/5 flex flex-col gap-3">
+            <div className="pt-4 border-t border-[#E5DFD3] flex flex-col gap-3">
               <Link
                 href="/signup"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full text-center rounded-full bg-[#EA580C] py-3 text-sm font-bold text-white shadow-sm"
+                className="pressable w-full text-center rounded-full bg-[#EA580C] py-3.5 text-sm font-bold text-white"
               >
                 Start free pilot →
               </Link>
               <a
                 href="#contact"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full text-center rounded-full bg-[#181918] py-3 text-sm font-bold text-white"
+                className="pressable w-full text-center rounded-full bg-[#141514] py-3.5 text-sm font-bold text-white"
               >
                 Book a demo ↗
               </a>
