@@ -2,30 +2,44 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
-import { toast } from "sonner";
 
 import { AuthBrandPanel, AuthSplitLayout, RegisterForm, StepList } from "@/components/auth";
 import { useRegisterMutation } from "@/hooks/use-auth";
-import { describeRequestError, getFieldErrors, ROUTES, type RegisterValues } from "@/lib";
+import { useGeoDetectQuery } from "@/hooks/use-reference";
+import {
+  AUTH_ENDPOINTS,
+  describeRequestError,
+  getFieldErrors,
+  ONBOARDING,
+  ROUTES,
+  useAuthStore,
+  useScopeStore,
+  type RegisterValues,
+} from "@/lib";
+import { CONFIG } from "@/utils/config";
 
-const ONBOARDING_STEPS = [
-  "Create your account",
-  "Confirm your email or phone",
-  "Add fingerprint sign-in or a code app",
-];
+const FALLBACK_DIAL_CODE = "+233";
 
 /** The backend's field names, mapped onto the form's. */
 const FIELD_NAMES: Record<string, keyof RegisterValues> = {
   name: "name",
   business_name: "businessName",
-  identifier: "identifier",
+  identifier: "email",
+  email: "email",
+  phone: "phone",
   password: "password",
+  password_confirmation: "passwordConfirmation",
 };
 
-/** Owner sign-up: step 1 of onboarding. */
+/** Owner sign-up: step 1 of onboarding. Signs straight in, then asks for the confirmation code. */
 export default function RegisterPage() {
   const router = useRouter();
+  const setTokens = useAuthStore((state) => state.setTokens);
+  const setBusinessId = useScopeStore((state) => state.setBusinessId);
   const registerAccount = useRegisterMutation();
+  const geo = useGeoDetectQuery();
+
+  const dialCode = geo.data?.detected_country.dial_code ?? FALLBACK_DIAL_CODE;
 
   const { error, fieldErrors } = useMemo(() => {
     if (!registerAccount.error) return { error: null, fieldErrors: undefined };
@@ -48,13 +62,16 @@ export default function RegisterPage() {
       {
         name: values.name,
         business_name: values.businessName,
-        identifier: values.identifier,
+        identifier: values.email,
+        phone: `${dialCode}${values.phone.replace(/\D/g, "").replace(/^0/, "")}`,
         password: values.password,
+        password_confirmation: values.passwordConfirmation,
       },
       {
-        onSuccess: () => {
-          toast.success("Account created. Sign in to continue.");
-          router.push(ROUTES.SIGN_IN);
+        onSuccess: (result) => {
+          setTokens(result);
+          setBusinessId(result.business_id);
+          router.push(ROUTES.SIGN_UP_VERIFY);
         },
       },
     );
@@ -63,13 +80,17 @@ export default function RegisterPage() {
   return (
     <AuthSplitLayout
       panel={
-        <AuthBrandPanel tone="forest" eyebrow="Step 1 of 3" title={
+        <AuthBrandPanel
+          tone="forest"
+          eyebrow="Step 1 of 3"
+          title={
             <>
               Set up your business <br className="hidden lg:block" />
               in minutes.
             </>
-          }>
-          <StepList steps={ONBOARDING_STEPS} current={0} />
+          }
+        >
+          <StepList steps={[...ONBOARDING.STEPS]} current={0} />
         </AuthBrandPanel>
       }
     >
@@ -78,6 +99,9 @@ export default function RegisterPage() {
         pending={registerAccount.isPending}
         error={error}
         fieldErrors={fieldErrors}
+        dialCode={dialCode}
+        flag={geo.data?.detected_country.flag}
+        googleHref={`${CONFIG.API_BASE_URL}${AUTH_ENDPOINTS.googleRedirect}`}
         signInHref={ROUTES.SIGN_IN}
       />
     </AuthSplitLayout>

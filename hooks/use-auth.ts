@@ -3,10 +3,12 @@
 import { useMutation } from "@tanstack/react-query";
 
 import {
+  confirmVerificationRequest,
   loginRequest,
   mfaChallengeRequest,
   mfaPasskeyOptionsRequest,
   registerRequest,
+  sendVerificationRequest,
 } from "@/services/auth.service";
 
 /** Signs in with an email or phone and a password. */
@@ -27,4 +29,14 @@ export function useMfaChallengeMutation() {
 /** Fetches the passkey options for a pending login's MFA ticket. */
 export function useMfaPasskeyOptionsMutation() {
   return useMutation({ mutationFn: mfaPasskeyOptionsRequest });
+}
+
+/** Sends (or resends) the sign-up confirmation code. */
+export function useSendVerificationMutation() {
+  return useMutation({ mutationFn: sendVerificationRequest });
+}
+
+/** Checks the sign-up confirmation code. */
+export function useConfirmVerificationMutation() {
+  return useMutation({ mutationFn: confirmVerificationRequest });
 }

@@ -61,12 +61,19 @@ export const loginSchema = z.object({
 });
 export type LoginValues = z.infer<typeof loginSchema>;
 
-export const registerSchema = z.object({
-  name: z.string().trim().min(2, "Enter your name"),
-  businessName: z.string().trim().min(2, "Enter your business name"),
-  identifier: identifierSchema,
-  password: passwordSchema,
-});
+export const registerSchema = z
+  .object({
+    name: z.string().trim().min(2, "Enter your full name"),
+    businessName: z.string().trim().min(2, "Enter your business name"),
+    email: emailSchema,
+    phone: z.string().trim().refine(isPhoneNumber, { message: "Enter a valid phone number" }),
+    password: passwordSchema,
+    passwordConfirmation: z.string().min(1, "Type your password again"),
+  })
+  .refine((values) => values.password === values.passwordConfirmation, {
+    path: ["passwordConfirmation"],
+    message: "The two passwords don't match",
+  });
 export type RegisterValues = z.infer<typeof registerSchema>;
 
 /** A one-time backup code, as printed: letters and digits, optionally split by dashes or spaces. */
@@ -123,3 +130,65 @@ export function parseAvailableFactors(
     SUPPORTED_MFA_FACTORS.includes(value as TMfaFactor),
   );
 }
+
+/** A business code: 3-20 capital letters, digits or dashes, not starting or ending with a dash. */
+export const BUSINESS_CODE_REGEX = /^[A-Z0-9](?:[A-Z0-9-]{1,18})[A-Z0-9]$/;
+
+/** Suggests a business code from the business name: "Med Plus Pharmacy" → "MEDPLUS". */
+export function slugifyBusinessCode(name: string): string {
+  const words = name
+    .normalize("NFKD")
+    .replace(/[^A-Za-z0-9\s]/g, "")
+    .toUpperCase()
+    .split(/\s+/)
+    .filter(Boolean);
+  const generic = new Set(["LTD", "LIMITED", "ENTERPRISE", "ENTERPRISES", "VENTURES", "COMPANY", "CO"]);
+  const kept = words.filter((word) => !generic.has(word));
+  return (kept.length > 0 ? kept : words).slice(0, 2).join("").slice(0, 20);
+}
+
+/**
+ * National phone rules per country, keyed by ISO code: how many digits follow the dial code. The
+ * reference API doesn't publish these yet; a country missing here falls back to 7-15 digits.
+ */
+export const PHONE_RULES: Record<string, { digits: number; example: string }> = {
+  GH: { digits: 9, example: "24 123 4567" },
+  NG: { digits: 10, example: "803 123 4567" },
+  KE: { digits: 9, example: "712 345 678" },
+};
+
+/** True when `value` is a valid national number for `countryCode` (a leading 0 is allowed). */
+export function isNationalPhone(value: string, countryCode: string): boolean {
+  const digits = value.replace(/\D/g, "").replace(/^0/, "");
+  const rule = PHONE_RULES[countryCode];
+  return rule ? digits.length === rule.digits : digits.length >= 7 && digits.length <= 15;
+}
+
+/** Store setup: the sign-up's third step. `digitalAddressPattern` comes from the country's record. */
+export function storeSetupSchema(options: { countryCode: string; digitalAddressPattern?: string | null }) {
+  const pattern = options.digitalAddressPattern ? new RegExp(options.digitalAddressPattern) : null;
+  return z.object({
+    countryCode: z.string().length(2, "Choose a country"),
+    businessCode: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(BUSINESS_CODE_REGEX, "Use 3-20 letters, numbers or dashes"),
+    category: z.string().min(1, "Choose what you sell"),
+    region: z.string().min(1, "Choose the region of your main shop"),
+    digitalAddress: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .refine((value) => !value || !pattern || pattern.test(value), {
+        message: "Use the format GA-123-4567",
+      }),
+    phone: z
+      .string()
+      .trim()
+      .refine((value) => !value || isNationalPhone(value, options.countryCode), {
+        message: "Enter a valid phone number for this country",
+      }),
+  });
+}
+export type StoreSetupValues = z.infer<ReturnType<typeof storeSetupSchema>>;

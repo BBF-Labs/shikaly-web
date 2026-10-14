@@ -10,6 +10,7 @@ import {
   getItem,
   STORAGE_KEYS,
   useAuthStore,
+  useScopeStore,
 } from "@/lib";
 import { CONFIG } from "@/utils/config";
 
@@ -41,6 +42,11 @@ Axios.interceptors.request.use(
       const token = getItem<string>(STORAGE_KEYS.ACCESS_TOKEN);
       if (token) {
         requestConfig.headers.Authorization = `Bearer ${token}`;
+      }
+      // The active tenant, chosen on /portal: the backend scopes Row-Level Security to it.
+      const { businessId } = useScopeStore.getState();
+      if (businessId) {
+        requestConfig.headers["X-Business-ID"] = businessId;
       }
     }
     return requestConfig;

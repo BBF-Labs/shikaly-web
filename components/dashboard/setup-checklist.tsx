@@ -1,0 +1,107 @@
+"use client";
+
+import { motion, useReducedMotion } from "framer-motion";
+import { Check, ChevronRight } from "lucide-react";
+
+import { Eyebrow } from "@/components/auth";
+import { EASINGS } from "@/lib";
+import { cn } from "@/lib/utils";
+
+/** One step of getting a new shop going. */
+export interface ISetupTask {
+  id: string;
+  title: string;
+  description: string;
+  done: boolean;
+}
+
+export interface SetupChecklistProps {
+  tasks: ISetupTask[];
+  onSelect: (taskId: string) => void;
+  className?: string;
+}
+
+/** "Get set up": the first-week tasks with a progress meter. Open tasks are tappable. */
+export function SetupChecklist({ tasks, onSelect, className }: SetupChecklistProps) {
+  const reduceMotion = useReducedMotion();
+  const doneCount = tasks.filter((task) => task.done).length;
+  const percent = tasks.length === 0 ? 0 : Math.round((doneCount / tasks.length) * 100);
+
+  return (
+    <section
+      aria-labelledby="setup-title"
+      className={cn("rounded-[1.75rem] bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-7", className)}
+    >
+      <Eyebrow className="text-ember">First week</Eyebrow>
+      <div className="mt-1.5 flex items-baseline justify-between gap-3">
+        <h2 id="setup-title" className="font-display text-xl font-extrabold tracking-tight sm:text-2xl">
+          Get set up
+        </h2>
+        <p className="shrink-0 text-sm font-semibold text-stone">
+          {doneCount} of {tasks.length} done
+        </p>
+      </div>
+
+      <div
+        role="progressbar"
+        aria-label="Setup progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        className="mt-3 h-2 overflow-hidden rounded-full bg-sand"
+      >
+        <motion.div
+          className="h-full rounded-full bg-ember"
+          initial={reduceMotion ? false : { width: 0 }}
+          animate={{ width: `${Math.max(percent, 2)}%` }}
+          transition={{ duration: 0.6, ease: EASINGS.easeOut }}
+        />
+      </div>
+
+      <ul className="mt-5 flex flex-col gap-1.5">
+        {tasks.map((task) => (
+          <li key={task.id}>
+            {task.done ? (
+              <div className="flex items-center gap-3.5 rounded-2xl px-3 py-3">
+                <TaskMark done />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-sm font-semibold text-stone line-through decoration-stone/40">
+                    {task.title}
+                  </span>
+                  <span className="sr-only">Done</span>
+                </span>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onSelect(task.id)}
+                className="pressable flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left outline-none hover:bg-sand focus-visible:ring-4 focus-visible:ring-ember/25"
+              >
+                <TaskMark done={false} />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-sm font-semibold text-charcoal">{task.title}</span>
+                  <span className="text-xs leading-relaxed text-stone">{task.description}</span>
+                </span>
+                <ChevronRight className="size-4 shrink-0 text-stone" aria-hidden="true" />
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function TaskMark({ done }: { done: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "flex size-7 shrink-0 items-center justify-center rounded-full",
+        done ? "bg-mint text-mint-ink" : "border-2 border-dashed border-charcoal/15",
+      )}
+    >
+      {done && <Check className="size-3.5" strokeWidth={3} />}
+    </span>
+  );
+}

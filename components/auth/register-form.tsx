@@ -8,10 +8,13 @@ import { registerSchema, scorePassword, type RegisterValues } from "@/lib";
 
 import { AuthHeading } from "./auth-heading";
 import { FormField, TextInput } from "./form-field";
+import { GoogleButton } from "./google-button";
 import { RequestErrorBanner } from "./notice-banner";
 import { PasswordStrengthMeter } from "./password-strength-meter";
+import { PhoneInput } from "./phone-input";
 import { PillButton } from "./pill-button";
 import { SparkleIcon } from "./sparkle-icon";
+import { TextDivider } from "./text-divider";
 import { PromptLine, TextLink } from "./text-link";
 
 export interface RegisterFormProps {
@@ -20,15 +23,26 @@ export interface RegisterFormProps {
   error?: { title: string; messages: string[] } | null;
   /** Per-field messages from a rejected request, keyed by form field. */
   fieldErrors?: Partial<Record<keyof RegisterValues, string>>;
+  /** The visitor's country dial code (edge-detected, Ghana by default). */
+  dialCode: string;
+  flag?: string | null;
+  googleHref: string;
   signInHref: string;
 }
 
-/** The owner's sign-up form: name, business, email or phone and password, with a strength meter. */
+const FIELD_GRID = "grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:gap-3";
+
+/**
+ * The owner's sign-up: name, business, work email, phone and a confirmed password, or Google.
+ */
 export function RegisterForm({
   onSubmit,
   pending,
   error,
   fieldErrors,
+  dialCode,
+  flag,
+  googleHref,
   signInHref,
 }: RegisterFormProps) {
   const {
@@ -39,7 +53,14 @@ export function RegisterForm({
     formState: { errors },
   } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { name: "", businessName: "", identifier: "", password: "" },
+    defaultValues: {
+      name: "",
+      businessName: "",
+      email: "",
+      phone: "",
+      password: "",
+      passwordConfirmation: "",
+    },
   });
   const password = useWatch({ control, name: "password" });
 
@@ -59,45 +80,62 @@ export function RegisterForm({
             <SparkleIcon className="size-6 sm:size-8 lg:size-7 xl:size-8" />
           </span>
         }
-        description="One account works across all BetaForge apps."
+        description="Free to start. Sell for cash today, add card and MoMo payouts whenever you're ready."
       />
 
-      <form
-        noValidate
-        onSubmit={handleSubmit(onSubmit)}
-        className="mt-4 flex flex-col gap-3.5 sm:mt-6 sm:gap-5 lg:mt-3 lg:gap-2.5 xl:mt-4 xl:gap-3.5"
-      >
-        <FormField label="Your name" htmlFor="name" error={errors.name?.message}>
-          <TextInput
-            id="name"
-            autoComplete="name"
-            placeholder="Ama Mensah"
-            invalid={!!errors.name}
-            {...register("name")}
-          />
-        </FormField>
+      <GoogleButton href={googleHref} className="mt-5 h-11 sm:mt-6 lg:mt-4 xl:mt-5" />
 
-        <FormField label="Business name" htmlFor="businessName" error={errors.businessName?.message}>
-          <TextInput
-            id="businessName"
-            autoComplete="organization"
-            placeholder="Mensah Pharmacy"
-            invalid={!!errors.businessName}
-            {...register("businessName")}
-          />
-        </FormField>
+      <TextDivider className="my-3 lg:my-2.5">or sign up with your email</TextDivider>
 
-        <FormField label="Email or phone" htmlFor="identifier" error={errors.identifier?.message}>
-          <TextInput
-            id="identifier"
-            autoComplete="username"
-            placeholder="+233 24 000 0000"
-            invalid={!!errors.identifier}
-            {...register("identifier")}
-          />
-        </FormField>
+      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3.5 lg:gap-3">
+        <div className={FIELD_GRID}>
+          <FormField label="Full name" htmlFor="name" error={errors.name?.message}>
+            <TextInput
+              id="name"
+              autoComplete="name"
+              placeholder="Ama Mensah"
+              invalid={!!errors.name}
+              {...register("name")}
+            />
+          </FormField>
 
-        <div className="flex flex-col gap-2 lg:gap-1.5 xl:gap-2">
+          <FormField label="Business name" htmlFor="businessName" error={errors.businessName?.message}>
+            <TextInput
+              id="businessName"
+              autoComplete="organization"
+              placeholder="Mensah Pharmacy"
+              invalid={!!errors.businessName}
+              {...register("businessName")}
+            />
+          </FormField>
+        </div>
+
+        <div className={FIELD_GRID}>
+          <FormField label="Work email" htmlFor="email" error={errors.email?.message}>
+            <TextInput
+              id="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              placeholder="ama@mensahpharmacy.com"
+              invalid={!!errors.email}
+              {...register("email")}
+            />
+          </FormField>
+
+          <FormField label="Phone number" htmlFor="phone" error={errors.phone?.message}>
+            <PhoneInput
+              id="phone"
+              dialCode={dialCode}
+              flag={flag}
+              placeholder="24 123 4567"
+              invalid={!!errors.phone}
+              {...register("phone")}
+            />
+          </FormField>
+        </div>
+
+        <div className={FIELD_GRID}>
           <FormField label="Password" htmlFor="password" error={errors.password?.message}>
             <TextInput
               id="password"
@@ -108,11 +146,27 @@ export function RegisterForm({
               {...register("password")}
             />
           </FormField>
-          <PasswordStrengthMeter strength={scorePassword(password)} />
+
+          <FormField
+            label="Confirm password"
+            htmlFor="passwordConfirmation"
+            error={errors.passwordConfirmation?.message}
+          >
+            <TextInput
+              id="passwordConfirmation"
+              type="password"
+              autoComplete="new-password"
+              placeholder="Type it again"
+              invalid={!!errors.passwordConfirmation}
+              {...register("passwordConfirmation")}
+            />
+          </FormField>
         </div>
 
-        <p className="font-body text-xs leading-normal text-stone sm:text-sm sm:leading-relaxed">
-          By continuing you agree to the Terms and Privacy Policy. We&apos;ll send you a code to
+        <PasswordStrengthMeter strength={scorePassword(password)} />
+
+        <p className="font-body text-xs leading-normal text-stone">
+          By continuing you agree to the Terms and Privacy Policy. We&apos;ll send a 6-digit code to
           confirm it&apos;s you.
         </p>
 
@@ -122,13 +176,13 @@ export function RegisterForm({
           type="submit"
           arrow
           pending={pending}
-          className="h-11 text-[0.9375rem] sm:h-13 sm:text-base lg:h-10.5 xl:h-12"
+          className="h-11 text-[0.9375rem] sm:h-12 sm:text-base lg:h-10.5 xl:h-12"
         >
           Create account
         </PillButton>
       </form>
 
-      <PromptLine className="mt-4 sm:mt-6 lg:mt-2.5 xl:mt-4 text-xs sm:text-sm">
+      <PromptLine className="mt-4 text-xs sm:text-sm lg:mt-3">
         Already have a BetaForge account? <TextLink href={signInHref}>Sign in</TextLink>
       </PromptLine>
     </div>

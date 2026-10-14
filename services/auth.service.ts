@@ -3,7 +3,10 @@ import type {
   IAuthTokens,
   IMfaChallengeRequest,
   IRegisterRequest,
+  IRegisterResult,
   ILoginRequest,
+  IVerificationConfirmRequest,
+  IVerificationSendRequest,
   TLoginResult,
 } from "@/interface";
 import { AUTH_ENDPOINTS } from "@/lib";
@@ -16,8 +19,22 @@ export async function loginRequest(body: ILoginRequest): Promise<TLoginResult> {
 }
 
 /** `POST /v1/auth/register` — opens the owner's account and business. */
-export async function registerRequest(body: IRegisterRequest): Promise<unknown> {
-  const res = await Axios.post<IApiEnvelope<unknown>>(AUTH_ENDPOINTS.register, body);
+export async function registerRequest(body: IRegisterRequest): Promise<IRegisterResult> {
+  const res = await Axios.post<IApiEnvelope<IRegisterResult>>(AUTH_ENDPOINTS.register, body);
+  return res.data.data;
+}
+
+/** `POST /v1/auth/verify/send` (planned) — sends the sign-up code by email or SMS; also resends. */
+export async function sendVerificationRequest(body: IVerificationSendRequest): Promise<unknown> {
+  const res = await Axios.post<IApiEnvelope<unknown>>(AUTH_ENDPOINTS.verifySend, body);
+  return res.data.data;
+}
+
+/** `POST /v1/auth/verify` (planned) — checks the sign-up code. */
+export async function confirmVerificationRequest(
+  body: IVerificationConfirmRequest,
+): Promise<unknown> {
+  const res = await Axios.post<IApiEnvelope<unknown>>(AUTH_ENDPOINTS.verifyConfirm, body);
   return res.data.data;
 }
 

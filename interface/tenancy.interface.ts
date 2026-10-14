@@ -1,0 +1,51 @@
+/**
+ * Businesses and branches. `/v1/businesses/**` is a 501 stub on the backend today, so these are
+ * hand-written from the onboarding spec (§21.2-21.3): confirm them against a real response when
+ * MOD-TEN lands.
+ */
+
+/** The role a person holds in one business, as the portal and the header show it. */
+export type TMembershipRole =
+  | "owner"
+  | "business_administrator"
+  | "manager"
+  | "cashier"
+  | "stock_clerk";
+
+/** One business the signed-in person belongs to (`GET /v1/businesses`). */
+export interface IBusinessMembership {
+  id: string;
+  name: string;
+  business_code: string | null;
+  category: string | null;
+  country_code: string | null;
+  currency: string | null;
+  role: TMembershipRole;
+  branch_count: number;
+  /** Set when the role is tied to one branch (a cashier), so the header shows it read-only. */
+  branch_id: string | null;
+  /** False until the store setup step has been saved. */
+  setup_complete: boolean;
+}
+
+export interface IBranch {
+  id: string;
+  name: string;
+  is_main: boolean;
+  region: string | null;
+  digital_address: string | null;
+}
+
+/** `PUT /v1/businesses/{business}`: the sign-up's store setup step. */
+export interface IStoreSetupRequest {
+  country_code: string;
+  currency: string;
+  business_code: string;
+  category: string;
+  phone: string | null;
+  /** Fills in the Main Branch registration created (`is_main = true`). */
+  main_branch: {
+    region: string;
+    digital_address: string | null;
+  };
+}
