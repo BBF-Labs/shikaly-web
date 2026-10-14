@@ -22,13 +22,13 @@ export function ProductPreview() {
   const [activeTab, setActiveTab] = useState<TTab>("pos");
 
   return (
-    <div className="relative mx-auto max-w-6xl rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-black/40 p-4 sm:p-8 backdrop-blur-2xl shadow-2xl shadow-black/60">
+    <div className="relative mx-auto max-w-6xl rounded-3xl border border-white/1 bg-linear-to-b from-white/4 to-black/40 p-4 sm:p-8 backdrop-blur-2xl shadow-2xl shadow-black/60">
       {/* Background glow highlights */}
       <div className="absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-96 rounded-full bg-emerald-500/15 blur-[100px] pointer-events-none" />
       <div className="absolute -bottom-24 right-1/4 h-72 w-96 rounded-full bg-teal-500/10 blur-[100px] pointer-events-none" />
 
       {/* Tabs navigation */}
-      <div className="relative z-10 flex flex-wrap items-center justify-center gap-2 sm:gap-3 pb-6 border-b border-white/[0.08]">
+      <div className="relative z-10 flex flex-wrap items-center justify-center gap-2 sm:gap-3 pb-6 border-b border-white/8">
         {[
           { id: "pos", label: "Offline-First POS", icon: ShoppingCart },
           { id: "inventory", label: "Multi-Branch Inventory", icon: Layers },
@@ -45,7 +45,7 @@ export function ProductPreview() {
                 "flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium transition-all",
                 isActive
                   ? "bg-white/15 text-white shadow-lg shadow-black/20 border border-white/20"
-                  : "text-muted-foreground hover:bg-white/[0.05] hover:text-white border border-transparent",
+                  : "text-muted-foreground hover:bg-white/5 hover:text-white border border-transparent",
               )}
             >
               <Icon className={cn("h-4 w-4", isActive ? "text-emerald-400" : "text-muted-foreground")} />
@@ -59,8 +59,8 @@ export function ProductPreview() {
       {activeTab === "pos" && (
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left: Cart & Register */}
-          <div className="lg:col-span-7 rounded-2xl border border-white/[0.08] bg-black/40 p-5 backdrop-blur-xl">
-            <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+          <div className="lg:col-span-7 rounded-2xl border border-white/8 bg-black/40 p-5 backdrop-blur-xl">
+            <div className="flex items-center justify-between pb-4 border-b border-white/8">
               <div className="flex items-center gap-2.5">
                 <div className="h-3 w-3 rounded-full bg-emerald-400 animate-pulse" />
                 <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -82,7 +82,7 @@ export function ProductPreview() {
               ].map((item, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/[0.05]"
+                  className="flex items-center justify-between p-3 rounded-xl bg-white/2 border border-white/2"
                 >
                   <div className="flex items-center gap-3">
                     <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-xs font-bold text-emerald-400 font-mono">
@@ -101,7 +101,7 @@ export function ProductPreview() {
             </div>
 
             {/* Total Breakdown */}
-            <div className="mt-6 pt-4 border-t border-white/[0.08] space-y-2 text-xs text-muted-foreground font-mono">
+            <div className="mt-6 pt-4 border-t border-white/8 space-y-2 text-xs text-muted-foreground font-mono">
               <div className="flex justify-between">
                 <span>Subtotal (3 items)</span>
                 <span className="text-white">GH₵ 202.00</span>
@@ -110,7 +110,7 @@ export function ProductPreview() {
                 <span>GRA E-VAT (15%) + NHIL/GETFund</span>
                 <span className="text-white">GH₵ 30.30</span>
               </div>
-              <div className="flex justify-between text-base font-bold text-white pt-2 border-t border-white/[0.08]">
+              <div className="flex justify-between text-base font-bold text-white pt-2 border-t border-white/8">
                 <span>Total Due</span>
                 <span className="text-emerald-400">GH₵ 232.30</span>
               </div>
@@ -129,9 +129,9 @@ export function ProductPreview() {
           </div>
 
           {/* Right: Live E-VAT Receipt Preview */}
-          <div className="lg:col-span-5 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 backdrop-blur-xl flex flex-col justify-between">
+          <div className="lg:col-span-5 rounded-2xl border border-white/8 bg-white/2 p-5 backdrop-blur-xl flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+              <div className="flex items-center justify-between pb-3 border-b border-white/8">
                 <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                   <Receipt className="h-3.5 w-3.5 text-teal-400" />
                   GRA Compliant Fiscal Receipt
@@ -141,7 +141,7 @@ export function ProductPreview() {
                 </Badge>
               </div>
 
-              <div className="mt-4 p-4 rounded-xl bg-black/60 border border-white/[0.05] font-mono text-xs space-y-3">
+              <div className="mt-4 p-4 rounded-xl bg-black/60 border border-white/5 font-mono text-xs space-y-3">
                 <div className="text-center pb-2 border-b border-dashed border-white/20">
                   <p className="font-bold text-sm text-white">SHIKALY SUPERMARKET</p>
                   <p className="text-[11px] text-muted-foreground">TIN: C0004918274 · Osu Branch</p>
@@ -183,8 +183,8 @@ export function ProductPreview() {
               { branch: "Osu Flagship Mart", stockUnits: "8,420", lowStock: 0, value: "GH₵ 289,450" },
               { branch: "Kumasi Adum Depot", stockUnits: "22,110", lowStock: 5, value: "GH₵ 780,200" },
             ].map((b, i) => (
-              <div key={i} className="p-4 rounded-2xl border border-white/[0.08] bg-black/40 backdrop-blur-xl">
-                <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+              <div key={i} className="p-4 rounded-2xl border border-white/8 bg-black/40 backdrop-blur-xl">
+                <div className="flex items-center justify-between pb-3 border-b border-white/8">
                   <span className="text-xs font-semibold text-white flex items-center gap-1.5">
                     <Building className="h-3.5 w-3.5 text-emerald-400" />
                     {b.branch}
@@ -213,11 +213,11 @@ export function ProductPreview() {
             ))}
           </div>
 
-          <div className="p-4 rounded-2xl border border-white/[0.08] bg-black/40 backdrop-blur-xl">
+          <div className="p-4 rounded-2xl border border-white/8 bg-black/40 backdrop-blur-xl">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
               Stock Transfer & Inter-Branch Rebalancing
             </h4>
-            <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/[0.05] text-xs">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-white/2 border border-white/5 text-xs">
               <span className="text-white font-medium">Transfer 50 cartons Gino Tomato Paste (70g)</span>
               <div className="flex items-center gap-3">
                 <span className="text-muted-foreground">From Kumasi Adum → Osu Flagship</span>
@@ -233,7 +233,7 @@ export function ProductPreview() {
       {/* Tab 3: Paystack & MoMo Engine */}
       {activeTab === "payments" && (
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="p-5 rounded-2xl border border-white/[0.08] bg-black/40 backdrop-blur-xl space-y-4">
+          <div className="p-5 rounded-2xl border border-white/8 bg-black/40 backdrop-blur-xl space-y-4">
             <h4 className="text-sm font-semibold text-white flex items-center gap-2">
               <Smartphone className="h-4 w-4 text-emerald-400" />
               Automated MoMo Prompt Dispatch
@@ -248,7 +248,7 @@ export function ProductPreview() {
                 { network: "AT Money", status: "Active (Prompt in ~3.2s)", color: "text-blue-400" },
                 { network: "Ghana GH-Link & Visa / MC", status: "Paystack Terminal POS Ready", color: "text-emerald-400" },
               ].map((net, i) => (
-                <div key={i} className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.02] border border-white/[0.05] text-xs">
+                <div key={i} className="flex items-center justify-between p-2.5 rounded-xl bg-white/2 border border-white/5 text-xs">
                   <span className="font-medium text-white">{net.network}</span>
                   <span className={cn("text-[11px] font-mono", net.color)}>{net.status}</span>
                 </div>
@@ -256,7 +256,7 @@ export function ProductPreview() {
             </div>
           </div>
 
-          <div className="p-5 rounded-2xl border border-white/[0.08] bg-black/40 backdrop-blur-xl space-y-4">
+          <div className="p-5 rounded-2xl border border-white/8 bg-black/40 backdrop-blur-xl space-y-4">
             <h4 className="text-sm font-semibold text-white flex items-center gap-2">
               <Clock className="h-4 w-4 text-teal-400" />
               Next-Morning Settlement Ledger
@@ -264,7 +264,7 @@ export function ProductPreview() {
             <p className="text-xs text-muted-foreground leading-relaxed">
               Every cedi collected through MoMo and cards is automatically consolidated at 11:59 PM and swept directly into your designated Ghanaian bank account (Stanbic, Ecobank, GCB, CalBank, etc.) with zero reconciliation discrepancies.
             </p>
-            <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.05] font-mono text-xs space-y-2">
+            <div className="p-4 rounded-xl bg-white/2 border border-white/5 font-mono text-xs space-y-2">
               <div className="flex justify-between text-muted-foreground">
                 <span>Yesterday Settlement</span>
                 <span className="text-white">GH₵ 18,450.00</span>
@@ -273,7 +273,7 @@ export function ProductPreview() {
                 <span>Processing Fees</span>
                 <span className="text-white">- GH₵ 184.50 (1%)</span>
               </div>
-              <div className="flex justify-between text-emerald-400 font-bold pt-2 border-t border-white/[0.08]">
+              <div className="flex justify-between text-emerald-400 font-bold pt-2 border-t border-white/8">
                 <span>Net Bank Deposit</span>
                 <span>GH₵ 18,265.50 (Settled)</span>
               </div>
@@ -285,8 +285,8 @@ export function ProductPreview() {
       {/* Tab 4: Immutable Ledger */}
       {activeTab === "ledger" && (
         <div className="mt-8 space-y-4">
-          <div className="p-5 rounded-2xl border border-white/[0.08] bg-black/40 backdrop-blur-xl">
-            <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+          <div className="p-5 rounded-2xl border border-white/8 bg-black/40 backdrop-blur-xl">
+            <div className="flex items-center justify-between pb-3 border-b border-white/8">
               <div>
                 <h4 className="text-sm font-semibold text-white">Double-Entry Append-Only Journal</h4>
                 <p className="text-xs text-muted-foreground">64-bit integer pesewas precision with SHA-256 cryptographic chaining (SRS-LED-FR-001).</p>
@@ -299,7 +299,7 @@ export function ProductPreview() {
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-left text-xs font-mono">
                 <thead>
-                  <tr className="text-muted-foreground border-b border-white/[0.08]">
+                  <tr className="text-muted-foreground border-b border-white/8">
                     <th className="py-2">Entry ID</th>
                     <th className="py-2">Account</th>
                     <th className="py-2">Debit (Pesewas)</th>
@@ -307,7 +307,7 @@ export function ProductPreview() {
                     <th className="py-2">Balance</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.05] text-white">
+                <tbody className="divide-y divide-white/5 text-white">
                   <tr>
                     <td className="py-2 text-muted-foreground">#JRNL-89101</td>
                     <td className="py-2">1010 Cash & MoMo Clearing</td>

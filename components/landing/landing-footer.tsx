@@ -1,26 +1,131 @@
 import React from "react";
 import Link from "next/link";
+import { ShikalyLogo } from "@/components/brand/shikaly-logo";
 
 export function LandingFooter() {
   return (
-    <footer className="w-full bg-[#FAF7F2] border-t border-black/5 py-12">
-      <div className="mx-auto max-w-7xl px-6 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-[#666766]">
-        <div>
-          © {new Date().getFullYear()} BetaForge Labs. Shikaly is a BetaForge product.
+    <footer className="bg-[#0B3A24] text-[#FAF7F2]/75 border-t border-white/10">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:px-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
+        
+        {/* Brand Column */}
+        <div className="flex flex-col gap-4">
+          <Link aria-label="Shikaly home" className="w-fit" href="/">
+            <ShikalyLogo size="lg" inverse={true} diamondColor="#EA580C" />
+          </Link>
+          <p className="max-w-72.5 text-sm leading-relaxed text-balance text-[#FAF7F2]/80">
+            The retail till and inventory engine built for Ghana. Keep selling
+            when the internet goes off, track your stock, and collect payments
+            directly to your wallet.
+          </p>
+          <p className="flex items-center gap-2 text-xs text-[#FAF7F2]/80">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-[#27FB6B] animate-pulse" />
+            Live in Ghana · Works 100% Offline
+          </p>
         </div>
 
-        <div className="flex items-center gap-6 font-medium">
-          <Link href="/privacy" className="hover:text-[#EA580C] transition-colors">
-            Privacy
-          </Link>
-          <span>·</span>
-          <Link href="/terms" className="hover:text-[#EA580C] transition-colors">
-            Terms
-          </Link>
-          <span>·</span>
-          <Link href="/security" className="hover:text-[#EA580C] transition-colors">
-            Security
-          </Link>
+        {/* 4 Navigation Columns */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
+          {/* Column 1: Product */}
+          <nav aria-label="Product" className="flex flex-col gap-2.5 text-sm">
+            <p className="mb-1 text-xs font-semibold tracking-wide text-[#FAF7F2] uppercase">
+              Product
+            </p>
+            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#features">
+              POS till
+            </a>
+            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#features">
+              Offline checkout
+            </a>
+            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#features">
+              Mobile money
+            </a>
+            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#features">
+              Stock &amp; expiry
+            </a>
+            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#features">
+              Multi-branch
+            </a>
+          </nav>
+
+          {/* Column 2: What you sell */}
+          <nav aria-label="What you sell" className="flex flex-col gap-2.5 text-sm">
+            <p className="mb-1 text-xs font-semibold tracking-wide text-[#FAF7F2] uppercase">
+              What you sell
+            </p>
+            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#industries">
+              Pharmacy &amp; Chemist
+            </a>
+            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#industries">
+              Retail &amp; Boutique
+            </a>
+            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#industries">
+              Supermarket
+            </a>
+            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#industries">
+              Student seller
+            </a>
+            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#industries">
+              Hardware shop
+            </a>
+          </nav>
+
+          {/* Column 3: Company */}
+          <nav aria-label="Company" className="flex flex-col gap-2.5 text-sm">
+            <p className="mb-1 text-xs font-semibold tracking-wide text-[#FAF7F2] uppercase">
+              Company
+            </p>
+            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#pricing">
+              Pricing
+            </a>
+            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#about">
+              Why Shikaly
+            </a>
+            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#about">
+              About us
+            </a>
+            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#about">
+              Promises
+            </a>
+            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#contact">
+              Contact us
+            </a>
+          </nav>
+
+          {/* Column 4: Resources */}
+          <nav aria-label="Resources" className="flex flex-col gap-2.5 text-sm">
+            <p className="mb-1 text-xs font-semibold tracking-wide text-[#FAF7F2] uppercase">
+              Resources
+            </p>
+            <Link className="w-fit transition-colors hover:text-[#EA580C]" href="/security">
+              Security
+            </Link>
+            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#features">
+              Hardware setup
+            </a>
+            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#contact">
+              Help center
+            </a>
+            <Link className="w-fit transition-colors hover:text-[#EA580C]" href="/signup">
+              Switch to Shikaly
+            </Link>
+            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#contact">
+              Accra office
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      {/* Bottom Sub-footer */}
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-5 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-12">
+          <span>© {new Date().getFullYear()} Shikaly. A BetaForge Labs product.</span>
+          <nav aria-label="Legal" className="flex flex-wrap gap-5">
+            <Link className="transition-colors hover:text-[#EA580C]" href="/privacy">Privacy</Link> {/* // * */}
+            <Link className="transition-colors hover:text-[#EA580C]" href="/terms">Terms</Link> {/* // * */}
+            <Link className="transition-colors hover:text-[#EA580C]" href="/cookies">Cookies</Link> {/* // * */}
+            <Link className="transition-colors hover:text-[#EA580C]" href="/security">Security</Link>
+            <Link className="transition-colors hover:text-[#EA580C]" href="/status">Status</Link> {/* // * */}
+          </nav>
         </div>
       </div>
     </footer>

@@ -3,65 +3,60 @@
 import React from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { IMAGES } from "@/lib/assets";
+import { PAYMENT_METHODS } from "@/lib/assets";
 import { EASINGS } from "@/lib/motion";
 
 export function PaymentBar() {
   const shouldReduceMotion = useReducedMotion();
 
   const partners = [
-    { name: "Paystack", icon: null },
-    { name: "MTN MoMo", icon: IMAGES.PAYMENTS.MTN_MOMO },
-    { name: "Telecel Cash", icon: IMAGES.PAYMENTS.TELECEL_CASH },
-    { name: "AirtelTigo Money", icon: IMAGES.PAYMENTS.AIRTELTIGO_MONEY },
-    { name: "Cards", icon: IMAGES.PAYMENTS.VISA },
+    { name: "MTN MoMo", icon: PAYMENT_METHODS.MTN_MOMO },
+    { name: "Telecel Cash", icon: PAYMENT_METHODS.TELECEL_CASH },
+    { name: "AirtelTigo Money", icon: PAYMENT_METHODS.AIRTELTIGO_MONEY },
+    { name: "Visa", icon: PAYMENT_METHODS.VISA },
+    { name: "Mastercard", icon: PAYMENT_METHODS.MASTERCARD },
   ];
 
   return (
-    <section className="py-12 border-y border-black/5 bg-[#FAF7F2]">
-      <div className="mx-auto max-w-7xl px-6 lg:px-12 text-center">
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4, ease: EASINGS.easeOut }}
-          className="text-xs font-bold uppercase tracking-widest text-[#787978] mb-6"
-        >
-          Get paid your customers&apos; favourite way
-        </motion.p>
-
+    <section className="py-5 bg-[#0B3A24] text-[#FAF7F2]">
+      <div className="mx-auto max-w-7xl px-6 lg:px-12">
         <motion.div
-          initial={{ opacity: 0, transform: shouldReduceMotion ? "translateY(0)" : "translateY(10px)" }}
+          initial={{
+            opacity: 0,
+            transform: shouldReduceMotion ? "translateY(0)" : "translateY(8px)",
+          }}
           whileInView={{ opacity: 1, transform: "translateY(0)" }}
           viewport={{ once: true }}
           transition={{ duration: 0.45, ease: EASINGS.easeOut }}
-          className="flex flex-wrap items-center justify-center gap-x-6 sm:gap-x-10 gap-y-4 text-lg sm:text-xl font-extrabold text-[#191A19]"
+          className="flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-6 gap-y-3"
         >
+          {/* Eyebrow label */}
+          <span className="text-sm font-semibold tracking-[0.12em] text-[#EA580C] uppercase mr-2">
+            Buyers Pay With
+          </span>
+
           {partners.map((partner, index) => (
             <React.Fragment key={partner.name}>
-              <motion.div
-                whileHover={shouldReduceMotion ? {} : { transform: "translateY(-1px)" }}
-                transition={{ duration: 0.16, ease: EASINGS.easeOut }}
-                className="inline-flex items-center gap-2 hover:text-[#EA580C] transition-colors cursor-default"
-              >
-                {partner.icon && (
-                  <span className="relative w-5 h-5 flex items-center justify-center shrink-0">
-                    <Image
-                      src={partner.icon}
-                      alt={partner.name}
-                      width={20}
-                      height={20}
-                      className="object-contain"
-                    />
-                  </span>
-                )}
-                <span>{partner.name}</span>
-              </motion.div>
-              {index < partners.length - 1 && (
-                <span className="text-[#EA580C] text-sm select-none" aria-hidden="true">
-                  ✦
+              {index > 0 && (
+                <span
+                  className="text-white/20 text-sm select-none"
+                  aria-hidden="true"
+                >
+                  ·
                 </span>
               )}
+              <div className="inline-flex items-center gap-2 text-base sm:text-lg font-extrabold text-[#FAF7F2]">
+                <span className="relative w-6 h-6 flex items-center justify-center shrink-0">
+                  <Image
+                    src={partner.icon}
+                    alt={partner.name}
+                    width={24}
+                    height={24}
+                    className="object-contain brightness-0 invert"
+                  />
+                </span>
+                <span>{partner.name}</span>
+              </div>
             </React.Fragment>
           ))}
         </motion.div>
