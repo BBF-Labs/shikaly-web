@@ -9,5 +9,6 @@ export * from "./pricing-calculator";
 export * from "./pricing-section";
 export * from "./about-section";
 export * from "./contact-section";
+export * from "./heroic-cta";
 export * from "./whatsapp-pill";
 export * from "./landing-footer";

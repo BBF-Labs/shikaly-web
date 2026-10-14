@@ -11,6 +11,7 @@ import {
   PricingSection,
   AboutSection,
   ContactSection,
+  HeroicCTA,
   WhatsAppPill,
   LandingFooter,
 } from "@/components/landing";
@@ -57,6 +58,9 @@ export default function LandingPage() {
 
         {/* 10. Book a Demo Form + WhatsApp Connect */}
         <ContactSection />
+
+        {/* 11. Heroic Pre-Footer CTA Banner */}
+        <HeroicCTA />
       </main>
 
       {/* Floating WhatsApp Quick-Chat Action */}
