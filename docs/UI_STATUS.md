@@ -14,6 +14,9 @@ for commands and checks.
 
 | Route | Status | Notes |
 |---|---|---|
+| `/login` | Live UI | Sign-in (email or phone + password) against `POST /v1/auth/login`, with passkey and cashier-PIN entry points; MFA logins continue to `/verify`. |
+| `/signup` | Live UI | Owner sign-up (step 1 of 3) against `POST /v1/auth/register`, with a password strength meter. Steps 2–3 not built yet. |
+| `/verify` | Live UI | Second sign-in step: code-app code, backup code or passkey against `POST /v1/auth/mfa/challenge`. |
 | `/` | Live | "WE LAUNCH SOON!" responsive landing page with Hero, live countdown timer, interactive product preview, feature grid, launch roadmap, early-access waitlist form, FAQ, header, and footer. |
 
 ## Primitives & Design System

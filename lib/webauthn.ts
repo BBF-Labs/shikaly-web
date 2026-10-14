@@ -15,7 +15,7 @@ import type { IPasskeyAssertion, IPasskeyCredential } from "@/interface";
  * - **Registration** (`/profile`): `POST /v1/me/passkeys/options` → `registerPasskey` runs
  *   `navigator.credentials.create()` → `POST /v1/me/passkeys` validates the `{ id, rawId, type,
  *   response }` credential.
- * - **Sign-in verification** (`/auth/mfa`, after the password): `POST /v1/auth/mfa/passkey-options`
+ * - **Sign-in verification** (`/verify`, after the password): `POST /v1/auth/mfa/passkey-options`
  *   (with the `mfa_ticket`) → `authenticateWithPasskey` runs `navigator.credentials.get()` →
  *   `POST /v1/auth/mfa/challenge` with `factor: "passkey"` and the assertion as `credential`.
  *
@@ -26,7 +26,7 @@ import type { IPasskeyAssertion, IPasskeyCredential } from "@/interface";
 /** Why a passkey ceremony failed, in words a person can act on. */
 export type TPasskeyErrorReason = "cancelled" | "unsupported" | "already-registered" | "failed";
 
-/** Which ceremony failed: adding a passkey (`/profile`) or signing in with one (`/auth/mfa`). */
+/** Which ceremony failed: adding a passkey (`/profile`) or signing in with one (`/verify`). */
 export type TPasskeyCeremony = "register" | "authenticate";
 
 export const PASSKEY_ERROR_MESSAGES: Record<TPasskeyErrorReason, string> = {

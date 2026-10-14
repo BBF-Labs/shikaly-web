@@ -15,6 +15,12 @@ export const SEARCH = {
 export const ROUTES = {
   /** Where the root page and home link land. */
   LANDING: "/",
+  SIGN_IN: "/login",
+  SIGN_UP: "/signup",
+  MFA: "/verify",
+  CASHIER_PIN_SIGN_IN: "/login/pin",
+  FORGOT_PASSWORD: "/forgot-password",
+  CONTACT: "/#contact",
   WAITLIST: "#waitlist",
   FEATURES: "#features",
   ROADMAP: "#roadmap",
@@ -33,5 +39,6 @@ export const PUBLIC_INFO = {
   SUPPORT_EMAIL: "hello@shikaly.com",
   SITE_NAME: "Shikaly",
   SUITE_NAME: "BetaForge Business Suite",
+  COMPANY_NAME: "BetaForge Labs",
   LAUNCH_TARGET: "Q1 2027",
 } as const;

@@ -74,6 +74,24 @@
   --color-ink-3: var(--ink-3);
   --color-ink-body: var(--ink-body);
   --color-ink-disabled: var(--ink-disabled);
+
+  /* Account screens (sign-in, sign-up, MFA): one light palette, independent of the app theme. */
+  --font-display: var(--font-sans);
+  --font-body: var(--font-dm-sans);
+  --color-cream: var(--cream);
+  --color-ember: var(--ember);
+  --color-ember-hover: var(--ember-hover);
+  --color-ember-soft: var(--ember-soft);
+  --color-forest: var(--forest);
+  --color-forest-raised: var(--forest-raised);
+  --color-forest-muted: var(--forest-muted);
+  --color-mint: var(--mint);
+  --color-mint-ink: var(--mint-ink);
+  --color-charcoal: var(--charcoal);
+  --color-stone: var(--stone);
+  --color-sand: var(--sand);
+  --color-alert-soft: var(--alert-soft);
+  --color-alert-ink: var(--alert-ink);
 }
 
 
@@ -150,6 +168,22 @@
   --ink-3: #667085;
   --ink-body: #344054;
   --ink-disabled: #98A2B3;
+
+  /* Account screens */
+  --cream: #FFF7EE;
+  --ember: #EE6A00;
+  --ember-hover: #D85F00;
+  --ember-soft: #FFE4C8;
+  --forest: #115E4C;
+  --forest-raised: #1F6B5A;
+  --forest-muted: #A8CFC2;
+  --mint: #DFF3EA;
+  --mint-ink: #0F5A47;
+  --charcoal: #1D1E1B;
+  --stone: #6E6A64;
+  --sand: #F8F5EF;
+  --alert-soft: #FDE6E1;
+  --alert-ink: #C2412D;
 }
 
 .dark {

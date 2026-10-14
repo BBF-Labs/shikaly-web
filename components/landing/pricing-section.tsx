@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { Sprout, Rocket, Building2, Check, ArrowRight } from "lucide-react";
-import { EASINGS, BUTTON_PRESS } from "@/lib/motion";
+import { EASINGS, BUTTON_PRESS } from "@/lib";
 
 export function PricingSection() {
   const shouldReduceMotion = useReducedMotion();

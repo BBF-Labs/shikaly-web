@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { Store, ArrowLeft } from "lucide-react";
-import { BrandLockup } from "@/components/layout/brand-lockup";
-import { SPRINGS, BUTTON_PRESS } from "@/lib/motion";
+import { BrandLockup } from "@/components/layout";
+import { SPRINGS, BUTTON_PRESS } from "@/lib";
 
 export default function CashierPinLoginPage() {
   const router = useRouter();

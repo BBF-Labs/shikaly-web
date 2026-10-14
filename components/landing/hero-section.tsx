@@ -9,7 +9,7 @@ import {
   ArrowRight,
   BarChart3,
 } from "lucide-react";
-import { EASINGS, SPRINGS, BUTTON_PRESS } from "@/lib/motion";
+import { EASINGS, SPRINGS, BUTTON_PRESS } from "@/lib";
 import { IMAGES } from "@/lib/assets";
 
 export function HeroSection() {

@@ -11,7 +11,7 @@ import {
   Lock,
   BarChart3
 } from "lucide-react";
-import { EASINGS } from "@/lib/motion";
+import { EASINGS } from "@/lib";
 
 /* ─── Transformation rows: Old pain → Shikaly solution ─── */
 const transformations = [

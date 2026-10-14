@@ -3,9 +3,9 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { BrandLockup } from "@/components/layout/brand-lockup";
+import { BrandLockup } from "@/components/layout";
 import { Menu, X } from "lucide-react";
-import { EASINGS, BUTTON_PRESS } from "@/lib/motion";
+import { EASINGS, BUTTON_PRESS } from "@/lib";
 
 export function LandingHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
