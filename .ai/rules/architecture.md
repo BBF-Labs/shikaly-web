@@ -23,6 +23,7 @@ Governs: `app/**`, `components/**`, `hooks/**`, `interface/**`, `services/**`, `
 shikaly-web/
 ├── app/                  # Pure Next.js route files only: page.tsx, layout.tsx, loading.tsx
 ├── components/
+│   ├── auth/             # Account screens (sign-in, sign-up, MFA): layouts, forms, their own light palette
 │   ├── dashboard/        # Route containers (read/write managers) and domain UI sections
 │   ├── layout/           # Global header, sidebar, navigation, access guards
 │   ├── pos/              # Point of sale cart, barcode listener, tender modals
@@ -43,3 +44,13 @@ shikaly-web/
 3. **Table State in URL**: Search queries, filters, and pagination are stored in URL search parameters via `nuqs` and `useTableUrlState` so URLs remain shareable and state survives page reload.
 4. **Offline Queue with Idempotency**: Offline writes (sales, shifts) queue in local storage with client-generated UUID idempotency keys before sync (SRS-SYN-FR-003, SRS-SYN-FR-007).
 5. **No Floating Point Money**: Monetary values are displayed from integer pesewas (`minor units`) divided by 100 for display (e.g. `1050 pesewas -> GHS 10.50`). Never do math with raw floats.
+
+### Account screens (`app/(auth)/**`, `components/auth/`)
+
+The sign-in, sign-up and MFA screens use their own light palette (`cream`, `ember`, `forest`, `mint`,
+`charcoal`, `stone`, … in `app/globals.css`) and fonts (`font-display` Bricolage Grotesque, `font-body`
+DM Sans), independent of the app's light/dark theme — the root layout defaults to dark, and these
+screens must stay light. Build them from `components/auth/` (imported through its barrel), not the
+shadcn `components/ui/` inputs, whose `dark:` variants would leak in. The auth request and response
+types in `interface/auth.interface.ts` are hand-written (`identifier` for email-or-phone is a guess):
+confirm them against the backend when its spec publishes the routes.

@@ -10,11 +10,17 @@ export function LandingFooter() {
         </div>
 
         <div className="flex items-center gap-6 font-medium">
-          <Link href="/privacy" className="hover:text-[#EA580C] transition-colors">
+          <Link
+            href="/privacy" // *
+            className="hover:text-[#EA580C] transition-colors"
+          >
             Privacy
           </Link>
           <span>·</span>
-          <Link href="/terms" className="hover:text-[#EA580C] transition-colors">
+          <Link
+            href="/terms" // *
+            className="hover:text-[#EA580C] transition-colors"
+          >
             Terms
           </Link>
           <span>·</span>

@@ -3,7 +3,7 @@
 import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Lock, Landmark, FileText } from "lucide-react";
-import { EASINGS } from "@/lib/motion";
+import { EASINGS } from "@/lib";
 
 export function AboutSection() {
   const shouldReduceMotion = useReducedMotion();

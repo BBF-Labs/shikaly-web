@@ -19,7 +19,7 @@ import {
   CheckCircle2,
   Sparkles,
 } from "lucide-react";
-import { EASINGS, SPRINGS } from "@/lib/motion";
+import { EASINGS, SPRINGS } from "@/lib";
 
 type FilterTab = "all" | "coming_soon" | "smart_helper";
 

@@ -11,7 +11,7 @@ import {
   AlertCircle,
   Check,
 } from "lucide-react";
-import { EASINGS, SPRINGS, BUTTON_PRESS } from "@/lib/motion";
+import { EASINGS, SPRINGS, BUTTON_PRESS } from "@/lib";
 
 export function HeroSection() {
   const shouldReduceMotion = useReducedMotion();

@@ -16,8 +16,8 @@ import {
   MessageSquare,
   Plus,
 } from "lucide-react";
-import { BrandLockup } from "@/components/layout/brand-lockup";
-import { EASINGS, BUTTON_PRESS } from "@/lib/motion";
+import { BrandLockup } from "@/components/layout";
+import { EASINGS, BUTTON_PRESS } from "@/lib";
 
 export default function SecuritySettingsPage() {
   const shouldReduceMotion = useReducedMotion();
@@ -75,7 +75,7 @@ export default function SecuritySettingsPage() {
             </div>
             <nav className="space-y-1.5 text-sm font-bold">
               <Link
-                href="/profile"
+                href="/profile" // *
                 className="flex items-center gap-3 px-4 py-2.5 rounded-full text-[#555655] hover:bg-black/5 transition-colors"
               >
                 <User className="w-4 h-4" />
@@ -86,14 +86,14 @@ export default function SecuritySettingsPage() {
                 <span>Security</span>
               </div>
               <Link
-                href="/devices"
+                href="/devices" // *
                 className="flex items-center gap-3 px-4 py-2.5 rounded-full text-[#555655] hover:bg-black/5 transition-colors"
               >
                 <Laptop className="w-4 h-4" />
                 <span>Devices</span>
               </Link>
               <Link
-                href="/apps"
+                href="/apps" // *
                 className="flex items-center gap-3 px-4 py-2.5 rounded-full text-[#555655] hover:bg-black/5 transition-colors"
               >
                 <ExternalLink className="w-4 h-4" />
@@ -109,21 +109,21 @@ export default function SecuritySettingsPage() {
             </div>
             <nav className="space-y-1.5 text-sm font-bold">
               <Link
-                href="/permissions"
+                href="/permissions" // *
                 className="flex items-center gap-3 px-4 py-2.5 rounded-full text-[#555655] hover:bg-black/5 transition-colors"
               >
                 <Sliders className="w-4 h-4" />
                 <span>Who can do what</span>
               </Link>
               <Link
-                href="/staff"
+                href="/staff" // *
                 className="flex items-center gap-3 px-4 py-2.5 rounded-full text-[#555655] hover:bg-black/5 transition-colors"
               >
                 <Users className="w-4 h-4" />
                 <span>Staff</span>
               </Link>
               <Link
-                href="/activity"
+                href="/activity" // *
                 className="flex items-center gap-3 px-4 py-2.5 rounded-full text-[#555655] hover:bg-black/5 transition-colors"
               >
                 <Eye className="w-4 h-4" />

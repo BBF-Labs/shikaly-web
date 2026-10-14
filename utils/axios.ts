@@ -6,6 +6,7 @@ import {
   AUTH_ENDPOINTS,
   UNAUTHENTICATED_ENDPOINTS,
   clearSessionQueries,
+  ROUTES,
   getItem,
   STORAGE_KEYS,
   useAuthStore,
@@ -111,7 +112,7 @@ Axios.interceptors.response.use(
       useAuthStore.getState().clearAuth();
       clearSessionQueries();
       if (typeof window !== "undefined") {
-        window.location.replace("/auth/login?expired=1");
+        window.location.replace(`${ROUTES.SIGN_IN}?expired=1`);
       }
     }
 
