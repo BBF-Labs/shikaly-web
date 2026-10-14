@@ -65,7 +65,7 @@ export function WaitlistForm() {
 
   if (isSubmitted) {
     return (
-      <div className="relative overflow-hidden rounded-3xl border border-emerald-500/30 bg-gradient-to-b from-emerald-950/40 via-background/60 to-background/80 p-8 text-center backdrop-blur-xl shadow-2xl shadow-emerald-950/50">
+      <div className="relative overflow-hidden rounded-3xl border border-emerald-500/30 bg-linear-to-b from-emerald-950/40 via-background/60 to-background/80 p-8 text-center backdrop-blur-xl shadow-2xl shadow-emerald-950/50">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/30">
           <CheckCircle2 className="h-8 w-8 animate-bounce" />
         </div>
@@ -84,7 +84,7 @@ export function WaitlistForm() {
           <span className="font-mono text-emerald-300">{phone}</span> as soon as your device onboarding slot opens.
         </p>
 
-        <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-left max-w-sm mx-auto">
+        <div className="mt-6 rounded-2xl border border-white/10 bg-white/2 p-4 text-left max-w-sm mx-auto">
           <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
             Your Access Details
           </div>
@@ -162,7 +162,7 @@ export function WaitlistForm() {
                     "rounded-xl px-3.5 py-1.5 text-xs font-medium transition-all duration-200 border",
                     category === cat.id
                       ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-300 shadow-sm shadow-emerald-500/10"
-                      : "border-white/10 bg-white/[0.02] text-muted-foreground hover:border-white/20 hover:text-white"
+                      : "border-white/10 bg-white/2 text-muted-foreground hover:border-white/20 hover:text-white"
                   )}
                 >
                   {cat.label}
@@ -184,7 +184,7 @@ export function WaitlistForm() {
                   placeholder="e.g. Accra Central Pharmacy"
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
-                  className="pl-9 bg-white/[0.03] border-white/10 text-white placeholder:text-muted-foreground/60 focus-visible:ring-emerald-500"
+                  className="pl-9 bg-white/3 border-white/10 text-white placeholder:text-muted-foreground/60 focus-visible:ring-emerald-500"
                   required
                 />
               </div>
@@ -202,7 +202,7 @@ export function WaitlistForm() {
                   placeholder="e.g. Kofi Boateng"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="pl-9 bg-white/[0.03] border-white/10 text-white placeholder:text-muted-foreground/60 focus-visible:ring-emerald-500"
+                  className="pl-9 bg-white/3 border-white/10 text-white placeholder:text-muted-foreground/60 focus-visible:ring-emerald-500"
                   required
                 />
               </div>
@@ -220,7 +220,7 @@ export function WaitlistForm() {
                   placeholder="e.g. 024 123 4567"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="pl-9 bg-white/[0.03] border-white/10 text-white placeholder:text-muted-foreground/60 focus-visible:ring-emerald-500"
+                  className="pl-9 bg-white/3 border-white/10 text-white placeholder:text-muted-foreground/60 focus-visible:ring-emerald-500"
                   required
                 />
               </div>
@@ -239,7 +239,7 @@ export function WaitlistForm() {
                   placeholder="kofi@business.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="pl-9 bg-white/[0.03] border-white/10 text-white placeholder:text-muted-foreground/60 focus-visible:ring-emerald-500"
+                  className="pl-9 bg-white/3 border-white/10 text-white placeholder:text-muted-foreground/60 focus-visible:ring-emerald-500"
                   required
                 />
               </div>
@@ -295,7 +295,7 @@ export function WaitlistForm() {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full h-12 text-sm font-semibold bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white shadow-lg shadow-emerald-500/25 transition-all duration-300"
+              className="w-full h-12 text-sm font-semibold bg-linear-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white shadow-lg shadow-emerald-500/25 transition-all duration-300"
             >
               {isSubmitting ? (
                 <span className="flex items-center gap-2">
