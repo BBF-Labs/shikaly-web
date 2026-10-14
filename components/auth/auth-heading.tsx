@@ -12,16 +12,16 @@ export function AuthHeading({ title, description, align = "start", className }: 
   return (
     <div
       className={cn(
-        "flex flex-col gap-3",
+        "flex flex-col gap-2 sm:gap-3 lg:gap-1.5 xl:gap-2",
         align === "center" && "items-center text-center",
         className,
       )}
     >
-      <h1 className="font-display text-[2rem] leading-[1.1] font-extrabold tracking-tight text-charcoal sm:text-4xl">
+      <h1 className="font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-tight text-charcoal sm:text-4xl lg:text-[1.875rem] xl:text-[2.125rem]">
         {title}
       </h1>
       {description && (
-        <p className="max-w-sm font-body text-base text-stone sm:text-[1.0625rem]">
+        <p className="max-w-sm font-body text-sm text-stone sm:text-base lg:text-[0.9375rem]">
           {description}
         </p>
       )}
