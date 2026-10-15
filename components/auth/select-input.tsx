@@ -20,7 +20,7 @@ export function SelectInput({
         aria-invalid={invalid || undefined}
         aria-describedby={invalid && props.id ? fieldErrorId(props.id) : undefined}
         className={cn(
-          "h-12 sm:h-12.5 lg:h-12 xl:h-12.5 w-full min-w-0 cursor-pointer appearance-none rounded-xl sm:rounded-2xl bg-white pr-10 pl-4 font-body text-sm sm:text-base text-charcoal shadow-[0_1px_2px_rgb(29_30_27/0.04)] ring-1 ring-charcoal/5 transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-ember disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:ring-2 aria-invalid:ring-alert-ink/70",
+          "h-12 sm:h-12.5 lg:h-12 xl:h-12.5 w-full min-w-0 cursor-pointer appearance-none rounded-xl sm:rounded-2xl bg-white pr-10 pl-4 font-body text-sm sm:text-base text-charcoal shadow-[0_1px_2px_rgb(29_30_27/0.04)] ring-1 ring-inset ring-charcoal/10 transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ember disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:ring-2 aria-invalid:ring-inset aria-invalid:ring-alert-ink/70",
           className,
         )}
         {...props}

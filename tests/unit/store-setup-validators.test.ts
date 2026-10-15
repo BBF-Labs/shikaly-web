@@ -5,6 +5,7 @@ import {
   isNationalPhone,
   slugifyBusinessCode,
   storeSetupSchema,
+  toNationalPhone,
 } from "@/lib";
 
 const GHANAPOST = "^[A-Z]{2}-[0-9]{3,4}-[0-9]{4}$";
@@ -18,6 +19,11 @@ const valid = {
   city: "Accra",
   digitalAddress: "GA-183-9021",
   phone: "024 123 4567",
+  email: "ama@example.com",
+  staffSize: "1-5",
+  taxPricingMode: "exclusive" as const,
+  paymentCollectionMode: "manual" as const,
+  paymentProvider: "paystack",
 };
 
 test.describe("slugifyBusinessCode", () => {
@@ -43,6 +49,15 @@ test("isNationalPhone checks the country's digit count, allowing a leading 0", (
   expect(isNationalPhone("12345", "US")).toBe(false);
 });
 
+test("toNationalPhone strips country dial codes or leading plus", () => {
+  expect(toNationalPhone("+233241234567", "+233")).toBe("241234567");
+  expect(toNationalPhone("233241234567", "+233")).toBe("241234567");
+  expect(toNationalPhone("024 123 4567", "+233")).toBe("024 123 4567");
+  expect(toNationalPhone("+2348031234567", "+234")).toBe("8031234567");
+  expect(toNationalPhone(null)).toBe("");
+  expect(toNationalPhone("")).toBe("");
+});
+
 test.describe("storeSetupSchema", () => {
   const schema = storeSetupSchema({ countryCode: "GH", digitalAddressPattern: GHANAPOST });
 
@@ -53,12 +68,15 @@ test.describe("storeSetupSchema", () => {
     expect(parsed.data?.digitalAddress).toBe("GA-183-9021");
   });
 
-  test("leaves the digital address and shop phone optional", () => {
-    expect(schema.safeParse({ ...valid, digitalAddress: "", phone: "" }).success).toBe(true);
+  test("requires digital address, city, shop phone, and email", () => {
+    expect(schema.safeParse({ ...valid, digitalAddress: "" }).success).toBe(false);
+    expect(schema.safeParse({ ...valid, city: "" }).success).toBe(false);
+    expect(schema.safeParse({ ...valid, phone: "" }).success).toBe(false);
+    expect(schema.safeParse({ ...valid, email: "" }).success).toBe(false);
+    expect(schema.safeParse({ ...valid, email: "invalid-email" }).success).toBe(false);
   });
 
-  test("leaves city optional and trims whitespace", () => {
-    expect(schema.safeParse({ ...valid, city: "" }).success).toBe(true);
+  test("trims whitespace on city", () => {
     const parsed = schema.safeParse({ ...valid, city: "  Accra  " });
     expect(parsed.success).toBe(true);
     expect(parsed.data?.city).toBe("Accra");
@@ -77,9 +95,10 @@ test.describe("storeSetupSchema", () => {
     expect(schema.safeParse({ ...valid, region: "" }).success).toBe(false);
   });
 
-  test("skips the address check for a country without a pattern", () => {
-    const noPattern = storeSetupSchema({ countryCode: "US", digitalAddressPattern: null });
-    expect(noPattern.safeParse({ ...valid, countryCode: "US", digitalAddress: "anything", phone: "" }).success).toBe(true);
+  test("validates staff size, tax pricing mode, and payment collection mode", () => {
+    expect(schema.safeParse({ ...valid, staffSize: "6-20" }).success).toBe(true);
+    expect(schema.safeParse({ ...valid, taxPricingMode: "inclusive" }).success).toBe(true);
+    expect(schema.safeParse({ ...valid, paymentCollectionMode: "integrated", paymentProvider: "hubtel" }).success).toBe(true);
   });
 
   test("accepts foreign currency like USD", () => {

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { AuthBrandPanel, AuthSplitLayout, StepList, StoreSetupForm } from "@/components/auth";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
+import { useProfileQuery } from "@/hooks/use-profile";
 import {
   useCountriesQuery,
   useCurrenciesQuery,
@@ -19,6 +20,7 @@ import {
   ONBOARDING,
   ROUTES,
   slugifyBusinessCode,
+  toNationalPhone,
   useAuthStore,
   useScopeStore,
   type StoreSetupValues,
@@ -31,7 +33,12 @@ const FIELD_NAMES: Record<string, keyof StoreSetupValues> = {
   business_code: "businessCode",
   category: "category",
   phone: "phone",
+  email: "email",
   city: "city",
+  staff_size: "staffSize",
+  tax_pricing_mode: "taxPricingMode",
+  payment_collection_mode: "paymentCollectionMode",
+  payment_provider: "paymentProvider",
   "main_branch.region": "region",
   "main_branch.city": "city",
   "main_branch.digital_address": "digitalAddress",
@@ -44,6 +51,7 @@ export default function StoreSetupPage() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const businessId = useScopeStore((state) => state.businessId);
   const businesses = useBusinessesQuery(hydrated && isAuthenticated);
+  const profile = useProfileQuery(hydrated && isAuthenticated);
   const countries = useCountriesQuery();
   const currencies = useCurrenciesQuery();
   const geo = useGeoDetectQuery();
@@ -91,7 +99,12 @@ export default function StoreSetupPage() {
           business_code: values.businessCode,
           category: values.category,
           phone: phoneDigits ? `${country?.dial_code ?? ""}${phoneDigits}` : null,
+          email: values.email?.trim() || null,
           city: values.city?.trim() || null,
+          staff_size: values.staffSize || "1-5",
+          tax_pricing_mode: values.taxPricingMode,
+          payment_collection_mode: values.paymentCollectionMode,
+          payment_provider: values.paymentCollectionMode === "integrated" ? values.paymentProvider : null,
           main_branch: {
             region: values.region,
             city: values.city?.trim() || null,
@@ -112,8 +125,6 @@ export default function StoreSetupPage() {
 
   return (
     <AuthSplitLayout
-      mainClassName="lg:py-4 xl:py-6"
-      contentClassName="lg:h-full lg:max-h-full my-auto"
       panel={
         <AuthBrandPanel
           tone="forest"
@@ -137,6 +148,8 @@ export default function StoreSetupPage() {
         regions={regions.data?.regions ?? []}
         regionsLoading={regions.isLoading}
         currency={geo.data && countryCode === detectedCountry ? geo.data.currency : null}
+        userEmail={profile.data?.email ?? null}
+        userPhone={profile.data?.phone ?? null}
         defaultValues={{
           countryCode: detectedCountry,
           currency:
@@ -144,6 +157,14 @@ export default function StoreSetupPage() {
               ? geo.data.currency.code
               : (detectedCountryObj?.currency ?? ONBOARDING.DEFAULT_CURRENCY),
           businessCode: slugifyBusinessCode(business?.name ?? ""),
+          email: profile.data?.email ?? "",
+          phone: profile.data?.phone
+            ? toNationalPhone(profile.data.phone, detectedCountryObj?.dial_code ?? "+233")
+            : "",
+          staffSize: "1-5",
+          taxPricingMode: "exclusive",
+          paymentCollectionMode: "manual",
+          paymentProvider: "paystack",
         }}
         countryDetected={!!geo.data?.is_edge_detected && chosenCountry === null}
         onCountryChange={setChosenCountry}

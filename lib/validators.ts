@@ -164,6 +164,78 @@ export function isNationalPhone(value: string, countryCode: string): boolean {
   return rule ? digits.length === rule.digits : digits.length >= 7 && digits.length <= 15;
 }
 
+/** Strips country dial code or leading symbols from a phone string to get the national number. */
+export function toNationalPhone(phone: string | null | undefined, dialCode?: string | null): string {
+  if (!phone) return "";
+  const cleaned = phone.trim();
+  if (dialCode) {
+    const rawDial = dialCode.replace(/\D/g, "");
+    if (cleaned.startsWith(`+${rawDial}`)) {
+      return cleaned.slice(rawDial.length + 1).trim();
+    }
+    if (cleaned.startsWith(rawDial)) {
+      return cleaned.slice(rawDial.length).trim();
+    }
+  }
+  return cleaned.replace(/^\+/, "");
+}
+
+export const STAFF_SIZES = [
+  { value: "1-5", label: "1–5 staff", hint: "Single counter / solo owner" },
+  { value: "6-20", label: "6–20 staff", hint: "Shift cashiers & floor staff" },
+  { value: "21-50", label: "21–50 staff", hint: "Multi-counter retail" },
+  { value: "50+", label: "50+ staff", hint: "Multi-branch enterprise" },
+] as const;
+
+export const TAX_PRICING_MODES = [
+  {
+    value: "exclusive",
+    label: "Exclusive of tax",
+    description: "Taxes calculated and added at checkout.",
+  },
+  {
+    value: "inclusive",
+    label: "Inclusive of tax",
+    description: "Shelf price includes statutory taxes.",
+  },
+] as const;
+
+export const PAYMENT_COLLECTION_MODES = [
+  {
+    value: "manual",
+    label: "Manual collection",
+    description: "Cash & external MoMo prompts with zero setup wait.",
+  },
+  {
+    value: "integrated",
+    label: "Integrated payments",
+    description: "Automated card & MoMo settlement linked to preferred payment provider.",
+  },
+] as const;
+
+export const PAYMENT_PROVIDERS = [
+  {
+    value: "paystack",
+    label: "Paystack",
+    hint: "Automated cards & MoMo settlement across West & East Africa",
+  },
+  {
+    value: "hubtel",
+    label: "Hubtel",
+    hint: "Direct Ghana Mobile Money & bank settlement rails",
+  },
+  {
+    value: "flutterwave",
+    label: "Flutterwave",
+    hint: "Pan-African card, MoMo & virtual accounts",
+  },
+  {
+    value: "stripe",
+    label: "Stripe",
+    hint: "Global credit cards & Apple Pay",
+  },
+] as const;
+
 /** Store setup: the sign-up's third step. `digitalAddressPattern` comes from the country's record. */
 export function storeSetupSchema(options: { countryCode: string; digitalAddressPattern?: string | null }) {
   const pattern = options.digitalAddressPattern ? new RegExp(options.digitalAddressPattern) : null;
@@ -181,16 +253,31 @@ export function storeSetupSchema(options: { countryCode: string; digitalAddressP
       .string()
       .trim()
       .toUpperCase()
-      .refine((value) => !value || !pattern || pattern.test(value), {
+      .min(1, options.digitalAddressPattern ? "Enter your digital address" : "Enter your store address")
+      .refine((value) => !pattern || pattern.test(value), {
         message: "Use the format GA-123-4567",
       }),
-    city: z.string().trim().max(60, "Keep under 60 characters"),
+    city: z
+      .string()
+      .trim()
+      .min(1, "Enter your city or town")
+      .max(60, "Keep under 60 characters"),
     phone: z
       .string()
       .trim()
-      .refine((value) => !value || isNationalPhone(value, options.countryCode), {
+      .min(1, "Enter your shop phone number")
+      .refine((value) => isNationalPhone(value, options.countryCode), {
         message: "Enter a valid phone number for this country",
       }),
+    email: z
+      .string()
+      .trim()
+      .min(1, "Enter your shop email")
+      .email("Enter a valid email address"),
+    staffSize: z.string().min(1, "Choose staff size"),
+    taxPricingMode: z.enum(["exclusive", "inclusive"]),
+    paymentCollectionMode: z.enum(["manual", "integrated"]),
+    paymentProvider: z.string().optional().nullable(),
   });
 }
 export type StoreSetupValues = z.infer<ReturnType<typeof storeSetupSchema>>;
