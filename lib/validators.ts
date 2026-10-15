@@ -64,7 +64,7 @@ export type LoginValues = z.infer<typeof loginSchema>;
 export const registerSchema = z
   .object({
     name: z.string().trim().min(2, "Enter your full name"),
-    businessName: z.string().trim().min(2, "Enter your business name"),
+    businessName: z.string().trim().min(2, "Enter your business name").optional().or(z.literal("")),
     email: emailSchema,
     phone: z.string().trim().refine(isPhoneNumber, { message: "Enter a valid phone number" }),
     password: passwordSchema,

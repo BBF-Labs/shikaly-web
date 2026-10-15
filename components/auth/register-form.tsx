@@ -31,10 +31,9 @@ export interface RegisterFormProps {
   signInHref: string;
 }
 
-const FIELD_GRID = "grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:gap-4";
 
 /**
- * The owner's sign-up: name, business, email, phone and a confirmed password, or Google.
+ * The owner's sign-up: name, email, phone and a confirmed password, or Google.
  */
 export function RegisterForm({
   onSubmit,
@@ -56,7 +55,6 @@ export function RegisterForm({
     resolver: zodResolver(registerSchema),
     defaultValues: {
       name: "",
-      businessName: "",
       email: "",
       phone: "",
       password: "",
@@ -94,54 +92,40 @@ export function RegisterForm({
       <TextDivider className="my-3.5 sm:my-4">or sign up with your email</TextDivider>
 
       <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 sm:gap-4.5">
-        <div className={FIELD_GRID}>
-          <FormField label="Full name" htmlFor="name" error={errors.name?.message}>
-            <TextInput
-              id="name"
-              autoComplete="name"
-              placeholder="Ama Mensah"
-              invalid={!!errors.name}
-              {...register("name")}
-            />
-          </FormField>
+        <FormField label="Full name" htmlFor="name" error={errors.name?.message}>
+          <TextInput
+            id="name"
+            autoComplete="name"
+            placeholder="Ama Mensah"
+            invalid={!!errors.name}
+            {...register("name")}
+          />
+        </FormField>
 
-          <FormField label="Business name" htmlFor="businessName" error={errors.businessName?.message}>
-            <TextInput
-              id="businessName"
-              autoComplete="organization"
-              placeholder="Mensah Pharmacy"
-              invalid={!!errors.businessName}
-              {...register("businessName")}
-            />
-          </FormField>
-        </div>
+        <FormField label="Email" htmlFor="email" error={errors.email?.message}>
+          <TextInput
+            id="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="ama@mensahpharmacy.com"
+            invalid={!!errors.email}
+            {...register("email")}
+          />
+        </FormField>
 
-        <div className={FIELD_GRID}>
-          <FormField label="Email" htmlFor="email" error={errors.email?.message}>
-            <TextInput
-              id="email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              placeholder="ama@mensahpharmacy.com"
-              invalid={!!errors.email}
-              {...register("email")}
-            />
-          </FormField>
+        <FormField label="Phone number" htmlFor="phone" error={errors.phone?.message}>
+          <PhoneInput
+            id="phone"
+            dialCode={dialCode}
+            flag={flag}
+            placeholder="24 123 4567"
+            invalid={!!errors.phone}
+            {...register("phone")}
+          />
+        </FormField>
 
-          <FormField label="Phone number" htmlFor="phone" error={errors.phone?.message}>
-            <PhoneInput
-              id="phone"
-              dialCode={dialCode}
-              flag={flag}
-              placeholder="24 123 4567"
-              invalid={!!errors.phone}
-              {...register("phone")}
-            />
-          </FormField>
-        </div>
-
-        <div className={FIELD_GRID}>
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:gap-4">
           <FormField label="Password" htmlFor="password" error={errors.password?.message}>
             <TextInput
               id="password"
@@ -186,8 +170,9 @@ export function RegisterForm({
         <PasswordStrengthMeter strength={scorePassword(password)} />
 
         <p className="font-body text-xs leading-normal text-stone">
-          By continuing you agree to the Terms and Privacy Policy. We&apos;ll send a 6-digit code to
-          confirm it&apos;s you.
+          By continuing you agree to our{" "}
+          <TextLink href="/terms">Terms</TextLink> &amp;{" "}
+          <TextLink href="/privacy">Privacy Policy</TextLink>. We&apos;ll send a 6-digit code to verify.
         </p>
 
         <RequestErrorBanner error={error} />

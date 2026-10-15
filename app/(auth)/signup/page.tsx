@@ -61,7 +61,7 @@ export default function RegisterPage() {
     registerAccount.mutate(
       {
         name: values.name,
-        business_name: values.businessName,
+        business_name: values.businessName?.trim() || values.name,
         identifier: values.email,
         phone: `${dialCode}${values.phone.replace(/\D/g, "").replace(/^0/, "")}`,
         password: values.password,
