@@ -22,6 +22,7 @@ import type { ICountry, ICurrency } from "@/interface";
 import {
   BUSINESS_CODE_REGEX,
   getExchangeRateSummary,
+  isNationalPhone,
   ONBOARDING,
   PHONE_RULES,
   storeSetupSchema,
@@ -229,6 +230,10 @@ export function StoreSetupForm({
   const selectedCurrency = useWatch({ control, name: "currency" }) || initialCurrency;
   const selectedRegion = useWatch({ control, name: "region" }) || "";
   const category = useWatch({ control, name: "category" });
+  const businessCode = useWatch({ control, name: "businessCode" }) || "";
+  const digitalAddress = useWatch({ control, name: "digitalAddress" }) || "";
+  const phone = useWatch({ control, name: "phone" }) || "";
+
   const country =
     availableCountries.find((item) => item.code === countryCode) ??
     availableCountries[0];
@@ -241,6 +246,23 @@ export function StoreSetupForm({
     selectedRegion,
     country?.name,
   );
+
+  const isStep1Complete = Boolean(category);
+  const isStep2Complete = Boolean(
+    countryCode && countryCode.length === 2 && selectedCurrency && selectedRegion,
+  );
+  const digitalAddressPattern = country?.digital_address_pattern
+    ? new RegExp(country.digital_address_pattern)
+    : null;
+  const isBusinessCodeValid = Boolean(
+    businessCode && BUSINESS_CODE_REGEX.test(businessCode.trim().toUpperCase()),
+  );
+  const isDigitalAddressValid =
+    !digitalAddress ||
+    !digitalAddressPattern ||
+    digitalAddressPattern.test(digitalAddress.trim().toUpperCase());
+  const isPhoneValid = !phone || isNationalPhone(phone, countryCode);
+  const isStep3Complete = isBusinessCodeValid && isDigitalAddressValid && isPhoneValid;
 
   // Later defaults (the detected country, the suggested code) fill fields the person hasn't touched.
   useEffect(() => {
@@ -319,57 +341,59 @@ export function StoreSetupForm({
   ] as const;
 
   return (
-    <div className="flex flex-col">
-      <AuthHeading
-        title="Set up your store"
-        description="Three quick choices. You can change any of them later in Settings."
-      />
+    <div className="flex h-full flex-col justify-between">
+      <div className="shrink-0 flex flex-col">
+        <AuthHeading
+          title="Set up your store"
+          description="Three quick choices. You can change any of them later in Settings."
+        />
 
-      <div className="mt-4 mb-5 sm:mt-5 sm:mb-6 flex flex-col gap-2">
-        <div className="grid grid-cols-3 gap-2">
-          {SETUP_STEPS.map((s) => {
-            const isDone = s.step < step;
-            const isCurrent = s.step === step;
-            return (
-              <button
-                key={s.step}
-                type="button"
-                disabled={!isDone}
-                onClick={() => isDone && setStep(s.step)}
-                className={cn(
-                  "group flex flex-col gap-1.5 text-left transition-all",
-                  isDone ? "cursor-pointer" : "cursor-default",
-                )}
-              >
-                <div
+        <div className="mt-4 mb-4 sm:mt-5 sm:mb-5 flex flex-col gap-2">
+          <div className="grid grid-cols-3 gap-2">
+            {SETUP_STEPS.map((s) => {
+              const isDone = s.step < step;
+              const isCurrent = s.step === step;
+              return (
+                <button
+                  key={s.step}
+                  type="button"
+                  disabled={!isDone}
+                  onClick={() => isDone && setStep(s.step)}
                   className={cn(
-                    "h-1.5 w-full rounded-full transition-all duration-300",
-                    isDone
-                      ? "bg-forest"
-                      : isCurrent
-                        ? "bg-charcoal"
-                        : "bg-charcoal/10",
-                  )}
-                />
-                <span
-                  className={cn(
-                    "hidden sm:inline font-body text-xs font-medium transition-colors",
-                    isDone
-                      ? "text-stone hover:text-charcoal"
-                      : isCurrent
-                        ? "font-semibold text-charcoal"
-                        : "text-stone/60",
+                    "group flex flex-col gap-1.5 text-left transition-all",
+                    isDone ? "cursor-pointer" : "cursor-default",
                   )}
                 >
-                  {s.title}
-                </span>
-              </button>
-            );
-          })}
+                  <div
+                    className={cn(
+                      "h-1.5 w-full rounded-full transition-all duration-300",
+                      isDone
+                        ? "bg-forest"
+                        : isCurrent
+                          ? "bg-charcoal"
+                          : "bg-charcoal/10",
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      "hidden sm:inline font-body text-xs font-medium transition-colors",
+                      isDone
+                        ? "text-stone hover:text-charcoal"
+                        : isCurrent
+                          ? "font-semibold text-charcoal"
+                          : "text-stone/60",
+                    )}
+                  >
+                    {s.title}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="font-body text-xs text-stone sm:hidden">
+            Step {step} of 3: <span className="font-semibold text-charcoal">{SETUP_STEPS[step - 1].full}</span>
+          </p>
         </div>
-        <p className="font-body text-xs text-stone sm:hidden">
-          Step {step} of 3: <span className="font-semibold text-charcoal">{SETUP_STEPS[step - 1].full}</span>
-        </p>
       </div>
 
       <form
@@ -378,13 +402,15 @@ export function StoreSetupForm({
         onKeyDown={(e) => {
           if (e.key === "Enter" && step < 3) {
             e.preventDefault();
-            handleNext();
+            if ((step === 1 && isStep1Complete) || (step === 2 && isStep2Complete)) {
+              handleNext();
+            }
           }
         }}
-        className="flex flex-col gap-6"
+        className="flex flex-1 flex-col justify-between gap-5 min-h-0"
       >
-        {step === 1 && (
-          <>
+        <div className="flex flex-1 flex-col justify-center py-1 sm:py-2">
+          {step === 1 && (
             <Section step={1} title="What you sell" description="We'll switch on the right tools for it.">
               <div
                 role="radiogroup"
@@ -407,7 +433,7 @@ export function StoreSetupForm({
                       }}
                       className={cn(
                         "pressable flex items-start gap-3 rounded-2xl bg-white p-3 text-left ring-1 outline-none focus-visible:ring-2 focus-visible:ring-ember",
-                        active ? "ring-2 ring-ember" : "ring-charcoal/5 hover:ring-charcoal/15",
+                        active ? "ring-2 ring-ember shadow-xs" : "ring-charcoal/10 hover:ring-charcoal/20 shadow-[0_1px_2px_rgb(29_30_27/0.03)]",
                       )}
                     >
                       <span
@@ -432,15 +458,9 @@ export function StoreSetupForm({
                 <p className="font-body text-xs text-alert-ink sm:text-sm">{errors.category.message}</p>
               )}
             </Section>
+          )}
 
-            <PillButton type="button" arrow onClick={handleNext} className="mt-2">
-              Continue
-            </PillButton>
-          </>
-        )}
-
-        {step === 2 && (
-          <>
+          {step === 2 && (
             <Section
               step={2}
               title="Where you trade"
@@ -508,85 +528,82 @@ export function StoreSetupForm({
                 </SelectInput>
               </FormField>
 
-              {/* Informative Exchange Rate & Regional Settlement Card */}
+              {/* Regional defaults & live exchange rate card */}
               <div
                 className={cn(
-                  "flex items-start gap-3 rounded-xl sm:rounded-2xl p-3.5 sm:p-4 transition-colors",
+                  "rounded-2xl p-3.5 sm:p-4 transition-colors ring-1",
                   fxSummary.isDomestic
-                    ? "bg-sand/60 border border-charcoal/5"
-                    : "bg-ember/5 border border-ember/20",
+                    ? "bg-white ring-charcoal/10 shadow-[0_1px_2px_rgb(29_30_27/0.03)]"
+                    : "bg-ember/5 ring-ember/20",
                 )}
               >
-                <div
-                  className={cn(
-                    "flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-xl",
-                    fxSummary.isDomestic ? "bg-sand text-charcoal" : "bg-ember text-white",
-                  )}
-                >
-                  <ArrowLeftRight className="size-4 sm:size-4.5" aria-hidden="true" />
-                </div>
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <span className="font-body text-xs font-semibold text-charcoal">
-                      {fxSummary.title}
-                    </span>
-                    <span
-                      className={cn(
-                        "font-mono text-xs font-bold px-2 py-0.5 rounded-full",
-                        fxSummary.isDomestic
-                          ? "bg-charcoal/5 text-charcoal"
-                          : "bg-ember/15 text-ember-dark",
-                      )}
-                    >
-                      {fxSummary.rateBadge}
-                    </span>
-                  </div>
-                  <p className="font-body text-xs leading-relaxed text-stone">
-                    {fxSummary.description}
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                {[
-                  {
-                    icon: ArrowLeftRight,
-                    term: "Exchange rate",
-                    detail: fxSummary.rateBadge,
-                  },
-                  {
-                    icon: Receipt,
-                    term: "Tax preset",
-                    detail: TAX_PRESETS[countryCode] ?? "Add rates in Settings",
-                  },
-                  {
-                    icon: Phone,
-                    term: "Phone format",
-                    detail: country?.dial_code
-                      ? `${country.dial_code} ${phoneRule?.example ?? ""}`.trim()
-                      : "—",
-                  },
-                ].map((item) => (
+                {/* Benchmark FX rate & settlement note */}
+                <div className="flex items-start gap-3">
                   <div
-                    key={item.term}
-                    className="flex items-center gap-3 rounded-xl sm:rounded-2xl bg-white p-3 sm:p-3.5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] ring-1 ring-charcoal/5"
+                    className={cn(
+                      "flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-xl transition-colors",
+                      fxSummary.isDomestic ? "bg-sand text-charcoal" : "bg-ember text-white",
+                    )}
                   >
-                    <div className="flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-xl bg-sand/80 text-charcoal">
-                      <item.icon className="size-4 sm:size-4.5 text-stone" aria-hidden="true" />
+                    <ArrowLeftRight className="size-4 sm:size-4.5" aria-hidden="true" />
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="font-body text-xs font-semibold text-charcoal">
+                        {fxSummary.title}
+                      </span>
+                      <span
+                        className={cn(
+                          "font-mono text-xs font-bold px-2 py-0.5 rounded-full",
+                          fxSummary.isDomestic
+                            ? "bg-sand text-charcoal"
+                            : "bg-ember/15 text-ember-dark",
+                        )}
+                      >
+                        {fxSummary.rateBadge}
+                      </span>
+                    </div>
+                    <p className="font-body text-xs leading-relaxed text-stone">
+                      {fxSummary.description}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Subtle divider */}
+                <div className="my-3 h-px bg-charcoal/5" />
+
+                {/* Country presets (tax and phone format) */}
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-sand/70 text-charcoal mt-0.5">
+                      <Receipt className="size-3.5 text-stone" aria-hidden="true" />
                     </div>
                     <div className="flex min-w-0 flex-col gap-0.5">
                       <span className="font-body text-[0.6875rem] font-semibold tracking-wider text-stone uppercase">
-                        {item.term}
+                        Tax preset
                       </span>
-                      <span
-                        className="truncate font-body text-xs sm:text-sm font-semibold text-charcoal"
-                        title={item.detail}
-                      >
-                        {item.detail}
+                      <span className="font-body text-xs font-medium text-charcoal leading-snug break-words">
+                        {TAX_PRESETS[countryCode] ?? "Add rates in Settings"}
                       </span>
                     </div>
                   </div>
-                ))}
+
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-sand/70 text-charcoal mt-0.5">
+                      <Phone className="size-3.5 text-stone" aria-hidden="true" />
+                    </div>
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <span className="font-body text-[0.6875rem] font-semibold tracking-wider text-stone uppercase">
+                        Phone format
+                      </span>
+                      <span className="font-mono text-xs font-semibold text-charcoal leading-snug">
+                        {country?.dial_code
+                          ? `${country.dial_code} ${phoneRule?.example ?? ""}`.trim()
+                          : "—"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {countryDetected && (
@@ -595,24 +612,9 @@ export function StoreSetupForm({
                 </p>
               )}
             </Section>
+          )}
 
-            <div className="flex items-center justify-between gap-3 pt-2">
-              <button
-                type="button"
-                onClick={handleBack}
-                className="font-body text-sm font-semibold text-stone hover:text-charcoal transition-colors px-3 py-2 -ml-3"
-              >
-                ← Back
-              </button>
-              <PillButton type="button" arrow onClick={handleNext}>
-                Continue
-              </PillButton>
-            </div>
-          </>
-        )}
-
-        {step === 3 && (
-          <>
+          {step === 3 && (
             <Section
               step={3}
               title="Business details"
@@ -665,10 +667,25 @@ export function StoreSetupForm({
                 </FormField>
               </div>
             </Section>
+          )}
+        </div>
 
-            <RequestErrorBanner error={error} />
+        {/* Footer actions pinned at bottom */}
+        <div className="shrink-0 pt-2">
+          {step === 1 && (
+            <PillButton
+              type="button"
+              arrow
+              disabled={!isStep1Complete}
+              onClick={handleNext}
+              className="w-full"
+            >
+              Continue
+            </PillButton>
+          )}
 
-            <div className="flex items-center justify-between gap-3 pt-2">
+          {step === 2 && (
+            <div className="flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={handleBack}
@@ -676,12 +693,30 @@ export function StoreSetupForm({
               >
                 ← Back
               </button>
-              <PillButton type="submit" arrow pending={pending}>
-                Open my dashboard
+              <PillButton type="button" arrow disabled={!isStep2Complete} onClick={handleNext}>
+                Continue
               </PillButton>
             </div>
-          </>
-        )}
+          )}
+
+          {step === 3 && (
+            <div className="flex flex-col gap-3">
+              <RequestErrorBanner error={error} />
+              <div className="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  className="font-body text-sm font-semibold text-stone hover:text-charcoal transition-colors px-3 py-2 -ml-3"
+                >
+                  ← Back
+                </button>
+                <PillButton type="submit" arrow pending={pending} disabled={!isStep3Complete}>
+                  Open my dashboard
+                </PillButton>
+              </div>
+            </div>
+          )}
+        </div>
       </form>
     </div>
   );

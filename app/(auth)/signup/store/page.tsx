@@ -108,6 +108,8 @@ export default function StoreSetupPage() {
 
   return (
     <AuthSplitLayout
+      mainClassName="lg:py-10 xl:py-12"
+      contentClassName="lg:h-full"
       panel={
         <AuthBrandPanel
           tone="forest"
