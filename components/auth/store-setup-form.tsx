@@ -150,8 +150,8 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <fieldset className="flex flex-col gap-3.5">
-      <legend className="mb-3.5 flex items-start gap-3">
+    <fieldset className="flex flex-col gap-3">
+      <legend className="mb-2.5 sm:mb-3 flex items-start gap-2.5">
         <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-charcoal font-body text-xs font-semibold text-white">
           {step}
         </span>
@@ -348,7 +348,7 @@ export function StoreSetupForm({
           description="Three quick choices. You can change any of them later in Settings."
         />
 
-        <div className="mt-4 mb-4 sm:mt-5 sm:mb-5 flex flex-col gap-2">
+        <div className="mt-2.5 mb-2.5 sm:mt-3 sm:mb-3 flex flex-col gap-1.5">
           <div className="grid grid-cols-3 gap-2">
             {SETUP_STEPS.map((s) => {
               const isDone = s.step < step;
@@ -407,7 +407,7 @@ export function StoreSetupForm({
             }
           }
         }}
-        className="flex flex-1 flex-col justify-between gap-5 min-h-0"
+        className="flex flex-1 flex-col justify-between gap-3.5 sm:gap-4 min-h-0"
       >
         <div className="flex flex-1 flex-col justify-center py-1 sm:py-2">
           {step === 1 && (
@@ -531,7 +531,7 @@ export function StoreSetupForm({
               {/* Regional defaults & live exchange rate card */}
               <div
                 className={cn(
-                  "rounded-2xl p-3.5 sm:p-4 transition-colors ring-1",
+                  "rounded-2xl p-3 sm:p-3.5 transition-colors ring-1",
                   fxSummary.isDomestic
                     ? "bg-white ring-charcoal/10 shadow-[0_1px_2px_rgb(29_30_27/0.03)]"
                     : "bg-ember/5 ring-ember/20",
