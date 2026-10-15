@@ -9,6 +9,7 @@ import {
   MapPin,
   MessageCircle,
   Pill,
+  Receipt,
   Shirt,
   ShoppingCart,
   Smartphone,
@@ -30,6 +31,12 @@ import {
 import { cn } from "@/lib/utils";
 
 import { RequestErrorBanner } from "./notice-banner";
+
+export const CITY_EXAMPLES: Record<string, string> = {
+  GH: "e.g. Accra or Kumasi",
+  NG: "e.g. Lagos or Abuja",
+  KE: "e.g. Nairobi or Mombasa",
+};
 
 export const SETUP_CATEGORIES = [
   {
@@ -460,7 +467,7 @@ export function StoreSetupForm({
                       </span>
                     </p>
 
-                    <div className="grid md:grid-cols-2 gap-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                       <div className="flex flex-col gap-1.5">
                         <label className="text-xs font-bold text-[#10251b]" htmlFor="country-select">
                           Country
@@ -487,6 +494,9 @@ export function StoreSetupForm({
                           </select>
                           <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-[#6b7570] pointer-events-none" />
                         </div>
+                        {errors.countryCode && (
+                          <p className="text-xs font-semibold text-[#c0392b]">{errors.countryCode.message}</p>
+                        )}
                       </div>
 
                       <div className="flex flex-col gap-1.5">
@@ -507,44 +517,75 @@ export function StoreSetupForm({
                           </select>
                           <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-[#6b7570] pointer-events-none" />
                         </div>
+                        {errors.region && (
+                          <p className="text-xs font-semibold text-[#c0392b]">{errors.region.message}</p>
+                        )}
                       </div>
 
                       <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-bold text-[#10251b]" htmlFor="currency-display">
-                          Operating currency
+                        <label className="text-xs font-bold text-[#10251b]" htmlFor="city-input">
+                          City / town
                         </label>
                         <input
-                          id="currency-display"
-                          readOnly
-                          value={countryMeta.cur}
-                          className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm text-[#10251b] outline-none"
+                          id="city-input"
+                          placeholder={CITY_EXAMPLES[countryCode] ?? "e.g. Accra"}
+                          className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b]"
+                          {...register("city")}
                         />
+                        {errors.city && (
+                          <p className="text-xs font-semibold text-[#c0392b]">{errors.city.message}</p>
+                        )}
                       </div>
 
                       <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-bold text-[#10251b]" htmlFor="phone-format">
-                          Phone format
+                        <label className="text-xs font-bold text-[#10251b]" htmlFor="digital-addr-input">
+                          {currentCountryObj?.digital_address_pattern ? "Digital address (optional)" : "Store address (optional)"}
                         </label>
                         <input
-                          id="phone-format"
-                          readOnly
-                          value={countryMeta.ph}
-                          className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm font-mono text-[#10251b] outline-none"
+                          id="digital-addr-input"
+                          placeholder={currentCountryObj?.digital_address_pattern ? "GA-123-4567" : "e.g. 12 Main St"}
+                          className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b]"
+                          {...register("digitalAddress")}
                         />
+                        {errors.digitalAddress && (
+                          <p className="text-xs font-semibold text-[#c0392b]">{errors.digitalAddress.message}</p>
+                        )}
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border-[1.5px] border-[#e6e2db] bg-white p-4 mt-5 text-sm flex gap-8 flex-wrap">
-                      <div>
-                        <span className="text-[#6b7570] text-xs block mb-0.5">Preview price</span>
-                        <div className="text-xl font-extrabold font-display text-[#10251b]">
-                          {countryMeta.sym} 25.00
+                    {/* Operative VAT & Price Card - design matching selected category on step 1 */}
+                    <div className="rounded-xl sm:rounded-2xl bg-[#082a1a] text-white border-[1.5px] border-[#10251b] shadow-[4px_4px_0_#f15a24] p-4 sm:p-5 mt-5">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-center gap-3.5">
+                          <span className="size-9 sm:size-10 rounded-xl bg-[#f15a24] text-white grid place-items-center shrink-0">
+                            <Receipt className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[2]" />
+                          </span>
+                          <div>
+                            <span className="text-[#cfe0d6] text-xs block font-medium">Preview shelf price</span>
+                            <div className="text-2xl font-extrabold font-display text-white tracking-tight">
+                              {countryMeta.sym} 25.00
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col sm:items-end gap-0.5 border-t sm:border-t-0 border-white/10 pt-3 sm:pt-0">
+                          <span className="text-[#cfe0d6] text-xs block font-medium">Statutory tax defaults</span>
+                          <div className="font-semibold text-sm text-white">
+                            {countryMeta.tax}
+                          </div>
+                          <span className="text-[11px] text-[#cfe0d6]/80 font-mono">
+                            {countryMeta.cur} · {countryMeta.ph}
+                          </span>
                         </div>
                       </div>
-                      <div>
-                        <span className="text-[#6b7570] text-xs block mb-0.5">Tax defaults</span>
-                        <div className="font-semibold text-sm text-[#10251b]">{countryMeta.tax}</div>
-                      </div>
+
+                      {/* Defaults applied section inside the card */}
+                      <p className="mt-2.5 sm:mt-3 pt-2.5 sm:pt-3 border-t border-white/20 text-xs text-[#cfe0d6] leading-relaxed w-full">
+                        <strong className="font-bold text-white mr-1.5">Defaults applied:</strong>
+                        <span>
+                          Statutory tax rates and national currency auto-configured for {currentCountryObj?.name ?? "Ghana"}. Shelf prices calculate in {countryMeta.sym}.
+                        </span>
+                      </p>
                     </div>
                   </section>
                 )}
@@ -559,7 +600,7 @@ export function StoreSetupForm({
                       Your first branch is created as the Main Branch.
                     </p>
 
-                    <div className="grid md:grid-cols-2 gap-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                       <div className="flex flex-col gap-1.5">
                         <label className="text-xs font-bold text-[#10251b]" htmlFor="bn-input">
                           Business name
@@ -616,21 +657,6 @@ export function StoreSetupForm({
                       </div>
 
                       <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-bold text-[#10251b]" htmlFor="digital-addr-input">
-                          Digital address (optional)
-                        </label>
-                        <input
-                          id="digital-addr-input"
-                          placeholder="GA-123-4567"
-                          className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b]"
-                          {...register("digitalAddress")}
-                        />
-                        {errors.digitalAddress && (
-                          <p className="text-xs font-semibold text-[#c0392b]">{errors.digitalAddress.message}</p>
-                        )}
-                      </div>
-
-                      <div className="flex flex-col gap-1.5 md:col-span-2">
                         <label className="text-xs font-bold text-[#10251b]" htmlFor="main-branch-input">
                           Main branch name
                         </label>
