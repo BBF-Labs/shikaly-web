@@ -664,50 +664,54 @@ export function StoreSetupForm({
                       </div>
                     </div>
 
-                    {/* Operative VAT & Price Card - design matching selected category on step 1 */}
-                    <div className="rounded-xl sm:rounded-2xl bg-[#082a1a] text-white border-[1.5px] border-[#10251b] shadow-[4px_4px_0_#f15a24] p-4 sm:p-5 mt-5">
+                    {/* Operative VAT & Price Card - clean balanced card with dedicated exchange rate box */}
+                    <div className="rounded-xl sm:rounded-2xl bg-[#082a1a] text-white border-[1.5px] border-[#10251b] shadow-[4px_4px_0_#f15a24] p-4 sm:p-5 mt-5 flex flex-col gap-4">
+                      {/* Top Row: Shelf Price on left, Dedicated Exchange Rate Box on right */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-3.5">
-                          <span className="size-9 sm:size-10 rounded-xl bg-[#f15a24] text-white grid place-items-center shrink-0">
-                            <Receipt className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[2]" />
+                          <span className="size-10 sm:size-11 rounded-xl bg-[#f15a24] text-white grid place-items-center shrink-0">
+                            <Receipt className="w-5 h-5 stroke-[2]" />
                           </span>
                           <div>
                             <div className="flex items-center gap-2 mb-0.5">
                               <span className="text-[#cfe0d6] text-xs font-medium">Preview shelf price</span>
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white/10 text-white border border-white/20">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white/10 text-white border border-white/20">
                                 {selectedCurrency}
                               </span>
                             </div>
-                            <div className="text-2xl font-extrabold font-display text-white tracking-tight">
+                            <div className="text-2xl sm:text-3xl font-extrabold font-display text-white tracking-tight">
                               {CURRENCY_SYMBOLS[selectedCurrency] ?? selectedCurrency} 25.00
                             </div>
                           </div>
                         </div>
 
-                        <div className="flex flex-col sm:items-end gap-1 border-t sm:border-t-0 border-white/10 pt-3 sm:pt-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-[#cfe0d6] text-xs font-medium">Statutory tax defaults</span>
-                            <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#f15a24] text-white">
-                              {fxSummary.rateBadge}
+                        {/* Dedicated Exchange Rate Box */}
+                        <div className="bg-black/30 border border-white/10 rounded-xl px-3.5 py-2.5 flex flex-col gap-1 sm:min-w-[210px]">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-medium text-[#cfe0d6]">
+                              {fxSummary.isDomestic ? "Domestic benchmark" : "Live exchange rate"}
+                            </span>
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#f15a24]">
+                              mid-market
                             </span>
                           </div>
-                          <div className="font-semibold text-sm text-white">
-                            {countryMeta.tax}
-                          </div>
-                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#cfe0d6]/85">
-                            <span>{countryMeta.cur}</span>
-                            <span className="text-white/30">·</span>
-                            <span>Phone: <strong className="font-mono text-white font-medium">{countryMeta.ph}</strong></span>
+                          <div className="font-mono text-sm sm:text-base font-bold text-white tracking-tight">
+                            {fxSummary.rateBadge}
                           </div>
                         </div>
                       </div>
 
-                      <div className="mt-3.5 pt-3 border-t border-white/15 flex items-start gap-2.5 text-xs text-[#cfe0d6] leading-relaxed">
-                        <ArrowLeftRight className="size-4 shrink-0 text-[#f15a24] mt-0.5" />
-                        <p>
-                          <strong className="text-white font-semibold mr-1.5">{fxSummary.title}:</strong>
+                      {/* Bottom Section: Statutory Tax and Settlement Explanation */}
+                      <div className="pt-3.5 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[#cfe0d6] font-medium">Statutory taxes:</span>
+                          <span className="font-bold text-white">{countryMeta.tax}</span>
+                        </div>
+
+                        <div className="flex items-start sm:items-center gap-1.5 text-[#cfe0d6]/90 leading-tight">
+                          <ArrowLeftRight className="size-3.5 text-[#f15a24] shrink-0 mt-0.5 sm:mt-0" />
                           <span>{fxSummary.description}</span>
-                        </p>
+                        </div>
                       </div>
                     </div>
                   </section>
