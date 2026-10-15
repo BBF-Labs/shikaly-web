@@ -6,7 +6,13 @@ import { toast } from "sonner";
 
 import { AuthBrandPanel, AuthSplitLayout, StepList, StoreSetupForm } from "@/components/auth";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
-import { useCountriesQuery, useGeoDetectQuery, useRegionsQuery } from "@/hooks/use-reference";
+import { useProfileQuery } from "@/hooks/use-profile";
+import {
+  useCountriesQuery,
+  useCurrenciesQuery,
+  useGeoDetectQuery,
+  useRegionsQuery,
+} from "@/hooks/use-reference";
 import { useBusinessesQuery, useSaveStoreSetupMutation } from "@/hooks/use-tenancy";
 import {
   describeRequestError,
@@ -14,6 +20,7 @@ import {
   ONBOARDING,
   ROUTES,
   slugifyBusinessCode,
+  toNationalPhone,
   useAuthStore,
   useScopeStore,
   type StoreSetupValues,
@@ -22,10 +29,18 @@ import {
 /** The backend's field names, mapped onto the form's. */
 const FIELD_NAMES: Record<string, keyof StoreSetupValues> = {
   country_code: "countryCode",
+  currency: "currency",
   business_code: "businessCode",
   category: "category",
   phone: "phone",
+  email: "email",
+  city: "city",
+  staff_size: "staffSize",
+  tax_pricing_mode: "taxPricingMode",
+  payment_collection_mode: "paymentCollectionMode",
+  payment_provider: "paymentProvider",
   "main_branch.region": "region",
+  "main_branch.city": "city",
   "main_branch.digital_address": "digitalAddress",
 };
 
@@ -36,7 +51,9 @@ export default function StoreSetupPage() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const businessId = useScopeStore((state) => state.businessId);
   const businesses = useBusinessesQuery(hydrated && isAuthenticated);
+  const profile = useProfileQuery(hydrated && isAuthenticated);
   const countries = useCountriesQuery();
+  const currencies = useCurrenciesQuery();
   const geo = useGeoDetectQuery();
   const save = useSaveStoreSetupMutation();
 
@@ -78,12 +95,19 @@ export default function StoreSetupPage() {
         businessId: business.id,
         body: {
           country_code: values.countryCode,
-          currency: country?.currency ?? "",
+          currency: values.currency || country?.currency || ONBOARDING.DEFAULT_CURRENCY,
           business_code: values.businessCode,
           category: values.category,
           phone: phoneDigits ? `${country?.dial_code ?? ""}${phoneDigits}` : null,
+          email: values.email?.trim() || null,
+          city: values.city?.trim() || null,
+          staff_size: values.staffSize || "1-5",
+          tax_pricing_mode: values.taxPricingMode,
+          payment_collection_mode: values.paymentCollectionMode,
+          payment_provider: values.paymentCollectionMode === "integrated" ? values.paymentProvider : null,
           main_branch: {
             region: values.region,
+            city: values.city?.trim() || null,
             digital_address: values.digitalAddress || null,
           },
         },
@@ -96,6 +120,8 @@ export default function StoreSetupPage() {
       },
     );
   };
+
+  const detectedCountryObj = countries.data?.find((item) => item.code === countryCode);
 
   return (
     <AuthSplitLayout
@@ -117,12 +143,28 @@ export default function StoreSetupPage() {
       <StoreSetupForm
         countries={countries.data ?? []}
         countriesLoading={countries.isLoading}
+        currencies={currencies.data ?? []}
+        currenciesLoading={currencies.isLoading}
         regions={regions.data?.regions ?? []}
         regionsLoading={regions.isLoading}
         currency={geo.data && countryCode === detectedCountry ? geo.data.currency : null}
+        userEmail={profile.data?.email ?? null}
+        userPhone={profile.data?.phone ?? null}
         defaultValues={{
           countryCode: detectedCountry,
+          currency:
+            geo.data && countryCode === detectedCountry
+              ? geo.data.currency.code
+              : (detectedCountryObj?.currency ?? ONBOARDING.DEFAULT_CURRENCY),
           businessCode: slugifyBusinessCode(business?.name ?? ""),
+          email: profile.data?.email ?? "",
+          phone: profile.data?.phone
+            ? toNationalPhone(profile.data.phone, detectedCountryObj?.dial_code ?? "+233")
+            : "",
+          staffSize: "1-5",
+          taxPricingMode: "exclusive",
+          paymentCollectionMode: "manual",
+          paymentProvider: "paystack",
         }}
         countryDetected={!!geo.data?.is_edge_detected && chosenCountry === null}
         onCountryChange={setChosenCountry}

@@ -3,7 +3,9 @@
 import { FingerprintPattern, LockKeyhole } from "lucide-react";
 import { useState } from "react";
 
+import type { TVerificationChannel } from "@/interface";
 import { otpSchema, recoveryCodeSchema, type MfaErrorDetail } from "@/lib";
+import { maskIdentifier } from "@/lib/utils";
 
 import { AuthHeading } from "./auth-heading";
 import { FormField, TextInput } from "./form-field";
@@ -19,7 +21,7 @@ const CODE_LENGTH = 6;
 export type TMfaCodeFactor = "totp" | "recovery_code";
 
 export interface MfaFormProps {
-  /** Which code the form asks for: the code app's 6 digits, or a backup code. */
+  /** Which code the form asks for: the 6-digit OTP code, or a backup code. */
   factor: TMfaCodeFactor;
   onFactorChange: (factor: TMfaCodeFactor) => void;
   onSubmit: (code: string, factor: TMfaCodeFactor) => void;
@@ -30,20 +32,13 @@ export interface MfaFormProps {
   passkeyPending?: boolean;
   error?: MfaErrorDetail | null;
   helpHref: string;
+  destinations?: { email?: string | null; sms?: string | null } | null;
+  onResend?: (channel: TVerificationChannel) => void;
+  resendIn?: number;
+  resendPending?: boolean;
 }
 
-const COPY: Record<TMfaCodeFactor, { description: string; switchLabel: string }> = {
-  totp: {
-    description: "Type the 6-number code from your code app to finish signing in.",
-    switchLabel: "Use a backup code",
-  },
-  recovery_code: {
-    description: "Type one of the backup codes you saved when you set up sign-in checks.",
-    switchLabel: "Use my code app",
-  },
-};
-
-/** The sign-in second step: a code-app or backup code, or a passkey. */
+/** The sign-in second step: a 6-digit OTP code, backup code, or passkey. */
 export function MfaForm({
   factor,
   onFactorChange,
@@ -54,6 +49,10 @@ export function MfaForm({
   passkeyPending,
   error,
   helpHref,
+  destinations,
+  onResend,
+  resendIn = 0,
+  resendPending,
 }: MfaFormProps) {
   const [otp, setOtp] = useState("");
   const [backupCode, setBackupCode] = useState("");
@@ -78,6 +77,35 @@ export function MfaForm({
     onSubmit(parsed.data.code, factor);
   };
 
+  const description =
+    factor === "totp" ? (
+      destinations?.email && destinations?.sms ? (
+        <>
+          We sent a 6-digit code to both{" "}
+          <span className="font-semibold text-charcoal">{maskIdentifier(destinations.email)}</span>{" "}
+          and{" "}
+          <span className="font-semibold text-charcoal">{maskIdentifier(destinations.sms)}</span>.
+          Enter it to finish signing in.
+        </>
+      ) : destinations?.email ? (
+        <>
+          We sent a 6-digit code to{" "}
+          <span className="font-semibold text-charcoal">{maskIdentifier(destinations.email)}</span>.
+          Enter it to finish signing in.
+        </>
+      ) : destinations?.sms ? (
+        <>
+          We sent a 6-digit code to{" "}
+          <span className="font-semibold text-charcoal">{maskIdentifier(destinations.sms)}</span>.
+          Enter it to finish signing in.
+        </>
+      ) : (
+        "We sent a 6-digit code to both your email and phone number. Enter it to finish signing in."
+      )
+    ) : (
+      "Type one of the backup codes you saved when you set up sign-in checks."
+    );
+
   return (
     <div className="flex flex-col items-center">
       <IconBadge>
@@ -86,14 +114,15 @@ export function MfaForm({
 
       <AuthHeading
         align="center"
-        className="mt-6 sm:mt-8"
+        className="mt-6 sm:mt-8 w-full"
+        descriptionClassName="w-full text-stone leading-relaxed"
         title="One more quick check"
-        description={COPY[factor].description}
+        description={description}
       />
 
       <form noValidate onSubmit={handleSubmit} className="mt-7 flex w-full flex-col gap-5">
         {factor === "totp" ? (
-          <div className="flex flex-col items-center gap-2">
+          <div className="flex w-full flex-col items-center gap-2">
             <OtpCodeInput
               value={otp}
               onChange={(value) => {
@@ -135,6 +164,38 @@ export function MfaForm({
         <PillButton type="submit" arrow pending={pending}>
           Check and continue
         </PillButton>
+
+        {factor === "totp" && onResend && (
+          <PromptLine className="text-sm">
+            Didn&apos;t get a code?{" "}
+            {resendIn > 0 ? (
+              <span className="font-semibold text-charcoal tabular-nums">
+                Send a new code in 0:{String(resendIn).padStart(2, "0")}
+              </span>
+            ) : (
+              <span className="inline-flex flex-wrap items-center justify-center gap-1.5 font-semibold">
+                Request new code via{" "}
+                <button
+                  type="button"
+                  disabled={resendPending}
+                  onClick={() => onResend("sms")}
+                  className="rounded-sm text-ember underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ember/40 disabled:opacity-60"
+                >
+                  SMS
+                </button>
+                <span className="text-stone">or</span>
+                <button
+                  type="button"
+                  disabled={resendPending}
+                  onClick={() => onResend("email")}
+                  className="rounded-sm text-ember underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ember/40 disabled:opacity-60"
+                >
+                  Email
+                </button>
+              </span>
+            )}
+          </PromptLine>
+        )}
       </form>
 
       <TextDivider className="mt-6 mb-4">or try another way</TextDivider>
@@ -157,7 +218,7 @@ export function MfaForm({
           onClick={switchFactor}
           className={passkeyAvailable ? undefined : "sm:col-span-2"}
         >
-          {COPY[factor].switchLabel}
+          {factor === "totp" ? "Use a backup code" : "Use verification code"}
         </PillButton>
       </div>
 

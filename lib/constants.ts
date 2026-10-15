@@ -55,6 +55,7 @@ export const PUBLIC_INFO = {
 export const ONBOARDING = {
   STEPS: ["Create your account", "Confirm your email or phone", "Set up your store"],
   DEFAULT_COUNTRY: "GH",
+  DEFAULT_CURRENCY: "GHS",
   /** Seconds before "Send a new code" unlocks. */
   RESEND_COOLDOWN_SECONDS: 45,
   /** What a business sells. `regulated` ones track batches and expiry from day one. */

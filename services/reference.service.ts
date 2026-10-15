@@ -1,4 +1,4 @@
-import type { IApiEnvelope, ICountry, ICountryRegions, IGeoDetection } from "@/interface";
+import type { IApiEnvelope, ICountry, ICountryRegions, ICurrency, IGeoDetection } from "@/interface";
 import { REFERENCE_ENDPOINTS, unwrapArray } from "@/lib";
 import Axios from "@/utils/axios";
 
@@ -6,6 +6,12 @@ import Axios from "@/utils/axios";
 export async function getCountriesRequest(): Promise<ICountry[]> {
   const res = await Axios.get<IApiEnvelope<ICountry[]>>(REFERENCE_ENDPOINTS.countries);
   return unwrapArray<ICountry>(res.data);
+}
+
+/** `GET /v1/reference/currencies` — every ISO currency supported across Shikaly. */
+export async function getCurrenciesRequest(): Promise<ICurrency[]> {
+  const res = await Axios.get<IApiEnvelope<ICurrency[]>>(REFERENCE_ENDPOINTS.currencies);
+  return unwrapArray<ICurrency>(res.data);
 }
 
 /** `GET /v1/reference/regions` — the first-level regions of one country. */

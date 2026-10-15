@@ -18,6 +18,7 @@ export const AUTH_ENDPOINTS = {
 
 export const REFERENCE_ENDPOINTS = {
   countries: "/v1/reference/countries",
+  currencies: "/v1/reference/currencies",
   regions: "/v1/reference/regions",
   geoDetect: "/v1/reference/geo/detect",
 } as const;
@@ -32,6 +33,7 @@ export const UNAUTHENTICATED_ENDPOINTS: string[] = [
   AUTH_ENDPOINTS.mfaPasskeyOptions,
   AUTH_ENDPOINTS.waitlist,
   REFERENCE_ENDPOINTS.countries,
+  REFERENCE_ENDPOINTS.currencies,
   REFERENCE_ENDPOINTS.regions,
   REFERENCE_ENDPOINTS.geoDetect,
 ];

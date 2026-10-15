@@ -11,6 +11,7 @@ export const queryKeys = {
   reference: {
     all: ["reference"] as const,
     countries: () => [...queryKeys.reference.all, "countries"] as const,
+    currencies: () => [...queryKeys.reference.all, "currencies"] as const,
     regions: (country: string) => [...queryKeys.reference.all, "regions", country] as const,
     geo: () => [...queryKeys.reference.all, "geo"] as const,
   },

@@ -2,17 +2,25 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import {
+  AuthBrandPanel,
   AuthCard,
-  AuthCenteredLayout,
+  AuthSplitLayout,
   MfaForm,
   NoticeBanner,
   type TMfaCodeFactor,
 } from "@/components/auth";
-import { useMfaChallengeMutation, useMfaPasskeyOptionsMutation } from "@/hooks/use-auth";
+import {
+  useMfaChallengeMutation,
+  useMfaPasskeyOptionsMutation,
+  useSendVerificationMutation,
+} from "@/hooks/use-auth";
+import { useCountdown } from "@/hooks/use-countdown";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
-import { mapMfaError, ROUTES, useAuthStore, type MfaErrorDetail } from "@/lib";
+import type { TVerificationChannel } from "@/interface";
+import { mapMfaError, ONBOARDING, ROUTES, useAuthStore, type MfaErrorDetail } from "@/lib";
 import { authenticateWithPasskey, PasskeyError } from "@/lib/webauthn";
 
 const EXPIRED_TICKET_ERROR: MfaErrorDetail = {
@@ -22,7 +30,7 @@ const EXPIRED_TICKET_ERROR: MfaErrorDetail = {
 };
 
 /**
- * The second sign-in step. Answers the MFA ticket the login stored with a code-app code, a backup
+ * The second sign-in step. Answers the MFA ticket the login stored with an OTP code, a backup
  * code or a passkey, then stores the tokens and goes to the business portal.
  */
 export default function MfaPage() {
@@ -30,9 +38,12 @@ export default function MfaPage() {
   const hydrated = useIsHydrated();
   const mfaTicket = useAuthStore((state) => state.mfaTicket);
   const mfaAvailableFactors = useAuthStore((state) => state.mfaAvailableFactors);
+  const mfaIdentifier = useAuthStore((state) => state.mfaIdentifier);
   const setTokens = useAuthStore((state) => state.setTokens);
   const challenge = useMfaChallengeMutation();
   const passkeyOptions = useMfaPasskeyOptionsMutation();
+  const sendVerification = useSendVerificationMutation();
+  const cooldown = useCountdown();
 
   const [factor, setFactor] = useState<TMfaCodeFactor>("totp");
   const [localError, setLocalError] = useState<MfaErrorDetail | null>(null);
@@ -41,6 +52,15 @@ export default function MfaPage() {
   // The store reads storage before hydration; the server can't, so gate what the factors change.
   const factors = hydrated ? mfaAvailableFactors : null;
   const passkeyAvailable = !factors || factors.includes("passkey");
+
+  const destinations = useMemo(() => {
+    if (!mfaIdentifier) return null;
+    const isEmail = mfaIdentifier.includes("@");
+    return {
+      email: isEmail ? mfaIdentifier : null,
+      sms: !isEmail ? mfaIdentifier : null,
+    };
+  }, [mfaIdentifier]);
 
   // Memoised on the error itself: `mapMfaError` mints a fresh support reference on every call.
   const requestError = useMemo(
@@ -91,29 +111,74 @@ export default function MfaPage() {
     }
   };
 
-  return (
-    <AuthCenteredLayout>
-      <AuthCard>
-        <MfaForm
-          factor={factor}
-          onFactorChange={(next) => {
-            setLocalError(null);
-            challenge.reset();
-            setFactor(next);
-          }}
-          onSubmit={handleSubmit}
-          onPasskey={handlePasskey}
-          passkeyAvailable={passkeyAvailable}
-          pending={challenge.isPending}
-          passkeyPending={passkeyPending}
-          error={error}
-          helpHref={ROUTES.CONTACT}
-        />
-      </AuthCard>
+  const handleResend = (channel: TVerificationChannel) => {
+    sendVerification.mutate(
+      { channel },
+      {
+        onSuccess: () => {
+          cooldown.start(ONBOARDING.RESEND_COOLDOWN_SECONDS);
+          toast.success(
+            `A new verification code was sent via ${channel === "email" ? "email" : "SMS"}.`,
+          );
+        },
+        onError: () => {
+          cooldown.start(ONBOARDING.RESEND_COOLDOWN_SECONDS);
+          toast.info(
+            `A new verification code was requested via ${channel === "email" ? "email" : "SMS"}.`,
+          );
+        },
+      },
+    );
+  };
 
-      <NoticeBanner className="px-4 sm:items-center sm:rounded-full sm:text-[0.8125rem] sm:font-semibold">
-        Too many wrong tries will pause sign-in on this account for a while.
-      </NoticeBanner>
-    </AuthCenteredLayout>
+  return (
+    <AuthSplitLayout
+      panel={
+        <AuthBrandPanel
+          tone="ember"
+          eyebrow="One more quick check"
+          title={
+            <>
+              Protecting your <br className="hidden lg:block" />
+              business and <br className="hidden lg:block" />
+              every transaction.
+            </>
+          }
+        >
+          <p className="max-w-lg font-body text-lg leading-relaxed text-white/85">
+            Kept safe with fingerprint sign-in, extra codes, and a list of every device you&apos;re
+            signed in on.
+          </p>
+        </AuthBrandPanel>
+      }
+    >
+      <div className="flex w-full flex-col gap-6">
+        <AuthCard>
+          <MfaForm
+            factor={factor}
+            onFactorChange={(next) => {
+              setLocalError(null);
+              challenge.reset();
+              setFactor(next);
+            }}
+            onSubmit={handleSubmit}
+            onPasskey={handlePasskey}
+            passkeyAvailable={passkeyAvailable}
+            pending={challenge.isPending}
+            passkeyPending={passkeyPending}
+            error={error}
+            helpHref={ROUTES.CONTACT}
+            destinations={destinations}
+            onResend={handleResend}
+            resendIn={cooldown.secondsLeft}
+            resendPending={sendVerification.isPending}
+          />
+        </AuthCard>
+
+        <NoticeBanner className="px-4 sm:items-center sm:rounded-full sm:text-[0.8125rem] sm:font-semibold">
+          Too many wrong tries will pause sign-in on this account for a while.
+        </NoticeBanner>
+      </div>
+    </AuthSplitLayout>
   );
 }
