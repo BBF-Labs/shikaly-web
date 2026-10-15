@@ -219,17 +219,6 @@ export function StoreSetupForm({
 
   const handleNext = () => {
     if (step === 1) {
-      const code = getValues("businessCode");
-      if (!code || !BUSINESS_CODE_REGEX.test(code)) {
-        setError("businessCode", {
-          type: "manual",
-          message: "Use 3-20 letters, numbers or dashes",
-        });
-        return;
-      }
-      clearErrors("businessCode");
-      setStep(2);
-    } else if (step === 2) {
       const cat = getValues("category");
       if (!cat) {
         setError("category", {
@@ -239,8 +228,8 @@ export function StoreSetupForm({
         return;
       }
       clearErrors("category");
-      setStep(3);
-    } else if (step === 3) {
+      setStep(2);
+    } else if (step === 2) {
       const c = getValues("countryCode");
       if (!c || c.length !== 2) {
         setError("countryCode", {
@@ -250,7 +239,7 @@ export function StoreSetupForm({
         return;
       }
       clearErrors("countryCode");
-      setStep(4);
+      setStep(3);
     }
   };
 
@@ -261,21 +250,20 @@ export function StoreSetupForm({
   };
 
   const SETUP_STEPS = [
-    { step: 1, title: "Code", full: "Business code" },
-    { step: 2, title: "Category", full: "What you sell" },
-    { step: 3, title: "Country", full: "Where you trade" },
-    { step: 4, title: "Branch", full: "Main branch" },
+    { step: 1, title: "Category", full: "What you sell" },
+    { step: 2, title: "Country", full: "Where you trade" },
+    { step: 3, title: "Business", full: "Business details" },
   ] as const;
 
   return (
     <div className="flex flex-col">
       <AuthHeading
         title="Set up your store"
-        description="Four quick choices. You can change any of them later in Settings."
+        description="Three quick choices. You can change any of them later in Settings."
       />
 
       <div className="mt-4 mb-5 sm:mt-5 sm:mb-6 flex flex-col gap-2">
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-3 gap-2">
           {SETUP_STEPS.map((s) => {
             const isDone = s.step < step;
             const isCurrent = s.step === step;
@@ -317,7 +305,7 @@ export function StoreSetupForm({
           })}
         </div>
         <p className="font-body text-xs text-stone sm:hidden">
-          Step {step} of 4: <span className="font-semibold text-charcoal">{SETUP_STEPS[step - 1].full}</span>
+          Step {step} of 3: <span className="font-semibold text-charcoal">{SETUP_STEPS[step - 1].full}</span>
         </p>
       </div>
 
@@ -325,7 +313,7 @@ export function StoreSetupForm({
         noValidate
         onSubmit={handleSubmit(onSubmit)}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && step < 4) {
+          if (e.key === "Enter" && step < 3) {
             e.preventDefault();
             handleNext();
           }
@@ -334,37 +322,7 @@ export function StoreSetupForm({
       >
         {step === 1 && (
           <>
-            <Section
-              step={1}
-              title="Your business code"
-              description="Staff type this with their PIN to sign in on a new shop device."
-            >
-              <FormField label="Business code" htmlFor="businessCode" error={errors.businessCode?.message}>
-                <TextInput
-                  id="businessCode"
-                  autoCapitalize="characters"
-                  autoComplete="off"
-                  spellCheck={false}
-                  maxLength={20}
-                  placeholder="MEDPLUS"
-                  invalid={!!errors.businessCode}
-                  className="font-display text-lg font-bold tracking-[0.12em] uppercase"
-                  {...register("businessCode", {
-                    setValueAs: (value: string) => value.toUpperCase().replace(/\s+/g, ""),
-                  })}
-                />
-              </FormField>
-            </Section>
-
-            <PillButton type="button" arrow onClick={handleNext} className="mt-2">
-              Continue
-            </PillButton>
-          </>
-        )}
-
-        {step === 2 && (
-          <>
-            <Section step={2} title="What you sell" description="We'll switch on the right tools for it.">
+            <Section step={1} title="What you sell" description="We'll switch on the right tools for it.">
               <div
                 role="radiogroup"
                 aria-label="What you sell"
@@ -412,24 +370,15 @@ export function StoreSetupForm({
               )}
             </Section>
 
-            <div className="flex items-center justify-between gap-3 pt-2">
-              <button
-                type="button"
-                onClick={handleBack}
-                className="font-body text-sm font-semibold text-stone hover:text-charcoal transition-colors px-3 py-2 -ml-3"
-              >
-                ← Back
-              </button>
-              <PillButton type="button" arrow onClick={handleNext}>
-                Continue
-              </PillButton>
-            </div>
+            <PillButton type="button" arrow onClick={handleNext} className="mt-2">
+              Continue
+            </PillButton>
           </>
         )}
 
-        {step === 3 && (
+        {step === 2 && (
           <>
-            <Section step={3} title="Where you trade" description="Sets your country, currency, tax preset and phone format.">
+            <Section step={2} title="Where you trade" description="Sets your country, currency, tax preset and phone format.">
               <FormField label="Country" htmlFor="countryCode" error={errors.countryCode?.message}>
                 <SelectInput
                   id="countryCode"
@@ -515,13 +464,29 @@ export function StoreSetupForm({
           </>
         )}
 
-        {step === 4 && (
+        {step === 3 && (
           <>
             <Section
-              step={4}
-              title="Your main branch"
-              description="We've created it for you. Add more branches any time."
+              step={3}
+              title="Business details"
+              description="Your business code, location and contact for shop devices and receipts."
             >
+              <FormField label="Business code" htmlFor="businessCode" error={errors.businessCode?.message}>
+                <TextInput
+                  id="businessCode"
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  spellCheck={false}
+                  maxLength={20}
+                  placeholder="MEDPLUS"
+                  invalid={!!errors.businessCode}
+                  className="font-display text-lg font-bold tracking-[0.12em] uppercase"
+                  {...register("businessCode", {
+                    setValueAs: (value: string) => value.toUpperCase().replace(/\s+/g, ""),
+                  })}
+                />
+              </FormField>
+
               <FormField label="Region" htmlFor="region" error={errors.region?.message}>
                 <SelectInput
                   id="region"
