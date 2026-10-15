@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Check } from "lucide-react";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
@@ -30,10 +31,10 @@ export interface RegisterFormProps {
   signInHref: string;
 }
 
-const FIELD_GRID = "grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:gap-3";
+const FIELD_GRID = "grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:gap-4";
 
 /**
- * The owner's sign-up: name, business, work email, phone and a confirmed password, or Google.
+ * The owner's sign-up: name, business, email, phone and a confirmed password, or Google.
  */
 export function RegisterForm({
   onSubmit,
@@ -63,6 +64,10 @@ export function RegisterForm({
     },
   });
   const password = useWatch({ control, name: "password" });
+  const passwordConfirmation = useWatch({ control, name: "passwordConfirmation" });
+
+  const hasTypedConfirmation = Boolean(passwordConfirmation && passwordConfirmation.length > 0);
+  const passwordsMatch = hasTypedConfirmation && Boolean(password) && password === passwordConfirmation;
 
   useEffect(() => {
     if (!fieldErrors) return;
@@ -80,14 +85,15 @@ export function RegisterForm({
             <SparkleIcon className="size-6 sm:size-8 lg:size-7 xl:size-8" />
           </span>
         }
-        description="Free to start. Sell for cash today, add card and MoMo payouts whenever you're ready."
+        description="Free to start. Sell for cash today, add card & MoMo anytime."
+        descriptionClassName="w-full text-stone leading-relaxed"
       />
 
-      <GoogleButton href={googleHref} className="mt-5 h-11 sm:mt-6 lg:mt-4 xl:mt-5" />
+      <GoogleButton href={googleHref} className="mt-5 h-12 sm:mt-6 sm:h-12.5 lg:mt-5 lg:h-12 xl:h-12.5 text-base" />
 
-      <TextDivider className="my-3 lg:my-2.5">or sign up with your email</TextDivider>
+      <TextDivider className="my-3.5 sm:my-4">or sign up with your email</TextDivider>
 
-      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3.5 lg:gap-3">
+      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 sm:gap-4.5">
         <div className={FIELD_GRID}>
           <FormField label="Full name" htmlFor="name" error={errors.name?.message}>
             <TextInput
@@ -111,7 +117,7 @@ export function RegisterForm({
         </div>
 
         <div className={FIELD_GRID}>
-          <FormField label="Work email" htmlFor="email" error={errors.email?.message}>
+          <FormField label="Email" htmlFor="email" error={errors.email?.message}>
             <TextInput
               id="email"
               type="email"
@@ -151,6 +157,20 @@ export function RegisterForm({
             label="Confirm password"
             htmlFor="passwordConfirmation"
             error={errors.passwordConfirmation?.message}
+            action={
+              hasTypedConfirmation ? (
+                passwordsMatch ? (
+                  <span className="inline-flex items-center gap-1 font-body text-xs font-semibold text-forest">
+                    <Check className="size-3.5 stroke-[2.5]" aria-hidden />
+                    Passwords match
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 font-body text-xs font-medium text-stone">
+                    Passwords don&apos;t match
+                  </span>
+                )
+              ) : null
+            }
           >
             <TextInput
               id="passwordConfirmation"

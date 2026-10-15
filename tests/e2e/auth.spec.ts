@@ -89,7 +89,7 @@ test.describe("/login", () => {
 async function fillSignUp(page: Page): Promise<void> {
   await page.getByLabel("Full name").fill("Ama Mensah");
   await page.getByLabel("Business name").fill("Mensah Pharmacy");
-  await page.getByLabel("Work email").fill("ama@mensahpharmacy.com");
+  await page.getByLabel("Email", { exact: true }).fill("ama@mensahpharmacy.com");
   await page.getByLabel("Phone number").fill("024 000 0000");
   await page.getByLabel("Password", { exact: true }).fill("Pharmacy-2026");
   await page.getByLabel("Confirm password").fill("Pharmacy-2026");
@@ -133,6 +133,16 @@ test.describe("/signup", () => {
         password_confirmation: "Pharmacy-2026",
       },
     ]);
+  });
+
+  test("shows live passwords match indicator as confirm password is typed", async ({ page }) => {
+    await gotoHydrated(page, "/signup");
+    await page.getByLabel("Password", { exact: true }).fill("Pharmacy-2026");
+    await page.getByLabel("Confirm password").fill("Pharmacy");
+    await expect(page.getByText("Passwords don't match")).toBeVisible();
+
+    await page.getByLabel("Confirm password").fill("Pharmacy-2026");
+    await expect(page.getByText("Passwords match")).toBeVisible();
   });
 
   test("won't send the account when the passwords don't match", async ({ page }) => {
