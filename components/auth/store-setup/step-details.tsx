@@ -59,20 +59,25 @@ export function StoreSetupDetailsStep({
         <label className="text-xs font-bold text-[#10251b]" htmlFor="bc-input">
           Business code
         </label>
-        <input
-          id="bc-input"
-          autoCapitalize="characters"
-          autoComplete="off"
-          spellCheck={false}
-          maxLength={20}
-          placeholder="MEDPLUS"
-          className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase font-bold text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b]"
-          {...register("businessCode", {
-            setValueAs: (v: string) => v.toUpperCase().replace(/[^A-Z0-9-]/g, ""),
-          })}
-        />
+        <div className="flex rounded-xl border-[1.5px] border-[#d9d5ce] bg-white transition-all focus-within:border-[#10251b] focus-within:shadow-[3px_3px_0_#10251b] overflow-hidden">
+          <span className="inline-flex items-center px-3.5 bg-[#f4efe6] border-r border-[#d9d5ce] font-mono text-xs font-bold text-[#10251b] select-none tracking-wider">
+            SHKLY-
+          </span>
+          <input
+            id="bc-input"
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={20}
+            placeholder="MEDPLUS"
+            className="w-full bg-transparent px-3.5 py-2.5 text-sm font-mono uppercase font-bold text-[#10251b] outline-none"
+            {...register("businessCode", {
+              setValueAs: (v: string) => v.toUpperCase().replace(/^SHKLY-?/i, "").replace(/[^A-Z0-9-]/g, ""),
+            })}
+          />
+        </div>
         <p className="text-[11px] sm:text-xs text-[#6b7570]">
-          Permanent code for receipts &amp; subdomain (e.g. {(businessCode || "medplus").toLowerCase()}.shikaly.com).
+          Permanent code for receipts &amp; cashier login: <span className="font-mono font-bold text-[#10251b]">SHKLY-{(businessCode?.replace(/^SHKLY-?/i, "") || "MEDPLUS").toUpperCase()}</span>
         </p>
         {errors.businessCode && (
           <p className="text-xs font-semibold text-[#c0392b]">{errors.businessCode.message}</p>

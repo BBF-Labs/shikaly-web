@@ -233,11 +233,11 @@ export function StoreSetupForm({
       setDirection(1);
       setStep(3);
     } else if (step === 3) {
-      const bc = getValues("businessCode");
-      if (!bc || !BUSINESS_CODE_REGEX.test(bc.trim())) {
+      const bc = getValues("businessCode")?.trim().toUpperCase().replace(/^SHKLY-?/i, "");
+      if (!bc || !/^[A-Z0-9](?:[A-Z0-9-]{0,18})[A-Z0-9]?$/.test(bc)) {
         setError("businessCode", {
           type: "manual",
-          message: "Use 3-20 capital letters, numbers, or dashes",
+          message: "Use 2-20 capital letters, numbers, or dashes",
         });
         return;
       }

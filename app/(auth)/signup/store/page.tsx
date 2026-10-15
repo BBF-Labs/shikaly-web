@@ -90,13 +90,15 @@ export default function StoreSetupPage() {
     if (!business) return;
     const country = countries.data?.find((item) => item.code === values.countryCode);
     const phoneDigits = values.phone ? values.phone.replace(/\D/g, "").replace(/^0/, "") : "";
+    const rawCode = (values.businessCode || "").trim().toUpperCase().replace(/^SHKLY-?/i, "");
+    const businessCode = rawCode ? `SHKLY-${rawCode}` : "";
     save.mutate(
       {
         businessId: business.id,
         body: {
           country_code: values.countryCode,
           currency: values.currency || country?.currency || ONBOARDING.DEFAULT_CURRENCY,
-          business_code: values.businessCode,
+          business_code: businessCode,
           category: values.category,
           phone: phoneDigits ? `${country?.dial_code ?? ""}${phoneDigits}` : null,
           email: values.email?.trim() || null,
