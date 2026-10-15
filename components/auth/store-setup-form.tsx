@@ -578,14 +578,6 @@ export function StoreSetupForm({
                           </span>
                         </div>
                       </div>
-
-                      {/* Defaults applied section inside the card */}
-                      <p className="mt-2.5 sm:mt-3 pt-2.5 sm:pt-3 border-t border-white/20 text-xs text-[#cfe0d6] leading-relaxed w-full">
-                        <strong className="font-bold text-white mr-1.5">Defaults applied:</strong>
-                        <span>
-                          Statutory tax rates and national currency auto-configured for {currentCountryObj?.name ?? "Ghana"}. Shelf prices calculate in {countryMeta.sym}.
-                        </span>
-                      </p>
                     </div>
                   </section>
                 )}
