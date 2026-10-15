@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
+  ArrowLeftRight,
   Check,
   ChevronDown,
   GraduationCap,
@@ -23,7 +24,9 @@ import { ShikalyLogo } from "@/components/brand/shikaly-logo";
 import type { ICountry, ICurrency } from "@/interface";
 import {
   BUSINESS_CODE_REGEX,
+  CURRENCY_SYMBOLS,
   EASINGS,
+  getExchangeRateSummary,
   isNationalPhone,
   ONBOARDING,
   PHONE_RULES,
@@ -36,6 +39,17 @@ import {
 import { cn } from "@/lib/utils";
 
 import { RequestErrorBanner } from "./notice-banner";
+
+export const DEFAULT_CURRENCIES: ICurrency[] = [
+  { code: "GHS", name: "Ghanaian Cedi", symbol: "GH₵", decimals: 2, minor_unit: 100 },
+  { code: "USD", name: "US Dollar", symbol: "$", decimals: 2, minor_unit: 100 },
+  { code: "EUR", name: "Euro", symbol: "€", decimals: 2, minor_unit: 100 },
+  { code: "GBP", name: "British Pound", symbol: "£", decimals: 2, minor_unit: 100 },
+  { code: "NGN", name: "Nigerian Naira", symbol: "₦", decimals: 2, minor_unit: 100 },
+  { code: "KES", name: "Kenyan Shilling", symbol: "KSh", decimals: 2, minor_unit: 100 },
+  { code: "XOF", name: "West African CFA Franc", symbol: "CFA", decimals: 0, minor_unit: 1 },
+  { code: "ZAR", name: "South African Rand", symbol: "R", decimals: 2, minor_unit: 100 },
+];
 
 export const CITY_EXAMPLES: Record<string, string> = {
   GH: "e.g. Accra or Kumasi",
@@ -160,7 +174,7 @@ export function StoreSetupForm({
   currencies = [],
   regions,
   regionsLoading,
-  currency,
+  currency: initialCurrency,
   userEmail,
   userPhone,
   defaultValues,
@@ -225,7 +239,7 @@ export function StoreSetupForm({
       category: defaultValues.category || "pharmacy",
       countryCode: defaultValues.countryCode || "GH",
       region: defaultValues.region || "Greater Accra",
-      currency: defaultValues.currency || "GHS",
+      currency: defaultValues.currency || initialCurrency?.code || "GHS",
       businessName: defaultValues.businessName || businessName || "MedPlus Pharmacy",
       businessCode: defaultValues.businessCode || slugifyBusinessCode(businessName || "MEDPLUS"),
       staffSize: defaultValues.staffSize || "1-5",
@@ -245,6 +259,7 @@ export function StoreSetupForm({
   const category = useWatch({ control, name: "category" }) || "pharmacy";
   const countryCode = useWatch({ control, name: "countryCode" }) || "GH";
   const currentRegion = useWatch({ control, name: "region" }) || "Greater Accra";
+  const selectedCurrency = useWatch({ control, name: "currency" }) || initialCurrency?.code || "GHS";
   const taxPricingMode = useWatch({ control, name: "taxPricingMode" }) || "inclusive";
   const paymentCollectionMode = useWatch({ control, name: "paymentCollectionMode" }) || "manual";
   const vatRegistered = useWatch({ control, name: "vatRegistered" }) || false;
@@ -257,6 +272,18 @@ export function StoreSetupForm({
   const countryMeta = COUNTRY_META[countryCode] ?? COUNTRY_META.GH;
   const phoneRule = PHONE_RULES[countryCode];
   const availableRegionList = regions.length > 0 ? regions : countryMeta.r;
+
+  const availableCurrencies = useMemo(() => {
+    if (currencies && currencies.length > 0) return currencies;
+    return DEFAULT_CURRENCIES;
+  }, [currencies]);
+
+  const fxSummary = getExchangeRateSummary(
+    selectedCurrency,
+    currentCountryObj?.currency ?? "GHS",
+    currentRegion,
+    currentCountryObj?.name,
+  );
 
   const handleToggleSameAsAccount = (checked: boolean) => {
     setSameAsAccount(checked);
@@ -311,7 +338,11 @@ export function StoreSetupForm({
         setError("region", { type: "manual", message: "Select a region" });
         return;
       }
-      clearErrors(["countryCode", "region"]);
+      if (!getValues("currency")) {
+        setError("currency", { type: "manual", message: "Select an operating currency" });
+        return;
+      }
+      clearErrors(["countryCode", "region", "currency"]);
       setDirection(1);
       setStep(3);
     } else if (step === 3) {
@@ -537,7 +568,9 @@ export function StoreSetupForm({
                               setValue("countryCode", code, { shouldValidate: true });
                               const meta = COUNTRY_META[code] ?? COUNTRY_META.GH;
                               setValue("region", meta.r[0] || "");
-                              setValue("currency", meta.sym);
+                              const targetCountry = availableCountries.find((item) => item.code === code);
+                              const targetCurrency = targetCountry?.currency || meta.sym;
+                              setValue("currency", targetCurrency, { shouldValidate: true });
                               onCountryChange(code);
                             }}
                           >
@@ -578,6 +611,29 @@ export function StoreSetupForm({
                       </div>
 
                       <div className="flex flex-col gap-1.5">
+                        <label className="text-xs font-bold text-[#10251b]" htmlFor="currency-select">
+                          Operating currency
+                        </label>
+                        <div className="relative">
+                          <select
+                            id="currency-select"
+                            className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b] appearance-none"
+                            {...register("currency")}
+                          >
+                            {availableCurrencies.map((c) => (
+                              <option key={c.code} value={c.code}>
+                                {c.symbol} · {c.code} — {c.name}
+                              </option>
+                            ))}
+                          </select>
+                          <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-[#6b7570] pointer-events-none" />
+                        </div>
+                        {errors.currency && (
+                          <p className="text-xs font-semibold text-[#c0392b]">{errors.currency.message}</p>
+                        )}
+                      </div>
+
+                      <div className="flex flex-col gap-1.5">
                         <label className="text-xs font-bold text-[#10251b]" htmlFor="city-input">
                           City / town
                         </label>
@@ -592,7 +648,7 @@ export function StoreSetupForm({
                         )}
                       </div>
 
-                      <div className="flex flex-col gap-1.5">
+                      <div className="flex flex-col gap-1.5 sm:col-span-2">
                         <label className="text-xs font-bold text-[#10251b]" htmlFor="digital-addr-input">
                           {currentCountryObj?.digital_address_pattern ? "Digital address (optional)" : "Store address (optional)"}
                         </label>
@@ -616,15 +672,25 @@ export function StoreSetupForm({
                             <Receipt className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[2]" />
                           </span>
                           <div>
-                            <span className="text-[#cfe0d6] text-xs block font-medium">Preview shelf price</span>
+                            <div className="flex items-center gap-2 mb-0.5">
+                              <span className="text-[#cfe0d6] text-xs font-medium">Preview shelf price</span>
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white/10 text-white border border-white/20">
+                                {selectedCurrency}
+                              </span>
+                            </div>
                             <div className="text-2xl font-extrabold font-display text-white tracking-tight">
-                              {countryMeta.sym} 25.00
+                              {CURRENCY_SYMBOLS[selectedCurrency] ?? selectedCurrency} 25.00
                             </div>
                           </div>
                         </div>
 
-                        <div className="flex flex-col sm:items-end gap-0.5 border-t sm:border-t-0 border-white/10 pt-3 sm:pt-0">
-                          <span className="text-[#cfe0d6] text-xs block font-medium">Statutory tax defaults</span>
+                        <div className="flex flex-col sm:items-end gap-1 border-t sm:border-t-0 border-white/10 pt-3 sm:pt-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[#cfe0d6] text-xs font-medium">Statutory tax defaults</span>
+                            <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#f15a24] text-white">
+                              {fxSummary.rateBadge}
+                            </span>
+                          </div>
                           <div className="font-semibold text-sm text-white">
                             {countryMeta.tax}
                           </div>
@@ -634,6 +700,14 @@ export function StoreSetupForm({
                             <span>Phone: <strong className="font-mono text-white font-medium">{countryMeta.ph}</strong></span>
                           </div>
                         </div>
+                      </div>
+
+                      <div className="mt-3.5 pt-3 border-t border-white/15 flex items-start gap-2.5 text-xs text-[#cfe0d6] leading-relaxed">
+                        <ArrowLeftRight className="size-4 shrink-0 text-[#f15a24] mt-0.5" />
+                        <p>
+                          <strong className="text-white font-semibold mr-1.5">{fxSummary.title}:</strong>
+                          <span>{fxSummary.description}</span>
+                        </p>
                       </div>
                     </div>
                   </section>
