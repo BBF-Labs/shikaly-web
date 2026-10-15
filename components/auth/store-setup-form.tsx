@@ -13,6 +13,7 @@ import {
   Shirt,
   ShoppingCart,
   Smartphone,
+  Users,
 } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,9 +24,13 @@ import type { ICountry, ICurrency } from "@/interface";
 import {
   BUSINESS_CODE_REGEX,
   EASINGS,
+  isNationalPhone,
   ONBOARDING,
+  PHONE_RULES,
   slugifyBusinessCode,
+  STAFF_SIZES,
   storeSetupSchema,
+  toNationalPhone,
   type StoreSetupValues,
 } from "@/lib";
 import { cn } from "@/lib/utils";
@@ -127,12 +132,6 @@ export const COUNTRY_META: Record<
   },
 };
 
-export const STAFF_OPTIONS = [
-  { value: "1", label: "Just me" },
-  { value: "2-5", label: "2–5" },
-  { value: "6-20", label: "6–20" },
-  { value: "20+", label: "20+" },
-] as const;
 
 export interface StoreSetupFormProps {
   businessName?: string;
@@ -174,6 +173,7 @@ export function StoreSetupForm({
 }: StoreSetupFormProps) {
   const [step, setStep] = useState<number>(1);
   const [direction, setDirection] = useState<number>(1);
+  const [isMain, setIsMain] = useState<boolean>(true);
   const shouldReduceMotion = useReducedMotion();
 
   const availableCountries = useMemo(() => {
@@ -184,6 +184,20 @@ export function StoreSetupForm({
       { code: "KE", name: "Kenya", dial_code: "+254", currency: "KES", flag: "", digital_address_pattern: null },
     ];
   }, [countries]);
+
+  const initialCountryObj = availableCountries.find((item) => item.code === (defaultValues.countryCode ?? "GH"));
+  const initialPhone =
+    defaultValues.phone ||
+    (userPhone ? toNationalPhone(userPhone, initialCountryObj?.dial_code) : "");
+  const initialEmail = defaultValues.email || userEmail || "";
+
+  const initialSameAsAccount = Boolean(
+    (userEmail || userPhone) &&
+      (!userEmail || initialEmail === userEmail) &&
+      (!userPhone || initialPhone === toNationalPhone(userPhone, initialCountryObj?.dial_code)),
+  );
+
+  const [sameAsAccount, setSameAsAccount] = useState<boolean>(initialSameAsAccount);
 
   const resolver: Resolver<StoreSetupValues> = (values, context, options) => {
     const selectedCountry = availableCountries.find((item) => item.code === values.countryCode);
@@ -214,15 +228,15 @@ export function StoreSetupForm({
       currency: defaultValues.currency || "GHS",
       businessName: defaultValues.businessName || businessName || "MedPlus Pharmacy",
       businessCode: defaultValues.businessCode || slugifyBusinessCode(businessName || "MEDPLUS"),
-      staffSize: defaultValues.staffSize || "2-5",
+      staffSize: defaultValues.staffSize || "1-5",
       digitalAddress: defaultValues.digitalAddress || "",
       mainBranchName: defaultValues.mainBranchName || `${businessName || "Osu"} Main Branch`,
       taxPricingMode: defaultValues.taxPricingMode || "inclusive",
       paymentCollectionMode: defaultValues.paymentCollectionMode || "manual",
       paymentProvider: defaultValues.paymentProvider || "paystack",
       vatRegistered: false,
-      email: defaultValues.email || userEmail || "owner@example.com",
-      phone: defaultValues.phone || userPhone || "0241234567",
+      email: initialEmail || "shop@example.com",
+      phone: initialPhone || "241234567",
       city: defaultValues.city || "Accra",
     },
     mode: "onTouched",
@@ -235,16 +249,42 @@ export function StoreSetupForm({
   const paymentCollectionMode = useWatch({ control, name: "paymentCollectionMode" }) || "manual";
   const vatRegistered = useWatch({ control, name: "vatRegistered" }) || false;
   const currentBusinessName = useWatch({ control, name: "businessName" }) || businessName;
+  const businessCode = useWatch({ control, name: "businessCode" });
+  const staffSize = useWatch({ control, name: "staffSize" }) || "1-5";
+  const currentCity = useWatch({ control, name: "city" });
 
   const currentCountryObj = availableCountries.find((item) => item.code === countryCode);
   const countryMeta = COUNTRY_META[countryCode] ?? COUNTRY_META.GH;
+  const phoneRule = PHONE_RULES[countryCode];
   const availableRegionList = regions.length > 0 ? regions : countryMeta.r;
+
+  const handleToggleSameAsAccount = (checked: boolean) => {
+    setSameAsAccount(checked);
+    if (checked) {
+      if (userEmail) {
+        setValue("email", userEmail, { shouldValidate: true, shouldDirty: true });
+        clearErrors("email");
+      }
+      if (userPhone) {
+        const national = toNationalPhone(userPhone, currentCountryObj?.dial_code);
+        setValue("phone", national, { shouldValidate: true, shouldDirty: true });
+        clearErrors("phone");
+      }
+    }
+  };
 
   useEffect(() => {
     if (!getFieldState("businessCode").isDirty && currentBusinessName) {
       setValue("businessCode", slugifyBusinessCode(currentBusinessName));
     }
   }, [currentBusinessName, getFieldState, setValue]);
+
+  useEffect(() => {
+    if (!getFieldState("mainBranchName").isDirty) {
+      const prefix = currentCity?.trim() || currentBusinessName?.trim() || "Main";
+      setValue("mainBranchName", `${prefix} Branch`);
+    }
+  }, [currentCity, currentBusinessName, getFieldState, setValue]);
 
   useEffect(() => {
     if (!fieldErrors) return;
@@ -275,12 +315,7 @@ export function StoreSetupForm({
       setDirection(1);
       setStep(3);
     } else if (step === 3) {
-      const bn = getValues("businessName");
       const bc = getValues("businessCode");
-      if (!bn || bn.trim().length === 0) {
-        setError("businessName", { type: "manual", message: "Enter your business name" });
-        return;
-      }
       if (!bc || !BUSINESS_CODE_REGEX.test(bc.trim())) {
         setError("businessCode", {
           type: "manual",
@@ -288,7 +323,27 @@ export function StoreSetupForm({
         });
         return;
       }
-      clearErrors(["businessName", "businessCode"]);
+      clearErrors("businessCode");
+
+      const ph = getValues("phone");
+      if (!ph || !ph.trim() || !isNationalPhone(ph, countryCode)) {
+        setError("phone", {
+          type: "manual",
+          message: "Enter a valid shop phone number",
+        });
+        return;
+      }
+      clearErrors("phone");
+
+      const em = getValues("email");
+      if (!em || !em.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.trim())) {
+        setError("email", {
+          type: "manual",
+          message: "Enter a valid shop email address",
+        });
+        return;
+      }
+      clearErrors(["businessCode", "phone", "email"]);
       setDirection(1);
       setStep(4);
     }
@@ -584,87 +639,235 @@ export function StoreSetupForm({
                   </section>
                 )}
 
-                {/* STEP 3: Business & main branch */}
+                {/* STEP 3: Business details */}
                 {step === 3 && (
-                  <section>
-                    <h1 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-[32px] tracking-tight text-[#10251b] mb-2 leading-tight">
-                      Business &amp; main branch
-                    </h1>
-                    <p className="text-sm sm:text-base text-[#6b7570] mb-7 leading-normal">
-                      Your first branch is created as the Main Branch.
-                    </p>
+                  <section className="flex flex-col gap-6">
+                    <div>
+                      <h1 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-[32px] tracking-tight text-[#10251b] mb-2 leading-tight">
+                        Business details
+                      </h1>
+                      <p className="text-sm sm:text-base text-[#6b7570] leading-normal">
+                        Your business code, team size, primary contact, and first branch.
+                      </p>
+                    </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-                      <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-bold text-[#10251b]" htmlFor="bn-input">
-                          Business name
-                        </label>
-                        <input
-                          id="bn-input"
-                          className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b]"
-                          {...register("businessName")}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setValue("businessName", val, { shouldValidate: true });
-                            setValue("businessCode", slugifyBusinessCode(val));
-                          }}
-                        />
-                        {errors.businessName && (
-                          <p className="text-xs font-semibold text-[#c0392b]">{errors.businessName.message}</p>
+                    {/* Business code */}
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-bold text-[#10251b]" htmlFor="bc-input">
+                        Business code
+                      </label>
+                      <input
+                        id="bc-input"
+                        autoCapitalize="characters"
+                        autoComplete="off"
+                        spellCheck={false}
+                        maxLength={20}
+                        placeholder="MEDPLUS"
+                        className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase font-bold text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b]"
+                        {...register("businessCode", {
+                          setValueAs: (v: string) => v.toUpperCase().replace(/[^A-Z0-9-]/g, ""),
+                        })}
+                      />
+                      <p className="text-[11px] sm:text-xs text-[#6b7570]">
+                        Permanent code for receipts &amp; subdomain (e.g. {(businessCode || "medplus").toLowerCase()}.shikaly.com).
+                      </p>
+                      {errors.businessCode && (
+                        <p className="text-xs font-semibold text-[#c0392b]">{errors.businessCode.message}</p>
+                      )}
+                    </div>
+
+                    {/* Staff size selection cards in a compact 2-column grid */}
+                    <div className="flex flex-col gap-2">
+                      <span className="text-xs font-bold text-[#10251b]">
+                        Staff size
+                      </span>
+                      <div className="grid grid-cols-2 gap-2.5 sm:gap-3" role="radiogroup" aria-label="Staff size">
+                        {STAFF_SIZES.map((option) => {
+                          const active = option.value === staffSize;
+                          return (
+                            <button
+                              key={option.value}
+                              type="button"
+                              role="radio"
+                              aria-checked={active}
+                              onClick={() => setValue("staffSize", option.value, { shouldDirty: true })}
+                              className={cn(
+                                "flex items-center gap-2.5 sm:gap-3 rounded-xl p-3 sm:p-3.5 text-left border-[1.5px] outline-none transition-all cursor-pointer",
+                                active
+                                  ? "bg-[#082a1a] text-white border-[#10251b] shadow-[4px_4px_0_#f15a24]"
+                                  : "bg-white text-[#10251b] border-[#d9d5ce] hover:border-[#10251b]"
+                              )}
+                            >
+                              <div
+                                className={cn(
+                                  "size-8 sm:size-9 shrink-0 rounded-xl flex items-center justify-center transition-colors",
+                                  active ? "bg-[#f15a24] text-white" : "bg-[#f1eee8] text-[#10251b]"
+                                )}
+                              >
+                                <Users className="size-4 stroke-[2]" aria-hidden="true" />
+                              </div>
+                              <div className="flex min-w-0 flex-1 flex-col">
+                                <div className="flex items-center justify-between gap-1">
+                                  <span
+                                    className={cn(
+                                      "text-xs sm:text-sm font-bold leading-tight",
+                                      active ? "text-white" : "text-[#10251b]"
+                                    )}
+                                  >
+                                    {option.label}
+                                  </span>
+                                  <span
+                                    className={cn(
+                                      "size-4 sm:size-4.5 rounded-full border-[1.5px] grid place-items-center text-xs shrink-0 font-bold transition-all",
+                                      active
+                                        ? "bg-[#f15a24] border-[#f15a24] text-white"
+                                        : "border-[#d9d5ce] text-transparent"
+                                    )}
+                                  >
+                                    <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
+                                  </span>
+                                </div>
+                                <p
+                                  className={cn(
+                                    "text-[11px] sm:text-xs leading-tight truncate mt-0.5",
+                                    active ? "text-[#cfe0d6]" : "text-[#6b7570]"
+                                  )}
+                                >
+                                  {option.hint}
+                                </p>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Store contact: Phone & Email in side-by-side columns with unified Same as account toggle */}
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-[#10251b]">
+                          Store contact
+                        </span>
+                        {(userEmail || userPhone) && (
+                          <label className="flex items-center gap-1.5 cursor-pointer select-none text-[#6b7570] hover:text-[#10251b] transition-colors">
+                            <input
+                              type="checkbox"
+                              checked={sameAsAccount}
+                              onChange={(e) => handleToggleSameAsAccount(e.target.checked)}
+                              className="size-3.5 rounded border-[#d9d5ce] accent-[#f15a24]"
+                            />
+                            <span className="text-xs font-medium">Same as account</span>
+                          </label>
                         )}
                       </div>
 
-                      <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-bold text-[#10251b]" htmlFor="bc-input">
-                          Business code (used for kiosk login)
-                        </label>
-                        <input
-                          id="bc-input"
-                          className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase font-bold text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b]"
-                          {...register("businessCode", {
-                            setValueAs: (v: string) => v.toUpperCase().replace(/[^A-Z0-9-]/g, ""),
-                          })}
-                        />
-                        {errors.businessCode && (
-                          <p className="text-xs font-semibold text-[#c0392b]">{errors.businessCode.message}</p>
-                        )}
-                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-xs font-bold text-[#10251b]" htmlFor="phone-input">
+                            Shop phone
+                          </label>
+                          <div className="relative">
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-y-0 left-0 flex items-center gap-1.5 border-r border-[#d9d5ce] pr-2.5 pl-3 text-xs sm:text-sm font-semibold text-[#10251b]"
+                            >
+                              {currentCountryObj?.flag && <span className="text-sm leading-none">{currentCountryObj.flag}</span>}
+                              <span>{currentCountryObj?.dial_code ?? "+233"}</span>
+                            </span>
+                            <input
+                              id="phone-input"
+                              type="tel"
+                              inputMode="tel"
+                              autoComplete="tel-national"
+                              placeholder={phoneRule?.example ?? "24 123 4567"}
+                              className={cn(
+                                "w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl py-2.5 pr-3 text-sm text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b]",
+                                currentCountryObj?.flag ? "pl-[5.5rem] sm:pl-[5.75rem]" : "pl-16 sm:pl-[4.5rem]"
+                              )}
+                              {...register("phone")}
+                              onChange={(e) => {
+                                void register("phone").onChange(e);
+                                const national = toNationalPhone(userPhone, currentCountryObj?.dial_code);
+                                if (national && e.target.value !== national) {
+                                  setSameAsAccount(false);
+                                }
+                              }}
+                            />
+                          </div>
+                          {errors.phone && (
+                            <p className="text-xs font-semibold text-[#c0392b]">{errors.phone.message}</p>
+                          )}
+                        </div>
 
-                      <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-bold text-[#10251b]" htmlFor="staff-size-select">
-                          Staff size
-                        </label>
-                        <div className="relative">
-                          <select
-                            id="staff-size-select"
-                            className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b] appearance-none"
-                            {...register("staffSize")}
-                          >
-                            {STAFF_OPTIONS.map((opt) => (
-                              <option key={opt.value} value={opt.value}>
-                                {opt.label}
-                              </option>
-                            ))}
-                          </select>
-                          <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-[#6b7570] pointer-events-none" />
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-xs font-bold text-[#10251b]" htmlFor="email-input">
+                            Shop email
+                          </label>
+                          <input
+                            id="email-input"
+                            type="email"
+                            autoComplete="email"
+                            placeholder="shop@example.com"
+                            className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b]"
+                            {...register("email")}
+                            onChange={(e) => {
+                              void register("email").onChange(e);
+                              if (userEmail && e.target.value !== userEmail) {
+                                setSameAsAccount(false);
+                              }
+                            }}
+                          />
+                          {errors.email && (
+                            <p className="text-xs font-semibold text-[#c0392b]">{errors.email.message}</p>
+                          )}
                         </div>
                       </div>
+                      <p className="text-[11px] sm:text-xs text-[#6b7570]">
+                        Used for checkout receipts, order updates, and branch alerts.
+                      </p>
+                    </div>
 
-                      <div className="flex flex-col gap-1.5">
+                    {/* Main branch details with main toggle */}
+                    <div className="flex flex-col gap-1.5 pt-1">
+                      <div className="flex items-center justify-between">
                         <label className="text-xs font-bold text-[#10251b]" htmlFor="main-branch-input">
                           Main branch name
                         </label>
-                        <div className="flex gap-2.5 items-center">
-                          <input
-                            id="main-branch-input"
-                            className="flex-1 bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b]"
-                            {...register("mainBranchName")}
-                          />
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-[#d9f2e3] text-[#1d7a4c] shrink-0">
-                            is_main
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={isMain}
+                          onClick={() => setIsMain(!isMain)}
+                          className="flex items-center gap-2 group cursor-pointer"
+                        >
+                          <span className="text-xs font-medium text-[#6b7570] group-hover:text-[#10251b] transition-colors">
+                            Set as main branch
                           </span>
-                        </div>
+                          <span
+                            className={cn(
+                              "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
+                              isMain ? "bg-[#10251b]" : "bg-[#d9d5ce]"
+                            )}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                "pointer-events-none inline-block size-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                                isMain ? "translate-x-4" : "translate-x-0"
+                              )}
+                            />
+                          </span>
+                        </button>
                       </div>
+                      <input
+                        id="main-branch-input"
+                        className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b]"
+                        placeholder="e.g. Osu Main Branch"
+                        {...register("mainBranchName")}
+                      />
+                      <p className="text-[11px] sm:text-xs text-[#6b7570]">
+                        Your first branch is created as the designated Main Branch.
+                      </p>
                     </div>
                   </section>
                 )}
