@@ -5,8 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { WifiOff, ShieldCheck, Printer, RefreshCw, ArrowRight } from "lucide-react";
-import { EASINGS, BUTTON_PRESS } from "@/lib/motion";
-import { IMAGES } from "@/lib/assets";
+import { EASINGS, BUTTON_PRESS, IMAGES } from "@/lib";
 
 export function OfflineRealitySection() {
   const shouldReduceMotion = useReducedMotion();

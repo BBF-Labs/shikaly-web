@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { EASINGS, BUTTON_PRESS } from "@/lib/motion";
+import { EASINGS, BUTTON_PRESS } from "@/lib";
 
 export function PricingCalculator() {
   const [monthlyTurnover, setMonthlyTurnover] = useState(25000);

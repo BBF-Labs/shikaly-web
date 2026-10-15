@@ -9,8 +9,7 @@ import {
   ArrowRight,
   BarChart3,
 } from "lucide-react";
-import { EASINGS, SPRINGS, BUTTON_PRESS } from "@/lib";
-import { IMAGES } from "@/lib/assets";
+import { EASINGS, SPRINGS, BUTTON_PRESS, IMAGES } from "@/lib";
 
 export function HeroSection() {
   const shouldReduceMotion = useReducedMotion();

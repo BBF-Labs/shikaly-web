@@ -120,11 +120,31 @@ export function LandingFooter() {
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-5 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-12">
           <span>© {new Date().getFullYear()} Shikaly. A BetaForge Labs product.</span>
           <nav aria-label="Legal" className="flex flex-wrap gap-5">
-            <Link className="transition-colors hover:text-[#EA580C]" href="/privacy">Privacy</Link>
-            <Link className="transition-colors hover:text-[#EA580C]" href="/terms">Terms</Link>
-            <Link className="transition-colors hover:text-[#EA580C]" href="/cookies">Cookies</Link>
+            <Link
+              className="transition-colors hover:text-[#EA580C]"
+              href="/privacy" // * page not built yet
+            >
+              Privacy
+            </Link>
+            <Link
+              className="transition-colors hover:text-[#EA580C]"
+              href="/terms" // * page not built yet
+            >
+              Terms
+            </Link>
+            <Link
+              className="transition-colors hover:text-[#EA580C]"
+              href="/cookies" // * page not built yet
+            >
+              Cookies
+            </Link>
             <Link className="transition-colors hover:text-[#EA580C]" href="/security">Security</Link>
-            <Link className="transition-colors hover:text-[#EA580C]" href="/status">Status</Link>
+            <Link
+              className="transition-colors hover:text-[#EA580C]"
+              href="/status" // * page not built yet
+            >
+              Status
+            </Link>
           </nav>
         </div>
       </div>

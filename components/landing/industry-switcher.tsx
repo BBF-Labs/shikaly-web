@@ -11,8 +11,7 @@ import {
   Smartphone,
   Check,
 } from "lucide-react";
-import { EASINGS, SPRINGS } from "@/lib/motion";
-import { IMAGES } from "@/lib/assets";
+import { EASINGS, SPRINGS, IMAGES } from "@/lib";
 
 type IndustryKey = "pharmacy" | "boutique" | "supermarket" | "hardware" | "social";
 
