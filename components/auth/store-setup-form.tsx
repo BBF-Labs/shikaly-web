@@ -2,9 +2,12 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  Coins,
   Cpu,
   Hammer,
+  Phone,
   Pill,
+  Receipt,
   ShoppingBasket,
   Shirt,
   Sparkles,
@@ -30,6 +33,56 @@ import { RequestErrorBanner } from "./notice-banner";
 import { PhoneInput } from "./phone-input";
 import { PillButton } from "./pill-button";
 import { SelectInput } from "./select-input";
+
+export const DEFAULT_COUNTRIES: ICountry[] = [
+  {
+    code: "GH",
+    name: "Ghana",
+    dial_code: "+233",
+    currency: "GHS",
+    flag: "🇬🇭",
+    digital_address_pattern: "^[A-Z]{2}-[0-9]{3,4}-[0-9]{4}$",
+  },
+  {
+    code: "NG",
+    name: "Nigeria",
+    dial_code: "+234",
+    currency: "NGN",
+    flag: "🇳🇬",
+    digital_address_pattern: null,
+  },
+  {
+    code: "KE",
+    name: "Kenya",
+    dial_code: "+254",
+    currency: "KES",
+    flag: "🇰🇪",
+    digital_address_pattern: null,
+  },
+];
+
+export const DEFAULT_REGIONS: Record<string, string[]> = {
+  GH: [
+    "Greater Accra",
+    "Ashanti",
+    "Central",
+    "Eastern",
+    "Western",
+    "Volta",
+    "Northern",
+    "Upper East",
+    "Upper West",
+    "Bono",
+    "Bono East",
+    "Ahafo",
+    "Western North",
+    "Oti",
+    "Savannah",
+    "North East",
+  ],
+  NG: ["Lagos", "Abuja (FCT)", "Kano", "Rivers", "Oyo"],
+  KE: ["Nairobi", "Mombasa", "Kisumu", "Nakuru"],
+};
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
   pharmacy: Pill,
@@ -109,9 +162,12 @@ export function StoreSetupForm({
   error,
   fieldErrors,
 }: StoreSetupFormProps) {
+  const availableCountries = countries.length > 0 ? countries : DEFAULT_COUNTRIES;
+  const availableRegions = regions.length > 0 ? regions : (DEFAULT_REGIONS[defaultValues.countryCode] ?? []);
+
   // The digital-address pattern and phone rules follow the chosen country, so the schema does too.
   const resolver: Resolver<StoreSetupValues> = (values, context, options) => {
-    const country = countries.find((item) => item.code === values.countryCode);
+    const country = availableCountries.find((item) => item.code === values.countryCode);
     return zodResolver(
       storeSetupSchema({
         countryCode: values.countryCode,
@@ -133,10 +189,13 @@ export function StoreSetupForm({
     defaultValues: { category: "", region: "", digitalAddress: "", phone: "", ...defaultValues },
   });
 
-  const countryCode = useWatch({ control, name: "countryCode" });
+  const countryCode = useWatch({ control, name: "countryCode" }) || defaultValues.countryCode;
   const category = useWatch({ control, name: "category" });
-  const country = countries.find((item) => item.code === countryCode);
+  const country =
+    availableCountries.find((item) => item.code === countryCode) ??
+    availableCountries[0];
   const phoneRule = PHONE_RULES[countryCode];
+  const currentRegions = regions.length > 0 ? regions : (DEFAULT_REGIONS[countryCode] ?? []);
 
   // Later defaults (the detected country, the suggested code) fill fields the person hasn't touched.
   useEffect(() => {
@@ -165,60 +224,8 @@ export function StoreSetupForm({
         onSubmit={handleSubmit(onSubmit)}
         className="mt-6 flex flex-col gap-7 lg:mt-5"
       >
-        <Section step={1} title="Where you trade" description="Sets your currency, tax and phone format.">
-          <FormField label="Country" htmlFor="countryCode" error={errors.countryCode?.message}>
-            <SelectInput
-              id="countryCode"
-              disabled={countriesLoading}
-              invalid={!!errors.countryCode}
-              {...countryField}
-              onChange={(event) => {
-                void countryField.onChange(event);
-                setValue("region", "");
-                onCountryChange(event.target.value);
-              }}
-            >
-              {countriesLoading && <option value={countryCode}>Loading countries…</option>}
-              {countries.map((item) => (
-                <option key={item.code} value={item.code}>
-                  {item.flag ? `${item.flag}  ` : ""}
-                  {item.name}
-                </option>
-              ))}
-            </SelectInput>
-          </FormField>
-
-          <dl className="grid grid-cols-1 gap-2 rounded-2xl bg-mint/60 p-3.5 font-body text-sm sm:grid-cols-3">
-            {[
-              {
-                term: "Currency",
-                detail: currency ? `${currency.symbol} · ${currency.name}` : (country?.currency ?? "—"),
-              },
-              { term: "Tax", detail: TAX_PRESETS[countryCode] ?? "Add your rates in Settings" },
-              {
-                term: "Phone",
-                detail: country?.dial_code
-                  ? `${country.dial_code} ${phoneRule?.example ?? ""}`.trim()
-                  : "—",
-              },
-            ].map((item) => (
-              <div key={item.term} className="flex flex-col gap-0.5">
-                <dt className="text-xs font-semibold tracking-wide text-mint-ink/80 uppercase">
-                  {item.term}
-                </dt>
-                <dd className="font-semibold text-mint-ink">{item.detail}</dd>
-              </div>
-            ))}
-          </dl>
-          {countryDetected && (
-            <p className="-mt-1.5 font-body text-xs text-stone">
-              We picked {country?.name ?? "your country"} from your location.
-            </p>
-          )}
-        </Section>
-
         <Section
-          step={2}
+          step={1}
           title="Your business code"
           description="Staff type this with their PIN to sign in on a new shop device."
         >
@@ -239,7 +246,7 @@ export function StoreSetupForm({
           </FormField>
         </Section>
 
-        <Section step={3} title="What you sell" description="We'll switch on the right tools for it.">
+        <Section step={2} title="What you sell" description="We'll switch on the right tools for it.">
           <div
             role="radiogroup"
             aria-label="What you sell"
@@ -286,6 +293,77 @@ export function StoreSetupForm({
           )}
         </Section>
 
+        <Section step={3} title="Where you trade" description="Sets your country, currency, tax preset and phone format.">
+          <FormField label="Country" htmlFor="countryCode" error={errors.countryCode?.message}>
+            <SelectInput
+              id="countryCode"
+              disabled={countriesLoading && availableCountries.length === 0}
+              invalid={!!errors.countryCode}
+              {...countryField}
+              onChange={(event) => {
+                void countryField.onChange(event);
+                setValue("region", "");
+                onCountryChange(event.target.value);
+              }}
+            >
+              {availableCountries.map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.flag ? `${item.flag}  ` : ""}
+                  {item.name}
+                </option>
+              ))}
+            </SelectInput>
+          </FormField>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            {[
+              {
+                icon: Coins,
+                term: "Currency",
+                detail: currency ? `${currency.symbol} · ${currency.name}` : (country?.currency ?? "—"),
+              },
+              {
+                icon: Receipt,
+                term: "Tax preset",
+                detail: TAX_PRESETS[countryCode] ?? "Add rates in Settings",
+              },
+              {
+                icon: Phone,
+                term: "Phone format",
+                detail: country?.dial_code
+                  ? `${country.dial_code} ${phoneRule?.example ?? ""}`.trim()
+                  : "—",
+              },
+            ].map((item) => (
+              <div
+                key={item.term}
+                className="flex items-center gap-3 rounded-xl sm:rounded-2xl bg-white p-3 sm:p-3.5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] ring-1 ring-charcoal/5"
+              >
+                <div className="flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-xl bg-sand/80 text-charcoal">
+                  <item.icon className="size-4 sm:size-4.5 text-stone" aria-hidden="true" />
+                </div>
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <span className="font-body text-[0.6875rem] font-semibold tracking-wider text-stone uppercase">
+                    {item.term}
+                  </span>
+                  <span
+                    className="truncate font-body text-xs sm:text-sm font-semibold text-charcoal"
+                    title={item.detail}
+                  >
+                    {item.detail}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {countryDetected && (
+            <p className="-mt-1 font-body text-xs text-stone">
+              We picked {country?.name ?? "your country"} from your location.
+            </p>
+          )}
+        </Section>
+
         <Section
           step={4}
           title="Your main branch"
@@ -294,14 +372,14 @@ export function StoreSetupForm({
           <FormField label="Region" htmlFor="region" error={errors.region?.message}>
             <SelectInput
               id="region"
-              disabled={regionsLoading || regions.length === 0}
+              disabled={regionsLoading && currentRegions.length === 0}
               invalid={!!errors.region}
               {...register("region")}
             >
               <option value="" disabled>
-                {regionsLoading ? "Loading regions…" : "Choose a region"}
+                {regionsLoading && currentRegions.length === 0 ? "Loading regions…" : "Choose a region"}
               </option>
-              {regions.map((region) => (
+              {currentRegions.map((region) => (
                 <option key={region} value={region}>
                   {region}
                 </option>
