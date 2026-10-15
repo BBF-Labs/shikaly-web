@@ -85,10 +85,28 @@ test.describe("/login", () => {
   });
 });
 
+/** Fills every sign-up field with a valid value and submits. */
+async function fillSignUp(page: Page): Promise<void> {
+  await page.getByLabel("Full name").fill("Ama Mensah");
+  await page.getByLabel("Business name").fill("Mensah Pharmacy");
+  await page.getByLabel("Work email").fill("ama@mensahpharmacy.com");
+  await page.getByLabel("Phone number").fill("024 000 0000");
+  await page.getByLabel("Password", { exact: true }).fill("Pharmacy-2026");
+  await page.getByLabel("Confirm password").fill("Pharmacy-2026");
+  await page.getByRole("button", { name: "Create account" }).click();
+}
+
+const REGISTERED = {
+  user: { id: "u-1", name: "Ama Mensah", email: "ama@mensahpharmacy.com", phone: "+233240000000" },
+  business_id: "b-1",
+  access_token: "access",
+  refresh_token: "refresh",
+};
+
 test.describe("/signup", () => {
   test("rates the password as it is typed", async ({ page }) => {
     await gotoHydrated(page, "/signup");
-    const password = page.getByLabel("Password");
+    const password = page.getByLabel("Password", { exact: true });
 
     await password.fill("abc");
     await expect(page.getByText("Weak password")).toBeVisible();
@@ -98,25 +116,35 @@ test.describe("/signup", () => {
     await expect(page.getByText("Strong password")).toBeVisible();
   });
 
-  test("sends the account in the backend's field names, then goes to sign-in", async ({ page }) => {
-    const bodies = await mockEndpoint(page, "/v1/auth/register", { body: envelope({}) });
+  test("sends the account in the backend's field names, then asks for the code", async ({ page }) => {
+    const bodies = await mockEndpoint(page, "/v1/auth/register", { body: envelope(REGISTERED) });
     await gotoHydrated(page, "/signup");
 
-    await page.getByLabel("Your name").fill("Ama Mensah");
-    await page.getByLabel("Business name").fill("Mensah Pharmacy");
-    await page.getByLabel("Email or phone").fill("+233 24 000 0000");
-    await page.getByLabel("Password").fill("Pharmacy-2026");
-    await page.getByRole("button", { name: "Create account" }).click();
+    await fillSignUp(page);
 
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(page).toHaveURL(/\/signup\/verify$/);
     expect(bodies).toEqual([
       {
         name: "Ama Mensah",
         business_name: "Mensah Pharmacy",
-        identifier: "+233 24 000 0000",
+        identifier: "ama@mensahpharmacy.com",
+        phone: "+233240000000",
         password: "Pharmacy-2026",
+        password_confirmation: "Pharmacy-2026",
       },
     ]);
+  });
+
+  test("won't send the account when the passwords don't match", async ({ page }) => {
+    const bodies = await mockEndpoint(page, "/v1/auth/register", { body: envelope(REGISTERED) });
+    await gotoHydrated(page, "/signup");
+
+    await page.getByLabel("Password", { exact: true }).fill("Pharmacy-2026");
+    await page.getByLabel("Confirm password").fill("Pharmacy-2027");
+    await page.getByRole("button", { name: "Create account" }).click();
+
+    await expect(page.getByText("The two passwords don't match")).toBeVisible();
+    expect(bodies).toEqual([]);
   });
 
   test("puts the backend's field errors on their fields", async ({ page }) => {
@@ -128,18 +156,16 @@ test.describe("/signup", () => {
         message: "The given data was invalid.",
         data: null,
         recovery_hint: null,
-        field_errors: { identifier: ["This phone number already has an account."] },
+        field_errors: { identifier: ["This email is already associated with an existing account."] },
       }),
     });
     await gotoHydrated(page, "/signup");
 
-    await page.getByLabel("Your name").fill("Ama Mensah");
-    await page.getByLabel("Business name").fill("Mensah Pharmacy");
-    await page.getByLabel("Email or phone").fill("+233 24 000 0000");
-    await page.getByLabel("Password").fill("Pharmacy-2026");
-    await page.getByRole("button", { name: "Create account" }).click();
+    await fillSignUp(page);
 
-    await expect(page.getByText("This phone number already has an account.")).toBeVisible();
+    await expect(
+      page.getByText("This email is already associated with an existing account."),
+    ).toBeVisible();
   });
 });
 
@@ -170,7 +196,7 @@ test.describe("/verify", () => {
     await page.getByLabel("6-number code from your code app").fill("481203");
     await page.getByRole("button", { name: "Check and continue" }).click();
 
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/portal$/);
     expect(bodies).toEqual([{ mfa_ticket: "ticket-1", factor: "totp", code: "481203" }]);
   });
 

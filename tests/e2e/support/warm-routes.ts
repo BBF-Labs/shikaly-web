@@ -14,6 +14,8 @@ const ROUTES = [
   "/login",
   "/signup",
   "/verify",
+  "/dashboard",
+  "/portal",
 ];
 
 const ROUTE_TIMEOUT_MS = 120_000;

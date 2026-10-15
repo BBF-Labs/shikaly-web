@@ -23,7 +23,7 @@ const EXPIRED_TICKET_ERROR: MfaErrorDetail = {
 
 /**
  * The second sign-in step. Answers the MFA ticket the login stored with a code-app code, a backup
- * code or a passkey, then stores the tokens and goes home.
+ * code or a passkey, then stores the tokens and goes to the business portal.
  */
 export default function MfaPage() {
   const router = useRouter();
@@ -52,7 +52,7 @@ export default function MfaPage() {
   const finishSignIn = {
     onSuccess: (tokens: Parameters<typeof setTokens>[0]) => {
       setTokens(tokens);
-      router.replace(ROUTES.LANDING);
+      router.replace(ROUTES.PORTAL);
     },
   };
 

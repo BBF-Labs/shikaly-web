@@ -69,12 +69,37 @@ export interface IMfaPending {
 
 export type TLoginResult = IAuthTokens | IMfaPending;
 
-/** `POST /v1/auth/register`: the owner's account and the business it opens. */
+/**
+ * `POST /v1/auth/register`: the owner's account and the business it opens. The backend takes one
+ * `identifier` (the email here); `phone` and `password_confirmation` are sent for when it reads
+ * them, and are ignored until then.
+ */
 export interface IRegisterRequest {
   name: string;
   business_name: string;
   identifier: string;
+  phone: string;
   password: string;
+  password_confirmation: string;
+}
+
+/** `POST /v1/auth/register` (201): signed in straight away, with the new business's id. */
+export interface IRegisterResult extends IAuthTokens {
+  user: { id: string; name: string; email: string | null; phone: string | null };
+  business_id: string;
+}
+
+export type TVerificationChannel = "email" | "sms";
+
+/** Planned `POST /v1/auth/verify/send`. */
+export interface IVerificationSendRequest {
+  channel: TVerificationChannel;
+}
+
+/** Planned `POST /v1/auth/verify`. */
+export interface IVerificationConfirmRequest {
+  channel: TVerificationChannel;
+  code: string;
 }
 
 /** `POST /v1/auth/mfa/challenge`. `code` is null for a passkey, which sends `credential` instead. */
@@ -83,4 +108,18 @@ export interface IMfaChallengeRequest {
   factor: "totp" | "recovery_code" | "sms" | "passkey";
   code: string | null;
   credential?: unknown;
+}
+
+/** `GET /v1/me` (`GetMyProfile` on the backend). */
+export interface IProfile {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  status: string;
+  email_verified: boolean;
+  two_factor_enabled: boolean;
+  passkeys_count: number;
+  authorities: IAuthority[];
+  created_at: string | null;
 }

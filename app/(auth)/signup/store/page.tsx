@@ -1,0 +1,136 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+
+import { AuthBrandPanel, AuthSplitLayout, StepList, StoreSetupForm } from "@/components/auth";
+import { useIsHydrated } from "@/hooks/use-is-hydrated";
+import { useCountriesQuery, useGeoDetectQuery, useRegionsQuery } from "@/hooks/use-reference";
+import { useBusinessesQuery, useSaveStoreSetupMutation } from "@/hooks/use-tenancy";
+import {
+  describeRequestError,
+  getFieldErrors,
+  ONBOARDING,
+  ROUTES,
+  slugifyBusinessCode,
+  useAuthStore,
+  useScopeStore,
+  type StoreSetupValues,
+} from "@/lib";
+
+/** The backend's field names, mapped onto the form's. */
+const FIELD_NAMES: Record<string, keyof StoreSetupValues> = {
+  country_code: "countryCode",
+  business_code: "businessCode",
+  category: "category",
+  phone: "phone",
+  "main_branch.region": "region",
+  "main_branch.digital_address": "digitalAddress",
+};
+
+/** Sign-up step 3: the store's baseline. Saving it unlocks the dashboard. */
+export default function StoreSetupPage() {
+  const router = useRouter();
+  const hydrated = useIsHydrated();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const businessId = useScopeStore((state) => state.businessId);
+  const businesses = useBusinessesQuery(hydrated && isAuthenticated);
+  const countries = useCountriesQuery();
+  const geo = useGeoDetectQuery();
+  const save = useSaveStoreSetupMutation();
+
+  const detectedCountry = geo.data?.detected_country.code ?? ONBOARDING.DEFAULT_COUNTRY;
+  const [chosenCountry, setChosenCountry] = useState<string | null>(null);
+  const countryCode = chosenCountry ?? detectedCountry;
+  const regions = useRegionsQuery(countryCode);
+
+  useEffect(() => {
+    if (hydrated && !isAuthenticated) router.replace(ROUTES.SIGN_IN);
+  }, [hydrated, isAuthenticated, router]);
+
+  const business =
+    businesses.data?.find((item) => item.id === businessId) ?? businesses.data?.[0] ?? null;
+
+  const { error, fieldErrors } = useMemo(() => {
+    if (!save.error) return { error: null, fieldErrors: undefined };
+    const fieldErrors: Partial<Record<keyof StoreSetupValues, string>> = {};
+    for (const [key, messages] of Object.entries(getFieldErrors(save.error) ?? {})) {
+      const field = FIELD_NAMES[key];
+      if (field && messages[0]) fieldErrors[field] = messages[0];
+    }
+    // A rejected field already says what's wrong next to it; the banner is for everything else.
+    const explained = Object.keys(fieldErrors).length > 0;
+    return {
+      error: explained
+        ? null
+        : { title: "We couldn't save your store", messages: [describeRequestError(save.error)] },
+      fieldErrors,
+    };
+  }, [save.error]);
+
+  const handleSubmit = (values: StoreSetupValues) => {
+    if (!business) return;
+    const country = countries.data?.find((item) => item.code === values.countryCode);
+    const phoneDigits = values.phone.replace(/\D/g, "").replace(/^0/, "");
+    save.mutate(
+      {
+        businessId: business.id,
+        body: {
+          country_code: values.countryCode,
+          currency: country?.currency ?? "",
+          business_code: values.businessCode,
+          category: values.category,
+          phone: phoneDigits ? `${country?.dial_code ?? ""}${phoneDigits}` : null,
+          main_branch: {
+            region: values.region,
+            digital_address: values.digitalAddress || null,
+          },
+        },
+      },
+      {
+        onSuccess: () => {
+          toast.success("Your store is ready. Start selling whenever you like.");
+          router.replace(ROUTES.DASHBOARD);
+        },
+      },
+    );
+  };
+
+  return (
+    <AuthSplitLayout
+      panel={
+        <AuthBrandPanel
+          tone="forest"
+          eyebrow="Step 3 of 3"
+          title={
+            <>
+              Almost there. <br className="hidden lg:block" />
+              Tell us about your shop.
+            </>
+          }
+        >
+          <StepList steps={[...ONBOARDING.STEPS]} current={2} />
+        </AuthBrandPanel>
+      }
+    >
+      <StoreSetupForm
+        countries={countries.data ?? []}
+        countriesLoading={countries.isLoading}
+        regions={regions.data?.regions ?? []}
+        regionsLoading={regions.isLoading}
+        currency={geo.data && countryCode === detectedCountry ? geo.data.currency : null}
+        defaultValues={{
+          countryCode: detectedCountry,
+          businessCode: slugifyBusinessCode(business?.name ?? ""),
+        }}
+        countryDetected={!!geo.data?.is_edge_detected && chosenCountry === null}
+        onCountryChange={setChosenCountry}
+        onSubmit={handleSubmit}
+        pending={save.isPending}
+        error={error}
+        fieldErrors={fieldErrors}
+      />
+    </AuthSplitLayout>
+  );
+}

@@ -1,0 +1,111 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
+
+import { AuthBrandPanel, AuthSplitLayout, StepList, VerifyContactForm } from "@/components/auth";
+import { useConfirmVerificationMutation, useSendVerificationMutation } from "@/hooks/use-auth";
+import { useCountdown } from "@/hooks/use-countdown";
+import { useIsHydrated } from "@/hooks/use-is-hydrated";
+import { useProfileQuery } from "@/hooks/use-profile";
+import type { TVerificationChannel } from "@/interface";
+import { describeRequestError, ONBOARDING, ROUTES, useAuthStore } from "@/lib";
+
+/**
+ * Sign-up step 2: confirms the owner's email or phone with a 6-digit code. Sends the first code on
+ * arrival; switching channel or asking again resends.
+ */
+export default function VerifyContactPage() {
+  const router = useRouter();
+  const hydrated = useIsHydrated();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const profile = useProfileQuery(hydrated && isAuthenticated);
+  const send = useSendVerificationMutation();
+  const confirm = useConfirmVerificationMutation();
+  const cooldown = useCountdown();
+  const [channel, setChannel] = useState<TVerificationChannel>("email");
+  const sentFor = useRef<TVerificationChannel | null>(null);
+
+  useEffect(() => {
+    if (hydrated && !isAuthenticated) router.replace(ROUTES.SIGN_UP);
+  }, [hydrated, isAuthenticated, router]);
+
+  const sendCode = (to: TVerificationChannel) => {
+    sentFor.current = to;
+    send.mutate(
+      { channel: to },
+      { onSuccess: () => cooldown.start(ONBOARDING.RESEND_COOLDOWN_SECONDS) },
+    );
+  };
+
+  // The first code goes out as soon as we know where to send it.
+  useEffect(() => {
+    if (!profile.data || sentFor.current !== null) return;
+    const first = profile.data.email ? "email" : "sms";
+    setChannel(first);
+    sendCode(first);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the profile arrives
+  }, [profile.data]);
+
+  const error = useMemo(() => {
+    const failed = confirm.error ?? send.error;
+    if (!failed) return null;
+    return {
+      title: confirm.error ? "That code didn't work" : "We couldn't send the code",
+      messages: [describeRequestError(failed)],
+    };
+  }, [confirm.error, send.error]);
+
+  const handleChannelChange = (next: TVerificationChannel) => {
+    confirm.reset();
+    setChannel(next);
+    sendCode(next);
+  };
+
+  const handleSubmit = (code: string) => {
+    confirm.mutate(
+      { channel, code },
+      {
+        onSuccess: () => {
+          toast.success(channel === "email" ? "Email confirmed." : "Phone number confirmed.");
+          router.push(ROUTES.SIGN_UP_STORE);
+        },
+      },
+    );
+  };
+
+  return (
+    <AuthSplitLayout
+      panel={
+        <AuthBrandPanel
+          tone="forest"
+          eyebrow="Step 2 of 3"
+          title={
+            <>
+              Let&apos;s make sure <br className="hidden lg:block" />
+              it&apos;s really you.
+            </>
+          }
+        >
+          <StepList steps={[...ONBOARDING.STEPS]} current={1} />
+        </AuthBrandPanel>
+      }
+    >
+      <VerifyContactForm
+        destinations={{
+          email: profile.data?.email ?? null,
+          sms: profile.data?.phone ?? null,
+        }}
+        channel={channel}
+        onChannelChange={handleChannelChange}
+        onSubmit={handleSubmit}
+        onResend={() => sendCode(channel)}
+        resendIn={cooldown.secondsLeft}
+        pending={confirm.isPending}
+        resendPending={send.isPending}
+        error={error}
+      />
+    </AuthSplitLayout>
+  );
+}

@@ -22,16 +22,24 @@ test.describe("identifierSchema", () => {
   });
 });
 
-test("registerSchema requires every field and a valid password", () => {
+test("registerSchema requires every field, a valid password and a matching confirmation", () => {
   const valid = {
     name: "Ama Mensah",
     businessName: "Mensah Pharmacy",
-    identifier: "+233 24 000 0000",
+    email: "ama@mensahpharmacy.com",
+    phone: "024 000 0000",
     password: "pharmacy2026",
+    passwordConfirmation: "pharmacy2026",
   };
   expect(registerSchema.safeParse(valid).success).toBe(true);
-  expect(registerSchema.safeParse({ ...valid, password: "short" }).success).toBe(false);
+  expect(registerSchema.safeParse({ ...valid, password: "short", passwordConfirmation: "short" }).success).toBe(false);
   expect(registerSchema.safeParse({ ...valid, businessName: " " }).success).toBe(false);
+  expect(registerSchema.safeParse({ ...valid, email: "+233 24 000 0000" }).success).toBe(false);
+  expect(registerSchema.safeParse({ ...valid, phone: "12" }).success).toBe(false);
+
+  const mismatch = registerSchema.safeParse({ ...valid, passwordConfirmation: "pharmacy2027" });
+  expect(mismatch.success).toBe(false);
+  expect(mismatch.error?.issues[0]?.path).toEqual(["passwordConfirmation"]);
 });
 
 test("recoveryCodeSchema takes printed codes with or without a dash", () => {

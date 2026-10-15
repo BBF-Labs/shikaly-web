@@ -21,7 +21,7 @@ function needsMfa(result: TLoginResult): result is IMfaPending {
 
 /**
  * Sign-in. A login that needs a second step stores the MFA ticket and moves to `/verify`;
- * one that doesn't stores the tokens and goes home.
+ * one that doesn't stores the tokens and goes to the business portal.
  */
 export default function LoginPage() {
   const router = useRouter();
@@ -41,7 +41,7 @@ export default function LoginPage() {
           return;
         }
         setTokens(result);
-        router.replace(ROUTES.LANDING);
+        router.replace(ROUTES.PORTAL);
       },
     });
   };

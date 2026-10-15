@@ -54,3 +54,13 @@ screens must stay light. Build them from `components/auth/` (imported through it
 shadcn `components/ui/` inputs, whose `dark:` variants would leak in. The auth request and response
 types in `interface/auth.interface.ts` are hand-written (`identifier` for email-or-phone is a guess):
 confirm them against the backend when its spec publishes the routes.
+
+### Onboarding and tenancy contracts (hand-written)
+
+The sign-up's verify and store steps, the portal and the dashboard shell are built ahead of the
+backend: `POST /v1/auth/verify/send`, `POST /v1/auth/verify` and the Google redirect don't exist yet,
+and `/v1/businesses/**` returns 501. Their shapes in `interface/tenancy.interface.ts` and
+`IRegisterRequest`'s `phone`/`password_confirmation` are guesses from the onboarding spec (§21) —
+confirm them against real responses when MOD-TEN and the verify routes land, then drop this note.
+Regions are plain names (the reference API has no region ids yet). The active business travels as
+the `X-Business-ID` header, set once on the shared client from `useScopeStore`.

@@ -1,0 +1,69 @@
+import { expect, test } from "@playwright/test";
+
+import { isNationalPhone, slugifyBusinessCode, storeSetupSchema } from "@/lib/validators";
+
+const GHANAPOST = "^[A-Z]{2}-[0-9]{3,4}-[0-9]{4}$";
+
+const valid = {
+  countryCode: "GH",
+  businessCode: "MEDPLUS",
+  category: "pharmacy",
+  region: "Greater Accra",
+  digitalAddress: "GA-183-9021",
+  phone: "024 123 4567",
+};
+
+test.describe("slugifyBusinessCode", () => {
+  test("keeps the first two words, capitalised, without generic suffixes", () => {
+    expect(slugifyBusinessCode("Med Plus Pharmacy")).toBe("MEDPLUS");
+    expect(slugifyBusinessCode("Asante Ventures Ltd")).toBe("ASANTE");
+    expect(slugifyBusinessCode("Kwame's Boutique")).toBe("KWAMESBOUTIQUE");
+  });
+
+  test("falls back to the words it had when every word is generic", () => {
+    expect(slugifyBusinessCode("Enterprises Ltd")).toBe("ENTERPRISESLTD");
+    expect(slugifyBusinessCode("")).toBe("");
+  });
+});
+
+test("isNationalPhone checks the country's digit count, allowing a leading 0", () => {
+  expect(isNationalPhone("024 123 4567", "GH")).toBe(true);
+  expect(isNationalPhone("24 123 4567", "GH")).toBe(true);
+  expect(isNationalPhone("24 123 456", "GH")).toBe(false);
+  expect(isNationalPhone("803 123 4567", "NG")).toBe(true);
+  // No rule for the country: 7-15 digits.
+  expect(isNationalPhone("5551234", "US")).toBe(true);
+  expect(isNationalPhone("12345", "US")).toBe(false);
+});
+
+test.describe("storeSetupSchema", () => {
+  const schema = storeSetupSchema({ countryCode: "GH", digitalAddressPattern: GHANAPOST });
+
+  test("accepts a complete setup and upper-cases the code and address", () => {
+    const parsed = schema.safeParse({ ...valid, businessCode: "medplus", digitalAddress: "ga-183-9021" });
+    expect(parsed.success).toBe(true);
+    expect(parsed.data?.businessCode).toBe("MEDPLUS");
+    expect(parsed.data?.digitalAddress).toBe("GA-183-9021");
+  });
+
+  test("leaves the digital address and shop phone optional", () => {
+    expect(schema.safeParse({ ...valid, digitalAddress: "", phone: "" }).success).toBe(true);
+  });
+
+  test("rejects a malformed business code, address or phone", () => {
+    expect(schema.safeParse({ ...valid, businessCode: "AB" }).success).toBe(false);
+    expect(schema.safeParse({ ...valid, businessCode: "-MED" }).success).toBe(false);
+    expect(schema.safeParse({ ...valid, digitalAddress: "GA1839021" }).success).toBe(false);
+    expect(schema.safeParse({ ...valid, phone: "024 123" }).success).toBe(false);
+  });
+
+  test("needs a category and a region", () => {
+    expect(schema.safeParse({ ...valid, category: "" }).success).toBe(false);
+    expect(schema.safeParse({ ...valid, region: "" }).success).toBe(false);
+  });
+
+  test("skips the address check for a country without a pattern", () => {
+    const noPattern = storeSetupSchema({ countryCode: "US", digitalAddressPattern: null });
+    expect(noPattern.safeParse({ ...valid, countryCode: "US", digitalAddress: "anything", phone: "" }).success).toBe(true);
+  });
+});
