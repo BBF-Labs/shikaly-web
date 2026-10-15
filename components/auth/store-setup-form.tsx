@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowLeftRight,
+  Banknote,
   Check,
   ChevronDown,
   GraduationCap,
@@ -16,6 +17,8 @@ import {
   ShoppingCart,
   Smartphone,
   Users,
+  X,
+  Zap,
 } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -59,6 +62,77 @@ export const CITY_EXAMPLES: Record<string, string> = {
   NG: "e.g. Lagos or Abuja",
   KE: "e.g. Nairobi or Mombasa",
 };
+
+export const PAYMENT_MODE_DETAILS = {
+  manual: {
+    title: "Manual",
+    badge: "Ready now",
+    price: "0% fee",
+    desc: "Cash, plus MoMo confirmed by cashier at till.",
+    pros: [
+      "Start selling immediately — zero verification wait",
+      "Works 100% offline without internet connection",
+      "No payment processor percentage deductions",
+    ],
+    cons: [
+      "Cashier must manually verify customer MoMo SMS",
+      "Daily payouts are not automated to your bank",
+    ],
+    footer: "Best for single tills & fast counter sales",
+  },
+  integrated: {
+    title: "Integrated",
+    badge: "Recommended",
+    price: "Automated",
+    desc: "Direct card & MoMo prompts with bank deposits.",
+    pros: [
+      "Automated USSD prompt on customer phone in 3s",
+      "Daily automated payout sweeps directly to bank or MoMo",
+      "Eliminates fake SMS & cashier fraud completely",
+    ],
+    cons: [
+      "Requires business KYC documentation to activate",
+      "Standard gateway transaction fee (~1.95%)",
+    ],
+    footer: "Best for growing shops & multi-staff branches",
+  },
+} as const;
+
+export const DETAILED_PAYMENT_PROVIDERS = [
+  {
+    value: "paystack",
+    label: "Paystack",
+    badge: "Popular in Ghana & Nigeria",
+    fee: "1.95% + 50p",
+    pros: ["Instant 3s USSD prompt for MTN, Telecel & AT", "Automated daily sweeps to local banks"],
+    cons: ["Requires KYC documents for full limits"],
+  },
+  {
+    value: "hubtel",
+    label: "Hubtel",
+    badge: "Ghana Telco Clearing",
+    fee: "1.5% local MoMo",
+    pros: ["Direct Ghana telco rails & fast domestic MoMo clearing", "Optimized for high-volume local merchants"],
+    cons: ["Available exclusively for Ghanaian businesses"],
+  },
+  {
+    value: "flutterwave",
+    label: "Flutterwave",
+    badge: "Pan-African & Global",
+    fee: "1.4% local / 3.8% intl",
+    pros: ["Supports 30+ African currencies & virtual accounts", "Wide reach for international cards"],
+    cons: ["Stricter multi-tier compliance on high volumes"],
+  },
+  {
+    value: "stripe",
+    label: "Stripe",
+    badge: "International Cards",
+    fee: "2.9% + 30¢",
+    pros: ["World-class global card support & Apple Pay", "Ideal for international / tourist storefronts"],
+    cons: ["No native local mobile money (MoMo) support"],
+  },
+] as const;
+
 
 export const SETUP_CATEGORIES = [
   {
@@ -1048,120 +1122,203 @@ export function StoreSetupForm({
                     </label>
 
                     <h3 className="font-bold text-base text-[#10251b] mb-3">How will you collect payments?</h3>
-                    <div className="flex flex-col gap-3" role="radiogroup" aria-label="Payment collection mode">
-                      {/* Manual Payment Option */}
-                      <button
-                        type="button"
-                        role="radio"
-                        aria-checked={paymentCollectionMode === "manual"}
-                        onClick={() => setValue("paymentCollectionMode", "manual")}
-                        className={cn(
-                          "w-full text-left rounded-xl sm:rounded-2xl p-3.5 sm:p-4 cursor-pointer transition-all border-[1.5px] flex items-center justify-between gap-4",
-                          paymentCollectionMode === "manual"
-                            ? "bg-[#082a1a] text-white border-[#10251b] shadow-[4px_4px_0_#f15a24]"
-                            : "bg-white text-[#10251b] border-[#d9d5ce] hover:border-[#10251b]"
-                        )}
-                      >
-                        <div>
-                          <div className="flex items-center gap-2 mb-1">
-                            <b className="font-bold text-base leading-tight">Manual</b>
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-[#d9f2e3] text-[#1d7a4c]">
-                              Ready now
-                            </span>
-                          </div>
-                          <p
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" role="radiogroup" aria-label="Payment collection mode">
+                      {/* Manual Payment Option - styled like Pilot Pricing Card */}
+                      {(() => {
+                        const isManual = paymentCollectionMode === "manual";
+                        const item = PAYMENT_MODE_DETAILS.manual;
+                        return (
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={isManual}
+                            onClick={() => setValue("paymentCollectionMode", "manual")}
                             className={cn(
-                              "text-xs leading-normal",
-                              paymentCollectionMode === "manual" ? "text-[#cfe0d6]" : "text-[#6b7570]"
+                              "w-full text-left rounded-2xl p-5 cursor-pointer transition-all border-[1.5px] flex flex-col justify-between relative",
+                              isManual
+                                ? "bg-[#082a1a] text-white border-[#10251b] shadow-[4px_4px_0_#f15a24]"
+                                : "bg-white text-[#10251b] border-[#d9d5ce] hover:border-[#10251b]"
                             )}
                           >
-                            Cash, plus MoMo confirmed by the cashier. No setup wait.
-                          </p>
-                        </div>
-                        <span
-                          className={cn(
-                            "size-5 sm:size-5.5 rounded-full border-[1.5px] grid place-items-center text-xs shrink-0 font-bold",
-                            paymentCollectionMode === "manual"
-                              ? "bg-[#f15a24] border-[#f15a24] text-white"
-                              : "border-[#d9d5ce] text-transparent"
-                          )}
-                        >
-                          <Check className="w-3.5 h-3.5 stroke-[3]" />
-                        </span>
-                      </button>
+                            <div>
+                              {/* Header */}
+                              <div className="flex items-center justify-between gap-2 mb-3">
+                                <div className="flex items-center gap-2">
+                                  <span className={cn(
+                                    "size-8 rounded-lg grid place-items-center shrink-0",
+                                    isManual ? "bg-white/10 text-white" : "bg-[#f1eee8] text-[#10251b]"
+                                  )}>
+                                    <Banknote className="size-4.5 stroke-[2]" />
+                                  </span>
+                                  <b className="font-bold text-base leading-tight">{item.title}</b>
+                                </div>
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#d9f2e3] text-[#1d7a4c]">
+                                  {item.badge}
+                                </span>
+                              </div>
 
-                      {/* Integrated Payment Option */}
-                      <button
-                        type="button"
-                        role="radio"
-                        aria-checked={paymentCollectionMode === "integrated"}
-                        onClick={() => setValue("paymentCollectionMode", "integrated")}
-                        className={cn(
-                          "w-full text-left rounded-xl sm:rounded-2xl p-3.5 sm:p-4 cursor-pointer transition-all border-[1.5px] flex items-center justify-between gap-4",
-                          paymentCollectionMode === "integrated"
-                            ? "bg-[#082a1a] text-white border-[#10251b] shadow-[4px_4px_0_#f15a24]"
-                            : "bg-white text-[#10251b] border-[#d9d5ce] hover:border-[#10251b]"
-                        )}
-                      >
-                        <div>
-                          <div className="flex items-center gap-2 mb-1">
-                            <b className="font-bold text-base leading-tight">Integrated</b>
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-[#fbefd6] text-[#b7791f]">
-                              Needs verification
-                            </span>
-                          </div>
-                          <p
+                              {/* Price Callout */}
+                              <div className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight mb-1">
+                                {item.price}
+                              </div>
+                              <p className={cn("text-xs leading-normal mb-4", isManual ? "text-[#cfe0d6]" : "text-[#6b7570]")}>
+                                {item.desc}
+                              </p>
+
+                              {/* Pros & Cons List */}
+                              <ul className="space-y-2 text-xs mb-5">
+                                {item.pros.map((p, i) => (
+                                  <li key={i} className="flex items-start gap-2">
+                                    <Check className="size-3.5 text-[#27ae60] shrink-0 mt-0.5" />
+                                    <span className={isManual ? "text-[#cfe0d6]" : "text-[#3f4a45]"}>{p}</span>
+                                  </li>
+                                ))}
+                                {item.cons.map((c, i) => (
+                                  <li key={i} className="flex items-start gap-2">
+                                    <X className="size-3.5 text-[#e74c3c] shrink-0 mt-0.5" />
+                                    <span className={isManual ? "text-[#cfe0d6]/70" : "text-[#6b7570]"}>{c}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            {/* Footer */}
+                            <div className="flex items-center justify-between pt-3 border-t border-current/10">
+                              <span className={cn("text-[11px] font-medium", isManual ? "text-[#cfe0d6]" : "text-[#6b7570]")}>
+                                {item.footer}
+                              </span>
+                              <span
+                                className={cn(
+                                  "size-5 sm:size-5.5 rounded-full border-[1.5px] grid place-items-center text-xs shrink-0 font-bold",
+                                  isManual
+                                    ? "bg-[#f15a24] border-[#f15a24] text-white"
+                                    : "border-[#d9d5ce] text-transparent"
+                                )}
+                              >
+                                <Check className="w-3.5 h-3.5 stroke-[3]" />
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })()}
+
+                      {/* Integrated Payment Option - styled like Business Pricing Card */}
+                      {(() => {
+                        const isIntegrated = paymentCollectionMode === "integrated";
+                        const item = PAYMENT_MODE_DETAILS.integrated;
+                        return (
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={isIntegrated}
+                            onClick={() => setValue("paymentCollectionMode", "integrated")}
                             className={cn(
-                              "text-xs leading-normal",
-                              paymentCollectionMode === "integrated" ? "text-[#cfe0d6]" : "text-[#6b7570]"
+                              "w-full text-left rounded-2xl p-5 cursor-pointer transition-all border-[1.5px] flex flex-col justify-between relative",
+                              isIntegrated
+                                ? "bg-[#082a1a] text-white border-[#10251b] shadow-[4px_4px_0_#f15a24]"
+                                : "bg-white text-[#10251b] border-[#d9d5ce] hover:border-[#10251b]"
                             )}
                           >
-                            Automated card &amp; MoMo with direct settlement. We&apos;ll ask for documents later.
-                          </p>
-                        </div>
-                        <span
-                          className={cn(
-                            "size-5 sm:size-5.5 rounded-full border-[1.5px] grid place-items-center text-xs shrink-0 font-bold",
-                            paymentCollectionMode === "integrated"
-                              ? "bg-[#f15a24] border-[#f15a24] text-white"
-                              : "border-[#d9d5ce] text-transparent"
-                          )}
-                        >
-                          <Check className="w-3.5 h-3.5 stroke-[3]" />
-                        </span>
-                      </button>
+                            <div>
+                              {/* Header */}
+                              <div className="flex items-center justify-between gap-2 mb-3">
+                                <div className="flex items-center gap-2">
+                                  <span className={cn(
+                                    "size-8 rounded-lg grid place-items-center shrink-0",
+                                    isIntegrated ? "bg-[#f15a24] text-white" : "bg-[#f1eee8] text-[#10251b]"
+                                  )}>
+                                    <Zap className="size-4.5 stroke-[2]" />
+                                  </span>
+                                  <b className="font-bold text-base leading-tight">{item.title}</b>
+                                </div>
+                                <span className={cn(
+                                  "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold",
+                                  isIntegrated ? "bg-[#f15a24] text-white" : "bg-[#fbefd6] text-[#b7791f]"
+                                )}>
+                                  {item.badge}
+                                </span>
+                              </div>
 
-                      {/* Provider Cards when Integrated is active */}
-                      {paymentCollectionMode === "integrated" && (
-                        <div className="mt-1 p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-[#f1eee8] border-[1.5px] border-[#d9d5ce] flex flex-col gap-3">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-[#10251b]">
-                              Choose your payment gateway:
-                            </span>
-                            <span className="text-[11px] text-[#6b7570] font-medium">
-                              Verification documents requested later
-                            </span>
-                          </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            {PAYMENT_PROVIDERS.map((prov) => {
-                              const isProvSelected = paymentProvider === prov.value;
-                              return (
-                                <button
-                                  key={prov.value}
-                                  type="button"
-                                  role="radio"
-                                  aria-checked={isProvSelected}
-                                  onClick={() => setValue("paymentProvider", prov.value)}
-                                  className={cn(
-                                    "text-left rounded-xl p-3 cursor-pointer transition-all border-[1.5px] flex flex-col justify-between gap-2",
-                                    isProvSelected
-                                      ? "bg-[#082a1a] text-white border-[#10251b] shadow-[3px_3px_0_#f15a24]"
-                                      : "bg-white text-[#10251b] border-[#d9d5ce] hover:border-[#10251b]"
-                                  )}
-                                >
-                                  <div className="flex items-center justify-between gap-2 w-full">
+                              {/* Price Callout */}
+                              <div className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight mb-1">
+                                {item.price}
+                              </div>
+                              <p className={cn("text-xs leading-normal mb-4", isIntegrated ? "text-[#cfe0d6]" : "text-[#6b7570]")}>
+                                {item.desc}
+                              </p>
+
+                              {/* Pros & Cons List */}
+                              <ul className="space-y-2 text-xs mb-5">
+                                {item.pros.map((p, i) => (
+                                  <li key={i} className="flex items-start gap-2">
+                                    <Check className={cn("size-3.5 shrink-0 mt-0.5", isIntegrated ? "text-[#f15a24]" : "text-[#27ae60]")} />
+                                    <span className={isIntegrated ? "text-[#cfe0d6]" : "text-[#3f4a45]"}>{p}</span>
+                                  </li>
+                                ))}
+                                {item.cons.map((c, i) => (
+                                  <li key={i} className="flex items-start gap-2">
+                                    <X className="size-3.5 text-[#e74c3c] shrink-0 mt-0.5" />
+                                    <span className={isIntegrated ? "text-[#cfe0d6]/70" : "text-[#6b7570]"}>{c}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            {/* Footer */}
+                            <div className="flex items-center justify-between pt-3 border-t border-current/10">
+                              <span className={cn("text-[11px] font-medium", isIntegrated ? "text-[#cfe0d6]" : "text-[#6b7570]")}>
+                                {item.footer}
+                              </span>
+                              <span
+                                className={cn(
+                                  "size-5 sm:size-5.5 rounded-full border-[1.5px] grid place-items-center text-xs shrink-0 font-bold",
+                                  isIntegrated
+                                    ? "bg-[#f15a24] border-[#f15a24] text-white"
+                                    : "border-[#d9d5ce] text-transparent"
+                                )}
+                              >
+                                <Check className="w-3.5 h-3.5 stroke-[3]" />
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })()}
+                    </div>
+
+                    {/* Provider Cards when Integrated is active */}
+                    {paymentCollectionMode === "integrated" && (
+                      <div className="mt-4 p-4 sm:p-5 rounded-2xl bg-[#f1eee8] border-[1.5px] border-[#d9d5ce] flex flex-col gap-3.5">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                          <span className="text-xs font-bold text-[#10251b] uppercase tracking-wider">
+                            Choose payment gateway:
+                          </span>
+                          <span className="text-[11px] text-[#6b7570] font-medium">
+                            KYC documents requested after setup
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {DETAILED_PAYMENT_PROVIDERS.map((prov) => {
+                            const isProvSelected = paymentProvider === prov.value;
+                            return (
+                              <button
+                                key={prov.value}
+                                type="button"
+                                role="radio"
+                                aria-checked={isProvSelected}
+                                onClick={() => setValue("paymentProvider", prov.value)}
+                                className={cn(
+                                  "text-left rounded-xl sm:rounded-2xl p-3.5 sm:p-4 cursor-pointer transition-all border-[1.5px] flex flex-col justify-between gap-3",
+                                  isProvSelected
+                                    ? "bg-[#082a1a] text-white border-[#10251b] shadow-[3px_3px_0_#f15a24]"
+                                    : "bg-white text-[#10251b] border-[#d9d5ce] hover:border-[#10251b]"
+                                )}
+                              >
+                                <div>
+                                  {/* Provider Header */}
+                                  <div className="flex items-center justify-between gap-2 mb-1.5">
                                     <div className="flex items-center gap-1.5">
-                                      <span className="font-bold text-sm leading-tight">
+                                      <span className="font-bold text-base leading-tight">
                                         {prov.label}
                                       </span>
                                       {prov.value === "paystack" && (
@@ -1179,7 +1336,7 @@ export function StoreSetupForm({
                                     </div>
                                     <span
                                       className={cn(
-                                        "size-4 rounded-full border-[1.5px] grid place-items-center text-[10px] shrink-0 font-bold",
+                                        "size-4.5 rounded-full border-[1.5px] grid place-items-center text-[10px] shrink-0 font-bold",
                                         isProvSelected
                                           ? "bg-[#f15a24] border-[#f15a24] text-white"
                                           : "border-[#d9d5ce] text-transparent"
@@ -1188,21 +1345,40 @@ export function StoreSetupForm({
                                       <Check className="w-2.5 h-2.5 stroke-[3]" />
                                     </span>
                                   </div>
-                                  <p
-                                    className={cn(
-                                      "text-[11px] leading-snug",
-                                      isProvSelected ? "text-[#cfe0d6]" : "text-[#6b7570]"
-                                    )}
-                                  >
-                                    {prov.hint}
-                                  </p>
-                                </button>
-                              );
-                            })}
-                          </div>
+
+                                  <div className="text-[11px] font-semibold text-[#f15a24] mb-2.5">
+                                    {prov.fee}
+                                  </div>
+
+                                  {/* Pros & Cons */}
+                                  <ul className="space-y-1.5 text-[11px] leading-snug">
+                                    {prov.pros.map((p, i) => (
+                                      <li key={i} className="flex items-start gap-1.5">
+                                        <Check className="size-3 text-[#27ae60] shrink-0 mt-0.5" />
+                                        <span className={isProvSelected ? "text-[#cfe0d6]" : "text-[#3f4a45]"}>{p}</span>
+                                      </li>
+                                    ))}
+                                    {prov.cons.map((c, i) => (
+                                      <li key={i} className="flex items-start gap-1.5">
+                                        <X className="size-3 text-[#e74c3c] shrink-0 mt-0.5" />
+                                        <span className={isProvSelected ? "text-[#cfe0d6]/70" : "text-[#6b7570]"}>{c}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+
+                                <div className={cn(
+                                  "text-[10px] font-medium pt-2 border-t border-current/10",
+                                  isProvSelected ? "text-[#cfe0d6]" : "text-[#6b7570]"
+                                )}>
+                                  {prov.badge}
+                                </div>
+                              </button>
+                            );
+                          })}
                         </div>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </section>
                 )}
               </motion.div>
