@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { AuthBrandPanel, AuthSplitLayout, StepList, StoreSetupForm } from "@/components/auth";
+import { StoreSetupForm } from "@/components/auth";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useProfileQuery } from "@/hooks/use-profile";
 import {
@@ -89,7 +89,7 @@ export default function StoreSetupPage() {
   const handleSubmit = (values: StoreSetupValues) => {
     if (!business) return;
     const country = countries.data?.find((item) => item.code === values.countryCode);
-    const phoneDigits = values.phone.replace(/\D/g, "").replace(/^0/, "");
+    const phoneDigits = values.phone ? values.phone.replace(/\D/g, "").replace(/^0/, "") : "";
     save.mutate(
       {
         businessId: business.id,
@@ -124,55 +124,40 @@ export default function StoreSetupPage() {
   const detectedCountryObj = countries.data?.find((item) => item.code === countryCode);
 
   return (
-    <AuthSplitLayout
-      panel={
-        <AuthBrandPanel
-          tone="forest"
-          eyebrow="Step 3 of 3"
-          title={
-            <>
-              Almost there. <br className="hidden lg:block" />
-              Tell us about your shop.
-            </>
-          }
-        >
-          <StepList steps={[...ONBOARDING.STEPS]} current={2} />
-        </AuthBrandPanel>
-      }
-    >
-      <StoreSetupForm
-        countries={countries.data ?? []}
-        countriesLoading={countries.isLoading}
-        currencies={currencies.data ?? []}
-        currenciesLoading={currencies.isLoading}
-        regions={regions.data?.regions ?? []}
-        regionsLoading={regions.isLoading}
-        currency={geo.data && countryCode === detectedCountry ? geo.data.currency : null}
-        userEmail={profile.data?.email ?? null}
-        userPhone={profile.data?.phone ?? null}
-        defaultValues={{
-          countryCode: detectedCountry,
-          currency:
-            geo.data && countryCode === detectedCountry
-              ? geo.data.currency.code
-              : (detectedCountryObj?.currency ?? ONBOARDING.DEFAULT_CURRENCY),
-          businessCode: slugifyBusinessCode(business?.name ?? ""),
-          email: profile.data?.email ?? "",
-          phone: profile.data?.phone
-            ? toNationalPhone(profile.data.phone, detectedCountryObj?.dial_code ?? "+233")
-            : "",
-          staffSize: "1-5",
-          taxPricingMode: "exclusive",
-          paymentCollectionMode: "manual",
-          paymentProvider: "paystack",
-        }}
-        countryDetected={!!geo.data?.is_edge_detected && chosenCountry === null}
-        onCountryChange={setChosenCountry}
-        onSubmit={handleSubmit}
-        pending={save.isPending}
-        error={error}
-        fieldErrors={fieldErrors}
-      />
-    </AuthSplitLayout>
+    <StoreSetupForm
+      businessName={business?.name ?? "MedPlus Pharmacy"}
+      countries={countries.data ?? []}
+      countriesLoading={countries.isLoading}
+      currencies={currencies.data ?? []}
+      currenciesLoading={currencies.isLoading}
+      regions={regions.data?.regions ?? []}
+      regionsLoading={regions.isLoading}
+      currency={geo.data && countryCode === detectedCountry ? geo.data.currency : null}
+      userEmail={profile.data?.email ?? null}
+      userPhone={profile.data?.phone ?? null}
+      defaultValues={{
+        countryCode: detectedCountry,
+        currency:
+          geo.data && countryCode === detectedCountry
+            ? geo.data.currency.code
+            : (detectedCountryObj?.currency ?? ONBOARDING.DEFAULT_CURRENCY),
+        businessName: business?.name ?? "MedPlus Pharmacy",
+        businessCode: slugifyBusinessCode(business?.name ?? ""),
+        email: profile.data?.email ?? "",
+        phone: profile.data?.phone
+          ? toNationalPhone(profile.data.phone, detectedCountryObj?.dial_code ?? "+233")
+          : "",
+        staffSize: "1-5",
+        taxPricingMode: "exclusive",
+        paymentCollectionMode: "manual",
+        paymentProvider: "paystack",
+      }}
+      countryDetected={!!geo.data?.is_edge_detected && chosenCountry === null}
+      onCountryChange={setChosenCountry}
+      onSubmit={handleSubmit}
+      pending={save.isPending}
+      error={error}
+      fieldErrors={fieldErrors}
+    />
   );
 }

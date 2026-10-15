@@ -237,11 +237,21 @@ export const PAYMENT_PROVIDERS = [
 ] as const;
 
 /** Store setup: the sign-up's third step. `digitalAddressPattern` comes from the country's record. */
-export function storeSetupSchema(options: { countryCode: string; digitalAddressPattern?: string | null }) {
+export function storeSetupSchema(options: {
+  countryCode: string;
+  digitalAddressPattern?: string | null;
+  optionalDigitalAddress?: boolean;
+}) {
   const pattern = options.digitalAddressPattern ? new RegExp(options.digitalAddressPattern) : null;
+  const addressValidator = z
+    .string()
+    .trim()
+    .toUpperCase();
+
   return z.object({
     countryCode: z.string().length(2, "Choose a country"),
     currency: z.string().min(1, "Choose a currency"),
+    businessName: z.string().min(1, "Enter your business name").optional(),
     businessCode: z
       .string()
       .trim()
@@ -249,14 +259,19 @@ export function storeSetupSchema(options: { countryCode: string; digitalAddressP
       .regex(BUSINESS_CODE_REGEX, "Use 3-20 letters, numbers or dashes"),
     category: z.string().min(1, "Choose what you sell"),
     region: z.string().min(1, "Choose the region of your main shop"),
-    digitalAddress: z
-      .string()
-      .trim()
-      .toUpperCase()
-      .min(1, options.digitalAddressPattern ? "Enter your digital address" : "Enter your store address")
-      .refine((value) => !pattern || pattern.test(value), {
-        message: "Use the format GA-123-4567",
-      }),
+    digitalAddress: options.optionalDigitalAddress
+      ? addressValidator
+          .optional()
+          .nullable()
+          .or(z.literal(""))
+          .refine((value) => !value || !pattern || pattern.test(value), {
+            message: "Use the format GA-123-4567",
+          })
+      : addressValidator
+          .min(1, options.digitalAddressPattern ? "Enter your digital address" : "Enter your store address")
+          .refine((value) => !pattern || pattern.test(value), {
+            message: "Use the format GA-123-4567",
+          }),
     city: z
       .string()
       .trim()
@@ -274,10 +289,12 @@ export function storeSetupSchema(options: { countryCode: string; digitalAddressP
       .trim()
       .min(1, "Enter your shop email")
       .email("Enter a valid email address"),
+    mainBranchName: z.string().optional().nullable().or(z.literal("")),
     staffSize: z.string().min(1, "Choose staff size"),
     taxPricingMode: z.enum(["exclusive", "inclusive"]),
     paymentCollectionMode: z.enum(["manual", "integrated"]),
     paymentProvider: z.string().optional().nullable(),
+    vatRegistered: z.boolean().optional(),
   });
 }
 export type StoreSetupValues = z.infer<ReturnType<typeof storeSetupSchema>>;
