@@ -27,6 +27,7 @@ import {
   CURRENCY_SYMBOLS,
   EASINGS,
   getExchangeRateSummary,
+  getStatutoryTax,
   isNationalPhone,
   ONBOARDING,
   PHONE_RULES,
@@ -277,6 +278,13 @@ export function StoreSetupForm({
     if (currencies && currencies.length > 0) return currencies;
     return DEFAULT_CURRENCIES;
   }, [currencies]);
+
+  const currentStatutoryTax = getStatutoryTax(
+    selectedCurrency,
+    selectedCurrency === currentCountryObj?.currency
+      ? countryMeta.tax
+      : "Standard 0% / Tax exempt",
+  );
 
   const fxSummary = getExchangeRateSummary(
     selectedCurrency,
@@ -664,9 +672,9 @@ export function StoreSetupForm({
                       </div>
                     </div>
 
-                    {/* Operative VAT & Price Card - clean balanced card with dedicated exchange rate box */}
+                    {/* Operative VAT & Price Card - spacious uncrowded financial defaults */}
                     <div className="rounded-xl sm:rounded-2xl bg-[#082a1a] text-white border-[1.5px] border-[#10251b] shadow-[4px_4px_0_#f15a24] p-4 sm:p-5 mt-5 flex flex-col gap-4">
-                      {/* Top Row: Shelf Price on left, Dedicated Exchange Rate Box on right */}
+                      {/* Top Row: Shelf Price on left, Statutory Tax on right */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-3.5">
                           <span className="size-10 sm:size-11 rounded-xl bg-[#f15a24] text-white grid place-items-center shrink-0">
@@ -685,33 +693,39 @@ export function StoreSetupForm({
                           </div>
                         </div>
 
-                        {/* Dedicated Exchange Rate Box */}
-                        <div className="bg-black/30 border border-white/10 rounded-xl px-3.5 py-2.5 flex flex-col gap-1 sm:min-w-[210px]">
-                          <div className="flex items-center justify-between gap-2">
+                        {/* Statutory Tax Box - updates dynamically with currency */}
+                        <div className="bg-black/30 border border-white/10 rounded-xl px-3.5 py-2.5 flex flex-col gap-1 sm:min-w-[210px] sm:text-right">
+                          <div className="flex sm:justify-end items-center gap-2">
                             <span className="text-[11px] font-medium text-[#cfe0d6]">
-                              {fxSummary.isDomestic ? "Domestic benchmark" : "Live exchange rate"}
+                              Statutory tax defaults
                             </span>
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#f15a24]">
-                              mid-market
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#f15a24]/20 text-[#f15a24] border border-[#f15a24]/30">
+                              {selectedCurrency}
                             </span>
                           </div>
-                          <div className="font-mono text-sm sm:text-base font-bold text-white tracking-tight">
-                            {fxSummary.rateBadge}
+                          <div className="font-bold text-sm sm:text-base text-white tracking-tight">
+                            {currentStatutoryTax}
                           </div>
                         </div>
                       </div>
 
-                      {/* Bottom Section: Statutory Tax and Settlement Explanation */}
-                      <div className="pt-3.5 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[#cfe0d6] font-medium">Statutory taxes:</span>
-                          <span className="font-bold text-white">{countryMeta.tax}</span>
+                      {/* Bottom Section: Dedicated Exchange Rate and Regional Settlement */}
+                      <div className="pt-3.5 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          <span className="inline-flex items-center gap-1.5 font-mono font-bold text-xs bg-black/30 border border-white/15 text-white px-2.5 py-1 rounded-lg shrink-0">
+                            <ArrowLeftRight className="size-3 text-[#f15a24]" />
+                            {fxSummary.rateBadge}
+                          </span>
+                          <span className="text-[#cfe0d6] leading-normal">
+                            {fxSummary.isDomestic
+                              ? `Native ${currentCountryObj?.currency ?? "GHS"} · Zero FX conversion fees on local cash & MoMo`
+                              : `Settles locally in ${currentCountryObj?.currency ?? "GHS"} at mid-market benchmark`}
+                          </span>
                         </div>
 
-                        <div className="flex items-start sm:items-center gap-1.5 text-[#cfe0d6]/90 leading-tight">
-                          <ArrowLeftRight className="size-3.5 text-[#f15a24] shrink-0 mt-0.5 sm:mt-0" />
-                          <span>{fxSummary.description}</span>
-                        </div>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#f15a24] shrink-0 self-start sm:self-auto">
+                          {fxSummary.isDomestic ? "Domestic tender" : "Mid-market benchmark"}
+                        </span>
                       </div>
                     </div>
                   </section>
@@ -1016,7 +1030,7 @@ export function StoreSetupForm({
                         onChange={(e) => setValue("vatRegistered", e.target.checked)}
                         className="size-4 rounded border-[#d9d5ce] accent-[#f15a24] cursor-pointer"
                       />
-                      <span>We&apos;re VAT registered (enforces VAT 15%, NHIL 2.5%, GETFund 2.5% on receipts)</span>
+                      <span>We&apos;re VAT registered (enforces {currentStatutoryTax} on receipts)</span>
                     </label>
 
                     <h3 className="font-bold text-base text-[#10251b] mb-3">How will you collect payments?</h3>

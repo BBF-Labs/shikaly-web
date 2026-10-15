@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import {
   getExchangeRateSummary,
+  getStatutoryTax,
   isNationalPhone,
   slugifyBusinessCode,
   storeSetupSchema,
@@ -132,3 +133,32 @@ test.describe("getExchangeRateSummary", () => {
     expect(summary.title).toBe("Exchange rate · Lagos (Nigeria)");
   });
 });
+
+test.describe("getStatutoryTax", () => {
+  test("returns full GRA statutory taxes for GHS", () => {
+    expect(getStatutoryTax("GHS")).toBe("VAT 15% · NHIL 2.5% · GETFund 2.5%");
+  });
+
+  test("returns FIRS VAT for NGN", () => {
+    expect(getStatutoryTax("NGN")).toBe("VAT 7.5%");
+  });
+
+  test("returns KRA VAT for KES", () => {
+    expect(getStatutoryTax("KES")).toBe("VAT 16%");
+  });
+
+  test("returns zero-rated/exempt for USD", () => {
+    expect(getStatutoryTax("USD")).toBe("Zero-rated / Exempt (0%)");
+  });
+
+  test("returns European/UK VAT for EUR and GBP", () => {
+    expect(getStatutoryTax("EUR")).toBe("Standard VAT 20%");
+    expect(getStatutoryTax("GBP")).toBe("Standard VAT 20%");
+  });
+
+  test("returns fallback tax when currency is unrecognized", () => {
+    expect(getStatutoryTax("XYZ", "Custom 5%")).toBe("Custom 5%");
+    expect(getStatutoryTax("XYZ")).toBe("Standard 0% / Tax exempt");
+  });
+});
+

@@ -25,6 +25,25 @@ export const USD_EXCHANGE_BENCHMARKS: Record<string, number> = {
   ZAR: 18.2,
 };
 
+export const STATUTORY_TAX_BY_CURRENCY: Record<string, string> = {
+  GHS: "VAT 15% · NHIL 2.5% · GETFund 2.5%",
+  NGN: "VAT 7.5%",
+  KES: "VAT 16%",
+  USD: "Zero-rated / Exempt (0%)",
+  EUR: "Standard VAT 20%",
+  GBP: "Standard VAT 20%",
+  ZAR: "VAT 15%",
+  XOF: "TVA 18%",
+};
+
+export function getStatutoryTax(
+  currencyCode: string,
+  fallbackTax = "Standard 0% / Tax exempt",
+): string {
+  return STATUTORY_TAX_BY_CURRENCY[currencyCode] ?? fallbackTax;
+}
+
+
 export interface ExchangeRateSummary {
   isDomestic: boolean;
   rateBadge: string;
