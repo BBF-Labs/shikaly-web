@@ -31,9 +31,10 @@ export interface RegisterFormProps {
   signInHref: string;
 }
 
+const FIELD_GRID = "grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:gap-4";
 
 /**
- * The owner's sign-up: name, email, phone and a confirmed password, or Google.
+ * The owner's sign-up: name, business, email, phone and a confirmed password, or Google.
  */
 export function RegisterForm({
   onSubmit,
@@ -55,6 +56,7 @@ export function RegisterForm({
     resolver: zodResolver(registerSchema),
     defaultValues: {
       name: "",
+      businessName: "",
       email: "",
       phone: "",
       password: "",
@@ -102,30 +104,42 @@ export function RegisterForm({
           />
         </FormField>
 
-        <FormField label="Email" htmlFor="email" error={errors.email?.message}>
+        <FormField label="Business name" htmlFor="businessName" error={errors.businessName?.message}>
           <TextInput
-            id="email"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            placeholder="ama@mensahpharmacy.com"
-            invalid={!!errors.email}
-            {...register("email")}
+            id="businessName"
+            autoComplete="organization"
+            placeholder="Mensah Pharmacy"
+            invalid={!!errors.businessName}
+            {...register("businessName")}
           />
         </FormField>
 
-        <FormField label="Phone number" htmlFor="phone" error={errors.phone?.message}>
-          <PhoneInput
-            id="phone"
-            dialCode={dialCode}
-            flag={flag}
-            placeholder="24 123 4567"
-            invalid={!!errors.phone}
-            {...register("phone")}
-          />
-        </FormField>
+        <div className={FIELD_GRID}>
+          <FormField label="Email" htmlFor="email" error={errors.email?.message}>
+            <TextInput
+              id="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              placeholder="ama@mensahpharmacy.com"
+              invalid={!!errors.email}
+              {...register("email")}
+            />
+          </FormField>
 
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:gap-4">
+          <FormField label="Phone number" htmlFor="phone" error={errors.phone?.message}>
+            <PhoneInput
+              id="phone"
+              dialCode={dialCode}
+              flag={flag}
+              placeholder="24 123 4567"
+              invalid={!!errors.phone}
+              {...register("phone")}
+            />
+          </FormField>
+        </div>
+
+        <div className={FIELD_GRID}>
           <FormField label="Password" htmlFor="password" error={errors.password?.message}>
             <TextInput
               id="password"

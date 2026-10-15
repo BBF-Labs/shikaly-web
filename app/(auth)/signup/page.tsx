@@ -24,7 +24,6 @@ const FALLBACK_DIAL_CODE = "+233";
 const FIELD_NAMES: Record<string, keyof RegisterValues> = {
   name: "name",
   business_name: "businessName",
-  identifier: "email",
   email: "email",
   phone: "phone",
   password: "password",
@@ -62,7 +61,7 @@ export default function RegisterPage() {
       {
         name: values.name,
         business_name: values.businessName?.trim() || values.name,
-        identifier: values.email,
+        email: values.email,
         phone: `${dialCode}${values.phone.replace(/\D/g, "").replace(/^0/, "")}`,
         password: values.password,
         password_confirmation: values.passwordConfirmation,
