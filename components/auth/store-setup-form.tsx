@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Coins,
+  ArrowLeftRight,
   Cpu,
   Hammer,
   Phone,
@@ -21,6 +21,7 @@ import { useForm, useWatch, type Resolver } from "react-hook-form";
 import type { ICountry, ICurrency } from "@/interface";
 import {
   BUSINESS_CODE_REGEX,
+  getExchangeRateSummary,
   ONBOARDING,
   PHONE_RULES,
   storeSetupSchema,
@@ -60,6 +61,17 @@ export const DEFAULT_COUNTRIES: ICountry[] = [
     flag: "🇰🇪",
     digital_address_pattern: null,
   },
+];
+
+export const DEFAULT_CURRENCIES: ICurrency[] = [
+  { code: "GHS", name: "Ghanaian Cedi", symbol: "GH₵", decimals: 2, minor_unit: 100 },
+  { code: "USD", name: "US Dollar", symbol: "$", decimals: 2, minor_unit: 100 },
+  { code: "EUR", name: "Euro", symbol: "€", decimals: 2, minor_unit: 100 },
+  { code: "GBP", name: "British Pound", symbol: "£", decimals: 2, minor_unit: 100 },
+  { code: "NGN", name: "Nigerian Naira", symbol: "₦", decimals: 2, minor_unit: 100 },
+  { code: "KES", name: "Kenyan Shilling", symbol: "KSh", decimals: 2, minor_unit: 100 },
+  { code: "XOF", name: "West African CFA Franc", symbol: "CFA", decimals: 0, minor_unit: 1 },
+  { code: "ZAR", name: "South African Rand", symbol: "R", decimals: 2, minor_unit: 100 },
 ];
 
 export const DEFAULT_REGIONS: Record<string, string[]> = {
@@ -106,12 +118,16 @@ const TAX_PRESETS: Record<string, string> = {
 export interface StoreSetupFormProps {
   countries: ICountry[];
   countriesLoading?: boolean;
+  currencies?: ICurrency[];
+  currenciesLoading?: boolean;
   /** Regions of the chosen country. */
   regions: string[];
   regionsLoading?: boolean;
   /** The country's currency, for the "what this sets" summary. */
   currency?: ICurrency | null;
-  defaultValues: Pick<StoreSetupValues, "countryCode" | "businessCode">;
+  defaultValues: Pick<StoreSetupValues, "countryCode" | "businessCode"> & {
+    currency?: string;
+  };
   /** True when the default country came from the visitor's location rather than the fallback. */
   countryDetected?: boolean;
   onCountryChange: (countryCode: string) => void;
@@ -152,6 +168,8 @@ function Section({
 export function StoreSetupForm({
   countries,
   countriesLoading,
+  currencies = [],
+  currenciesLoading,
   regions,
   regionsLoading,
   currency,
@@ -164,6 +182,7 @@ export function StoreSetupForm({
   fieldErrors,
 }: StoreSetupFormProps) {
   const availableCountries = countries.length > 0 ? countries : DEFAULT_COUNTRIES;
+  const availableCurrencies = currencies.length > 0 ? currencies : DEFAULT_CURRENCIES;
   const availableRegions = regions.length > 0 ? regions : (DEFAULT_REGIONS[defaultValues.countryCode] ?? []);
 
   const [step, setStep] = useState<number>(1);
@@ -179,6 +198,11 @@ export function StoreSetupForm({
     )(values, context, options);
   };
 
+  const initialCurrency =
+    defaultValues.currency ??
+    availableCountries.find((item) => item.code === defaultValues.countryCode)?.currency ??
+    "GHS";
+
   const {
     register,
     handleSubmit,
@@ -191,10 +215,19 @@ export function StoreSetupForm({
     formState: { errors },
   } = useForm<StoreSetupValues>({
     resolver,
-    defaultValues: { category: "", region: "", digitalAddress: "", phone: "", ...defaultValues },
+    defaultValues: {
+      category: "",
+      region: "",
+      digitalAddress: "",
+      phone: "",
+      currency: initialCurrency,
+      ...defaultValues,
+    },
   });
 
   const countryCode = useWatch({ control, name: "countryCode" }) || defaultValues.countryCode;
+  const selectedCurrency = useWatch({ control, name: "currency" }) || initialCurrency;
+  const selectedRegion = useWatch({ control, name: "region" }) || "";
   const category = useWatch({ control, name: "category" });
   const country =
     availableCountries.find((item) => item.code === countryCode) ??
@@ -202,11 +235,21 @@ export function StoreSetupForm({
   const phoneRule = PHONE_RULES[countryCode];
   const currentRegions = regions.length > 0 ? regions : (DEFAULT_REGIONS[countryCode] ?? []);
 
+  const fxSummary = getExchangeRateSummary(
+    selectedCurrency,
+    country?.currency ?? "GHS",
+    selectedRegion,
+    country?.name,
+  );
+
   // Later defaults (the detected country, the suggested code) fill fields the person hasn't touched.
   useEffect(() => {
     if (!getFieldState("countryCode").isDirty) setValue("countryCode", defaultValues.countryCode);
     if (!getFieldState("businessCode").isDirty) setValue("businessCode", defaultValues.businessCode);
-  }, [defaultValues.countryCode, defaultValues.businessCode, getFieldState, setValue]);
+    if (!getFieldState("currency").isDirty && defaultValues.currency) {
+      setValue("currency", defaultValues.currency);
+    }
+  }, [defaultValues.countryCode, defaultValues.businessCode, defaultValues.currency, getFieldState, setValue]);
 
   useEffect(() => {
     if (!fieldErrors) return;
@@ -239,6 +282,26 @@ export function StoreSetupForm({
         return;
       }
       clearErrors("countryCode");
+
+      const curr = getValues("currency");
+      if (!curr) {
+        setError("currency", {
+          type: "manual",
+          message: "Choose a currency",
+        });
+        return;
+      }
+      clearErrors("currency");
+
+      const r = getValues("region");
+      if (!r) {
+        setError("region", {
+          type: "manual",
+          message: "Choose the region of your main shop",
+        });
+        return;
+      }
+      clearErrors("region");
       setStep(3);
     }
   };
@@ -378,34 +441,118 @@ export function StoreSetupForm({
 
         {step === 2 && (
           <>
-            <Section step={2} title="Where you trade" description="Sets your country, currency, tax preset and phone format.">
-              <FormField label="Country" htmlFor="countryCode" error={errors.countryCode?.message}>
+            <Section
+              step={2}
+              title="Where you trade"
+              description="Sets your country, currency, region and tax preset."
+            >
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                <FormField label="Country" htmlFor="countryCode" error={errors.countryCode?.message}>
+                  <SelectInput
+                    id="countryCode"
+                    disabled={countriesLoading && availableCountries.length === 0}
+                    invalid={!!errors.countryCode}
+                    {...countryField}
+                    onChange={(event) => {
+                      const newCountry = event.target.value;
+                      void countryField.onChange(event);
+                      setValue("region", "");
+                      const match = availableCountries.find((item) => item.code === newCountry);
+                      if (match?.currency) {
+                        setValue("currency", match.currency, { shouldValidate: true, shouldDirty: true });
+                        clearErrors("currency");
+                      }
+                      onCountryChange(newCountry);
+                    }}
+                  >
+                    {availableCountries.map((item) => (
+                      <option key={item.code} value={item.code}>
+                        {item.flag ? `${item.flag}  ` : ""}
+                        {item.name}
+                      </option>
+                    ))}
+                  </SelectInput>
+                </FormField>
+
+                <FormField label="Currency" htmlFor="currency" error={errors.currency?.message}>
+                  <SelectInput
+                    id="currency"
+                    disabled={currenciesLoading && availableCurrencies.length === 0}
+                    invalid={!!errors.currency}
+                    {...register("currency")}
+                  >
+                    {availableCurrencies.map((item) => (
+                      <option key={item.code} value={item.code}>
+                        {item.symbol} · {item.name} ({item.code})
+                      </option>
+                    ))}
+                  </SelectInput>
+                </FormField>
+              </div>
+
+              <FormField label="Region" htmlFor="region" error={errors.region?.message}>
                 <SelectInput
-                  id="countryCode"
-                  disabled={countriesLoading && availableCountries.length === 0}
-                  invalid={!!errors.countryCode}
-                  {...countryField}
-                  onChange={(event) => {
-                    void countryField.onChange(event);
-                    setValue("region", "");
-                    onCountryChange(event.target.value);
-                  }}
+                  id="region"
+                  disabled={regionsLoading && currentRegions.length === 0}
+                  invalid={!!errors.region}
+                  {...register("region")}
                 >
-                  {availableCountries.map((item) => (
-                    <option key={item.code} value={item.code}>
-                      {item.flag ? `${item.flag}  ` : ""}
-                      {item.name}
+                  <option value="" disabled>
+                    {regionsLoading && currentRegions.length === 0 ? "Loading regions…" : "Choose a region"}
+                  </option>
+                  {currentRegions.map((region) => (
+                    <option key={region} value={region}>
+                      {region}
                     </option>
                   ))}
                 </SelectInput>
               </FormField>
 
+              {/* Informative Exchange Rate & Regional Settlement Card */}
+              <div
+                className={cn(
+                  "flex items-start gap-3 rounded-xl sm:rounded-2xl p-3.5 sm:p-4 transition-colors",
+                  fxSummary.isDomestic
+                    ? "bg-sand/60 border border-charcoal/5"
+                    : "bg-ember/5 border border-ember/20",
+                )}
+              >
+                <div
+                  className={cn(
+                    "flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-xl",
+                    fxSummary.isDomestic ? "bg-sand text-charcoal" : "bg-ember text-white",
+                  )}
+                >
+                  <ArrowLeftRight className="size-4 sm:size-4.5" aria-hidden="true" />
+                </div>
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="font-body text-xs font-semibold text-charcoal">
+                      {fxSummary.title}
+                    </span>
+                    <span
+                      className={cn(
+                        "font-mono text-xs font-bold px-2 py-0.5 rounded-full",
+                        fxSummary.isDomestic
+                          ? "bg-charcoal/5 text-charcoal"
+                          : "bg-ember/15 text-ember-dark",
+                      )}
+                    >
+                      {fxSummary.rateBadge}
+                    </span>
+                  </div>
+                  <p className="font-body text-xs leading-relaxed text-stone">
+                    {fxSummary.description}
+                  </p>
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 {[
                   {
-                    icon: Coins,
-                    term: "Currency",
-                    detail: currency ? `${currency.symbol} · ${currency.name}` : (country?.currency ?? "—"),
+                    icon: ArrowLeftRight,
+                    term: "Exchange rate",
+                    detail: fxSummary.rateBadge,
                   },
                   {
                     icon: Receipt,
@@ -469,7 +616,7 @@ export function StoreSetupForm({
             <Section
               step={3}
               title="Business details"
-              description="Your business code, location and contact for shop devices and receipts."
+              description="Your business code and contact details for shop devices and receipts."
             >
               <FormField label="Business code" htmlFor="businessCode" error={errors.businessCode?.message}>
                 <TextInput
@@ -485,24 +632,6 @@ export function StoreSetupForm({
                     setValueAs: (value: string) => value.toUpperCase().replace(/\s+/g, ""),
                   })}
                 />
-              </FormField>
-
-              <FormField label="Region" htmlFor="region" error={errors.region?.message}>
-                <SelectInput
-                  id="region"
-                  disabled={regionsLoading && currentRegions.length === 0}
-                  invalid={!!errors.region}
-                  {...register("region")}
-                >
-                  <option value="" disabled>
-                    {regionsLoading && currentRegions.length === 0 ? "Loading regions…" : "Choose a region"}
-                  </option>
-                  {currentRegions.map((region) => (
-                    <option key={region} value={region}>
-                      {region}
-                    </option>
-                  ))}
-                </SelectInput>
               </FormField>
 
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">

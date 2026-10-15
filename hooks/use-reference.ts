@@ -3,7 +3,12 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { queryKeys } from "@/lib";
-import { detectGeoRequest, getCountriesRequest, getRegionsRequest } from "@/services/reference.service";
+import {
+  detectGeoRequest,
+  getCountriesRequest,
+  getCurrenciesRequest,
+  getRegionsRequest,
+} from "@/services/reference.service";
 
 /** Reference data only changes with a backend deploy. */
 const REFERENCE_STALE_TIME = 24 * 60 * 60 * 1000;
@@ -13,6 +18,15 @@ export function useCountriesQuery() {
   return useQuery({
     queryKey: queryKeys.reference.countries(),
     queryFn: getCountriesRequest,
+    staleTime: REFERENCE_STALE_TIME,
+  });
+}
+
+/** All ISO currencies supported by Shikaly. */
+export function useCurrenciesQuery() {
+  return useQuery({
+    queryKey: queryKeys.reference.currencies(),
+    queryFn: getCurrenciesRequest,
     staleTime: REFERENCE_STALE_TIME,
   });
 }

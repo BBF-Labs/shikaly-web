@@ -1,11 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-import { isNationalPhone, slugifyBusinessCode, storeSetupSchema } from "@/lib/validators";
+import {
+  getExchangeRateSummary,
+  isNationalPhone,
+  slugifyBusinessCode,
+  storeSetupSchema,
+} from "@/lib";
 
 const GHANAPOST = "^[A-Z]{2}-[0-9]{3,4}-[0-9]{4}$";
 
 const valid = {
   countryCode: "GH",
+  currency: "GHS",
   businessCode: "MEDPLUS",
   category: "pharmacy",
   region: "Greater Accra",
@@ -57,13 +63,45 @@ test.describe("storeSetupSchema", () => {
     expect(schema.safeParse({ ...valid, phone: "024 123" }).success).toBe(false);
   });
 
-  test("needs a category and a region", () => {
+  test("needs a category, a currency and a region", () => {
     expect(schema.safeParse({ ...valid, category: "" }).success).toBe(false);
+    expect(schema.safeParse({ ...valid, currency: "" }).success).toBe(false);
     expect(schema.safeParse({ ...valid, region: "" }).success).toBe(false);
   });
 
   test("skips the address check for a country without a pattern", () => {
     const noPattern = storeSetupSchema({ countryCode: "US", digitalAddressPattern: null });
     expect(noPattern.safeParse({ ...valid, countryCode: "US", digitalAddress: "anything", phone: "" }).success).toBe(true);
+  });
+
+  test("accepts foreign currency like USD", () => {
+    const parsed = schema.safeParse({ ...valid, currency: "USD" });
+    expect(parsed.success).toBe(true);
+    expect(parsed.data?.currency).toBe("USD");
+  });
+});
+
+test.describe("getExchangeRateSummary", () => {
+  test("returns domestic summary with benchmark when trading in country native currency", () => {
+    const summary = getExchangeRateSummary("GHS", "GHS", "Greater Accra", "Ghana");
+    expect(summary.isDomestic).toBe(true);
+    expect(summary.rateBadge).toContain("USD ≈ GH₵15.85 GHS");
+    expect(summary.title).toBe("Domestic currency · Greater Accra");
+    expect(summary.description).toContain("No foreign exchange conversion fees");
+  });
+
+  test("returns FX rate and settlement guidance when trading in foreign currency", () => {
+    const summary = getExchangeRateSummary("USD", "GHS", "Greater Accra", "Ghana");
+    expect(summary.isDomestic).toBe(false);
+    expect(summary.rateBadge).toBe("1 USD ≈ GH₵15.85 GHS");
+    expect(summary.title).toBe("Exchange rate · Greater Accra (Ghana)");
+    expect(summary.description).toContain("settle in GHS at benchmark rates");
+  });
+
+  test("computes cross currency rate for other supported countries (e.g. Nigeria)", () => {
+    const summary = getExchangeRateSummary("USD", "NGN", "Lagos", "Nigeria");
+    expect(summary.isDomestic).toBe(false);
+    expect(summary.rateBadge).toBe("1 USD ≈ ₦1,620 NGN");
+    expect(summary.title).toBe("Exchange rate · Lagos (Nigeria)");
   });
 });

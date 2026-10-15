@@ -6,7 +6,12 @@ import { toast } from "sonner";
 
 import { AuthBrandPanel, AuthSplitLayout, StepList, StoreSetupForm } from "@/components/auth";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
-import { useCountriesQuery, useGeoDetectQuery, useRegionsQuery } from "@/hooks/use-reference";
+import {
+  useCountriesQuery,
+  useCurrenciesQuery,
+  useGeoDetectQuery,
+  useRegionsQuery,
+} from "@/hooks/use-reference";
 import { useBusinessesQuery, useSaveStoreSetupMutation } from "@/hooks/use-tenancy";
 import {
   describeRequestError,
@@ -22,6 +27,7 @@ import {
 /** The backend's field names, mapped onto the form's. */
 const FIELD_NAMES: Record<string, keyof StoreSetupValues> = {
   country_code: "countryCode",
+  currency: "currency",
   business_code: "businessCode",
   category: "category",
   phone: "phone",
@@ -37,6 +43,7 @@ export default function StoreSetupPage() {
   const businessId = useScopeStore((state) => state.businessId);
   const businesses = useBusinessesQuery(hydrated && isAuthenticated);
   const countries = useCountriesQuery();
+  const currencies = useCurrenciesQuery();
   const geo = useGeoDetectQuery();
   const save = useSaveStoreSetupMutation();
 
@@ -78,7 +85,7 @@ export default function StoreSetupPage() {
         businessId: business.id,
         body: {
           country_code: values.countryCode,
-          currency: country?.currency ?? "",
+          currency: values.currency || country?.currency || ONBOARDING.DEFAULT_CURRENCY,
           business_code: values.businessCode,
           category: values.category,
           phone: phoneDigits ? `${country?.dial_code ?? ""}${phoneDigits}` : null,
@@ -96,6 +103,8 @@ export default function StoreSetupPage() {
       },
     );
   };
+
+  const detectedCountryObj = countries.data?.find((item) => item.code === countryCode);
 
   return (
     <AuthSplitLayout
@@ -117,11 +126,17 @@ export default function StoreSetupPage() {
       <StoreSetupForm
         countries={countries.data ?? []}
         countriesLoading={countries.isLoading}
+        currencies={currencies.data ?? []}
+        currenciesLoading={currencies.isLoading}
         regions={regions.data?.regions ?? []}
         regionsLoading={regions.isLoading}
         currency={geo.data && countryCode === detectedCountry ? geo.data.currency : null}
         defaultValues={{
           countryCode: detectedCountry,
+          currency:
+            geo.data && countryCode === detectedCountry
+              ? geo.data.currency.code
+              : (detectedCountryObj?.currency ?? ONBOARDING.DEFAULT_CURRENCY),
           businessCode: slugifyBusinessCode(business?.name ?? ""),
         }}
         countryDetected={!!geo.data?.is_edge_detected && chosenCountry === null}

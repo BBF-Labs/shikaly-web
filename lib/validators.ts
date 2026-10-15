@@ -169,6 +169,7 @@ export function storeSetupSchema(options: { countryCode: string; digitalAddressP
   const pattern = options.digitalAddressPattern ? new RegExp(options.digitalAddressPattern) : null;
   return z.object({
     countryCode: z.string().length(2, "Choose a country"),
+    currency: z.string().min(1, "Choose a currency"),
     businessCode: z
       .string()
       .trim()
