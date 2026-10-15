@@ -15,6 +15,7 @@ const valid = {
   businessCode: "MEDPLUS",
   category: "pharmacy",
   region: "Greater Accra",
+  city: "Accra",
   digitalAddress: "GA-183-9021",
   phone: "024 123 4567",
 };
@@ -54,6 +55,13 @@ test.describe("storeSetupSchema", () => {
 
   test("leaves the digital address and shop phone optional", () => {
     expect(schema.safeParse({ ...valid, digitalAddress: "", phone: "" }).success).toBe(true);
+  });
+
+  test("leaves city optional and trims whitespace", () => {
+    expect(schema.safeParse({ ...valid, city: "" }).success).toBe(true);
+    const parsed = schema.safeParse({ ...valid, city: "  Accra  " });
+    expect(parsed.success).toBe(true);
+    expect(parsed.data?.city).toBe("Accra");
   });
 
   test("rejects a malformed business code, address or phone", () => {

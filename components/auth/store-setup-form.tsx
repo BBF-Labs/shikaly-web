@@ -116,6 +116,12 @@ const TAX_PRESETS: Record<string, string> = {
   KE: "KRA VAT",
 };
 
+const CITY_EXAMPLES: Record<string, string> = {
+  GH: "e.g. Accra or Kumasi",
+  NG: "e.g. Lagos or Abuja",
+  KE: "e.g. Nairobi or Mombasa",
+};
+
 export interface StoreSetupFormProps {
   countries: ICountry[];
   countriesLoading?: boolean;
@@ -219,6 +225,7 @@ export function StoreSetupForm({
     defaultValues: {
       category: "",
       region: "",
+      city: "",
       digitalAddress: "",
       phone: "",
       currency: initialCurrency,
@@ -231,6 +238,7 @@ export function StoreSetupForm({
   const selectedRegion = useWatch({ control, name: "region" }) || "";
   const category = useWatch({ control, name: "category" });
   const businessCode = useWatch({ control, name: "businessCode" }) || "";
+  const city = useWatch({ control, name: "city" }) || "";
   const digitalAddress = useWatch({ control, name: "digitalAddress" }) || "";
   const phone = useWatch({ control, name: "phone" }) || "";
 
@@ -618,7 +626,7 @@ export function StoreSetupForm({
             <Section
               step={3}
               title="Business details"
-              description="Your business code and contact details for shop devices and receipts."
+              description="Your business code, location and contact details for shop devices and receipts."
             >
               <FormField label="Business code" htmlFor="businessCode" error={errors.businessCode?.message}>
                 <TextInput
@@ -629,43 +637,50 @@ export function StoreSetupForm({
                   maxLength={20}
                   placeholder="MEDPLUS"
                   invalid={!!errors.businessCode}
-                  className="font-display text-lg font-bold tracking-[0.12em] uppercase"
+                  className="font-display text-base sm:text-lg font-bold tracking-[0.12em] uppercase"
                   {...register("businessCode", {
                     setValueAs: (value: string) => value.toUpperCase().replace(/\s+/g, ""),
                   })}
                 />
               </FormField>
 
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                {country?.digital_address_pattern && (
-                  <FormField
-                    label="Digital address (optional)"
-                    htmlFor="digitalAddress"
-                    error={errors.digitalAddress?.message}
-                  >
-                    <TextInput
-                      id="digitalAddress"
-                      autoCapitalize="characters"
-                      autoComplete="off"
-                      spellCheck={false}
-                      placeholder="GA-183-9021"
-                      invalid={!!errors.digitalAddress}
-                      className="uppercase"
-                      {...register("digitalAddress")}
-                    />
-                  </FormField>
-                )}
-                <FormField label="Shop phone (optional)" htmlFor="phone" error={errors.phone?.message}>
-                  <PhoneInput
-                    id="phone"
-                    dialCode={country?.dial_code ?? ""}
-                    flag={country?.flag}
-                    placeholder={phoneRule?.example ?? "Phone number"}
-                    invalid={!!errors.phone}
-                    {...register("phone")}
-                  />
-                </FormField>
-              </div>
+              <FormField label="City / town (optional)" htmlFor="city" error={errors.city?.message}>
+                <TextInput
+                  id="city"
+                  autoComplete="address-level2"
+                  placeholder={CITY_EXAMPLES[countryCode] ?? "e.g. Accra"}
+                  invalid={!!errors.city}
+                  {...register("city")}
+                />
+              </FormField>
+
+              <FormField
+                label={country?.digital_address_pattern ? "Digital address (optional)" : "Street address (optional)"}
+                htmlFor="digitalAddress"
+                error={errors.digitalAddress?.message}
+              >
+                <TextInput
+                  id="digitalAddress"
+                  autoCapitalize="characters"
+                  autoComplete="street-address"
+                  spellCheck={false}
+                  placeholder={country?.digital_address_pattern ? "GA-183-9021" : "e.g. 12 Main St"}
+                  invalid={!!errors.digitalAddress}
+                  className={country?.digital_address_pattern ? "uppercase" : undefined}
+                  {...register("digitalAddress")}
+                />
+              </FormField>
+
+              <FormField label="Shop phone (optional)" htmlFor="phone" error={errors.phone?.message}>
+                <PhoneInput
+                  id="phone"
+                  dialCode={country?.dial_code ?? ""}
+                  flag={country?.flag}
+                  placeholder={phoneRule?.example ?? "Phone number"}
+                  invalid={!!errors.phone}
+                  {...register("phone")}
+                />
+              </FormField>
             </Section>
           )}
         </div>

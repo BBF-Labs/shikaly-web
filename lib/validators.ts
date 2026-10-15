@@ -184,6 +184,7 @@ export function storeSetupSchema(options: { countryCode: string; digitalAddressP
       .refine((value) => !value || !pattern || pattern.test(value), {
         message: "Use the format GA-123-4567",
       }),
+    city: z.string().trim().max(60, "Keep under 60 characters"),
     phone: z
       .string()
       .trim()

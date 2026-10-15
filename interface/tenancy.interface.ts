@@ -43,9 +43,11 @@ export interface IStoreSetupRequest {
   business_code: string;
   category: string;
   phone: string | null;
+  city?: string | null;
   /** Fills in the Main Branch registration created (`is_main = true`). */
   main_branch: {
     region: string;
+    city?: string | null;
     digital_address: string | null;
   };
 }

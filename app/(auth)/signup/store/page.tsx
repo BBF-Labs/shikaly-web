@@ -31,7 +31,9 @@ const FIELD_NAMES: Record<string, keyof StoreSetupValues> = {
   business_code: "businessCode",
   category: "category",
   phone: "phone",
+  city: "city",
   "main_branch.region": "region",
+  "main_branch.city": "city",
   "main_branch.digital_address": "digitalAddress",
 };
 
@@ -89,8 +91,10 @@ export default function StoreSetupPage() {
           business_code: values.businessCode,
           category: values.category,
           phone: phoneDigits ? `${country?.dial_code ?? ""}${phoneDigits}` : null,
+          city: values.city?.trim() || null,
           main_branch: {
             region: values.region,
+            city: values.city?.trim() || null,
             digital_address: values.digitalAddress || null,
           },
         },
