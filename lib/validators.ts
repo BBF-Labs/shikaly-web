@@ -225,6 +225,11 @@ export const PAYMENT_PROVIDERS = [
     hint: "Direct Ghana Mobile Money & bank settlement rails",
   },
   {
+    value: "korba",
+    label: "Korba",
+    hint: "Ghana Mobile Money, GH-Link & bank collection rails",
+  },
+  {
     value: "flutterwave",
     label: "Flutterwave",
     hint: "Pan-African card, MoMo & virtual accounts",

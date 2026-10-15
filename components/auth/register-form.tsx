@@ -185,8 +185,8 @@ export function RegisterForm({
 
         <p className="font-body text-xs leading-normal text-stone">
           By continuing you agree to our{" "}
-          <TextLink href="/terms">Terms</TextLink> &amp;{" "}
-          <TextLink href="/privacy">Privacy Policy</TextLink>. We&apos;ll send a 6-digit code to verify.
+          <TextLink href="/terms">Terms</TextLink> &amp;{" "} {/* // * page not built yet */}
+          <TextLink href="/privacy">Privacy Policy</TextLink>. We&apos;ll send a 6-digit code to verify. {/* // * page not built yet */}
         </p>
 
         <RequestErrorBanner error={error} />
