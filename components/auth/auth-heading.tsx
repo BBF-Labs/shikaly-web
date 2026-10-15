@@ -5,10 +5,17 @@ export interface AuthHeadingProps {
   description?: React.ReactNode;
   align?: "start" | "center";
   className?: string;
+  descriptionClassName?: string;
 }
 
 /** The title and supporting line at the top of every account form. */
-export function AuthHeading({ title, description, align = "start", className }: AuthHeadingProps) {
+export function AuthHeading({
+  title,
+  description,
+  align = "start",
+  className,
+  descriptionClassName,
+}: AuthHeadingProps) {
   return (
     <div
       className={cn(
@@ -21,7 +28,12 @@ export function AuthHeading({ title, description, align = "start", className }: 
         {title}
       </h1>
       {description && (
-        <p className="max-w-sm font-body text-sm text-stone sm:text-base lg:text-[0.9375rem]">
+        <p
+          className={cn(
+            "font-body text-sm text-stone sm:text-base lg:text-[0.9375rem]",
+            descriptionClassName ?? "max-w-sm",
+          )}
+        >
           {description}
         </p>
       )}

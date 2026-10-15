@@ -36,7 +36,11 @@ export default function LoginPage() {
     login.mutate(values, {
       onSuccess: (result) => {
         if (needsMfa(result)) {
-          setMfaTicket(result.mfa_ticket, parseAvailableFactors(result.available_factors));
+          setMfaTicket(
+            result.mfa_ticket,
+            parseAvailableFactors(result.available_factors),
+            values.identifier,
+          );
           router.push(ROUTES.MFA);
           return;
         }

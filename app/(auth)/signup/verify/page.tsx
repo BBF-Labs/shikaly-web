@@ -25,26 +25,19 @@ export default function VerifyContactPage() {
   const confirm = useConfirmVerificationMutation();
   const cooldown = useCountdown();
   const [channel, setChannel] = useState<TVerificationChannel>("email");
-  const sentFor = useRef<TVerificationChannel | null>(null);
+  const sentInitial = useRef(false);
 
   useEffect(() => {
     if (hydrated && !isAuthenticated) router.replace(ROUTES.SIGN_UP);
   }, [hydrated, isAuthenticated, router]);
 
-  const sendCode = (to: TVerificationChannel) => {
-    sentFor.current = to;
-    send.mutate(
-      { channel: to },
-      { onSuccess: () => cooldown.start(ONBOARDING.RESEND_COOLDOWN_SECONDS) },
-    );
-  };
-
-  // The first code goes out as soon as we know where to send it.
+  // The first code goes out to both channels as soon as we know where to send it.
   useEffect(() => {
-    if (!profile.data || sentFor.current !== null) return;
-    const first = profile.data.email ? "email" : "sms";
-    setChannel(first);
-    sendCode(first);
+    if (!profile.data || sentInitial.current) return;
+    sentInitial.current = true;
+    if (profile.data.email) send.mutate({ channel: "email" });
+    if (profile.data.phone) send.mutate({ channel: "sms" });
+    cooldown.start(ONBOARDING.RESEND_COOLDOWN_SECONDS);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the profile arrives
   }, [profile.data]);
 
@@ -57,10 +50,20 @@ export default function VerifyContactPage() {
     };
   }, [confirm.error, send.error]);
 
-  const handleChannelChange = (next: TVerificationChannel) => {
+  const handleResend = (targetChannel: TVerificationChannel) => {
     confirm.reset();
-    setChannel(next);
-    sendCode(next);
+    setChannel(targetChannel);
+    send.mutate(
+      { channel: targetChannel },
+      {
+        onSuccess: () => {
+          cooldown.start(ONBOARDING.RESEND_COOLDOWN_SECONDS);
+          toast.success(
+            `A new code was sent via ${targetChannel === "email" ? "email" : "SMS"}.`,
+          );
+        },
+      },
+    );
   };
 
   const handleSubmit = (code: string) => {
@@ -73,6 +76,14 @@ export default function VerifyContactPage() {
         },
       },
     );
+  };
+
+  const handlePasskey = () => {
+    toast.info("Passkeys can be set up in your store settings after sign-up.");
+  };
+
+  const handleBackupCode = () => {
+    toast.info("Backup codes will be generated when you enable two-step verification.");
   };
 
   return (
@@ -97,10 +108,11 @@ export default function VerifyContactPage() {
           email: profile.data?.email ?? null,
           sms: profile.data?.phone ?? null,
         }}
-        channel={channel}
-        onChannelChange={handleChannelChange}
         onSubmit={handleSubmit}
-        onResend={() => sendCode(channel)}
+        onResend={handleResend}
+        onPasskey={handlePasskey}
+        onBackupCode={handleBackupCode}
+        helpHref={ROUTES.CONTACT}
         resendIn={cooldown.secondsLeft}
         pending={confirm.isPending}
         resendPending={send.isPending}

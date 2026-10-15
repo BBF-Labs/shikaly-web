@@ -21,7 +21,7 @@ function OtpSlot({ char, isActive, hasFakeCaret, invalid }: SlotProps & { invali
   return (
     <div
       className={cn(
-        "relative flex aspect-11/12 w-full max-w-14 items-center justify-center rounded-xl font-display text-2xl font-extrabold text-charcoal transition-colors",
+        "relative flex aspect-11/12 w-full items-center justify-center rounded-xl font-display text-2xl font-extrabold text-charcoal transition-colors sm:rounded-2xl",
         char ? "border-[1.5px] border-ember bg-sand" : "bg-sand",
         isActive && "border-2 border-charcoal bg-white",
         invalid && "border-[1.5px] border-alert-ink",
@@ -47,8 +47,9 @@ export function OtpCodeInput({
   disabled,
   autoFocus,
   id,
+  className,
   "aria-label": ariaLabel = "One-time code",
-}: OtpCodeInputProps) {
+}: OtpCodeInputProps & { className?: string }) {
   return (
     <OTPInput
       id={id}
@@ -63,10 +64,10 @@ export function OtpCodeInput({
       disabled={disabled}
       aria-label={ariaLabel}
       aria-invalid={invalid || undefined}
-      containerClassName="flex w-full justify-center has-disabled:opacity-60"
+      containerClassName={cn("flex w-full justify-center has-disabled:opacity-60", className)}
       render={({ slots }) => (
         <div
-          className="grid w-full max-w-[24rem] justify-items-center gap-2 sm:gap-3"
+          className="grid w-full gap-2 sm:gap-3"
           style={{ gridTemplateColumns: `repeat(${length}, minmax(0, 1fr))` }}
         >
           {slots.map((slot, index) => (
