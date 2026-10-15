@@ -90,7 +90,7 @@ export const COUNTRY_META: Record<
   GH: {
     cur: "GHS — Ghana cedi",
     sym: "GHS",
-    ph: "+233 [2-5]\\d{8}",
+    ph: "+233 24 123 4567",
     tax: "VAT 15% · NHIL 2.5% · GETFund 2.5%",
     r: [
       "Greater Accra",
@@ -114,14 +114,14 @@ export const COUNTRY_META: Record<
   NG: {
     cur: "NGN — Naira",
     sym: "NGN",
-    ph: "+234 [7-9]\\d{9}",
+    ph: "+234 803 123 4567",
     tax: "VAT 7.5%",
     r: ["Lagos", "Abuja FCT", "Rivers", "Kano", "Oyo", "Delta"],
   },
   KE: {
     cur: "KES — Shilling",
     sym: "KES",
-    ph: "+254 7\\d{8}",
+    ph: "+254 712 345 678",
     tax: "VAT 16%",
     r: ["Nairobi", "Mombasa", "Kisumu", "Nakuru", "Eldoret"],
   },
@@ -573,9 +573,11 @@ export function StoreSetupForm({
                           <div className="font-semibold text-sm text-white">
                             {countryMeta.tax}
                           </div>
-                          <span className="text-[11px] text-[#cfe0d6]/80 font-mono">
-                            {countryMeta.cur} · {countryMeta.ph}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#cfe0d6]/85">
+                            <span>{countryMeta.cur}</span>
+                            <span className="text-white/30">·</span>
+                            <span>Phone: <strong className="font-mono text-white font-medium">{countryMeta.ph}</strong></span>
+                          </div>
                         </div>
                       </div>
                     </div>
