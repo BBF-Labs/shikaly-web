@@ -1,132 +1,327 @@
 "use client";
 
-import React, { useState } from "react";
-import Link from "next/link";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { motion, useReducedMotion } from "framer-motion";
-import { Store, ArrowLeft } from "lucide-react";
-import { BrandLockup } from "@/components/layout";
-import { SPRINGS, BUTTON_PRESS } from "@/lib";
+import { useEffect, useState } from "react";
 
-export default function CashierPinLoginPage() {
+import { PromptLine, TextLink } from "@/components/auth";
+import { KioskBranchPicker, KioskBusinessCodeForm, PinUnlockPanel, PosKioskFrame } from "@/components/pos";
+import { useCashierPinLoginMutation } from "@/hooks/use-auth";
+import type { IAuthTokens } from "@/interface";
+import { useCountdown } from "@/hooks/use-countdown";
+import { useBusinessLookupQuery } from "@/hooks/use-devices";
+import { useIsHydrated } from "@/hooks/use-is-hydrated";
+import { useLocalStorage } from "@/hooks/use-local-storage";
+import { usePairedDevice } from "@/hooks/use-paired-device";
+import {
+  clearSessionQueries,
+  describeRequestError,
+  getErrorStatus,
+  ROUTES,
+  STORAGE_KEYS,
+  useAuthStore,
+  useScopeStore,
+  appendPinDigit,
+  attemptsLeft,
+  isCompletePin,
+  lockoutSecondsLeft,
+  lockoutUntil,
+  maxPinLength,
+  normalizeBusinessCode,
+  normalizePinLength,
+  PIN_RULES,
+  shouldAutoSubmit,
+} from "@/lib";
+
+/** Statuses the backend uses for "too many attempts" rather than "wrong PIN". */
+const LOCKED_STATUSES = [423, 429];
+/** Statuses that mean the PIN itself was refused. */
+const REFUSED_STATUSES = [401, 403, 422];
+
+/** Who the keypad unlocks for: the paired till, or the shop and branch typed in on an unpaired one. */
+interface IUnlockTarget {
+  businessId: string;
+  businessName: string;
+  branchId: string;
+  branchName: string;
+  terminalName: string | null;
+  pinLength: number | null;
+  deviceId: string | null;
+  deviceToken: string | null;
+}
+
+function refusedMessage(failures: number): string {
+  const left = attemptsLeft(failures);
+  return `Wrong PIN. ${left} ${left === 1 ? "try" : "tries"} left before this till locks.`;
+}
+
+/**
+ * C1, the till's lock screen. A paired till goes straight to the keypad for its branch; an unpaired
+ * one asks for the business code (and the branch, for a shop with several) first. A good PIN stores
+ * the session and scope, then goes to the float screen, which skips on to the till when a shift is
+ * already open.
+ */
+export default function CashierPinPage() {
   const router = useRouter();
-  const shouldReduceMotion = useReducedMotion();
+  const queryClient = useQueryClient();
+  const hydrated = useIsHydrated();
+  const [device] = usePairedDevice();
+  const setTokens = useAuthStore((state) => state.setTokens);
+  const setBusinessId = useScopeStore((state) => state.setBusinessId);
+  const setBranchId = useScopeStore((state) => state.setBranchId);
+  const pinLogin = useCashierPinLoginMutation();
+
+  const [submittedCode, setSubmittedCode] = useState("");
+  const [chosenBranchId, setChosenBranchId] = useState<string | null>(null);
+  const lookup = useBusinessLookupQuery(device ? "" : submittedCode);
+
   const [pin, setPin] = useState("");
+  const [failures, setFailures] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [shakeSignal, setShakeSignal] = useState(0);
+  const [lockedUntil, setLockedUntil] = useLocalStorage<number | null>(STORAGE_KEYS.POS_PIN_LOCKED_UNTIL, null);
+  const lockout = useCountdown();
+  const startLockout = lockout.start;
 
-  const handleDigit = (digit: string) => {
-    if (pin.length < 4) {
-      const next = pin + digit;
-      setPin(next);
-      if (next.length === 4) {
-        setTimeout(() => {
-          router.push("/security");
-        }, 300);
-      }
+  // This is the lock screen: whoever was signed in on the till (an owner who just paired it, a
+  // cashier who pressed Lock) is signed out on arrival. Only on arrival, so a PIN unlock's own
+  // tokens aren't touched.
+  useEffect(() => {
+    if (!useAuthStore.getState().isAuthenticated) return;
+    useAuthStore.getState().clearAuth();
+    clearSessionQueries(queryClient);
+  }, [queryClient]);
+
+  // A stored lockout (from this visit or before a reload) runs its countdown.
+  useEffect(() => {
+    if (lockedUntil) startLockout(lockoutSecondsLeft(lockedUntil, Date.now()));
+  }, [lockedUntil, startLockout]);
+
+  // When it runs out, forget it (the tries were reset when it started).
+  useEffect(() => {
+    if (lockedUntil && !lockout.isActive && lockoutSecondsLeft(lockedUntil, Date.now()) === 0) {
+      setLockedUntil(null);
     }
+  }, [lockedUntil, lockout.isActive, setLockedUntil]);
+
+  const lookupBranches = lookup.data?.branches ?? [];
+  const lookupBranch =
+    lookupBranches.length === 1 ? lookupBranches[0] : lookupBranches.find((branch) => branch.id === chosenBranchId);
+
+  let target: IUnlockTarget | null = null;
+  if (device) {
+    target = {
+      businessId: device.business_id,
+      businessName: device.business_name,
+      branchId: device.branch_id,
+      branchName: device.branch_name,
+      terminalName: device.name,
+      pinLength: normalizePinLength(device.pin_length),
+      deviceId: device.device_id,
+      deviceToken: device.device_token,
+    };
+  } else if (lookup.data && lookupBranch) {
+    target = {
+      businessId: lookup.data.id,
+      businessName: lookup.data.name,
+      branchId: lookupBranch.id,
+      branchName: lookupBranch.name,
+      terminalName: null,
+      pinLength: normalizePinLength(lookup.data.pin_length),
+      deviceId: null,
+      deviceToken: null,
+    };
+  }
+
+  const locked = lockout.isActive;
+  const pinLength = target?.pinLength ?? null;
+
+  const submit = (value: string) => {
+    if (!target || pinLogin.isPending || locked) return;
+    if (!isCompletePin(value, target.pinLength)) {
+      setError(
+        target.pinLength
+          ? `Your PIN is ${target.pinLength} digits.`
+          : `Your PIN is ${PIN_RULES.MIN_LENGTH} to ${PIN_RULES.MAX_LENGTH} digits.`,
+      );
+      return;
+    }
+    const unlock = target;
+    pinLogin.mutate(
+      {
+        pin: value,
+        business_id: unlock.businessId,
+        branch_id: unlock.branchId,
+        device_id: unlock.deviceId,
+        device_token: unlock.deviceToken,
+      },
+      {
+        onSuccess: (result: IAuthTokens) => {
+          setLockedUntil(null);
+          // Nothing cached for the last cashier may leak into this one's till.
+          clearSessionQueries(queryClient);
+          setTokens(result);
+          setBusinessId(unlock.businessId);
+          setBranchId(unlock.branchId);
+          router.replace(ROUTES.POS_SHIFT_OPEN);
+        },
+        onError: (requestError: unknown) => {
+          setPin("");
+          setShakeSignal((signal) => signal + 1);
+          const status = getErrorStatus(requestError);
+          if (status !== undefined && LOCKED_STATUSES.includes(status)) {
+            setFailures(0);
+            setError(null);
+            setLockedUntil(Date.now() + PIN_RULES.LOCKOUT_SECONDS * 1000);
+            return;
+          }
+          if (status !== undefined && REFUSED_STATUSES.includes(status)) {
+            const next = failures + 1;
+            const until = lockoutUntil(next, Date.now());
+            if (until) {
+              setFailures(0);
+              setError(null);
+              setLockedUntil(until);
+            } else {
+              setFailures(next);
+              setError(refusedMessage(next));
+            }
+            return;
+          }
+          setError(describeRequestError(requestError));
+        },
+      },
+    );
   };
 
-  const handleBackspace = () => {
-    setPin(pin.slice(0, -1));
+  const handleKey = (key: string) => {
+    if (key === "clear") {
+      setPin("");
+      setError(null);
+      return;
+    }
+    if (key === "backspace") {
+      setPin((current) => current.slice(0, -1));
+      return;
+    }
+    const next = appendPinDigit(pin, key, pinLength);
+    if (next === pin) return;
+    setPin(next);
+    setError(null);
+    if (shouldAutoSubmit(next, pinLength)) submit(next);
   };
+
+  const handleChangeShop = () => {
+    setSubmittedCode("");
+    setChosenBranchId(null);
+    setPin("");
+    setError(null);
+  };
+
+  const pairLink = (
+    <PromptLine className="text-sm">
+      Owner or manager? <TextLink href={ROUTES.DEVICE_PAIR}>Pair this till</TextLink>
+    </PromptLine>
+  );
+  const emailLink = <TextLink href={ROUTES.SIGN_IN}>Sign in with email instead</TextLink>;
+
+  let content: React.ReactNode;
+  if (!hydrated) {
+    content = <div className="h-[34rem] w-full max-w-[25rem] rounded-[1.75rem] bg-white/60" aria-hidden="true" />;
+  } else if (target) {
+    content = (
+      <PinUnlockPanel
+        title="Enter your PIN"
+        description={
+          target.terminalName
+            ? `Unlock ${target.terminalName} at ${target.branchName}.`
+            : `${target.businessName} · ${target.branchName}`
+        }
+        pin={pin}
+        maxLength={maxPinLength(pinLength)}
+        minLength={pinLength ?? PIN_RULES.MIN_LENGTH}
+        autoSubmit={pinLength !== null}
+        checking={pinLogin.isPending}
+        error={error}
+        lockedSeconds={lockout.secondsLeft}
+        shakeSignal={shakeSignal}
+        onKey={handleKey}
+        onSubmit={() => submit(pin)}
+        footer={
+          device ? (
+            <>
+              {emailLink}
+              <PromptLine className="text-sm">
+                Owner or manager? <TextLink href={ROUTES.DEVICE_PAIR}>Manage this till</TextLink>
+              </PromptLine>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={handleChangeShop}
+                className="rounded-sm font-semibold text-ember underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ember/40"
+              >
+                Change shop
+              </button>
+              {pairLink}
+            </>
+          )
+        }
+      />
+    );
+  } else if (lookup.data && lookupBranches.length > 1) {
+    content = (
+      <KioskBranchPicker
+        businessName={lookup.data.name}
+        branches={lookupBranches}
+        onSelect={setChosenBranchId}
+        footer={
+          <button
+            type="button"
+            onClick={handleChangeShop}
+            className="rounded-sm font-semibold text-ember underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ember/40"
+          >
+            Change shop
+          </button>
+        }
+      />
+    );
+  } else {
+    const lookupError = lookup.isError
+      ? getErrorStatus(lookup.error) === 404
+        ? `We couldn't find a shop with the code ${submittedCode}. Check it with your manager.`
+        : describeRequestError(lookup.error)
+      : lookup.data && lookupBranches.length === 0
+        ? "This shop has no branches yet. Ask the owner to add one."
+        : null;
+    content = (
+      <KioskBusinessCodeForm
+        defaultCode={submittedCode}
+        pending={lookup.isFetching}
+        error={lookupError}
+        onSubmit={(code) => {
+          setChosenBranchId(null);
+          setSubmittedCode(normalizeBusinessCode(code));
+          if (normalizeBusinessCode(code) === submittedCode) void lookup.refetch();
+        }}
+        footer={
+          <>
+            {emailLink}
+            {pairLink}
+          </>
+        }
+      />
+    );
+  }
 
   return (
-    <div className="min-h-screen w-full bg-[#FAF7F2] p-6 flex flex-col justify-between font-sans antialiased text-[#141514]">
-      <header className="flex items-center justify-between">
-        <BrandLockup size="md" href="/" />
-        <Link
-          href="/login"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#EA580C] hover:underline"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to email sign in</span>
-        </Link>
-      </header>
-
-      <main className="my-auto py-8 flex flex-col items-center justify-center">
-        <motion.div
-          initial={{
-            opacity: 0,
-            transform: shouldReduceMotion ? "scale(1)" : "scale(0.96) translateY(12px)",
-          }}
-          animate={{
-            opacity: 1,
-            transform: "scale(1) translateY(0px)",
-          }}
-          transition={shouldReduceMotion ? { duration: 0.3 } : SPRINGS.card}
-          className="w-full max-w-sm rounded-[32px] bg-white p-8 shadow-xl shadow-black/5 border border-black/5 text-center"
-        >
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#DDF5EB] text-[#0D6832]">
-            <Store className="w-7 h-7" />
-          </div>
-
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#141514] mb-1">
-            Cashier PIN Sign In
-          </h1>
-          <p className="text-xs text-[#555655] mb-6">
-            Enter your 4-digit till PIN to unlock this register.
-          </p>
-
-          {/* PIN Indicators */}
-          <div className="flex items-center justify-center gap-4 mb-8">
-            {[0, 1, 2, 3].map((idx) => {
-              const filled = pin.length > idx;
-              return (
-                <motion.div
-                  key={idx}
-                  animate={
-                    filled
-                      ? { scale: [1, 1.25, 1.1] }
-                      : { scale: 1 }
-                  }
-                  transition={{ duration: 0.18 }}
-                  className={`h-4 w-4 rounded-full transition-colors ${
-                    filled ? "bg-[#EA580C]" : "bg-[#E5E5E5]"
-                  }`}
-                />
-              );
-            })}
-          </div>
-
-          {/* Number Pad */}
-          <div className="grid grid-cols-3 gap-3">
-            {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((num) => (
-              <motion.button
-                key={num}
-                whileTap={BUTTON_PRESS}
-                type="button"
-                onClick={() => handleDigit(num)}
-                className="h-14 rounded-2xl bg-[#F6F4F0] text-xl font-extrabold text-[#141514] hover:bg-[#EAE7E0] transition-colors cursor-pointer select-none"
-              >
-                {num}
-              </motion.button>
-            ))}
-            <motion.button
-              whileTap={BUTTON_PRESS}
-              type="button"
-              onClick={() => setPin("")}
-              className="h-14 rounded-2xl text-xs font-extrabold text-[#777877] hover:bg-[#F6F4F0] transition-colors cursor-pointer select-none"
-            >
-              Clear
-            </motion.button>
-            <motion.button
-              whileTap={BUTTON_PRESS}
-              type="button"
-              onClick={() => handleDigit("0")}
-              className="h-14 rounded-2xl bg-[#F6F4F0] text-xl font-extrabold text-[#141514] hover:bg-[#EAE7E0] transition-colors cursor-pointer select-none"
-            >
-              0
-            </motion.button>
-            <motion.button
-              whileTap={BUTTON_PRESS}
-              type="button"
-              onClick={handleBackspace}
-              className="h-14 rounded-2xl text-xs font-extrabold text-[#EA580C] hover:bg-[#F6F4F0] transition-colors cursor-pointer select-none"
-            >
-              ⌫
-            </motion.button>
-          </div>
-        </motion.div>
-      </main>
-    </div>
+    <PosKioskFrame
+      branchName={target?.branchName}
+      terminalName={target?.terminalName}
+      className="items-center justify-center px-4 py-6 sm:py-10"
+    >
+      {content}
+    </PosKioskFrame>
   );
 }

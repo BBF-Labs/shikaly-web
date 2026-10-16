@@ -1,0 +1,250 @@
+/**
+ * The selling screen (§21.4 C3). `/v1/pos/**`, `/v1/products/**`, `/v1/approvals/**`,
+ * `/v1/documents/receipts/**` and `/v1/shifts/current` are 501 stubs with no documented bodies, so
+ * every shape here is hand-written from the POS, catalogue, approvals and documents module docs —
+ * see `.ai/rules/architecture.md`, "POS selling contracts". Money is always integer pesewas.
+ */
+
+import type { TMomoNetwork } from "./compliance.interface";
+
+/** A batch's expiry, for FEFO and the expired-item override. */
+export interface IPosBatch {
+  batch_number: string;
+  /** `YYYY-MM-DD`. */
+  expires_on: string;
+}
+
+/** One sellable product as the till sees it (`GET /v1/products`, `GET /v1/products/barcode/{code}`). */
+export interface IPosProduct {
+  id: string;
+  name: string;
+  sku: string;
+  barcode: string | null;
+  category: string | null;
+  unit: string | null;
+  price_minor: number;
+  stock_qty: number;
+  /** Pharmacy-regulated: selling an expired batch needs a manager and a recorded reason. */
+  is_regulated: boolean;
+  is_taxable: boolean;
+  /** The batch the till sells from next (FEFO); null for untracked items. */
+  batch: IPosBatch | null;
+}
+
+/** `GET /v1/products` filters. */
+export interface IPosProductQuery {
+  search?: string;
+  category?: string;
+}
+
+/** A discount on a line or the whole sale: a percentage (0-100) or a fixed amount in pesewas. */
+export type TPosDiscount = { type: "percent"; value: number } | { type: "amount"; value: number };
+
+/** What a manager approved, kept on the line or the cart so the receipt and audit can show it. */
+export interface IPosApprovalStamp {
+  ticket: string;
+  approvedBy: string;
+  approverRole: string;
+  reason: string | null;
+}
+
+/** One cart line. `product` is a snapshot taken when it was added. */
+export interface IPosCartLine {
+  lineId: string;
+  product: IPosProduct;
+  quantity: number;
+  discount: TPosDiscount | null;
+  /** Set when a manager approved selling this line (an expired regulated batch). */
+  override: IPosApprovalStamp | null;
+}
+
+export interface IPosCartState {
+  lines: IPosCartLine[];
+  cartDiscount: TPosDiscount | null;
+  /** The discount a manager approved, in basis points of the gross; discounts up to it need no new PIN. */
+  discountApproval: (IPosApprovalStamp & { approvedBps: number }) | null;
+}
+
+/** The till's running totals, all in pesewas. */
+export interface IPosCartTotals {
+  itemCount: number;
+  grossMinor: number;
+  lineDiscountMinor: number;
+  cartDiscountMinor: number;
+  discountMinor: number;
+  totalMinor: number;
+  /** The tax already inside `totalMinor` (prices are tax-inclusive). */
+  taxMinor: number;
+}
+
+/** Owner-defined selling rules. Defaults live in `lib/pos-policy.ts` until business settings ship. */
+export interface IPosPolicy {
+  /** The most a cashier may discount a sale without a manager, as a percentage of the gross. */
+  cashierDiscountCapPercent: number;
+  /** The most a manager may refund while offline; 0 (the default) means no offline refunds. */
+  offlineRefundCapMinor: number;
+  /** Solo / social-media seller: sell without opening a cash-drawer shift. */
+  soloMode: boolean;
+  /** Tax already inside prices, in basis points (2000 = 20%), applied to taxable lines. */
+  inclusiveTaxBps: number;
+}
+
+/** `GET /v1/shifts/current`: the open cash-drawer shift on this till, or null. */
+export interface IPosShiftSummary {
+  id: string;
+  status: "open" | "closed";
+  branch_id: string | null;
+  cashier_name: string;
+  opened_at: string;
+  opening_cash_minor: number;
+  sales_count: number;
+  cash_sales_minor: number;
+}
+
+/** A cart line as the backend takes it (checkout and hold). */
+export interface IPosLinePayload {
+  product_id: string;
+  name: string;
+  quantity: number;
+  unit_price_minor: number;
+  discount_minor: number;
+  override_ticket?: string | null;
+}
+
+/** `POST /v1/pos/cart/hold`. */
+export interface IPosHoldCartRequest {
+  label: string;
+  lines: (IPosLinePayload & { discount: TPosDiscount | null })[];
+  cart_discount: TPosDiscount | null;
+  total_minor: number;
+}
+
+/** A held cart (`GET /v1/pos/cart/held`, `POST /v1/pos/cart/resume`). */
+export interface IPosHeldCart {
+  id: string;
+  label: string;
+  lines: IPosHoldCartRequest["lines"];
+  cart_discount: TPosDiscount | null;
+  item_count: number;
+  total_minor: number;
+  held_by: string;
+  held_at: string;
+}
+
+export type TPosPaymentMethod = "cash" | "momo" | "card";
+
+export interface IPosPayment {
+  method: TPosPaymentMethod;
+  amount_minor: number;
+  /** Cash handed over; change is `tendered_minor - amount_minor`. */
+  tendered_minor?: number;
+  momo_network?: TMomoNetwork;
+  /** The MoMo transaction ID the cashier read off the customer's confirmation. */
+  reference?: string;
+}
+
+/** `POST /v1/pos/checkout`, sent with an `Idempotency-Key` header. */
+export interface IPosCheckoutRequest {
+  /** Null in solo mode (no cash-drawer shift). */
+  shift_id: string | null;
+  lines: IPosLinePayload[];
+  cart_discount_minor: number;
+  discount_override_ticket: string | null;
+  payments: IPosPayment[];
+  /** Set when the sale was rung up offline and is being synced later. */
+  offline_recorded_at?: string | null;
+}
+
+/** One receipt line, with what has already been refunded. */
+export interface IPosReceiptLine {
+  id: string;
+  product_id: string;
+  name: string;
+  quantity: number;
+  unit_price_minor: number;
+  discount_minor: number;
+  total_minor: number;
+  refunded_qty: number;
+}
+
+/** A completed sale, which is also its receipt (`POST /v1/pos/checkout`, `GET /v1/documents/receipts/{receipt}`). */
+export interface IPosSale {
+  id: string;
+  order_number: string;
+  receipt_id: string;
+  receipt_number: string;
+  /** Public link for the digital receipt; null until a sale rung up offline has synced. */
+  receipt_url: string | null;
+  status: string;
+  business_name: string;
+  branch_name: string;
+  cashier_name: string;
+  lines: IPosReceiptLine[];
+  subtotal_minor: number;
+  discount_minor: number;
+  tax_minor: number;
+  total_minor: number;
+  paid_minor: number;
+  change_minor: number;
+  payments: IPosPayment[];
+  overrides?: { type: string; approved_by: string; product_id?: string }[];
+  created_at: string;
+}
+
+/** What a manager PIN unlocks. */
+export type TPosApprovalAction = "pos.discount" | "pos.expired_item" | "pos.refund" | "pos.offline_refund";
+
+/** `POST /v1/approvals/requests` with the manager's PIN: decided on the spot, in person. */
+export interface IManagerApprovalRequest {
+  action_type: TPosApprovalAction;
+  manager_pin: string;
+  reason: string | null;
+  details: Record<string, unknown>;
+}
+
+/** An approved request carries a single-use override ticket for the action it approved. */
+export interface IManagerApproval {
+  id: string;
+  action_type: TPosApprovalAction;
+  status: "approved";
+  ticket: string;
+  approved_by: { id: string; name: string; role: string };
+  reason: string | null;
+  decided_at: string;
+  expires_at: string;
+}
+
+/** `POST /v1/pos/returns`. */
+export interface IPosReturnRequest {
+  receipt_number: string;
+  lines: { line_id: string; quantity: number }[];
+  reason: string;
+  refund_method: TPosPaymentMethod;
+  override_ticket: string | null;
+}
+
+export interface IPosReturnResult {
+  id: string;
+  refund_number: string;
+  receipt_number: string;
+  amount_minor: number;
+  refund_method: TPosPaymentMethod;
+  created_at: string;
+}
+
+export type TReceiptChannel = "sms" | "whatsapp";
+
+/** `POST /v1/documents/receipts/{receipt}/send`. */
+export interface IReceiptSendRequest {
+  receipt: string;
+  channel: TReceiptChannel;
+  recipient: string;
+}
+
+/** A sale rung up offline, waiting in the till's queue to be replayed with the same key. */
+export interface IPosQueuedSale {
+  idempotencyKey: string;
+  request: IPosCheckoutRequest;
+  /** The local receipt shown at the time, under its temporary number. */
+  preview: IPosSale;
+}

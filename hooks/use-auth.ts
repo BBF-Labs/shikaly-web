@@ -3,6 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 
 import {
+  cashierPinLoginRequest,
   confirmVerificationRequest,
   loginRequest,
   mfaChallengeRequest,
@@ -10,6 +11,11 @@ import {
   registerRequest,
   sendVerificationRequest,
 } from "@/services/auth.service";
+
+/** Cashier PIN sign-in on a paired till. */
+export function useCashierPinLoginMutation() {
+  return useMutation({ mutationFn: cashierPinLoginRequest });
+}
 
 /** Signs in with an email or phone and a password. */
 export function useLoginMutation() {

@@ -118,6 +118,16 @@ export function formatDate(value: string | null | undefined): string {
   return formatWith(value, DATE_FORMAT);
 }
 
+const TIME_FORMAT: Intl.DateTimeFormatOptions = {
+  hour: "2-digit",
+  minute: "2-digit",
+};
+
+/** Formats time of day — "14:30" — with "" for missing or unparseable values. */
+export function formatTime(value: string | null | undefined): string {
+  return formatWith(value, TIME_FORMAT);
+}
+
 /** `formatDate` plus the time of day — "15 Sep 2026, 14:30" — with the same "" for a missing or unparseable value. */
 export function formatDateTime(value: string | null | undefined): string {
   return formatWith(value, DATE_TIME_FORMAT);

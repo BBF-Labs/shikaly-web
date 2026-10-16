@@ -1,0 +1,222 @@
+import { CircleCheck, LogOut, Printer, TrendingDown, TrendingUp } from "lucide-react";
+
+import { Eyebrow, NoticeBanner, PillButton } from "@/components/auth";
+import type { IShift, IShiftSummary, TTenderMethod } from "@/interface";
+import { type TVariance, classifyVariance } from "@/lib";
+import { cn, formatDateTime, formatGHS, formatTime } from "@/lib/utils";
+
+import { TENDER_LABELS } from "./shift-summary-labels";
+import { ShiftSummarySlip, type TSlipWidth } from "./shift-summary-slip";
+
+export interface ShiftSummaryProps {
+  shift: IShift;
+  summary: IShiftSummary;
+  businessName: string;
+  branchName: string;
+  terminalName: string;
+  cashierName: string;
+  slipWidth: TSlipWidth;
+  onSlipWidthChange: (width: TSlipWidth) => void;
+  onPrint: () => void;
+  onEndShift: () => void;
+  ending: boolean;
+  error?: string | null;
+}
+
+const SLIP_WIDTHS: TSlipWidth[] = [80, 58];
+const TENDER_ORDER: TTenderMethod[] = ["cash", "momo", "card"];
+
+const VARIANCE_STYLES: Record<TVariance, { card: string; icon: React.ReactNode }> = {
+  balanced: { card: "bg-mint text-mint-ink", icon: <CircleCheck /> },
+  over: { card: "bg-ember-soft text-charcoal", icon: <TrendingUp /> },
+  short: { card: "bg-alert-soft text-alert-ink", icon: <TrendingDown /> },
+};
+
+function varianceHeadline(variance: TVariance, differenceMinor: number): string {
+  if (variance === "balanced") return "Balanced";
+  const amount = formatGHS(Math.abs(differenceMinor));
+  return variance === "over" ? `Over by ${amount}` : `Short by ${amount}`;
+}
+
+function varianceDetail(variance: TVariance): string {
+  if (variance === "balanced") return "The drawer matches what the till expected. Nice work.";
+  if (variance === "over")
+    return "There's more cash than expected. It's logged on the shift for your manager to review.";
+  return "There's less cash than expected. It's logged on the shift for your manager to review.";
+}
+
+function Row({ label, value, strong, muted }: { label: string; value: string; strong?: boolean; muted?: boolean }) {
+  return (
+    <div className={cn("flex items-baseline justify-between gap-3 py-2.5", strong && "font-semibold")}>
+      <dt className={cn(muted ? "text-stone" : "text-charcoal")}>{label}</dt>
+      <dd className="tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+const CARD_CLASS = "rounded-[1.75rem] bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6";
+
+/**
+ * C5: the shift's reconciliation once the blind count is in — counted against expected, the
+ * variance, takings by tender, refunds and receipts — with the thermal slip and "End shift".
+ */
+export function ShiftSummary({
+  shift,
+  summary,
+  businessName,
+  branchName,
+  terminalName,
+  cashierName,
+  slipWidth,
+  onSlipWidthChange,
+  onPrint,
+  onEndShift,
+  ending,
+  error,
+}: ShiftSummaryProps) {
+  const variance = classifyVariance(summary.cash_difference_minor);
+  const style = VARIANCE_STYLES[variance];
+  const tenders = TENDER_ORDER.map(
+    (method) => summary.tenders.find((tender) => tender.method === method) ?? { method, amount_minor: 0, count: 0 },
+  );
+
+  return (
+    <>
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6 sm:px-6 sm:py-8 lg:gap-6 print:hidden">
+        <div className="flex flex-col gap-2">
+          <Eyebrow className="text-ember">Shift summary · {cashierName}</Eyebrow>
+          <h1 className="font-display text-[2rem] leading-[1.05] font-extrabold tracking-tight sm:text-[2.5rem]">
+            Your cash-up is in
+          </h1>
+        </div>
+
+        <section
+          aria-label="Cash variance"
+          className={cn("flex flex-col gap-4 rounded-[1.75rem] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8", style.card)}
+          data-variance={variance}
+        >
+          <div className="flex items-start gap-4">
+            <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white/70 [&_svg]:size-6">
+              {style.icon}
+            </span>
+            <div>
+              <p className="font-display text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-[2rem]">
+                {varianceHeadline(variance, summary.cash_difference_minor)}
+              </p>
+              <p className="mt-1 max-w-md text-[0.9375rem]">{varianceDetail(variance)}</p>
+            </div>
+          </div>
+          <dl className="grid grid-cols-2 gap-3 sm:min-w-80">
+            <div className="rounded-2xl bg-white/70 px-4 py-3">
+              <dt className="text-xs font-semibold tracking-wide uppercase opacity-80">Expected</dt>
+              <dd className="font-display text-xl font-extrabold tabular-nums">{formatGHS(summary.expected_cash_minor)}</dd>
+            </div>
+            <div className="rounded-2xl bg-white/70 px-4 py-3">
+              <dt className="text-xs font-semibold tracking-wide uppercase opacity-80">Counted</dt>
+              <dd className="font-display text-xl font-extrabold tabular-nums">{formatGHS(summary.counted_cash_minor)}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+          <section aria-labelledby="cash-reconciliation" className={CARD_CLASS}>
+            <h2 id="cash-reconciliation" className="font-display text-xl font-extrabold tracking-tight">
+              Cash in the drawer
+            </h2>
+            <dl className="mt-2 divide-y divide-charcoal/5 text-[0.9375rem]">
+              <Row label="Opening float" value={formatGHS(shift.opening_cash_minor)} muted />
+              <Row label="Cash sales" value={`+ ${formatGHS(summary.cash_sales_minor)}`} muted />
+              <Row label="Cash refunds" value={`− ${formatGHS(summary.cash_refunds_minor)}`} muted />
+              <Row label="Expected cash" value={formatGHS(summary.expected_cash_minor)} strong />
+              <Row label="Counted cash" value={formatGHS(summary.counted_cash_minor)} strong />
+              <Row label="Variance" value={formatGHS(summary.cash_difference_minor)} strong />
+            </dl>
+          </section>
+
+          <section aria-labelledby="sales-by-tender" className={CARD_CLASS}>
+            <h2 id="sales-by-tender" className="font-display text-xl font-extrabold tracking-tight">
+              Sales by tender
+            </h2>
+            <dl className="mt-2 divide-y divide-charcoal/5 text-[0.9375rem]">
+              {tenders.map((tender) => (
+                <Row
+                  key={tender.method}
+                  label={`${TENDER_LABELS[tender.method]} · ${tender.count} ${tender.count === 1 ? "sale" : "sales"}`}
+                  value={formatGHS(tender.amount_minor)}
+                  muted
+                />
+              ))}
+              <Row label="Gross sales" value={formatGHS(summary.gross_sales_minor)} strong />
+              <Row
+                label={`Refunds · ${summary.refunds_count}`}
+                value={formatGHS(summary.refunds_minor)}
+                muted
+              />
+              <Row label="Receipts issued" value={String(summary.receipts_count)} strong />
+            </dl>
+          </section>
+        </div>
+
+        <section aria-labelledby="shift-times" className={CARD_CLASS}>
+          <h2 id="shift-times" className="font-display text-xl font-extrabold tracking-tight">
+            Shift
+          </h2>
+          <dl className="mt-2 grid gap-x-6 text-[0.9375rem] sm:grid-cols-2 lg:grid-cols-4">
+            <Row label="Opened" value={formatTime(shift.opened_at)} muted />
+            <Row label="Counted" value={formatTime(summary.counted_at)} muted />
+            <Row label="Terminal" value={terminalName} muted />
+            <Row label="Branch" value={branchName} muted />
+          </dl>
+          <p className="mt-1 text-xs text-stone">
+            {formatDateTime(shift.opened_at)} to {formatDateTime(summary.counted_at)}
+          </p>
+          {summary.note && (
+            <p className="mt-3 rounded-2xl bg-sand px-4 py-3 text-sm">
+              <span className="font-semibold">Your note: </span>
+              {summary.note}
+            </p>
+          )}
+        </section>
+
+        {error && <NoticeBanner live>{error}</NoticeBanner>}
+
+        <div className="flex flex-col gap-3 rounded-[1.75rem] bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div role="group" aria-label="Slip width" className="inline-flex w-fit rounded-full bg-sand p-1">
+              {SLIP_WIDTHS.map((width) => (
+                <button
+                  key={width}
+                  type="button"
+                  aria-pressed={slipWidth === width}
+                  onClick={() => onSlipWidthChange(width)}
+                  className={cn(
+                    "pressable h-10 rounded-full px-4 text-sm font-semibold outline-none focus-visible:ring-4 focus-visible:ring-ember/30",
+                    slipWidth === width ? "bg-charcoal text-white" : "text-stone hover:text-charcoal",
+                  )}
+                >
+                  {width} mm
+                </button>
+              ))}
+            </div>
+            <PillButton variant="outline" className="sm:w-auto" icon={<Printer aria-hidden="true" />} onClick={onPrint}>
+              Print summary slip
+            </PillButton>
+          </div>
+          <PillButton className="sm:w-auto" icon={<LogOut aria-hidden="true" />} pending={ending} onClick={onEndShift}>
+            End shift &amp; sign out
+          </PillButton>
+        </div>
+      </div>
+
+      <ShiftSummarySlip
+        shift={shift}
+        summary={summary}
+        businessName={businessName}
+        branchName={branchName}
+        terminalName={terminalName}
+        cashierName={cashierName}
+        width={slipWidth}
+      />
+    </>
+  );
+}

@@ -1,0 +1,134 @@
+"use client";
+
+import { motion, useReducedMotion } from "framer-motion";
+import { CheckCircle2, CloudOff, Printer, ShoppingCart } from "lucide-react";
+import { useEffect, useRef } from "react";
+
+import type { IPosSale } from "@/interface";
+import { EASINGS } from "@/lib";
+import { formatGHS } from "@/lib/utils";
+
+import { ReceiptPreview } from "./receipt-preview";
+import { SellKbd } from "./sell-shortcut-bar";
+
+const MS_PER_SECOND = 1000;
+
+export interface SellSuccessViewProps {
+  sale: IPosSale;
+  /** Rung up offline and queued. */
+  pendingSync: boolean;
+  /** How long the checkout took, from Pay to recorded. */
+  durationMs: number | null;
+  onPrint: () => void;
+  onNewSale: () => void;
+  /** The printer alert, when the last print failed. */
+  printerAlert?: React.ReactNode;
+  /** The digital receipt panel. */
+  sharePanel: React.ReactNode;
+}
+
+/** After checkout: paid and change at a glance, receipt preview, print and digital receipt, next sale. */
+export function SellSuccessView({ sale, pendingSync, durationMs, onPrint, onNewSale, printerAlert, sharePanel }: SellSuccessViewProps) {
+  const reduceMotion = useReducedMotion();
+  const newSaleRef = useRef<HTMLButtonElement>(null);
+  const cash = sale.payments.find((payment) => payment.method === "cash");
+
+  useEffect(() => {
+    newSaleRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === "p" || event.key === "P") {
+        event.preventDefault();
+        onPrint();
+      } else if (event.key === "n" || event.key === "N") {
+        event.preventDefault();
+        onNewSale();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onPrint, onNewSale]);
+
+  return (
+    <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-3 pb-8 sm:p-4 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="flex flex-col gap-4">
+        <motion.section
+          initial={reduceMotion ? false : { opacity: 0, transform: "translateY(12px)" }}
+          animate={{ opacity: 1, transform: "translateY(0px)" }}
+          transition={{ duration: 0.35, ease: EASINGS.easeOut }}
+          aria-live="polite"
+          className="flex flex-col gap-4 rounded-[1.75rem] bg-forest p-5 text-white sm:p-6 print:hidden"
+        >
+          <div className="flex items-center gap-3">
+            <CheckCircle2 className="size-9 text-mint" aria-hidden="true" />
+            <div>
+              <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+                {pendingSync ? "Saved on this till" : "Paid"} · {formatGHS(sale.total_minor)}
+              </h2>
+              <p className="text-sm text-forest-muted">
+                Receipt {sale.receipt_number}
+                {durationMs !== null && !pendingSync && ` · done in ${(durationMs / MS_PER_SECOND).toFixed(1)} s`}
+              </p>
+            </div>
+          </div>
+          {pendingSync && (
+            <p className="flex items-center gap-2 rounded-2xl bg-forest-raised px-4 py-3 text-sm">
+              <CloudOff className="size-4 shrink-0" aria-hidden="true" />
+              You&apos;re offline. The sale is queued and syncs by itself when the connection is back.
+            </p>
+          )}
+          {cash && (
+            <dl className="grid grid-cols-2 gap-2">
+              <div className="rounded-2xl bg-forest-raised px-4 py-3">
+                <dt className="text-xs text-forest-muted">Cash received</dt>
+                <dd className="font-display text-2xl font-extrabold tracking-tight tabular-nums">
+                  {formatGHS(cash.tendered_minor ?? cash.amount_minor)}
+                </dd>
+              </div>
+              <div className="rounded-2xl bg-mint px-4 py-3 text-mint-ink">
+                <dt className="text-xs">Change due</dt>
+                <dd className="font-display text-3xl font-extrabold tracking-tight tabular-nums">{formatGHS(sale.change_minor)}</dd>
+              </div>
+            </dl>
+          )}
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <button
+              ref={newSaleRef}
+              type="button"
+              onClick={onNewSale}
+              aria-keyshortcuts="N"
+              className="pressable inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-ember px-6 text-base font-bold text-white outline-none hover:bg-ember-hover focus-visible:ring-4 focus-visible:ring-white/40"
+            >
+              <ShoppingCart className="size-5" aria-hidden="true" />
+              New sale
+              <SellKbd className="hidden bg-white/20 text-white ring-white/30 lg:inline-flex">N</SellKbd>
+            </button>
+            <button
+              type="button"
+              onClick={onPrint}
+              aria-keyshortcuts="P"
+              className="pressable inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-white px-6 text-base font-bold text-charcoal outline-none hover:bg-sand focus-visible:ring-4 focus-visible:ring-white/40"
+            >
+              <Printer className="size-5" aria-hidden="true" />
+              Print receipt
+              <SellKbd className="hidden lg:inline-flex">P</SellKbd>
+            </button>
+          </div>
+        </motion.section>
+
+        {printerAlert}
+        {sharePanel}
+      </div>
+
+      <div className="flex flex-col items-center gap-2 lg:sticky lg:top-0 lg:self-start">
+        <p className="text-xs font-semibold tracking-wide text-stone uppercase print:hidden">Receipt preview · 80 mm</p>
+        <ReceiptPreview sale={sale} pendingSync={pendingSync} />
+      </div>
+    </div>
+  );
+}

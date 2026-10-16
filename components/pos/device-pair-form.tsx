@@ -1,0 +1,182 @@
+"use client";
+
+import { KeyRound, LockKeyhole, MonitorSmartphone, ShieldCheck, Unlink } from "lucide-react";
+import { useState } from "react";
+
+import { Eyebrow, FormField, NoticeBanner, PillButton, SelectInput, StepList, TextInput } from "@/components/auth";
+import type { IBranch, IPairedDevice } from "@/interface";
+import { formatDateTime } from "@/lib/utils";
+
+const DEFAULT_TERMINAL_NAME = "Till 1";
+const TERMINAL_NAME_MAX_LENGTH = 40;
+
+export interface DevicePairFormProps {
+  businessName: string;
+  branches: IBranch[];
+  defaultBranchId: string;
+  /** This browser's current pairing, if it already is a till. */
+  pairedDevice: IPairedDevice | null;
+  /** Owners, admins and managers pair tills; everyone else sees why they can't. */
+  canPair: boolean;
+  onPair: (values: { branchId: string; name: string }) => void;
+  pending: boolean;
+  error?: string | null;
+  /** Signs the owner out and opens the PIN keypad on this till. */
+  onOpenTill: () => void;
+  onUnpair: () => void;
+}
+
+const CARD_CLASS = "rounded-[1.75rem] bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-8";
+
+function PairedCard({
+  device,
+  onOpenTill,
+  onUnpair,
+}: {
+  device: IPairedDevice;
+  onOpenTill: () => void;
+  onUnpair: () => void;
+}) {
+  return (
+    <section aria-labelledby="paired-title" className={CARD_CLASS}>
+      <div className="flex items-start gap-4">
+        <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-mint text-mint-ink [&_svg]:size-6">
+          <ShieldCheck />
+        </span>
+        <div className="min-w-0">
+          <h2 id="paired-title" className="font-display text-2xl font-extrabold tracking-tight">
+            This browser is {device.name}
+          </h2>
+          <p className="mt-1 text-[0.9375rem] text-stone">
+            Paired to {device.branch_name}, {device.business_name}
+            {device.paired_at ? ` · ${formatDateTime(device.paired_at)}` : ""}.
+          </p>
+        </div>
+      </div>
+      <p className="mt-5 rounded-2xl bg-sand px-4 py-3 text-sm">
+        Cashiers now unlock it with their PIN. Signing out of the dashboard keeps it paired.
+      </p>
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <PillButton className="sm:w-auto" icon={<LockKeyhole aria-hidden="true" />} onClick={onOpenTill}>
+          Lock and open the till
+        </PillButton>
+        <PillButton variant="outline" className="sm:w-auto" icon={<Unlink aria-hidden="true" />} onClick={onUnpair}>
+          Unpair this browser
+        </PillButton>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Turns this browser into a till: the owner or manager picks the branch and names the terminal,
+ * then the till keeps its device token and opens to the PIN keypad from then on.
+ */
+export function DevicePairForm({
+  businessName,
+  branches,
+  defaultBranchId,
+  pairedDevice,
+  canPair,
+  onPair,
+  pending,
+  error,
+  onOpenTill,
+  onUnpair,
+}: DevicePairFormProps) {
+  const [branchId, setBranchId] = useState(defaultBranchId);
+  const [name, setName] = useState(DEFAULT_TERMINAL_NAME);
+  const [touched, setTouched] = useState(false);
+  const nameError = touched && name.trim() === "" ? "Give this till a name, like Till 1 or Front counter" : undefined;
+  const branchError = touched && !branchId ? "Choose the branch this till is in" : undefined;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <Eyebrow className="text-ember">Tills</Eyebrow>
+        <h1 className="font-display text-[2rem] leading-[1.05] font-extrabold tracking-tight sm:text-[2.5rem]">
+          Pair this device as a till
+        </h1>
+        <p className="max-w-2xl text-[0.9375rem] text-stone">
+          Use this on the computer or tablet at the counter. Once it&apos;s paired, cashiers at {businessName} sign
+          in with a quick PIN instead of a password.
+        </p>
+      </div>
+
+      {pairedDevice && <PairedCard device={pairedDevice} onOpenTill={onOpenTill} onUnpair={onUnpair} />}
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-6">
+        <section aria-labelledby="pair-form-title" className={CARD_CLASS}>
+          <h2 id="pair-form-title" className="flex items-center gap-2 font-display text-xl font-extrabold tracking-tight">
+            <MonitorSmartphone className="size-5 text-ember" aria-hidden="true" />
+            {pairedDevice ? "Pair it again" : "Till details"}
+          </h2>
+          {!canPair ? (
+            <NoticeBanner className="mt-5" title="Ask your manager">
+              Only the owner, an admin or a manager can pair a till.
+            </NoticeBanner>
+          ) : (
+            <form
+              noValidate
+              className="mt-5 flex flex-col gap-5"
+              onSubmit={(event) => {
+                event.preventDefault();
+                setTouched(true);
+                if (name.trim() && branchId) onPair({ branchId, name: name.trim() });
+              }}
+            >
+              <FormField label="Branch" htmlFor="pair-branch" error={branchError}>
+                <SelectInput
+                  id="pair-branch"
+                  value={branchId}
+                  invalid={!!branchError}
+                  onChange={(event) => setBranchId(event.target.value)}
+                  className="h-12"
+                >
+                  <option value="" disabled>
+                    Choose a branch
+                  </option>
+                  {branches.map((branch) => (
+                    <option key={branch.id} value={branch.id}>
+                      {branch.name}
+                      {branch.is_main ? " (main)" : ""}
+                    </option>
+                  ))}
+                </SelectInput>
+              </FormField>
+              <FormField label="Till name" htmlFor="pair-name" error={nameError}>
+                <TextInput
+                  id="pair-name"
+                  value={name}
+                  maxLength={TERMINAL_NAME_MAX_LENGTH}
+                  invalid={!!nameError}
+                  onChange={(event) => setName(event.target.value)}
+                  autoComplete="off"
+                />
+              </FormField>
+              {error && <NoticeBanner live>{error}</NoticeBanner>}
+              <PillButton type="submit" pending={pending} icon={<KeyRound aria-hidden="true" />}>
+                Pair this device
+              </PillButton>
+            </form>
+          )}
+        </section>
+
+        <section aria-labelledby="pair-how-title" className="rounded-[1.75rem] bg-forest p-5 text-white sm:p-8">
+          <h2 id="pair-how-title" className="font-display text-xl font-extrabold tracking-tight">
+            How it works
+          </h2>
+          <StepList
+            className="mt-5"
+            current={pairedDevice ? 2 : 0}
+            steps={[
+              "Pick the branch and name the till.",
+              "This browser keeps a till key, so it remembers where it is.",
+              "Cashiers unlock it with their 4–6 digit PIN, count their float and start selling.",
+            ]}
+          />
+        </section>
+      </div>
+    </div>
+  );
+}

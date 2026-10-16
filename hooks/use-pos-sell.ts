@@ -1,0 +1,127 @@
+"use client";
+
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { queryKeys } from "@/lib";
+import {
+  checkoutRequest,
+  getCurrentShiftRequest,
+  getProductByBarcodeRequest,
+  getReceiptRequest,
+  holdCartRequest,
+  listHeldCartsRequest,
+  listProductsRequest,
+  processReturnRequest,
+  requestManagerApprovalRequest,
+  resumeCartRequest,
+  sendReceiptRequest,
+} from "@/services/pos-sell.service";
+
+/** The catalogue changes rarely mid-shift; the till keeps it warm for instant scans and search. */
+const CATALOGUE_STALE_MS = 5 * 60 * 1000;
+
+/** The branch's sellable products, cached for instant local scans and search. */
+export function useSellCatalogueQuery(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.sell.catalogue(),
+    queryFn: () => listProductsRequest(),
+    enabled,
+    staleTime: CATALOGUE_STALE_MS,
+  });
+}
+
+/** Server-side product search, for products beyond the cached catalogue page. */
+export function useProductSearchQuery(term: string, enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.sell.search(term),
+    queryFn: () => listProductsRequest({ search: term }),
+    enabled: enabled && term.length > 0,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Looks a scanned barcode up on the server when it isn't in the cached catalogue. */
+export function useBarcodeLookupMutation() {
+  return useMutation({ mutationFn: getProductByBarcodeRequest });
+}
+
+/** The open cash-drawer shift on this till (null when none is open). */
+export function useCurrentShiftQuery(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.sell.currentShift(),
+    queryFn: getCurrentShiftRequest,
+    enabled,
+  });
+}
+
+/** Carts parked on this till. */
+export function useHeldCartsQuery(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.sell.heldCarts(),
+    queryFn: listHeldCartsRequest,
+    enabled,
+    staleTime: 0,
+  });
+}
+
+/** Parks the current cart. */
+export function useHoldCartMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: holdCartRequest,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.sell.heldCarts() }),
+  });
+}
+
+/** Takes a held cart back. */
+export function useResumeCartMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: resumeCartRequest,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.sell.heldCarts() }),
+  });
+}
+
+/** Records a sale; refreshes stock and the shift's running totals. */
+export function useCheckoutMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: checkoutRequest,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sell.catalogue() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sell.currentShift() });
+    },
+  });
+}
+
+/** A manager's PIN approves a discount, an expired item or a refund. */
+export function useManagerApprovalMutation() {
+  return useMutation({ mutationFn: requestManagerApprovalRequest });
+}
+
+/** A past sale by receipt number, for a return; idle until a number is entered. */
+export function useReceiptQuery(receipt: string) {
+  return useQuery({
+    queryKey: queryKeys.sell.receipt(receipt),
+    queryFn: () => getReceiptRequest(receipt),
+    enabled: receipt.length > 0,
+    staleTime: 0,
+  });
+}
+
+/** Sends a receipt by SMS or WhatsApp from Shikaly's own number. */
+export function useSendReceiptMutation() {
+  return useMutation({ mutationFn: sendReceiptRequest });
+}
+
+/** Refunds lines from a past sale. */
+export function useReturnMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: processReturnRequest,
+    onSuccess: (result) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sell.receipt(result.receipt_number) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sell.catalogue() });
+    },
+  });
+}

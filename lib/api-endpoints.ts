@@ -13,6 +13,8 @@ export const AUTH_ENDPOINTS = {
   tokenRefresh: "/v1/auth/token/refresh",
   mfaChallenge: "/v1/auth/mfa/challenge",
   mfaPasskeyOptions: "/v1/auth/mfa/passkey-options",
+  /** Re-confirms who's at the keyboard before a sensitive change. */
+  stepUp: "/v1/auth/step-up",
   waitlist: "/v1/waitlist",
 } as const;
 
@@ -21,6 +23,63 @@ export const REFERENCE_ENDPOINTS = {
   currencies: "/v1/reference/currencies",
   regions: "/v1/reference/regions",
   geoDetect: "/v1/reference/geo/detect",
+} as const;
+
+/** Cashier shifts (MOD-POS). */
+export const SHIFT_ENDPOINTS = {
+  start: "/v1/shifts/start",
+  current: "/v1/shifts/current",
+  cashUp: "/v1/shifts/cash-up",
+  end: "/v1/shifts/end",
+} as const;
+
+/** Till pairing (MOD-SYN, `syn_devices`). */
+export const DEVICE_ENDPOINTS = {
+  claim: "/v1/sync/devices/claim",
+  businessLookup: "/v1/businesses/lookup",
+} as const;
+
+/** Catalogue endpoints for POS and barcodes. */
+export const CATALOGUE_ENDPOINTS = {
+  products: "/v1/products",
+  productByBarcode: (code: string) => `/v1/products/barcode/${encodeURIComponent(code)}`,
+} as const;
+
+/** Barcode label printing endpoints. */
+export const BARCODE_LABEL_ENDPOINTS = {
+  labelProducts: "/v1/catalogue/label-products",
+  product: (productId: string) => `/v1/products/${productId}`,
+  byBarcode: (code: string) => `/v1/products/barcode/${encodeURIComponent(code)}`,
+} as const;
+
+/** POS sell endpoints (held carts, checkout, returns). */
+export const POS_SELL_ENDPOINTS = {
+  holdCart: "/v1/pos/cart/hold",
+  heldCarts: "/v1/pos/cart/held",
+  resumeCart: "/v1/pos/cart/resume",
+  checkout: "/v1/pos/checkout",
+  returns: "/v1/pos/returns",
+  currentShift: "/v1/shifts/current",
+} as const;
+
+/** Maker-checker manager approvals. */
+export const APPROVAL_ENDPOINTS = {
+  requests: "/v1/approvals/requests",
+} as const;
+
+/** Receipts endpoints. */
+export const RECEIPT_ENDPOINTS = {
+  receipt: (receipt: string) => `/v1/documents/receipts/${encodeURIComponent(receipt)}`,
+  send: (receipt: string) => `/v1/documents/receipts/${encodeURIComponent(receipt)}/send`,
+} as const;
+
+/** Compliance & Payouts verification endpoints. */
+export const COMPLIANCE_ENDPOINTS = {
+  status: "/v1/compliance/status",
+  documents: "/v1/compliance/documents",
+  review: "/v1/compliance/review",
+  profile: "/v1/compliance/profile",
+  settlementAccount: "/v1/compliance/settlement-account",
 } as const;
 
 export const UNAUTHENTICATED_ENDPOINTS: string[] = [
@@ -32,6 +91,7 @@ export const UNAUTHENTICATED_ENDPOINTS: string[] = [
   AUTH_ENDPOINTS.mfaChallenge,
   AUTH_ENDPOINTS.mfaPasskeyOptions,
   AUTH_ENDPOINTS.waitlist,
+  DEVICE_ENDPOINTS.businessLookup,
   REFERENCE_ENDPOINTS.countries,
   REFERENCE_ENDPOINTS.currencies,
   REFERENCE_ENDPOINTS.regions,

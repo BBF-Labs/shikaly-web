@@ -1,0 +1,147 @@
+"use client";
+
+import { LoaderCircle, MonitorSmartphone } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+import { BranchBadge } from "@/components/dashboard";
+import { BrandLockup } from "@/components/layout";
+import { useOnlineStatus } from "@/hooks/use-online-status";
+import { cn, formatTime } from "@/lib/utils";
+
+const CLOCK_TICK_MS = 15_000;
+
+export interface PosKioskFrameProps {
+  /** The paired till's branch; left out on a till that isn't paired yet. */
+  branchName?: string | null;
+  terminalName?: string | null;
+  /** Extra controls at the right of the header (lock, back to till). */
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+  /** Extra classes for `<main>`. */
+  className?: string;
+}
+
+/** The till's wall clock, refreshed often enough that the minute never looks stale. */
+function KioskClock() {
+  const [now, setNow] = useState<string | null>(null);
+
+  useEffect(() => {
+    const tick = () => setNow(new Date().toISOString());
+    tick();
+    const timer = window.setInterval(tick, CLOCK_TICK_MS);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return (
+    <time
+      dateTime={now ?? undefined}
+      className="font-display text-lg font-extrabold tracking-tight tabular-nums text-charcoal"
+      suppressHydrationWarning
+    >
+      {now ? formatTime(now) : "--:--"}
+    </time>
+  );
+}
+
+function ConnectionDot() {
+  const online = useOnlineStatus();
+  return (
+    <span
+      role="status"
+      className={cn(
+        "inline-flex h-9 items-center gap-2 rounded-full px-3 text-xs font-semibold",
+        online ? "bg-white text-mint-ink ring-1 ring-charcoal/5" : "bg-alert-soft text-alert-ink",
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn("size-2 rounded-full", online ? "bg-forest motion-safe:animate-pulse" : "bg-alert-ink")}
+      />
+      {online ? "Online" : "Offline"}
+    </span>
+  );
+}
+
+const HEADER_ACTION_CLASS =
+  "pressable inline-flex h-11 items-center gap-2 rounded-full bg-charcoal px-4 text-sm font-semibold text-white outline-none hover:bg-charcoal/90 focus-visible:ring-4 focus-visible:ring-charcoal/25 [&_svg]:size-4";
+
+/** A header action that runs something: "Lock". */
+export function KioskHeaderButton({ icon, children, ...props }: React.ComponentProps<"button"> & { icon?: React.ReactNode }) {
+  return (
+    <button type="button" className={HEADER_ACTION_CLASS} {...props}>
+      {icon}
+      {children}
+    </button>
+  );
+}
+
+/** A header action that navigates: "Back to till". */
+export function KioskHeaderLink({ icon, children, ...props }: React.ComponentProps<typeof Link> & { icon?: React.ReactNode }) {
+  return (
+    <Link className={cn(HEADER_ACTION_CLASS, "bg-white text-charcoal ring-1 ring-charcoal/10 hover:bg-sand")} {...props}>
+      {icon}
+      {children}
+    </Link>
+  );
+}
+
+/** A centred status card while the till works something out ("Checking your shift…"), or why it can't. */
+export function KioskStatus({
+  title,
+  description,
+  pending,
+  action,
+}: {
+  title: string;
+  description?: string;
+  pending?: boolean;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-1 items-center justify-center px-4 py-10">
+      <section
+        aria-busy={pending || undefined}
+        className="flex w-full max-w-[25rem] flex-col items-center gap-3 rounded-[1.75rem] bg-white px-6 py-9 text-center shadow-[0_1px_2px_rgb(29_30_27/0.04)]"
+      >
+        {pending && <LoaderCircle className="size-8 animate-spin text-ember" aria-hidden="true" />}
+        <h1 className="font-display text-2xl font-extrabold tracking-tight">{title}</h1>
+        {description && <p className="text-[0.9375rem] text-stone">{description}</p>}
+        {action && <div className="mt-2 w-full">{action}</div>}
+      </section>
+    </div>
+  );
+}
+
+/**
+ * The till's frame: a compact cream header with the brand, the branch and terminal this browser is
+ * paired as, a clock and the connection dot. No navigation away from the till.
+ */
+export function PosKioskFrame({ branchName, terminalName, actions, children, className }: PosKioskFrameProps) {
+  return (
+    <div className="flex min-h-dvh flex-col bg-cream font-body text-charcoal print:min-h-0 print:bg-white">
+      <header className="sticky top-0 z-30 border-b border-charcoal/5 bg-cream/95 backdrop-blur-md print:hidden">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6">
+          <BrandLockup size="sm" href="" />
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            {branchName && <BranchBadge branchName={branchName} className="h-9" />}
+            {terminalName && (
+              <span className="inline-flex h-9 max-w-full min-w-0 items-center gap-2 rounded-full bg-white px-3 text-sm font-semibold ring-1 ring-charcoal/5">
+                <MonitorSmartphone className="size-4 shrink-0 text-stone" aria-hidden="true" />
+                <span className="truncate">{terminalName}</span>
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ConnectionDot />
+            <KioskClock />
+            {actions}
+          </div>
+        </div>
+      </header>
+      <main id="main-content" className={cn("flex flex-1 flex-col", className)}>
+        {children}
+      </main>
+    </div>
+  );
+}

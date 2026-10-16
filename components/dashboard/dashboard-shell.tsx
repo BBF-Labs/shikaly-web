@@ -2,14 +2,15 @@
 
 import {
   ArrowLeftRight,
+  BarChart3,
   Boxes,
   House,
   Menu,
-  Package,
   ReceiptText,
   ScanBarcode,
   Settings,
   ShoppingCart,
+  Tag,
   Users,
   Wallet,
   X,
@@ -18,7 +19,6 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 
-import { PillButton } from "@/components/auth";
 import { BrandLockup } from "@/components/layout";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { TMembershipRole } from "@/interface";
@@ -40,6 +40,7 @@ interface NavItem {
   icon: LucideIcon;
   /** Only built pages get one; the rest are announced as coming soon. */
   href?: string;
+  allowedRoles?: TMembershipRole[];
 }
 
 const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
@@ -47,23 +48,54 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: "Sell",
     items: [
-      { label: "Sell (POS)", icon: ScanBarcode },
-      { label: "Sales", icon: ReceiptText },
+      { label: "Point of Sale", icon: ScanBarcode, href: ROUTES.POS },
+      { label: "Sales", icon: ReceiptText, href: ROUTES.SALES },
     ],
   },
   {
     label: "Stock",
     items: [
-      { label: "Products", icon: Package },
-      { label: "Inventory", icon: Boxes },
+      {
+        label: "Inventory",
+        icon: Boxes,
+        href: ROUTES.INVENTORY,
+        allowedRoles: ["owner", "business_administrator", "manager", "stock_clerk"],
+      },
+      {
+        label: "Barcode Labels",
+        icon: Tag,
+        href: ROUTES.LABELS,
+        allowedRoles: ["owner", "business_administrator", "manager", "stock_clerk"],
+      },
     ],
   },
   {
     label: "Business",
     items: [
-      { label: "Staff", icon: Users },
-      { label: "Payouts", icon: Wallet },
-      { label: "Settings", icon: Settings },
+      {
+        label: "Staff & Shifts",
+        icon: Users,
+        href: ROUTES.STAFF,
+        allowedRoles: ["owner", "business_administrator", "manager"],
+      },
+      {
+        label: "Payouts",
+        icon: Wallet,
+        href: ROUTES.PAYOUTS,
+        allowedRoles: ["owner", "business_administrator"],
+      },
+      {
+        label: "Reports",
+        icon: BarChart3,
+        href: ROUTES.REPORTS,
+        allowedRoles: ["owner", "business_administrator", "manager"],
+      },
+      {
+        label: "Settings",
+        icon: Settings,
+        href: ROUTES.SETTINGS,
+        allowedRoles: ["owner", "business_administrator"],
+      },
     ],
   },
 ];
@@ -101,7 +133,9 @@ export function DashboardShell({
   children,
 }: DashboardShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const roleLabel = ROLE_LABELS[role];
+  const [previewRole, setPreviewRole] = useState<TMembershipRole | null>(null);
+  const effectiveRole = previewRole ?? role;
+  const roleLabel = ROLE_LABELS[effectiveRole];
 
   return (
     <div className="min-h-dvh bg-cream font-body text-charcoal lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)]">
@@ -113,7 +147,12 @@ export function DashboardShell({
       </a>
 
       <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:p-4 lg:pr-0 xl:p-5 xl:pr-0">
-        <SidebarPanel pathname={pathname} onComingSoon={onComingSoon} />
+        <SidebarPanel
+          pathname={pathname}
+          currentRole={effectiveRole}
+          onRoleChange={setPreviewRole}
+          onComingSoon={onComingSoon}
+        />
       </aside>
 
       <div className="flex min-w-0 flex-col">
@@ -133,6 +172,8 @@ export function DashboardShell({
               <SheetTitle className="sr-only">Menu</SheetTitle>
               <SidebarPanel
                 pathname={pathname}
+                currentRole={effectiveRole}
+                onRoleChange={setPreviewRole}
                 onComingSoon={onComingSoon}
                 onNavigate={() => setMenuOpen(false)}
                 closeButton={
@@ -173,14 +214,14 @@ export function DashboardShell({
             </div>
 
             <div className="flex items-center gap-2">
-              <PillButton
-                size="md"
-                className="sm:w-auto"
-                icon={<ShoppingCart aria-hidden="true" />}
+              <button
+                type="button"
                 onClick={onStartSelling}
+                className="btn btn-accent btn-sm sm:h-10 sm:px-4 sm:text-sm"
               >
-                Start selling
-              </PillButton>
+                <ShoppingCart className="size-4" aria-hidden="true" />
+                <span>Start selling</span>
+              </button>
               <UserMenu
                 className="hidden lg:inline-flex"
                 name={userName}
@@ -202,15 +243,26 @@ export function DashboardShell({
 
 function SidebarPanel({
   pathname,
+  currentRole,
+  onRoleChange,
   onComingSoon,
   onNavigate,
   closeButton,
 }: {
   pathname: string;
+  currentRole: TMembershipRole;
+  onRoleChange: (role: TMembershipRole) => void;
   onComingSoon: (label: string) => void;
   onNavigate?: () => void;
   closeButton?: React.ReactNode;
 }) {
+  const visibleGroups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter(
+      (item) => !item.allowedRoles || item.allowedRoles.includes(currentRole),
+    ),
+  })).filter((group) => group.items.length > 0);
+
   return (
     <div className="flex h-full flex-col rounded-[1.75rem] bg-forest p-5 text-white lg:rounded-[2rem] xl:p-6">
       <div className="flex shrink-0 items-center justify-between gap-3">
@@ -219,7 +271,7 @@ function SidebarPanel({
       </div>
 
       <nav aria-label="Main" className="no-scrollbar -mx-1 mt-8 flex flex-1 flex-col gap-6 overflow-y-auto px-1">
-        {NAV_GROUPS.map((group) => (
+        {visibleGroups.map((group) => (
           <div key={group.label} className="flex flex-col gap-1.5">
             <p className="px-3 text-[0.6875rem] font-semibold tracking-wide text-forest-muted uppercase">
               {group.label}
@@ -229,7 +281,7 @@ function SidebarPanel({
                 <li key={item.label}>
                   <NavRow
                     item={item}
-                    active={item.href === pathname}
+                    active={item.href ? pathname === item.href.split("#")[0] : false}
                     onComingSoon={onComingSoon}
                     onNavigate={onNavigate}
                   />
@@ -240,16 +292,43 @@ function SidebarPanel({
         ))}
       </nav>
 
-      <div className="mt-6 shrink-0 rounded-2xl bg-forest-raised p-4">
-        <p className="flex items-center gap-2 text-sm font-semibold">
+      {/* Preview as role switcher (§21.8) */}
+      <div className="mt-4 shrink-0 rounded-2xl bg-forest-raised p-3">
+        <p className="mb-2 text-[0.625rem] font-bold tracking-wider text-forest-muted uppercase">
+          Preview as role
+        </p>
+        <div className="grid grid-cols-3 gap-1 rounded-xl bg-forest/80 p-1">
+          {(["owner", "manager", "cashier"] as const).map((r) => {
+            const active = currentRole === r;
+            return (
+              <button
+                key={r}
+                type="button"
+                onClick={() => onRoleChange(r)}
+                className={cn(
+                  "pressable rounded-lg py-1 text-center text-xs font-semibold transition-all capitalize outline-none",
+                  active
+                    ? "bg-ember text-white shadow-xs font-bold"
+                    : "text-forest-muted hover:text-white",
+                )}
+              >
+                {r}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="mt-3 shrink-0 rounded-2xl bg-forest-raised p-3.5">
+        <p className="flex items-center gap-2 text-xs font-semibold">
           <span aria-hidden="true" className="size-2 rounded-full bg-mint" />
           Cash &amp; MoMo are live
         </p>
-        <p className="mt-1 text-xs leading-relaxed text-forest-muted">
+        <p className="mt-1 text-[0.6875rem] leading-relaxed text-forest-muted">
           Card payouts switch on once your business is verified.
         </p>
       </div>
-      <p className="mt-4 shrink-0 text-xs text-forest-muted">
+      <p className="mt-3 shrink-0 text-[0.6875rem] text-forest-muted">
         © {new Date().getFullYear()} {PUBLIC_INFO.COMPANY_NAME}
       </p>
     </div>
@@ -280,10 +359,12 @@ function NavRow({
         onClick={onNavigate}
         className={cn(
           NAV_ROW_CLASS,
-          active ? "bg-white font-semibold text-charcoal" : "text-white/90 hover:bg-forest-raised",
+          active
+            ? "bg-[#f15a24] font-bold text-white shadow-[3px_3px_0_rgba(0,0,0,0.35)]"
+            : "text-[#cfe0d6] hover:bg-white/10",
         )}
       >
-        <Icon className={cn("size-[1.125rem] shrink-0", active ? "text-ember" : "text-forest-muted")} aria-hidden="true" />
+        <Icon className={cn("size-[1.125rem] shrink-0", active ? "text-white" : "text-side-muted")} aria-hidden="true" />
         {item.label}
       </Link>
     );
