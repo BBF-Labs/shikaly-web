@@ -12,7 +12,6 @@ import {
   ShoppingCart,
   Users,
   Wallet,
-  X,
 } from "lucide-react";
 
 import type { TMembershipRole } from "@/interface";
@@ -46,6 +45,10 @@ export interface DashboardHomeProps {
   showSetup: boolean;
   /** Show the Card & MoMo payouts card (owners and business administrators). */
   showPayouts: boolean;
+  /** Whether the business/branch is fresh (shows setup/onboarding screen) or active (shows analytics dashboard). */
+  isFresh?: boolean;
+  onToggleViewMode?: (mode: "fresh" | "active") => void;
+  onToggleTaskDone?: (taskId: string) => void;
   onTaskSelect: (taskId: string) => void;
   onQuickAction: (id: TQuickActionId) => void;
   onStartVerification: () => void;
@@ -126,6 +129,9 @@ export function DashboardHome({
   role = "owner",
   tasks,
   showSetup,
+  isFresh = false,
+  onToggleViewMode,
+  onToggleTaskDone,
   onTaskSelect,
   onQuickAction,
   onStartVerification,
@@ -137,7 +143,6 @@ export function DashboardHome({
 
   const [range, setRange] = useState<TRangeFilter>("today");
   const [customDate, setCustomDate] = useState<string>("");
-  const [showWelcome, setShowWelcome] = useState<boolean>(true);
 
   const isCashier = role === "cashier";
   const isManager = role === "manager";
@@ -176,15 +181,33 @@ export function DashboardHome({
     { name: "Card", amountMinor: Math.round(activeStats.payCardMinor * scopeScale), color: "#8b8f96" },
   ], [activeStats, scopeScale]);
 
-  return (
-    <motion.div
-      variants={reduceMotion ? undefined : STAGGER_CONTAINER}
-      initial={reduceMotion ? false : "hidden"}
-      animate="visible"
-      className="flex flex-col gap-6"
-    >
-      {/* 1. Welcome Card ("Your shop is ready · Your store is live") */}
-      {showWelcome && !isCashier && (
+  // Cashier role: shift-focused view
+  if (isCashier) {
+    return (
+      <motion.div
+        variants={reduceMotion ? undefined : STAGGER_CONTAINER}
+        initial={reduceMotion ? false : "hidden"}
+        animate="visible"
+        className="flex flex-col gap-6"
+      >
+        <CashierShiftCard
+          onBackToTill={() => onQuickAction("new_sale")}
+          onCloseShift={onCloseShift}
+        />
+      </motion.div>
+    );
+  }
+
+  // SCREEN 1: Fresh branch / First-week onboarding view (nothing done or checklist not complete)
+  if (isFresh) {
+    return (
+      <motion.div
+        variants={reduceMotion ? undefined : STAGGER_CONTAINER}
+        initial={reduceMotion ? false : "hidden"}
+        animate="visible"
+        className="flex flex-col gap-6"
+      >
+        {/* 1. Welcome Card ("Your store is live") */}
         <motion.div variants={item}>
           <div className="card-dark relative isolate overflow-hidden rounded-[24px] bg-[#082a1a] p-6 text-white shadow-[4px_4px_0_#10251b] sm:p-10">
             {/* Accent decorative ring */}
@@ -199,28 +222,17 @@ export function DashboardHome({
               style={{ right: 44, top: 40 }}
             />
 
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="chip bg-[#14553a] text-mint font-bold text-xs">
-                  Unlocked today
-                </span>
-                <h2 className="mt-3 font-heading text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-[1.05]">
-                  Your store is live.<br className="hidden sm:inline" /> Let&apos;s make <span className="text-accent">sales.</span>
-                </h2>
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#cfe0d6]">
-                  {businessName} can sell right now with cash and manual MoMo. Build your catalogue,
-                  print receipts, and verify your business any time to turn on card and automatic payouts.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setShowWelcome(false)}
-                aria-label="Dismiss welcome banner"
-                className="pressable rounded-full bg-white/10 p-2 text-white/70 outline-none hover:bg-white/20 hover:text-white"
-              >
-                <X className="size-4" aria-hidden="true" />
-              </button>
+            <div>
+              <span className="chip bg-[#14553a] text-mint font-bold text-xs">
+                Welcome, {firstName}
+              </span>
+              <h2 className="mt-3 font-heading text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-[1.05]">
+                Your store is live.<br className="hidden sm:inline" /> Let&apos;s make <span className="text-accent">sales.</span>
+              </h2>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#cfe0d6]">
+                {businessName} ({scopeLabel}) can sell right now with cash and manual MoMo. Build your catalogue,
+                print receipts, and verify your business any time to turn on card and automatic payouts.
+              </p>
             </div>
 
             <div className="mt-6 flex flex-wrap gap-3">
@@ -243,23 +255,38 @@ export function DashboardHome({
             </div>
           </div>
         </motion.div>
-      )}
 
-      {/* 2. Quick Actions Cards (User requested: "the quick actions from your UI is very very good") */}
-      {!isCashier && (
+        {/* 2. Quick Actions Cards (4 large cards) */}
         <motion.div variants={item}>
           <QuickActions onAction={onQuickAction} />
         </motion.div>
-      )}
 
-      {/* 3. Setup Checklist ("Get set up" - first-week onboarding) */}
-      {showSetup && !isCashier && (
-        <motion.div variants={item}>
-          <SetupChecklist tasks={tasks} onSelect={onTaskSelect} />
-        </motion.div>
-      )}
+        {/* 3. Setup Checklist ("Get set up" - 5 first-week tasks) */}
+        {showSetup && (
+          <motion.div variants={item}>
+            <SetupChecklist
+              tasks={tasks}
+              onSelect={onTaskSelect}
+              onToggle={onToggleTaskDone}
+              onCompleteAll={() => onToggleViewMode?.("active")}
+            />
+          </motion.div>
+        )}
+      </motion.div>
+    );
+  }
 
-      {/* 2. Page Header & Segmented Range Filter */}
+  // SCREEN 2: Active Store / Live Analytics Dashboard (has data or completed checklist)
+  const doneCount = tasks.filter((t) => t.done).length;
+
+  return (
+    <motion.div
+      variants={reduceMotion ? undefined : STAGGER_CONTAINER}
+      initial={reduceMotion ? false : "hidden"}
+      animate="visible"
+      className="flex flex-col gap-6"
+    >
+      {/* 1. Page Header & Segmented Range Filter */}
       <motion.div variants={item} className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="page-title text-3xl font-extrabold tracking-tight text-ink sm:text-4xl lg:text-[2.5rem] leading-[1.05] mb-0">
@@ -271,38 +298,36 @@ export function DashboardHome({
           </p>
         </div>
 
-        {/* Filters (Hidden for cashier) */}
-        {!isCashier && (
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="seg">
-              {(["today", "yesterday", "week", "custom"] as const).map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => setRange(r)}
-                  className={cn(range === r && "on")}
-                >
-                  {r === "week" ? "This week" : r.charAt(0).toUpperCase() + r.slice(1)}
-                </button>
-              ))}
-            </div>
-
-            {range === "custom" && (
-              <div className="flex items-center gap-1.5 rounded-xl border border-border bg-white px-2 py-1">
-                <Calendar className="size-3.5 text-muted" aria-hidden="true" />
-                <input
-                  type="date"
-                  value={customDate}
-                  onChange={(e) => setCustomDate(e.target.value)}
-                  className="text-xs font-medium text-ink outline-none bg-transparent"
-                />
-              </div>
-            )}
+        {/* Filters */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="seg">
+            {(["today", "yesterday", "week", "custom"] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => setRange(r)}
+                className={cn(range === r && "on")}
+              >
+                {r === "week" ? "This week" : r.charAt(0).toUpperCase() + r.slice(1)}
+              </button>
+            ))}
           </div>
-        )}
+
+          {range === "custom" && (
+            <div className="flex items-center gap-1.5 rounded-xl border border-border bg-white px-2 py-1">
+              <Calendar className="size-3.5 text-muted" aria-hidden="true" />
+              <input
+                type="date"
+                value={customDate}
+                onChange={(e) => setCustomDate(e.target.value)}
+                className="text-xs font-medium text-ink outline-none bg-transparent"
+              />
+            </div>
+          )}
+        </div>
       </motion.div>
 
-      {/* 3. Role-based Quick Actions Bar (Hidden for cashier) */}
+      {/* 2. Role-based Quick Actions Bar (Hidden for cashier) */}
       {!isCashier && (
         <motion.div variants={item} className="flex flex-wrap gap-2">
           {isOwner ? (
@@ -376,11 +401,11 @@ export function DashboardHome({
               </button>
               <button
                 type="button"
-                onClick={() => onTaskSelect("rota")}
+                onClick={() => onTaskSelect("rotation")}
                 className="btn btn-sm btn-ghost"
               >
                 <Users className="size-3.5 text-green" aria-hidden="true" />
-                Shift rota
+                Shift rotation
               </button>
             </>
           )}

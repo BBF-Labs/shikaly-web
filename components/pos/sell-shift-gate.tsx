@@ -33,9 +33,14 @@ export function SellShiftGate({ state, cashierName, branchName, message, onRetry
         </div>
         <div className="flex flex-col gap-2">
           {state === "error" ? (
-            <PillButton onClick={onRetry} pending={retrying}>
-              Try again
-            </PillButton>
+            <>
+              <PillButton onClick={onRetry} pending={retrying}>
+                Try again
+              </PillButton>
+              <PillButtonLink href={ROUTES.POS_SHIFT_OPEN} variant="outline" arrow>
+                Open a shift
+              </PillButtonLink>
+            </>
           ) : (
             <PillButtonLink href={ROUTES.POS_SHIFT_OPEN} arrow>
               Open a shift

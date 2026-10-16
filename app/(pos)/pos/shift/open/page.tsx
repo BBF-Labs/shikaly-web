@@ -12,15 +12,17 @@ import { useLazyRef } from "@/hooks/use-lazy-ref";
 import { usePairedDevice } from "@/hooks/use-paired-device";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useCurrentShiftQuery, useStartShiftMutation } from "@/hooks/use-shifts";
-import { useBranchesQuery } from "@/hooks/use-tenancy";
+import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { IStartShiftRequest } from "@/interface";
 import {
   API_ERROR_CODES,
   clearSessionQueries,
   describeRequestError,
   getErrorCode,
+  getOrCreateBrowserTerminalId,
   queryKeys,
   ROUTES,
+  SCOPE_ALL_VALUE,
   useAuthStore,
   useScopeStore,
   addToAmountEntry,
@@ -46,13 +48,19 @@ export default function ShiftOpenPage() {
   const clearAuth = useAuthStore((state) => state.clearAuth);
   const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
+  const setBranchId = useScopeStore((state) => state.setBranchId);
   const [device] = usePairedDevice();
 
   const signedIn = hydrated && isAuthenticated;
   const shift = useCurrentShiftQuery(signedIn);
   const profile = useProfileQuery(signedIn);
-  // An unpaired till only knows the branch id; a paired one keeps the name.
-  const branches = useBranchesQuery(signedIn && !device ? businessId : "");
+  const businesses = useBusinessesQuery(signedIn);
+  const memberships = businesses.data;
+  const membership =
+    memberships?.find((candidate) => candidate.id === businessId) ??
+    (memberships?.length === 1 ? memberships[0] : undefined);
+  const activeBusinessId = businessId || membership?.id || "";
+  const branches = useBranchesQuery(signedIn ? activeBusinessId : "");
   const startShift = useStartShiftMutation();
   const attemptKeys = useLazyRef(() => createAttemptKeys());
 
@@ -73,29 +81,47 @@ export default function ShiftOpenPage() {
     router.replace(ROUTES.CASHIER_PIN_SIGN_IN);
   };
 
+  const branchList = branches.data ?? [];
+  const resolvedBranch =
+    branchList.find((b) => b.id === (device?.branch_id ?? (branchId !== SCOPE_ALL_VALUE && branchId ? branchId : ""))) ??
+    branchList.find((b) => b.id === membership?.branch_id) ??
+    branchList.find((b) => b.is_main) ??
+    branchList[0];
+  const effectiveBranchId = device?.branch_id ?? resolvedBranch?.id ?? (branchId !== SCOPE_ALL_VALUE ? branchId : "");
   const branchName =
-    device?.branch_name ?? branches.data?.find((branch) => branch.id === branchId)?.name ?? "Your branch";
+    device?.branch_name ?? resolvedBranch?.name ?? "Your branch";
   const terminalName = device?.name ?? "Unpaired browser";
   const amountMinor = amountEntryToMinor(entry);
 
   const handleSubmit = () => {
     if (startShift.isPending) return;
+    if (!effectiveBranchId) return;
+
+    if (effectiveBranchId && branchId !== effectiveBranchId) {
+      setBranchId(effectiveBranchId);
+    }
+
+    const effectiveDeviceId = device?.device_id ?? getOrCreateBrowserTerminalId();
     const body: IStartShiftRequest = {
       opening_cash_minor: amountMinor,
-      branch_id: branchId,
-      device_id: device?.device_id ?? null,
+      branch_id: effectiveBranchId,
+      device_id: effectiveDeviceId,
     };
     startShift.mutate(
       { body, idempotencyKey: attemptKeys.current.keyFor(START_ACTION, body) },
       {
         onSuccess: () => {
           attemptKeys.current.settle(START_ACTION, body);
+          void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.sell.all });
           router.replace(ROUTES.POS);
         },
         onError: (error) => {
           // Opened elsewhere (another tab, a retry that landed): reading it again sends the cashier on.
           if (getErrorCode(error) === API_ERROR_CODES.SHIFT_ALREADY_OPEN) {
-            void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.current() });
+            void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
+            void queryClient.invalidateQueries({ queryKey: queryKeys.sell.all });
+            router.replace(ROUTES.POS);
           }
         },
       },
