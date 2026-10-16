@@ -1,11 +1,20 @@
 "use client";
 
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, LogOut, Settings } from "lucide-react";
+import Link from "next/link";
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { cn, initialsFromName } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLinkItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ROUTES } from "@/lib";
+import { cn } from "@/lib/utils";
 
 import { MENU_STYLES } from "./menu-styles";
+import { UserAvatar } from "./user-avatar";
 
 export interface UserMenuProps {
   name: string;
@@ -13,32 +22,43 @@ export interface UserMenuProps {
   roleLabel: string;
   /** Email or phone, shown under the name inside the menu. */
   contact?: string | null;
+  seed?: string;
   onSignOut: () => void;
-  /** Hide the name beside the avatar (the phone top bar). */
+  /** Hide the name beside the avatar (e.g. in the header top bar). */
   compact?: boolean;
   className?: string;
 }
 
-/** Initials avatar that opens the signed-in person's menu. */
-export function UserMenu({ name, roleLabel, contact, onSignOut, compact = false, className }: UserMenuProps) {
-  const initials = initialsFromName(name) || "?";
-
+/**
+ * Account menu trigger and dropdown displaying the user's Dicebear avatar.
+ */
+export function UserMenu({
+  name,
+  roleLabel,
+  contact,
+  seed,
+  onSignOut,
+  compact = false,
+  className,
+}: UserMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`Account menu for ${name}`}
         className={cn(
-          "pressable inline-flex h-11 shrink-0 items-center gap-2.5 rounded-full p-1 font-body text-charcoal hover:bg-white focus-visible:ring-4 focus-visible:ring-ember/30 data-[popup-open]:bg-white",
-          !compact && "pr-3",
+          "pressable inline-flex shrink-0 items-center justify-center rounded-full transition-transform hover:scale-105 focus-visible:ring-4 focus-visible:ring-ember/30",
+          compact
+            ? "size-9 p-0"
+            : "h-11 gap-2.5 p-1 pr-3 font-body text-charcoal hover:bg-white data-[popup-open]:bg-white",
           className,
         )}
       >
-        <span
-          aria-hidden="true"
-          className="flex size-9 items-center justify-center rounded-full bg-forest text-xs font-semibold tracking-wide text-white"
-        >
-          {initials}
-        </span>
+        <UserAvatar
+          name={name}
+          seed={seed}
+          size={compact ? 34 : 36}
+          className="ring-1 ring-black/10 dark:ring-white/20 shadow-sm"
+        />
         {!compact && (
           <>
             <span className="hidden min-w-0 flex-col text-left leading-tight xl:flex">
@@ -50,25 +70,42 @@ export function UserMenu({ name, roleLabel, contact, onSignOut, compact = false,
         )}
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className={MENU_STYLES.CONTENT}>
+      <DropdownMenuContent
+        align="end"
+        sideOffset={8}
+        className={cn(
+          MENU_STYLES.CONTENT,
+          "w-60 border-[1.5px] border-[#10251b] shadow-[4px_4px_0_#10251b]",
+        )}
+      >
         <div className="flex items-center gap-3 px-3 pt-2.5 pb-3">
-          <span
-            aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-forest text-sm font-semibold text-white"
-          >
-            {initials}
-          </span>
+          <UserAvatar name={name} seed={seed} size={40} className="ring-1 ring-black/10" />
           <div className="flex min-w-0 flex-col">
-            <p className="truncate text-sm font-semibold">{name}</p>
+            <p className="truncate text-sm font-bold text-charcoal">{name}</p>
             {contact && <p className="truncate text-xs text-stone">{contact}</p>}
-            <p className="mt-1 w-fit rounded-full bg-mint px-2 py-0.5 text-[0.6875rem] font-semibold text-mint-ink">
+            <span className="mt-1 w-fit rounded-full bg-mint px-2 py-0.5 text-[0.6875rem] font-bold text-mint-ink">
               {roleLabel}
-            </p>
+            </span>
           </div>
         </div>
-        <div aria-hidden="true" className="mx-2 mb-1 h-px bg-charcoal/5" />
-        <DropdownMenuItem onClick={onSignOut} className={cn(MENU_STYLES.ITEM, "font-semibold")}>
-          <LogOut className="size-4 text-stone" aria-hidden="true" />
+
+        <div aria-hidden="true" className="mx-2 mb-1 h-px bg-charcoal/10" />
+
+        <DropdownMenuLinkItem render={<Link href={ROUTES.SETTINGS} />} className={MENU_STYLES.ITEM}>
+          <Settings className="size-4 text-stone" aria-hidden="true" />
+          Settings
+        </DropdownMenuLinkItem>
+
+        <div aria-hidden="true" className="mx-2 my-1 h-px bg-charcoal/10" />
+
+        <DropdownMenuItem
+          onClick={onSignOut}
+          className={cn(
+            MENU_STYLES.ITEM,
+            "font-bold text-danger focus:bg-danger/10 focus:text-danger",
+          )}
+        >
+          <LogOut className="size-4 text-danger" aria-hidden="true" />
           Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
