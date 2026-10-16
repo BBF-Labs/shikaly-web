@@ -111,7 +111,7 @@ export function KioskStatus({
     <div className="flex flex-1 items-center justify-center px-4 py-10">
       <section
         aria-busy={pending || undefined}
-        className="flex w-full max-w-[25rem] flex-col items-center gap-3 rounded-[1.75rem] bg-white px-6 py-9 text-center shadow-[0_1px_2px_rgb(29_30_27/0.04)]"
+        className="flex w-full max-w-100 flex-col items-center gap-3 rounded-[1.75rem] bg-white px-6 py-9 text-center shadow-[0_1px_2px_rgb(29_30_27/0.04)]"
       >
         {pending && <LoaderCircle className="size-8 animate-spin text-ember" aria-hidden="true" />}
         <h1 className="font-display text-2xl font-extrabold tracking-tight">{title}</h1>

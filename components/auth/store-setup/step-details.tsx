@@ -116,7 +116,7 @@ export function StoreSetupDetailsStep({
                     active ? "bg-[#f15a24] text-white" : "bg-[#f1eee8] text-[#10251b]"
                   )}
                 >
-                  <Users className="size-4 stroke-[2]" aria-hidden="true" />
+                  <Users className="size-4 stroke-2" aria-hidden="true" />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex items-center justify-between gap-1 w-full">
@@ -193,7 +193,7 @@ export function StoreSetupDetailsStep({
                 placeholder={phoneRule?.example ?? "24 123 4567"}
                 className={cn(
                   "w-full bg-white",
-                  currentCountryObj?.flag ? "pl-[5.5rem] sm:pl-[5.75rem]" : "pl-16 sm:pl-[4.5rem]"
+                  currentCountryObj?.flag ? "pl-22 sm:pl-[5.75rem]" : "pl-16 sm:pl-[4.5rem]"
                 )}
                 {...register("phone")}
                 onChange={(e) => {

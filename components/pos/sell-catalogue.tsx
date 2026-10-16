@@ -220,7 +220,7 @@ function ProductTile({ product, expired, onAdd }: { product: IPosProduct; expire
       onClick={onAdd}
       aria-label={`${product.name}, ${formatGHS(product.price_minor)}${expired ? ", expired batch" : ""}`}
       className={cn(
-        "prod flex flex-col justify-between items-stretch w-full h-full min-h-[105px] rounded-[14px] bg-white border border-bg-3 p-3.5 text-left whitespace-normal font-normal transition-all hover:border-green hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none active:scale-[0.98]",
+        "prod flex flex-col justify-between items-stretch w-full h-full min-h-26.25 rounded-[14px] bg-white border border-bg-3 p-3.5 text-left whitespace-normal font-normal transition-all hover:border-green hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none active:scale-[0.98]",
         expired && "border-danger/40",
         outOfStock && "opacity-60",
       )}

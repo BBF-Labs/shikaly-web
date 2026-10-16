@@ -2,9 +2,7 @@
 
 import {
   CheckCircle2,
-  ChevronDown,
   Download,
-  TrendingUp,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
@@ -272,7 +270,7 @@ export function ReportsView({ onExportCsv }: ReportsViewProps) {
                 <td className="text-right font-medium text-muted px-6 py-4">{row.orders.toLocaleString()}</td>
                 <td className="text-right font-heading font-extrabold text-ink px-6 py-4">{formatGHS(row.amount * 100)}</td>
                 <td className="text-right px-6 py-4">
-                  <span className="chip chip-neutral font-bold inline-flex justify-center min-w-[3rem]">
+                  <span className="chip chip-neutral font-bold inline-flex justify-center min-w-12">
                     {row.share}%
                   </span>
                 </td>
