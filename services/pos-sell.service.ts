@@ -1,5 +1,7 @@
 import type {
   IApiEnvelope,
+  ICalculateCartRequest,
+  ICalculateCartResponse,
   IManagerApproval,
   IManagerApprovalRequest,
   IPosCheckoutRequest,
@@ -63,6 +65,14 @@ export async function resumeCartRequest(heldCartId: string): Promise<IPosHeldCar
   return res.data.data;
 }
 
+/** `POST /v1/pos/cart` — calculates item prices, discounts, line totals, and taxes for a cart. */
+export async function calculateCartRequest(
+  body: ICalculateCartRequest,
+): Promise<ICalculateCartResponse> {
+  const res = await Axios.post<IApiEnvelope<ICalculateCartResponse>>(POS_SELL_ENDPOINTS.cart, body);
+  return res.data.data;
+}
+
 /** `POST /v1/pos/checkout` — records the sale; the key makes a retried or synced sale land once. */
 export async function checkoutRequest({
   body,
@@ -71,7 +81,20 @@ export async function checkoutRequest({
   body: IPosCheckoutRequest;
   idempotencyKey: string;
 }): Promise<IPosSale> {
-  const res = await Axios.post<IApiEnvelope<IPosSale>>(POS_SELL_ENDPOINTS.checkout, body, {
+  const payload = {
+    ...body,
+    items:
+      body.items ??
+      body.lines?.map((line) => ({
+        product_id: line.product_id,
+        quantity: line.quantity,
+        unit_price_minor: line.unit_price_minor,
+        discount_minor: line.discount_minor,
+        tax_rate_bp: 0,
+        batch_id: null,
+      })),
+  };
+  const res = await Axios.post<IApiEnvelope<IPosSale>>(POS_SELL_ENDPOINTS.checkout, payload, {
     headers: { "Idempotency-Key": idempotencyKey },
   });
   return res.data.data;

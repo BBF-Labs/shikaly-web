@@ -131,7 +131,13 @@ export interface IPosHeldCart {
   held_at: string;
 }
 
-export type TPosPaymentMethod = "cash" | "momo" | "card";
+export type TPosPaymentMethod =
+  | "cash"
+  | "momo"
+  | "card"
+  | "mobile_money_manual"
+  | "paystack_card"
+  | "paystack_mobile_money";
 
 export interface IPosPayment {
   method: TPosPaymentMethod;
@@ -140,16 +146,71 @@ export interface IPosPayment {
   tendered_minor?: number;
   momo_network?: TMomoNetwork;
   /** The MoMo transaction ID the cashier read off the customer's confirmation. */
-  reference?: string;
+  reference?: string | null;
+}
+
+/** One item in a cart calculation request (`POST /v1/pos/cart`). */
+export interface ICalculateCartItem {
+  product_id: string;
+  quantity: number;
+  unit_price_minor?: number | null;
+  discount_minor?: number | null;
+  tax_rate_bp?: number | null;
+  batch_id?: string | null;
+}
+
+/** `POST /v1/pos/cart` request body. */
+export interface ICalculateCartRequest {
+  items: ICalculateCartItem[];
+  discount_minor?: number | null;
+  currency?: string | null;
+}
+
+export interface ICalculatedCartTaxDetail {
+  rate_bp: number;
+  amount_minor: number;
+}
+
+export interface ICalculatedCartLine {
+  product_id: string;
+  product_name: string;
+  sku: string;
+  unit: string;
+  batch_id: string | null;
+  quantity: number;
+  unit_price_minor: number;
+  discount_minor: number;
+  tax_rate_bp: number;
+  tax_minor: number;
+  tax_detail: ICalculatedCartTaxDetail | null;
+  total_minor: number;
+}
+
+/** `POST /v1/pos/cart` response data. */
+export interface ICalculateCartResponse {
+  lines: ICalculatedCartLine[];
+  subtotal_minor: number;
+  discount_minor: number;
+  tax_minor: number;
+  total_minor: number;
+  currency: string;
 }
 
 /** `POST /v1/pos/checkout`, sent with an `Idempotency-Key` header. */
 export interface IPosCheckoutRequest {
+  operation_id?: string;
+  branch_id?: string;
+  device_id?: string;
   /** Null in solo mode (no cash-drawer shift). */
   shift_id: string | null;
-  lines: IPosLinePayload[];
-  cart_discount_minor: number;
-  discount_override_ticket: string | null;
+  order_id?: string | null;
+  device_time?: string | null;
+  items?: ICalculateCartItem[];
+  lines?: IPosLinePayload[];
+  discount_minor?: number | null;
+  cart_discount_minor?: number;
+  currency?: string | null;
+  discount_override_ticket?: string | null;
   payments: IPosPayment[];
   /** Set when the sale was rung up offline and is being synced later. */
   offline_recorded_at?: string | null;

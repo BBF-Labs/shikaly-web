@@ -46,6 +46,34 @@ export const queryKeys = {
     heldCarts: () => [...queryKeys.sell.all, "held-carts"] as const,
     receipt: (receipt: string) => [...queryKeys.sell.all, "receipt", receipt] as const,
   },
+  inventory: {
+    all: ["inventory"] as const,
+    stock: (branchId?: string) => [...queryKeys.inventory.all, "stock", branchId ?? "all"] as const,
+    lowStock: (branchId?: string) => [...queryKeys.inventory.all, "low-stock", branchId ?? "all"] as const,
+    batches: (branchId?: string) => [...queryKeys.inventory.all, "batches", branchId ?? "all"] as const,
+  },
+  staff: {
+    all: ["staff"] as const,
+    list: (businessId?: string) => [...queryKeys.staff.all, "list", businessId ?? "all"] as const,
+    activity: (staffId: string) => [...queryKeys.staff.all, "activity", staffId] as const,
+  },
+  reports: {
+    all: ["reports"] as const,
+    dailySales: (filters?: Record<string, unknown>) => [...queryKeys.reports.all, "daily-sales", filters] as const,
+    stockValuation: (branchId?: string) => [...queryKeys.reports.all, "stock-valuation", branchId ?? "all"] as const,
+    cashierPerformance: (filters?: Record<string, unknown>) => [...queryKeys.reports.all, "cashier-performance", filters] as const,
+  },
+  settings: {
+    all: ["settings"] as const,
+    business: (businessId?: string) => [...queryKeys.settings.all, "business", businessId ?? ""] as const,
+  },
+  payments: {
+    all: ["payments"] as const,
+    subaccount: (provider?: string) => [...queryKeys.payments.all, "subaccount", provider ?? "default"] as const,
+    banks: (country?: string) => [...queryKeys.payments.all, "banks", country ?? "default"] as const,
+    resolveBank: (accountNumber: string, bankCode: string) => [...queryKeys.payments.all, "resolve-bank", accountNumber, bankCode] as const,
+    reconciliation: (date?: string) => [...queryKeys.payments.all, "reconciliation", date ?? "today"] as const,
+  },
   waitlist: {
     all: ["waitlist"] as const,
     stats: () => [...queryKeys.waitlist.all, "stats"] as const,

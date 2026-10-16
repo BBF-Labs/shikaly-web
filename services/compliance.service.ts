@@ -4,9 +4,10 @@ import type {
   IComplianceProfileRequest,
   IComplianceStatus,
   ISettlementAccountRequest,
+  ISubmitVerificationResponse,
   IUploadComplianceDocumentRequest,
 } from "@/interface";
-import { COMPLIANCE_ENDPOINTS, unwrapArray } from "@/lib";
+import { COMPLIANCE_ENDPOINTS, PAYMENTS_ENDPOINTS, unwrapArray } from "@/lib";
 import Axios from "@/utils/axios";
 
 /** `GET /v1/compliance/status` — the verification record of the business in scope. */
@@ -23,7 +24,7 @@ export async function saveComplianceProfileRequest(
   return res.data.data;
 }
 
-/** `PUT /v1/compliance/settlement-account` (planned) — sets where payouts land; needs a step-up ticket. */
+/** `POST /v1/payments/subaccount` — sets where payouts land; needs a step-up ticket. */
 export async function saveSettlementAccountRequest({
   body,
   stepUpTicket,
@@ -31,9 +32,15 @@ export async function saveSettlementAccountRequest({
   body: ISettlementAccountRequest;
   stepUpTicket: string;
 }): Promise<IComplianceStatus> {
-  const res = await Axios.put<IApiEnvelope<IComplianceStatus>>(
-    COMPLIANCE_ENDPOINTS.settlementAccount,
-    body,
+  const payload = {
+    account_name: body.account_name,
+    account_number: body.account_number,
+    settlement_bank: body.bank_code || body.momo_network || "bank",
+    provider: "paystack",
+  };
+  const res = await Axios.post<IApiEnvelope<IComplianceStatus>>(
+    PAYMENTS_ENDPOINTS.subaccount,
+    payload,
     { headers: { "X-Step-Up-Ticket": stepUpTicket } },
   );
   return res.data.data;
@@ -59,8 +66,18 @@ export async function uploadComplianceDocumentRequest({
   return res.data.data;
 }
 
-/** `POST /v1/compliance/review` — submits the completed draft for review. */
-export async function submitComplianceReviewRequest(): Promise<IComplianceStatus> {
-  const res = await Axios.post<IApiEnvelope<IComplianceStatus>>(COMPLIANCE_ENDPOINTS.review, {});
+/** `POST /v1/compliance/submit` — submits the completed draft for verification. */
+export async function submitComplianceReviewRequest(businessId?: string): Promise<IComplianceStatus> {
+  const res = await Axios.post<IApiEnvelope<IComplianceStatus>>(COMPLIANCE_ENDPOINTS.submit, {
+    business_id: businessId ?? "",
+  });
+  return res.data.data;
+}
+
+/** `POST /v1/compliance/submit` — submits verification for a business. */
+export async function submitComplianceVerificationRequest(businessId: string): Promise<ISubmitVerificationResponse> {
+  const res = await Axios.post<IApiEnvelope<ISubmitVerificationResponse>>(COMPLIANCE_ENDPOINTS.submit, {
+    business_id: businessId,
+  });
   return res.data.data;
 }

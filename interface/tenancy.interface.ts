@@ -26,6 +26,12 @@ export interface IBusinessMembership {
   branch_id: string | null;
   /** False until the store setup step has been saved. */
   setup_complete: boolean;
+  tax_pricing_mode?: string;
+  payment_collection_mode?: string;
+  vat_registered?: boolean;
+  vat_number?: string | null;
+  phone?: string | null;
+  email?: string | null;
 }
 
 export interface IBranch {

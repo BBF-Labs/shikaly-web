@@ -96,7 +96,7 @@ export default function ShiftClosePage() {
   const handleEndShift = () => {
     if (!shift.data || endShift.isPending) return;
     endShift.mutate(
-      { shift_id: shift.data.id },
+      { shift_id: shift.data.id, counted_cash_minor: shift.data.summary?.counted_cash_minor ?? totalMinor },
       {
         onSuccess: () => {
           // The till stays paired; only this cashier's session goes.

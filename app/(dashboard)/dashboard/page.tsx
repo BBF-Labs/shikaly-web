@@ -1,10 +1,12 @@
 "use client";
 
+import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { DashboardHome, type ISetupTask, type ITodaySummary, type TQuickActionId } from "@/components/dashboard";
 import { useProfileQuery } from "@/hooks/use-profile";
+import { useDailySalesReportQuery } from "@/hooks/use-reports";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { TMembershipRole } from "@/interface";
 import { ROUTES, SCOPE_ALL_VALUE, useScopeStore } from "@/lib";
@@ -45,7 +47,7 @@ const SETUP_TASKS: ISetupTask[] = [
     done: false,
   },
   {
-    id: PAYOUTS_TASK_ID,
+    id: "turn_on_payouts",
     title: "Turn on card & MoMo payouts",
     description: "Verify your business to settle Paystack payments to your bank.",
     done: false,
@@ -75,6 +77,22 @@ export default function DashboardPage() {
   const businesses = useBusinessesQuery();
   const profile = useProfileQuery();
   const branches = useBranchesQuery(businessId);
+
+  const dailySalesQuery = useDailySalesReportQuery(
+    branchId && branchId !== SCOPE_ALL_VALUE ? { branch_id: branchId } : {},
+  );
+
+  const todaySummary: ITodaySummary = useMemo(() => {
+    const records = dailySalesQuery.data;
+    if (!records || records.length === 0) return EMPTY_TODAY;
+    const latest = records[records.length - 1];
+    return {
+      salesMinor: latest.gross_sales_minor ?? 0,
+      orders: latest.sales_count ?? 0,
+      cashMinor: latest.cash_minor ?? 0,
+      momoMinor: latest.momo_minor ?? 0,
+    };
+  }, [dailySalesQuery.data]);
 
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const firstName = profile.data?.name.trim().split(/\s+/)[0] || "there";
@@ -129,7 +147,7 @@ export default function DashboardPage() {
       businessName={membership?.name ?? "Your shop"}
       scopeLabel={scopeLabel}
       role={membership?.role ?? "owner"}
-      today={EMPTY_TODAY}
+      today={todaySummary}
       tasks={SETUP_TASKS}
       showSetup={!!membership && SETUP_ROLES.includes(membership.role)}
       showPayouts={!!membership && PAYOUT_ROLES.includes(membership.role)}

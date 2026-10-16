@@ -76,7 +76,7 @@ export function useUploadComplianceDocumentMutation(businessId: string) {
 export function useSubmitComplianceReviewMutation(businessId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: submitComplianceReviewRequest,
+    mutationFn: () => submitComplianceReviewRequest(businessId),
     onSuccess: (status) => storeStatus(queryClient, businessId, status),
   });
 }

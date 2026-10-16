@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import type { TMembershipRole } from "@/interface";
+import type { IStaffInvitation, IStaffMember, TMembershipRole } from "@/interface";
 import { cn } from "@/lib/utils";
 
 export type TStaffTab = "staff" | "shifts";
@@ -18,14 +18,34 @@ export type TStaffTab = "staff" | "shifts";
 export interface StaffShiftsViewProps {
   role?: TMembershipRole;
   initialTab?: TStaffTab;
+  staff?: IStaffMember[];
+  invitations?: IStaffInvitation[];
+  isLoading?: boolean;
+  onInviteStaff?: (data: { name: string; role: string; phone: string; email?: string; branch_id?: string }) => Promise<unknown> | void;
 }
 
-export function StaffShiftsView({ initialTab = "staff" }: StaffShiftsViewProps) {
+const DEFAULT_STAFF: IStaffMember[] = [
+  { user_id: "s1", display_name: "Kwesi Boateng", role: "Manager", role_id: "r1", branch_id: "Osu Main", status: "active", has_pin: true, email: "kwesi@example.com", phone: "0244111222", title: "Store Manager", started_on: "2026-01-10" },
+  { user_id: "s2", display_name: "Efua Asante", role: "Cashier", role_id: "r2", branch_id: "Osu Main", status: "active", has_pin: true, email: "efua@example.com", phone: "0244222333", title: "Cashier", started_on: "2026-02-15" },
+  { user_id: "s3", display_name: "Yaw Owusu", role: "Cashier", role_id: "r3", branch_id: "East Legon", status: "active", has_pin: true, email: "yaw@example.com", phone: "0244333444", title: "Cashier", started_on: "2026-03-01" },
+  { user_id: "s4", display_name: "Kojo Mensah", role: "Stock clerk", role_id: "r4", branch_id: "Kumasi Adum", status: "active", has_pin: false, email: "kojo@example.com", phone: "0244444555", title: "Stock Clerk", started_on: "2026-04-12" },
+];
+
+export function StaffShiftsView({
+  initialTab = "staff",
+  staff: staffProp,
+  invitations: invitationsProp,
+  onInviteStaff,
+}: StaffShiftsViewProps) {
   const [activeTab, setActiveTab] = useState<TStaffTab>(initialTab);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
+  const staffList = staffProp && staffProp.length > 0 ? staffProp : DEFAULT_STAFF;
+  const pendingInvitesCount = invitationsProp?.length ?? 0;
+
   // Invite modal
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
+  const [inviteName, setInviteName] = useState("");
   const [invitePhone, setInvitePhone] = useState("");
   const [inviteRole, setInviteRole] = useState("cashier");
   const [inviteBranch, setInviteBranch] = useState("Osu Main");
@@ -42,7 +62,13 @@ export function StaffShiftsView({ initialTab = "staff" }: StaffShiftsViewProps) 
     e.preventDefault();
     if (!invitePhone.trim()) return;
     setInviteModalOpen(false);
+    onInviteStaff?.({
+      name: inviteName.trim() || "Staff Member",
+      phone: invitePhone.trim(),
+      role: inviteRole,
+    });
     showToast(`Invitation sent to ${invitePhone}`);
+    setInviteName("");
     setInvitePhone("");
   };
 
@@ -103,6 +129,11 @@ export function StaffShiftsView({ initialTab = "staff" }: StaffShiftsViewProps) 
             <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
               <Users className="size-4 text-forest" />
               <span>Team members</span>
+              {pendingInvitesCount > 0 && (
+                <span className="chip chip-warn text-[10px] font-bold">
+                  {pendingInvitesCount} pending
+                </span>
+              )}
             </h2>
             <p className="mt-1 text-xs text-charcoal-muted leading-relaxed">
               Roles control access permissions. Cashiers and stock clerks log in to the POS with a 4–6 digit PIN.
@@ -129,38 +160,27 @@ export function StaffShiftsView({ initialTab = "staff" }: StaffShiftsViewProps) 
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-charcoal/5">
-                  <tr className="hover:bg-sand/20">
-                    <td className="px-5 py-4 font-semibold text-charcoal">Kwesi Boateng</td>
-                    <td className="px-5 py-4 text-charcoal-muted">Manager</td>
-                    <td className="px-5 py-4">Osu Main</td>
-                    <td className="px-5 py-4 text-center">
-                      <span className="chip chip-ok font-bold">Set</span>
-                    </td>
-                  </tr>
-                  <tr className="hover:bg-sand/20">
-                    <td className="px-5 py-4 font-semibold text-charcoal">Efua Asante</td>
-                    <td className="px-5 py-4 text-charcoal-muted">Cashier</td>
-                    <td className="px-5 py-4">Osu Main</td>
-                    <td className="px-5 py-4 text-center">
-                      <span className="chip chip-ok font-bold">Set</span>
-                    </td>
-                  </tr>
-                  <tr className="hover:bg-sand/20">
-                    <td className="px-5 py-4 font-semibold text-charcoal">Yaw Owusu</td>
-                    <td className="px-5 py-4 text-charcoal-muted">Cashier</td>
-                    <td className="px-5 py-4">East Legon</td>
-                    <td className="px-5 py-4 text-center">
-                      <span className="chip chip-ok font-bold">Set</span>
-                    </td>
-                  </tr>
-                  <tr className="hover:bg-sand/20">
-                    <td className="px-5 py-4 font-semibold text-charcoal">Kojo Mensah</td>
-                    <td className="px-5 py-4 text-charcoal-muted">Stock clerk</td>
-                    <td className="px-5 py-4">Kumasi Adum</td>
-                    <td className="px-5 py-4 text-center">
-                      <span className="chip chip-warn font-bold">Pending</span>
-                    </td>
-                  </tr>
+                  {staffList.map((member) => (
+                    <tr key={member.user_id} className="hover:bg-sand/20">
+                      <td className="px-5 py-4 font-semibold text-charcoal">{member.display_name}</td>
+                      <td className="px-5 py-4 text-charcoal-muted capitalize">{member.role}</td>
+                      <td className="px-5 py-4">{member.branch_id || "All branches"}</td>
+                      <td className="px-5 py-4 text-center">
+                        <span
+                          className={cn(
+                            "chip font-bold",
+                            member.has_pin === true || member.has_pin === "true" || member.has_pin === "1"
+                              ? "chip-ok"
+                              : "chip-warn",
+                          )}
+                        >
+                          {member.has_pin === true || member.has_pin === "true" || member.has_pin === "1"
+                            ? "Set"
+                            : "Pending"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
