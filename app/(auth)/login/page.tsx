@@ -1,11 +1,13 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { toast } from "sonner";
 
 import { AuthBrandPanel, AuthSplitLayout, LoginForm } from "@/components/auth";
 import { useLoginMutation } from "@/hooks/use-auth";
+import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import type { IMfaPending, TLoginResult } from "@/interface";
 import {
   AUTH_ENDPOINTS,
@@ -27,9 +29,17 @@ function needsMfa(result: TLoginResult): result is IMfaPending {
  */
 export default function LoginPage() {
   const router = useRouter();
+  const hydrated = useIsHydrated();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const setTokens = useAuthStore((state) => state.setTokens);
   const setMfaTicket = useAuthStore((state) => state.setMfaTicket);
   const login = useLoginMutation();
+
+  useEffect(() => {
+    if (hydrated && isAuthenticated) {
+      router.replace(ROUTES.PORTAL);
+    }
+  }, [hydrated, isAuthenticated, router]);
 
   // Memoised on the error itself: `mapLoginError` mints a fresh support reference on every call.
   const error = useMemo(() => (login.error ? mapLoginError(login.error) : null), [login.error]);
@@ -57,6 +67,14 @@ export default function LoginPage() {
   const handlePasskeySignIn = () => {
     toast.info("Sign in with your password first — you can confirm with your passkey next.");
   };
+
+  if (hydrated && isAuthenticated) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-sand-light dark:bg-background">
+        <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
+      </div>
+    );
+  }
 
   return (
     <AuthSplitLayout

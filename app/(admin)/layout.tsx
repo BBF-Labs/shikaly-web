@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Building2,
+  LoaderCircle,
   LogOut,
   Shield,
   ShieldAlert,
@@ -23,9 +24,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { ROUTES, useAuthStore, useScopeStore } from "@/lib";
-import { cn, initialsFromName } from "@/lib/utils";
+import { initialsFromName } from "@/lib/utils";
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export default function AdminRouteGroupLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const hydrated = useIsHydrated();
@@ -61,7 +62,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     router.replace(ROUTES.SIGN_IN);
   };
 
-  if (!hydrated || (signedIn && profileQuery.isLoading)) {
+  // State 1: Hydrating or Unauthenticated -> Zero flash, clean loader while redirecting to sign-in
+  if (!hydrated || !isAuthenticated) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
+      </div>
+    );
+  }
+
+  // State 2: Authenticated, verifying IAM profile -> Clean layout skeleton with zero flash of unauthorized UI
+  if (profileQuery.isLoading) {
     return (
       <div className="flex min-h-screen flex-col bg-background">
         <header className="h-16 border-b border-border/60 px-6 flex items-center justify-between">
@@ -82,7 +93,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
-  if (signedIn && !profileQuery.isLoading && !isPlatformAdmin) {
+  // State 3: Authenticated, but lacking platform admin authorities -> Access Denied prompt
+  if (!isPlatformAdmin) {
     return (
       <div className="flex min-h-screen items-center justify-center p-4 bg-background">
         <Card className="max-w-md border border-stone/20 bg-card p-4 shadow-xl dark:border-border text-center">
@@ -112,6 +124,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
+  // State 4: Fully verified platform admin -> Render console frame and content
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       {/* Top Console Navigation Bar */}

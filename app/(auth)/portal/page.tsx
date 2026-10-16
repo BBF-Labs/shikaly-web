@@ -1,5 +1,6 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -54,6 +55,18 @@ export default function PortalPage() {
       router.replace(ROUTES.ADMIN);
     }
   }, [signedIn, businessesQuery.isLoading, businesses.length, isPlatformAdmin, router]);
+
+  // Prevent flash of portal UI while auth, businesses or platform admin checks are resolving
+  const isResolving = !hydrated || !isAuthenticated || businessesQuery.isLoading || profileQuery.isLoading;
+  const isRedirectingToAdmin = signedIn && !businessesQuery.isLoading && businesses.length === 0 && isPlatformAdmin;
+
+  if (isResolving || isRedirectingToAdmin) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-sand-light dark:bg-background">
+        <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
+      </div>
+    );
+  }
 
   const handleSelect = (business: IBusinessMembership) => {
     setPendingBusinessId(business.id);

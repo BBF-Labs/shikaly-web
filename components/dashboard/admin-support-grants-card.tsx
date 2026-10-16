@@ -285,9 +285,9 @@ export function AdminSupportGrantsCard({
           </div>
 
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" disabled={isSubmitting} />}>
+            <Button variant="outline" disabled={isSubmitting} onClick={() => setCreateOpen(false)}>
               Cancel
-            </DialogClose>
+            </Button>
             <Button
               variant="forest"
               disabled={isSubmitting || !businessId.trim() || !reason.trim()}
@@ -325,9 +325,9 @@ export function AdminSupportGrantsCard({
           )}
 
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" disabled={isSubmitting} />}>
+            <Button variant="outline" disabled={isSubmitting} onClick={() => setRevokeTarget(null)}>
               Keep Active
-            </DialogClose>
+            </Button>
             <Button
               variant="destructive"
               disabled={isSubmitting}

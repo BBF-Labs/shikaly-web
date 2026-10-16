@@ -418,9 +418,9 @@ export function AdminTenantsCard({
           </div>
 
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" disabled={isSubmitting} />}>
+            <Button variant="outline" disabled={isSubmitting} onClick={handleCloseModal}>
               Cancel
-            </DialogClose>
+            </Button>
             <Button
               variant={activeModal === "suspend" ? "destructive" : "forest"}
               disabled={isSubmitting || (activeModal === "suspend" && !reason.trim())}
