@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { BranchBadge } from "@/components/dashboard";
 import { BrandLockup } from "@/components/layout";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { cn, formatTime } from "@/lib/utils";
 
@@ -63,26 +64,34 @@ function ConnectionDot() {
   );
 }
 
-const HEADER_ACTION_CLASS =
-  "pressable inline-flex h-11 items-center gap-2 rounded-full bg-charcoal px-4 text-sm font-semibold text-white outline-none hover:bg-charcoal/90 focus-visible:ring-4 focus-visible:ring-charcoal/25 [&_svg]:size-4";
-
 /** A header action that runs something: "Lock". */
-export function KioskHeaderButton({ icon, children, ...props }: React.ComponentProps<"button"> & { icon?: React.ReactNode }) {
+export function KioskHeaderButton({ icon, children, className, ...props }: React.ComponentProps<typeof Button>) {
   return (
-    <button type="button" className={HEADER_ACTION_CLASS} {...props}>
-      {icon}
+    <Button
+      type="button"
+      variant="dark"
+      size="sm"
+      icon={icon}
+      className={cn("h-10 rounded-[12px] px-3.5 text-sm", className)}
+      {...props}
+    >
       {children}
-    </button>
+    </Button>
   );
 }
 
 /** A header action that navigates: "Back to till". */
-export function KioskHeaderLink({ icon, children, ...props }: React.ComponentProps<typeof Link> & { icon?: React.ReactNode }) {
+export function KioskHeaderLink({ icon, children, className, ...props }: React.ComponentProps<typeof ButtonLink>) {
   return (
-    <Link className={cn(HEADER_ACTION_CLASS, "bg-white text-charcoal ring-1 ring-charcoal/10 hover:bg-sand")} {...props}>
-      {icon}
+    <ButtonLink
+      variant="outline"
+      size="sm"
+      icon={icon}
+      className={cn("h-10 rounded-[12px] bg-white px-3.5 text-sm text-charcoal ring-1 ring-charcoal/10 hover:bg-sand", className)}
+      {...props}
+    >
       {children}
-    </Link>
+    </ButtonLink>
   );
 }
 
@@ -121,12 +130,12 @@ export function PosKioskFrame({ branchName, terminalName, actions, children, cla
   return (
     <div className="flex min-h-dvh flex-col bg-cream font-body text-charcoal print:min-h-0 print:bg-white">
       <header className="sticky top-0 z-30 border-b border-charcoal/5 bg-cream/95 backdrop-blur-md print:hidden">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:py-2.5 sm:px-6">
           <BrandLockup size="sm" href="" />
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
             {branchName && <BranchBadge branchName={branchName} className="h-9" />}
             {terminalName && (
-              <span className="inline-flex h-9 max-w-full min-w-0 items-center gap-2 rounded-full bg-white px-3 text-sm font-semibold ring-1 ring-charcoal/5">
+              <span className="inline-flex h-9 max-w-full min-w-0 items-center gap-2 rounded-[10px] bg-white px-3 text-sm font-semibold ring-1 ring-charcoal/5">
                 <MonitorSmartphone className="size-4 shrink-0 text-stone" aria-hidden="true" />
                 <span className="truncate">{terminalName}</span>
               </span>
@@ -139,7 +148,7 @@ export function PosKioskFrame({ branchName, terminalName, actions, children, cla
           </div>
         </div>
       </header>
-      <main id="main-content" className={cn("flex flex-1 flex-col", className)}>
+      <main id="main-content" className={cn("flex flex-1 flex-col justify-center", className)}>
         {children}
       </main>
     </div>

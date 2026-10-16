@@ -3,7 +3,9 @@
 import { EyeOff, Minus, Plus } from "lucide-react";
 import { useState } from "react";
 
-import { Eyebrow, NoticeBanner, PillButton } from "@/components/auth";
+import { Eyebrow, NoticeBanner } from "@/components/auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   type IDenomination,
   type TCashCount,
@@ -37,9 +39,6 @@ function denominationName(denomination: IDenomination): string {
   return `${value} ${denomination.kind}s`;
 }
 
-const STEP_CLASS =
-  "pressable flex size-12 shrink-0 items-center justify-center rounded-xl bg-sand text-charcoal outline-none hover:bg-ember-soft focus-visible:ring-4 focus-visible:ring-ember/30 disabled:opacity-40";
-
 function CountRow({
   denomination,
   quantity,
@@ -62,7 +61,7 @@ function CountRow({
           aria-hidden="true"
           className={cn(
             "inline-flex h-9 min-w-[4.75rem] items-center justify-center rounded-lg px-2 font-display text-base font-extrabold tracking-tight",
-            denomination.kind === "note" ? "bg-mint text-mint-ink" : "rounded-full bg-ember-soft text-charcoal",
+            denomination.kind === "note" ? "bg-mint text-mint-ink" : "rounded-[8px] bg-ember-soft text-charcoal",
           )}
         >
           {denominationLabel(denomination.value_minor)}
@@ -70,16 +69,18 @@ function CountRow({
         <span className="sr-only">{name}</span>
       </label>
       <div className="flex items-center gap-1.5 justify-self-end sm:justify-self-start">
-        <button
+        <Button
           type="button"
-          className={STEP_CLASS}
+          variant="secondary"
+          size="icon"
+          className="size-12 rounded-xl bg-sand text-charcoal hover:bg-ember-soft"
           disabled={disabled || quantity <= 0}
           aria-label={`One fewer ${name}`}
           onClick={() => onChange(quantity - 1)}
         >
           <Minus className="size-5" aria-hidden="true" />
-        </button>
-        <input
+        </Button>
+        <Input
           id={inputId}
           type="text"
           inputMode="numeric"
@@ -91,17 +92,19 @@ function CountRow({
           maxLength={String(MAX_DENOMINATION_QUANTITY).length}
           onChange={(event) => onChange(Number(event.target.value.replace(/\D/g, "") || "0"))}
           onFocus={(event) => event.target.select()}
-          className="h-12 w-16 rounded-xl bg-white text-center font-display text-xl font-extrabold tabular-nums ring-1 ring-charcoal/10 outline-none placeholder:text-charcoal/25 focus-visible:ring-2 focus-visible:ring-ember sm:w-20"
+          className="h-12 w-16 rounded-xl bg-white text-center font-display text-xl font-extrabold tabular-nums sm:w-20"
         />
-        <button
+        <Button
           type="button"
-          className={STEP_CLASS}
+          variant="secondary"
+          size="icon"
+          className="size-12 rounded-xl bg-sand text-charcoal hover:bg-ember-soft"
           disabled={disabled || quantity >= MAX_DENOMINATION_QUANTITY}
           aria-label={`One more ${name}`}
           onClick={() => onChange(quantity + 1)}
         >
           <Plus className="size-5" aria-hidden="true" />
-        </button>
+        </Button>
       </div>
       <p
         className={cn(
@@ -222,18 +225,18 @@ export function CashCountForm({
                 Submit {formatGHS(totalMinor)} as your count? You can&apos;t change it after.
               </p>
               <div className="flex gap-2">
-                <PillButton variant="outline" size="md" className="sm:w-auto" disabled={pending} onClick={() => setConfirming(false)}>
+                <Button type="button" variant="outline" size="default" className="sm:w-auto" disabled={pending} onClick={() => setConfirming(false)}>
                   Keep counting
-                </PillButton>
-                <PillButton size="md" className="sm:w-auto" pending={pending} onClick={onSubmit} autoFocus>
+                </Button>
+                <Button type="button" variant="accent" size="default" className="sm:w-auto" pending={pending} onClick={onSubmit} autoFocus>
                   Submit count
-                </PillButton>
+                </Button>
               </div>
             </div>
           ) : (
-            <PillButton className="sm:w-auto sm:min-w-56" onClick={() => setConfirming(true)} arrow>
+            <Button variant="accent" size="default" className="sm:w-auto sm:min-w-56" onClick={() => setConfirming(true)} arrow>
               Review and submit
-            </PillButton>
+            </Button>
           )}
         </div>
         {error && (

@@ -3,7 +3,9 @@
 import { MapPin, Store } from "lucide-react";
 import { useState } from "react";
 
-import { FormField, NoticeBanner, PillButton, TextInput, fieldErrorId } from "@/components/auth";
+import { FormField, NoticeBanner, fieldErrorId } from "@/components/auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 const CARD_CLASS =
@@ -14,7 +16,7 @@ function StepHeading({ icon, title, description }: { icon: React.ReactNode; titl
     <div className="flex flex-col items-center gap-2 text-center">
       <span
         aria-hidden="true"
-        className="flex size-14 items-center justify-center rounded-full bg-mint text-mint-ink [&_svg]:size-6"
+        className="flex size-14 items-center justify-center rounded-2xl bg-mint text-mint-ink [&_svg]:size-6"
       >
         {icon}
       </span>
@@ -58,12 +60,12 @@ export function KioskBusinessCodeForm({ defaultCode = "", onSubmit, pending, err
         }}
       >
         <FormField label="Business code" htmlFor="business-code" error={fieldError}>
-          <TextInput
+          <Input
             id="business-code"
             name="business_code"
             value={code}
             onChange={(event) => setCode(event.target.value.toUpperCase())}
-            invalid={!!fieldError}
+            aria-invalid={!!fieldError}
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
@@ -77,9 +79,9 @@ export function KioskBusinessCodeForm({ defaultCode = "", onSubmit, pending, err
           </p>
         </FormField>
         {error && <NoticeBanner live>{error}</NoticeBanner>}
-        <PillButton type="submit" pending={pending} arrow>
+        <Button type="submit" variant="accent" size="lg" className="h-14 w-full rounded-[14px] text-base font-bold" pending={pending} arrow>
           Continue
-        </PillButton>
+        </Button>
       </form>
       {footer && <div className="mt-6 flex flex-col items-center gap-2 text-sm">{footer}</div>}
     </section>
@@ -101,19 +103,19 @@ export function KioskBranchPicker({ businessName, branches, onSelect, footer }: 
       <ul className="mt-7 flex flex-col gap-2.5">
         {branches.map((branch) => (
           <li key={branch.id}>
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="lg"
               onClick={() => onSelect(branch.id)}
-              className={cn(
-                "pressable flex min-h-16 w-full items-center gap-3 rounded-2xl bg-sand px-4 text-left outline-none hover:bg-ember-soft/60 focus-visible:ring-4 focus-visible:ring-ember/30",
-              )}
+              className="flex min-h-16 w-full items-center justify-start gap-3 rounded-2xl bg-sand px-4 text-left border-transparent hover:border-ink hover:bg-ember-soft/60"
             >
               <MapPin className="size-5 shrink-0 text-ember" aria-hidden="true" />
               <span className="flex-1 font-display text-lg font-extrabold tracking-tight">{branch.name}</span>
               {branch.is_main && (
-                <span className="rounded-full bg-mint px-2.5 py-0.5 text-xs font-semibold text-mint-ink">Main</span>
+                <span className="rounded-[6px] bg-mint px-2 py-0.5 text-xs font-semibold text-mint-ink">Main</span>
               )}
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

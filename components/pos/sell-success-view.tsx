@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, CloudOff, Printer, ShoppingCart } from "lucide-react";
 import { useEffect, useRef } from "react";
 
+import { Button } from "@/components/ui/button";
 import type { IPosSale } from "@/interface";
 import { EASINGS } from "@/lib";
 import { formatGHS } from "@/lib/utils";
@@ -97,27 +98,31 @@ export function SellSuccessView({ sale, pendingSync, durationMs, onPrint, onNewS
             </dl>
           )}
           <div className="flex flex-col gap-2 sm:flex-row">
-            <button
+            <Button
               ref={newSaleRef}
               type="button"
+              variant="accent"
+              size="lg"
               onClick={onNewSale}
               aria-keyshortcuts="N"
-              className="pressable inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-ember px-6 text-base font-bold text-white outline-none hover:bg-ember-hover focus-visible:ring-4 focus-visible:ring-white/40"
+              className="h-14 flex-1 rounded-[14px] text-base font-bold"
+              icon={<ShoppingCart className="size-5" aria-hidden="true" />}
             >
-              <ShoppingCart className="size-5" aria-hidden="true" />
               New sale
               <SellKbd className="hidden bg-white/20 text-white ring-white/30 lg:inline-flex">N</SellKbd>
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="outline"
+              size="lg"
               onClick={onPrint}
               aria-keyshortcuts="P"
-              className="pressable inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-white px-6 text-base font-bold text-charcoal outline-none hover:bg-sand focus-visible:ring-4 focus-visible:ring-white/40"
+              className="h-14 flex-1 rounded-[14px] text-base font-bold"
+              icon={<Printer className="size-5" aria-hidden="true" />}
             >
-              <Printer className="size-5" aria-hidden="true" />
               Print receipt
               <SellKbd className="hidden lg:inline-flex">P</SellKbd>
-            </button>
+            </Button>
           </div>
         </motion.section>
 

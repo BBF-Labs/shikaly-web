@@ -3,7 +3,9 @@
 import { CheckCircle2, Minus, Plus, RotateCcw, Search, ShieldCheck } from "lucide-react";
 import { useId, useRef, useState } from "react";
 
-import { NoticeBanner, PillButton, RequestErrorBanner } from "@/components/auth";
+import { NoticeBanner, RequestErrorBanner } from "@/components/auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import type { IPosSale, TPosPaymentMethod } from "@/interface";
 import { refundLineAmount, type TRefundDecision } from "@/lib";
 import { cn, formatDateTime, formatGHS } from "@/lib/utils";
@@ -96,9 +98,9 @@ export function RefundDialog({
             {result.refundNumber}
             {result.approvedBy && ` · approved by ${result.approvedBy}`}
           </p>
-          <PillButton variant="dark" onClick={onClose} className="mt-2 sm:w-auto sm:px-10">
+          <Button variant="dark" size="lg" onClick={onClose} className="mt-2 sm:w-auto sm:px-10">
             Done
-          </PillButton>
+          </Button>
         </div>
       ) : (
         <div className="flex flex-col gap-4">
@@ -118,7 +120,7 @@ export function RefundDialog({
               Receipt number
             </label>
             <div className="flex gap-2">
-              <input
+              <Input
                 ref={numberRef}
                 id={numberId}
                 value={receiptNumber}
@@ -126,11 +128,11 @@ export function RefundDialog({
                 placeholder="e.g. OSU-000101"
                 autoComplete="off"
                 disabled={!blocked.allowed}
-                className="h-12 min-w-0 flex-1 rounded-xl bg-white px-3.5 font-mono text-base uppercase ring-1 ring-charcoal/10 outline-none placeholder:normal-case focus-visible:ring-2 focus-visible:ring-ember disabled:opacity-60"
+                className="h-12 min-w-0 flex-1 rounded-[12px] font-mono text-base uppercase"
               />
-              <PillButton type="submit" variant="dark" size="md" className="h-12 w-auto px-5" pending={lookupPending} disabled={!blocked.allowed} icon={<Search aria-hidden="true" />}>
+              <Button type="submit" variant="dark" size="default" className="h-12 w-auto px-5" pending={lookupPending} disabled={!blocked.allowed} icon={<Search aria-hidden="true" />}>
                 Find
-              </PillButton>
+              </Button>
             </div>
           </form>
           <RequestErrorBanner error={lookupError ? { title: "Receipt not found", messages: [lookupError] } : null} />
@@ -155,26 +157,30 @@ export function RefundDialog({
                           </p>
                         </div>
                         {max > 0 ? (
-                          <div role="group" aria-label={`Return quantity for ${line.name}`} className="flex items-center gap-1 rounded-full bg-sand p-0.5">
-                            <button
+                          <div role="group" aria-label={`Return quantity for ${line.name}`} className="flex items-center gap-1 rounded-[10px] bg-sand p-0.5">
+                            <Button
                               type="button"
+                              variant="outline"
+                              size="icon-xs"
                               onClick={() => setQuantity(line.id, quantity - 1, max)}
                               disabled={quantity <= 0}
                               aria-label={`Return one less ${line.name}`}
-                              className="pressable inline-flex size-12 items-center justify-center rounded-full bg-white outline-none focus-visible:ring-4 focus-visible:ring-ember/30 disabled:opacity-40"
+                              className="size-8 rounded-[8px] bg-white text-charcoal ring-1 ring-charcoal/5"
                             >
                               <Minus className="size-4" aria-hidden="true" />
-                            </button>
+                            </Button>
                             <span className="min-w-8 text-center font-display text-lg font-extrabold tabular-nums">{quantity}</span>
-                            <button
+                            <Button
                               type="button"
+                              variant="outline"
+                              size="icon-xs"
                               onClick={() => setQuantity(line.id, quantity + 1, max)}
                               disabled={quantity >= max}
                               aria-label={`Return one more ${line.name}`}
-                              className="pressable inline-flex size-12 items-center justify-center rounded-full bg-white outline-none focus-visible:ring-4 focus-visible:ring-ember/30 disabled:opacity-40"
+                              className="size-8 rounded-[8px] bg-white text-charcoal ring-1 ring-charcoal/5"
                             >
                               <Plus className="size-4" aria-hidden="true" />
-                            </button>
+                            </Button>
                           </div>
                         ) : (
                           <span className="text-xs font-semibold text-stone">Refunded</span>
@@ -189,18 +195,16 @@ export function RefundDialog({
                 <legend className="mb-2 text-sm font-semibold">Reason</legend>
                 <div className="flex flex-wrap gap-2">
                   {REFUND_REASONS.map((option) => (
-                    <button
+                    <Button
                       key={option}
                       type="button"
                       aria-pressed={reason === option}
+                      variant={reason === option ? "dark" : "outline"}
                       onClick={() => setReason(option)}
-                      className={cn(
-                        "pressable min-h-11 rounded-full px-4 text-sm font-semibold outline-none focus-visible:ring-4 focus-visible:ring-ember/30",
-                        reason === option ? "bg-charcoal text-white" : "bg-white ring-1 ring-charcoal/10 hover:bg-sand",
-                      )}
+                      className="min-h-11 rounded-[10px] px-4 text-sm font-semibold"
                     >
                       {option}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </fieldset>
@@ -209,19 +213,17 @@ export function RefundDialog({
                 <legend className="mb-2 text-sm font-semibold">Refund by</legend>
                 <div role="radiogroup" className="grid grid-cols-2 gap-2">
                   {(["cash", "momo"] as const).map((option) => (
-                    <button
+                    <Button
                       key={option}
                       type="button"
                       role="radio"
                       aria-checked={method === option}
+                      variant={method === option ? "dark" : "outline"}
                       onClick={() => setMethod(option)}
-                      className={cn(
-                        "pressable h-12 rounded-2xl text-sm font-semibold outline-none focus-visible:ring-4 focus-visible:ring-ember/30",
-                        method === option ? "bg-charcoal text-white" : "bg-white ring-1 ring-charcoal/10 hover:bg-sand",
-                      )}
+                      className="h-12 rounded-[12px] text-sm font-semibold"
                     >
                       {option === "cash" ? "Cash from the drawer" : "MoMo"}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </fieldset>
@@ -235,14 +237,16 @@ export function RefundDialog({
               )}
               <RequestErrorBanner error={submitError ? { title: "The refund didn't go through", messages: [submitError] } : null} />
 
-              <PillButton
-                variant="primary"
+              <Button
+                variant="accent"
+                size="lg"
+                className="h-14 w-full rounded-[14px] text-base font-bold"
                 onClick={submit}
                 pending={submitPending}
                 disabled={selected.length === 0 || !reason || !decision.allowed}
               >
                 {amountMinor > 0 ? `Refund ${formatGHS(amountMinor)}` : "Choose items to refund"}
-              </PillButton>
+              </Button>
             </>
           )}
         </div>

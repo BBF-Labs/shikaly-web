@@ -1,6 +1,6 @@
 import { ArrowLeft, KeyRound, TriangleAlert } from "lucide-react";
 
-import { PillButton, PillButtonLink } from "@/components/auth";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { ROUTES } from "@/lib";
 
 export interface SellShiftGateProps {
@@ -17,12 +17,12 @@ export interface SellShiftGateProps {
 export function SellShiftGate({ state, cashierName, branchName, message, onRetry, retrying }: SellShiftGateProps) {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-cream p-4 font-body text-charcoal">
-      <div className="flex w-full max-w-md flex-col gap-5 rounded-[2rem] bg-white p-6 text-center ring-1 ring-charcoal/5 sm:p-8">
-        <span className="mx-auto flex size-16 items-center justify-center rounded-3xl bg-ember-soft text-ember">
+      <div className="flex w-full max-w-md flex-col gap-5 rounded-[16px] border-[1.5px] border-ink bg-white p-6 text-center shadow-[4px_4px_0_var(--ink)] sm:p-8">
+        <span className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-ember-soft text-ember border border-border">
           {state === "error" ? <TriangleAlert className="size-8" aria-hidden="true" /> : <KeyRound className="size-8" aria-hidden="true" />}
         </span>
         <div className="flex flex-col gap-2">
-          <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl text-ink">
             {state === "error" ? "We couldn't check your shift" : "Open a shift to start selling"}
           </h1>
           <p className="text-sm leading-relaxed text-stone">
@@ -34,21 +34,21 @@ export function SellShiftGate({ state, cashierName, branchName, message, onRetry
         <div className="flex flex-col gap-2">
           {state === "error" ? (
             <>
-              <PillButton onClick={onRetry} pending={retrying}>
+              <Button onClick={onRetry} pending={retrying} size="lg" variant="accent" className="w-full">
                 Try again
-              </PillButton>
-              <PillButtonLink href={ROUTES.POS_SHIFT_OPEN} variant="outline" arrow>
+              </Button>
+              <ButtonLink href={ROUTES.POS_SHIFT_OPEN} variant="outline" size="lg" className="w-full" arrow>
                 Open a shift
-              </PillButtonLink>
+              </ButtonLink>
             </>
           ) : (
-            <PillButtonLink href={ROUTES.POS_SHIFT_OPEN} arrow>
+            <ButtonLink href={ROUTES.POS_SHIFT_OPEN} variant="accent" size="lg" className="w-full" arrow>
               Open a shift
-            </PillButtonLink>
+            </ButtonLink>
           )}
-          <PillButtonLink href={ROUTES.DASHBOARD} variant="outline" icon={<ArrowLeft aria-hidden="true" />}>
+          <ButtonLink href={ROUTES.DASHBOARD} variant="outline" size="lg" className="w-full" icon={<ArrowLeft aria-hidden="true" />}>
             Back to the dashboard
-          </PillButtonLink>
+          </ButtonLink>
         </div>
       </div>
     </main>
@@ -63,7 +63,7 @@ export function SellSkeleton() {
       <div className="grid flex-1 gap-4 p-4 md:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-3">
           <div className="h-14 animate-pulse rounded-2xl bg-white/80" />
-          <div className="h-11 w-2/3 animate-pulse rounded-full bg-white/70" />
+          <div className="h-11 w-2/3 animate-pulse rounded-[10px] bg-white/70" />
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }, (_, index) => (
               <div key={index} className="h-30 animate-pulse rounded-2xl bg-white/70" />

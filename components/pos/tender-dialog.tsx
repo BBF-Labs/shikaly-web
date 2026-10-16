@@ -3,7 +3,9 @@
 import { Banknote, CreditCard, Smartphone, Wallet } from "lucide-react";
 import { useId, useRef, useState } from "react";
 
-import { PillButton, RequestErrorBanner } from "@/components/auth";
+import { RequestErrorBanner } from "@/components/auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import type { IPosPayment, TMomoNetwork, TPosPaymentMethod } from "@/interface";
 import { changeDue, pressAmountKey, quickTenderAmounts } from "@/lib";
 import { cn, formatGHS } from "@/lib/utils";
@@ -111,28 +113,38 @@ export function TenderDialog({
             <p className="font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">{formatGHS(totalMinor)}</p>
           </div>
 
-          <div role="radiogroup" aria-label="Payment method" className="grid grid-cols-3 gap-2">
+          <div role="radiogroup" aria-label="Payment method" className="grid grid-cols-3 gap-2.5">
             {METHODS.map((option) => {
               const disabled = option.value === "card" && !cardEnabled;
               const active = method === option.value;
               return (
-                <button
+                <Button
                   key={option.value}
                   type="button"
                   role="radio"
                   aria-checked={active}
                   aria-disabled={disabled || undefined}
                   aria-describedby={disabled ? "tender-card-hint" : undefined}
+                  variant={
+                    active
+                      ? option.value === "cash"
+                        ? "forest"
+                        : option.value === "momo"
+                          ? "accent"
+                          : "outline"
+                      : "outline"
+                  }
+                  disabled={disabled}
                   onClick={() => !disabled && setMethod(option.value)}
                   className={cn(
-                    "pressable flex h-16 flex-col items-center justify-center gap-1 rounded-2xl text-sm font-semibold outline-none focus-visible:ring-4 focus-visible:ring-ember/30 [&_svg]:size-5",
-                    active ? "bg-ember text-white" : "bg-white text-charcoal ring-1 ring-charcoal/10 hover:bg-sand",
-                    disabled && "cursor-not-allowed bg-sand text-stone/70 ring-0 hover:bg-sand",
+                    "flex h-16 flex-col items-center justify-center gap-1 rounded-2xl text-sm font-bold [&_svg]:size-5",
+                    !active && !disabled && "bg-white text-charcoal",
+                    disabled && "cursor-not-allowed bg-sand text-stone/50 border-stone/20 pointer-events-none",
                   )}
                 >
                   {option.icon}
                   {option.label}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -146,18 +158,16 @@ export function TenderDialog({
             <>
               <div className="grid grid-cols-2 gap-2" role="group" aria-label="Quick amounts">
                 {quickTenderAmounts(totalMinor).map((amount, index) => (
-                  <button
+                  <Button
                     key={amount}
                     type="button"
+                    variant={tenderedMinor === amount ? "dark" : "outline"}
                     onClick={() => setTenderedMinor(amount)}
                     aria-pressed={tenderedMinor === amount}
-                    className={cn(
-                      "pressable h-13 rounded-2xl text-base font-bold tabular-nums outline-none focus-visible:ring-4 focus-visible:ring-ember/30",
-                      tenderedMinor === amount ? "bg-charcoal text-white" : "bg-white ring-1 ring-charcoal/10 hover:bg-sand",
-                    )}
+                    className="h-13 rounded-2xl text-base font-bold tabular-nums"
                   >
                     {index === 0 ? `Exact ${formatGHS(amount)}` : formatGHS(amount)}
-                  </button>
+                  </Button>
                 ))}
               </div>
               <dl className="grid grid-cols-2 gap-2" aria-live="polite">
@@ -177,31 +187,29 @@ export function TenderDialog({
             <div className="flex flex-col gap-3">
               <div role="radiogroup" aria-label="MoMo network" className="grid grid-cols-3 gap-2">
                 {MOMO_NETWORKS.map((option) => (
-                  <button
+                  <Button
                     key={option.value}
                     type="button"
                     role="radio"
                     aria-checked={network === option.value}
+                    variant={network === option.value ? "accent" : "outline"}
                     onClick={() => setNetwork(option.value)}
-                    className={cn(
-                      "pressable h-12 rounded-2xl text-sm font-semibold outline-none focus-visible:ring-4 focus-visible:ring-ember/30",
-                      network === option.value ? "bg-charcoal text-white" : "bg-white ring-1 ring-charcoal/10 hover:bg-sand",
-                    )}
+                    className="flex h-12 items-center justify-center rounded-[12px] text-sm font-bold"
                   >
                     {option.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
               <label htmlFor={referenceId} className="text-sm font-semibold">
                 Transaction ID from the customer&apos;s confirmation
               </label>
-              <input
+              <Input
                 id={referenceId}
                 value={reference}
                 onChange={(event) => setReference(event.target.value.toUpperCase())}
                 autoComplete="off"
                 placeholder="e.g. 7841203356"
-                className="h-12 w-full rounded-xl bg-white px-3.5 font-mono text-base tracking-wide ring-1 ring-charcoal/10 outline-none focus-visible:ring-2 focus-visible:ring-ember"
+                className="h-12 rounded-[12px] font-mono text-base tracking-wide uppercase"
               />
               <p className="text-xs text-stone">
                 Check the customer&apos;s MoMo message shows {formatGHS(totalMinor)} paid to your number before confirming.
@@ -219,14 +227,16 @@ export function TenderDialog({
             </div>
           )}
           <RequestErrorBanner error={error ? { title: "The sale didn't go through", messages: [error] } : null} />
-          <PillButton
+          <Button
             onClick={confirm}
             disabled={!ready}
             pending={pending}
-            className="h-16 text-lg"
+            size="lg"
+            variant="accent"
+            className="h-16 rounded-[14px] text-lg font-bold w-full"
           >
             {method === "momo" ? "Confirm MoMo received" : cashReady ? "Complete sale" : `Enter at least ${formatGHS(totalMinor)}`}
-          </PillButton>
+          </Button>
         </div>
       </div>
     </SellDialog>

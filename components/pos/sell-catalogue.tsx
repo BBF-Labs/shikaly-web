@@ -3,6 +3,8 @@
 import { PackageSearch, ScanBarcode, Search, X } from "lucide-react";
 import { useRef } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import type { IPosProduct } from "@/interface";
 import { ALL_FILTER_VALUE, cn, formatGHS } from "@/lib/utils";
 
@@ -90,8 +92,7 @@ export function SellCatalogue({
   return (
     <section aria-label="Products" className="flex min-h-0 flex-1 flex-col gap-3 print:hidden">
       <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-        <input
+        <Input
           ref={searchRef}
           type="search"
           data-scanner="allow"
@@ -104,21 +105,24 @@ export function SellCatalogue({
           placeholder="Search or scan a barcode (scanner ready)"
           autoComplete="off"
           enterKeyHint="search"
-          className="h-12 w-full rounded-xl border border-bg-3 bg-white pr-28 pl-10 text-sm font-medium text-ink shadow-xs outline-none placeholder:text-muted focus:border-ink focus:shadow-[3px_3px_0_var(--ink)] [&::-webkit-search-cancel-button]:hidden"
+          leftIcon={<Search className="size-4 text-muted" aria-hidden="true" />}
+          className="h-12 w-full rounded-[12px] pr-28 text-sm font-medium [&::-webkit-search-cancel-button]:hidden"
         />
         <div className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-2">
           {search ? (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={() => {
                 onSearchChange("");
                 searchRef.current?.focus();
               }}
               aria-label="Clear search"
-              className="pressable inline-flex size-9 items-center justify-center rounded-full text-muted outline-none hover:bg-bg-2 focus-visible:ring-2 focus-visible:ring-accent"
+              className="size-8 rounded-[8px] text-muted hover:bg-bg-2"
             >
               <X className="size-4" aria-hidden="true" />
-            </button>
+            </Button>
           ) : (
             <span className="hidden items-center gap-1.5 text-xs text-muted sm:flex">
               <ScanBarcode className="size-4" aria-hidden="true" />
@@ -132,20 +136,20 @@ export function SellCatalogue({
         {chips.map((category) => {
           const active = category === activeCategory;
           return (
-            <button
+            <Button
               key={category}
               type="button"
+              variant={active ? "forest" : "outline"}
+              size="sm"
               aria-pressed={active}
               onClick={() => onCategoryChange(category)}
               className={cn(
-                "pressable h-9 shrink-0 rounded-full px-3.5 text-xs font-bold whitespace-nowrap outline-none transition-all",
-                active
-                  ? "bg-green-deep text-white shadow-xs"
-                  : "bg-white text-ink border border-bg-3 hover:border-ink",
+                "h-9 shrink-0 px-3.5 text-xs font-bold whitespace-nowrap",
+                active && "bg-green-deep border-green-deep text-white",
               )}
             >
               {category === ALL_FILTER_VALUE ? "All" : category}
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -154,9 +158,15 @@ export function SellCatalogue({
         <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl bg-alert-soft px-4 py-3 text-sm font-medium text-alert-ink">
           <span>{error}</span>
           {onRetry && (
-            <button type="button" onClick={onRetry} className="pressable min-h-10 rounded-full bg-white px-4 font-semibold outline-none focus-visible:ring-4 focus-visible:ring-alert-ink/20">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onRetry}
+              className="min-h-9 bg-white"
+            >
               Retry
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -203,13 +213,14 @@ function ProductTile({ product, expired, onAdd }: { product: IPosProduct; expire
   const categoryLabel = product.category ?? "General";
 
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
       data-tile
       onClick={onAdd}
       aria-label={`${product.name}, ${formatGHS(product.price_minor)}${expired ? ", expired batch" : ""}`}
       className={cn(
-        "prod flex flex-col justify-between w-full h-full min-h-[105px] rounded-[14px] bg-white border border-bg-3 p-3.5 text-left transition-all hover:border-green hover:shadow-[3px_3px_0_var(--ink)] active:scale-[0.98] outline-none cursor-pointer",
+        "prod flex flex-col justify-between items-stretch w-full h-full min-h-[105px] rounded-[14px] bg-white border border-bg-3 p-3.5 text-left whitespace-normal font-normal transition-all hover:border-green hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none active:scale-[0.98]",
         expired && "border-danger/40",
         outOfStock && "opacity-60",
       )}
@@ -229,6 +240,6 @@ function ProductTile({ product, expired, onAdd }: { product: IPosProduct; expire
       <div className="font-heading font-extrabold text-base text-ink mt-auto">
         {formatGHS(product.price_minor)}
       </div>
-    </button>
+    </Button>
   );
 }

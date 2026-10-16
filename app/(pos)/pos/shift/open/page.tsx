@@ -5,7 +5,7 @@ import { Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { PillButton } from "@/components/auth";
+import { Button } from "@/components/ui/button";
 import { KioskHeaderButton, KioskStatus, PosKioskFrame, ShiftFloatForm } from "@/components/pos";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useLazyRef } from "@/hooks/use-lazy-ref";
@@ -135,9 +135,9 @@ export default function ShiftOpenPage() {
         title="We couldn't check your shift"
         description={describeRequestError(shift.error)}
         action={
-          <PillButton pending={shift.isFetching} onClick={() => void shift.refetch()}>
+          <Button variant="accent" pending={shift.isFetching} onClick={() => void shift.refetch()}>
             Try again
-          </PillButton>
+          </Button>
         }
       />
     );

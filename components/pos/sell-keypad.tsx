@@ -2,6 +2,7 @@
 
 import { Delete } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export type TSellKeypadKey = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "00" | "clear" | "backspace";
@@ -25,21 +26,22 @@ export function SellKeypad({ onKey, variant = "amount", disabled, label, classNa
   return (
     <div role="group" aria-label={label} className={cn("grid grid-cols-3 gap-2", className)}>
       {[...DIGITS, ...lastRow].map((key) => (
-        <button
+        <Button
           key={key}
           type="button"
+          variant={key === "backspace" || key === "clear" ? "secondary" : "outline"}
           disabled={disabled}
           onClick={() => onKey(key)}
           aria-label={key === "backspace" ? "Delete last digit" : key === "clear" ? "Clear" : undefined}
           className={cn(
-            "pressable flex h-14 items-center justify-center rounded-2xl font-display text-2xl font-extrabold text-charcoal outline-none focus-visible:ring-4 focus-visible:ring-ember/30 disabled:opacity-50",
+            "h-14 rounded-[12px] font-display text-2xl font-extrabold",
             key === "backspace" || key === "clear"
-              ? "bg-sand text-base font-semibold text-stone hover:bg-ember-soft hover:text-charcoal"
-              : "bg-white shadow-[0_1px_2px_rgb(29_30_27/0.06)] ring-1 ring-charcoal/5 hover:bg-sand",
+              ? "bg-sand text-base font-semibold text-stone hover:text-charcoal border-transparent hover:border-ink"
+              : "bg-white text-charcoal",
           )}
         >
           {key === "backspace" ? <Delete className="size-6" aria-hidden="true" /> : key === "clear" ? "Clear" : key}
-        </button>
+        </Button>
       ))}
     </div>
   );

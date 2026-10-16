@@ -3,6 +3,7 @@
 import { MessageCircle, Printer, RefreshCw, X } from "lucide-react";
 import { useId } from "react";
 
+import { Button } from "@/components/ui/button";
 import type { IReceiptPrinter } from "@/lib";
 import { cn } from "@/lib/utils";
 
@@ -59,33 +60,39 @@ export function PrinterAlert({
           </p>
           <p className="text-sm text-charcoal/80">{hint} The sale is saved; nothing was cancelled.</p>
         </div>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-xs"
           onClick={onDismiss}
           aria-label="Dismiss printer alert"
-          className="pressable -mt-1 -mr-1 inline-flex size-12 shrink-0 items-center justify-center rounded-full outline-none hover:bg-white/60 focus-visible:ring-4 focus-visible:ring-alert-ink/20"
+          className="-mt-1 -mr-1 size-10 rounded-[8px] text-alert-ink hover:bg-white/60"
         >
           <X className="size-4" aria-hidden="true" />
-        </button>
+        </Button>
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row">
-        <button
+        <Button
           type="button"
+          variant="dark"
+          size="lg"
+          className="flex-1"
           onClick={onRetry}
-          className="pressable inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-charcoal px-4 text-sm font-semibold text-white outline-none hover:bg-charcoal/90 focus-visible:ring-4 focus-visible:ring-charcoal/25"
+          icon={<RefreshCw className="size-4" aria-hidden="true" />}
         >
-          <RefreshCw className="size-4" aria-hidden="true" />
           Retry
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant="outline"
+          size="lg"
+          className="flex-1"
           onClick={onDigitalReceipt}
-          className="pressable inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-charcoal outline-none hover:bg-sand focus-visible:ring-4 focus-visible:ring-alert-ink/20"
+          icon={<MessageCircle className="size-4" aria-hidden="true" />}
         >
-          <MessageCircle className="size-4" aria-hidden="true" />
           Send a digital receipt
-        </button>
+        </Button>
       </div>
 
       {alternatives.length > 0 && (
@@ -94,18 +101,19 @@ export function PrinterAlert({
           <ul className="flex flex-col gap-1.5">
             {alternatives.map((printer) => (
               <li key={printer.id}>
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   disabled={printer.status !== "ready"}
                   onClick={() => onUsePrinter(printer.id)}
-                  className="pressable flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2 text-left text-charcoal outline-none hover:bg-sand focus-visible:ring-4 focus-visible:ring-alert-ink/20 disabled:opacity-50"
+                  className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2 text-left font-normal text-charcoal"
                 >
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-sm font-semibold">{printer.name}</span>
                     <span className="truncate text-xs text-stone">{printer.detail}</span>
                   </span>
                   <span className="text-xs font-semibold text-forest">{STATUS_LABELS[printer.status]}</span>
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

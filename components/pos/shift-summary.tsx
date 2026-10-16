@@ -1,6 +1,7 @@
 import { CircleCheck, LogOut, Printer, TrendingDown, TrendingUp } from "lucide-react";
 
-import { Eyebrow, NoticeBanner, PillButton } from "@/components/auth";
+import { Eyebrow, NoticeBanner } from "@/components/auth";
+import { Button } from "@/components/ui/button";
 import type { IShift, IShiftSummary, TTenderMethod } from "@/interface";
 import { type TVariance, classifyVariance } from "@/lib";
 import { cn, formatDateTime, formatGHS, formatTime } from "@/lib/utils";
@@ -182,29 +183,31 @@ export function ShiftSummary({
 
         <div className="flex flex-col gap-3 rounded-[1.75rem] bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div role="group" aria-label="Slip width" className="inline-flex w-fit rounded-full bg-sand p-1">
+            <div role="group" aria-label="Slip width" className="inline-flex w-fit rounded-[10px] bg-sand p-1">
               {SLIP_WIDTHS.map((width) => (
-                <button
+                <Button
                   key={width}
                   type="button"
+                  variant={slipWidth === width ? "dark" : "ghost"}
+                  size="sm"
                   aria-pressed={slipWidth === width}
                   onClick={() => onSlipWidthChange(width)}
                   className={cn(
-                    "pressable h-10 rounded-full px-4 text-sm font-semibold outline-none focus-visible:ring-4 focus-visible:ring-ember/30",
-                    slipWidth === width ? "bg-charcoal text-white" : "text-stone hover:text-charcoal",
+                    "h-10 rounded-[8px] px-4 text-sm font-semibold",
+                    slipWidth !== width && "text-stone hover:text-charcoal",
                   )}
                 >
                   {width} mm
-                </button>
+                </Button>
               ))}
             </div>
-            <PillButton variant="outline" className="sm:w-auto" icon={<Printer aria-hidden="true" />} onClick={onPrint}>
+            <Button variant="outline" className="sm:w-auto" icon={<Printer aria-hidden="true" />} onClick={onPrint}>
               Print summary slip
-            </PillButton>
+            </Button>
           </div>
-          <PillButton className="sm:w-auto" icon={<LogOut aria-hidden="true" />} pending={ending} onClick={onEndShift}>
+          <Button variant="accent" className="sm:w-auto" icon={<LogOut aria-hidden="true" />} pending={ending} onClick={onEndShift}>
             End shift &amp; sign out
-          </PillButton>
+          </Button>
         </div>
       </div>
 
