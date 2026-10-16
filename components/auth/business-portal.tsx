@@ -283,7 +283,7 @@ function BusinessCard({
           {business.name}
         </span>
         {business.business_code && (
-          <span className="w-fit rounded-md bg-sand px-2 py-0.5 font-mono text-xs font-medium text-stone">
+          <span className="w-fit rounded-md bg-sand px-2.5 py-0.5 font-sans text-xs font-bold tracking-wider text-stone">
             {business.business_code}
           </span>
         )}

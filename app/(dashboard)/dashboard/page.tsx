@@ -1,12 +1,13 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { DashboardHome, type ISetupTask, type ITodaySummary, type TQuickActionId } from "@/components/dashboard";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { TMembershipRole } from "@/interface";
-import { SCOPE_ALL_VALUE, useScopeStore } from "@/lib";
+import { ROUTES, SCOPE_ALL_VALUE, useScopeStore } from "@/lib";
 import { formatDate } from "@/lib/utils";
 
 /** Roles that see the Card & MoMo payouts card (they're the ones who can verify the business). */
@@ -17,9 +18,7 @@ const SETUP_ROLES: TMembershipRole[] = ["owner", "business_administrator", "mana
 /** The task that opens payout verification. */
 const PAYOUTS_TASK_ID = "turn_on_payouts";
 
-const VERIFICATION_COMING_SOON = "Payout verification is coming in the next step.";
-
-/** A brand-new shop's first-week tasks. None can be done yet: the pages behind them come next. */
+/** A brand-new shop's first-week tasks. */
 const SETUP_TASKS: ISetupTask[] = [
   {
     id: "add_product",
@@ -53,17 +52,6 @@ const SETUP_TASKS: ISetupTask[] = [
   },
 ];
 
-/** What a not-yet-built task or quick action is called in its "coming soon" toast. */
-const COMING_SOON_FEATURES: Record<string, string> = {
-  add_product: "Adding products",
-  first_sale: "Selling from the till",
-  new_sale: "Selling from the till",
-  invite_cashier: "Inviting staff",
-  connect_printer: "Printer setup",
-  receive_stock: "Receiving stock",
-  print_labels: "Printing barcode labels",
-};
-
 /** Nothing has been sold yet: the sales endpoints arrive with the till. */
 const EMPTY_TODAY: ITodaySummary = { salesMinor: 0, orders: 0, cashMinor: 0, momoMinor: 0 };
 
@@ -81,6 +69,7 @@ function greetingFor(hour: number): string {
  * has resolved the business and branch before this renders.
  */
 export default function DashboardPage() {
+  const router = useRouter();
   const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
   const businesses = useBusinessesQuery();
@@ -95,11 +84,41 @@ export default function DashboardPage() {
       : (branches.data?.find((branch) => branch.id === branchId)?.name ?? "This branch");
   const now = new Date();
 
-  const comingSoon = (feature: string) => toast.info(`${feature} is coming soon.`);
-
   const handleTaskSelect = (taskId: string) => {
-    if (taskId === PAYOUTS_TASK_ID) toast.info(VERIFICATION_COMING_SOON);
-    else comingSoon(COMING_SOON_FEATURES[taskId] ?? "This step");
+    switch (taskId) {
+      case "add_product":
+        router.push(ROUTES.INVENTORY);
+        break;
+      case "first_sale":
+        router.push(ROUTES.POS);
+        break;
+      case "invite_cashier":
+        router.push(ROUTES.STAFF);
+        break;
+      case "connect_printer":
+        router.push(`${ROUTES.SETTINGS}#dev`);
+        break;
+      case PAYOUTS_TASK_ID:
+        router.push(ROUTES.PAYOUTS);
+        break;
+      default:
+        toast.info("Opening setup task...");
+    }
+  };
+
+  const handleQuickAction = (id: TQuickActionId) => {
+    switch (id) {
+      case "new_sale":
+        router.push(ROUTES.POS);
+        break;
+      case "add_product":
+      case "receive_stock":
+        router.push(ROUTES.INVENTORY);
+        break;
+      case "print_labels":
+        router.push(ROUTES.LABELS);
+        break;
+    }
   };
 
   return (
@@ -109,13 +128,15 @@ export default function DashboardPage() {
       dateLabel={formatDate(now.toISOString())}
       businessName={membership?.name ?? "Your shop"}
       scopeLabel={scopeLabel}
+      role={membership?.role ?? "owner"}
       today={EMPTY_TODAY}
       tasks={SETUP_TASKS}
       showSetup={!!membership && SETUP_ROLES.includes(membership.role)}
       showPayouts={!!membership && PAYOUT_ROLES.includes(membership.role)}
       onTaskSelect={handleTaskSelect}
-      onQuickAction={(id: TQuickActionId) => comingSoon(COMING_SOON_FEATURES[id])}
-      onStartVerification={() => toast.info(VERIFICATION_COMING_SOON)}
+      onQuickAction={handleQuickAction}
+      onStartVerification={() => router.push(ROUTES.PAYOUTS)}
+      onViewInventory={() => router.push(ROUTES.INVENTORY)}
     />
   );
 }

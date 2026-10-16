@@ -52,6 +52,15 @@ export interface ILoginRequest {
   password: string;
 }
 
+/** `POST /v1/auth/pin-login`: cashier PIN on a paired till. */
+export interface ICashierPinLoginRequest {
+  pin: string;
+  business_id: string;
+  branch_id: string;
+  device_id?: string | null;
+  device_token?: string | null;
+}
+
 /** Tokens for a finished sign-in (login without MFA, or a passed MFA challenge). */
 export interface IAuthTokens {
   access_token: string;

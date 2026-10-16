@@ -1,0 +1,157 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+import { Lock } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+import { PillButton } from "@/components/auth";
+import { KioskHeaderButton, KioskStatus, PosKioskFrame, ShiftFloatForm } from "@/components/pos";
+import { useIsHydrated } from "@/hooks/use-is-hydrated";
+import { useLazyRef } from "@/hooks/use-lazy-ref";
+import { usePairedDevice } from "@/hooks/use-paired-device";
+import { useProfileQuery } from "@/hooks/use-profile";
+import { useCurrentShiftQuery, useStartShiftMutation } from "@/hooks/use-shifts";
+import { useBranchesQuery } from "@/hooks/use-tenancy";
+import type { IStartShiftRequest } from "@/interface";
+import {
+  API_ERROR_CODES,
+  clearSessionQueries,
+  describeRequestError,
+  getErrorCode,
+  queryKeys,
+  ROUTES,
+  useAuthStore,
+  useScopeStore,
+  addToAmountEntry,
+  amountEntryToMinor,
+  applyAmountKey,
+  type TAmountKey,
+  createAttemptKeys,
+} from "@/lib";
+import { formatDate, formatTime } from "@/lib/utils";
+
+const START_ACTION = "start-shift";
+const AMOUNT_KEYS = new Set<string>(["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "backspace"]);
+
+/**
+ * C2: the cashier keys in the opening float and opens a shift. A cashier who already has an open
+ * shift (PIN unlock always lands here) goes straight on to the till.
+ */
+export default function ShiftOpenPage() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const hydrated = useIsHydrated();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const clearAuth = useAuthStore((state) => state.clearAuth);
+  const businessId = useScopeStore((state) => state.businessId);
+  const branchId = useScopeStore((state) => state.branchId);
+  const [device] = usePairedDevice();
+
+  const signedIn = hydrated && isAuthenticated;
+  const shift = useCurrentShiftQuery(signedIn);
+  const profile = useProfileQuery(signedIn);
+  // An unpaired till only knows the branch id; a paired one keeps the name.
+  const branches = useBranchesQuery(signedIn && !device ? businessId : "");
+  const startShift = useStartShiftMutation();
+  const attemptKeys = useLazyRef(() => createAttemptKeys());
+
+  const [entry, setEntry] = useState("");
+  const [openedAt] = useState(() => new Date().toISOString());
+
+  let redirectTo: string | null = null;
+  if (hydrated && !isAuthenticated) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
+  else if (shift.data) redirectTo = ROUTES.POS;
+
+  useEffect(() => {
+    if (redirectTo) router.replace(redirectTo);
+  }, [redirectTo, router]);
+
+  const handleLock = () => {
+    clearAuth();
+    clearSessionQueries(queryClient);
+    router.replace(ROUTES.CASHIER_PIN_SIGN_IN);
+  };
+
+  const branchName =
+    device?.branch_name ?? branches.data?.find((branch) => branch.id === branchId)?.name ?? "Your branch";
+  const terminalName = device?.name ?? "Unpaired browser";
+  const amountMinor = amountEntryToMinor(entry);
+
+  const handleSubmit = () => {
+    if (startShift.isPending) return;
+    const body: IStartShiftRequest = {
+      opening_cash_minor: amountMinor,
+      branch_id: branchId,
+      device_id: device?.device_id ?? null,
+    };
+    startShift.mutate(
+      { body, idempotencyKey: attemptKeys.current.keyFor(START_ACTION, body) },
+      {
+        onSuccess: () => {
+          attemptKeys.current.settle(START_ACTION, body);
+          router.replace(ROUTES.POS);
+        },
+        onError: (error) => {
+          // Opened elsewhere (another tab, a retry that landed): reading it again sends the cashier on.
+          if (getErrorCode(error) === API_ERROR_CODES.SHIFT_ALREADY_OPEN) {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.current() });
+          }
+        },
+      },
+    );
+  };
+
+  let content: React.ReactNode;
+  if (shift.isError) {
+    content = (
+      <KioskStatus
+        title="We couldn't check your shift"
+        description={describeRequestError(shift.error)}
+        action={
+          <PillButton pending={shift.isFetching} onClick={() => void shift.refetch()}>
+            Try again
+          </PillButton>
+        }
+      />
+    );
+  } else if (!signedIn || redirectTo || shift.isPending) {
+    content = <KioskStatus pending title="Checking your shift…" />;
+  } else {
+    content = (
+      <ShiftFloatForm
+        cashierName={profile.data?.name ?? "You"}
+        branchName={branchName}
+        terminalName={terminalName}
+        dateLabel={formatDate(openedAt)}
+        timeLabel={formatTime(openedAt)}
+        entry={entry}
+        amountMinor={amountMinor}
+        onKey={(key) => {
+          if (AMOUNT_KEYS.has(key)) setEntry((current) => applyAmountKey(current, key as TAmountKey));
+        }}
+        onAdd={(addMinor) => setEntry((current) => addToAmountEntry(current, addMinor))}
+        onClear={() => setEntry("")}
+        onSubmit={handleSubmit}
+        pending={startShift.isPending}
+        error={startShift.error ? describeRequestError(startShift.error) : null}
+      />
+    );
+  }
+
+  return (
+    <PosKioskFrame
+      branchName={hydrated ? branchName : null}
+      terminalName={hydrated ? terminalName : null}
+      actions={
+        signedIn ? (
+          <KioskHeaderButton icon={<Lock aria-hidden="true" />} onClick={handleLock}>
+            Lock
+          </KioskHeaderButton>
+        ) : null
+      }
+    >
+      {content}
+    </PosKioskFrame>
+  );
+}

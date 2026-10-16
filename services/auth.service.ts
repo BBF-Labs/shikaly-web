@@ -1,6 +1,7 @@
 import type {
   IApiEnvelope,
   IAuthTokens,
+  ICashierPinLoginRequest,
   IMfaChallengeRequest,
   IRegisterRequest,
   IRegisterResult,
@@ -15,6 +16,12 @@ import Axios from "@/utils/axios";
 /** `POST /v1/auth/login` — tokens, or an MFA ticket when a second step is needed. */
 export async function loginRequest(body: ILoginRequest): Promise<TLoginResult> {
   const res = await Axios.post<IApiEnvelope<TLoginResult>>(AUTH_ENDPOINTS.login, body);
+  return res.data.data;
+}
+
+/** `POST /v1/auth/pin-login` — cashier PIN sign-in on a paired till. */
+export async function cashierPinLoginRequest(body: ICashierPinLoginRequest): Promise<IAuthTokens> {
+  const res = await Axios.post<IApiEnvelope<IAuthTokens>>(AUTH_ENDPOINTS.pinLogin, body);
   return res.data.data;
 }
 

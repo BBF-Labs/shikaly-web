@@ -1,0 +1,72 @@
+import { ArrowLeft, KeyRound, TriangleAlert } from "lucide-react";
+
+import { PillButton, PillButtonLink } from "@/components/auth";
+import { ROUTES } from "@/lib";
+
+export interface SellShiftGateProps {
+  /** "no-shift": open one first. "error": couldn't check. */
+  state: "no-shift" | "error";
+  cashierName: string;
+  branchName: string;
+  message?: string;
+  onRetry?: () => void;
+  retrying?: boolean;
+}
+
+/** Shown instead of the till when there's no open cash-drawer shift (and the business isn't in solo mode). */
+export function SellShiftGate({ state, cashierName, branchName, message, onRetry, retrying }: SellShiftGateProps) {
+  return (
+    <main className="flex min-h-dvh items-center justify-center bg-cream p-4 font-body text-charcoal">
+      <div className="flex w-full max-w-md flex-col gap-5 rounded-[2rem] bg-white p-6 text-center ring-1 ring-charcoal/5 sm:p-8">
+        <span className="mx-auto flex size-16 items-center justify-center rounded-3xl bg-ember-soft text-ember">
+          {state === "error" ? <TriangleAlert className="size-8" aria-hidden="true" /> : <KeyRound className="size-8" aria-hidden="true" />}
+        </span>
+        <div className="flex flex-col gap-2">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+            {state === "error" ? "We couldn't check your shift" : "Open a shift to start selling"}
+          </h1>
+          <p className="text-sm leading-relaxed text-stone">
+            {state === "error"
+              ? (message ?? "Check the connection and try again.")
+              : `Count the float in the cash drawer at ${branchName} first, ${cashierName.split(" ")[0]}. Every sale then lands in your shift's cash-up.`}
+          </p>
+        </div>
+        <div className="flex flex-col gap-2">
+          {state === "error" ? (
+            <PillButton onClick={onRetry} pending={retrying}>
+              Try again
+            </PillButton>
+          ) : (
+            <PillButtonLink href={ROUTES.POS_SHIFT_OPEN} arrow>
+              Open a shift
+            </PillButtonLink>
+          )}
+          <PillButtonLink href={ROUTES.DASHBOARD} variant="outline" icon={<ArrowLeft aria-hidden="true" />}>
+            Back to the dashboard
+          </PillButtonLink>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+/** The till's loading frame, shaped like the two panes. */
+export function SellSkeleton() {
+  return (
+    <div className="flex min-h-dvh flex-col bg-cream" aria-busy="true" aria-label="Loading the till">
+      <div className="h-17 bg-forest" />
+      <div className="grid flex-1 gap-4 p-4 md:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="flex flex-col gap-3">
+          <div className="h-14 animate-pulse rounded-2xl bg-white/80" />
+          <div className="h-11 w-2/3 animate-pulse rounded-full bg-white/70" />
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 8 }, (_, index) => (
+              <div key={index} className="h-30 animate-pulse rounded-2xl bg-white/70" />
+            ))}
+          </div>
+        </div>
+        <div className="hidden animate-pulse rounded-[1.75rem] bg-white/80 md:block" />
+      </div>
+    </div>
+  );
+}

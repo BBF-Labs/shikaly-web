@@ -1,0 +1,84 @@
+"use client";
+
+import { X } from "lucide-react";
+
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
+
+export interface SellDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description?: React.ReactNode;
+  /** An icon badge beside the title. */
+  icon?: React.ReactNode;
+  children: React.ReactNode;
+  /** Sticky actions under the body. */
+  footer?: React.ReactNode;
+  size?: "sm" | "md" | "lg";
+  className?: string;
+  /** Where focus lands on open; defaults to the first focusable control. */
+  initialFocus?: React.RefObject<HTMLElement | null>;
+}
+
+const SIZE_CLASSES: Record<NonNullable<SellDialogProps["size"]>, string> = {
+  sm: "sm:max-w-md",
+  md: "sm:max-w-xl",
+  lg: "sm:max-w-3xl",
+};
+
+/** The till's light dialog: a bottom sheet on phones, a centred card from `sm` up. Esc closes it. */
+export function SellDialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  icon,
+  children,
+  footer,
+  size = "sm",
+  className,
+  initialFocus,
+}: SellDialogProps) {
+  return (
+    <Dialog open={open} onOpenChange={(next) => onOpenChange(next)}>
+      <DialogContent
+        initialFocus={initialFocus}
+        className={cn(
+          "top-auto bottom-0 left-0 flex max-h-[92dvh] w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-[1.75rem] rounded-b-none border-none bg-cream p-0 font-body text-charcoal shadow-[0_24px_60px_rgb(29_30_27/0.25)] ring-1 ring-charcoal/5",
+          "sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.75rem]",
+          SIZE_CLASSES[size],
+          className,
+        )}
+      >
+        <div className="flex shrink-0 items-start gap-3 px-5 pt-5 pb-3 sm:px-6 sm:pt-6">
+          {icon && (
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white text-charcoal ring-1 ring-charcoal/5 [&_svg]:size-5">
+              {icon}
+            </span>
+          )}
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <DialogTitle className="font-display text-xl font-extrabold tracking-tight text-charcoal sm:text-2xl">
+              {title}
+            </DialogTitle>
+            {description && (
+              <DialogDescription className="text-sm leading-relaxed text-stone">{description}</DialogDescription>
+            )}
+          </div>
+          <DialogClose
+            aria-label="Close"
+            className="pressable -mt-1 -mr-1 inline-flex size-12 shrink-0 items-center justify-center rounded-full text-stone outline-none hover:bg-white hover:text-charcoal focus-visible:ring-4 focus-visible:ring-ember/30"
+          >
+            <X className="size-5" aria-hidden="true" />
+          </DialogClose>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 sm:px-6">{children}</div>
+        {footer && (
+          <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-charcoal/5 bg-white/60 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+            {footer}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

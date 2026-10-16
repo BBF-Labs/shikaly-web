@@ -137,7 +137,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       userContact={profile.data?.email ?? profile.data?.phone}
       role={membership.role}
       pathname={pathname}
-      onStartSelling={() => toast.info("Selling from the till is coming in the next update.")}
+      onStartSelling={() => router.push(ROUTES.POS)}
       onComingSoon={(label) => toast.info(`${label} is coming soon.`)}
       onSignOut={handleSignOut}
     >
