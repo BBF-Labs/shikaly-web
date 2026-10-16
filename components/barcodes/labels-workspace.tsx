@@ -4,7 +4,15 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Minus, Plus, Printer, RotateCw, ScanLine, Search, Sticker, WandSparkles } from "lucide-react";
 import { useMemo } from "react";
 
-import { Eyebrow, NoticeBanner, PillButton, SelectInput } from "@/components/auth";
+import { Eyebrow, NoticeBanner, PillButton } from "@/components/auth";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { ILabelProduct } from "@/interface";
 import {
   FADE_UP,
@@ -128,7 +136,7 @@ export function LabelsWorkspace({
             Barcode labels
           </h1>
           <p className="max-w-xl text-sm leading-relaxed text-stone sm:text-[0.9375rem]">
-            Give loose goods and your own items a barcode, then print stickers for a thermal roll or an A4 sheet.
+            Generate barcodes and print stickers for thermal rolls or A4 sheets.
           </p>
         </div>
         <PillButton
@@ -138,7 +146,7 @@ export function LabelsWorkspace({
           icon={<ScanLine aria-hidden="true" />}
           onClick={onScan}
         >
-          Scan to look up
+          Scan barcode
         </PillButton>
       </motion.div>
 
@@ -154,7 +162,7 @@ export function LabelsWorkspace({
                 onClick={onClearSelection}
                 className="pressable rounded-full text-sm font-semibold text-ember outline-none hover:text-ember-hover focus-visible:ring-4 focus-visible:ring-ember/30"
               >
-                Clear {selected.length} selected
+                Clear ({selected.length})
               </button>
             ) : null}
           </div>
@@ -163,34 +171,31 @@ export function LabelsWorkspace({
             <label htmlFor={SEARCH_INPUT_ID} className="sr-only">
               Search products
             </label>
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-stone" aria-hidden="true" />
-              <input
-                id={SEARCH_INPUT_ID}
-                type="search"
-                value={search}
-                onChange={(event) => onSearchChange(event.target.value)}
-                placeholder="Search by name, SKU or barcode"
-                className="h-11 w-full min-w-0 rounded-xl bg-sand pr-3.5 pl-10 font-body text-sm text-charcoal ring-1 ring-charcoal/5 outline-none placeholder:text-stone/80 focus-visible:ring-2 focus-visible:ring-ember sm:text-base"
-              />
-            </div>
+            <Input
+              id={SEARCH_INPUT_ID}
+              type="search"
+              value={search}
+              onChange={(event) => onSearchChange(event.target.value)}
+              placeholder="Search name, SKU, or barcode…"
+              leftIcon={<Search className="size-4" />}
+            />
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div role="group" aria-label="Show" className="flex gap-1 rounded-full bg-sand p-1">
                 <FilterChip active={filter === "all"} onClick={() => onFilterChange("all")}>
-                  All items <span className="text-stone">{all.length}</span>
+                  All <span className="text-stone">({all.length})</span>
                 </FilterChip>
                 <FilterChip active={filter === "missing"} onClick={() => onFilterChange("missing")}>
-                  Missing barcode <span className={cn(missingCount > 0 ? "text-ember" : "text-stone")}>{missingCount}</span>
+                  Missing <span className={cn(missingCount > 0 ? "text-ember font-bold" : "text-stone")}>({missingCount})</span>
                 </FilterChip>
               </div>
               {unselectedVisible.length > 0 && (
                 <button
                   type="button"
                   onClick={() => onSelectProducts(unselectedVisible.map((product) => product.id))}
-                  className="pressable rounded-full px-2 py-1 text-sm font-semibold text-charcoal outline-none hover:text-ember focus-visible:ring-4 focus-visible:ring-ember/30"
+                  className="pressable rounded-full px-2.5 py-1 text-sm font-semibold text-charcoal outline-none hover:text-ember focus-visible:ring-4 focus-visible:ring-ember/30"
                 >
-                  Select all shown
+                  Select all
                 </button>
               )}
             </div>
@@ -232,14 +237,14 @@ export function LabelsWorkspace({
         </motion.section>
 
         <motion.div variants={item} className="flex min-w-0 flex-col gap-5 sm:gap-6">
-          <section aria-labelledby="label-print-title" className={CARD_CLASS}>
-            <h2 id="label-print-title" className="font-display text-xl font-extrabold tracking-tight">
-              Print
+          <section aria-labelledby="label-settings-title" className={CARD_CLASS}>
+            <h2 id="label-settings-title" className="font-display text-xl font-extrabold tracking-tight">
+              Label settings
             </h2>
 
             <fieldset className="mt-4">
-              <legend className="mb-2 text-sm font-semibold">Layout</legend>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <legend className="mb-2 text-sm font-semibold">Format</legend>
+              <div className="grid gap-2.5 sm:grid-cols-2">
                 {(Object.keys(LABEL_LAYOUTS) as TLabelLayoutId[]).map((id) => {
                   const option = LABEL_LAYOUTS[id];
                   const checked = id === layoutId;
@@ -247,8 +252,10 @@ export function LabelsWorkspace({
                     <label
                       key={id}
                       className={cn(
-                        "pressable flex cursor-pointer items-start gap-3 rounded-2xl p-3.5 ring-1 has-focus-visible:ring-4 has-focus-visible:ring-ember/30",
-                        checked ? "bg-ember-soft/60 ring-ember" : "bg-white ring-charcoal/10 hover:bg-sand",
+                        "pressable flex cursor-pointer items-center gap-3 rounded-full p-2.5 pl-3 pr-4 border transition-all has-focus-visible:ring-4 has-focus-visible:ring-ember/30",
+                        checked
+                          ? "border-ember bg-[#FFF6F0] shadow-2xs"
+                          : "border-charcoal/10 bg-white hover:bg-sand/60",
                       )}
                     >
                       <input
@@ -261,8 +268,8 @@ export function LabelsWorkspace({
                       />
                       <LayoutGlyph layoutId={id} active={checked} />
                       <span className="flex min-w-0 flex-col gap-0.5">
-                        <span className="text-sm font-semibold">{option.label}</span>
-                        <span className="text-xs leading-relaxed text-stone">{option.detail}</span>
+                        <span className="text-sm font-bold text-charcoal">{option.label}</span>
+                        <span className="text-xs text-stone whitespace-nowrap">{option.detail}</span>
                       </span>
                     </label>
                   );
@@ -273,22 +280,27 @@ export function LabelsWorkspace({
             {layoutId === "a4" && (
               <div className="mt-4 flex flex-col gap-1.5">
                 <label htmlFor={START_POSITION_ID} className="text-sm font-semibold">
-                  Start at label
+                  Start position
                 </label>
-                <SelectInput
-                  id={START_POSITION_ID}
-                  value={startPosition}
-                  onChange={(event) => onStartPositionChange(Number(event.target.value))}
-                  aria-describedby={`${START_POSITION_ID}-hint`}
+                <Select
+                  value={String(startPosition)}
+                  onValueChange={(val) => val && onStartPositionChange(Number(val))}
                 >
-                  {Array.from({ length: labelsPerPage(layout) }, (_, index) => (
-                    <option key={index} value={index + 1}>
-                      {index === 0 ? "1 (a fresh sheet)" : `${index + 1} (row ${Math.floor(index / layout.columns) + 1}, column ${(index % layout.columns) + 1})`}
-                    </option>
-                  ))}
-                </SelectInput>
+                  <SelectTrigger id={START_POSITION_ID} aria-describedby={`${START_POSITION_ID}-hint`}>
+                    <SelectValue placeholder="Start position" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Array.from({ length: labelsPerPage(layout) }, (_, index) => (
+                      <SelectItem key={index} value={String(index + 1)}>
+                        {index === 0
+                          ? "Slot 1 (fresh sheet)"
+                          : `Slot ${index + 1} (row ${Math.floor(index / layout.columns) + 1}, col ${(index % layout.columns) + 1})`}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <p id={`${START_POSITION_ID}-hint`} className="text-xs text-stone">
-                  Skip the stickers already peeled off a part-used sheet.
+                  Skip used stickers on partial sheets.
                 </p>
               </div>
             )}
@@ -303,27 +315,26 @@ export function LabelsWorkspace({
                     · {pages.length} {pages.length === 1 ? "sheet" : "sheets"}
                   </span>
                 )}
-                {total > 0 && layoutId === "thermal" && <span className="text-stone"> on the roll</span>}
+                {total > 0 && layoutId === "thermal" && <span className="text-stone"> · Roll</span>}
               </p>
               <span className="text-xs text-stone">{selected.length} {selected.length === 1 ? "item" : "items"}</span>
             </div>
 
             {selectedWithoutBarcode.length > 0 && (
               <div className="mt-3 flex flex-col gap-3 rounded-2xl bg-ember-soft/60 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm leading-relaxed">
+                <p className="text-sm leading-relaxed text-charcoal">
                   <span className="font-semibold">
                     {selectedWithoutBarcode.length} selected {selectedWithoutBarcode.length === 1 ? "item has" : "items have"} no barcode.
-                  </span>{" "}
-                  Generate {selectedWithoutBarcode.length === 1 ? "one" : "them"} before printing.
+                  </span>
                 </p>
                 <PillButton
                   size="md"
                   variant="dark"
-                  className="sm:w-auto"
+                  className="sm:w-auto shrink-0"
                   icon={<WandSparkles aria-hidden="true" />}
                   onClick={() => onGenerate(selectedWithoutBarcode.map((product) => product.id))}
                 >
-                  Generate {selectedWithoutBarcode.length === 1 ? "barcode" : `${selectedWithoutBarcode.length} barcodes`}
+                  Generate {selectedWithoutBarcode.length === 1 ? "barcode" : "barcodes"}
                 </PillButton>
               </div>
             )}
@@ -333,8 +344,8 @@ export function LabelsWorkspace({
             </PillButton>
             <p className="mt-2.5 text-center text-xs leading-relaxed text-stone">
               {layoutId === "thermal"
-                ? "In the print dialog pick your label printer, paper 50 × 25 mm, margins none, scale 100%."
-                : "In the print dialog choose A4, margins none and scale 100% (not “Fit to page”)."}
+                ? "Setup: Paper 50×25mm, margins none, scale 100%."
+                : "Setup: A4 size, margins none, scale 100%."}
             </p>
           </section>
 
@@ -344,10 +355,10 @@ export function LabelsWorkspace({
                 Preview
               </h2>
               <span className="text-xs font-medium text-stone">
-                {layout.labelWidthMm} × {layout.labelHeightMm} mm
+                {layoutId === "thermal" ? "Continuous roll · 50×25mm" : "A4 · 3×8 grid (24 per sheet)"}
               </span>
             </div>
-            <div aria-label="Label preview" role="region" className="mt-4 rounded-2xl bg-sand p-3 sm:p-5">
+            <div aria-label="Label preview" role="region" className="mt-4 rounded-2xl bg-sand/60 p-3 sm:p-5 border border-charcoal/5">
               {pages.length > 0 ? (
                 <LabelSheet
                   pages={pages}
@@ -356,13 +367,13 @@ export function LabelsWorkspace({
                   previewPageLimit={PREVIEW_PAGES[layoutId]}
                 />
               ) : (
-                <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
-                  <span className="flex size-11 items-center justify-center rounded-full bg-white text-ember">
-                    <Sticker className="size-5" aria-hidden="true" />
+                <div className="flex flex-col items-center gap-2 px-4 py-12 text-center">
+                  <span className="flex size-12 items-center justify-center rounded-full bg-white text-ember shadow-2xs">
+                    <Sticker className="size-6" aria-hidden="true" />
                   </span>
-                  <p className="text-sm font-semibold">Nothing to print yet</p>
+                  <p className="text-sm font-semibold text-charcoal">Nothing to preview yet</p>
                   <p className="max-w-xs text-xs leading-relaxed text-stone">
-                    Tick the products you want stickers for and their labels appear here.
+                    Select products on the left to preview print-ready labels here.
                   </p>
                 </div>
               )}
@@ -493,22 +504,40 @@ function CopiesStepper({ name, copies, onChange }: { name: string; copies: numbe
   );
 }
 
-/** A tiny drawing of the paper: one sticker on a roll, or a grid on a sheet. */
+/**
+ * Format layout icon:
+ * Both thermal roll and A4 sheet use matching rich theme color for sticker boxes,
+ * providing clear visual affordance.
+ */
 function LayoutGlyph({ layoutId, active }: { layoutId: TLabelLayoutId; active: boolean }) {
-  const tone = active ? "bg-ember" : "bg-charcoal/25";
   if (layoutId === "thermal") {
     return (
-      <span aria-hidden="true" className="flex h-10 w-8 shrink-0 flex-col items-center justify-center gap-1 rounded-md bg-sand">
-        <span className={cn("h-2.5 w-6 rounded-xs", tone)} />
-        <span className="h-2.5 w-6 rounded-xs bg-charcoal/10" />
+      <span
+        aria-hidden="true"
+        className="flex size-11 shrink-0 flex-col items-center justify-center gap-1 rounded-full bg-sand/80 ring-1 ring-charcoal/5"
+      >
+        <span className={cn("h-3 w-6 rounded-[3px] transition-colors shadow-2xs", active ? "bg-ember" : "bg-charcoal/40")} />
+        <span className={cn("h-3 w-6 rounded-[3px] transition-colors", active ? "bg-charcoal/15" : "bg-charcoal/10")} />
       </span>
     );
   }
+
   return (
-    <span aria-hidden="true" className="grid h-10 w-8 shrink-0 grid-cols-3 gap-0.5 rounded-md bg-sand p-1">
-      {Array.from({ length: 12 }, (_, index) => (
-        <span key={index} className={cn("rounded-[1px]", index < 9 ? tone : "bg-charcoal/10")} />
-      ))}
+    <span
+      aria-hidden="true"
+      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-sand/80 ring-1 ring-charcoal/5"
+    >
+      <span className="grid grid-cols-3 gap-0.5 p-0.5">
+        {Array.from({ length: 12 }, (_, index) => (
+          <span
+            key={index}
+            className={cn(
+              "size-2 rounded-xs transition-colors shadow-2xs",
+              active ? (index < 9 ? "bg-ember" : "bg-ember/35") : "bg-charcoal/25",
+            )}
+          />
+        ))}
+      </span>
     </span>
   );
 }
@@ -517,7 +546,7 @@ function EmptyProducts({ filter, searching }: { filter: TLabelFilter; searching:
   const message = searching
     ? "No products match that search."
     : filter === "missing"
-      ? "Every product has a barcode. Nice."
-      : "No products yet. Add products and they show up here.";
+      ? "Every product has a barcode."
+      : "No products yet. Add products to get started.";
   return <p className="rounded-2xl bg-sand px-4 py-8 text-center text-sm text-stone">{message}</p>;
 }

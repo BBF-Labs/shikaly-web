@@ -4,6 +4,8 @@ import { MessageCircle, MessageSquareText, QrCode, Send } from "lucide-react";
 import { useId, useState } from "react";
 
 import type { IPosSale, TReceiptChannel } from "@/interface";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { normalizePhone, receiptMessage, smsLink, whatsAppLink } from "@/lib";
 import { cn, formatGHS } from "@/lib/utils";
 
@@ -19,9 +21,6 @@ export interface ReceiptSharePanelProps {
   phoneRef?: React.RefObject<HTMLInputElement | null>;
   className?: string;
 }
-
-const LINK_BUTTON =
-  "pressable inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold outline-none focus-visible:ring-4";
 
 /** The digital receipt: WhatsApp or SMS from this device, Shikaly's sender, or a link to show. */
 export function ReceiptSharePanel({
@@ -48,7 +47,7 @@ export function ReceiptSharePanel({
         <label htmlFor={phoneId} className="text-sm font-semibold">
           Customer&apos;s phone
         </label>
-        <input
+        <Input
           ref={phoneRef}
           id={phoneId}
           type="tel"
@@ -59,7 +58,7 @@ export function ReceiptSharePanel({
           placeholder="024 123 4567"
           aria-invalid={phoneInvalid || undefined}
           aria-describedby={phoneInvalid ? `${phoneId}-error` : undefined}
-          className="h-12 w-full rounded-xl bg-cream px-3.5 text-base ring-1 ring-charcoal/10 outline-none focus-visible:ring-2 focus-visible:ring-ember aria-invalid:ring-2 aria-invalid:ring-alert-ink/70"
+          className="h-12 w-full bg-cream px-3.5 text-base"
         />
         {phoneInvalid && (
           <p id={`${phoneId}-error`} className="text-xs text-alert-ink">
@@ -69,33 +68,38 @@ export function ReceiptSharePanel({
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row">
-        <a
+        <ButtonLink
           href={whatsAppLink(normalized, message)}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn(LINK_BUTTON, "bg-forest text-white hover:bg-forest-raised focus-visible:ring-forest/30")}
+          size="lg"
+          className="flex-1 bg-forest text-white hover:bg-forest/90"
+          icon={<MessageCircle className="size-4" aria-hidden="true" />}
         >
-          <MessageCircle className="size-4" aria-hidden="true" />
           WhatsApp
-        </a>
-        <a
+        </ButtonLink>
+        <ButtonLink
           href={smsLink(normalized, message)}
-          className={cn(LINK_BUTTON, "bg-charcoal text-white hover:bg-charcoal/90 focus-visible:ring-charcoal/25")}
+          size="lg"
+          variant="dark"
+          className="flex-1"
+          icon={<MessageSquareText className="size-4" aria-hidden="true" />}
         >
-          <MessageSquareText className="size-4" aria-hidden="true" />
           SMS
-        </a>
+        </ButtonLink>
       </div>
       {canSendFromShikaly && (
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="lg"
           disabled={!normalized || sending}
           onClick={() => normalized && onSend("sms", `+${normalized}`)}
-          className={cn(LINK_BUTTON, "w-full flex-none bg-sand text-charcoal hover:bg-ember-soft focus-visible:ring-ember/30 disabled:opacity-50")}
+          className="w-full bg-sand text-charcoal hover:bg-ember-soft hover:text-charcoal"
+          icon={<Send className="size-4" aria-hidden="true" />}
         >
-          <Send className="size-4" aria-hidden="true" />
           {sending ? "Sending…" : "Text it from Shikaly instead"}
-        </button>
+        </Button>
       )}
       {sentMessage && (
         <p role="status" className="rounded-xl bg-mint px-3 py-2 text-sm font-semibold text-mint-ink">

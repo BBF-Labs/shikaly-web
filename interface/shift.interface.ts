@@ -67,7 +67,7 @@ export interface IShift {
 export interface IStartShiftRequest {
   opening_cash_minor: number;
   branch_id: string;
-  device_id: string | null;
+  device_id: string;
 }
 
 /** `POST /v1/shifts/cash-up`, sent with an `Idempotency-Key` header. */

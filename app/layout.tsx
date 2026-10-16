@@ -70,15 +70,15 @@ export default function RootLayout({
           <ThemeProvider
             attribute="class"
             defaultTheme="light"
-            forcedTheme="light"
-            enableSystem={false}
+            enableSystem
+            disableTransitionOnChange
           >
             <QueryProvider>{children}</QueryProvider>
             <Toaster
-              position="top-center"
+              position="top-right"
               richColors
               closeButton
-              duration={6000}
+              duration={5000}
             />
           </ThemeProvider>
         </NuqsAdapter>

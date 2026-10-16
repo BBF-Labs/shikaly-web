@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { Suspense, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -9,6 +9,14 @@ import { useHeldCartsQuery, useResumeCartMutation, useSendReceiptMutation } from
 import { ROUTES } from "@/lib";
 
 export default function SalesPage() {
+  return (
+    <Suspense fallback={null}>
+      <SalesPageContent />
+    </Suspense>
+  );
+}
+
+function SalesPageContent() {
   const router = useRouter();
   const heldCartsQuery = useHeldCartsQuery();
   const sendReceiptMutation = useSendReceiptMutation();

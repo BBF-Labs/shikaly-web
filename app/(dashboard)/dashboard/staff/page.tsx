@@ -13,7 +13,7 @@ export default function StaffPage() {
   const branchId = useScopeStore((state) => state.branchId);
   const businesses = useBusinessesQuery();
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
-  const role = membership?.role ?? "owner";
+  const currentRole = membership?.role ?? "owner";
 
   const staffQuery = useStaffListQuery(businessId || undefined);
   const inviteMutation = useInviteStaffMutation();
@@ -52,7 +52,7 @@ export default function StaffPage() {
 
   return (
     <StaffShiftsView
-      role={role}
+      role={currentRole}
       initialTab={initialTab}
       staff={staffQuery.data?.staff}
       invitations={staffQuery.data?.invitations}

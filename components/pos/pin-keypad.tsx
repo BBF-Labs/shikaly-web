@@ -1,5 +1,6 @@
 import { Delete } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const DIGIT_ROWS = [
@@ -17,10 +18,15 @@ export interface PinKeypadProps {
   /** Names the group for screen readers, e.g. "PIN keypad". */
   label: string;
   className?: string;
+  /** Reduce key heights and gaps to fit compact modal/page viewports. */
+  compact?: boolean;
 }
 
-const KEY_CLASS =
-  "pressable flex h-16 items-center justify-center rounded-2xl font-display text-[1.75rem] font-extrabold text-charcoal outline-none select-none focus-visible:ring-4 focus-visible:ring-ember/40 disabled:cursor-not-allowed disabled:opacity-50 sm:h-[4.5rem]";
+const DEFAULT_KEY_CLASS =
+  "h-16 rounded-[14px] font-display text-[1.75rem] font-extrabold sm:h-[4.5rem]";
+
+const COMPACT_KEY_CLASS =
+  "h-13 sm:h-14 rounded-[12px] font-display text-xl sm:text-2xl font-extrabold";
 
 /**
  * A pointer press doesn't move focus onto the key, so a physical Enter afterwards still means
@@ -35,50 +41,60 @@ function keepFocus(event: React.MouseEvent) {
  * every key is a real button, so it also works with Tab and Enter; the screen using it listens for
  * the physical keyboard's digits itself.
  */
-export function PinKeypad({ onKey, leftKey, disabled, label, className }: PinKeypadProps) {
+export function PinKeypad({ onKey, leftKey, disabled, label, className, compact }: PinKeypadProps) {
+  const keyClass = compact ? COMPACT_KEY_CLASS : DEFAULT_KEY_CLASS;
+
   return (
-    <div role="group" aria-label={label} className={cn("grid grid-cols-3 gap-2.5 sm:gap-3", className)}>
+    <div role="group" aria-label={label} className={cn("grid grid-cols-3", compact ? "gap-2 sm:gap-2.5" : "gap-2.5 sm:gap-3", className)}>
       {DIGIT_ROWS.flat().map((digit) => (
-        <button
+        <Button
           key={digit}
           type="button"
+          variant="outline"
           disabled={disabled}
           onMouseDown={keepFocus}
           onClick={() => onKey(digit)}
-          className={cn(KEY_CLASS, "bg-white shadow-[0_1px_2px_rgb(29_30_27/0.06)] ring-1 ring-charcoal/5 hover:bg-sand")}
+          className={cn(keyClass, "bg-white text-charcoal")}
         >
           {digit}
-        </button>
+        </Button>
       ))}
-      <button
+      <Button
         type="button"
+        variant="secondary"
         disabled={disabled}
         aria-label={leftKey.ariaLabel}
         onMouseDown={keepFocus}
         onClick={() => onKey(leftKey.key)}
-        className={cn(KEY_CLASS, "bg-transparent text-base font-bold text-stone hover:bg-sand")}
+        className={cn(
+          keyClass,
+          "bg-sand/70 text-stone hover:text-charcoal border-transparent hover:border-ink",
+          compact ? "text-sm font-bold" : "text-base font-bold",
+        )}
       >
         {leftKey.label}
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
+        variant="outline"
         disabled={disabled}
         onMouseDown={keepFocus}
         onClick={() => onKey("0")}
-        className={cn(KEY_CLASS, "bg-white shadow-[0_1px_2px_rgb(29_30_27/0.06)] ring-1 ring-charcoal/5 hover:bg-sand")}
+        className={cn(keyClass, "bg-white text-charcoal")}
       >
         0
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
+        variant="secondary"
         disabled={disabled}
         aria-label="Delete last digit"
         onMouseDown={keepFocus}
         onClick={() => onKey("backspace")}
-        className={cn(KEY_CLASS, "bg-transparent text-ember hover:bg-sand")}
+        className={cn(keyClass, "bg-sand/70 text-ember hover:text-ember border-transparent hover:border-ink")}
       >
-        <Delete className="size-7" aria-hidden="true" />
-      </button>
+        <Delete className={compact ? "size-6" : "size-7"} aria-hidden="true" />
+      </Button>
     </div>
   );
 }

@@ -3,9 +3,18 @@
 import { KeyRound, LockKeyhole, MonitorSmartphone, ShieldCheck, Unlink } from "lucide-react";
 import { useState } from "react";
 
-import { Eyebrow, FormField, NoticeBanner, PillButton, SelectInput, StepList, TextInput } from "@/components/auth";
+import { Eyebrow, FormField, NoticeBanner, StepList } from "@/components/auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { IBranch, IPairedDevice } from "@/interface";
-import { formatDateTime } from "@/lib/utils";
+import { cn, formatDateTime } from "@/lib/utils";
 
 const DEFAULT_TERMINAL_NAME = "Till 1";
 const TERMINAL_NAME_MAX_LENGTH = 40;
@@ -57,12 +66,12 @@ function PairedCard({
         Cashiers now unlock it with their PIN. Signing out of the dashboard keeps it paired.
       </p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <PillButton className="sm:w-auto" icon={<LockKeyhole aria-hidden="true" />} onClick={onOpenTill}>
+        <Button variant="accent" size="lg" className="sm:w-auto" icon={<LockKeyhole aria-hidden="true" />} onClick={onOpenTill}>
           Lock and open the till
-        </PillButton>
-        <PillButton variant="outline" className="sm:w-auto" icon={<Unlink aria-hidden="true" />} onClick={onUnpair}>
+        </Button>
+        <Button variant="outline" size="lg" className="sm:w-auto" icon={<Unlink aria-hidden="true" />} onClick={onUnpair}>
           Unpair this browser
-        </PillButton>
+        </Button>
       </div>
     </section>
   );
@@ -126,38 +135,38 @@ export function DevicePairForm({
               }}
             >
               <FormField label="Branch" htmlFor="pair-branch" error={branchError}>
-                <SelectInput
-                  id="pair-branch"
+                <Select
                   value={branchId}
-                  invalid={!!branchError}
-                  onChange={(event) => setBranchId(event.target.value)}
-                  className="h-12"
+                  onValueChange={(val) => val && setBranchId(val)}
                 >
-                  <option value="" disabled>
-                    Choose a branch
-                  </option>
-                  {branches.map((branch) => (
-                    <option key={branch.id} value={branch.id}>
-                      {branch.name}
-                      {branch.is_main ? " (main)" : ""}
-                    </option>
-                  ))}
-                </SelectInput>
+                  <SelectTrigger id="pair-branch" className={cn("h-12", branchError && "border-alert-ink")}>
+                    <SelectValue placeholder="Choose a branch" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {branches.map((branch) => (
+                      <SelectItem key={branch.id} value={branch.id}>
+                        {branch.name}
+                        {branch.is_main ? " (main)" : ""}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </FormField>
               <FormField label="Till name" htmlFor="pair-name" error={nameError}>
-                <TextInput
+                <Input
                   id="pair-name"
                   value={name}
                   maxLength={TERMINAL_NAME_MAX_LENGTH}
-                  invalid={!!nameError}
+                  aria-invalid={!!nameError}
                   onChange={(event) => setName(event.target.value)}
                   autoComplete="off"
+                  className="h-12 rounded-[12px]"
                 />
               </FormField>
               {error && <NoticeBanner live>{error}</NoticeBanner>}
-              <PillButton type="submit" pending={pending} icon={<KeyRound aria-hidden="true" />}>
+              <Button type="submit" variant="accent" size="lg" className="h-14 w-full rounded-[14px] text-base font-bold" pending={pending} icon={<KeyRound aria-hidden="true" />}>
                 Pair this device
-              </PillButton>
+              </Button>
             </form>
           )}
         </section>

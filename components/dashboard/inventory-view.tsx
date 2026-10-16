@@ -2,17 +2,25 @@
 
 import {
   CheckCircle2,
-  Layers,
   Package,
   Plus,
   Printer,
   Search,
   X,
 } from "lucide-react";
-import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 
 import type { TMembershipRole } from "@/interface";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ROUTES } from "@/lib";
 import { cn, formatGHS } from "@/lib/utils";
 
@@ -78,6 +86,9 @@ export function InventoryView({
   initialTab = "items",
   items: itemsProp,
   batches: batchesProp,
+  onAddProduct,
+  onReceiveStock,
+  onAdjustStock,
   onSubmitCount,
 }: InventoryViewProps) {
   const [activeTab, setActiveTab] = useState<TInventoryTab>(initialTab);
@@ -94,9 +105,23 @@ export function InventoryView({
   const [searchQuery, setSearchQuery] = useState("");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
+  const searchInputId = useId();
+
   // Modals
   const [addProductOpen, setAddProductOpen] = useState(false);
   const [receiveStockOpen, setReceiveStockOpen] = useState(false);
+
+  useEffect(() => {
+    const handleHash = () => {
+      const h = window.location.hash.slice(1);
+      if (h === "batches" || h === "count" || h === "items") {
+        setActiveTab(h);
+      }
+    };
+    handleHash();
+    window.addEventListener("hashchange", handleHash);
+    return () => window.removeEventListener("hashchange", handleHash);
+  }, []);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -115,19 +140,41 @@ export function InventoryView({
       counted: row.counted,
       variance: row.counted - row.systemCount,
     }));
-    showToast("Stock count submitted for manager approval");
+    showToast("Count submitted for manager approval");
     onSubmitCount?.(payload);
   };
 
-  const filteredItems = items.filter((item) => {
+  const isOwnerLike = role === "owner" || role === "business_administrator";
+  const isManager = role === "manager";
+  const isCashier = role === "cashier";
+
+  const filteredItems = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    if (!q) return true;
-    return (
-      item.name.toLowerCase().includes(q) ||
-      item.barcode.toLowerCase().includes(q) ||
-      (item.category && item.category.toLowerCase().includes(q))
+    if (!q) return items;
+    return items.filter(
+      (item) =>
+        item.name.toLowerCase().includes(q) ||
+        item.barcode.toLowerCase().includes(q) ||
+        (item.category && item.category.toLowerCase().includes(q)),
     );
-  });
+  }, [items, searchQuery]);
+
+  const filteredBatches = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return batches;
+    return batches.filter(
+      (batch) =>
+        batch.itemName.toLowerCase().includes(q) ||
+        batch.batchNumber.toLowerCase().includes(q) ||
+        batch.expiryDate.toLowerCase().includes(q),
+    );
+  }, [batches, searchQuery]);
+
+  const filteredStockCounts = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return stockCounts;
+    return stockCounts.filter((row) => row.itemName.toLowerCase().includes(q));
+  }, [stockCounts, searchQuery]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -139,149 +186,197 @@ export function InventoryView({
         </div>
       )}
 
-      {/* Top Bar with Segmented Tabs and Role Actions */}
-      <div className="flex flex-wrap items-center gap-3 mb-2">
-        <div className="seg" id="tabs">
-          <button
-            type="button"
-            onClick={() => setActiveTab("items")}
-            className={cn(activeTab === "items" && "on")}
-          >
-            Items
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("batches")}
-            className={cn(activeTab === "batches" && "on")}
-          >
-            Batches &amp; expiry
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("count")}
-            className={cn(activeTab === "count" && "on")}
-          >
-            Stock count
-          </button>
+      {/* Page Header */}
+      <div>
+        <h1 className="font-heading text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+          Inventory &amp; Catalogue
+        </h1>
+        <p className="mt-1 text-sm text-muted">
+          Stock on hand, batch expiry tracking, and physical shelf counts.
+        </p>
+      </div>
+
+      {/* Search & Filter Controls: Search fills remaining space, toggles and buttons start from right end */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        {/* Search Input - fills remaining space */}
+        <div className="relative min-w-60 flex-1">
+          <Input
+            id={searchInputId}
+            type="search"
+            leftIcon={<Search className="size-4" />}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={
+              activeTab === "batches"
+                ? "Search batches, item names, or expiry…"
+                : activeTab === "count"
+                  ? "Search stocktake items…"
+                  : "Search items, barcodes, or category…"
+            }
+          />
         </div>
 
-        {/* Role-based actions matching reference UI (§21.8) */}
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          {role === "owner" && (
-            <>
-              <button
-                type="button"
-                onClick={() => setAddProductOpen(true)}
-                className="btn btn-sm btn-primary"
-              >
-                <Plus className="size-3.5" />
-                <span>Add product</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setReceiveStockOpen(true)}
-                className="btn btn-sm btn-ghost"
-              >
-                Receive stock
-              </button>
-              <button
-                type="button"
-                onClick={() => showToast("Stock transfer initiated")}
-                className="btn btn-sm btn-ghost"
-              >
-                Transfer
-              </button>
-            </>
-          )}
-
-          {role === "manager" && (
-            <>
-              <button
-                type="button"
-                onClick={() => showToast("Stock adjustment dialog opened")}
-                className="btn btn-sm btn-primary"
-              >
-                Adjust stock
-              </button>
-              <button
-                type="button"
-                onClick={() => setReceiveStockOpen(true)}
-                className="btn btn-sm btn-ghost"
-              >
-                Receive stock
-              </button>
-            </>
-          )}
-
-          {role === "cashier" && (
+        {/* Toggles and Action Buttons starting from right end */}
+        <div className="flex flex-wrap items-center gap-2 sm:ml-auto shrink-0 justify-end">
+          <div className="seg" id="tabs">
             <button
               type="button"
-              onClick={() => setReceiveStockOpen(true)}
-              className="btn btn-sm btn-ghost"
+              data-t="items"
+              onClick={() => setActiveTab("items")}
+              className={cn(activeTab === "items" && "on")}
             >
-              Receive stock
+              Items
             </button>
-          )}
+            <button
+              type="button"
+              data-t="batches"
+              onClick={() => setActiveTab("batches")}
+              className={cn(activeTab === "batches" && "on")}
+            >
+              Batches &amp; expiry
+            </button>
+            <button
+              type="button"
+              data-t="count"
+              onClick={() => setActiveTab("count")}
+              className={cn(activeTab === "count" && "on")}
+            >
+              Stock count
+            </button>
+          </div>
 
-          <Link
-            href={ROUTES.LABELS}
-            className="btn btn-sm btn-ghost"
-          >
-            <Printer className="size-3.5" />
-            <span>Print labels</span>
-          </Link>
+          <div className="flex flex-wrap items-center gap-2" id="acts">
+            {isOwnerLike && (
+              <>
+                <Button
+                  type="button"
+                  variant="forest"
+                  size="sm"
+                  onClick={() => {
+                    setAddProductOpen(true);
+                    onAddProduct?.();
+                  }}
+                >
+                  <Plus className="size-3.5" aria-hidden="true" />
+                  <span>Add product</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setReceiveStockOpen(true);
+                    onReceiveStock?.();
+                  }}
+                >
+                  Receive stock
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => showToast("Stock transfer initiated")}
+                >
+                  Transfer
+                </Button>
+              </>
+            )}
+
+            {isManager && (
+              <>
+                <Button
+                  type="button"
+                  variant="forest"
+                  size="sm"
+                  onClick={() => {
+                    showToast("Adjust stock form opened");
+                    onAdjustStock?.();
+                  }}
+                >
+                  Adjust stock
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setReceiveStockOpen(true);
+                    onReceiveStock?.();
+                  }}
+                >
+                  Receive stock
+                </Button>
+              </>
+            )}
+
+            {isCashier && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setReceiveStockOpen(true);
+                  onReceiveStock?.();
+                }}
+              >
+                Receive stock
+              </Button>
+            )}
+
+            <ButtonLink
+              href={ROUTES.LABELS}
+              variant="outline"
+              size="sm"
+            >
+              <Printer className="size-3.5" aria-hidden="true" />
+              <span>Print labels</span>
+            </ButtonLink>
+          </div>
         </div>
       </div>
 
-      {/* Cashier view-only notice if cashier */}
-      {role === "cashier" && (
-        <div className="card p-3 text-sm" style={{ background: "var(--bg-2)" }}>
-          <span className="font-semibold text-ink">View only:</span> Stock clerks can receive stock and print labels; adjustments require a manager.
+      {/* Role notice when cashier (§21.8) */}
+      {isCashier && (
+        <div id="roleNote" className="text-sm card p-3" style={{ background: "var(--bg-2)" }}>
+          View only. Stock clerks can receive stock and print labels; adjustments need a manager.
         </div>
       )}
 
       {/* TAB 1: ITEMS */}
       {activeTab === "items" && (
-        <div className="flex flex-col gap-4">
-          <div className="relative max-w-sm">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-charcoal-muted" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search items, barcodes, or category..."
-              className="w-full rounded-full border border-charcoal/10 bg-white py-2 pr-4 pl-9 text-sm text-charcoal placeholder:text-charcoal-muted/70 outline-none focus:border-ember focus:ring-4 focus:ring-ember/20"
-            />
-          </div>
-
-          <section className="card overflow-x-auto">
-            <table className="tbl">
-              <thead>
+        <Card className="overflow-x-auto p-0" id="items">
+          <table className="tbl">
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">Barcode</th>
+                <th scope="col">Price</th>
+                <th scope="col">On hand</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="ib">
+              {filteredItems.length === 0 ? (
                 <tr>
-                  <th scope="col">Item</th>
-                  <th scope="col">Barcode</th>
-                  <th scope="col">Price</th>
-                  <th scope="col">On hand</th>
-                  <th scope="col">Status</th>
+                  <td colSpan={5} className="py-8 text-center text-muted">
+                    No items found matching &ldquo;{searchQuery}&rdquo;.
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {filteredItems.map((item) => {
+              ) : (
+                filteredItems.map((item) => {
                   const isLow = item.onHand < item.minThreshold;
                   const isInternal = item.barcode.startsWith("2000");
                   return (
                     <tr key={item.id}>
-                      <td className="font-medium text-ink">{item.name}</td>
-                      <td className="mono text-xs text-muted">
+                      <td className="font-medium">{item.name}</td>
+                      <td className="mono text-xs">
                         {item.barcode}
                         {isInternal && (
-                          <span className="chip chip-neutral ml-1.5">
-                            Internal
-                          </span>
+                          <> <span className="chip chip-neutral">Internal</span></>
                         )}
                       </td>
-                      <td className="font-medium">{formatGHS(item.priceMinor)}</td>
-                      <td className="font-bold">{item.onHand}</td>
+                      <td>{formatGHS(item.priceMinor)}</td>
+                      <td>{item.onHand}</td>
                       <td>
                         <span
                           className={cn(
@@ -294,55 +389,50 @@ export function InventoryView({
                       </td>
                     </tr>
                   );
-                })}
-              </tbody>
-            </table>
-          </section>
-        </div>
+                })
+              )}
+            </tbody>
+          </table>
+        </Card>
       )}
 
       {/* TAB 2: BATCHES & EXPIRY */}
       {activeTab === "batches" && (
-        <div className="flex flex-col gap-4">
-          <div className="card p-4" style={{ background: "var(--bg-2)" }}>
-            <h3 className="text-sm font-bold text-ink">FEFO (First-Expired, First-Out) Tracking</h3>
-            <p className="mt-1 text-xs text-muted">
-              Batches closest to expiry are prioritized automatically at POS checkout. Expired batches are blocked from sale without manager override.
-            </p>
-          </div>
-
-          <section className="card overflow-x-auto">
-            <table className="tbl">
-              <thead>
+        <Card className="overflow-x-auto p-0" id="batches">
+          <table className="tbl">
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">Batch</th>
+                <th scope="col">Expiry</th>
+                <th scope="col">Qty</th>
+                <th scope="col">FEFO order</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredBatches.length === 0 ? (
                 <tr>
-                  <th scope="col">Item</th>
-                  <th scope="col">Batch</th>
-                  <th scope="col">Expiry</th>
-                  <th scope="col">Qty</th>
-                  <th scope="col">FEFO order</th>
+                  <td colSpan={5} className="py-8 text-center text-muted">
+                    No batches found matching &ldquo;{searchQuery}&rdquo;.
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {batches.map((batch) => (
+              ) : (
+                filteredBatches.map((batch) => (
                   <tr key={batch.id}>
-                    <td className="font-medium text-ink">{batch.itemName}</td>
-                    <td className="mono text-xs font-bold text-muted">
-                      {batch.batchNumber}
-                    </td>
+                    <td>{batch.itemName}</td>
+                    <td className="mono">{batch.batchNumber}</td>
                     <td
-                      style={{
-                        color:
-                          batch.status === "expired"
-                            ? "var(--danger)"
-                            : batch.status === "expiring_soon"
-                              ? "var(--warn)"
-                              : undefined,
-                        fontWeight: batch.status === "expired" ? 700 : 500,
-                      }}
+                      style={
+                        batch.status === "expired"
+                          ? { color: "var(--danger)" }
+                          : batch.status === "expiring_soon"
+                            ? { color: "var(--warn)" }
+                            : undefined
+                      }
                     >
                       {batch.expiryDate}
                     </td>
-                    <td className="font-bold">{batch.quantity}</td>
+                    <td>{batch.quantity}</td>
                     <td>
                       <span
                         className={cn(
@@ -358,83 +448,75 @@ export function InventoryView({
                       </span>
                     </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-        </div>
+                ))
+              )}
+            </tbody>
+          </table>
+        </Card>
       )}
 
       {/* TAB 3: STOCK COUNT */}
       {activeTab === "count" && (
-        <section className="card p-5">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-4">
+        <Card className="p-5" id="count">
+          <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="font-heading text-lg font-bold text-ink">
-                Stocktake · Shelf A (Pain relief)
-              </h3>
-              <p className="text-xs text-muted">
-                Enter physical counts. Variances post as inventory adjustments after approval.
+              <h3 className="font-bold text-lg">Stocktake · Shelf A (Pain relief)</h3>
+              <p className="text-sm text-muted">
+                Enter physical counts. Variances post as adjustments after approval.
               </p>
             </div>
-            <button
+            <Button
               type="button"
+              variant="forest"
               onClick={handleSubmitCount}
-              className="btn btn-primary"
             >
               Submit count
-            </button>
+            </Button>
           </div>
-
-          <div className="overflow-x-auto">
-            <table className="tbl">
-              <thead className="border-b border-charcoal/10 bg-sand/30 text-xs font-semibold text-charcoal-muted uppercase">
+          <table className="tbl">
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">System</th>
+                <th scope="col">Counted</th>
+                <th scope="col">Variance</th>
+              </tr>
+            </thead>
+            <tbody id="cb">
+              {filteredStockCounts.length === 0 ? (
                 <tr>
-                  <th scope="col" className="px-4 py-3">
-                    Item
-                  </th>
-                  <th scope="col" className="px-4 py-3">
-                    System
-                  </th>
-                  <th scope="col" className="px-4 py-3">
-                    Counted
-                  </th>
-                  <th scope="col" className="px-4 py-3">
-                    Variance
-                  </th>
+                  <td colSpan={4} className="py-8 text-center text-muted">
+                    No stocktake items found matching &ldquo;{searchQuery}&rdquo;.
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-charcoal/5">
-                {stockCounts.map((row) => {
+              ) : (
+                filteredStockCounts.map((row) => {
                   const variance = row.counted - row.systemCount;
                   return (
                     <tr key={row.id}>
-                      <td className="px-4 py-3 font-medium text-charcoal">{row.itemName}</td>
-                      <td className="px-4 py-3 font-semibold text-charcoal-muted">{row.systemCount}</td>
-                      <td className="px-4 py-3">
-                        <input
+                      <td>{row.itemName}</td>
+                      <td>{row.systemCount}</td>
+                      <td>
+                        <Input
                           type="number"
-                          min={0}
+                          className="h-9 w-24 py-1"
                           value={row.counted}
                           onChange={(e) => handleCountChange(row.id, parseInt(e.target.value, 10))}
-                          className="w-24 rounded-lg border border-charcoal/20 px-3 py-1 text-sm font-semibold outline-none focus:border-ember focus:ring-2 focus:ring-ember/20"
                         />
                       </td>
                       <td
-                        className={cn(
-                          "px-4 py-3 font-bold",
-                          variance !== 0 ? "text-ember" : "text-charcoal-muted",
-                        )}
+                        className="v font-bold"
+                        style={variance !== 0 ? { color: "var(--danger)" } : undefined}
                       >
                         {variance > 0 ? `+${variance}` : variance}
                       </td>
                     </tr>
                   );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                })
+              )}
+            </tbody>
+          </table>
+        </Card>
       )}
 
       {/* Add Product Modal */}
@@ -458,65 +540,76 @@ export function InventoryView({
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs font-semibold">
               <div className="sm:col-span-2">
                 <label className="text-charcoal">Product Name</label>
-                <input
+                <Input
+                  size="sm"
                   type="text"
                   placeholder="e.g. Paracetamol 500mg (100s)"
-                  className="mt-1 w-full rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest"
+                  className="mt-1"
                 />
               </div>
               <div>
                 <label className="text-charcoal">Barcode / SKU</label>
-                <input
+                <Input
+                  size="sm"
                   type="text"
                   placeholder="e.g. 6034000123457"
-                  className="mt-1 w-full font-mono rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest"
+                  className="mt-1 font-mono"
                 />
               </div>
               <div>
                 <label className="text-charcoal">Category</label>
-                <select className="mt-1 w-full rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest">
-                  <option>Pain relief</option>
-                  <option>Antibiotics</option>
-                  <option>Supplements</option>
-                  <option>First Aid</option>
-                </select>
+                <Select defaultValue="Pain relief">
+                  <SelectTrigger size="sm" className="mt-1">
+                    <SelectValue placeholder="Select category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Pain relief">Pain relief</SelectItem>
+                    <SelectItem value="Antibiotics">Antibiotics</SelectItem>
+                    <SelectItem value="Supplements">Supplements</SelectItem>
+                    <SelectItem value="First Aid">First Aid</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div>
                 <label className="text-charcoal">Selling Price (GHS)</label>
-                <input
+                <Input
+                  size="sm"
                   type="text"
                   placeholder="0.00"
-                  className="mt-1 w-full rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest"
+                  className="mt-1"
                 />
               </div>
               <div>
                 <label className="text-charcoal">Initial Stock</label>
-                <input
+                <Input
+                  size="sm"
                   type="number"
                   placeholder="0"
-                  className="mt-1 w-full rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest"
+                  className="mt-1"
                 />
               </div>
             </div>
 
             <div className="mt-6 flex justify-end gap-2">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setAddProductOpen(false)}
-                className="rounded-full border border-charcoal/10 px-4 py-2 text-xs font-semibold text-charcoal hover:bg-sand"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="forest"
+                size="sm"
                 onClick={() => {
                   setAddProductOpen(false);
                   showToast("Product saved successfully");
                 }}
-                className="rounded-full bg-forest px-4 py-2 text-xs font-bold text-white hover:bg-forest/90"
               >
                 Save Product
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -528,7 +621,7 @@ export function InventoryView({
           <div className="w-full max-w-lg rounded-[2rem] bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-charcoal/10 pb-4">
               <div className="flex items-center gap-2">
-                <Layers className="size-5 text-forest" />
+                <Package className="size-5 text-forest" />
                 <h3 className="font-display text-lg font-bold">Receive Stock Delivery</h3>
               </div>
               <button
@@ -543,63 +636,70 @@ export function InventoryView({
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs font-semibold">
               <div className="sm:col-span-2">
                 <label className="text-charcoal">Supplier / Wholesaler</label>
-                <input
+                <Input
+                  size="sm"
                   type="text"
                   placeholder="e.g. Ernest Chemist Wholesale"
-                  className="mt-1 w-full rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest"
+                  className="mt-1"
                 />
               </div>
               <div>
                 <label className="text-charcoal">Invoice / PO Number</label>
-                <input
+                <Input
+                  size="sm"
                   type="text"
                   placeholder="INV-8812"
-                  className="mt-1 w-full rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest"
+                  className="mt-1"
                 />
               </div>
               <div>
                 <label className="text-charcoal">Batch Number</label>
-                <input
+                <Input
+                  size="sm"
                   type="text"
                   placeholder="B-2026-X"
-                  className="mt-1 w-full font-mono rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest"
+                  className="mt-1 font-mono"
                 />
               </div>
               <div>
                 <label className="text-charcoal">Expiry Date</label>
-                <input
+                <Input
+                  size="sm"
                   type="date"
-                  className="mt-1 w-full rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest"
+                  className="mt-1"
                 />
               </div>
               <div>
                 <label className="text-charcoal">Quantity Received</label>
-                <input
+                <Input
+                  size="sm"
                   type="number"
                   placeholder="50"
-                  className="mt-1 w-full rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest"
+                  className="mt-1"
                 />
               </div>
             </div>
 
             <div className="mt-6 flex justify-end gap-2">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setReceiveStockOpen(false)}
-                className="rounded-full border border-charcoal/10 px-4 py-2 text-xs font-semibold text-charcoal hover:bg-sand"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="forest"
+                size="sm"
                 onClick={() => {
                   setReceiveStockOpen(false);
                   showToast("Stock received and updated into inventory");
                 }}
-                className="rounded-full bg-forest px-4 py-2 text-xs font-bold text-white hover:bg-forest/90"
               >
                 Record Receipt
-              </button>
+              </Button>
             </div>
           </div>
         </div>

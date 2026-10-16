@@ -9,11 +9,11 @@ import type { IBusinessMembership } from "@/interface";
 import { FADE_UP, STAGGER_CONTAINER } from "@/lib";
 import { cn, humanize, initialsFromName } from "@/lib/utils";
 
+import { Button } from "@/components/ui/button";
 import { AuthHeading } from "./auth-heading";
 import { Eyebrow } from "./eyebrow";
 import { IconBadge } from "./icon-badge";
 import { NoticeBanner } from "./notice-banner";
-import { PillButton } from "./pill-button";
 
 const SKELETON_COUNT = 3;
 
@@ -114,15 +114,15 @@ export function BusinessPortal({
           {error}
         </NoticeBanner>
         {onRetry && (
-          <PillButton
+          <Button
             variant="outline"
-            size="md"
+            size="default"
             className="sm:w-auto"
             icon={<RotateCw aria-hidden="true" />}
             onClick={onRetry}
           >
             Try again
-          </PillButton>
+          </Button>
         )}
       </div>
     );
@@ -160,11 +160,11 @@ export function BusinessPortal({
     <div className="relative isolate min-h-dvh overflow-hidden bg-cream font-body">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 -right-36 -z-10 size-80 rounded-full bg-ember-soft sm:-top-52 sm:-right-40 sm:size-[35rem]"
+        className="pointer-events-none absolute -top-40 -right-36 -z-10 size-80 rounded-full bg-ember-soft sm:-top-52 sm:-right-40 sm:size-140"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-36 -left-36 -z-10 size-72 rounded-full bg-mint sm:-bottom-36 sm:-left-40 sm:size-[26rem]"
+        className="pointer-events-none absolute -bottom-36 -left-36 -z-10 size-72 rounded-full bg-mint sm:-bottom-36 sm:-left-40 sm:size-104"
       />
 
       <header className="px-5 pt-6 sm:px-10 sm:pt-8 lg:px-20">
@@ -205,14 +205,15 @@ export function BusinessPortal({
 
           <p className="text-center text-[0.9375rem] text-stone">
             Not you?{" "}
-            <button
+            <Button
               type="button"
+              variant="link"
               onClick={onSignOut}
-              className="pressable inline-flex items-center gap-1 rounded-sm font-semibold text-ember underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ember/40"
+              className="h-auto p-0 inline-flex items-center gap-1 font-semibold text-ember hover:text-ember underline text-[0.9375rem]"
             >
               Sign out
               <LogOut className="size-3.5" aria-hidden="true" />
-            </button>
+            </Button>
           </p>
         </div>
       </main>
@@ -239,15 +240,15 @@ function BusinessCard({
   if (business.category) details.push(humanize(business.category));
 
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
       onClick={() => onSelect(business)}
       disabled={disabled}
       aria-busy={pending || undefined}
       className={cn(
-        CARD_SURFACE,
-        "pressable group flex w-full flex-col gap-5 p-5 text-left outline-none sm:p-6",
-        "hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-12px_rgb(29_30_27/0.18)] motion-reduce:hover:translate-y-0",
+        "pressable group flex h-auto min-h-56 w-full flex-col items-stretch justify-start gap-5 p-5 text-left outline-none sm:p-6 rounded-[1.75rem] border-stone-200/80 bg-white shadow-none font-normal",
+        "hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none",
         "focus-visible:ring-4 focus-visible:ring-ember/30",
         "disabled:cursor-not-allowed",
         disabled && !pending && "opacity-60",
@@ -302,7 +303,7 @@ function BusinessCard({
           )}
         </span>
       </div>
-    </button>
+    </Button>
   );
 }
 
@@ -343,8 +344,8 @@ function AddBusinessCard({
     );
   }
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className={className}>
+    <Button type="button" variant="ghost" onClick={onClick} disabled={disabled} className={className}>
       {content}
-    </button>
+    </Button>
   );
 }

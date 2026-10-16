@@ -6,7 +6,14 @@ import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm, useWatch, type FieldPath } from "react-hook-form";
 
-import { FormField, PhoneInput, SelectInput, TextInput } from "@/components/auth";
+import { FormField, PhoneInput, TextInput } from "@/components/auth";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type {
   IComplianceDocument,
   IDirector,
@@ -232,13 +239,28 @@ export function DirectorsStep({
                       />
                     </FormField>
                     <FormField label="Role" htmlFor={id("role")} error={fieldErrors?.role?.message}>
-                      <SelectInput id={id("role")} invalid={!!fieldErrors?.role} {...register(`directors.${index}.role`)}>
-                        {PAYOUTS.DIRECTOR_ROLES.map((role) => (
-                          <option key={role.value} value={role.value}>
-                            {role.label}
-                          </option>
-                        ))}
-                      </SelectInput>
+                      <Select
+                        value={directors[index]?.role ?? "director"}
+                        onValueChange={(val) => {
+                          if (val) {
+                            setValue(`directors.${index}.role`, val as (typeof PAYOUTS.DIRECTOR_ROLES)[number]["value"], {
+                              shouldValidate: true,
+                              shouldDirty: true,
+                            });
+                          }
+                        }}
+                      >
+                        <SelectTrigger id={id("role")} className={cn(fieldErrors?.role && "border-alert-ink")}>
+                          <SelectValue placeholder="Role" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {PAYOUTS.DIRECTOR_ROLES.map((role) => (
+                            <SelectItem key={role.value} value={role.value}>
+                              {role.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </FormField>
                     <FormField
                       label="Ownership (%)"

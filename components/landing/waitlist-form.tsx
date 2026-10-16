@@ -6,6 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 const BUSINESS_CATEGORIES = [
@@ -252,20 +259,25 @@ export function WaitlistForm() {
               <Label htmlFor="city" className="text-xs font-medium text-foreground">
                 Primary Location
               </Label>
-              <div className="relative mt-1.5">
-                <MapPin className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <select
-                  id="city"
+              <div className="mt-1.5">
+                <Select
                   value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  className="w-full rounded-md border border-white/10 bg-[#121217] pl-9 pr-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  onValueChange={(val) => val && setCity(val)}
                 >
-                  {CITIES.map((c) => (
-                    <option key={c} value={c} className="bg-[#121217] text-white">
-                      {c}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger
+                    id="city"
+                    className="w-full rounded-md border border-white/10 bg-[#121217] px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  >
+                    <SelectValue placeholder="Select primary location" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-[#121217] border-white/10 text-white">
+                    {CITIES.map((c) => (
+                      <SelectItem key={c} value={c} className="text-white hover:bg-white/10 focus:bg-white/10">
+                        {c}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
@@ -274,19 +286,32 @@ export function WaitlistForm() {
               <Label htmlFor="branches" className="text-xs font-medium text-foreground">
                 Number of Branches / Outlets
               </Label>
-              <div className="relative mt-1.5">
-                <Building2 className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <select
-                  id="branches"
+              <div className="mt-1.5">
+                <Select
                   value={branches}
-                  onChange={(e) => setBranches(e.target.value)}
-                  className="w-full rounded-md border border-white/10 bg-[#121217] pl-9 pr-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  onValueChange={(val) => val && setBranches(val)}
                 >
-                  <option value="1" className="bg-[#121217] text-white">1 Location (Single Store)</option>
-                  <option value="2-3" className="bg-[#121217] text-white">2 - 3 Locations</option>
-                  <option value="4-10" className="bg-[#121217] text-white">4 - 10 Locations</option>
-                  <option value="10+" className="bg-[#121217] text-white">10+ Multi-Branch Chain</option>
-                </select>
+                  <SelectTrigger
+                    id="branches"
+                    className="w-full rounded-md border border-white/10 bg-[#121217] px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  >
+                    <SelectValue placeholder="Select branches" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-[#121217] border-white/10 text-white">
+                    <SelectItem value="1" className="text-white hover:bg-white/10 focus:bg-white/10">
+                      1 Location (Single Store)
+                    </SelectItem>
+                    <SelectItem value="2-3" className="text-white hover:bg-white/10 focus:bg-white/10">
+                      2 - 3 Locations
+                    </SelectItem>
+                    <SelectItem value="4-10" className="text-white hover:bg-white/10 focus:bg-white/10">
+                      4 - 10 Locations
+                    </SelectItem>
+                    <SelectItem value="10+" className="text-white hover:bg-white/10 focus:bg-white/10">
+                      10+ Multi-Branch Chain
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           </div>

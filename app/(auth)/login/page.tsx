@@ -8,12 +8,14 @@ import { AuthBrandPanel, AuthSplitLayout, LoginForm } from "@/components/auth";
 import { useLoginMutation } from "@/hooks/use-auth";
 import type { IMfaPending, TLoginResult } from "@/interface";
 import {
+  AUTH_ENDPOINTS,
   mapLoginError,
   parseAvailableFactors,
   ROUTES,
   useAuthStore,
   type LoginValues,
 } from "@/lib";
+import { CONFIG } from "@/utils/config";
 
 function needsMfa(result: TLoginResult): result is IMfaPending {
   return "mfa_ticket" in result && !!result.mfa_ticket;
@@ -87,6 +89,7 @@ export default function LoginPage() {
         forgotPasswordHref={ROUTES.FORGOT_PASSWORD}
         cashierSignInHref={ROUTES.CASHIER_PIN_SIGN_IN}
         signUpHref={ROUTES.SIGN_UP}
+        googleHref={`${CONFIG.API_BASE_URL}${AUTH_ENDPOINTS.googleRedirect}`}
       />
     </AuthSplitLayout>
   );

@@ -55,7 +55,7 @@ export function CountdownTimer() {
       {items.map((item) => (
         <div
           key={item.label}
-          className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-3 sm:px-6 sm:py-4 backdrop-blur-md shadow-lg shadow-black/20 min-w-[70px] sm:min-w-[96px]"
+          className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-3 sm:px-6 sm:py-4 backdrop-blur-md shadow-lg shadow-black/20 min-w-17.5 sm:min-w-[96px]"
         >
           <span className="font-mono text-2xl sm:text-4xl font-bold tracking-tight text-white tabular-nums">
             {String(item.value).padStart(2, "0")}

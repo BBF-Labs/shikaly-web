@@ -128,7 +128,79 @@ export interface IProfile {
   status: string;
   email_verified: boolean;
   two_factor_enabled: boolean;
+  two_factor_provider?: string | null;
   passkeys_count: number;
   authorities: IAuthority[];
   created_at: string | null;
 }
+
+export interface IPasskeyOptionsResponse {
+  challenge_ticket: string;
+  options: Record<string, unknown>;
+}
+
+export interface IPasskeyLoginRequest {
+  challenge_ticket: string;
+  credential: unknown;
+  device_id?: string | null;
+}
+
+export interface IPasskeyRegisterRequest {
+  challenge_ticket: string;
+  name: string;
+  credential: unknown;
+}
+
+export interface IPasskeyItem {
+  id: string;
+  name: string;
+  credential_id: string;
+  last_used_at: string | null;
+  created_at: string | null;
+}
+
+export interface IUpdateProfileRequest {
+  name?: string;
+  email?: string;
+  phone?: string;
+}
+
+export interface IChangePasswordRequest {
+  current_password: string;
+  password: string;
+  password_confirmation: string;
+}
+
+export interface IAuthSession {
+  id: string;
+  name: string | null;
+  device_id: string | null;
+  abilities: string[];
+  last_used_at: string | null;
+  expires_at: string | null;
+  created_at: string | null;
+  current: boolean;
+}
+
+export interface ITwoFactorSetup {
+  svg: string;
+  url: string;
+  secret: string;
+  recovery_codes: string[];
+  two_factor_confirmed: boolean;
+  two_factor_provider?: string | null;
+  inferred_provider?: string | null;
+}
+
+export interface ITwoFactorConfirmResponse {
+  two_factor_enabled: boolean;
+  two_factor_provider?: string | null;
+  confirmed_at?: string;
+  recovery_codes: string[];
+}
+
+export interface IRecoveryCodesResponse {
+  recovery_codes: string[];
+}
+
+

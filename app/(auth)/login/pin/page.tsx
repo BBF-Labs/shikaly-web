@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { PromptLine, TextLink } from "@/components/auth";
+import { Button } from "@/components/ui/button";
 import { KioskBranchPicker, KioskBusinessCodeForm, PinUnlockPanel, PosKioskFrame } from "@/components/pos";
 import { useCashierPinLoginMutation } from "@/hooks/use-auth";
 import type { IAuthTokens } from "@/interface";
@@ -227,7 +228,7 @@ export default function CashierPinPage() {
 
   let content: React.ReactNode;
   if (!hydrated) {
-    content = <div className="h-[34rem] w-full max-w-[25rem] rounded-[1.75rem] bg-white/60" aria-hidden="true" />;
+    content = <div className="h-136 w-full max-w-100 rounded-[1.75rem] bg-white/60" aria-hidden="true" />;
   } else if (target) {
     content = (
       <PinUnlockPanel
@@ -257,13 +258,14 @@ export default function CashierPinPage() {
             </>
           ) : (
             <>
-              <button
+              <Button
                 type="button"
+                variant="link"
                 onClick={handleChangeShop}
-                className="rounded-sm font-semibold text-ember underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ember/40"
+                className="h-auto p-0 font-semibold text-ember hover:text-ember/80"
               >
                 Change shop
-              </button>
+              </Button>
               {pairLink}
             </>
           )
@@ -277,13 +279,14 @@ export default function CashierPinPage() {
         branches={lookupBranches}
         onSelect={setChosenBranchId}
         footer={
-          <button
+          <Button
             type="button"
+            variant="link"
             onClick={handleChangeShop}
-            className="rounded-sm font-semibold text-ember underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ember/40"
+            className="h-auto p-0 font-semibold text-ember hover:text-ember/80"
           >
             Change shop
-          </button>
+          </Button>
         }
       />
     );
