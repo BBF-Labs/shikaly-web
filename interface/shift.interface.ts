@@ -72,13 +72,18 @@ export interface IStartShiftRequest {
 
 /** `POST /v1/shifts/cash-up`, sent with an `Idempotency-Key` header. */
 export interface ICashUpRequest {
-  shift_id: string;
+  shift_id?: string | null;
+  device_id?: string | null;
   counted_cash_minor: number;
-  denominations: ICashCountLine[];
-  note: string | null;
+  denominations?: ICashCountLine[];
+  note?: string | null;
+  notes?: string | null;
 }
 
 /** `POST /v1/shifts/end`. */
 export interface IEndShiftRequest {
-  shift_id: string;
+  shift_id?: string | null;
+  device_id?: string | null;
+  counted_cash_minor: number;
+  notes?: string | null;
 }

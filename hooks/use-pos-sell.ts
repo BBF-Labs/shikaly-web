@@ -4,6 +4,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 
 import { queryKeys } from "@/lib";
 import {
+  calculateCartRequest,
   checkoutRequest,
   getCurrentShiftRequest,
   getProductByBarcodeRequest,
@@ -80,6 +81,13 @@ export function useResumeCartMutation() {
   return useMutation({
     mutationFn: resumeCartRequest,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.sell.heldCarts() }),
+  });
+}
+
+/** Calculates dynamic item prices, line totals, discounts, and taxes on server. */
+export function useCalculateCartMutation() {
+  return useMutation({
+    mutationFn: calculateCartRequest,
   });
 }
 

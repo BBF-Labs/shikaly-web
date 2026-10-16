@@ -63,7 +63,13 @@ export async function cashUpShiftRequest({
   body: ICashUpRequest;
   idempotencyKey: string;
 }): Promise<IShift> {
-  const res = await Axios.post<IApiEnvelope<IShift>>(SHIFT_ENDPOINTS.cashUp, body, {
+  const payload = {
+    shift_id: body.shift_id ?? null,
+    device_id: body.device_id ?? null,
+    counted_cash_minor: body.counted_cash_minor,
+    notes: body.notes ?? body.note ?? null,
+  };
+  const res = await Axios.post<IApiEnvelope<IShift>>(SHIFT_ENDPOINTS.cashUp, payload, {
     headers: { [IDEMPOTENCY_HEADER]: idempotencyKey },
   });
   return res.data.data;
@@ -71,6 +77,12 @@ export async function cashUpShiftRequest({
 
 /** `POST /v1/shifts/end` — closes the counted shift. */
 export async function endShiftRequest(body: IEndShiftRequest): Promise<IShift> {
-  const res = await Axios.post<IApiEnvelope<IShift>>(SHIFT_ENDPOINTS.end, body);
+  const payload = {
+    shift_id: body.shift_id ?? null,
+    device_id: body.device_id ?? null,
+    counted_cash_minor: body.counted_cash_minor,
+    notes: body.notes ?? null,
+  };
+  const res = await Axios.post<IApiEnvelope<IShift>>(SHIFT_ENDPOINTS.end, payload);
   return res.data.data;
 }

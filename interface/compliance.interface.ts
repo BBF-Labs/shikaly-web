@@ -83,8 +83,24 @@ export interface IVerificationEvent {
   note: string | null;
 }
 
+/** `POST /v1/compliance/submit` request body. */
+export interface ISubmitVerificationRequest {
+  business_id: string;
+}
+
+/** `POST /v1/compliance/submit` response data. */
+export interface ISubmitVerificationResponse {
+  id: string;
+  business_id: string;
+  status: string;
+  submitted_at: string;
+  documents_count: number;
+}
+
 /** `GET /v1/compliance/status`: the whole verification record of the business in scope. */
 export interface IComplianceStatus {
+  id?: string;
+  business_id?: string;
   status: TVerificationStatus;
   /** True once a section has been saved complete. */
   steps: Record<TComplianceStep, boolean>;
@@ -98,6 +114,12 @@ export interface IComplianceStatus {
   timeline: IVerificationEvent[];
   submitted_at: string | null;
   decided_at: string | null;
+  can_accept_live_payments?: boolean;
+  documents_count?: number;
+  required_documents?: string[];
+  missing_documents?: string[];
+  has_expired_documents?: boolean;
+  expired_documents?: string[];
 }
 
 /** `PUT /v1/compliance/profile` (planned): saves any of the draft's first three sections. */

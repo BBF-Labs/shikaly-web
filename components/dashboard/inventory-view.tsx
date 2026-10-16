@@ -55,6 +55,9 @@ export interface IStockCountRow {
 export interface InventoryViewProps {
   role?: TMembershipRole;
   initialTab?: TInventoryTab;
+  items?: IInventoryItem[];
+  batches?: IBatchRecord[];
+  isLoading?: boolean;
   onAddProduct?: () => void;
   onReceiveStock?: () => void;
   onAdjustStock?: () => void;
@@ -78,25 +81,27 @@ const DEFAULT_BATCHES: IBatchRecord[] = [
   { id: "b4", itemName: "Paracetamol 500mg", batchNumber: "P771", expiryDate: "04 Jun 2028", quantity: 6, status: "sell_first" },
 ];
 
-const INITIAL_STOCKTAKE: IStockCountRow[] = [
-  { id: "c1", itemName: "Paracetamol 500mg (100s)", systemCount: 6, counted: 6 },
-  { id: "c2", itemName: "Panadol Extra", systemCount: 48, counted: 48 },
-  { id: "c3", itemName: "Amoxicillin 250mg caps", systemCount: 3, counted: 3 },
-  { id: "c4", itemName: "Vitamin C 1000mg", systemCount: 9, counted: 9 },
-];
-
 export function InventoryView({
   role = "owner",
   initialTab = "items",
+  items: itemsProp,
+  batches: batchesProp,
   onAddProduct,
   onReceiveStock,
   onAdjustStock,
   onSubmitCount,
 }: InventoryViewProps) {
   const [activeTab, setActiveTab] = useState<TInventoryTab>(initialTab);
-  const [items] = useState<IInventoryItem[]>(DEFAULT_ITEMS);
-  const [batches] = useState<IBatchRecord[]>(DEFAULT_BATCHES);
-  const [stockCounts, setStockCounts] = useState<IStockCountRow[]>(INITIAL_STOCKTAKE);
+  const items = itemsProp && itemsProp.length > 0 ? itemsProp : DEFAULT_ITEMS;
+  const batches = batchesProp && batchesProp.length > 0 ? batchesProp : DEFAULT_BATCHES;
+  const [stockCounts, setStockCounts] = useState<IStockCountRow[]>(() =>
+    items.map((it) => ({
+      id: it.id,
+      itemName: it.name,
+      systemCount: it.onHand,
+      counted: it.onHand,
+    })),
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 

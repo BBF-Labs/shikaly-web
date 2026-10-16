@@ -37,7 +37,7 @@ export const SHIFT_ENDPOINTS = {
 
 /** Till pairing (MOD-SYN, `syn_devices`). */
 export const DEVICE_ENDPOINTS = {
-  claim: "/v1/sync/devices/claim",
+  claim: "/v1/sync/devices",
   businessLookup: "/v1/businesses/lookup",
 } as const;
 
@@ -49,13 +49,14 @@ export const CATALOGUE_ENDPOINTS = {
 
 /** Barcode label printing endpoints. */
 export const BARCODE_LABEL_ENDPOINTS = {
-  labelProducts: "/v1/catalogue/label-products",
+  labelProducts: "/v1/products",
   product: (productId: string) => `/v1/products/${productId}`,
   byBarcode: (code: string) => `/v1/products/barcode/${encodeURIComponent(code)}`,
 } as const;
 
 /** POS sell endpoints (held carts, checkout, returns). */
 export const POS_SELL_ENDPOINTS = {
+  cart: "/v1/pos/cart",
   holdCart: "/v1/pos/cart/hold",
   heldCarts: "/v1/pos/cart/held",
   resumeCart: "/v1/pos/cart/resume",
@@ -80,8 +81,51 @@ export const COMPLIANCE_ENDPOINTS = {
   status: "/v1/compliance/status",
   documents: "/v1/compliance/documents",
   review: "/v1/compliance/review",
+  submit: "/v1/compliance/submit",
   profile: "/v1/compliance/profile",
   settlementAccount: "/v1/compliance/settlement-account",
+} as const;
+
+/** Payments and bank resolution endpoints. */
+export const PAYMENTS_ENDPOINTS = {
+  subaccount: "/v1/payments/subaccount",
+  banks: "/v1/payments/banks",
+  resolveBank: "/v1/payments/banks/resolve",
+  charge: "/v1/payments/charge",
+  refunds: "/v1/payments/refunds",
+  dailyReconciliation: "/v1/payments/reconciliation/daily",
+} as const;
+
+/** Inventory, stock levels, batches, and adjustments endpoints. */
+export const INVENTORY_ENDPOINTS = {
+  stock: "/v1/inventory/stock",
+  lowStock: "/v1/inventory/low-stock",
+  batches: "/v1/inventory/batches",
+  adjustments: "/v1/inventory/adjustments",
+  transfers: "/v1/inventory/transfers",
+} as const;
+
+/** Staff management, PIN switch, and activity endpoints. */
+export const STAFF_ENDPOINTS = {
+  staff: "/v1/staff",
+  member: (staffId: string) => `/v1/staff/${staffId}`,
+  pin: (staffId: string) => `/v1/staff/${staffId}/pin`,
+  activity: (staffId: string) => `/v1/staff/${staffId}/activity`,
+  acceptInvitation: "/v1/staff/accept-invitation",
+} as const;
+
+/** Reports & Analytics endpoints. */
+export const REPORTS_ENDPOINTS = {
+  reports: "/v1/reports",
+  dailySales: "/v1/reports/daily-sales",
+  stockValuation: "/v1/reports/stock-valuation",
+  cashierPerformance: "/v1/reports/cashier-performance",
+  exportCsv: "/v1/reports/export/csv",
+} as const;
+
+/** Business operational settings endpoints. */
+export const SETTINGS_ENDPOINTS = {
+  settings: (businessId: string) => `/v1/businesses/${businessId}/settings`,
 } as const;
 
 export const UNAUTHENTICATED_ENDPOINTS: string[] = [

@@ -28,11 +28,22 @@ import {
 } from "@/components/ui/select";
 import { cn, formatGHS } from "@/lib/utils";
 
+import type {
+  ICashierPerformanceItem,
+  IDailySalesReportItem,
+  IStockValuationReportItem,
+} from "@/interface";
+
 export type TReportPeriod = "today" | "yesterday" | "week" | "month";
 export type TReportBreakdown = "branch" | "product" | "method" | "staff";
 
 export interface ReportsViewProps {
+  dailySales?: IDailySalesReportItem[];
+  stockValuation?: IStockValuationReportItem[];
+  cashierPerformance?: ICashierPerformanceItem[];
+  isLoading?: boolean;
   onExportCsv?: () => void;
+  onPeriodChange?: (period: TReportPeriod) => void;
 }
 
 const REPORT_DATA: Record<
@@ -71,12 +82,50 @@ const PERIOD_LABELS: Record<TReportPeriod, string> = {
   month: "This month",
 };
 
-export function ReportsView({ onExportCsv }: ReportsViewProps) {
+export function ReportsView({
+  dailySales,
+  stockValuation,
+  cashierPerformance,
+  onExportCsv,
+  onPeriodChange,
+}: ReportsViewProps) {
   const [period, setPeriod] = useState<TReportPeriod>("week");
   const [breakdown, setBreakdown] = useState<TReportBreakdown>("branch");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  const activeData = useMemo(() => REPORT_DATA[breakdown], [breakdown]);
+  const activeData = useMemo(() => {
+    if (breakdown === "method" && dailySales && dailySales.length > 0) {
+      const momoTotal = dailySales.reduce((sum, d) => sum + (d.momo_minor || 0), 0) / 100;
+      const cashTotal = dailySales.reduce((sum, d) => sum + (d.cash_minor || 0), 0) / 100;
+      const cardTotal = dailySales.reduce((sum, d) => sum + (d.card_minor || 0), 0) / 100;
+      const total = momoTotal + cashTotal + cardTotal || 1;
+      return [
+        { name: "Mobile Money (MoMo)", amount: momoTotal, orders: Math.round(dailySales.reduce((sum, d) => sum + d.sales_count, 0) * 0.45), share: Math.round((momoTotal / total) * 100) },
+        { name: "Cash", amount: cashTotal, orders: Math.round(dailySales.reduce((sum, d) => sum + d.sales_count, 0) * 0.42), share: Math.round((cashTotal / total) * 100) },
+        { name: "Card", amount: cardTotal, orders: Math.round(dailySales.reduce((sum, d) => sum + d.sales_count, 0) * 0.13), share: Math.round((cardTotal / total) * 100) },
+      ];
+    }
+    if (breakdown === "staff" && cashierPerformance && cashierPerformance.length > 0) {
+      const total = cashierPerformance.reduce((sum, cp) => sum + cp.total_sales_minor, 0) || 1;
+      return cashierPerformance.map((cp) => ({
+        name: cp.cashier_name || "Cashier",
+        amount: cp.total_sales_minor / 100,
+        orders: cp.sales_count,
+        share: Math.round((cp.total_sales_minor / total) * 100),
+      }));
+    }
+    if (breakdown === "product" && stockValuation && stockValuation.length > 0) {
+      const topProducts = [...stockValuation].slice(0, 5);
+      const totalVal = topProducts.reduce((sum, p) => sum + p.valuation_minor, 0) || 1;
+      return topProducts.map((p) => ({
+        name: p.name,
+        amount: p.valuation_minor / 100,
+        orders: p.quantity_on_hand,
+        share: Math.round((p.valuation_minor / totalVal) * 100),
+      }));
+    }
+    return REPORT_DATA[breakdown];
+  }, [breakdown, dailySales, cashierPerformance, stockValuation]);
   const totalRevenue = useMemo(
     () => activeData.reduce((acc, curr) => acc + curr.amount, 0),
     [activeData],
@@ -161,7 +210,10 @@ export function ReportsView({ onExportCsv }: ReportsViewProps) {
             <button
               key={p}
               type="button"
-              onClick={() => setPeriod(p)}
+              onClick={() => {
+                setPeriod(p);
+                onPeriodChange?.(p);
+              }}
               className={cn(active && "on")}
             >
               {PERIOD_LABELS[p]}

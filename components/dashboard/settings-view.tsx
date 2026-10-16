@@ -14,7 +14,7 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 
-import type { TMembershipRole } from "@/interface";
+import type { IBusinessMembership, IBusinessSettings, TMembershipRole } from "@/interface";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -33,21 +33,34 @@ export type TSettingsTab = "biz" | "dev" | "plans";
 export interface SettingsViewProps {
   role?: TMembershipRole;
   initialTab?: TSettingsTab;
+  business?: IBusinessMembership;
+  settings?: IBusinessSettings;
+  isLoading?: boolean;
   onSave?: () => void;
+  onSaveSettings?: (settings: IBusinessSettings) => Promise<unknown> | void;
 }
 
-export function SettingsView({ role = "owner", initialTab = "biz", onSave }: SettingsViewProps) {
+export function SettingsView({
+  role = "owner",
+  initialTab = "biz",
+  business,
+  settings,
+  onSave,
+  onSaveSettings,
+}: SettingsViewProps) {
   const [activeTab, setActiveTab] = useState<TSettingsTab>(initialTab);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   // Business General Form State
-  const [businessName, setBusinessName] = useState("MedPlus Pharmacy");
-  const [businessCode, setBusinessCode] = useState("MEDPLUS");
-  const [category, setCategory] = useState("Pharmacy / Chemist");
+  const [businessName, setBusinessName] = useState(business?.name ?? "MedPlus Pharmacy");
+  const [businessCode, setBusinessCode] = useState(business?.business_code ?? "MEDPLUS");
+  const [category, setCategory] = useState(business?.category ?? "Pharmacy / Chemist");
 
   // Tax toggles
   const [vatRegistered, setVatRegistered] = useState(true);
-  const [pricesIncludeTax, setPricesIncludeTax] = useState(true);
+  const [pricesIncludeTax, setPricesIncludeTax] = useState(
+    business?.tax_pricing_mode === "inclusive" || settings?.tax_pricing_mode === "inclusive",
+  );
   const [sendDigitalReceipts, setSendDigitalReceipts] = useState(false);
 
   // Controls
@@ -61,6 +74,13 @@ export function SettingsView({ role = "owner", initialTab = "biz", onSave }: Set
   };
 
   const handleSave = () => {
+    onSaveSettings?.({
+      ...settings,
+      receipt_header_text: businessName,
+      tax_pricing_mode: pricesIncludeTax ? "inclusive" : "exclusive",
+      allow_offline_sales: true,
+      require_manager_for_discounts: true,
+    });
     showToast("Store settings saved successfully");
     onSave?.();
   };
