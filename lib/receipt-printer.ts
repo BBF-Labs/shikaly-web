@@ -53,3 +53,24 @@ export function printReceipt(printer: IReceiptPrinter, print: () => void): TPrin
   print();
   return { ok: true, printerId: printer.id };
 }
+
+/** Triggers a browser file download for a generated receipt PDF blob. */
+export function downloadReceiptBlob(blob: Blob, filename = "receipt.pdf"): void {
+  if (typeof window === "undefined") return;
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Opens a receipt PDF blob in a new browser tab for preview or printing. */
+export function openReceiptBlob(blob: Blob): void {
+  if (typeof window === "undefined") return;
+  const url = URL.createObjectURL(blob);
+  window.open(url, "_blank");
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}

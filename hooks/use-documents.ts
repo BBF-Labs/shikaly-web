@@ -5,7 +5,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib";
 import {
   generateDocumentRequest,
+  getDocumentPdfRequest,
   getDocumentRequest,
+  getReceiptPdfRequest,
   listDocumentsRequest,
   sendDocumentRequest,
 } from "@/services/documents.service";
@@ -44,5 +46,12 @@ export function useSendDocumentMutation() {
   return useMutation({
     mutationFn: ({ documentId, data }: { documentId: string; data: ISendDocumentRequest }) =>
       sendDocumentRequest(documentId, data),
+  });
+}
+
+/** Downloads or streams the printable PDF of a receipt or document. */
+export function useDocumentPdfMutation() {
+  return useMutation({
+    mutationFn: (receiptOrDocId: string) => getReceiptPdfRequest(receiptOrDocId),
   });
 }

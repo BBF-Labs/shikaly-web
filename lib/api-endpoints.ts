@@ -76,6 +76,7 @@ export const APPROVAL_ENDPOINTS = {
 /** Receipts endpoints. */
 export const RECEIPT_ENDPOINTS = {
   receipt: (receipt: string) => `/v1/documents/receipts/${encodeURIComponent(receipt)}`,
+  pdf: (receipt: string) => `/v1/documents/receipts/${encodeURIComponent(receipt)}/pdf`,
   send: (receipt: string) => `/v1/documents/receipts/${encodeURIComponent(receipt)}/send`,
 } as const;
 

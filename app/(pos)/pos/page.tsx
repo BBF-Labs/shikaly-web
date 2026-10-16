@@ -39,6 +39,7 @@ import {
   useHoldCartMutation,
   useManagerApprovalMutation,
   useProductSearchQuery,
+  useReceiptPdfMutation,
   useReceiptQuery,
   useResumeCartMutation,
   useReturnMutation,
@@ -63,6 +64,7 @@ import type {
 import {
   createAttemptKeys,
   describeRequestError,
+  downloadReceiptBlob,
   formatDayISO,
   getErrorStatus,
   getItem,
@@ -255,6 +257,7 @@ function PosSellScreen() {
   const syncCheckout = useCheckoutMutation();
   const approval = useManagerApprovalMutation();
   const sendReceipt = useSendReceiptMutation();
+  const receiptPdf = useReceiptPdfMutation();
   const processReturn = useReturnMutation();
 
   const anyDialogOpen =
@@ -508,6 +511,18 @@ function PosSellScreen() {
     );
   };
 
+  const handleDownloadPdf = async () => {
+    if (!completed) return;
+    const receiptNumber = completed.sale.receipt_number;
+    try {
+      const blob = await receiptPdf.mutateAsync(receiptNumber);
+      downloadReceiptBlob(blob, `receipt-${receiptNumber}.pdf`);
+      toast.success(`Receipt ${receiptNumber} PDF downloaded`);
+    } catch (error) {
+      toast.error(describeRequestError(error));
+    }
+  };
+
   // Returns.
   const refundReceipt = online
     ? (receiptQuery.data ?? null)
@@ -759,6 +774,8 @@ function PosSellScreen() {
               pendingSync={completed.pendingSync}
               durationMs={completed.durationMs}
               onPrint={() => handlePrint()}
+              onDownloadPdf={handleDownloadPdf}
+              isDownloadingPdf={receiptPdf.isPending}
               onNewSale={startNewSale}
               printerAlert={
                 failure && printerFailure ? (

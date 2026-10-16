@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { CheckCircle2, CloudOff, Printer, ShoppingCart } from "lucide-react";
+import { CheckCircle2, CloudOff, FileDown, Printer, ShoppingCart } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,8 @@ export interface SellSuccessViewProps {
   /** How long the checkout took, from Pay to recorded. */
   durationMs: number | null;
   onPrint: () => void;
+  onDownloadPdf?: () => void;
+  isDownloadingPdf?: boolean;
   onNewSale: () => void;
   /** The printer alert, when the last print failed. */
   printerAlert?: React.ReactNode;
@@ -28,8 +30,17 @@ export interface SellSuccessViewProps {
   sharePanel: React.ReactNode;
 }
 
-/** After checkout: paid and change at a glance, receipt preview, print and digital receipt, next sale. */
-export function SellSuccessView({ sale, pendingSync, durationMs, onPrint, onNewSale, printerAlert, sharePanel }: SellSuccessViewProps) {
+export function SellSuccessView({
+  sale,
+  pendingSync,
+  durationMs,
+  onPrint,
+  onDownloadPdf,
+  isDownloadingPdf = false,
+  onNewSale,
+  printerAlert,
+  sharePanel,
+}: SellSuccessViewProps) {
   const reduceMotion = useReducedMotion();
   const newSaleRef = useRef<HTMLButtonElement>(null);
   const cash = sale.payments.find((payment) => payment.method === "cash");
@@ -123,6 +134,19 @@ export function SellSuccessView({ sale, pendingSync, durationMs, onPrint, onNewS
               Print receipt
               <SellKbd className="hidden lg:inline-flex">P</SellKbd>
             </Button>
+            {onDownloadPdf && (
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={onDownloadPdf}
+                disabled={isDownloadingPdf}
+                className="h-14 rounded-[14px] px-5 text-base font-bold"
+                icon={<FileDown className="size-5" aria-hidden="true" />}
+              >
+                {isDownloadingPdf ? "PDF..." : "PDF"}
+              </Button>
+            )}
           </div>
         </motion.section>
 
