@@ -15,6 +15,16 @@ import Link from "next/link";
 import { useState } from "react";
 
 import type { TMembershipRole } from "@/interface";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 
@@ -79,21 +89,23 @@ export function SettingsView({ role = "owner", initialTab = "biz", onSave }: Set
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {role === "owner" && (
-            <Link
+            <ButtonLink
               href={ROUTES.PAYOUTS}
-              className="btn btn-ghost btn-sm"
+              variant="outline"
+              size="sm"
             >
               <Wallet className="size-3.5 text-accent" />
               <span>Get paid</span>
-            </Link>
+            </ButtonLink>
           )}
-          <button
+          <Button
             type="button"
+            variant="forest"
+            size="sm"
             onClick={handleSave}
-            className="btn btn-primary btn-sm"
           >
             <span>Save changes</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -130,53 +142,59 @@ export function SettingsView({ role = "owner", initialTab = "biz", onSave }: Set
                 Name and code your staff use to sign in on a new till.
               </p>
             </div>
-            <div className="rounded-[1.75rem] border border-charcoal/10 bg-white p-6 shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
+            <Card className="p-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="text-xs font-bold text-charcoal">Business name</label>
-                  <input
+                  <Input
                     type="text"
                     value={businessName}
                     onChange={(e) => setBusinessName(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-charcoal/15 p-2.5 text-sm text-charcoal outline-none focus:border-forest"
+                    className="mt-1.5"
                   />
                 </div>
                 <div>
                   <label className="text-xs font-bold text-charcoal">Business code</label>
-                  <input
+                  <Input
                     type="text"
                     value={businessCode}
                     onChange={(e) => setBusinessCode(e.target.value.toUpperCase())}
-                    className="mt-1.5 w-full font-mono rounded-xl border border-charcoal/15 p-2.5 text-sm font-bold text-charcoal outline-none focus:border-forest"
+                    className="mt-1.5 font-mono font-bold"
                   />
                 </div>
                 <div>
                   <label className="text-xs font-bold text-charcoal">Category</label>
-                  <select
+                  <Select
                     value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-charcoal/15 p-2.5 text-sm text-charcoal outline-none focus:border-forest"
+                    onValueChange={(val) => val && setCategory(val as string)}
                   >
-                    <option>Pharmacy / Chemist</option>
-                    <option>Mini-mart / Supermarket</option>
-                    <option>Retail Store</option>
-                  </select>
+                    <SelectTrigger className="mt-1.5">
+                      <SelectValue placeholder="Select category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Pharmacy / Chemist">Pharmacy / Chemist</SelectItem>
+                      <SelectItem value="Mini-mart / Supermarket">Mini-mart / Supermarket</SelectItem>
+                      <SelectItem value="Retail Store">Retail Store</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <label className="text-xs font-bold text-charcoal">Subscription plan</label>
                   <div className="mt-1.5 flex items-center justify-between rounded-xl border border-charcoal/15 bg-sand/30 px-3.5 py-2.5 text-sm font-semibold text-charcoal">
                     <span>Growth · 3 of 3 branches</span>
-                    <button
+                    <Button
                       type="button"
+                      variant="link"
+                      size="sm"
                       onClick={() => setActiveTab("plans")}
-                      className="text-xs font-bold text-ember hover:underline"
+                      className="h-auto p-0 text-xs font-bold text-ember hover:text-ember/80"
                     >
                       Upgrade
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>
-            </div>
+            </Card>
           </section>
 
           {/* Tax & Receipts Section */}
@@ -190,7 +208,7 @@ export function SettingsView({ role = "owner", initialTab = "biz", onSave }: Set
                 Statutory taxes print as separate lines on every receipt according to GRA rules.
               </p>
             </div>
-            <div className="flex flex-col divide-y divide-charcoal/10 rounded-[1.75rem] border border-charcoal/10 bg-white p-6 shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
+            <Card className="flex flex-col divide-y divide-charcoal/10 p-6">
               {/* VAT toggle */}
               <div className="flex items-center justify-between py-3 first:pt-0">
                 <div>
@@ -259,7 +277,7 @@ export function SettingsView({ role = "owner", initialTab = "biz", onSave }: Set
                   />
                 </button>
               </div>
-            </div>
+            </Card>
           </section>
 
           {/* Controls Section */}
@@ -271,7 +289,7 @@ export function SettingsView({ role = "owner", initialTab = "biz", onSave }: Set
               </h2>
               <p className="mt-1 text-xs text-charcoal-muted">What actions require a manager PIN at the till.</p>
             </div>
-            <div className="flex flex-col divide-y divide-charcoal/10 rounded-[1.75rem] border border-charcoal/10 bg-white p-6 shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
+            <Card className="flex flex-col divide-y divide-charcoal/10 p-6">
               <div className="flex items-center justify-between py-3 first:pt-0">
                 <div>
                   <p className="text-sm font-bold text-charcoal">Sell expired items with override</p>
@@ -299,11 +317,12 @@ export function SettingsView({ role = "owner", initialTab = "biz", onSave }: Set
                   <p className="text-sm font-bold text-charcoal">Offline refund cap</p>
                   <p className="text-xs text-charcoal-muted">Maximum refund permitted without live sync</p>
                 </div>
-                <input
+                <Input
+                  size="sm"
                   type="text"
                   value={offlineRefundCap}
                   onChange={(e) => setOfflineRefundCap(e.target.value)}
-                  className="w-32 rounded-lg border border-charcoal/20 px-3 py-1.5 text-right text-xs font-bold outline-none focus:border-forest"
+                  className="w-32 text-right font-bold"
                 />
               </div>
 
@@ -312,14 +331,15 @@ export function SettingsView({ role = "owner", initialTab = "biz", onSave }: Set
                   <p className="text-sm font-bold text-charcoal">Cashier discount cap</p>
                   <p className="text-xs text-charcoal-muted">Discounts above this percentage require manager PIN</p>
                 </div>
-                <input
+                <Input
+                  size="sm"
                   type="text"
                   value={discountCap}
                   onChange={(e) => setDiscountCap(e.target.value)}
-                  className="w-32 rounded-lg border border-charcoal/20 px-3 py-1.5 text-right text-xs font-bold outline-none focus:border-forest"
+                  className="w-32 text-right font-bold"
                 />
               </div>
-            </div>
+            </Card>
           </section>
         </div>
       )}
@@ -336,16 +356,18 @@ export function SettingsView({ role = "owner", initialTab = "biz", onSave }: Set
               <p className="mt-1 text-xs text-charcoal-muted">
                 Each till issues receipts from its own series.
               </p>
-              <button
+              <Button
                 type="button"
+                variant="forest"
+                size="sm"
                 onClick={() => showToast("Pairing code generated: 482 913")}
-                className="pressable mt-4 inline-flex items-center gap-1.5 rounded-full bg-forest px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-forest/90"
+                className="mt-4"
               >
                 <Plus className="size-3.5" />
                 <span>Pair new device</span>
-              </button>
+              </Button>
             </div>
-            <div className="overflow-hidden rounded-[1.75rem] border border-charcoal/10 bg-white shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
+            <Card className="overflow-hidden p-0">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-charcoal/10 bg-sand/30 text-xs font-semibold text-charcoal-muted uppercase">
@@ -390,7 +412,7 @@ export function SettingsView({ role = "owner", initialTab = "biz", onSave }: Set
                   </tbody>
                 </table>
               </div>
-            </div>
+            </Card>
           </section>
 
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
@@ -403,7 +425,7 @@ export function SettingsView({ role = "owner", initialTab = "biz", onSave }: Set
                 If a printer fails, the sale completes automatically with a digital receipt.
               </p>
             </div>
-            <div className="flex flex-col divide-y divide-charcoal/10 rounded-[1.75rem] border border-charcoal/10 bg-white p-6 shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
+            <Card className="flex flex-col divide-y divide-charcoal/10 p-6">
               <div className="flex items-center justify-between py-3 first:pt-0">
                 <div>
                   <p className="text-sm font-bold text-charcoal">Epson TM-T20 · Osu T01</p>
@@ -422,7 +444,7 @@ export function SettingsView({ role = "owner", initialTab = "biz", onSave }: Set
                   Paper low
                 </span>
               </div>
-            </div>
+            </Card>
           </section>
         </div>
       )}
@@ -430,23 +452,25 @@ export function SettingsView({ role = "owner", initialTab = "biz", onSave }: Set
       {/* TAB 5: PLANS */}
       {activeTab === "plans" && (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3 py-4">
-          <div className="rounded-[1.75rem] border border-charcoal/10 bg-white p-6 shadow-sm">
+          <Card className="p-6">
             <h3 className="font-display text-xl font-bold">Starter</h3>
             <p className="mt-1 text-xs text-charcoal-muted">1 main branch · up to 2 tills</p>
             <div className="my-6">
               <span className="text-3xl font-extrabold">GHS 120</span>
               <span className="text-xs text-charcoal-muted"> / month</span>
             </div>
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => showToast("Plan downgrade requested")}
-              className="pressable w-full rounded-full border border-charcoal/15 py-2.5 text-xs font-bold text-charcoal hover:bg-sand"
+              className="w-full"
             >
               Downgrade
-            </button>
-          </div>
+            </Button>
+          </Card>
 
-          <div className="relative rounded-[1.75rem] border-2 border-forest bg-white p-6 shadow-md">
+          <Card className="relative border-2 border-forest p-6 shadow-md">
             <span className="absolute -top-3 right-6 rounded-full bg-forest px-3 py-0.5 text-[0.6875rem] font-bold text-white uppercase">
               Current
             </span>
@@ -456,29 +480,33 @@ export function SettingsView({ role = "owner", initialTab = "biz", onSave }: Set
               <span className="text-3xl font-extrabold">GHS 350</span>
               <span className="text-xs text-charcoal-muted"> / month</span>
             </div>
-            <button
+            <Button
               type="button"
               disabled
-              className="w-full rounded-full bg-sand py-2.5 text-xs font-bold text-charcoal-muted opacity-80"
+              variant="outline"
+              size="sm"
+              className="w-full opacity-60"
             >
               Your plan
-            </button>
-          </div>
+            </Button>
+          </Card>
 
-          <div className="rounded-[1.75rem] bg-forest p-6 text-white shadow-xl">
+          <Card variant="forest" className="p-6 text-white shadow-xl">
             <h3 className="font-display text-xl font-bold">Enterprise</h3>
             <p className="mt-1 text-xs text-forest-muted">Unlimited branches, devices &amp; custom ERP API</p>
             <div className="my-6">
               <span className="text-3xl font-extrabold text-mint">Custom</span>
             </div>
-            <button
+            <Button
               type="button"
+              variant="accent"
+              size="sm"
               onClick={() => showToast("Our enterprise sales team will reach out to you")}
-              className="pressable w-full rounded-full bg-ember py-2.5 text-xs font-bold text-white shadow-sm hover:bg-ember-hover"
+              className="w-full"
             >
               Upgrade
-            </button>
-          </div>
+            </Button>
+          </Card>
         </div>
       )}
     </div>

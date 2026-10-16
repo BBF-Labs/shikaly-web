@@ -1,6 +1,7 @@
 import { Banknote, Boxes, Check, Package, PackagePlus, ShoppingCart, Smartphone, type LucideIcon } from "lucide-react";
 
-import { Eyebrow, PillButton, SparkleIcon } from "@/components/auth";
+import { Eyebrow, SparkleIcon } from "@/components/auth";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const UNLOCKED: { label: string; detail: string; icon: LucideIcon }[] = [
@@ -60,18 +61,18 @@ export function ShopReadyCard({ businessName, onStartSelling, onAddProduct, clas
       </ul>
 
       <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-        <PillButton size="md" className="sm:w-auto" icon={<ShoppingCart aria-hidden="true" />} onClick={onStartSelling}>
+        <Button size="default" className="sm:w-auto" icon={<ShoppingCart aria-hidden="true" />} onClick={onStartSelling}>
           Make your first sale
-        </PillButton>
-        <PillButton
-          size="md"
+        </Button>
+        <Button
+          size="default"
           variant="soft"
           className="sm:w-auto"
           icon={<PackagePlus aria-hidden="true" />}
           onClick={onAddProduct}
         >
           Add a product
-        </PillButton>
+        </Button>
       </div>
     </section>
   );

@@ -9,10 +9,12 @@ import {
   Users,
   X,
 } from "lucide-react";
-import Link from "next/link";
 import React, { useId, useMemo, useState } from "react";
 
 import { Eyebrow } from "@/components/auth";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 
@@ -235,17 +237,13 @@ export default function ShiftsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {/* Search Input - fills remaining space */}
         <div className="relative min-w-60 flex-1">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-stone dark:text-muted-foreground"
-            aria-hidden="true"
-          />
-          <input
+          <Input
             id={searchInputId}
             type="search"
+            leftIcon={<Search className="size-4" />}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search shifts by cashier, branch or till…"
-            className="h-11 w-full min-w-0 rounded-full border border-charcoal/15 bg-white pr-4 pl-10 text-sm text-charcoal placeholder:text-stone/70 outline-none transition-all focus:border-charcoal focus:ring-1 focus:ring-charcoal dark:bg-card dark:border-border dark:text-foreground"
           />
         </div>
 
@@ -282,26 +280,28 @@ export default function ShiftsPage() {
             </button>
           </div>
 
-          <Link
+          <ButtonLink
             href={ROUTES.POS_SHIFT_OPEN}
-            className="btn btn-sm btn-primary inline-flex items-center gap-1.5"
+            variant="forest"
+            size="sm"
           >
             <Plus className="size-3.5" aria-hidden="true" />
             <span>Open new shift</span>
-          </Link>
+          </ButtonLink>
 
-          <Link
+          <ButtonLink
             href={ROUTES.STAFF}
-            className="btn btn-sm btn-ghost inline-flex items-center gap-1.5"
+            variant="outline"
+            size="sm"
           >
             <Users className="size-3.5 text-green" aria-hidden="true" />
             <span>Staff roster</span>
-          </Link>
+          </ButtonLink>
         </div>
       </div>
 
       {/* The only thing in a card is the table */}
-      <section className="card overflow-x-auto" id="shifts-table">
+      <Card className="overflow-x-auto p-0" id="shifts-table">
         <table className="tbl">
           <thead>
             <tr>
@@ -377,21 +377,25 @@ export default function ShiftsPage() {
                     </td>
                     <td className="text-right">
                       {shift.status === "pending_review" ? (
-                        <button
+                        <Button
                           type="button"
+                          variant="accent"
+                          size="sm"
                           onClick={() => setSelectedShift(shift)}
-                          className="btn btn-sm btn-accent text-xs font-bold"
+                          className="text-xs font-bold"
                         >
                           Review count
-                        </button>
+                        </Button>
                       ) : (
-                        <button
+                        <Button
                           type="button"
+                          variant="outline"
+                          size="sm"
                           onClick={() => setSelectedShift(shift)}
-                          className="btn btn-sm btn-ghost text-xs font-bold"
+                          className="text-xs font-bold"
                         >
                           Details
-                        </button>
+                        </Button>
                       )}
                     </td>
                   </tr>
@@ -399,7 +403,7 @@ export default function ShiftsPage() {
               )}
             </tbody>
           </table>
-      </section>
+      </Card>
 
       {/* Shift Review / Details Modal */}
       {selectedShift && (
@@ -488,21 +492,23 @@ export default function ShiftsPage() {
             </div>
 
             <div className="mt-5 pt-4 border-t border-stone/15 dark:border-border flex items-center justify-end gap-2">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setSelectedShift(null)}
-                className="btn btn-sm btn-ghost text-xs"
               >
                 Close
-              </button>
+              </Button>
               {selectedShift.status === "pending_review" && (
-                <button
+                <Button
                   type="button"
+                  variant="forest"
+                  size="sm"
                   onClick={() => handleApproveShift(selectedShift.id)}
-                  className="btn btn-sm btn-primary text-xs"
                 >
                   Approve Cash-Up
-                </button>
+                </Button>
               )}
             </div>
           </div>

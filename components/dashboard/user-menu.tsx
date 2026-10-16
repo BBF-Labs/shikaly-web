@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, LogOut, Settings } from "lucide-react";
+import { ChevronDown, LogOut, Settings, User } from "lucide-react";
 import Link from "next/link";
 
 import {
@@ -49,7 +49,7 @@ export function UserMenu({
           "pressable inline-flex shrink-0 items-center justify-center rounded-full transition-transform hover:scale-105 focus-visible:ring-4 focus-visible:ring-ember/30",
           compact
             ? "size-9 p-0"
-            : "h-11 gap-2.5 p-1 pr-3 font-body text-charcoal hover:bg-white data-[popup-open]:bg-white",
+            : "h-11 gap-2.5 p-1 pr-3 font-body text-charcoal hover:bg-white data-popup-open:bg-white",
           className,
         )}
       >
@@ -90,6 +90,11 @@ export function UserMenu({
         </div>
 
         <div aria-hidden="true" className="mx-2 mb-1 h-px bg-charcoal/10" />
+
+        <DropdownMenuLinkItem render={<Link href={ROUTES.PROFILE} />} className={MENU_STYLES.ITEM}>
+          <User className="size-4 text-stone" aria-hidden="true" />
+          Profile & Security
+        </DropdownMenuLinkItem>
 
         <DropdownMenuLinkItem render={<Link href={ROUTES.SETTINGS} />} className={MENU_STYLES.ITEM}>
           <Settings className="size-4 text-stone" aria-hidden="true" />

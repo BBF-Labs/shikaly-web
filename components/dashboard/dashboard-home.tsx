@@ -14,6 +14,7 @@ import {
   Wallet,
 } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import type { TMembershipRole } from "@/interface";
 import { FADE_UP, STAGGER_CONTAINER } from "@/lib";
 import { cn } from "@/lib/utils";
@@ -236,22 +237,23 @@ export function DashboardHome({
             </div>
 
             <div className="mt-6 flex flex-wrap gap-3">
-              <button
+              <Button
                 type="button"
+                variant="accent"
                 onClick={() => onQuickAction("new_sale")}
-                className="btn btn-accent border-white text-white shadow-[3px_3px_0_#fff] hover:shadow-[4px_4px_0_#fff] hover:-translate-x-[1px] hover:-translate-y-[1px]"
               >
                 <ShoppingCart className="size-4" aria-hidden="true" />
                 Make first sale
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="outline"
+                className="border-white/40 bg-transparent text-white shadow-none hover:border-white hover:bg-white/10 dark:text-white"
                 onClick={() => onQuickAction("add_product")}
-                className="btn border-white/40 bg-transparent text-white shadow-none hover:border-white hover:bg-white/10"
               >
                 <PackagePlus className="size-4" aria-hidden="true" />
                 Add products
-              </button>
+              </Button>
             </div>
           </div>
         </motion.div>
@@ -332,81 +334,90 @@ export function DashboardHome({
         <motion.div variants={item} className="flex flex-wrap gap-2">
           {isOwner ? (
             <>
-              <button
+              <Button
                 type="button"
+                variant="accent"
+                size="sm"
                 onClick={() => onQuickAction("new_sale")}
-                className="btn btn-sm btn-accent"
               >
                 <ShoppingCart className="size-3.5" aria-hidden="true" />
                 New sale
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => onQuickAction("add_product")}
-                className="btn btn-sm btn-ghost"
               >
                 <PackagePlus className="size-3.5 text-green" aria-hidden="true" />
                 Add product
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => onQuickAction("print_labels")}
-                className="btn btn-sm btn-ghost"
               >
                 <Printer className="size-3.5 text-green" aria-hidden="true" />
                 Print labels
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => onTaskSelect("reports")}
-                className="btn btn-sm btn-ghost"
               >
                 <FileText className="size-3.5 text-green" aria-hidden="true" />
                 Reports
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={onStartVerification}
-                className="btn btn-sm btn-ghost"
               >
                 <Wallet className="size-3.5 text-green" aria-hidden="true" />
                 Payouts
-              </button>
+              </Button>
             </>
           ) : (
             <>
-              <button
+              <Button
                 type="button"
+                variant="accent"
+                size="sm"
                 onClick={() => onQuickAction("new_sale")}
-                className="btn btn-sm btn-accent"
               >
                 <ShoppingCart className="size-3.5" aria-hidden="true" />
                 New sale
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => onQuickAction("receive_stock")}
-                className="btn btn-sm btn-ghost"
               >
                 <Boxes className="size-3.5 text-green" aria-hidden="true" />
                 Start stock count
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => onTaskSelect("adjust_stock")}
-                className="btn btn-sm btn-ghost"
               >
                 <RotateCcw className="size-3.5 text-green" aria-hidden="true" />
                 Adjust stock
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => onTaskSelect("rotation")}
-                className="btn btn-sm btn-ghost"
               >
                 <Users className="size-3.5 text-green" aria-hidden="true" />
                 Shift rotation
-              </button>
+              </Button>
             </>
           )}
         </motion.div>

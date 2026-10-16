@@ -1,16 +1,12 @@
 "use client";
 
 import {
-  Calendar,
   Check,
   CheckCircle2,
-  Copy,
   Info,
   Lock,
   Plus,
   Search,
-  Shield,
-  ShieldAlert,
   ShieldCheck,
   Sliders,
   Trash2,
@@ -21,6 +17,13 @@ import {
 import Link from "next/link";
 import React, { useId, useMemo, useState } from "react";
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 
@@ -585,7 +588,7 @@ export function RolesPermissionsView({ className }: RolesPermissionsViewProps) {
             className={cn(
               "flex flex-col gap-5",
               activeModuleTab === "all" &&
-                "max-h-[480px] overflow-y-auto pr-2 overscroll-contain scroll-smooth",
+                "max-h-120 overflow-y-auto pr-2 overscroll-contain scroll-smooth",
             )}
           >
             {displayedGroups.map((group) => (
@@ -619,9 +622,6 @@ export function RolesPermissionsView({ className }: RolesPermissionsViewProps) {
                           <p className="text-[11px] text-stone dark:text-muted-foreground mt-0.5">
                             {perm.description}
                           </p>
-                          <code className="text-[10px] text-stone/70 dark:text-muted-foreground/70 font-mono mt-1 block">
-                            {perm.key}
-                          </code>
                         </div>
 
                         {/* Toggle Checkbox */}
@@ -724,15 +724,19 @@ export function RolesPermissionsView({ className }: RolesPermissionsViewProps) {
                 <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
                   Base Template
                 </label>
-                <select
+                <Select
                   value={baseRoleTemplate}
-                  onChange={(e) => setBaseRoleTemplate(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone/25 dark:border-border bg-white dark:bg-card text-charcoal dark:text-foreground outline-none cursor-pointer"
+                  onValueChange={(val) => val && setBaseRoleTemplate(val)}
                 >
-                  <option value="role-cashier">Start from Cashier template</option>
-                  <option value="role-manager">Start from Manager template</option>
-                  <option value="role-stock-clerk">Start from Stock Clerk template</option>
-                </select>
+                  <SelectTrigger size="sm">
+                    <SelectValue placeholder="Base template" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="role-cashier">Start from Cashier template</SelectItem>
+                    <SelectItem value="role-manager">Start from Manager template</SelectItem>
+                    <SelectItem value="role-stock-clerk">Start from Stock Clerk template</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div>

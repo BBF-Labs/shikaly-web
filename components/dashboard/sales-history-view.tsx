@@ -12,6 +12,9 @@ import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 
 import { ROUTES } from "@/lib";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { cn, formatGHS } from "@/lib/utils";
 
 export type TSalesFilterMethod = "all" | "Cash" | "MoMo" | "Card" | "Voided";
@@ -107,13 +110,14 @@ export function SalesHistoryView({
           <p className="mt-1 text-sm text-muted">Every receipt issued across your tills and devices.</p>
         </div>
         <div className="flex items-center gap-2">
-          <Link
+          <ButtonLink
             href={ROUTES.POS}
             onClick={onNewSale}
-            className="btn btn-accent"
+            variant="accent"
+            size="sm"
           >
             <span>＋ New sale</span>
-          </Link>
+          </ButtonLink>
         </div>
       </div>
 
@@ -128,12 +132,13 @@ export function SalesHistoryView({
             Open a till and ring up your first sale, or record one you made earlier today.
           </p>
           <div className="mt-2">
-            <Link
+            <ButtonLink
               href={ROUTES.POS}
-              className="btn btn-accent"
+              variant="accent"
+              size="sm"
             >
               Make a sale
-            </Link>
+            </ButtonLink>
           </div>
         </section>
       ) : (
@@ -142,17 +147,13 @@ export function SalesHistoryView({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             {/* Search Input - fills remaining space */}
             <div className="relative min-w-60 flex-1">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted"
-                aria-hidden="true"
-              />
-              <input
+              <Input
                 id={searchInputId}
                 type="search"
+                leftIcon={<Search className="size-4" />}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search receipt number, customer or cashier"
-                className="h-11 w-full min-w-0 rounded-full border border-charcoal/15 bg-white pr-4 pl-10 text-sm text-ink placeholder:text-muted/70 outline-none transition-all focus:border-ink focus:shadow-xs sm:text-base"
               />
             </div>
 
@@ -176,10 +177,11 @@ export function SalesHistoryView({
               </div>
 
               {/* Held Carts Button */}
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setHeldModalOpen(true)}
-                className="btn btn-ghost btn-sm"
               >
                 <PauseCircle className="size-3.5 text-accent" />
                 <span>⏸ Held carts</span>
@@ -188,12 +190,12 @@ export function SalesHistoryView({
                     {heldCarts.length}
                   </span>
                 )}
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Sales History Table */}
-          <section className="card overflow-x-auto">
+          <Card className="overflow-x-auto p-0">
             <table className="tbl">
               <thead>
                 <tr>
@@ -260,13 +262,14 @@ export function SalesHistoryView({
                           {formatGHS(sale.totalMinor)}
                         </td>
                         <td className="text-right" onClick={(e) => e.stopPropagation()}>
-                          <button
+                          <Button
                             type="button"
+                            variant="outline"
+                            size="sm"
                             onClick={() => handleResend(sale.receiptNumber)}
-                            className="btn btn-ghost btn-sm"
                           >
                             Resend
-                          </button>
+                          </Button>
                         </td>
                       </tr>
                     );
@@ -274,7 +277,7 @@ export function SalesHistoryView({
                 )}
               </tbody>
             </table>
-          </section>
+          </Card>
         </>
       )}
 
@@ -390,24 +393,26 @@ export function SalesHistoryView({
             </div>
 
             <div className="mt-6 flex items-center justify-between gap-2">
-              <button
+              <Button
                 type="button"
+                variant="forest"
+                size="sm"
                 onClick={() => {
                   handleResend(selectedReceipt.receiptNumber);
                   setSelectedReceipt(null);
                 }}
-                className="pressable inline-flex items-center gap-1.5 rounded-full bg-forest px-4 py-2 text-xs font-bold text-white hover:bg-forest/90"
               >
                 <Send className="size-3.5" />
                 Resend Receipt
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setSelectedReceipt(null)}
-                className="pressable rounded-full border border-charcoal/10 px-4 py-2 text-xs font-semibold text-charcoal hover:bg-sand"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -11,6 +12,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export interface ILowStockItem {
   id: string;
@@ -57,12 +66,12 @@ export function RestockDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md border-2 border-charcoal bg-white shadow-[6px_6px_0_var(--color-charcoal,#10251b)] rounded-[1.25rem]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display text-xl font-bold text-charcoal">
+          <DialogTitle className="font-display text-xl font-bold text-ink">
             Create restock request
           </DialogTitle>
-          <DialogDescription className="text-sm text-stone">
+          <DialogDescription className="text-sm text-muted">
             {item.name} · <b className="text-red-600 font-bold">{item.onHand}</b> on hand (reorder at {item.reorderAt})
           </DialogDescription>
         </DialogHeader>
@@ -70,70 +79,74 @@ export function RestockDialog({
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="restock-qty" className="block text-xs font-bold text-charcoal mb-1.5">
+              <label htmlFor="restock-qty" className="block text-xs font-bold text-ink mb-1.5">
                 Quantity
               </label>
-              <input
+              <Input
                 id="restock-qty"
                 type="number"
                 min="1"
                 value={quantity}
                 onChange={(e) => setQuantity(Number(e.target.value) || 1)}
-                className="w-full rounded-xl border-1.5 border-stone/30 bg-white px-3 py-2 text-sm text-charcoal outline-none transition focus:border-charcoal focus:shadow-[2px_2px_0_var(--color-charcoal,#10251b)]"
                 required
               />
             </div>
 
             <div>
-              <label htmlFor="restock-supplier" className="block text-xs font-bold text-charcoal mb-1.5">
+              <label htmlFor="restock-supplier" className="block text-xs font-bold text-ink mb-1.5">
                 Supplier
               </label>
-              <select
-                id="restock-supplier"
+              <Select
                 value={supplier}
-                onChange={(e) => setSupplier(e.target.value)}
-                className="w-full rounded-xl border-1.5 border-stone/30 bg-white px-3 py-2 text-sm text-charcoal outline-none transition focus:border-charcoal focus:shadow-[2px_2px_0_var(--color-charcoal,#10251b)]"
+                onValueChange={(val) => val && setSupplier(val as string)}
               >
-                {SUPPLIERS.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id="restock-supplier" size="default">
+                  <SelectValue placeholder="Select supplier" />
+                </SelectTrigger>
+                <SelectContent>
+                  {SUPPLIERS.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {s}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
           <div>
-            <label htmlFor="restock-note" className="block text-xs font-bold text-charcoal mb-1.5">
+            <label htmlFor="restock-note" className="block text-xs font-bold text-ink mb-1.5">
               Note (optional)
             </label>
-            <input
+            <Input
               id="restock-note"
               type="text"
               placeholder="e.g. Urgent morning delivery"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="w-full rounded-xl border-1.5 border-stone/30 bg-white px-3 py-2 text-sm text-charcoal outline-none transition focus:border-charcoal focus:shadow-[2px_2px_0_var(--color-charcoal,#10251b)]"
             />
           </div>
 
           <DialogFooter className="mt-4 gap-2 sm:justify-end">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => onOpenChange(false)}
-              className="rounded-xl border border-stone/30 px-4 py-2 text-sm font-semibold text-charcoal hover:bg-sand"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="rounded-xl border-1.5 border-charcoal bg-forest px-4 py-2 text-sm font-bold text-white shadow-[2px_2px_0_var(--color-charcoal,#10251b)] hover:translate-x-[-1px] hover:translate-y-[-1px]"
+              variant="forest"
+              size="sm"
             >
               Send request
-            </button>
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
   );
 }
+

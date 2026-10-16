@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUpDown, LogOut, Settings, Users } from "lucide-react";
+import { ChevronsUpDown, LogOut, Settings, User, Users } from "lucide-react";
 import Link from "next/link";
 
 import {
@@ -48,7 +48,7 @@ export function SidebarAccount({
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={`Account menu for ${name}`}
-          className="pressable flex w-full items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-white/30 data-[popup-open]:bg-white/10"
+          className="pressable flex w-full items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-white/30 data-popup-open:bg-white/10"
         >
           <UserAvatar
             name={name}
@@ -91,6 +91,14 @@ export function SidebarAccount({
           </div>
 
           <div aria-hidden="true" className="mx-2 my-1 h-px bg-charcoal/10" />
+
+          <DropdownMenuLinkItem
+            render={<Link href={ROUTES.PROFILE} onClick={onNavigate} />}
+            className={MENU_STYLES.ITEM}
+          >
+            <User className="size-4 text-stone" aria-hidden="true" />
+            Profile & Security
+          </DropdownMenuLinkItem>
 
           <DropdownMenuLinkItem
             render={<Link href={ROUTES.SETTINGS} onClick={onNavigate} />}

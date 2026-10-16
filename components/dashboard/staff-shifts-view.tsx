@@ -11,6 +11,15 @@ import {
 import { useState } from "react";
 
 import type { TMembershipRole } from "@/interface";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 export type TStaffTab = "staff" | "shifts";
@@ -282,12 +291,13 @@ export function StaffShiftsView({ initialTab = "staff" }: StaffShiftsViewProps) 
                 <label className="text-xs font-bold text-ink uppercase tracking-wide">
                   Phone number or email
                 </label>
-                <input
+                <Input
                   type="text"
+                  size="sm"
                   placeholder="+233 24 123 4567 or email"
                   value={invitePhone}
                   onChange={(e) => setInvitePhone(e.target.value)}
-                  className="input mt-1.5"
+                  className="mt-1.5"
                   required
                 />
               </div>
@@ -296,46 +306,60 @@ export function StaffShiftsView({ initialTab = "staff" }: StaffShiftsViewProps) 
                 <label className="text-xs font-bold text-ink uppercase tracking-wide">
                   Role
                 </label>
-                <select
-                  value={inviteRole}
-                  onChange={(e) => setInviteRole(e.target.value)}
-                  className="input mt-1.5"
-                >
-                  <option value="cashier">Cashier (Till sales, personal PIN)</option>
-                  <option value="stock_clerk">Stock Clerk (Receive stock, count batches)</option>
-                  <option value="manager">Manager (Discounts, shift approvals, void sales)</option>
-                </select>
+                <div className="mt-1.5">
+                  <Select
+                    value={inviteRole}
+                    onValueChange={(val) => val && setInviteRole(val)}
+                  >
+                    <SelectTrigger size="sm">
+                      <SelectValue placeholder="Role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="cashier">Cashier (Till sales, personal PIN)</SelectItem>
+                      <SelectItem value="stock_clerk">Stock Clerk (Receive stock, count batches)</SelectItem>
+                      <SelectItem value="manager">Manager (Discounts, shift approvals, void sales)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
 
               <div>
                 <label className="text-xs font-bold text-ink uppercase tracking-wide">
                   Assigned Branch
                 </label>
-                <select
-                  value={inviteBranch}
-                  onChange={(e) => setInviteBranch(e.target.value)}
-                  className="input mt-1.5"
-                >
-                  <option value="Osu Main">Osu Main</option>
-                  <option value="East Legon">East Legon</option>
-                  <option value="Kumasi Adum">Kumasi Adum</option>
-                </select>
+                <div className="mt-1.5">
+                  <Select
+                    value={inviteBranch}
+                    onValueChange={(val) => val && setInviteBranch(val)}
+                  >
+                    <SelectTrigger size="sm">
+                      <SelectValue placeholder="Branch" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Osu Main">Osu Main</SelectItem>
+                      <SelectItem value="East Legon">East Legon</SelectItem>
+                      <SelectItem value="Kumasi Adum">Kumasi Adum</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
 
               <div className="mt-4 flex items-center justify-end gap-2">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setInviteModalOpen(false)}
-                  className="btn btn-ghost btn-sm"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="btn btn-accent btn-sm"
+                  size="sm"
+                  variant="accent"
                 >
                   Send invitation
-                </button>
+                </Button>
               </div>
             </form>
           </div>

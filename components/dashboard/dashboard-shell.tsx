@@ -2,13 +2,11 @@
 
 import {
   BarChart3,
-  Bell,
   Boxes,
   Calendar,
   ChevronDown,
   Crown,
   House,
-  Menu,
   Palette,
   PanelLeft,
   Plus,
@@ -20,6 +18,7 @@ import {
   ShoppingCart,
   Tag,
   Users,
+  UserCog,
   Wallet,
   X,
   type LucideIcon,
@@ -28,6 +27,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { BrandLockup } from "@/components/layout";
+import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAppearance } from "@/hooks/use-appearance";
 import type { TMembershipRole } from "@/interface";
@@ -148,6 +148,11 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     label: "App",
     items: [
       {
+        label: "Profile & IAM",
+        icon: UserCog,
+        href: ROUTES.PROFILE,
+      },
+      {
         label: "Appearance",
         icon: Palette,
         href: ROUTES.APPEARANCE,
@@ -179,7 +184,7 @@ export interface DashboardShellProps {
 /** The signed-in app frame: forest sidebar (a sheet on phones), header with business, branch and account. */
 export function DashboardShell({
   businessName,
-  canSwitchBusiness,
+  canSwitchBusiness: _canSwitchBusiness,
   branchControl,
   sidebarBranchControl,
   userName,
@@ -324,14 +329,15 @@ export function DashboardShell({
             </span>
 
             {/* "Start selling" CTA button */}
-            <button
+            <Button
               type="button"
+              variant="accent"
+              size="sm"
               onClick={onStartSelling}
-              className="btn btn-accent btn-sm inline-flex items-center gap-1.5 rounded-[10px] border-[1.5px] border-[#10251b] bg-accent px-3 py-1.5 text-xs font-bold text-white shadow-[2px_2px_0_#10251b] transition-all hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_#10251b] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_#10251b]"
             >
               <ShoppingCart className="size-3.5" aria-hidden="true" />
               <span className="hidden xs:inline sm:inline">Start selling</span>
-            </button>
+            </Button>
 
             {/* Notification bell popover */}
             <NotificationsPopover />
@@ -670,7 +676,7 @@ function NavRow({
             : "text-[#cfe0d6] hover:bg-white/10",
         )}
       >
-        <Icon className={cn("size-[1.125rem] shrink-0", active ? "text-white" : "text-side-muted")} aria-hidden="true" />
+        <Icon className={cn("size-4.5 shrink-0", active ? "text-white" : "text-side-muted")} aria-hidden="true" />
         {item.label}
       </Link>
     );
@@ -682,7 +688,7 @@ function NavRow({
       onClick={() => onComingSoon(item.label)}
       className={cn(NAV_ROW_CLASS, "text-white/75 hover:bg-forest-raised")}
     >
-      <Icon className="size-[1.125rem] shrink-0 text-forest-muted" aria-hidden="true" />
+      <Icon className="size-4.5 shrink-0 text-forest-muted" aria-hidden="true" />
       <span className="flex-1">{item.label}</span>
       <span className="rounded-full bg-white/10 px-2 py-0.5 text-[0.6875rem] font-semibold text-forest-muted">
         Soon

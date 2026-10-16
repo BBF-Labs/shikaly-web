@@ -1,6 +1,7 @@
 import { CreditCard, FileText, IdCard, Landmark, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 
-import { Eyebrow, PillButton } from "@/components/auth";
+import { Eyebrow } from "@/components/auth";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const REQUIREMENTS: { label: string; icon: LucideIcon }[] = [
@@ -55,9 +56,9 @@ export function PayoutsGateCard({ onStartVerification, className }: PayoutsGateC
         ))}
       </ul>
 
-      <PillButton size="md" arrow className="mt-5 sm:w-auto" onClick={onStartVerification}>
+      <Button size="default" arrow className="mt-5 sm:w-auto" onClick={onStartVerification}>
         Start verification
-      </PillButton>
+      </Button>
 
       <p className="mt-3 flex items-start gap-2 text-xs font-medium text-mint-ink">
         <ShieldCheck className="mt-px size-4 shrink-0" aria-hidden="true" />

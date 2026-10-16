@@ -77,4 +77,6 @@ export { RolesPermissionsView } from "./roles-permissions-view";
 export type { RolesPermissionsViewProps } from "./roles-permissions-view";
 export { ShiftsRotationView } from "./shifts-rotation-view";
 export type { ShiftsRotationViewProps } from "./shifts-rotation-view";
+export { ProfileView } from "./profile-view";
+export type { ProfileViewProps, TProfileTab } from "./profile-view";
 

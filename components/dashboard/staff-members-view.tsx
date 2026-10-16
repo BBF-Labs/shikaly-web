@@ -21,6 +21,16 @@ import React, { useId, useMemo, useState } from "react";
 import type { TMembershipRole } from "@/interface";
 import { ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface StaffMember {
   id: string;
@@ -242,18 +252,14 @@ export function StaffMembersView({ currentRole = "owner", className }: StaffMemb
       {/* Search & Filter Toolbar: Following Inventory page pattern */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {/* Search Input - fills remaining space */}
-        <div className="relative min-w-60 flex-1">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted"
-            aria-hidden="true"
-          />
-          <input
+        <div className="min-w-60 flex-1">
+          <Input
             id={searchInputId}
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search staff by name, role or phone…"
-            className="h-11 w-full min-w-0 rounded-full border border-charcoal/15 bg-white pr-4 pl-10 text-sm text-ink placeholder:text-muted/70 outline-none transition-all focus:border-ink focus:shadow-xs sm:text-base dark:bg-card dark:border-border dark:text-foreground"
+            leftIcon={<Search className="size-4" />}
           />
         </div>
 
@@ -283,43 +289,34 @@ export function StaffMembersView({ currentRole = "owner", className }: StaffMemb
             </button>
           </div>
 
-          <button
-            type="button"
+          <Button
+            size="sm"
             onClick={() => setInviteModalOpen(true)}
-            className="btn btn-sm btn-primary inline-flex items-center gap-1.5"
+            className="gap-1.5"
           >
             <UserPlus className="size-3.5" aria-hidden="true" />
             <span>Invite staff</span>
-          </button>
+          </Button>
 
-          <Link
-            href={ROUTES.ROLES}
-            className="btn btn-sm btn-ghost inline-flex items-center gap-1.5"
-          >
+          <ButtonLink href={ROUTES.ROLES} size="sm" variant="outline" className="gap-1.5">
             <Shield className="size-3.5 text-green" aria-hidden="true" />
             <span>Roles</span>
-          </Link>
+          </ButtonLink>
 
-          <Link
-            href={ROUTES.PERMISSIONS}
-            className="btn btn-sm btn-ghost inline-flex items-center gap-1.5"
-          >
+          <ButtonLink href={ROUTES.PERMISSIONS} size="sm" variant="outline" className="gap-1.5">
             <ShieldCheck className="size-3.5 text-green" aria-hidden="true" />
             <span>Permissions</span>
-          </Link>
+          </ButtonLink>
 
-          <Link
-            href={ROUTES.SHIFTS}
-            className="btn btn-sm btn-ghost inline-flex items-center gap-1.5"
-          >
+          <ButtonLink href={ROUTES.SHIFTS} size="sm" variant="outline" className="gap-1.5">
             <Calendar className="size-3.5 text-green" aria-hidden="true" />
             <span>Shifts</span>
-          </Link>
+          </ButtonLink>
         </div>
       </div>
 
       {/* Staff Roster Table: Matching Inventory page table structure */}
-      <section className="card overflow-x-auto" id="staff-roster">
+      <Card className="overflow-x-auto p-0" id="staff-roster">
         <table className="tbl">
           <thead>
             <tr>
@@ -380,8 +377,9 @@ export function StaffMembersView({ currentRole = "owner", className }: StaffMemb
                     )}
                   </td>
                   <td className="text-right">
-                    <button
-                      type="button"
+                    <Button
+                      size="xs"
+                      variant="ghost"
                       onClick={() => {
                         setMembers((prev) =>
                           prev.map((m) =>
@@ -390,17 +388,17 @@ export function StaffMembersView({ currentRole = "owner", className }: StaffMemb
                         );
                         showToast(`PIN reset triggered for ${member.name}`);
                       }}
-                      className="btn btn-sm btn-ghost text-xs font-bold"
+                      className="text-xs font-bold"
                     >
                       {member.pinSet ? "Reset PIN" : "Setup PIN"}
-                    </button>
+                    </Button>
                   </td>
                 </tr>
               ))
             )}
           </tbody>
         </table>
-      </section>
+      </Card>
 
       {/* Invite Staff Modal */}
       {inviteModalOpen && (
@@ -415,13 +413,16 @@ export function StaffMembersView({ currentRole = "owner", className }: StaffMemb
                   Sends an instant invitation with cashier till access.
                 </p>
               </div>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-xs"
                 onClick={() => setInviteModalOpen(false)}
-                className="size-8 rounded-lg grid place-items-center text-stone hover:bg-stone/10 dark:hover:bg-muted"
+                className="size-8 text-stone hover:bg-stone/10 dark:hover:bg-muted"
+                aria-label="Close"
               >
                 <X className="size-4" />
-              </button>
+              </Button>
             </div>
 
             <form onSubmit={handleSendInvite} className="mt-4 flex flex-col gap-4">
@@ -429,13 +430,12 @@ export function StaffMembersView({ currentRole = "owner", className }: StaffMemb
                 <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
                   Full Name
                 </label>
-                <input
-                  type="text"
+                <Input
+                  size="sm"
                   required
                   value={inviteName}
                   onChange={(e) => setInviteName(e.target.value)}
                   placeholder="e.g. Ama Darko"
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone/25 dark:border-border bg-white dark:bg-card text-charcoal dark:text-foreground outline-none focus:border-accent"
                 />
               </div>
 
@@ -443,13 +443,13 @@ export function StaffMembersView({ currentRole = "owner", className }: StaffMemb
                 <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
                   Phone Number (Ghana Mobile)
                 </label>
-                <input
-                  type="text"
+                <Input
+                  size="sm"
                   required
                   value={invitePhone}
                   onChange={(e) => setInvitePhone(e.target.value)}
                   placeholder="+233 24 000 0000"
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone/25 dark:border-border bg-white dark:bg-card text-charcoal dark:text-foreground outline-none focus:border-accent font-mono"
+                  className="font-mono"
                 />
               </div>
 
@@ -458,46 +458,55 @@ export function StaffMembersView({ currentRole = "owner", className }: StaffMemb
                   <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
                     Store Role
                   </label>
-                  <select
+                  <Select
                     value={inviteRole}
-                    onChange={(e) => setInviteRole(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone/25 dark:border-border bg-white dark:bg-card text-charcoal dark:text-foreground outline-none cursor-pointer"
+                    onValueChange={(val) => val && setInviteRole(val)}
                   >
-                    <option value="Cashier">Cashier</option>
-                    <option value="Manager">Manager</option>
-                    <option value="Stock Clerk">Stock Clerk</option>
-                  </select>
+                    <SelectTrigger size="sm">
+                      <SelectValue placeholder="Role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Cashier">Cashier</SelectItem>
+                      <SelectItem value="Manager">Manager</SelectItem>
+                      <SelectItem value="Stock Clerk">Stock Clerk</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
                     Assigned Branch
                   </label>
-                  <select
+                  <Select
                     value={inviteBranch}
-                    onChange={(e) => setInviteBranch(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-stone/25 dark:border-border bg-white dark:bg-card text-charcoal dark:text-foreground outline-none cursor-pointer"
+                    onValueChange={(val) => val && setInviteBranch(val)}
                   >
-                    <option value="Osu Main">Osu Main</option>
-                    <option value="Spintex Branch">Spintex Branch</option>
-                  </select>
+                    <SelectTrigger size="sm">
+                      <SelectValue placeholder="Branch" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Osu Main">Osu Main</SelectItem>
+                      <SelectItem value="Spintex Branch">Spintex Branch</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 
               <div className="mt-2 pt-4 border-t border-stone/15 dark:border-border flex items-center justify-end gap-2">
-                <button
+                <Button
                   type="button"
+                  size="sm"
+                  variant="ghost"
                   onClick={() => setInviteModalOpen(false)}
-                  className="btn btn-sm btn-ghost text-xs"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="btn btn-sm btn-primary text-xs"
+                  size="sm"
                 >
                   Send Invitation
-                </button>
+                </Button>
               </div>
             </form>
           </div>

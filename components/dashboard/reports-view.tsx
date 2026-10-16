@@ -18,6 +18,16 @@ import {
   YAxis,
 } from "recharts";
 
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { KpiCard } from "@/components/ui/kpi-card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn, formatGHS } from "@/lib/utils";
 
 export type TReportPeriod = "today" | "yesterday" | "week" | "month";
@@ -117,29 +127,31 @@ export function ReportsView({ onExportCsv }: ReportsViewProps) {
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Breakdown selector */}
-          <div className="relative">
-            <select
-              value={breakdown}
-              onChange={(e) => setBreakdown(e.target.value as TReportBreakdown)}
-              className="appearance-none rounded-xl border-[1.5px] border-border bg-white py-1.5 pr-8 pl-3 text-xs font-bold text-ink outline-none hover:border-ink focus:border-ink"
-            >
-              <option value="branch">By branch</option>
-              <option value="product">By product</option>
-              <option value="method">By payment method</option>
-              <option value="staff">By staff</option>
-            </select>
-            <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-muted" />
-          </div>
+          <Select
+            value={breakdown}
+            onValueChange={(val) => val && setBreakdown(val as TReportBreakdown)}
+          >
+            <SelectTrigger size="sm" className="w-auto font-bold">
+              <SelectValue placeholder="Breakdown" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="branch">By branch</SelectItem>
+              <SelectItem value="product">By product</SelectItem>
+              <SelectItem value="method">By payment method</SelectItem>
+              <SelectItem value="staff">By staff</SelectItem>
+            </SelectContent>
+          </Select>
 
           {/* Export CSV button */}
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={handleExport}
-            className="btn btn-ghost btn-sm"
           >
             <Download className="size-3.5 text-muted" />
             <span>Export CSV</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -162,43 +174,32 @@ export function ReportsView({ onExportCsv }: ReportsViewProps) {
 
       {/* Key Metric Summary Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="card p-5">
-          <p className="text-xs font-semibold text-muted uppercase tracking-wide">Total Gross Sales</p>
-          <p className="mt-2 kpi-val text-2xl text-ink">{formatGHS(totalRevenue * 100)}</p>
-          <div className="mt-2 flex items-center gap-1 text-[0.6875rem] font-bold text-green">
-            <TrendingUp className="size-3" />
-            <span>+12.4% vs previous {period}</span>
-          </div>
-        </div>
-
-        <div className="card p-5">
-          <p className="text-xs font-semibold text-muted uppercase tracking-wide">Total Orders</p>
-          <p className="mt-2 kpi-val text-2xl text-ink">{totalOrders.toLocaleString()}</p>
-          <div className="mt-2 flex items-center gap-1 text-[0.6875rem] font-bold text-green">
-            <TrendingUp className="size-3" />
-            <span>+8.1% vs previous {period}</span>
-          </div>
-        </div>
-
-        <div className="card p-5">
-          <p className="text-xs font-semibold text-muted uppercase tracking-wide">Average Basket</p>
-          <p className="mt-2 kpi-val text-2xl text-ink">{formatGHS(Math.round(avgBasket * 100))}</p>
-          <div className="mt-2 flex items-center gap-1 text-[0.6875rem] font-bold text-muted">
-            <span>Per completed receipt</span>
-          </div>
-        </div>
-
-        <div className="card p-5">
-          <p className="text-xs font-semibold text-muted uppercase tracking-wide">Active Selling Tills</p>
-          <p className="mt-2 kpi-val text-2xl text-ink">3 / 3</p>
-          <div className="mt-2 flex items-center gap-1 text-[0.6875rem] font-bold text-green">
-            <span>100% operational</span>
-          </div>
-        </div>
+        <KpiCard
+          title="Total Gross Sales"
+          value={formatGHS(totalRevenue * 100)}
+          trendPct={12.4}
+          trendLabel={`vs previous ${period}`}
+        />
+        <KpiCard
+          title="Total Orders"
+          value={totalOrders.toLocaleString()}
+          trendPct={8.1}
+          trendLabel={`vs previous ${period}`}
+        />
+        <KpiCard
+          title="Average Basket"
+          value={formatGHS(Math.round(avgBasket * 100))}
+          subtext="Per completed receipt"
+        />
+        <KpiCard
+          title="Active Selling Tills"
+          value="3 / 3"
+          subtext="100% operational"
+        />
       </div>
 
       {/* Main Chart Section: Horizontal Bar Chart matching prototype */}
-      <section className="card p-6">
+      <Card className="p-6">
         <div className="flex items-center justify-between pb-4">
           <h2 className="font-heading text-base font-bold text-ink">
             Sales by {breakdown === "branch" ? "branch" : breakdown === "product" ? "product" : breakdown === "method" ? "payment method" : "staff member"}
@@ -251,10 +252,10 @@ export function ReportsView({ onExportCsv }: ReportsViewProps) {
             </BarChart>
           </ResponsiveContainer>
         </div>
-      </section>
+      </Card>
 
       {/* Breakdown Detailed Table */}
-      <section className="card overflow-x-auto shadow-sm">
+      <Card className="overflow-x-auto p-0 shadow-sm">
         <table className="tbl w-full">
           <thead>
             <tr>
@@ -279,7 +280,7 @@ export function ReportsView({ onExportCsv }: ReportsViewProps) {
             ))}
           </tbody>
         </table>
-      </section>
+      </Card>
     </div>
   );
 }

@@ -14,6 +14,17 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import type { ISettlementAccount } from "@/interface";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { OptionCard } from "@/components/ui/option-card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 interface PayoutRecord {
@@ -156,7 +167,7 @@ export function PayoutsView({
       {/* Top Grid: Ready to withdraw + Right Stats */}
       <div className="grid lg:grid-cols-[1.6fr_1fr] gap-5 mb-2">
         {/* Wallet / Amount Card: matching reference UI with signature orange hard shadow and dual concentric curves */}
-        <div className="relative overflow-hidden rounded-[28px] bg-[#092E1E] p-7 md:p-8 text-white shadow-[7px_7px_0_#f15a24] flex flex-col justify-between min-h-[300px]">
+        <Card variant="balance" className="p-7 md:p-8 flex flex-col justify-between min-h-[300px]">
           {/* Two concentric curves at the top-right: one orange, one white */}
           <span
             className="pointer-events-none absolute rounded-full border-[1.5px] border-white/70"
@@ -195,19 +206,20 @@ export function PayoutsView({
               </a>
               .
             </p>
-            <button
+            <Button
               type="button"
+              size="sm"
               onClick={handleWithdraw}
-              className="rounded-xl bg-[#f15a24] text-white px-5 py-2.5 text-xs font-bold shadow-[2px_2px_0_#fff] hover:opacity-95 transition-transform active:translate-y-0.5"
+              className="bg-[#f15a24] hover:bg-[#d84814] text-white border-0"
             >
               Withdraw now
-            </button>
+            </Button>
           </div>
-        </div>
+        </Card>
 
         {/* 3 Right Stat Cards using Lucide Icons (no emojis) */}
         <div className="flex flex-col gap-3.5">
-          <div className="rounded-[1.25rem] border border-stone/15 bg-white p-5 shadow-[0_2px_8px_rgb(29_30_27/0.04)] dark:bg-card dark:border-border">
+          <Card className="p-5">
             <div className="flex items-center gap-1.5 text-xs font-medium text-stone dark:text-muted-foreground mb-1">
               <Clock className="size-3.5 text-stone dark:text-muted-foreground" aria-hidden="true" />
               <span>Coming from sales</span>
@@ -218,8 +230,8 @@ export function PayoutsView({
             <div className="text-xs text-stone/80 dark:text-muted-foreground mt-1">
               Settles next working day.
             </div>
-          </div>
-          <div className="rounded-[1.25rem] border border-stone/15 bg-white p-5 shadow-[0_2px_8px_rgb(29_30_27/0.04)] dark:bg-card dark:border-border">
+          </Card>
+          <Card className="p-5">
             <div className="flex items-center gap-1.5 text-xs font-medium text-stone dark:text-muted-foreground mb-1">
               <ArrowUpRight className="size-3.5 text-stone dark:text-muted-foreground" aria-hidden="true" />
               <span>Being sent to you</span>
@@ -227,8 +239,8 @@ export function PayoutsView({
             <div className="font-heading text-2xl font-extrabold text-charcoal dark:text-foreground">
               GHS 2,350.00
             </div>
-          </div>
-          <div className="rounded-[1.25rem] border border-stone/15 bg-white p-5 shadow-[0_2px_8px_rgb(29_30_27/0.04)] dark:bg-card dark:border-border">
+          </Card>
+          <Card className="p-5">
             <div className="flex items-center gap-1.5 text-xs font-medium text-stone dark:text-muted-foreground mb-1">
               <Star className="size-3.5 fill-current text-stone dark:text-muted-foreground" aria-hidden="true" />
               <span>Earned all time</span>
@@ -239,7 +251,7 @@ export function PayoutsView({
             <div className="text-xs text-stone/80 dark:text-muted-foreground mt-1">
               Includes cash and manual MoMo.
             </div>
-          </div>
+          </Card>
         </div>
       </div>
 
@@ -255,25 +267,22 @@ export function PayoutsView({
           </h2>
           <div className="flex flex-wrap gap-1.5 ml-auto">
             {FILTER_OPTIONS.map((opt) => (
-              <button
+              <Button
                 key={opt}
                 type="button"
+                size="sm"
+                variant={historyFilter === opt ? "default" : "outline"}
                 onClick={() => setHistoryFilter(opt)}
-                className={cn(
-                  "px-4 py-1.5 rounded-full text-xs font-bold transition-all border",
-                  historyFilter === opt
-                    ? "bg-[#082A1A] text-white border-[#082A1A] dark:bg-primary dark:text-primary-foreground dark:border-primary"
-                    : "bg-white text-stone border-stone/20 hover:border-stone/40 dark:bg-card dark:text-muted-foreground dark:border-border",
-                )}
+                className="rounded-[10px]"
               >
                 {opt}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
         {filteredPayouts.length === 0 ? (
-          <div className="rounded-[1.5rem] border-2 border-dashed border-stone/20 bg-white p-12 text-center flex flex-col items-center dark:bg-card dark:border-border mb-8">
+          <Card className="p-12 text-center flex flex-col items-center mb-8 border-dashed">
             <div className="size-12 rounded-xl bg-stone/10 flex items-center justify-center text-charcoal dark:bg-muted dark:text-foreground mb-3">
               <CreditCard className="size-6" />
             </div>
@@ -285,11 +294,11 @@ export function PayoutsView({
                 ? "Once you're verified, every Paystack payout lands here."
                 : `No payouts currently marked as "${historyFilter}".`}
             </p>
-          </div>
+          </Card>
         ) : (
-          <div className="overflow-x-auto rounded-[1.25rem] border border-stone/15 bg-white shadow-sm dark:bg-card dark:border-border mb-8">
+          <Card className="overflow-x-auto p-0 mb-8">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-stone/15 bg-stone/5 dark:bg-muted/30 text-[0.6875rem] font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
+              <thead className="border-b border-border bg-stone/5 dark:bg-muted/30 text-[0.6875rem] font-bold uppercase tracking-wider text-muted dark:text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-5 py-3.5">Reference</th>
                   <th scope="col" className="px-5 py-3.5">Date &amp; Time</th>
@@ -299,25 +308,25 @@ export function PayoutsView({
                   <th scope="col" className="px-5 py-3.5 text-right">Net Amount</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone/10 dark:divide-border">
+              <tbody className="divide-y divide-border">
                 {filteredPayouts.map((payout) => (
                   <tr
                     key={payout.id}
                     className="hover:bg-sand/30 dark:hover:bg-muted/40 transition-colors"
                   >
-                    <td className="px-5 py-4 font-mono font-bold text-xs text-charcoal dark:text-foreground">
+                    <td className="px-5 py-4 font-mono font-bold text-xs text-ink dark:text-foreground">
                       {payout.reference}
                     </td>
-                    <td className="px-5 py-4 text-xs text-stone dark:text-muted-foreground">
+                    <td className="px-5 py-4 text-xs text-muted dark:text-muted-foreground">
                       {payout.date}
                     </td>
-                    <td className="px-5 py-4 font-medium text-xs text-charcoal dark:text-foreground">
+                    <td className="px-5 py-4 font-medium text-xs text-ink dark:text-foreground">
                       {payout.destination}
                     </td>
                     <td className="px-5 py-4">
                       <span
                         className={cn(
-                          "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold",
+                          "inline-flex items-center px-2.5 py-0.5 rounded-[6px] text-xs font-bold",
                           payout.status === "paid" &&
                             "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
                           payout.status === "processing" &&
@@ -333,133 +342,107 @@ export function PayoutsView({
                             : "Failed"}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-right text-xs font-mono text-stone dark:text-muted-foreground">
+                    <td className="px-5 py-4 text-right text-xs font-mono text-muted dark:text-muted-foreground">
                       {payout.fee}
                     </td>
-                    <td className="px-5 py-4 text-right font-heading font-extrabold text-charcoal dark:text-foreground">
+                    <td className="px-5 py-4 text-right font-heading font-extrabold text-ink dark:text-foreground">
                       {payout.net}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
+          </Card>
         )}
       </section>
 
       {/* Payout Account Section (Without Business Verification section) */}
       <section
         id="settlement"
-        className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 pt-6 border-t border-stone/15 dark:border-border scroll-mt-6"
+        className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 pt-6 border-t border-border scroll-mt-6"
       >
         <div>
-          <h3 className="font-heading font-bold text-lg text-charcoal dark:text-foreground">
+          <h3 className="font-heading font-bold text-lg text-ink dark:text-foreground">
             Payout account
           </h3>
-          <p className="mt-1 text-sm text-stone dark:text-muted-foreground leading-relaxed">
+          <p className="mt-1 text-sm text-muted dark:text-muted-foreground leading-relaxed">
             Where Paystack sends your money. The account name must match the owner or business.
           </p>
         </div>
-        <div className="rounded-[1.25rem] border border-stone/15 bg-white p-6 shadow-sm dark:bg-card dark:border-border">
-          <div className="text-sm font-bold mb-3 text-charcoal dark:text-foreground">
+        <Card className="p-6">
+          <div className="text-sm font-bold mb-3 text-ink dark:text-foreground">
             Payout type
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
-            <button
-              type="button"
+            <OptionCard
+              selected={payoutType === "bank"}
               onClick={() => {
                 setPayoutType("bank");
                 setProvider("GCB Bank");
               }}
-              className={cn(
-                "flex items-center gap-3.5 p-4 rounded-xl border text-left transition-all",
-                payoutType === "bank"
-                  ? "border-charcoal bg-white shadow-[3px_3px_0_#191A19] dark:border-foreground dark:bg-muted/40 dark:shadow-[3px_3px_0_#fff]"
-                  : "border-stone/20 bg-stone/5 hover:border-stone/40 dark:bg-muted/10 dark:border-border",
-              )}
-            >
-              <div className="size-10 rounded-xl bg-stone/10 flex items-center justify-center shrink-0 dark:bg-muted">
-                <Landmark className="size-5 text-charcoal dark:text-foreground" />
-              </div>
-              <div>
-                <b className="text-sm font-semibold text-charcoal dark:text-foreground block">
-                  Bank account
-                </b>
-                <span className="block text-xs text-stone dark:text-muted-foreground">
-                  Ghana bank via GhIPSS
-                </span>
-              </div>
-            </button>
-            <button
-              type="button"
+              icon={<Landmark className="size-5" />}
+              title="Bank account"
+              description="Ghana bank via GhIPSS"
+            />
+            <OptionCard
+              selected={payoutType === "momo"}
               onClick={() => {
                 setPayoutType("momo");
                 setProvider("MTN MoMo");
               }}
-              className={cn(
-                "flex items-center gap-3.5 p-4 rounded-xl border text-left transition-all",
-                payoutType === "momo"
-                  ? "border-charcoal bg-white shadow-[3px_3px_0_#191A19] dark:border-foreground dark:bg-muted/40 dark:shadow-[3px_3px_0_#fff]"
-                  : "border-stone/20 bg-stone/5 hover:border-stone/40 dark:bg-muted/10 dark:border-border",
-              )}
-            >
-              <div className="size-10 rounded-xl bg-stone/10 flex items-center justify-center shrink-0 dark:bg-muted">
-                <Smartphone className="size-5 text-charcoal dark:text-foreground" />
-              </div>
-              <div>
-                <b className="text-sm font-semibold text-charcoal dark:text-foreground block">
-                  Mobile money
-                </b>
-                <span className="block text-xs text-stone dark:text-muted-foreground">
-                  MTN, Telecel or AirtelTigo
-                </span>
-              </div>
-            </button>
+              icon={<Smartphone className="size-5" />}
+              title="Mobile money"
+              description="MTN, Telecel or AirtelTigo"
+            />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
             <div>
-              <label className="text-xs font-semibold text-charcoal dark:text-foreground block mb-1.5">
+              <label className="text-xs font-semibold text-ink dark:text-foreground block mb-1.5">
                 Provider
               </label>
-              <select
-                className="w-full rounded-xl border border-stone/25 bg-white px-3.5 py-2.5 text-sm text-charcoal shadow-sm outline-none transition focus:border-charcoal focus:ring-1 focus:ring-charcoal dark:bg-card dark:border-border dark:text-foreground"
+              <Select
                 value={provider}
-                onChange={(e) => setProvider(e.target.value)}
+                onValueChange={(val) => val && setProvider(val as string)}
               >
-                {payoutType === "momo" ? (
-                  <>
-                    <option value="MTN MoMo">MTN MoMo</option>
-                    <option value="Telecel Cash">Telecel Cash</option>
-                    <option value="AirtelTigo Money">AirtelTigo Money</option>
-                  </>
-                ) : (
-                  <>
-                    <option value="GCB Bank">GCB Bank</option>
-                    <option value="Ecobank Ghana">Ecobank Ghana</option>
-                    <option value="Stanbic Bank">Stanbic Bank</option>
-                    <option value="Absa Bank Ghana">Absa Bank Ghana</option>
-                    <option value="Fidelity Bank">Fidelity Bank</option>
-                    <option value="CalBank">CalBank</option>
-                  </>
-                )}
-              </select>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select provider" />
+                </SelectTrigger>
+                <SelectContent>
+                  {payoutType === "momo" ? (
+                    <>
+                      <SelectItem value="MTN MoMo">MTN MoMo</SelectItem>
+                      <SelectItem value="Telecel Cash">Telecel Cash</SelectItem>
+                      <SelectItem value="AirtelTigo Money">AirtelTigo Money</SelectItem>
+                    </>
+                  ) : (
+                    <>
+                      <SelectItem value="GCB Bank">GCB Bank</SelectItem>
+                      <SelectItem value="Ecobank Ghana">Ecobank Ghana</SelectItem>
+                      <SelectItem value="Stanbic Bank">Stanbic Bank</SelectItem>
+                      <SelectItem value="Absa Bank Ghana">Absa Bank Ghana</SelectItem>
+                      <SelectItem value="Fidelity Bank">Fidelity Bank</SelectItem>
+                      <SelectItem value="CalBank">CalBank</SelectItem>
+                    </>
+                  )}
+                </SelectContent>
+              </Select>
             </div>
             <div>
-              <label className="text-xs font-semibold text-charcoal dark:text-foreground block mb-1.5">
+              <label className="text-xs font-semibold text-ink dark:text-foreground block mb-1.5">
                 {payoutType === "momo" ? "Phone Number" : "Account Number"}
               </label>
-              <input
-                className="w-full rounded-xl border border-stone/25 bg-white px-3.5 py-2.5 text-sm font-mono text-charcoal shadow-sm outline-none transition focus:border-charcoal focus:ring-1 focus:ring-charcoal dark:bg-card dark:border-border dark:text-foreground"
+              <Input
                 value={accountNumber}
                 onChange={(e) => setAccountNumber(e.target.value)}
                 placeholder={payoutType === "momo" ? "0XX XXX XXXX" : "Account Number"}
+                className="font-mono"
               />
               {/* Debounced live auto-verification display */}
               <div className="min-h-5 mt-1.5 flex items-center">
                 {isResolving ? (
-                  <div className="flex items-center gap-1.5 text-xs text-stone dark:text-muted-foreground">
-                    <Loader2 className="size-3.5 animate-spin text-charcoal dark:text-foreground" />
+                  <div className="flex items-center gap-1.5 text-xs text-muted dark:text-muted-foreground">
+                    <Loader2 className="size-3.5 animate-spin text-ink dark:text-foreground" />
                     <span>Resolving account name...</span>
                   </div>
                 ) : resolvedName ? (
@@ -475,15 +458,16 @@ export function PayoutsView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
+            <Button
               type="button"
+              variant="forest"
+              size="default"
               onClick={handleSaveAccount}
-              className="rounded-xl bg-charcoal px-5 py-2.5 text-xs font-bold text-white shadow-[2px_2px_0_#191A19] hover:bg-charcoal/90 transition-all dark:bg-foreground dark:text-background"
             >
               Save payout account
-            </button>
+            </Button>
           </div>
-        </div>
+        </Card>
       </section>
     </div>
   );

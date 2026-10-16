@@ -12,6 +12,16 @@ import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
 
 import type { TMembershipRole } from "@/interface";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ROUTES } from "@/lib";
 import { cn, formatGHS } from "@/lib/utils";
 
@@ -186,13 +196,10 @@ export function InventoryView({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {/* Search Input - fills remaining space */}
         <div className="relative min-w-60 flex-1">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted"
-            aria-hidden="true"
-          />
-          <input
+          <Input
             id={searchInputId}
             type="search"
+            leftIcon={<Search className="size-4" />}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={
@@ -202,7 +209,6 @@ export function InventoryView({
                   ? "Search stocktake items…"
                   : "Search items, barcodes, or category…"
             }
-            className="h-11 w-full min-w-0 rounded-full border border-charcoal/15 bg-white pr-4 pl-10 text-sm text-ink placeholder:text-muted/70 outline-none transition-all focus:border-ink focus:shadow-xs sm:text-base"
           />
         </div>
 
@@ -238,82 +244,89 @@ export function InventoryView({
           <div className="flex flex-wrap items-center gap-2" id="acts">
             {isOwnerLike && (
               <>
-                <button
+                <Button
                   type="button"
+                  variant="forest"
+                  size="sm"
                   onClick={() => {
                     setAddProductOpen(true);
                     onAddProduct?.();
                   }}
-                  className="btn btn-sm btn-primary"
                 >
                   <Plus className="size-3.5" aria-hidden="true" />
                   <span>Add product</span>
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => {
                     setReceiveStockOpen(true);
                     onReceiveStock?.();
                   }}
-                  className="btn btn-sm btn-ghost"
                 >
                   Receive stock
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => showToast("Stock transfer initiated")}
-                  className="btn btn-sm btn-ghost"
                 >
                   Transfer
-                </button>
+                </Button>
               </>
             )}
 
             {isManager && (
               <>
-                <button
+                <Button
                   type="button"
+                  variant="forest"
+                  size="sm"
                   onClick={() => {
                     showToast("Adjust stock form opened");
                     onAdjustStock?.();
                   }}
-                  className="btn btn-sm btn-primary"
                 >
                   Adjust stock
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => {
                     setReceiveStockOpen(true);
                     onReceiveStock?.();
                   }}
-                  className="btn btn-sm btn-ghost"
                 >
                   Receive stock
-                </button>
+                </Button>
               </>
             )}
 
             {isCashier && (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => {
                   setReceiveStockOpen(true);
                   onReceiveStock?.();
                 }}
-                className="btn btn-sm btn-ghost"
               >
                 Receive stock
-              </button>
+              </Button>
             )}
 
-            <Link
+            <ButtonLink
               href={ROUTES.LABELS}
-              className="btn btn-sm btn-ghost inline-flex items-center gap-1.5"
+              variant="outline"
+              size="sm"
             >
               <Printer className="size-3.5" aria-hidden="true" />
               <span>Print labels</span>
-            </Link>
+            </ButtonLink>
           </div>
         </div>
       </div>
@@ -327,7 +340,7 @@ export function InventoryView({
 
       {/* TAB 1: ITEMS */}
       {activeTab === "items" && (
-        <section className="card overflow-x-auto" id="items">
+        <Card className="overflow-x-auto p-0" id="items">
           <table className="tbl">
             <thead>
               <tr>
@@ -376,12 +389,12 @@ export function InventoryView({
               )}
             </tbody>
           </table>
-        </section>
+        </Card>
       )}
 
       {/* TAB 2: BATCHES & EXPIRY */}
       {activeTab === "batches" && (
-        <section className="card overflow-x-auto" id="batches">
+        <Card className="overflow-x-auto p-0" id="batches">
           <table className="tbl">
             <thead>
               <tr>
@@ -435,12 +448,12 @@ export function InventoryView({
               )}
             </tbody>
           </table>
-        </section>
+        </Card>
       )}
 
       {/* TAB 3: STOCK COUNT */}
       {activeTab === "count" && (
-        <section className="card p-5" id="count">
+        <Card className="p-5" id="count">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-bold text-lg">Stocktake · Shelf A (Pain relief)</h3>
@@ -448,13 +461,13 @@ export function InventoryView({
                 Enter physical counts. Variances post as adjustments after approval.
               </p>
             </div>
-            <button
+            <Button
               type="button"
+              variant="forest"
               onClick={handleSubmitCount}
-              className="btn btn-primary"
             >
               Submit count
-            </button>
+            </Button>
           </div>
           <table className="tbl">
             <thead>
@@ -480,9 +493,9 @@ export function InventoryView({
                       <td>{row.itemName}</td>
                       <td>{row.systemCount}</td>
                       <td>
-                        <input
+                        <Input
                           type="number"
-                          className="input py-1 w-24"
+                          className="h-9 w-24 py-1"
                           value={row.counted}
                           onChange={(e) => handleCountChange(row.id, parseInt(e.target.value, 10))}
                         />
@@ -499,7 +512,7 @@ export function InventoryView({
               )}
             </tbody>
           </table>
-        </section>
+        </Card>
       )}
 
       {/* Add Product Modal */}
@@ -523,65 +536,76 @@ export function InventoryView({
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs font-semibold">
               <div className="sm:col-span-2">
                 <label className="text-charcoal">Product Name</label>
-                <input
+                <Input
+                  size="sm"
                   type="text"
                   placeholder="e.g. Paracetamol 500mg (100s)"
-                  className="mt-1 w-full rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest"
+                  className="mt-1"
                 />
               </div>
               <div>
                 <label className="text-charcoal">Barcode / SKU</label>
-                <input
+                <Input
+                  size="sm"
                   type="text"
                   placeholder="e.g. 6034000123457"
-                  className="mt-1 w-full font-mono rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest"
+                  className="mt-1 font-mono"
                 />
               </div>
               <div>
                 <label className="text-charcoal">Category</label>
-                <select className="mt-1 w-full rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest">
-                  <option>Pain relief</option>
-                  <option>Antibiotics</option>
-                  <option>Supplements</option>
-                  <option>First Aid</option>
-                </select>
+                <Select defaultValue="Pain relief">
+                  <SelectTrigger size="sm" className="mt-1">
+                    <SelectValue placeholder="Select category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Pain relief">Pain relief</SelectItem>
+                    <SelectItem value="Antibiotics">Antibiotics</SelectItem>
+                    <SelectItem value="Supplements">Supplements</SelectItem>
+                    <SelectItem value="First Aid">First Aid</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div>
                 <label className="text-charcoal">Selling Price (GHS)</label>
-                <input
+                <Input
+                  size="sm"
                   type="text"
                   placeholder="0.00"
-                  className="mt-1 w-full rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest"
+                  className="mt-1"
                 />
               </div>
               <div>
                 <label className="text-charcoal">Initial Stock</label>
-                <input
+                <Input
+                  size="sm"
                   type="number"
                   placeholder="0"
-                  className="mt-1 w-full rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest"
+                  className="mt-1"
                 />
               </div>
             </div>
 
             <div className="mt-6 flex justify-end gap-2">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setAddProductOpen(false)}
-                className="rounded-full border border-charcoal/10 px-4 py-2 text-xs font-semibold text-charcoal hover:bg-sand"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="forest"
+                size="sm"
                 onClick={() => {
                   setAddProductOpen(false);
                   showToast("Product saved successfully");
                 }}
-                className="rounded-full bg-forest px-4 py-2 text-xs font-bold text-white hover:bg-forest/90"
               >
                 Save Product
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -608,63 +632,70 @@ export function InventoryView({
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs font-semibold">
               <div className="sm:col-span-2">
                 <label className="text-charcoal">Supplier / Wholesaler</label>
-                <input
+                <Input
+                  size="sm"
                   type="text"
                   placeholder="e.g. Ernest Chemist Wholesale"
-                  className="mt-1 w-full rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest"
+                  className="mt-1"
                 />
               </div>
               <div>
                 <label className="text-charcoal">Invoice / PO Number</label>
-                <input
+                <Input
+                  size="sm"
                   type="text"
                   placeholder="INV-8812"
-                  className="mt-1 w-full rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest"
+                  className="mt-1"
                 />
               </div>
               <div>
                 <label className="text-charcoal">Batch Number</label>
-                <input
+                <Input
+                  size="sm"
                   type="text"
                   placeholder="B-2026-X"
-                  className="mt-1 w-full font-mono rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest"
+                  className="mt-1 font-mono"
                 />
               </div>
               <div>
                 <label className="text-charcoal">Expiry Date</label>
-                <input
+                <Input
+                  size="sm"
                   type="date"
-                  className="mt-1 w-full rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest"
+                  className="mt-1"
                 />
               </div>
               <div>
                 <label className="text-charcoal">Quantity Received</label>
-                <input
+                <Input
+                  size="sm"
                   type="number"
                   placeholder="50"
-                  className="mt-1 w-full rounded-xl border border-charcoal/15 p-2.5 text-sm font-normal outline-none focus:border-forest"
+                  className="mt-1"
                 />
               </div>
             </div>
 
             <div className="mt-6 flex justify-end gap-2">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setReceiveStockOpen(false)}
-                className="rounded-full border border-charcoal/10 px-4 py-2 text-xs font-semibold text-charcoal hover:bg-sand"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="forest"
+                size="sm"
                 onClick={() => {
                   setReceiveStockOpen(false);
                   showToast("Stock received and updated into inventory");
                 }}
-                className="rounded-full bg-forest px-4 py-2 text-xs font-bold text-white hover:bg-forest/90"
               >
                 Record Receipt
-              </button>
+              </Button>
             </div>
           </div>
         </div>

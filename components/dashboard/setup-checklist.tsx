@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Check, ChevronRight } from "lucide-react";
 
 import { Eyebrow } from "@/components/auth";
+import { Button } from "@/components/ui/button";
 import { EASINGS } from "@/lib";
 import { cn } from "@/lib/utils";
 
@@ -133,13 +134,15 @@ export function SetupChecklist({
             </div>
           </div>
           {onCompleteAll && (
-            <button
+            <Button
               type="button"
+              variant="accent"
+              size="sm"
               onClick={onCompleteAll}
-              className="btn btn-sm btn-accent shrink-0"
+              className="shrink-0"
             >
               Go to sales dashboard →
-            </button>
+            </Button>
           )}
         </div>
       )}

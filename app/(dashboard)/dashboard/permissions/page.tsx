@@ -11,11 +11,20 @@ import {
   Users,
   X,
 } from "lucide-react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import React, { Suspense, useId, useMemo, useState } from "react";
 
 import { Eyebrow } from "@/components/auth";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 
@@ -341,17 +350,13 @@ function PermissionsContent() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {/* Search Input - fills remaining space */}
         <div className="relative min-w-60 flex-1">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-stone dark:text-muted-foreground"
-            aria-hidden="true"
-          />
-          <input
+          <Input
             id={searchInputId}
             type="search"
+            leftIcon={<Search className="size-4" />}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search permissions by name, key or description…"
-            className="h-11 w-full min-w-0 rounded-full border border-charcoal/15 bg-white pr-4 pl-10 text-sm text-charcoal placeholder:text-stone/70 outline-none transition-all focus:border-charcoal focus:ring-1 focus:ring-charcoal dark:bg-card dark:border-border dark:text-foreground"
           />
         </div>
 
@@ -395,21 +400,23 @@ function PermissionsContent() {
             </button>
           </div>
 
-          <Link
+          <ButtonLink
             href={ROUTES.ROLES}
-            className="btn btn-sm btn-ghost inline-flex items-center gap-1.5"
+            variant="outline"
+            size="sm"
           >
             <Shield className="size-3.5 text-green" aria-hidden="true" />
             <span>Manage roles</span>
-          </Link>
+          </ButtonLink>
 
-          <Link
+          <ButtonLink
             href={ROUTES.STAFF}
-            className="btn btn-sm btn-ghost inline-flex items-center gap-1.5"
+            variant="outline"
+            size="sm"
           >
             <Users className="size-3.5 text-green" aria-hidden="true" />
             <span>Staff roster</span>
-          </Link>
+          </ButtonLink>
         </div>
       </div>
 
@@ -445,7 +452,7 @@ function PermissionsContent() {
       </div>
 
       {/* ONLY thing in a card is the table: Scrollable container for View All */}
-      <section className="card overflow-hidden" id="permissions-matrix">
+      <Card className="overflow-hidden p-0" id="permissions-matrix">
         <div className="max-h-135 overflow-y-auto overflow-x-auto">
           <table className="tbl w-full text-left text-sm">
             <thead className="sticky top-0 z-10 bg-sand/30 dark:bg-muted/80 backdrop-blur-xs">
@@ -531,9 +538,6 @@ function PermissionsContent() {
                       <p className="text-xs text-stone dark:text-muted-foreground mt-0.5 leading-snug">
                         {perm.description}
                       </p>
-                      <div className="mono text-[11px] text-stone/80 dark:text-muted-foreground/80 mt-1">
-                        <code>{perm.key}</code>
-                      </div>
                     </td>
 
                     <td className="text-center py-3.5">
@@ -644,7 +648,7 @@ function PermissionsContent() {
             </tbody>
           </table>
         </div>
-      </section>
+      </Card>
 
       {/* Interactive Simulator Modal */}
       {simulatorOpen && (
@@ -673,17 +677,21 @@ function PermissionsContent() {
                 <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1.5">
                   Select Role to Test
                 </label>
-                <select
+                <Select
                   value={simRole}
-                  onChange={(e) => setSimRole(e.target.value as typeof simRole)}
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-stone/25 dark:border-border bg-white dark:bg-card text-charcoal dark:text-foreground outline-none focus:border-accent font-semibold"
+                  onValueChange={(val) => val && setSimRole(val as typeof simRole)}
                 >
-                  <option value="owner">Owner (Full Authority)</option>
-                  <option value="admin">Business Administrator</option>
-                  <option value="manager">Manager</option>
-                  <option value="cashier">Cashier</option>
-                  <option value="stockClerk">Stock Clerk</option>
-                </select>
+                  <SelectTrigger className="font-semibold">
+                    <SelectValue placeholder="Select role" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="owner">Owner (Full Authority)</SelectItem>
+                    <SelectItem value="admin">Business Administrator</SelectItem>
+                    <SelectItem value="manager">Manager</SelectItem>
+                    <SelectItem value="cashier">Cashier</SelectItem>
+                    <SelectItem value="stockClerk">Stock Clerk</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="rounded-xl bg-sand/30 dark:bg-muted/40 p-4">
@@ -697,9 +705,6 @@ function PermissionsContent() {
                       <div key={p.id} className="py-2 flex items-center justify-between gap-3">
                         <div>
                           <div className="font-bold text-charcoal dark:text-foreground">{p.name}</div>
-                          <div className="text-[10px] text-stone dark:text-muted-foreground">
-                            {p.key}
-                          </div>
                         </div>
                         {allowed ? (
                           <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold bg-mint text-mint-ink shrink-0">
@@ -719,13 +724,14 @@ function PermissionsContent() {
               </div>
 
               <div className="flex justify-end">
-                <button
+                <Button
                   type="button"
+                  variant="forest"
+                  size="sm"
                   onClick={() => setSimulatorOpen(false)}
-                  className="btn btn-sm btn-primary"
                 >
                   Done
-                </button>
+                </Button>
               </div>
             </div>
           </div>

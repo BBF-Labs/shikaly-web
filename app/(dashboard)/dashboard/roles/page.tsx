@@ -16,6 +16,15 @@ import Link from "next/link";
 import React, { useId, useMemo, useState } from "react";
 
 import { Eyebrow } from "@/components/auth";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 
@@ -264,17 +273,13 @@ export default function RolesPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {/* Search Input - fills remaining space */}
         <div className="relative min-w-60 flex-1">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-stone dark:text-muted-foreground"
-            aria-hidden="true"
-          />
-          <input
+          <Input
             id={searchInputId}
             type="search"
+            leftIcon={<Search className="size-4" />}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search roles by title or capability…"
-            className="h-11 w-full min-w-0 rounded-full border border-charcoal/15 bg-white pr-4 pl-10 text-sm text-charcoal placeholder:text-stone/70 outline-none transition-all focus:border-charcoal focus:ring-1 focus:ring-charcoal dark:bg-card dark:border-border dark:text-foreground"
           />
         </div>
 
@@ -304,30 +309,33 @@ export default function RolesPage() {
             </button>
           </div>
 
-          <button
+          <Button
             type="button"
+            variant="forest"
+            size="sm"
             onClick={() => setNewRoleModalOpen(true)}
-            className="btn btn-sm btn-primary inline-flex items-center gap-1.5"
           >
             <Plus className="size-3.5" aria-hidden="true" />
             <span>Create custom role</span>
-          </button>
+          </Button>
 
-          <Link
+          <ButtonLink
             href={ROUTES.PERMISSIONS}
-            className="btn btn-sm btn-ghost inline-flex items-center gap-1.5"
+            variant="outline"
+            size="sm"
           >
             <ShieldCheck className="size-3.5 text-green" aria-hidden="true" />
             <span>Permissions matrix</span>
-          </Link>
+          </ButtonLink>
 
-          <Link
+          <ButtonLink
             href={ROUTES.STAFF}
-            className="btn btn-sm btn-ghost inline-flex items-center gap-1.5"
+            variant="outline"
+            size="sm"
           >
             <Users className="size-3.5 text-green" aria-hidden="true" />
             <span>Staff list</span>
-          </Link>
+          </ButtonLink>
         </div>
       </div>
 
@@ -388,12 +396,14 @@ export default function RolesPage() {
               </span>
 
               <div className="flex items-center gap-1.5">
-                <Link
+                <ButtonLink
                   href={`${ROUTES.PERMISSIONS}?role=${role.id}`}
-                  className="btn btn-sm btn-ghost text-xs font-bold"
+                  variant="outline"
+                  size="sm"
+                  className="text-xs font-bold"
                 >
                   Permissions &rarr;
-                </Link>
+                </ButtonLink>
                 {!role.isSystem && (
                   <button
                     type="button"
@@ -437,13 +447,13 @@ export default function RolesPage() {
                 <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
                   Role Title
                 </label>
-                <input
+                <Input
                   type="text"
                   required
                   value={newRoleName}
                   onChange={(e) => setNewRoleName(e.target.value)}
                   placeholder="e.g. Senior Shift Supervisor"
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone/25 dark:border-border bg-white dark:bg-card text-charcoal dark:text-foreground outline-none focus:border-accent"
+                  className="h-10 text-xs"
                 />
               </div>
 
@@ -489,15 +499,19 @@ export default function RolesPage() {
                 <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
                   Base Template
                 </label>
-                <select
+                <Select
                   value={baseRoleTemplate}
-                  onChange={(e) => setBaseRoleTemplate(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone/25 dark:border-border bg-white dark:bg-card text-charcoal dark:text-foreground outline-none cursor-pointer"
+                  onValueChange={(val) => val && setBaseRoleTemplate(val)}
                 >
-                  <option value="role-cashier">Start from Cashier template</option>
-                  <option value="role-manager">Start from Manager template</option>
-                  <option value="role-stock-clerk">Start from Stock Clerk template</option>
-                </select>
+                  <SelectTrigger size="sm">
+                    <SelectValue placeholder="Base template" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="role-cashier">Start from Cashier template</SelectItem>
+                    <SelectItem value="role-manager">Start from Manager template</SelectItem>
+                    <SelectItem value="role-stock-clerk">Start from Stock Clerk template</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div>
@@ -514,19 +528,21 @@ export default function RolesPage() {
               </div>
 
               <div className="mt-2 pt-4 border-t border-stone/15 dark:border-border flex items-center justify-end gap-2">
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => setNewRoleModalOpen(false)}
-                  className="btn btn-sm btn-ghost text-xs"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="btn btn-sm btn-primary text-xs"
+                  variant="forest"
+                  size="sm"
                 >
                   Create Role
-                </button>
+                </Button>
               </div>
             </form>
           </div>

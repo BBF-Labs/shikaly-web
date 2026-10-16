@@ -1,6 +1,7 @@
 import { CloudOff } from "lucide-react";
 
-import { AuthCard, AuthCenteredLayout, IconBadge, PillButton } from "@/components/auth";
+import { AuthCard, AuthCenteredLayout, IconBadge } from "@/components/auth";
+import { Button } from "@/components/ui/button";
 
 export interface DashboardLoadErrorProps {
   message: string;
@@ -26,12 +27,12 @@ export function DashboardLoadError({ message, onRetry, onSignOut, retrying }: Da
           </p>
         </div>
         <div className="flex w-full flex-col gap-2.5">
-          <PillButton onClick={onRetry} pending={retrying}>
+          <Button onClick={onRetry} pending={retrying} size="lg" className="w-full">
             Try again
-          </PillButton>
-          <PillButton variant="outline" onClick={onSignOut}>
+          </Button>
+          <Button variant="outline" onClick={onSignOut} size="lg" className="w-full">
             Sign out
-          </PillButton>
+          </Button>
         </div>
       </AuthCard>
     </AuthCenteredLayout>
