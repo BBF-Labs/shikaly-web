@@ -106,7 +106,6 @@ export function AdminOverviewView({
             href={ROUTES.ROLES}
             variant="outline"
             size="sm"
-            className="h-8 gap-1.5 text-xs font-medium"
           >
             <Shield className="size-3.5 text-stone" aria-hidden="true" />
             <span>Roles</span>
@@ -116,7 +115,6 @@ export function AdminOverviewView({
             href={ROUTES.PERMISSIONS}
             variant="outline"
             size="sm"
-            className="h-8 gap-1.5 text-xs font-medium"
           >
             <ShieldCheck className="size-3.5 text-stone" aria-hidden="true" />
             <span>Permissions</span>
@@ -127,7 +125,6 @@ export function AdminOverviewView({
             size="sm"
             onClick={onRefreshAll}
             disabled={isLoadingTenants || isLoadingQueues || isLoadingGrants}
-            className="h-8 gap-1.5 text-xs font-medium"
           >
             <RefreshCw
               className={cn(

@@ -12,7 +12,7 @@ import {
   Store,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect } from "react";
 
 import { ThemeToggle } from "@/components/dashboard";
@@ -28,6 +28,7 @@ import { initialsFromName } from "@/lib/utils";
 
 export default function AdminRouteGroupLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const queryClient = useQueryClient();
   const hydrated = useIsHydrated();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -139,36 +140,33 @@ export default function AdminRouteGroupLayout({ children }: { children: React.Re
               </Badge>
             </Link>
 
-            <nav className="hidden md:flex items-center gap-1">
-              <ButtonLink
-                href={ROUTES.ADMIN}
-                variant="ghost"
+            <nav className="hidden md:flex items-center gap-2">
+              <Button
+                variant={pathname === ROUTES.ADMIN ? "forest" : "outline"}
                 size="sm"
-                className="h-8 gap-1.5 text-xs font-semibold text-foreground hover:bg-muted"
+                onClick={() => router.push(ROUTES.ADMIN)}
               >
-                <Building2 className="size-3.5 text-stone" aria-hidden="true" />
+                <Building2 className="size-3.5" aria-hidden="true" />
                 <span>Tenants & Queues</span>
-              </ButtonLink>
+              </Button>
 
-              <ButtonLink
-                href={ROUTES.ROLES}
-                variant="ghost"
+              <Button
+                variant={pathname === ROUTES.ROLES ? "forest" : "outline"}
                 size="sm"
-                className="h-8 gap-1.5 text-xs font-semibold text-stone hover:text-foreground hover:bg-muted"
+                onClick={() => router.push(ROUTES.ROLES)}
               >
                 <Shield className="size-3.5" aria-hidden="true" />
                 <span>IAM Roles</span>
-              </ButtonLink>
+              </Button>
 
-              <ButtonLink
-                href={ROUTES.PERMISSIONS}
-                variant="ghost"
+              <Button
+                variant={pathname === ROUTES.PERMISSIONS ? "forest" : "outline"}
                 size="sm"
-                className="h-8 gap-1.5 text-xs font-semibold text-stone hover:text-foreground hover:bg-muted"
+                onClick={() => router.push(ROUTES.PERMISSIONS)}
               >
                 <ShieldCheck className="size-3.5" aria-hidden="true" />
                 <span>Permissions Matrix</span>
-              </ButtonLink>
+              </Button>
             </nav>
           </div>
 
