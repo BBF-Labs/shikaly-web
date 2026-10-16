@@ -45,7 +45,7 @@ function DropdownMenuContent({
 }
 
 const dropdownMenuItemClassName =
-  "flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[highlighted]:bg-muted data-[disabled]:opacity-50"
+  "flex cursor-pointer items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-sm font-medium outline-none select-none transition-colors data-[disabled]:pointer-events-none data-[highlighted]:bg-sand/80 data-[highlighted]:text-ink dark:data-[highlighted]:bg-muted/30 data-[disabled]:opacity-50"
 
 function DropdownMenuItem({
   className,

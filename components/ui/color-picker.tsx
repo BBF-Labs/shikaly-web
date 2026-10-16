@@ -1163,7 +1163,7 @@ interface ColorPickerFormatSelectProps
     Pick<React.ComponentProps<typeof SelectTrigger>, "size" | "className"> {}
 
 function ColorPickerFormatSelect(props: ColorPickerFormatSelectProps) {
-  const { size, disabled, className, ...selectProps } = props;
+  const { size = "sm", disabled, className, ...selectProps } = props;
 
   const context = useColorPickerContext(FORMAT_SELECT_NAME);
   const store = useStoreContext(FORMAT_SELECT_NAME);
@@ -1185,23 +1185,24 @@ function ColorPickerFormatSelect(props: ColorPickerFormatSelectProps) {
 
   return (
     <Select
-      data-slot="color-picker-format-select"
-      {...selectProps}
       value={format}
-      onValueChange={onFormatChange}
+      onValueChange={(val) => {
+        if (val) onFormatChange(val);
+      }}
       disabled={isDisabled}
+      {...selectProps}
     >
       <SelectTrigger
-        data-slot="color-picker-format-select-trigger"
-        size={size ?? "sm"}
-        className={cn(className)}
+        size={size}
+        data-slot="color-picker-format-select"
+        className={cn("w-[90px] uppercase font-mono font-bold", className)}
       >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        {colorFormats.map((format) => (
-          <SelectItem key={format} value={format}>
-            {format.toUpperCase()}
+        {colorFormats.map((f) => (
+          <SelectItem key={f} value={f} className="uppercase font-mono font-medium">
+            {f.toUpperCase()}
           </SelectItem>
         ))}
       </SelectContent>
