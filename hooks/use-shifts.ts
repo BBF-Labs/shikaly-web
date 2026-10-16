@@ -14,7 +14,7 @@ import {
 export function useCurrentShiftQuery(enabled = true) {
   return useQuery({
     queryKey: queryKeys.shifts.current(),
-    queryFn: getCurrentShiftRequest,
+    queryFn: () => getCurrentShiftRequest(),
     enabled,
     // The till decides where to send the cashier from this, so it's always read fresh.
     staleTime: 0,
@@ -26,7 +26,10 @@ export function useStartShiftMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: startShiftRequest,
-    onSuccess: (shift) => queryClient.setQueryData(queryKeys.shifts.current(), shift),
+    onSuccess: (shift) => {
+      queryClient.setQueryData(queryKeys.shifts.current(), shift);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sell.all });
+    },
   });
 }
 
@@ -44,6 +47,9 @@ export function useEndShiftMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: endShiftRequest,
-    onSuccess: () => queryClient.removeQueries({ queryKey: queryKeys.shifts.all }),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: queryKeys.shifts.all });
+      queryClient.removeQueries({ queryKey: queryKeys.sell.all });
+    },
   });
 }

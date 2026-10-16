@@ -5,19 +5,34 @@ import type {
   IShift,
   IStartShiftRequest,
 } from "@/interface";
-import { getErrorStatus, SHIFT_ENDPOINTS } from "@/lib";
+import {
+  API_ERROR_CODES,
+  getErrorCode,
+  getErrorStatus,
+  getOrCreateBrowserTerminalId,
+  SHIFT_ENDPOINTS,
+} from "@/lib";
 import Axios from "@/utils/axios";
 
 const IDEMPOTENCY_HEADER = "Idempotency-Key";
 
 /** `GET /v1/shifts/current` — the signed-in cashier's open shift, or null when there isn't one. */
-export async function getCurrentShiftRequest(): Promise<IShift | null> {
+export async function getCurrentShiftRequest(deviceId?: string | null): Promise<IShift | null> {
   try {
-    const res = await Axios.get<IApiEnvelope<IShift | null>>(SHIFT_ENDPOINTS.current);
-    return res.data.data ?? null;
+    const res = await Axios.get<IApiEnvelope<Record<string, unknown> | null>>(SHIFT_ENDPOINTS.current, {
+      params: deviceId ? { device_id: deviceId } : undefined,
+    });
+    const data = res.data?.data;
+    if (!data) return null;
+    return {
+      ...(data as unknown as IShift),
+      status: (data.status ?? (data.closed_at ? "closed" : "open")) as "open" | "closed",
+    };
   } catch (error) {
-    // Either shape of "no open shift" reads the same: a null body or a 404.
-    if (getErrorStatus(error) === 404) return null;
+    // Either shape of "no open shift" reads the same: a null body or a 404 / NO_ACTIVE_SHIFT.
+    if (getErrorStatus(error) === 404 || getErrorCode(error) === API_ERROR_CODES.NO_ACTIVE_SHIFT) {
+      return null;
+    }
     throw error;
   }
 }
@@ -30,7 +45,11 @@ export async function startShiftRequest({
   body: IStartShiftRequest;
   idempotencyKey: string;
 }): Promise<IShift> {
-  const res = await Axios.post<IApiEnvelope<IShift>>(SHIFT_ENDPOINTS.start, body, {
+  const payload: IStartShiftRequest = {
+    ...body,
+    device_id: body.device_id || getOrCreateBrowserTerminalId(),
+  };
+  const res = await Axios.post<IApiEnvelope<IShift>>(SHIFT_ENDPOINTS.start, payload, {
     headers: { [IDEMPOTENCY_HEADER]: idempotencyKey },
   });
   return res.data.data;

@@ -92,7 +92,7 @@ export function StaffShiftsView({ initialTab = "staff" }: StaffShiftsViewProps) 
           className={cn(activeTab === "shifts" && "on")}
         >
           <Calendar className={cn("size-3.5", activeTab === "shifts" ? "text-accent" : "text-muted")} />
-          <span>Shifts &amp; Rota</span>
+          <span>Shifts &amp; Rotation</span>
         </button>
       </div>
 
@@ -168,15 +168,15 @@ export function StaffShiftsView({ initialTab = "staff" }: StaffShiftsViewProps) 
         </section>
       )}
 
-      {/* TAB 2: SHIFTS & ROTA */}
+      {/* TAB 2: SHIFTS & ROTATION */}
       {activeTab === "shifts" && (
         <div className="flex flex-col gap-8">
-          {/* Shift Rota */}
+          {/* Shift Rotation */}
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
               <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
                 <Calendar className="size-4 text-forest" />
-                <span>Weekly rota</span>
+                <span>Weekly rotation</span>
               </h2>
               <p className="mt-1 text-xs text-charcoal-muted leading-relaxed">
                 Active roster across operating branches for this current week.
