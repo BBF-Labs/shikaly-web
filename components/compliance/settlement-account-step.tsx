@@ -5,7 +5,14 @@ import { Landmark, LockKeyhole, Smartphone, type LucideIcon } from "lucide-react
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
-import { FormField, PillButton, SelectInput, TextInput } from "@/components/auth";
+import { FormField, PillButton, TextInput } from "@/components/auth";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { IReviewNote, ISettlementAccount, ISettlementAccountRequest, TSettlementMethod } from "@/interface";
 import { PAYOUTS, settlementAccountSchema, type SettlementAccountValues } from "@/lib";
 import { cn } from "@/lib/utils";
@@ -83,6 +90,7 @@ export function SettlementAccountStep({
   });
   const method = useWatch({ control, name: "method" });
   const momoNetwork = useWatch({ control, name: "momoNetwork" });
+  const bankCode = useWatch({ control, name: "bankCode" });
   const stepNotes = notes.filter((note) => note.step === "settlement_account");
 
   useEffect(() => {
@@ -182,16 +190,25 @@ export function SettlementAccountStep({
 
           {method === "bank" ? (
             <FormField label="Bank" htmlFor="bankCode" error={errors.bankCode?.message}>
-              <SelectInput id="bankCode" invalid={!!errors.bankCode} {...register("bankCode")}>
-                <option value="" disabled>
-                  Choose your bank
-                </option>
-                {PAYOUTS.BANKS.map((bank) => (
-                  <option key={bank.value} value={bank.value}>
-                    {bank.label}
-                  </option>
-                ))}
-              </SelectInput>
+              <Select
+                value={bankCode}
+                onValueChange={(val) => {
+                  if (val) {
+                    setValue("bankCode", val, { shouldValidate: true, shouldDirty: true });
+                  }
+                }}
+              >
+                <SelectTrigger id="bankCode" className={cn(errors.bankCode && "border-alert-ink")}>
+                  <SelectValue placeholder="Choose your bank" />
+                </SelectTrigger>
+                <SelectContent>
+                  {PAYOUTS.BANKS.map((bank) => (
+                    <SelectItem key={bank.value} value={bank.value}>
+                      {bank.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </FormField>
           ) : (
             <fieldset className="flex flex-col gap-2">

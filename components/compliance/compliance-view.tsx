@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { Eyebrow } from "@/components/auth";
+import { Button } from "@/components/ui/button";
 import type { IComplianceStatus, IDirector } from "@/interface";
 import { EASINGS, FADE_UP, STAGGER_CONTAINER } from "@/lib";
 import { cn, formatDate } from "@/lib/utils";
@@ -52,41 +53,45 @@ export function ComplianceView({ compliance, onVerify }: ComplianceViewProps) {
 
           <div className="flex items-center gap-2">
             {approved ? (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={onVerify}
-                className="btn btn-sm btn-ghost inline-flex items-center gap-1.5"
               >
                 <PencilLine className="size-3.5 text-stone dark:text-muted-foreground" aria-hidden="true" />
                 <span>Update filing</span>
-              </button>
+              </Button>
             ) : compliance.status === "needs_changes" ? (
-              <button
+              <Button
                 type="button"
+                variant="forest"
+                size="sm"
                 onClick={onVerify}
-                className="btn btn-sm btn-primary inline-flex items-center gap-1.5"
               >
                 <span>Fix and resubmit</span>
                 <ArrowRight className="size-3.5" aria-hidden="true" />
-              </button>
+              </Button>
             ) : compliance.status === "in_progress" ? (
-              <button
+              <Button
                 type="button"
+                variant="forest"
+                size="sm"
                 onClick={onVerify}
-                className="btn btn-sm btn-primary inline-flex items-center gap-1.5"
               >
                 <span>Continue verification</span>
                 <ArrowRight className="size-3.5" aria-hidden="true" />
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
                 type="button"
+                variant="forest"
+                size="sm"
                 onClick={onVerify}
-                className="btn btn-sm btn-primary inline-flex items-center gap-1.5"
               >
                 <span>Start verification</span>
                 <ArrowRight className="size-3.5" aria-hidden="true" />
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -212,14 +217,16 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
               </p>
             </div>
             <div className="shrink-0 flex items-center gap-2">
-              <button
+              <Button
                 type="button"
+                size="sm"
+                variant="outline"
                 onClick={onVerify}
-                className="btn btn-sm bg-white text-forest hover:bg-white/90 border-0 font-bold inline-flex items-center gap-1.5 shadow-[2px_2px_0_var(--color-charcoal,#10251b)]"
+                className="bg-white text-forest hover:bg-white/90 border-0"
               >
                 <span>Review details</span>
                 <ArrowRight className="size-3.5" aria-hidden="true" />
-              </button>
+              </Button>
             </div>
           </div>
         </section>
@@ -267,14 +274,15 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
               </ul>
 
               <div className="mt-5">
-                <button
+                <Button
                   type="button"
+                  variant="forest"
+                  size="sm"
                   onClick={onVerify}
-                  className="btn btn-sm btn-primary inline-flex items-center gap-1.5"
                 >
                   <span>Fix and resubmit</span>
                   <ArrowRight className="size-3.5" aria-hidden="true" />
-                </button>
+                </Button>
               </div>
             </div>
           </div>

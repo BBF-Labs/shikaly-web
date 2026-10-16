@@ -1,6 +1,13 @@
 import { LoaderCircle, PackageCheck, PackageSearch, Plus, ScanLine } from "lucide-react";
 
-import { FormField, NoticeBanner, PillButton, SelectInput } from "@/components/auth";
+import { FormField, NoticeBanner, PillButton } from "@/components/auth";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { ILabelProduct } from "@/interface";
 import { formatGHS } from "@/lib/utils";
 
@@ -95,20 +102,21 @@ export function ScanResultDialog({
           {attachCandidates.length > 0 ? (
             <>
               <FormField label="Attach to" htmlFor={ATTACH_SELECT_ID}>
-                <SelectInput
-                  id={ATTACH_SELECT_ID}
+                <Select
                   value={attachProductId}
-                  onChange={(event) => onAttachProductChange(event.target.value)}
+                  onValueChange={(val) => val && onAttachProductChange(val)}
                 >
-                  <option value="" disabled>
-                    Choose a product without a barcode
-                  </option>
-                  {attachCandidates.map((candidate) => (
-                    <option key={candidate.id} value={candidate.id}>
-                      {candidate.name}
-                    </option>
-                  ))}
-                </SelectInput>
+                  <SelectTrigger id={ATTACH_SELECT_ID}>
+                    <SelectValue placeholder="Choose a product without a barcode" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {attachCandidates.map((candidate) => (
+                      <SelectItem key={candidate.id} value={candidate.id}>
+                        {candidate.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </FormField>
               {attachError && (
                 <NoticeBanner live title="Couldn't attach the barcode">

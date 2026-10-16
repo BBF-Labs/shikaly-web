@@ -4,7 +4,15 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Minus, Plus, Printer, RotateCw, ScanLine, Search, Sticker, WandSparkles } from "lucide-react";
 import { useMemo } from "react";
 
-import { Eyebrow, NoticeBanner, PillButton, SelectInput } from "@/components/auth";
+import { Eyebrow, NoticeBanner, PillButton } from "@/components/auth";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { ILabelProduct } from "@/interface";
 import {
   FADE_UP,
@@ -163,17 +171,14 @@ export function LabelsWorkspace({
             <label htmlFor={SEARCH_INPUT_ID} className="sr-only">
               Search products
             </label>
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-stone" aria-hidden="true" />
-              <input
-                id={SEARCH_INPUT_ID}
-                type="search"
-                value={search}
-                onChange={(event) => onSearchChange(event.target.value)}
-                placeholder="Search name, SKU, or barcode…"
-                className="h-11 w-full min-w-0 rounded-xl bg-sand pr-3.5 pl-10 font-body text-sm text-charcoal ring-1 ring-charcoal/5 outline-none placeholder:text-stone/80 focus-visible:ring-2 focus-visible:ring-ember sm:text-base"
-              />
-            </div>
+            <Input
+              id={SEARCH_INPUT_ID}
+              type="search"
+              value={search}
+              onChange={(event) => onSearchChange(event.target.value)}
+              placeholder="Search name, SKU, or barcode…"
+              leftIcon={<Search className="size-4" />}
+            />
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div role="group" aria-label="Show" className="flex gap-1 rounded-full bg-sand p-1">
@@ -277,18 +282,23 @@ export function LabelsWorkspace({
                 <label htmlFor={START_POSITION_ID} className="text-sm font-semibold">
                   Start position
                 </label>
-                <SelectInput
-                  id={START_POSITION_ID}
-                  value={startPosition}
-                  onChange={(event) => onStartPositionChange(Number(event.target.value))}
-                  aria-describedby={`${START_POSITION_ID}-hint`}
+                <Select
+                  value={String(startPosition)}
+                  onValueChange={(val) => val && onStartPositionChange(Number(val))}
                 >
-                  {Array.from({ length: labelsPerPage(layout) }, (_, index) => (
-                    <option key={index} value={index + 1}>
-                      {index === 0 ? "Slot 1 (fresh sheet)" : `Slot ${index + 1} (row ${Math.floor(index / layout.columns) + 1}, col ${(index % layout.columns) + 1})`}
-                    </option>
-                  ))}
-                </SelectInput>
+                  <SelectTrigger id={START_POSITION_ID} aria-describedby={`${START_POSITION_ID}-hint`}>
+                    <SelectValue placeholder="Start position" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Array.from({ length: labelsPerPage(layout) }, (_, index) => (
+                      <SelectItem key={index} value={String(index + 1)}>
+                        {index === 0
+                          ? "Slot 1 (fresh sheet)"
+                          : `Slot ${index + 1} (row ${Math.floor(index / layout.columns) + 1}, col ${(index % layout.columns) + 1})`}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <p id={`${START_POSITION_ID}-hint`} className="text-xs text-stone">
                   Skip used stickers on partial sheets.
                 </p>
