@@ -43,6 +43,8 @@ const SPEC_GAPS = {
   "GET /v1/products": ["search", "category", "per_page", "page"],
   "GET /v1/inventory/stock": ["branch_id", "per_page", "page"],
   "GET /v1/inventory/batches": ["branch_id", "per_page", "page"],
+  "GET /v1/sync/deltas": ["checkpoint", "limit", "device_id", "business_id"],
+  "GET /v1/sync/manifest": ["device_id", "business_id"],
 };
 
 /**

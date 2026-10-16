@@ -137,6 +137,8 @@ export const queryKeys = {
     devices: () => [...queryKeys.sync.all, "devices"] as const,
     device: (id: string) => [...queryKeys.sync.all, "device", id] as const,
     status: () => [...queryKeys.sync.all, "status"] as const,
+    manifest: (deviceId?: string) => [...queryKeys.sync.all, "manifest", deviceId ?? "current"] as const,
+    deltas: (checkpoint?: string) => [...queryKeys.sync.all, "deltas", checkpoint ?? "latest"] as const,
   },
   updates: {
     all: ["updates"] as const,

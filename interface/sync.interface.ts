@@ -19,3 +19,68 @@ export interface IRegisterDeviceRequest {
 }
 
 // </api:types>
+
+export interface ISyncManifest {
+  device_id: string;
+  branch_id: string;
+  mode: string;
+  checkpoint: string;
+  manifest_version: number;
+  server_time: string;
+}
+
+export interface ISyncDelta {
+  operation_id: string;
+  result: "applied" | "rejected" | string;
+  detail?: Record<string, unknown> | null;
+  applied_at?: string;
+}
+
+export interface ISyncDeltasResponse {
+  device_id: string;
+  branch_id: string;
+  checkpoint: string | null;
+  next_checkpoint: string;
+  deltas: ISyncDelta[];
+}
+
+export interface ISyncOperationPayload {
+  operation_id: string;
+  type: string;
+  depends_on?: string | null;
+  payload?: Record<string, unknown> | null;
+}
+
+export interface ISyncBatchRequest {
+  device_id: string;
+  business_id?: string | null;
+  app_version?: string | null;
+  operations: ISyncOperationPayload[];
+}
+
+export interface ISyncOperationResult {
+  operation_id: string;
+  result: "applied" | "rejected" | "duplicate" | string;
+  detail?: Record<string, unknown> | null;
+}
+
+export interface ISyncBatchResponse {
+  device_id: string;
+  synced_at: string;
+  lease_expires_at?: string | null;
+  operations: ISyncOperationResult[];
+}
+
+export interface ISyncStatus {
+  device_id: string;
+  name: string;
+  mode: string;
+  app_version: string | null;
+  online: boolean;
+  last_sync_at: string | null;
+  lease_expires_at: string | null;
+  lease_expired: boolean;
+  revoked: boolean;
+  pending_conflicts_count: number;
+  applied_operations_count: number;
+}

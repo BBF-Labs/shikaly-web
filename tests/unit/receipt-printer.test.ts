@@ -12,14 +12,14 @@ test.describe("receipt printer & pdf helpers", () => {
     id: "counter",
     name: "Ember Counter",
     status: "ready",
-    location: "Counter 1",
+    detail: "Counter 1",
   };
 
   const offlinePrinter: IReceiptPrinter = {
     id: "backup",
     name: "Thermal Backup",
     status: "offline",
-    location: "Stockroom",
+    detail: "Stockroom",
   };
 
   test("printReceipt prints when printer status is ready", () => {
@@ -40,7 +40,9 @@ test.describe("receipt printer & pdf helpers", () => {
     });
 
     expect(result.ok).toBe(false);
-    expect(result.status).toBe("offline");
+    if (!result.ok) {
+      expect(result.status).toBe("offline");
+    }
     expect(printed).toBe(false);
   });
 

@@ -46,8 +46,10 @@ import {
   useSellCatalogueQuery,
   useSendReceiptMutation,
 } from "@/hooks/use-pos-sell";
+import { usePairedDevice } from "@/hooks/use-paired-device";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useSellShortcuts } from "@/hooks/use-sell-shortcuts";
+import { useSyncOperationsMutation } from "@/hooks/use-sync";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type {
   IManagerApproval,
@@ -259,6 +261,8 @@ function PosSellScreen() {
   const sendReceipt = useSendReceiptMutation();
   const receiptPdf = useReceiptPdfMutation();
   const processReturn = useReturnMutation();
+  const [pairedDevice] = usePairedDevice();
+  const syncOperations = useSyncOperationsMutation();
 
   const anyDialogOpen =
     !!discountTarget || holdOpen || heldOpen || tenderOpen || refundOpen || !!pendingApproval || mobileCartOpen;
@@ -455,7 +459,31 @@ function PosSellScreen() {
     const replay = async () => {
       setSyncing(true);
       let synced = 0;
-      for (const entry of getItem<IPosQueuedSale[]>(STORAGE_KEYS.POS_OFFLINE_QUEUE) ?? []) {
+      const queuedSales = getItem<IPosQueuedSale[]>(STORAGE_KEYS.POS_OFFLINE_QUEUE) ?? [];
+
+      // Attempt atomic batch sync upload via /v1/sync/operations if terminal device ID is available
+      const terminalDeviceId = pairedDevice?.device_id ?? getItem<string>(STORAGE_KEYS.BROWSER_TERMINAL_ID);
+      if (terminalDeviceId && queuedSales.length > 0) {
+        try {
+          await syncOperations.mutateAsync({
+            device_id: terminalDeviceId,
+            business_id: businessId || undefined,
+            operations: queuedSales.map((entry) => ({
+              operation_id: entry.idempotencyKey,
+              type: "sale",
+              payload: {
+                ...entry.request,
+                receipt_number: entry.preview.receipt_number,
+                total_minor: entry.preview.total_minor,
+              },
+            })),
+          });
+        } catch {
+          // Fall back gracefully to individual checkout replay
+        }
+      }
+
+      for (const entry of queuedSales) {
         if (cancelled) break;
         try {
           await syncCheckout.mutateAsync({ body: entry.request, idempotencyKey: entry.idempotencyKey });
@@ -465,7 +493,12 @@ function PosSellScreen() {
           setQueue(remaining.length ? remaining : null);
           synced += 1;
         } catch (error) {
-          toast.error(`Couldn't sync offline sale ${entry.preview.receipt_number}: ${describeRequestError(error)}`);
+          const errMessage = describeRequestError(error);
+          if (errMessage.toLowerCase().includes("stock") || errMessage.toLowerCase().includes("negative")) {
+            toast.warning(`Conflict in offline sale ${entry.preview.receipt_number}: ${errMessage}`);
+          } else {
+            toast.error(`Couldn't sync offline sale ${entry.preview.receipt_number}: ${errMessage}`);
+          }
           break;
         }
       }

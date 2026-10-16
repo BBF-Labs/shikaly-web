@@ -1,4 +1,12 @@
-import type { IApiEnvelope, IRegisterDeviceRequest } from "@/interface";
+import type {
+  IApiEnvelope,
+  IRegisterDeviceRequest,
+  ISyncBatchRequest,
+  ISyncBatchResponse,
+  ISyncDeltasResponse,
+  ISyncManifest,
+  ISyncStatus,
+} from "@/interface";
 import { SYNC_ENDPOINTS, unwrapArray } from "@/lib";
 import Axios from "@/utils/axios";
 
@@ -32,14 +40,33 @@ export async function pushSyncOperationsRequest(data: unknown): Promise<unknown>
   return res.data.data;
 }
 
+/** `POST /v1/sync/operations` — pushes a batch of offline operations with conflict resolution. */
+export async function syncOperationsRequest(data: ISyncBatchRequest): Promise<ISyncBatchResponse> {
+  const res = await Axios.post<IApiEnvelope<ISyncBatchResponse>>(SYNC_ENDPOINTS.operations, data);
+  return res.data.data;
+}
+
 /** `GET /v1/sync/pull` — pulls server deltas to update local SQLite/IndexedDB store. */
 export async function pullSyncOperationsRequest(params?: Record<string, unknown>): Promise<unknown> {
   const res = await Axios.get<IApiEnvelope<unknown>>(SYNC_ENDPOINTS.pull, { params });
   return res.data.data;
 }
 
-/** `GET /v1/sync/status` — checks synchronization replication state and pending sequence. */
-export async function getSyncStatusRequest(): Promise<unknown> {
-  const res = await Axios.get<IApiEnvelope<unknown>>(SYNC_ENDPOINTS.status);
+/** `GET /v1/sync/manifest` — retrieves initial bootstrap sync checkpoint and metadata. */
+export async function getSyncManifestRequest(params?: { device_id?: string; business_id?: string }): Promise<ISyncManifest> {
+  const res = await Axios.get<IApiEnvelope<ISyncManifest>>(SYNC_ENDPOINTS.manifest, { params });
   return res.data.data;
 }
+
+/** `GET /v1/sync/deltas` — pulls incremental synchronization deltas after a given checkpoint. */
+export async function getSyncDeltasRequest(params?: { checkpoint?: string; limit?: number; device_id?: string; business_id?: string }): Promise<ISyncDeltasResponse> {
+  const res = await Axios.get<IApiEnvelope<ISyncDeltasResponse>>(SYNC_ENDPOINTS.deltas, { params });
+  return res.data.data;
+}
+
+/** `GET /v1/sync/status` — checks synchronization replication state and pending sequence. */
+export async function getSyncStatusRequest(): Promise<ISyncStatus> {
+  const res = await Axios.get<IApiEnvelope<ISyncStatus>>(SYNC_ENDPOINTS.status);
+  return res.data.data;
+}
+

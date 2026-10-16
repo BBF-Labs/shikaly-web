@@ -2,16 +2,22 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import type {
+  IRegisterDeviceRequest,
+  ISyncBatchRequest,
+} from "@/interface";
 import { queryKeys } from "@/lib";
 import {
+  getSyncDeltasRequest,
   getSyncDeviceRequest,
+  getSyncManifestRequest,
   getSyncStatusRequest,
   listSyncDevicesRequest,
   pushSyncOperationsRequest,
   registerSyncDeviceRequest,
   revokeSyncDeviceRequest,
+  syncOperationsRequest,
 } from "@/services/sync.service";
-import type { IRegisterDeviceRequest } from "@/interface";
 
 /** Reads paired terminal devices and synchronization status for the business. */
 export function useSyncDevicesQuery() {
@@ -27,6 +33,30 @@ export function useSyncDeviceQuery(deviceId: string, enabled = true) {
     queryKey: queryKeys.sync.device(deviceId),
     queryFn: () => getSyncDeviceRequest(deviceId),
     enabled: enabled && !!deviceId,
+  });
+}
+
+/** Retrieves the initial bootstrap sync manifest and checkpoint. */
+export function useSyncManifestQuery(
+  params?: { device_id?: string; business_id?: string },
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: queryKeys.sync.manifest(params?.device_id),
+    queryFn: () => getSyncManifestRequest(params),
+    enabled,
+  });
+}
+
+/** Pulls incremental synchronization deltas after a given checkpoint. */
+export function useSyncDeltasQuery(
+  params?: { checkpoint?: string; limit?: number; device_id?: string; business_id?: string },
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: queryKeys.sync.deltas(params?.checkpoint),
+    queryFn: () => getSyncDeltasRequest(params),
+    enabled,
   });
 }
 
@@ -57,6 +87,17 @@ export function usePushSyncOperationsMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: unknown) => pushSyncOperationsRequest(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.sync.all });
+    },
+  });
+}
+
+/** Pushes an atomic batch of queued operations via `/v1/sync/operations`. */
+export function useSyncOperationsMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: ISyncBatchRequest) => syncOperationsRequest(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.sync.all });
     },
