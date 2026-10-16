@@ -3,7 +3,9 @@
 import { PauseCircle } from "lucide-react";
 import { useId, useRef, useState } from "react";
 
-import { PillButton, RequestErrorBanner } from "@/components/auth";
+import { RequestErrorBanner } from "@/components/auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { formatGHS } from "@/lib/utils";
 
 import { SellDialog } from "./sell-dialog";
@@ -48,36 +50,38 @@ export function CartHoldDialog({ open, defaultLabel, itemCount, totalMinor, pend
           <label htmlFor={id} className="text-sm font-semibold">
             Label
           </label>
-          <input
+          <Input
             ref={inputRef}
             id={id}
             value={label}
             onChange={(event) => setLabel(event.target.value)}
             onFocus={(event) => event.target.select()}
             maxLength={40}
-            className="h-12 w-full rounded-xl bg-white px-3.5 text-base ring-1 ring-charcoal/10 outline-none focus-visible:ring-2 focus-visible:ring-ember"
+            className="h-12 rounded-[12px] bg-white text-base"
           />
           <div className="flex flex-wrap gap-2">
             {LABEL_SUGGESTIONS.map((suggestion) => (
-              <button
+              <Button
                 key={suggestion}
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setLabel(`${defaultLabel} · ${suggestion}`)}
-                className="pressable min-h-10 rounded-full bg-white px-3.5 text-sm font-medium ring-1 ring-charcoal/10 outline-none hover:bg-sand focus-visible:ring-4 focus-visible:ring-ember/30"
+                className="h-10 rounded-[10px] bg-white px-3.5 text-sm font-medium ring-1 ring-charcoal/10 hover:bg-sand"
               >
                 {suggestion}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
         <RequestErrorBanner error={error ? { title: "Couldn't hold the sale", messages: [error] } : null} />
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
-          <PillButton variant="outline" onClick={onCancel} className="sm:flex-1">
+          <Button type="button" variant="outline" size="lg" onClick={onCancel} className="sm:flex-1">
             Cancel
-          </PillButton>
-          <PillButton type="submit" variant="dark" pending={pending} className="sm:flex-1">
+          </Button>
+          <Button type="submit" variant="dark" size="lg" pending={pending} className="sm:flex-1">
             Hold sale
-          </PillButton>
+          </Button>
         </div>
       </form>
     </SellDialog>

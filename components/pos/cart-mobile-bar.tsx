@@ -2,6 +2,7 @@
 
 import { ChevronUp, X } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import type { IPosCartTotals } from "@/interface";
 import { formatGHS } from "@/lib/utils";
@@ -23,11 +24,12 @@ export function CartMobileBar({ totals, open, onOpenChange, onPay, children }: C
     <>
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-charcoal/5 bg-cream/95 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden print:hidden">
         <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
+            variant="outline"
             onClick={() => onOpenChange(true)}
             aria-label={`View sale: ${totals.itemCount} items, ${formatGHS(totals.totalMinor)}`}
-            className="pressable flex h-14 min-w-0 flex-1 items-center justify-between gap-2 rounded-full bg-white px-4 text-left ring-1 ring-charcoal/10 outline-none focus-visible:ring-4 focus-visible:ring-ember/30"
+            className="flex h-14 min-w-0 flex-1 items-center justify-between gap-2 rounded-[14px] bg-white px-4 text-left font-normal"
           >
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="text-xs text-stone">
@@ -36,15 +38,16 @@ export function CartMobileBar({ totals, open, onOpenChange, onPay, children }: C
               <span className="font-display text-lg font-extrabold tracking-tight tabular-nums">{formatGHS(totals.totalMinor)}</span>
             </span>
             <ChevronUp className="size-5 shrink-0 text-stone" aria-hidden="true" />
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="accent"
             onClick={onPay}
             disabled={empty}
-            className="pressable h-14 rounded-full bg-ember px-7 text-base font-bold text-white outline-none hover:bg-ember-hover focus-visible:ring-4 focus-visible:ring-ember/30 disabled:opacity-50"
+            className="h-14 px-7 text-base font-bold"
           >
             Pay
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -58,8 +61,14 @@ export function CartMobileBar({ totals, open, onOpenChange, onPay, children }: C
           <div className="flex shrink-0 items-center justify-between px-2 pb-1">
             <span className="h-1.5 w-12 rounded-full bg-charcoal/15" aria-hidden="true" />
             <SheetClose
-              aria-label="Close sale"
-              className="pressable inline-flex size-12 items-center justify-center rounded-full text-stone outline-none hover:bg-white focus-visible:ring-4 focus-visible:ring-ember/30"
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Close sale"
+                  className="size-11 rounded-[10px] text-stone hover:bg-white"
+                />
+              }
             >
               <X className="size-5" aria-hidden="true" />
             </SheetClose>

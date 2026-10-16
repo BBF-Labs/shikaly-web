@@ -7,11 +7,11 @@ import type { TVerificationChannel } from "@/interface";
 import { otpSchema } from "@/lib";
 import { maskIdentifier } from "@/lib/utils";
 
+import { Button } from "@/components/ui/button";
 import { AuthHeading } from "./auth-heading";
 import { IconBadge } from "./icon-badge";
 import { RequestErrorBanner } from "./notice-banner";
 import { OtpCodeInput } from "./otp-code-input";
-import { PillButton } from "./pill-button";
 import { TextDivider } from "./text-divider";
 import { PromptLine, TextLink } from "./text-link";
 
@@ -123,9 +123,9 @@ export function VerifyContactForm({
 
         <RequestErrorBanner error={error} />
 
-        <PillButton type="submit" arrow pending={pending}>
+        <Button type="submit" variant="accent" arrow pending={pending} className="w-full">
           Check and continue
-        </PillButton>
+        </Button>
 
         <PromptLine className="text-sm">
           Didn&apos;t get a code?{" "}
@@ -136,23 +136,25 @@ export function VerifyContactForm({
           ) : (
             <span className="inline-flex flex-wrap items-center justify-center gap-1.5 font-semibold">
               Request new code via{" "}
-              <button
+              <Button
                 type="button"
+                variant="link"
                 onClick={() => onResend("sms")}
                 disabled={resendPending}
-                className="rounded-sm text-ember underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ember/40 disabled:opacity-60"
+                className="h-auto p-0 text-sm font-semibold text-ember hover:text-ember underline"
               >
                 SMS
-              </button>
+              </Button>
               <span className="text-stone">or</span>
-              <button
+              <Button
                 type="button"
+                variant="link"
                 onClick={() => onResend("email")}
                 disabled={resendPending}
-                className="rounded-sm text-ember underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ember/40 disabled:opacity-60"
+                className="h-auto p-0 text-sm font-semibold text-ember hover:text-ember underline"
               >
                 Email
-              </button>
+              </Button>
             </span>
           )}
         </PromptLine>
@@ -161,19 +163,19 @@ export function VerifyContactForm({
       <TextDivider className="mt-6 mb-4">or try another way</TextDivider>
 
       <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
-        <PillButton
+        <Button
           variant="outline"
-          size="md"
+          size="default"
           icon={<FingerprintPattern />}
           pending={passkeyPending}
           onClick={onPasskey}
           disabled={!passkeyAvailable && !onPasskey}
         >
           Use passkey
-        </PillButton>
-        <PillButton variant="outline" size="md" onClick={onBackupCode}>
+        </Button>
+        <Button variant="outline" size="default" onClick={onBackupCode}>
           Use a backup code
-        </PillButton>
+        </Button>
       </div>
 
       {helpHref && (

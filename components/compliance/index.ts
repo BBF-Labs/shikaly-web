@@ -1,5 +1,7 @@
 export { BusinessRegistrationStep } from "./business-registration-step";
 export type { BusinessRegistrationStepProps } from "./business-registration-step";
+export { ComplianceView } from "./compliance-view";
+export type { ComplianceViewProps } from "./compliance-view";
 export { COMPLIANCE_SECTIONS, VERIFY_STEP_COPY, VERIFY_STEP_IDS } from "./compliance-steps";
 export type { TStepIntent, TVerifyStep } from "./compliance-steps";
 export { DirectorsStep } from "./directors-step";

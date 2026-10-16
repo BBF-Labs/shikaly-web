@@ -6,10 +6,14 @@ import { useForm } from "react-hook-form";
 
 import { loginSchema, type LoginErrorDetail, type LoginValues } from "@/lib";
 
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
+
 import { AuthHeading } from "./auth-heading";
-import { FormField, TextInput } from "./form-field";
+import { FormField } from "./form-field";
+import { GoogleButton } from "./google-button";
 import { RequestErrorBanner } from "./notice-banner";
-import { PillButton, PillButtonLink } from "./pill-button";
 import { TextDivider } from "./text-divider";
 import { PromptLine, TextLink } from "./text-link";
 
@@ -22,9 +26,10 @@ export interface LoginFormProps {
   forgotPasswordHref: string;
   cashierSignInHref: string;
   signUpHref: string;
+  googleHref?: string;
 }
 
-/** Email-or-phone and password sign-in, with passkey and cashier-PIN alternatives. */
+/** Email-or-phone and password sign-in, with passkey, google auth, and cashier-PIN alternatives. */
 export function LoginForm({
   onSubmit,
   onPasskeySignIn,
@@ -34,6 +39,7 @@ export function LoginForm({
   forgotPasswordHref,
   cashierSignInHref,
   signUpHref,
+  googleHref,
 }: LoginFormProps) {
   const {
     register,
@@ -48,15 +54,23 @@ export function LoginForm({
     <div className="flex flex-col">
       <AuthHeading title="Welcome back" description="Sign in with your email or phone number." />
 
-      <PillButton
-        variant="dark"
-        className="mt-5 sm:mt-8 lg:mt-4 xl:mt-6 h-11 text-[0.9375rem] sm:h-13 sm:text-base lg:h-10.5 xl:h-12"
-        icon={<FingerprintPattern />}
-        pending={passkeyPending}
-        onClick={onPasskeySignIn}
-      >
-        Sign in with passkey
-      </PillButton>
+      <div className="mt-5 flex flex-col gap-2.5 sm:mt-8 lg:mt-4 xl:mt-6">
+        {googleHref && (
+          <GoogleButton
+            href={googleHref}
+            className="h-11 text-[0.9375rem] sm:h-13 sm:text-base lg:h-10.5 xl:h-12 w-full"
+          />
+        )}
+        <Button
+          variant="dark"
+          className="h-11 text-[0.9375rem] sm:h-13 sm:text-base lg:h-10.5 xl:h-12 w-full"
+          icon={<FingerprintPattern />}
+          pending={passkeyPending}
+          onClick={onPasskeySignIn}
+        >
+          Sign in with passkey
+        </Button>
+      </div>
 
       <TextDivider className="my-3 sm:my-4 lg:my-2.5 xl:my-3">or</TextDivider>
 
@@ -66,13 +80,14 @@ export function LoginForm({
         className="flex flex-col gap-3.5 sm:gap-5 lg:gap-3 xl:gap-3.5"
       >
         <FormField label="Email or phone" htmlFor="identifier" error={errors.identifier?.message}>
-          <TextInput
+          <Input
             id="identifier"
             type="text"
             inputMode="email"
             autoComplete="username"
             placeholder="ama@pharmacy.com.gh"
-            invalid={!!errors.identifier}
+            aria-invalid={!!errors.identifier}
+            className="h-12 bg-white text-base"
             {...register("identifier")}
           />
         </FormField>
@@ -83,37 +98,38 @@ export function LoginForm({
           error={errors.password?.message}
           action={<TextLink href={forgotPasswordHref}>Forgot password?</TextLink>}
         >
-          <TextInput
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="current-password"
             placeholder="Your password"
-            invalid={!!errors.password}
+            aria-invalid={!!errors.password}
+            className="h-12 bg-white text-base"
             {...register("password")}
           />
         </FormField>
 
         <RequestErrorBanner error={error} />
 
-        <PillButton
+        <Button
           type="submit"
+          variant="accent"
           arrow
           pending={pending}
-          className="h-11 text-[0.9375rem] sm:h-13 sm:text-base lg:h-10.5 xl:h-12"
+          className="h-11 text-[0.9375rem] sm:h-13 sm:text-base lg:h-10.5 xl:h-12 w-full"
         >
           Continue
-        </PillButton>
+        </Button>
       </form>
 
-      <PillButtonLink
+      <ButtonLink
         href={cashierSignInHref}
         variant="soft"
-        size="md"
+        size="default"
         icon={<Store />}
-        className="mt-3.5 sm:mt-4 lg:mt-3 h-auto min-h-11 py-2.5 sm:py-3 whitespace-normal [&>span]:whitespace-normal text-xs sm:text-[0.9375rem]"
+        className="mt-3.5 sm:mt-4 lg:mt-3 h-auto min-h-11 py-2.5 sm:py-3 whitespace-normal [&>span]:whitespace-normal text-xs sm:text-[0.9375rem] w-full"
       >
         Cashier? Sign in with your PIN on a shop device
-      </PillButtonLink>
+      </ButtonLink>
 
       <PromptLine className="mt-4 sm:mt-6 lg:mt-3 xl:mt-4 text-xs sm:text-sm">
         New to Shikaly? <TextLink href={signUpHref}>Create an account</TextLink>

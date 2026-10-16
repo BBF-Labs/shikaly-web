@@ -3,6 +3,7 @@
 import { Minus, PauseCircle, Percent, Plus, ShieldCheck, ShoppingBasket, Trash2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 
+import { Button } from "@/components/ui/button";
 import type { IPosCartLine, IPosCartTotals, TPosDiscount } from "@/interface";
 import { lineDiscount, lineGross, lineTotal } from "@/lib";
 import { cn, formatGHS } from "@/lib/utils";
@@ -35,7 +36,7 @@ function describeDiscount(discount: TPosDiscount): string {
 }
 
 const ICON_BUTTON =
-  "pressable inline-flex size-12 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-4 focus-visible:ring-ember/30 disabled:opacity-40";
+  "pressable inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] outline-none transition-all focus-visible:ring-4 focus-visible:ring-ember/30 disabled:opacity-40";
 
 /** The right pane: the sale's lines, totals and the hold / pay actions. */
 export function CartPanel({
@@ -75,13 +76,15 @@ export function CartPanel({
           </span>
         </h2>
         {!empty && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={onClear}
-            className="pressable min-h-11 rounded-full px-3 text-sm font-semibold text-stone outline-none hover:bg-sand hover:text-charcoal focus-visible:ring-4 focus-visible:ring-ember/30"
+            className="min-h-9 rounded-[10px] px-3 text-sm font-semibold text-stone hover:bg-sand hover:text-charcoal"
           >
             Clear
-          </button>
+          </Button>
         )}
       </div>
 
@@ -145,42 +148,46 @@ export function CartPanel({
         )}
 
         <div className="grid grid-cols-2 gap-2">
-          <button
+          <Button
             type="button"
+            variant="outline"
             onClick={onCartDiscount}
             disabled={empty}
-            className="pressable inline-flex h-12 items-center justify-center gap-2 rounded-full bg-sand text-sm font-semibold text-charcoal outline-none hover:bg-ember-soft focus-visible:ring-4 focus-visible:ring-ember/30 disabled:opacity-50"
+            className="h-12 text-sm font-semibold"
           >
             <Percent className="size-4" aria-hidden="true" />
             Discount
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="outline"
             onClick={onHold}
             disabled={empty || !!holdDisabledReason}
             title={holdDisabledReason ?? undefined}
             aria-keyshortcuts="F4"
-            className="pressable inline-flex h-12 items-center justify-center gap-2 rounded-full bg-sand text-sm font-semibold text-charcoal outline-none hover:bg-ember-soft focus-visible:ring-4 focus-visible:ring-ember/30 disabled:opacity-50"
+            className="h-12 text-sm font-semibold"
           >
             <PauseCircle className="size-4" aria-hidden="true" />
             Hold
             <SellKbd className="hidden lg:inline-flex">F4</SellKbd>
-          </button>
+          </Button>
         </div>
         {holdDisabledReason && !empty && <p className="-mt-1 text-xs text-stone">{holdDisabledReason}</p>}
-        <button
+        <Button
           type="button"
+          variant="accent"
+          size="lg"
           onClick={onPay}
           disabled={empty}
           aria-keyshortcuts="F8"
-          className="pressable inline-flex h-16 items-center justify-between gap-3 rounded-full bg-ember px-6 font-body text-lg font-bold text-white outline-none hover:bg-ember-hover focus-visible:ring-4 focus-visible:ring-ember/30 disabled:pointer-events-none disabled:opacity-50"
+          className="h-16 justify-between px-6 text-lg font-bold"
         >
           <span className="inline-flex items-center gap-2">
             Pay
             <SellKbd className="hidden bg-white/20 text-white ring-white/30 lg:inline-flex">F8</SellKbd>
           </span>
           <span className="font-display text-2xl font-extrabold tracking-tight tabular-nums">{formatGHS(totals.totalMinor)}</span>
-        </button>
+        </Button>
       </div>
     </section>
   );
@@ -221,7 +228,7 @@ function CartLineRow({
             )}
           </p>
           {line.override && (
-            <p className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-alert-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-alert-ink">
+            <p className="mt-1 inline-flex w-fit items-center gap-1 rounded-[6px] bg-alert-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-alert-ink">
               <ShieldCheck className="size-3" aria-hidden="true" />
               Expired batch · approved by {line.override.approvedBy}
             </p>
@@ -240,45 +247,53 @@ function CartLineRow({
         </p>
       </div>
       <div className="flex items-center gap-1.5">
-        <div role="group" aria-label={`Quantity of ${line.product.name}`} className="flex items-center gap-1 rounded-full bg-sand p-0.5">
-          <button
+        <div role="group" aria-label={`Quantity of ${line.product.name}`} className="flex items-center gap-1 rounded-[10px] bg-sand p-0.5">
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={onDecrement}
             disabled={line.quantity <= 1}
             aria-label={`One less ${line.product.name}`}
-            className={cn(ICON_BUTTON, "bg-white text-charcoal ring-1 ring-charcoal/5 hover:bg-cream")}
+            className="size-8 rounded-[8px] bg-white text-charcoal ring-1 ring-charcoal/5 hover:bg-cream"
           >
             <Minus className="size-4" aria-hidden="true" />
-          </button>
+          </Button>
           <span className="min-w-9 text-center font-display text-lg font-extrabold tabular-nums" aria-live="polite">
             {line.quantity}
           </span>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={onIncrement}
             aria-label={`One more ${line.product.name}`}
-            className={cn(ICON_BUTTON, "bg-white text-charcoal ring-1 ring-charcoal/5 hover:bg-cream")}
+            className="size-8 rounded-[8px] bg-white text-charcoal ring-1 ring-charcoal/5 hover:bg-cream"
           >
             <Plus className="size-4" aria-hidden="true" />
-          </button>
+          </Button>
         </div>
         <span className="flex-1" />
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-xs"
           onClick={onDiscount}
           aria-label={`Discount ${line.product.name}`}
-          className={cn(ICON_BUTTON, "text-stone hover:bg-sand hover:text-charcoal")}
+          className="size-9 rounded-[10px] text-stone hover:bg-sand hover:text-charcoal"
         >
           <Percent className="size-4" aria-hidden="true" />
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-xs"
           onClick={onRemove}
           aria-label={`Remove ${line.product.name}`}
-          className={cn(ICON_BUTTON, "text-stone hover:bg-alert-soft hover:text-alert-ink")}
+          className="size-9 rounded-[10px] text-stone hover:bg-alert-soft hover:text-alert-ink"
         >
           <Trash2 className="size-4" aria-hidden="true" />
-        </button>
+        </Button>
       </div>
     </li>
   );

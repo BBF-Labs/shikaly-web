@@ -13,6 +13,8 @@ export const AUTH_ENDPOINTS = {
   tokenRefresh: "/v1/auth/token/refresh",
   mfaChallenge: "/v1/auth/mfa/challenge",
   mfaPasskeyOptions: "/v1/auth/mfa/passkey-options",
+  passkeyOptions: "/v1/auth/passkey/options",
+  passkeyLogin: "/v1/auth/passkey/login",
   /** Re-confirms who's at the keyboard before a sensitive change. */
   stepUp: "/v1/auth/step-up",
   waitlist: "/v1/waitlist",
@@ -90,6 +92,8 @@ export const UNAUTHENTICATED_ENDPOINTS: string[] = [
   AUTH_ENDPOINTS.tokenRefresh,
   AUTH_ENDPOINTS.mfaChallenge,
   AUTH_ENDPOINTS.mfaPasskeyOptions,
+  AUTH_ENDPOINTS.passkeyOptions,
+  AUTH_ENDPOINTS.passkeyLogin,
   AUTH_ENDPOINTS.waitlist,
   DEVICE_ENDPOINTS.businessLookup,
   REFERENCE_ENDPOINTS.countries,
@@ -104,6 +108,16 @@ export const IDENTITY_ENDPOINTS = {
   me: "/v1/me",
   authorities: "/v1/auth/authorities",
   sessions: "/v1/auth/sessions",
+  revokeOtherSessions: "/v1/auth/sessions/revoke-others",
+  session: (id: string) => `/v1/auth/sessions/${id}`,
+  password: "/v1/me/password",
+  passkeys: "/v1/me/passkeys",
+  passkeyOptions: "/v1/me/passkeys/options",
+  passkey: (id: string) => `/v1/me/passkeys/${id}`,
+  twoFactorEnable: "/v1/me/two-factor/enable",
+  twoFactorConfirm: "/v1/me/two-factor/confirm",
+  twoFactorDisable: "/v1/me/two-factor",
+  twoFactorRecoveryCodes: "/v1/me/two-factor/recovery-codes",
 } as const;
 
 export const TENANCY_ENDPOINTS = {

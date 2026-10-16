@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
@@ -66,8 +67,14 @@ export function SellDialog({
             )}
           </div>
           <DialogClose
-            aria-label="Close"
-            className="pressable -mt-1 -mr-1 inline-flex size-12 shrink-0 items-center justify-center rounded-full text-stone outline-none hover:bg-white hover:text-charcoal focus-visible:ring-4 focus-visible:ring-ember/30"
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Close"
+                className="-mt-1 -mr-1 size-11 rounded-[10px] text-stone hover:bg-white hover:text-charcoal"
+              />
+            }
           >
             <X className="size-5" aria-hidden="true" />
           </DialogClose>

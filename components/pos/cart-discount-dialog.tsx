@@ -3,7 +3,7 @@
 import { Percent } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { PillButton } from "@/components/auth";
+import { Button } from "@/components/ui/button";
 import type { TPosDiscount } from "@/interface";
 import { discountAmount, pressAmountKey } from "@/lib";
 import { cn, formatGHS } from "@/lib/utils";
@@ -83,24 +83,25 @@ export function CartDiscountDialog({ target, capPercent, exceedsCap, onCancel, o
         className="flex flex-col gap-4 outline-none"
         onKeyDown={handleKeyDown}
       >
-        <div role="radiogroup" aria-label="Discount type" className="grid grid-cols-2 gap-1 rounded-full bg-sand p-1">
+        <div role="radiogroup" aria-label="Discount type" className="grid grid-cols-2 gap-1 rounded-[12px] bg-sand p-1">
           {(["percent", "amount"] as const).map((option) => (
-            <button
+            <Button
               key={option}
               type="button"
               role="radio"
               aria-checked={mode === option}
+              variant={mode === option ? "dark" : "ghost"}
               onClick={() => {
                 setMode(option);
                 setValue(0);
               }}
               className={cn(
-                "pressable h-11 rounded-full text-sm font-semibold outline-none focus-visible:ring-4 focus-visible:ring-ember/30",
-                mode === option ? "bg-white text-charcoal shadow-[0_1px_2px_rgb(29_30_27/0.08)]" : "text-stone",
+                "h-11 rounded-[10px] text-sm font-semibold",
+                mode !== option && "text-stone hover:text-charcoal",
               )}
             >
               {option === "percent" ? "Percent (%)" : "Amount (GHS)"}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -114,18 +115,16 @@ export function CartDiscountDialog({ target, capPercent, exceedsCap, onCancel, o
         {mode === "percent" && (
           <div className="grid grid-cols-4 gap-2">
             {QUICK_PERCENTS.map((percent) => (
-              <button
+              <Button
                 key={percent}
                 type="button"
+                variant={value === percent ? "dark" : "outline"}
                 onClick={() => setValue(percent)}
                 aria-pressed={value === percent}
-                className={cn(
-                  "pressable h-12 rounded-2xl text-base font-bold outline-none focus-visible:ring-4 focus-visible:ring-ember/30",
-                  value === percent ? "bg-charcoal text-white" : "bg-white ring-1 ring-charcoal/10 hover:bg-sand",
-                )}
+                className="h-12 rounded-[12px] text-base font-bold"
               >
                 {percent}%
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -140,17 +139,17 @@ export function CartDiscountDialog({ target, capPercent, exceedsCap, onCancel, o
 
         <div data-discount-actions className="flex flex-col-reverse gap-2 sm:flex-row">
           {target?.current ? (
-            <PillButton variant="outline" onClick={() => onApply(null)} className="sm:flex-1">
+            <Button type="button" variant="outline" size="lg" onClick={() => onApply(null)} className="sm:flex-1">
               Remove discount
-            </PillButton>
+            </Button>
           ) : (
-            <PillButton variant="outline" onClick={onCancel} className="sm:flex-1">
+            <Button type="button" variant="outline" size="lg" onClick={onCancel} className="sm:flex-1">
               Cancel
-            </PillButton>
+            </Button>
           )}
-          <PillButton variant="dark" disabled={value <= 0} onClick={() => onApply(discount)} className="sm:flex-1">
+          <Button type="button" variant="dark" size="lg" disabled={value <= 0} onClick={() => onApply(discount)} className="sm:flex-1">
             {overCap ? "Ask a manager" : "Apply discount"}
-          </PillButton>
+          </Button>
         </div>
       </div>
     </SellDialog>

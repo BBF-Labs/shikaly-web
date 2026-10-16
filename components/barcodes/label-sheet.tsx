@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
@@ -10,8 +11,6 @@ import { cn } from "@/lib/utils";
 
 import { LabelCard } from "./label-card";
 
-/** CSS pixels per millimetre (96 dpi), to scale a millimetre-sized sheet into the preview. */
-const PX_PER_MM = 96 / 25.4;
 /** The print-only root, a direct child of <body> so print CSS can hide everything else. */
 const PRINT_ROOT_CLASS = "shk-label-print";
 const PAGE_CLASS = "shk-label-page";
@@ -38,11 +37,10 @@ interface SheetPageProps {
   page: TLabelPage<ILabelProduct>;
   layout: ILabelLayout;
   businessName: string;
-  /** On screen, show where each sticker's edge is. */
   outlineSlots?: boolean;
 }
 
-/** One printed page at its true size: a grid of label slots in millimetres. */
+/** One printed page at its true size in millimetres for @media print. */
 function SheetPage({ page, layout, businessName, outlineSlots = false }: SheetPageProps) {
   const slots = Array.from({ length: labelsPerPage(layout) }, (_, index) => page[index] ?? null);
   return (
@@ -66,6 +64,7 @@ function SheetPage({ page, layout, businessName, outlineSlots = false }: SheetPa
             unit={product.unit_of_measure}
             barcode={product.barcode}
             size={layout.id}
+            forPrint
             className={cn(outlineSlots && layout.columns > 1 && "outline-dashed outline-[0.2mm] outline-offset-[-0.1mm] outline-black/15")}
           />
         ) : (
@@ -80,35 +79,6 @@ function SheetPage({ page, layout, businessName, outlineSlots = false }: SheetPa
   );
 }
 
-/** Scales a millimetre-sized page down (or up) to the width it's given, keeping its proportions. */
-function ScaledPage({ layout, children }: { layout: ILabelLayout; children: React.ReactNode }) {
-  const frameRef = useRef<HTMLDivElement | null>(null);
-  const [frameWidth, setFrameWidth] = useState(0);
-  const pageWidthPx = layout.pageWidthMm * PX_PER_MM;
-  const pageHeightPx = layout.pageHeightMm * PX_PER_MM;
-
-  useEffect(() => {
-    const frame = frameRef.current;
-    if (!frame) return;
-    const observer = new ResizeObserver(([entry]) => setFrameWidth(entry.contentRect.width));
-    observer.observe(frame);
-    return () => observer.disconnect();
-  }, []);
-
-  const scale = frameWidth > 0 ? frameWidth / pageWidthPx : 0;
-
-  return (
-    <div ref={frameRef} className="relative w-full overflow-hidden" style={{ height: pageHeightPx * scale }}>
-      <div
-        className="absolute top-0 left-0 origin-top-left"
-        style={{ transform: `scale(${scale})`, width: pageWidthPx, height: pageHeightPx }}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}
-
 export interface LabelSheetProps {
   pages: TLabelPage<ILabelProduct>[];
   layout: ILabelLayout;
@@ -119,49 +89,111 @@ export interface LabelSheetProps {
 }
 
 /**
- * The labels laid out for printing. On screen: each sheet (or roll label) scaled to fit, with the
- * sticker edges dashed. In print: a body-level copy at exact millimetre sizes under an `@page`
- * rule for the chosen layout, so `window.print()` yields true 50 × 25 mm or A4 output.
+ * Merged label preview and print runner:
+ * - On-screen: tactile dashed-border sticker cards matching the UI prototype reference.
+ * - Thermal roll: responsive auto-fill sticker grid.
+ * - A4 sheet: realistic 3×8 sheet card with empty slot placeholders and sheet pagination.
+ * - In print: calibrated vector millimetre sheets via body portal.
  */
 export function LabelSheet({ pages, layout, businessName, previewPageLimit, className }: LabelSheetProps) {
   const hydrated = useIsHydrated();
-  const shown = pages.slice(0, previewPageLimit);
+  const [sheetIndex, setSheetIndex] = useState(0);
+
   const isRoll = layout.columns === 1 && layout.rows === 1;
+  const safeSheetIndex = Math.min(sheetIndex, Math.max(0, pages.length - 1));
+  const currentPage = pages[safeSheetIndex] ?? pages[0] ?? [];
+  const shown = pages.slice(0, previewPageLimit);
 
   return (
     <>
-      <div
-        className={cn(
-          "grid gap-4",
-          isRoll ? "grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3" : "mx-auto w-full max-w-xl",
-          className,
-        )}
-      >
-        {shown.map((page, index) => (
-          <figure key={index} className="flex flex-col gap-1.5">
-            <div
-              className={cn(
-                "overflow-hidden bg-white shadow-[0_1px_2px_rgb(29_30_27/0.06),0_8px_24px_rgb(29_30_27/0.08)] ring-1 ring-charcoal/5",
-                isRoll ? "rounded-lg" : "rounded-sm",
-              )}
-            >
-              <ScaledPage layout={layout}>
-                <SheetPage page={page} layout={layout} businessName={businessName} outlineSlots />
-              </ScaledPage>
+      <div className={cn("min-w-0", className)}>
+        {isRoll ? (
+          <div className="flex flex-col gap-3">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3">
+              {shown.map((page, index) => {
+                const product = page[0];
+                if (!product) return null;
+                return (
+                  <LabelCard
+                    key={index}
+                    businessName={businessName}
+                    title={product.name}
+                    priceMinor={product.retail_price_minor}
+                    unit={product.unit_of_measure}
+                    barcode={product.barcode}
+                    size="thermal"
+                  />
+                );
+              })}
             </div>
-            {!isRoll && (
-              <figcaption className="text-center text-xs font-medium text-stone">
-                Sheet {index + 1} of {pages.length}
-              </figcaption>
+            {pages.length > shown.length && (
+              <p className="text-center text-xs text-stone">
+                Showing first {shown.length} of {pages.length} labels on roll. All labels print.
+              </p>
             )}
-          </figure>
-        ))}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {pages.length > 1 && (
+              <div className="flex items-center justify-between px-1">
+                <span className="text-xs font-semibold text-charcoal">
+                  Sheet {safeSheetIndex + 1} of {pages.length}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    disabled={safeSheetIndex === 0}
+                    onClick={() => setSheetIndex((prev) => Math.max(0, prev - 1))}
+                    aria-label="Previous sheet"
+                    className="pressable inline-flex h-7 items-center gap-1 rounded-md bg-white px-2 text-xs font-semibold text-charcoal shadow-2xs ring-1 ring-charcoal/10 disabled:opacity-40"
+                  >
+                    <ChevronLeft className="size-3.5" aria-hidden="true" />
+                    Prev
+                  </button>
+                  <button
+                    type="button"
+                    disabled={safeSheetIndex >= pages.length - 1}
+                    onClick={() => setSheetIndex((prev) => Math.min(pages.length - 1, prev + 1))}
+                    aria-label="Next sheet"
+                    className="pressable inline-flex h-7 items-center gap-1 rounded-md bg-white px-2 text-xs font-semibold text-charcoal shadow-2xs ring-1 ring-charcoal/10 disabled:opacity-40"
+                  >
+                    Next
+                    <ChevronRight className="size-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="mx-auto w-full max-w-2xl rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-charcoal/10 sm:p-4">
+              <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+                {Array.from({ length: labelsPerPage(layout) }, (_, index) => {
+                  const product = currentPage[index] ?? null;
+                  return product ? (
+                    <LabelCard
+                      key={index}
+                      businessName={businessName}
+                      title={product.name}
+                      priceMinor={product.retail_price_minor}
+                      unit={product.unit_of_measure}
+                      barcode={product.barcode}
+                      size="a4"
+                    />
+                  ) : (
+                    <div
+                      key={index}
+                      aria-hidden="true"
+                      className="flex min-h-[92px] flex-col items-center justify-center rounded-lg border border-dashed border-charcoal/15 bg-sand/30 p-2 text-center"
+                    >
+                      <span className="font-mono text-[10px] font-medium text-stone/50">Slot {index + 1}</span>
+                      <span className="text-[9px] text-stone/40">Blank</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
-      {pages.length > shown.length && (
-        <p className="mt-3 text-center text-xs text-stone">
-          Showing the first {shown.length} of {pages.length} {isRoll ? "labels" : "sheets"}. All of them print.
-        </p>
-      )}
 
       {hydrated &&
         createPortal(

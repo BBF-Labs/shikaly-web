@@ -38,7 +38,7 @@ export const LABEL_LAYOUTS: Record<TLabelLayoutId, ILabelLayout> = {
   thermal: {
     id: "thermal",
     label: "Thermal roll",
-    detail: "50 × 25 mm stickers, one per label",
+    detail: "50 × 25 mm · 1 per label",
     pageWidthMm: THERMAL_WIDTH_MM,
     pageHeightMm: THERMAL_HEIGHT_MM,
     pageSize: `${THERMAL_WIDTH_MM}mm ${THERMAL_HEIGHT_MM}mm`,
@@ -52,7 +52,7 @@ export const LABEL_LAYOUTS: Record<TLabelLayoutId, ILabelLayout> = {
   a4: {
     id: "a4",
     label: "A4 sheet",
-    detail: "24 labels (3 × 8), 70 × 37 mm each",
+    detail: "70 × 37 mm · 24 per sheet",
     pageWidthMm: A4_WIDTH_MM,
     pageHeightMm: A4_HEIGHT_MM,
     pageSize: "A4",

@@ -3,6 +3,7 @@
 import { PauseCircle, PlayCircle } from "lucide-react";
 
 import { RequestErrorBanner } from "@/components/auth";
+import { Button } from "@/components/ui/button";
 import type { IPosHeldCart } from "@/interface";
 import { cn, formatDateTime, formatGHS } from "@/lib/utils";
 
@@ -54,14 +55,15 @@ export function CartHeldListDialog({
         <ul className="flex flex-col gap-2" aria-label="Held sales">
           {heldCarts.map((held) => (
             <li key={held.id}>
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 disabled={cartHasItems || !!resumingId}
                 onClick={() => onResume(held)}
                 aria-label={`Resume ${held.label}, ${held.item_count} items, ${formatGHS(held.total_minor)}`}
                 className={cn(
-                  "pressable flex min-h-18 w-full items-center gap-3 rounded-2xl bg-white px-4 py-3 text-left ring-1 ring-charcoal/5 outline-none hover:ring-charcoal/20 focus-visible:ring-4 focus-visible:ring-ember/30 disabled:opacity-60",
-                  resumingId === held.id && "ring-2 ring-ember",
+                  "flex min-h-18 w-full items-center justify-start gap-3 rounded-[14px] bg-white px-4 py-3 text-left font-normal",
+                  resumingId === held.id && "border-ember ring-2 ring-ember",
                 )}
               >
                 <PlayCircle className="size-7 shrink-0 text-ember" aria-hidden="true" />
@@ -72,7 +74,7 @@ export function CartHeldListDialog({
                   </span>
                 </span>
                 <span className="font-display text-lg font-extrabold tracking-tight tabular-nums">{formatGHS(held.total_minor)}</span>
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

@@ -19,6 +19,7 @@ import {
 } from "@/lib";
 import { cn } from "@/lib/utils";
 
+import { Button } from "@/components/ui/button";
 import { RequestErrorBanner } from "./notice-banner";
 import {
   COUNTRY_META,
@@ -342,11 +343,18 @@ export function StoreSetupForm({
                     availableCurrencies={availableCurrencies}
                     currentCountryObj={currentCountryObj}
                     countryCode={countryCode}
+                    selectedRegion={currentRegion}
                     selectedCurrency={selectedCurrency}
                     currentStatutoryTax={currentStatutoryTax}
                     fxSummary={fxSummary}
                     errors={errors}
                     onCountrySelect={handleCountrySelect}
+                    onRegionSelect={(val) =>
+                      setValue("region", val, { shouldValidate: true, shouldDirty: true })
+                    }
+                    onCurrencySelect={(val) =>
+                      setValue("currency", val, { shouldValidate: true, shouldDirty: true })
+                    }
                   />
                 )}
 
@@ -388,35 +396,37 @@ export function StoreSetupForm({
 
           {/* Bottom Actions Bar */}
           <div className="flex items-center justify-between mt-10 pt-4">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="default"
               onClick={handleBack}
               disabled={step === 1}
-              className={cn(
-                "inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-bold border-[1.5px] border-[#d9d5ce] bg-white text-[#10251b] transition-all hover:border-[#10251b] cursor-pointer",
-                step === 1 ? "invisible pointer-events-none" : "visible"
-              )}
+              className={cn("px-5 font-bold", step === 1 ? "invisible pointer-events-none" : "visible")}
             >
               Back
-            </button>
+            </Button>
 
             {step < 4 ? (
-              <button
+              <Button
                 type="button"
+                variant="accent"
+                size="default"
                 onClick={handleNext}
-                className="inline-flex items-center justify-center px-8 py-2.5 rounded-xl text-sm font-bold bg-[#f15a24] text-white border-[1.5px] border-[#10251b] shadow-[3px_3px_0_#10251b] hover:shadow-[4px_4px_0_#10251b] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_#10251b] transition-all cursor-pointer"
+                className="px-8 font-bold"
               >
                 Continue
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
                 type="submit"
-                disabled={pending}
-                className="inline-flex items-center justify-center gap-2 px-8 py-2.5 rounded-xl text-sm font-bold bg-[#f15a24] text-white border-[1.5px] border-[#10251b] shadow-[3px_3px_0_#10251b] hover:shadow-[4px_4px_0_#10251b] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_#10251b] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                variant="accent"
+                size="default"
+                pending={pending}
+                className="px-8 font-bold"
               >
-                {pending && <Loader2 className="size-4 animate-spin" />}
-                <span>Open my dashboard</span>
-              </button>
+                Open my dashboard
+              </Button>
             )}
           </div>
         </form>

@@ -17,8 +17,8 @@ function businessHome(business: IBusinessMembership) {
 }
 
 /**
- * The multi-business portal every sign-in lands on. Someone with one business goes straight
- * through; someone with more picks one, which becomes the active tenant (`X-Business-ID`).
+ * The business select portal every sign-in lands on. The user chooses a business,
+ * which becomes the active tenant (`X-Business-ID`).
  */
 export default function PortalPage() {
   const router = useRouter();
@@ -35,18 +35,10 @@ export default function PortalPage() {
   const [pendingBusinessId, setPendingBusinessId] = useState<string | null>(null);
 
   const businesses = businessesQuery.data ?? [];
-  const onlyBusiness = businesses.length === 1 ? businesses[0] : undefined;
 
   useEffect(() => {
     if (hydrated && !isAuthenticated) router.replace(ROUTES.SIGN_IN);
   }, [hydrated, isAuthenticated, router]);
-
-  // One business: no choice to make, so open it without showing the grid.
-  useEffect(() => {
-    if (!onlyBusiness) return;
-    setBusinessId(onlyBusiness.id);
-    router.replace(businessHome(onlyBusiness));
-  }, [onlyBusiness, setBusinessId, router]);
 
   const handleSelect = (business: IBusinessMembership) => {
     setPendingBusinessId(business.id);
@@ -73,7 +65,7 @@ export default function PortalPage() {
       pendingBusinessId={pendingBusinessId}
       onAddBusiness={handleAddBusiness}
       onSignOut={handleSignOut}
-      loading={!signedIn || businessesQuery.isPending || !!onlyBusiness}
+      loading={!signedIn || businessesQuery.isPending}
       error={
         businessesQuery.isError
           ? getErrorMessage(businessesQuery.error, "Check your connection and try again.")

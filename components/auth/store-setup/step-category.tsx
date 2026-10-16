@@ -3,6 +3,7 @@
 import { Check } from "lucide-react";
 import React from "react";
 
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { SETUP_CATEGORIES } from "./constants";
@@ -32,17 +33,18 @@ export function StoreSetupCategoryStep({
           const isSelected = category === catItem.value;
           const CatIcon = catItem.icon;
           return (
-            <button
+            <Button
               key={catItem.value}
               type="button"
               role="radio"
               aria-checked={isSelected}
+              variant={isSelected ? "dark" : "outline"}
               onClick={() => onSelectCategory(catItem.value)}
               className={cn(
-                "w-full text-left rounded-xl sm:rounded-2xl p-3.5 sm:p-4 cursor-pointer transition-all flex flex-col border-[1.5px]",
+                "w-full text-left rounded-xl sm:rounded-2xl p-3.5 sm:p-4 h-auto flex flex-col items-stretch whitespace-normal font-normal",
                 isSelected
-                  ? "bg-[#082a1a] text-white border-[#10251b] shadow-[4px_4px_0_#f15a24]"
-                  : "bg-white text-[#10251b] border-[#d9d5ce] hover:border-[#10251b]"
+                  ? "bg-[#082a1a] text-white border-[#10251b]"
+                  : "bg-white text-[#10251b] border-[#d9d5ce]"
               )}
             >
               <div className="flex items-center gap-3 sm:gap-4 w-full">
@@ -52,7 +54,7 @@ export function StoreSetupCategoryStep({
                     isSelected ? "bg-[#f15a24] text-white" : "bg-[#f1eee8] text-[#10251b]"
                   )}
                 >
-                  <CatIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[2]" />
+                  <CatIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-2" />
                 </span>
                 <span className="flex-1 min-w-0">
                   <b className="block font-bold text-sm sm:text-base leading-tight mb-0.5">{catItem.name}</b>
@@ -73,7 +75,7 @@ export function StoreSetupCategoryStep({
                       : "border-[#d9d5ce] text-transparent"
                   )}
                 >
-                  <Check className="w-3.5 h-3.5 stroke-[3]" />
+                  <Check className="w-3.5 h-3.5 stroke-3" />
                 </span>
               </div>
 
@@ -84,7 +86,7 @@ export function StoreSetupCategoryStep({
                   <span>{catItem.defaults}</span>
                 </p>
               )}
-            </button>
+            </Button>
           );
         })}
       </div>

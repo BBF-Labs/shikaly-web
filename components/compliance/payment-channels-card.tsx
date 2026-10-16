@@ -34,15 +34,27 @@ const CHANNELS: { id: TPaymentChannel; label: string; description: string; icon:
   },
 ];
 
+const DEFAULT_CHANNELS: Record<TPaymentChannel, boolean> = {
+  cash: true,
+  manual_momo: true,
+  card: false,
+  automated_momo: false,
+  bank_settlement: false,
+};
+
 export interface PaymentChannelsCardProps {
-  channels: Record<TPaymentChannel, boolean>;
+  channels?: Record<TPaymentChannel, boolean> | null;
   className?: string;
 }
 
 /** What the shop can take today, and what verification switches on. */
 export function PaymentChannelsCard({ channels, className }: PaymentChannelsCardProps) {
-  const live = CHANNELS.filter((channel) => channels[channel.id]);
-  const locked = CHANNELS.filter((channel) => !channels[channel.id]);
+  const safeChannels: Record<TPaymentChannel, boolean> = {
+    ...DEFAULT_CHANNELS,
+    ...(channels ?? {}),
+  };
+  const live = CHANNELS.filter((channel) => safeChannels[channel.id]);
+  const locked = CHANNELS.filter((channel) => !safeChannels[channel.id]);
 
   return (
     <section aria-labelledby="channels-title" className={cn(COMPLIANCE_STYLES.CARD, className)}>

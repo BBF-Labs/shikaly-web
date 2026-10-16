@@ -12,6 +12,9 @@ import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 
 import { ROUTES } from "@/lib";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { cn, formatGHS } from "@/lib/utils";
 
 export type TSalesFilterMethod = "all" | "Cash" | "MoMo" | "Card" | "Voided";
@@ -44,110 +47,7 @@ export interface SalesHistoryViewProps {
   onResumeHeldCart?: (cartId: string) => void;
 }
 
-const DEFAULT_SALES: ISaleRecord[] = [
-  {
-    id: "1",
-    receiptNumber: "OSU-T02-004817",
-    time: "12:41",
-    cashier: "Efua A.",
-    itemsCount: 3,
-    method: "Cash",
-    totalMinor: 5450,
-    items: [
-      { name: "Paracetamol 500mg", qty: 2, priceMinor: 1700 },
-      { name: "Vitamin C 1000mg", qty: 1, priceMinor: 3750 },
-    ],
-  },
-  {
-    id: "2",
-    receiptNumber: "OSU-T02-004816",
-    time: "12:38",
-    cashier: "Efua A.",
-    itemsCount: 1,
-    method: "MoMo",
-    totalMinor: 1950,
-    items: [{ name: "Panadol Extra", qty: 1, priceMinor: 1950 }],
-  },
-  {
-    id: "3",
-    receiptNumber: "ELG-T01-002210",
-    time: "12:35",
-    cashier: "Yaw O.",
-    itemsCount: 5,
-    method: "Card",
-    totalMinor: 14200,
-    items: [
-      { name: "Amoxicillin 250mg caps", qty: 2, priceMinor: 4800 },
-      { name: "Nivea Body Lotion 400ml", qty: 1, priceMinor: 6200 },
-      { name: "ORS sachets", qty: 2, priceMinor: 3200 },
-    ],
-  },
-  {
-    id: "4",
-    receiptNumber: "OSU-T01-003908",
-    time: "12:22",
-    cashier: "Akosua D.",
-    itemsCount: 2,
-    method: "MoMo",
-    totalMinor: 4300,
-    items: [
-      { name: "Hand sanitizer 250ml", qty: 1, priceMinor: 1800 },
-      { name: "Cough syrup 100ml", qty: 1, priceMinor: 2500 },
-    ],
-  },
-  {
-    id: "5",
-    receiptNumber: "OSU-T02-004809",
-    time: "11:58",
-    cashier: "Efua A.",
-    itemsCount: 2,
-    method: "Voided",
-    totalMinor: 2700,
-    items: [{ name: "Cough syrup 100ml (Voided)", qty: 1, priceMinor: 2700 }],
-  },
-  {
-    id: "6",
-    receiptNumber: "KSI-M01-000412",
-    time: "11:40",
-    cashier: "Kojo M.",
-    itemsCount: 4,
-    method: "Cash",
-    totalMinor: 6150,
-    items: [
-      { name: "ORS sachets (box)", qty: 2, priceMinor: 2400 },
-      { name: "Vitamin C 1000mg", qty: 1, priceMinor: 3750 },
-    ],
-  },
-  {
-    id: "7",
-    receiptNumber: "ELG-T01-002209",
-    time: "11:31",
-    cashier: "Yaw O.",
-    itemsCount: 1,
-    method: "Cash",
-    totalMinor: 850,
-    items: [{ name: "Paracetamol 500mg (100s)", qty: 1, priceMinor: 850 }],
-  },
-];
 
-const DEFAULT_HELD_CARTS: IHeldCartSummary[] = [
-  {
-    id: "held-1",
-    tillName: "Osu · Till T02",
-    heldAt: "12:15",
-    itemsCount: 2,
-    totalMinor: 3400,
-    note: "Customer getting cash from ATM",
-  },
-  {
-    id: "held-2",
-    tillName: "Osu · Till T02",
-    heldAt: "11:50",
-    itemsCount: 3,
-    totalMinor: 7850,
-    note: "Prescription verification needed",
-  },
-];
 
 const METHOD_FILTERS: { value: TSalesFilterMethod; label: string }[] = [
   { value: "all", label: "All" },
@@ -158,16 +58,14 @@ const METHOD_FILTERS: { value: TSalesFilterMethod; label: string }[] = [
 ];
 
 export function SalesHistoryView({
-  initialSales = DEFAULT_SALES,
-  heldCarts = DEFAULT_HELD_CARTS,
+  initialSales = [],
+  heldCarts = [],
   onNewSale,
   onResendReceipt,
   onResumeHeldCart,
 }: SalesHistoryViewProps) {
-  const [sales] = useState<ISaleRecord[]>(initialSales);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterMethod, setFilterMethod] = useState<TSalesFilterMethod>("all");
-  const [previewEmpty, setPreviewEmpty] = useState(false);
   const [heldModalOpen, setHeldModalOpen] = useState(false);
   const [selectedReceipt, setSelectedReceipt] = useState<ISaleRecord | null>(null);
   const [resendNotification, setResendNotification] = useState<string | null>(null);
@@ -175,8 +73,7 @@ export function SalesHistoryView({
   const searchInputId = useId();
 
   const filteredSales = useMemo(() => {
-    if (previewEmpty) return [];
-    return sales.filter((sale) => {
+    return initialSales.filter((sale) => {
       const matchesMethod = filterMethod === "all" || sale.method === filterMethod;
       const q = searchQuery.toLowerCase().trim();
       const matchesSearch =
@@ -186,7 +83,7 @@ export function SalesHistoryView({
         sale.method.toLowerCase().includes(q);
       return matchesMethod && matchesSearch;
     });
-  }, [sales, previewEmpty, filterMethod, searchQuery]);
+  }, [initialSales, filterMethod, searchQuery]);
 
   const handleResend = (receiptNumber: string) => {
     setResendNotification(`Receipt link for ${receiptNumber} sent on WhatsApp & SMS`);
@@ -194,7 +91,7 @@ export function SalesHistoryView({
     onResendReceipt?.(receiptNumber);
   };
 
-  const showEmptyState = previewEmpty || (filteredSales.length === 0 && searchQuery === "" && filterMethod === "all");
+  const isStoreEmpty = initialSales.length === 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -212,74 +109,20 @@ export function SalesHistoryView({
           <h1 className="font-heading text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Sales</h1>
           <p className="mt-1 text-sm text-muted">Every receipt issued across your tills and devices.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setPreviewEmpty((prev) => !prev)}
-            className="btn btn-ghost"
-          >
-            {previewEmpty ? "Show sample data" : "Preview empty state"}
-          </button>
-          <Link
+        <div className="flex items-center gap-2">
+          <ButtonLink
             href={ROUTES.POS}
             onClick={onNewSale}
-            className="btn btn-accent"
+            variant="accent"
+            size="sm"
           >
             <span>＋ New sale</span>
-          </Link>
+          </ButtonLink>
         </div>
       </div>
 
-      {/* Search & Filter Controls */}
-      <div className="flex flex-wrap items-center gap-3">
-        {/* Search Input */}
-        <label className="relative min-w-[240px] flex-1 sm:max-w-xs block">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" />
-          <input
-            id={searchInputId}
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search receipt number, customer or cashier"
-            className="input pl-10 rounded-full"
-          />
-        </label>
-
-        {/* Method Filter Pills */}
-        <div className="fpills">
-          {METHOD_FILTERS.map((filter) => {
-            const active = filterMethod === filter.value;
-            return (
-              <button
-                key={filter.value}
-                type="button"
-                onClick={() => setFilterMethod(filter.value)}
-                className={cn(active && "on")}
-              >
-                {filter.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Held Carts Button */}
-        <button
-          type="button"
-          onClick={() => setHeldModalOpen(true)}
-          className="btn btn-ghost btn-sm"
-        >
-          <PauseCircle className="size-3.5 text-accent" />
-          <span>⏸ Held carts</span>
-          {heldCarts.length > 0 && (
-            <span className="rounded-full bg-bg-2 px-1.5 py-0.2 text-[0.6875rem] font-bold text-ink">
-              {heldCarts.length}
-            </span>
-          )}
-        </button>
-      </div>
-
-      {/* Main Content Area: Table vs Empty State */}
-      {showEmptyState ? (
+      {isStoreEmpty ? (
+        /* Fresh Store Empty State */
         <section className="empty">
           <div className="tile-dark">
             <ShoppingBag className="size-7" />
@@ -289,79 +132,153 @@ export function SalesHistoryView({
             Open a till and ring up your first sale, or record one you made earlier today.
           </p>
           <div className="mt-2">
-            <Link
+            <ButtonLink
               href={ROUTES.POS}
-              className="btn btn-accent"
+              variant="accent"
+              size="sm"
             >
               Make a sale
-            </Link>
+            </ButtonLink>
           </div>
         </section>
       ) : (
-        <section className="card overflow-x-auto">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th scope="col">Receipt</th>
-                <th scope="col">Time</th>
-                <th scope="col">Cashier</th>
-                <th scope="col">Items</th>
-                <th scope="col">Method</th>
-                <th scope="col" className="text-right">Total</th>
-                <th scope="col" className="text-right"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredSales.map((sale) => {
-                const isVoided = sale.method === "Voided";
-                return (
-                  <tr
-                    key={sale.id}
-                    onClick={() => setSelectedReceipt(sale)}
-                    className="group cursor-pointer"
-                  >
-                    <td className="mono font-semibold text-xs text-ink">
-                      {sale.receiptNumber}
-                    </td>
-                    <td className="text-muted text-xs">{sale.time}</td>
-                    <td className="font-medium text-ink">{sale.cashier}</td>
-                    <td className="text-muted text-xs">{sale.itemsCount}</td>
-                    <td>
-                      <span
-                        className={cn(
-                          "chip",
-                          sale.method === "Cash" && "chip-ok",
-                          sale.method === "MoMo" && "chip-warn",
-                          sale.method === "Card" && "chip-neutral",
-                          isVoided && "chip-danger line-through",
-                        )}
-                      >
-                        {sale.method}
-                      </span>
-                    </td>
-                    <td
-                      className={cn(
-                        "text-right font-heading font-extrabold",
-                        isVoided ? "text-muted line-through" : "text-ink",
-                      )}
+        <>
+          {/* Search & Filter Controls: Search fills remaining space, toggles start from right */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            {/* Search Input - fills remaining space */}
+            <div className="relative min-w-60 flex-1">
+              <Input
+                id={searchInputId}
+                type="search"
+                leftIcon={<Search className="size-4" />}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search receipt number, customer or cashier"
+              />
+            </div>
+
+            {/* Toggles cluster starting from right end */}
+            <div className="flex flex-wrap items-center gap-2 sm:ml-auto shrink-0 justify-end">
+              {/* Method Filter Pills */}
+              <div className="fpills">
+                {METHOD_FILTERS.map((filter) => {
+                  const active = filterMethod === filter.value;
+                  return (
+                    <button
+                      key={filter.value}
+                      type="button"
+                      onClick={() => setFilterMethod(filter.value)}
+                      className={cn(active && "on")}
                     >
-                      {formatGHS(sale.totalMinor)}
-                    </td>
-                    <td className="text-right" onClick={(e) => e.stopPropagation()}>
+                      {filter.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Held Carts Button */}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setHeldModalOpen(true)}
+              >
+                <PauseCircle className="size-3.5 text-accent" />
+                <span>⏸ Held carts</span>
+                {heldCarts.length > 0 && (
+                  <span className="rounded-full bg-bg-2 px-1.5 py-0.2 text-[0.6875rem] font-bold text-ink">
+                    {heldCarts.length}
+                  </span>
+                )}
+              </Button>
+            </div>
+          </div>
+
+          {/* Sales History Table */}
+          <Card className="overflow-x-auto p-0">
+            <table className="tbl">
+              <thead>
+                <tr>
+                  <th scope="col">Receipt</th>
+                  <th scope="col">Time</th>
+                  <th scope="col">Cashier</th>
+                  <th scope="col">Items</th>
+                  <th scope="col">Method</th>
+                  <th scope="col" className="text-right">Total</th>
+                  <th scope="col" className="text-right"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredSales.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-12 text-center text-sm text-muted">
+                      No receipts match your search or filter criteria.
                       <button
                         type="button"
-                        onClick={() => handleResend(sale.receiptNumber)}
-                        className="btn btn-ghost btn-sm"
+                        onClick={() => {
+                          setSearchQuery("");
+                          setFilterMethod("all");
+                        }}
+                        className="ml-2 font-semibold text-accent hover:underline"
                       >
-                        Resend
+                        Reset filters
                       </button>
                     </td>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </section>
+                ) : (
+                  filteredSales.map((sale) => {
+                    const isVoided = sale.method === "Voided";
+                    return (
+                      <tr
+                        key={sale.id}
+                        onClick={() => setSelectedReceipt(sale)}
+                        className="group cursor-pointer"
+                      >
+                        <td className="mono font-semibold text-xs text-ink">
+                          {sale.receiptNumber}
+                        </td>
+                        <td className="text-muted text-xs">{sale.time}</td>
+                        <td className="font-medium text-ink">{sale.cashier}</td>
+                        <td className="text-muted text-xs">{sale.itemsCount}</td>
+                        <td>
+                          <span
+                            className={cn(
+                              "chip",
+                              sale.method === "Cash" && "chip-ok",
+                              sale.method === "MoMo" && "chip-warn",
+                              sale.method === "Card" && "chip-neutral",
+                              isVoided && "chip-danger line-through",
+                            )}
+                          >
+                            {sale.method}
+                          </span>
+                        </td>
+                        <td
+                          className={cn(
+                            "text-right font-heading font-extrabold",
+                            isVoided ? "text-muted line-through" : "text-ink",
+                          )}
+                        >
+                          {formatGHS(sale.totalMinor)}
+                        </td>
+                        <td className="text-right" onClick={(e) => e.stopPropagation()}>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleResend(sale.receiptNumber)}
+                          >
+                            Resend
+                          </Button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </Card>
+        </>
       )}
 
       {/* Held Carts Modal */}
@@ -476,24 +393,26 @@ export function SalesHistoryView({
             </div>
 
             <div className="mt-6 flex items-center justify-between gap-2">
-              <button
+              <Button
                 type="button"
+                variant="forest"
+                size="sm"
                 onClick={() => {
                   handleResend(selectedReceipt.receiptNumber);
                   setSelectedReceipt(null);
                 }}
-                className="pressable inline-flex items-center gap-1.5 rounded-full bg-forest px-4 py-2 text-xs font-bold text-white hover:bg-forest/90"
               >
                 <Send className="size-3.5" />
                 Resend Receipt
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setSelectedReceipt(null)}
-                className="pressable rounded-full border border-charcoal/10 px-4 py-2 text-xs font-semibold text-charcoal hover:bg-sand"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -49,8 +49,9 @@ export function useBarcodeLookupMutation() {
 export function useCurrentShiftQuery(enabled = true) {
   return useQuery({
     queryKey: queryKeys.sell.currentShift(),
-    queryFn: getCurrentShiftRequest,
+    queryFn: () => getCurrentShiftRequest(),
     enabled,
+    staleTime: 0,
   });
 }
 

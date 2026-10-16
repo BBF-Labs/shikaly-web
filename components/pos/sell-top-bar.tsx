@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowLeft, Clock3, CloudOff, LoaderCircle, PauseCircle, RotateCcw, Store, Wifi } from "lucide-react";
+import { ArrowLeft, Clock3, CloudOff, LoaderCircle, LogOut, PauseCircle, RotateCcw, Store, Wifi } from "lucide-react";
 import Link from "next/link";
 
 import { BrandLockup } from "@/components/layout";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 
@@ -21,10 +22,11 @@ export interface SellTopBarProps {
   heldCount: number;
   onOpenHeld: () => void;
   onOpenRefund: () => void;
+  onEndShift?: () => void;
 }
 
 const BAR_BUTTON =
-  "pressable inline-flex h-12 items-center gap-2 rounded-full px-4 text-sm font-semibold outline-none focus-visible:ring-4 focus-visible:ring-white/30";
+  "pressable inline-flex h-11 items-center gap-2 rounded-[12px] px-3.5 text-sm font-semibold outline-none transition-all focus-visible:ring-4 focus-visible:ring-white/30";
 
 /** The till's forest header: where and who, shift and connection state, held carts and returns. */
 export function SellTopBar({
@@ -39,16 +41,19 @@ export function SellTopBar({
   heldCount,
   onOpenHeld,
   onOpenRefund,
+  onEndShift,
 }: SellTopBarProps) {
   return (
     <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 bg-forest px-3 py-2.5 text-white sm:px-4 print:hidden">
-      <Link
+      <ButtonLink
         href={ROUTES.DASHBOARD}
         aria-label="Leave the till"
-        className="pressable inline-flex size-12 items-center justify-center rounded-full bg-forest-raised outline-none hover:bg-white/15 focus-visible:ring-4 focus-visible:ring-white/30"
+        variant="ghost"
+        size="icon"
+        className="size-11 rounded-[12px] bg-forest-raised text-white hover:bg-white/15 hover:text-white"
       >
         <ArrowLeft className="size-5" aria-hidden="true" />
-      </Link>
+      </ButtonLink>
       <BrandLockup inverse size="sm" href="" className="hidden xl:flex" />
 
       <div className="flex min-w-0 flex-1 flex-col leading-tight">
@@ -56,7 +61,7 @@ export function SellTopBar({
           {businessName}
           <span className="font-body text-sm font-medium text-forest-muted"> · {branchName}</span>
         </p>
-        <p className="flex min-w-0 items-center gap-1.5 truncate text-xs text-forest-muted">
+        <div className="flex min-w-0 items-center gap-1.5 truncate text-xs text-forest-muted">
           {soloMode ? (
             <>
               <Store className="size-3.5 shrink-0" aria-hidden="true" />
@@ -64,20 +69,20 @@ export function SellTopBar({
             </>
           ) : (
             <>
-              <Clock3 className="size-3.5 shrink-0" aria-hidden="true" />
-              {shiftLabel}
+              <Clock3 className="size-3.5 shrink-0 text-accent-2" aria-hidden="true" />
+              <span>{shiftLabel}</span>
             </>
           )}
           <span aria-hidden="true">·</span>
           <span className="truncate">{cashierName}</span>
-        </p>
+        </div>
       </div>
 
       <div className="flex items-center gap-2">
         <span
           role="status"
           className={cn(
-            "inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-semibold",
+            "inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-xs font-semibold",
             online ? "bg-mint text-mint-ink" : "bg-alert-soft text-alert-ink",
           )}
         >
@@ -96,25 +101,60 @@ export function SellTopBar({
           )}
         </span>
 
-        <button type="button" onClick={onOpenHeld} className={cn(BAR_BUTTON, "bg-forest-raised hover:bg-white/15")}>
-          <PauseCircle className="size-4" aria-hidden="true" />
+        <Button
+          type="button"
+          variant="ghost"
+          size="default"
+          onClick={onOpenHeld}
+          className="h-11 rounded-[12px] bg-forest-raised text-white hover:bg-white/15 hover:text-white font-semibold text-sm"
+          icon={<PauseCircle className="size-4" aria-hidden="true" />}
+        >
           <span className="hidden sm:inline">Held</span>
           <span
             aria-label={`${heldCount} held`}
-            className="inline-flex min-w-6 items-center justify-center rounded-full bg-white/15 px-1.5 text-xs"
+            className="inline-flex min-w-5 items-center justify-center rounded-[6px] bg-white/20 px-1.5 text-xs font-bold"
           >
             {heldCount}
           </span>
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant="ghost"
+          size="default"
           onClick={onOpenRefund}
           aria-keyshortcuts="F9"
-          className={cn(BAR_BUTTON, "bg-forest-raised hover:bg-white/15")}
+          className="h-11 rounded-[12px] bg-forest-raised text-white hover:bg-white/15 hover:text-white font-semibold text-sm"
+          icon={<RotateCcw className="size-4" aria-hidden="true" />}
         >
-          <RotateCcw className="size-4" aria-hidden="true" />
           <span className="hidden sm:inline">Returns</span>
-        </button>
+        </Button>
+
+        {!soloMode && (
+          onEndShift ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="default"
+              onClick={onEndShift}
+              className="h-11 rounded-[12px] bg-white/15 hover:bg-white/25 hover:text-white text-white border border-white/20 font-semibold text-sm"
+              icon={<LogOut className="size-4 text-accent-2" aria-hidden="true" />}
+              title="End shift and close register"
+            >
+              <span>End shift</span>
+            </Button>
+          ) : (
+            <ButtonLink
+              href={ROUTES.POS_SHIFT_CLOSE}
+              variant="ghost"
+              size="default"
+              className="h-11 rounded-[12px] bg-white/15 hover:bg-white/25 hover:text-white text-white border border-white/20 font-semibold text-sm"
+              icon={<LogOut className="size-4 text-accent-2" aria-hidden="true" />}
+              title="End shift and close register"
+            >
+              <span>End shift</span>
+            </ButtonLink>
+          )
+        )}
       </div>
     </header>
   );

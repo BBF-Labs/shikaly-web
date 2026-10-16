@@ -1,3 +1,7 @@
+import { v4 as uuidv4 } from "uuid";
+
+import { STORAGE_KEYS } from "./storage-keys";
+
 export const STORAGE_ROOT_KEY = "shikaly";
 
 /**
@@ -226,3 +230,19 @@ export function clearAllStorage(): void {
     // See setItem — a failing/disabled storage is a no-op, not a crash.
   }
 }
+
+/**
+ * Returns a stable UUID for this browser terminal session, creating and persisting
+ * one if not already present. This ensures unpaired browser kiosks satisfy backend
+ * device_id requirements without failing validation.
+ */
+export function getOrCreateBrowserTerminalId(): string {
+  if (typeof window === "undefined") return "00000000-0000-4000-8000-000000000000";
+  let id = getItem<string>(STORAGE_KEYS.BROWSER_TERMINAL_ID);
+  if (!id) {
+    id = uuidv4();
+    setItem(STORAGE_KEYS.BROWSER_TERMINAL_ID, id);
+  }
+  return id;
+}
+

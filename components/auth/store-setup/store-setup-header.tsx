@@ -3,6 +3,7 @@
 import { ArrowLeft } from "lucide-react";
 import React from "react";
 
+import { Button } from "@/components/ui/button";
 import { ShikalyLogo } from "@/components/brand/shikaly-logo";
 import { cn } from "@/lib/utils";
 
@@ -35,14 +36,16 @@ export function StoreSetupProgress({
   return (
     <div className="max-w-2xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-10 flex items-center gap-3 sm:gap-4">
       {step > 1 && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-sm"
           onClick={onBack}
           aria-label="Previous step"
-          className="size-8 sm:size-9 rounded-xl grid place-items-center text-[#10251b] hover:bg-[#e6e2db] transition-colors shrink-0 -ml-2 cursor-pointer"
+          className="size-8 sm:size-9 rounded-xl text-[#10251b] hover:bg-[#e6e2db] shrink-0 -ml-2"
         >
           <ArrowLeft className="size-4 sm:size-5 stroke-[2.5]" />
-        </button>
+        </Button>
       )}
       <div className="flex gap-1.5 flex-1 h-1.5 rounded-full overflow-hidden">
         {Array.from({ length: totalSteps }, (_, i) => i + 1).map((s) => (

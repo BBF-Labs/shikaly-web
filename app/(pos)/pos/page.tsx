@@ -688,6 +688,15 @@ function PosSellScreen() {
     />
   );
 
+  const handleEndShift = () => {
+    if (cart.lines.length > 0) {
+      if (!window.confirm("You have active items in your cart. Do you want to leave the till and end your shift?")) {
+        return;
+      }
+    }
+    router.push(ROUTES.POS_SHIFT_CLOSE);
+  };
+
   const failure = printerFailure ? describePrinterProblem(printerFailure.status) : null;
 
   return (
@@ -709,6 +718,7 @@ function PosSellScreen() {
               setHeldOpen(true);
             }}
             onOpenRefund={openRefund}
+            onEndShift={handleEndShift}
           />
         }
         banner={

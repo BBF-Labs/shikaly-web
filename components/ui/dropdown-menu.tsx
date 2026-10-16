@@ -24,12 +24,13 @@ function DropdownMenuContent({
   className,
   sideOffset = 6,
   align = "start",
+  side = "bottom",
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.Popup> &
-  Pick<React.ComponentProps<typeof MenuPrimitive.Positioner>, "sideOffset" | "align">) {
+  Pick<React.ComponentProps<typeof MenuPrimitive.Positioner>, "sideOffset" | "align" | "side">) {
   return (
     <MenuPrimitive.Portal>
-      <MenuPrimitive.Positioner sideOffset={sideOffset} align={align} className="z-50">
+      <MenuPrimitive.Positioner sideOffset={sideOffset} align={align} side={side} className="z-50">
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
@@ -44,7 +45,7 @@ function DropdownMenuContent({
 }
 
 const dropdownMenuItemClassName =
-  "flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[highlighted]:bg-muted data-[disabled]:opacity-50"
+  "flex cursor-pointer items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-sm font-medium outline-none select-none transition-colors data-[disabled]:pointer-events-none data-[highlighted]:bg-sand/80 data-[highlighted]:text-ink dark:data-[highlighted]:bg-muted/30 data-[disabled]:opacity-50"
 
 function DropdownMenuItem({
   className,

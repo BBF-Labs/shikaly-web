@@ -9,8 +9,18 @@ export const STORAGE_KEYS = {
   SCOPE_STATE: "tenancy.scope",
   THEME_PREFERENCE: "ui.theme",
   SIDEBAR_COLLAPSED: "ui.sidebar_collapsed",
+  /** Sidebar shell presentation: full height straight vs floating curved card. */
+  SIDEBAR_STYLE: "ui.sidebar_style",
+  /** Navigation tab items presentation: direct flat list vs collapsible workflow categories. */
+  NAV_ITEMS_STYLE: "ui.nav_items_style",
+  /** Brand accent palette theme identifier or custom hex code. */
+  THEME_ACCENT: "ui.theme_accent",
+  /** High contrast register mode for low-light shop environments. */
+  HIGH_CONTRAST: "ui.high_contrast",
   /** This browser's till pairing (`IPairedDevice`). Survives sign-out: the till stays paired. */
   POS_DEVICE: "pos.device",
+  /** Stable terminal UUID generated for unpaired browser till sessions. */
+  BROWSER_TERMINAL_ID: "pos.browser_terminal_id",
   /** When the PIN keypad unlocks again after too many wrong PINs (epoch ms), so a reload can't skip the wait. */
   POS_PIN_LOCKED_UNTIL: "pos.pin_locked_until",
   /** Sales rung up while the till was offline, waiting to sync (`IPosQueuedSale[]`). */

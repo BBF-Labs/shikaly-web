@@ -3,7 +3,9 @@
 import { ShieldCheck } from "lucide-react";
 import { useId, useRef, useState } from "react";
 
-import { NoticeBanner, PillButton } from "@/components/auth";
+import { NoticeBanner } from "@/components/auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 import { SellDialog } from "./sell-dialog";
@@ -84,7 +86,7 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
             <label htmlFor={reasonId} className="text-sm font-semibold">
               Reason <span className="font-normal text-stone">(kept on record)</span>
             </label>
-            <input
+            <Input
               ref={reasonRef}
               id={reasonId}
               value={reason}
@@ -95,7 +97,7 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
               aria-invalid={reasonMissing || undefined}
               aria-describedby={reasonMissing ? `${reasonId}-error` : undefined}
               placeholder="Why is this being allowed?"
-              className="h-12 w-full rounded-xl bg-white px-3.5 text-base ring-1 ring-charcoal/10 outline-none placeholder:text-stone/80 focus-visible:ring-2 focus-visible:ring-ember aria-invalid:ring-2 aria-invalid:ring-alert-ink/70"
+              className="h-12 w-full rounded-xl bg-white text-base"
             />
             {reasonMissing && (
               <p id={`${reasonId}-error`} className="text-sm text-alert-ink">
@@ -105,18 +107,20 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
             {!!request.reasonSuggestions?.length && (
               <div className="flex flex-wrap gap-2">
                 {request.reasonSuggestions.map((suggestion) => (
-                  <button
+                  <Button
                     key={suggestion}
                     type="button"
+                    variant="outline"
+                    size="sm"
                     onClick={() => {
                       setReason(suggestion);
                       setReasonMissing(false);
                       pinRef.current?.focus();
                     }}
-                    className="pressable min-h-10 rounded-full bg-white px-3.5 text-sm font-medium text-charcoal ring-1 ring-charcoal/10 outline-none hover:bg-sand focus-visible:ring-4 focus-visible:ring-ember/30"
+                    className="h-10 rounded-[10px] bg-white px-3.5 text-sm font-medium text-charcoal ring-1 ring-charcoal/10 hover:bg-sand"
                   >
                     {suggestion}
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}
@@ -127,7 +131,7 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
           <label htmlFor={pinId} className="text-sm font-semibold">
             Manager PIN
           </label>
-          <input
+          <Input
             ref={pinRef}
             id={pinId}
             type="password"
@@ -139,7 +143,7 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
             aria-invalid={!!error || undefined}
             aria-describedby={error ? `${pinId}-error` : `${pinId}-hint`}
             className={cn(
-              "h-16 w-full rounded-2xl bg-white text-center font-display text-3xl font-extrabold tracking-[0.6em] text-charcoal ring-1 ring-charcoal/10 outline-none focus-visible:ring-2 focus-visible:ring-ember aria-invalid:ring-2 aria-invalid:ring-alert-ink/70",
+              "h-16 w-full rounded-2xl bg-white text-center font-display text-3xl font-extrabold tracking-[0.6em] text-charcoal",
               error && "animate-shake motion-reduce:animate-none",
             )}
           />
@@ -157,12 +161,12 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
         <SellKeypad label="Manager PIN keypad" variant="pin" onKey={pressKey} disabled={pending} />
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
-          <PillButton variant="outline" onClick={onCancel} className="sm:flex-1">
+          <Button type="button" variant="outline" size="lg" onClick={onCancel} className="sm:flex-1">
             Cancel
-          </PillButton>
-          <PillButton type="submit" variant="dark" disabled={!canSubmit} pending={pending} className="sm:flex-1">
+          </Button>
+          <Button type="submit" variant="dark" size="lg" disabled={!canSubmit} pending={pending} className="sm:flex-1">
             {request?.confirmLabel ?? "Approve"}
-          </PillButton>
+          </Button>
         </div>
       </form>
     </SellDialog>

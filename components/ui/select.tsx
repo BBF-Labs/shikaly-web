@@ -4,7 +4,9 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-function Select(props: React.ComponentProps<typeof SelectPrimitive.Root>) {
+export type SelectProps<Value = string> = SelectPrimitive.Root.Props<Value>
+
+function Select<Value = string>(props: SelectProps<Value>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />
 }
 
@@ -40,7 +42,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "flex w-fit items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm whitespace-nowrap shadow-xs outline-none transition-colors data-[placeholder]:text-muted-foreground hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-9 data-[size=sm]:h-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "flex w-full items-center justify-between gap-2 border-[1.5px] border-border bg-white px-3.5 py-2 text-sm text-ink shadow-none outline-none transition-all duration-150 data-placeholder:text-muted/60 hover:border-ink hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--ink)] focus-visible:border-ink focus-visible:shadow-[3px_3px_0_var(--ink)] active:translate-y-0 active:shadow-none disabled:cursor-not-allowed disabled:opacity-50 disabled:transform-none disabled:shadow-none data-[size=default]:h-11 data-[size=default]:rounded-[12px] data-[size=sm]:h-9 data-[size=sm]:rounded-[10px] data-[size=sm]:px-3 data-[size=sm]:text-xs [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 dark:bg-card dark:border-border dark:text-foreground dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)]",
         className
       )}
       {...props}
@@ -74,7 +76,7 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            "max-h-(--available-height) min-w-[var(--anchor-width)] overflow-y-auto overflow-x-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
+            "max-h-(--available-height) min-w-(--anchor-width) overflow-y-auto overflow-x-hidden rounded-[14px] border-[1.5px] border-ink bg-white p-1.5 text-ink shadow-[4px_4px_0_var(--ink)] dark:bg-card dark:border-border dark:text-foreground dark:shadow-[4px_4px_0_var(--foreground)]",
             className
           )}
           {...props}
@@ -95,13 +97,13 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex w-full cursor-pointer items-center gap-2 rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[highlighted]:bg-muted data-[disabled]:opacity-50",
+        "relative flex w-full cursor-pointer items-center gap-2 rounded-[8px] py-2 pl-3 pr-8 text-sm font-medium text-ink outline-none select-none transition-all duration-150 data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-sand/80 data-highlighted:text-ink data-highlighted:translate-x-0.5 data-[state=checked]:bg-emerald-50 data-[state=checked]:text-[#0F5132] data-[state=checked]:font-semibold dark:text-foreground dark:data-highlighted:bg-muted/30 dark:data-[state=checked]:bg-emerald-950/40 dark:data-[state=checked]:text-emerald-300",
         className
       )}
       {...props}
     >
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-      <SelectPrimitive.ItemIndicator className="absolute right-2 flex size-3.5 items-center justify-center">
+      <SelectPrimitive.ItemIndicator className="absolute right-2.5 flex size-4 items-center justify-center text-[#0F5132] dark:text-emerald-400">
         <Check className="size-4" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>

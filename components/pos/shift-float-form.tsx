@@ -3,7 +3,8 @@
 import { Banknote, Clock3, MapPin, MonitorSmartphone, UserRound } from "lucide-react";
 import { useEffect } from "react";
 
-import { Eyebrow, NoticeBanner, PillButton } from "@/components/auth";
+import { Eyebrow, NoticeBanner } from "@/components/auth";
+import { Button } from "@/components/ui/button";
 import { CEDI_CODE, cediAmountFormatter, cn, formatGHS } from "@/lib/utils";
 
 import { PinKeypad } from "./pin-keypad";
@@ -33,13 +34,13 @@ export interface ShiftFloatFormProps {
 
 function FactRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="flex items-center gap-3">
-      <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-forest-raised [&_svg]:size-[1.125rem]">
+    <div className="flex items-center gap-2.5">
+      <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-forest-raised [&_svg]:size-4">
         {icon}
       </span>
       <div className="min-w-0">
-        <dt className="text-xs font-semibold tracking-wide text-forest-muted uppercase">{label}</dt>
-        <dd className="truncate text-base font-semibold">{value}</dd>
+        <dt className="text-[10px] sm:text-xs font-semibold tracking-wide text-forest-muted uppercase">{label}</dt>
+        <dd className="truncate text-xs sm:text-sm font-semibold">{value}</dd>
       </div>
     </div>
   );
@@ -93,19 +94,19 @@ export function ShiftFloatForm({
   }, [pending, onKey, onClear, onSubmit]);
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-4 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-6">
-      <section aria-labelledby="float-title" className="flex flex-col gap-6 rounded-[1.75rem] bg-forest p-6 text-white sm:p-8">
-        <div className="flex flex-col gap-3">
+    <div className="mx-auto my-auto grid w-full max-w-5xl gap-4 px-4 py-2 sm:px-6 sm:py-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-6">
+      <section aria-labelledby="float-title" className="flex flex-col justify-between gap-5 rounded-[1.75rem] bg-forest p-5 sm:p-6 lg:p-7 text-white">
+        <div className="flex flex-col gap-2.5">
           <Eyebrow className="text-ember-soft">Start of shift</Eyebrow>
-          <h1 id="float-title" className="font-display text-[2rem] leading-[1.05] font-extrabold tracking-tight sm:text-[2.5rem]">
+          <h1 id="float-title" className="font-display text-2xl sm:text-[1.75rem] lg:text-3xl leading-tight font-extrabold tracking-tight">
             Count your opening float
           </h1>
-          <p className="max-w-sm text-[0.9375rem] leading-relaxed text-white/80">
+          <p className="max-w-sm text-sm leading-relaxed text-white/80">
             Count the cash already in the drawer before your first sale. It&apos;s what your cash-up starts
             from at the end of the shift.
           </p>
         </div>
-        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+        <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
           <FactRow icon={<UserRound />} label="Cashier" value={cashierName} />
           <FactRow icon={<MapPin />} label="Branch" value={branchName} />
           <FactRow icon={<MonitorSmartphone />} label="Terminal" value={terminalName} />
@@ -113,8 +114,8 @@ export function ShiftFloatForm({
         </dl>
       </section>
 
-      <section aria-label="Opening float" className="flex flex-col gap-5 rounded-[1.75rem] bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-8">
-        <div className="flex flex-col gap-1 rounded-2xl bg-sand px-5 py-4">
+      <section aria-label="Opening float" className="flex flex-col gap-3.5 rounded-[1.75rem] bg-white p-5 sm:p-6 shadow-md">
+        <div className="flex flex-col gap-1 rounded-2xl bg-sand px-5 py-3 sm:py-3.5">
           <p id="float-amount-label" className="flex items-center gap-2 text-sm font-semibold text-stone">
             <Banknote className="size-4" aria-hidden="true" />
             Cash in drawer
@@ -124,53 +125,64 @@ export function ShiftFloatForm({
             aria-live="polite"
             className="flex items-baseline gap-2 font-display font-extrabold tracking-tight tabular-nums"
           >
-            <span className="text-xl text-stone">{CEDI_CODE}</span>
-            <span className={cn("text-[2.75rem] leading-none sm:text-[3.25rem]", entry === "" && "text-charcoal/30")}>
+            <span className="text-lg text-stone">{CEDI_CODE}</span>
+            <span className={cn("text-3xl sm:text-4xl leading-none font-extrabold", entry === "" && "text-charcoal/30")}>
               {displayAmount(entry, amountMinor)}
             </span>
           </output>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Add an amount">
+        <div className="grid grid-cols-4 gap-2" role="group" aria-label="Add an amount">
           {QUICK_AMOUNTS_MINOR.map((amount) => (
-            <button
+            <Button
               key={amount}
               type="button"
+              variant="soft"
               disabled={pending}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => onAdd(amount)}
               aria-label={`Add ${formatGHS(amount)}`}
-              className="pressable h-12 rounded-full bg-mint px-3 text-[0.9375rem] font-semibold text-mint-ink outline-none hover:bg-mint/70 focus-visible:ring-4 focus-visible:ring-mint-ink/20 disabled:opacity-50"
+              className="h-11 sm:h-12 rounded-[12px] px-2 text-sm sm:text-base font-bold border border-mint-ink/20 shadow-xs"
             >
               + {CEDI_CODE} {amount / 100}
-            </button>
+            </Button>
           ))}
         </div>
 
         <PinKeypad
+          compact
           label="Amount keypad"
           disabled={pending}
-          leftKey={{ key: ".", label: <span className="text-[1.75rem] text-charcoal">.</span>, ariaLabel: "Decimal point" }}
+          leftKey={{ key: ".", label: <span className="text-xl font-bold text-charcoal">.</span>, ariaLabel: "Decimal point" }}
           onKey={onKey}
         />
 
         <div className="flex items-center justify-between gap-3 text-sm">
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={onClear}
             disabled={pending || entry === ""}
-            className="pressable rounded-full px-3 py-2 font-semibold text-stone outline-none hover:text-charcoal focus-visible:ring-4 focus-visible:ring-ember/30 disabled:opacity-40"
+            className="h-auto px-2.5 py-1 text-sm font-semibold text-stone hover:bg-sand hover:text-charcoal disabled:opacity-40"
           >
             Clear amount
-          </button>
-          <span className="text-stone">No cash in the drawer? Open with {formatGHS(0)}.</span>
+          </Button>
+          <span className="text-xs sm:text-sm text-stone">No cash in drawer? Open with {formatGHS(0)}.</span>
         </div>
 
         {error && <NoticeBanner live>{error}</NoticeBanner>}
 
-        <PillButton pending={pending} onClick={onSubmit} arrow>
+        <Button
+          variant="accent"
+          size="lg"
+          className="h-13 sm:h-14 w-full rounded-[14px] text-base font-bold"
+          pending={pending}
+          onClick={onSubmit}
+          arrow
+        >
           Open shift with {formatGHS(amountMinor)}
-        </PillButton>
+        </Button>
       </section>
     </div>
   );

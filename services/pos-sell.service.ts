@@ -14,8 +14,11 @@ import type {
   IReceiptSendRequest,
 } from "@/interface";
 import {
+  API_ERROR_CODES,
   APPROVAL_ENDPOINTS,
   CATALOGUE_ENDPOINTS,
+  getErrorCode,
+  getErrorStatus,
   PAGINATION,
   POS_SELL_ENDPOINTS,
   RECEIPT_ENDPOINTS,
@@ -37,10 +40,30 @@ export async function getProductByBarcodeRequest(code: string): Promise<IPosProd
   return res.data.data;
 }
 
-/** `GET /v1/shifts/current` — the open cash-drawer shift on this till, or null. */
-export async function getCurrentShiftRequest(): Promise<IPosShiftSummary | null> {
-  const res = await Axios.get<IApiEnvelope<IPosShiftSummary | null>>(POS_SELL_ENDPOINTS.currentShift);
-  return res.data.data ?? null;
+/** `GET /v1/shifts/current` — the open cash-drawer shift on this till, or null when none is open. */
+export async function getCurrentShiftRequest(deviceId?: string | null): Promise<IPosShiftSummary | null> {
+  try {
+    const res = await Axios.get<IApiEnvelope<Record<string, unknown> | null>>(POS_SELL_ENDPOINTS.currentShift, {
+      params: deviceId ? { device_id: deviceId } : undefined,
+    });
+    const data = res.data?.data;
+    if (!data) return null;
+    return {
+      id: String(data.id),
+      status: (data.status ?? (data.closed_at ? "closed" : "open")) as "open" | "closed",
+      branch_id: data.branch_id ? String(data.branch_id) : null,
+      cashier_name: String(data.cashier_name ?? ""),
+      opened_at: String(data.opened_at),
+      opening_cash_minor: Number(data.opening_cash_minor ?? 0),
+      sales_count: Number(data.sales_count ?? data.orders_count ?? 0),
+      cash_sales_minor: Number(data.cash_sales_minor ?? 0),
+    };
+  } catch (error) {
+    if (getErrorStatus(error) === 404 || getErrorCode(error) === API_ERROR_CODES.NO_ACTIVE_SHIFT) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 /** `GET /v1/pos/cart/held` — carts parked on this till. */

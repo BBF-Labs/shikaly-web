@@ -3,7 +3,8 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { BadgeCheck, Hourglass, ShieldCheck } from "lucide-react";
 
-import { Eyebrow, PillButton } from "@/components/auth";
+import { Eyebrow } from "@/components/auth";
+import { Button } from "@/components/ui/button";
 import type { IComplianceStatus } from "@/interface";
 import { FADE_UP, STAGGER_CONTAINER } from "@/lib";
 import { cn } from "@/lib/utils";
@@ -69,23 +70,23 @@ export function VerificationSubmitted({ compliance, onViewPayouts, onBackToDashb
           <SettlementAccountSummary className="mt-5" account={compliance.settlement_account} />
         )}
         <div className="mt-auto flex flex-col gap-2.5 pt-7 sm:flex-row">
-          <PillButton
-            size="md"
-            variant={approved ? "dark" : "primary"}
+          <Button
+            size="default"
+            variant={approved ? "dark" : "accent"}
             arrow
             className="sm:w-auto"
             onClick={onViewPayouts}
           >
             {approved ? "Open payouts" : "View payout status"}
-          </PillButton>
-          <PillButton
-            size="md"
+          </Button>
+          <Button
+            size="default"
             variant="outline"
-            className={cn("sm:w-auto", !approved && "border-white/30 bg-transparent text-white hover:bg-forest-raised")}
+            className={cn("sm:w-auto", !approved && "border-white/30 bg-transparent text-white hover:bg-forest-raised hover:text-white")}
             onClick={onBackToDashboard}
           >
             Back to dashboard
-          </PillButton>
+          </Button>
         </div>
       </motion.section>
 

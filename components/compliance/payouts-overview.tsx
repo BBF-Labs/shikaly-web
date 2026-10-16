@@ -161,7 +161,7 @@ function StatusHero({ compliance, onVerify, onChangeAccount }: PayoutsOverviewPr
           <p className="mt-2 text-sm leading-relaxed text-stone">
             Keep selling as usual. We&apos;ll let you know by SMS and email as soon as payouts are on.
           </p>
-          <VerificationTimeline className="mt-5" status={compliance.status} events={compliance.timeline} />
+          <VerificationTimeline className="mt-5" status={compliance.status} events={compliance.timeline ?? []} />
         </section>
       );
 
@@ -176,14 +176,14 @@ function StatusHero({ compliance, onVerify, onChangeAccount }: PayoutsOverviewPr
             Our reviewer couldn&apos;t confirm everything. Fix these and send it back; the rest is kept.
           </p>
           <ul className="mt-4 flex flex-col gap-2">
-            {compliance.review_notes.map((note) => (
+            {(compliance.review_notes ?? []).map((note) => (
               <li
                 key={`${note.step}-${note.field ?? ""}-${note.message}`}
                 className="flex items-start gap-3 rounded-xl bg-alert-soft px-3 py-2.5 text-sm text-alert-ink"
               >
                 <PencilLine className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <span>
-                  <span className="font-semibold">{VERIFY_STEP_COPY[note.step].label}: </span>
+                  <span className="font-semibold">{VERIFY_STEP_COPY[note.step]?.label ?? note.step}: </span>
                   {note.message}
                 </span>
               </li>
@@ -196,6 +196,7 @@ function StatusHero({ compliance, onVerify, onChangeAccount }: PayoutsOverviewPr
       );
 
     case "approved":
+    case "verified" as any:
       return (
         <section aria-labelledby="status-title" className="rounded-[1.75rem] bg-mint p-5 text-mint-ink sm:p-7">
           <Eyebrow className="text-mint-ink">Active</Eyebrow>
@@ -222,7 +223,7 @@ function StatusHero({ compliance, onVerify, onChangeAccount }: PayoutsOverviewPr
 
 function ProgressHero({ compliance, onVerify }: Pick<PayoutsOverviewProps, "compliance" | "onVerify">) {
   const reduceMotion = useReducedMotion();
-  const done = COMPLIANCE_SECTIONS.filter((step) => compliance.steps[step]).length;
+  const done = COMPLIANCE_SECTIONS.filter((step) => compliance.steps?.[step]).length;
   const percent = Math.round((done / COMPLIANCE_SECTIONS.length) * 100);
 
   return (
@@ -253,7 +254,7 @@ function ProgressHero({ compliance, onVerify }: Pick<PayoutsOverviewProps, "comp
       </div>
       <ul className="mt-4 grid gap-1.5 sm:grid-cols-2">
         {COMPLIANCE_SECTIONS.map((step) => {
-          const complete = compliance.steps[step];
+          const complete = Boolean(compliance.steps?.[step]);
           return (
             <li key={step} className="flex items-center gap-3 rounded-xl px-1 py-1.5 text-sm">
               <span

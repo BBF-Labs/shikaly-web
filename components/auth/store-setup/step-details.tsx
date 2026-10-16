@@ -4,6 +4,9 @@ import { Check, Users } from "lucide-react";
 import React from "react";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import type { ICountry } from "@/interface";
 import { PHONE_RULES, STAFF_SIZES, type StoreSetupValues } from "@/lib";
 import { cn } from "@/lib/utils";
@@ -63,14 +66,14 @@ export function StoreSetupDetailsStep({
           <span className="inline-flex items-center px-3.5 bg-[#f4efe6] border-r border-[#d9d5ce] font-mono text-xs font-bold text-[#10251b] select-none tracking-wider">
             SHKLY-
           </span>
-          <input
+          <Input
             id="bc-input"
             autoCapitalize="characters"
             autoComplete="off"
             spellCheck={false}
             maxLength={20}
             placeholder="MEDPLUS"
-            className="w-full bg-transparent px-3.5 py-2.5 text-sm font-mono uppercase font-bold text-[#10251b] outline-none"
+            className="w-full border-none shadow-none focus-visible:shadow-none bg-transparent px-3.5 py-2.5 text-sm font-mono uppercase font-bold text-[#10251b]"
             {...register("businessCode", {
               setValueAs: (v: string) => v.toUpperCase().replace(/^SHKLY-?/i, "").replace(/[^A-Z0-9-]/g, ""),
             })}
@@ -93,17 +96,18 @@ export function StoreSetupDetailsStep({
           {STAFF_SIZES.map((option) => {
             const active = option.value === staffSize;
             return (
-              <button
+              <Button
                 key={option.value}
                 type="button"
                 role="radio"
                 aria-checked={active}
+                variant={active ? "dark" : "outline"}
                 onClick={() => onStaffSizeChange(option.value)}
                 className={cn(
-                  "flex items-center gap-2.5 sm:gap-3 rounded-xl p-3 sm:p-3.5 text-left border-[1.5px] outline-none transition-all cursor-pointer",
+                  "flex items-center gap-2.5 sm:gap-3 rounded-xl p-3 sm:p-3.5 h-auto text-left border-[1.5px] whitespace-normal font-normal",
                   active
-                    ? "bg-[#082a1a] text-white border-[#10251b] shadow-[4px_4px_0_#f15a24]"
-                    : "bg-white text-[#10251b] border-[#d9d5ce] hover:border-[#10251b]"
+                    ? "bg-[#082a1a] text-white border-[#10251b]"
+                    : "bg-white text-[#10251b] border-[#d9d5ce]"
                 )}
               >
                 <div
@@ -112,10 +116,10 @@ export function StoreSetupDetailsStep({
                     active ? "bg-[#f15a24] text-white" : "bg-[#f1eee8] text-[#10251b]"
                   )}
                 >
-                  <Users className="size-4 stroke-[2]" aria-hidden="true" />
+                  <Users className="size-4 stroke-2" aria-hidden="true" />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <div className="flex items-center justify-between gap-1">
+                  <div className="flex items-center justify-between gap-1 w-full">
                     <span
                       className={cn(
                         "text-xs sm:text-sm font-bold leading-tight",
@@ -132,7 +136,7 @@ export function StoreSetupDetailsStep({
                           : "border-[#d9d5ce] text-transparent"
                       )}
                     >
-                      <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
+                      <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-3" />
                     </span>
                   </div>
                   <p
@@ -144,7 +148,7 @@ export function StoreSetupDetailsStep({
                     {option.hint}
                   </p>
                 </div>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -158,11 +162,10 @@ export function StoreSetupDetailsStep({
           </span>
           {(userEmail || userPhone) && (
             <label className="flex items-center gap-1.5 cursor-pointer select-none text-[#6b7570] hover:text-[#10251b] transition-colors">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={sameAsAccount}
                 onChange={(e) => onToggleSameAsAccount(e.target.checked)}
-                className="size-3.5 rounded border-[#d9d5ce] accent-[#f15a24]"
+                className="size-3.5"
               />
               <span className="text-xs font-medium">Same as account</span>
             </label>
@@ -182,15 +185,15 @@ export function StoreSetupDetailsStep({
                 {currentCountryObj?.flag && <span className="text-sm leading-none">{currentCountryObj.flag}</span>}
                 <span>{currentCountryObj?.dial_code ?? "+233"}</span>
               </span>
-              <input
+              <Input
                 id="phone-input"
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel-national"
                 placeholder={phoneRule?.example ?? "24 123 4567"}
                 className={cn(
-                  "w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl py-2.5 pr-3 text-sm text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b]",
-                  currentCountryObj?.flag ? "pl-[5.5rem] sm:pl-[5.75rem]" : "pl-16 sm:pl-[4.5rem]"
+                  "w-full bg-white",
+                  currentCountryObj?.flag ? "pl-22 sm:pl-23" : "pl-16 sm:pl-18"
                 )}
                 {...register("phone")}
                 onChange={(e) => {
@@ -208,12 +211,12 @@ export function StoreSetupDetailsStep({
             <label className="text-xs font-bold text-[#10251b]" htmlFor="email-input">
               Shop email
             </label>
-            <input
+            <Input
               id="email-input"
               type="email"
               autoComplete="email"
               placeholder="shop@example.com"
-              className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b]"
+              className="w-full bg-white"
               {...register("email")}
               onChange={(e) => {
                 void register("email").onChange(e);
@@ -262,9 +265,9 @@ export function StoreSetupDetailsStep({
             </span>
           </button>
         </div>
-        <input
+        <Input
           id="main-branch-input"
-          className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b]"
+          className="w-full bg-white"
           placeholder="e.g. Osu Main Branch"
           {...register("mainBranchName")}
         />
