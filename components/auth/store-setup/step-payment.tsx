@@ -84,7 +84,7 @@ export function StoreSetupPaymentStep({
                     : "border-[#d9d5ce] text-transparent"
                 )}
               >
-                <Check className="w-3 h-3 stroke-[3]" />
+                <Check className="w-3 h-3 stroke-3" />
               </span>
             </button>
           );
@@ -169,7 +169,7 @@ export function StoreSetupPaymentStep({
                       : "border-[#d9d5ce] text-transparent"
                   )}
                 >
-                  <Check className="w-3 h-3 stroke-[3]" />
+                  <Check className="w-3 h-3 stroke-3" />
                 </span>
               </div>
 

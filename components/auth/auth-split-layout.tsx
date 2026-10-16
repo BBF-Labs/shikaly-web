@@ -26,7 +26,7 @@ export function AuthSplitLayout({
           mainClassName,
         )}
       >
-        <div className={cn("w-full max-w-md my-auto lg:max-w-[32rem] xl:max-w-[34rem]", contentClassName)}>
+        <div className={cn("w-full max-w-md my-auto lg:max-w-lg xl:max-w-136", contentClassName)}>
           {children}
         </div>
         <p className="mt-4 font-body text-xs text-stone lg:hidden shrink-0">

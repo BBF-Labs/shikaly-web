@@ -633,7 +633,7 @@ export function RolesPermissionsView({ className }: RolesPermissionsViewProps) {
                               : "border-stone/30 dark:border-border bg-white dark:bg-card text-transparent",
                           )}
                         >
-                          <Check className="size-3.5 stroke-[3]" />
+                          <Check className="size-3.5 stroke-3" />
                         </div>
                       </div>
                     );

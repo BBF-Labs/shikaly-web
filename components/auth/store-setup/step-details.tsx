@@ -132,7 +132,7 @@ export function StoreSetupDetailsStep({
                           : "border-[#d9d5ce] text-transparent"
                       )}
                     >
-                      <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
+                      <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-3" />
                     </span>
                   </div>
                   <p

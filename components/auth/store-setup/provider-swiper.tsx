@@ -112,7 +112,7 @@ export function ProviderSwiper({ selectedProvider, onSelect }: ProviderSwiperPro
       {/* Swipeable Cards Carousel Container */}
       <div
         ref={containerRef}
-        className="flex gap-3.5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2 pt-1 px-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden touch-pan-x"
+        className="flex gap-3.5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2 pt-1 px-0.5 [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden touch-pan-x"
       >
         {DETAILED_PAYMENT_PROVIDERS.map((prov, i) => {
           const isProvSelected = selectedProvider === prov.value;
@@ -127,7 +127,7 @@ export function ProviderSwiper({ selectedProvider, onSelect }: ProviderSwiperPro
                 scrollToIndex(i);
               }}
               className={cn(
-                "w-[270px] sm:w-[290px] shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 cursor-pointer transition-all border-[1.5px] flex flex-col justify-between select-none relative",
+                "w-67.5 sm:w-72.5 shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 cursor-pointer transition-all border-[1.5px] flex flex-col justify-between select-none relative",
                 isProvSelected
                   ? "bg-[#082a1a] text-white border-[#10251b] shadow-[4px_4px_0_#f15a24]"
                   : "bg-white text-[#10251b] border-[#d9d5ce] hover:border-[#10251b]"
@@ -161,7 +161,7 @@ export function ProviderSwiper({ selectedProvider, onSelect }: ProviderSwiperPro
                         : "border-[#d9d5ce] text-transparent"
                     )}
                   >
-                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                    <Check className="w-3.5 h-3.5 stroke-3" />
                   </span>
                 </div>
 

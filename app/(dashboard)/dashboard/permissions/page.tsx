@@ -2,20 +2,12 @@
 
 import {
   AlertTriangle,
-  ArrowRight,
   Check,
-  CheckCircle2,
-  DollarSign,
-  HelpCircle,
   Lock,
-  Package,
-  Plus,
   Search,
   Shield,
   ShieldAlert,
   ShieldCheck,
-  ShoppingCart,
-  Sliders,
   Users,
   X,
 } from "lucide-react";
@@ -348,7 +340,7 @@ function PermissionsContent() {
       {/* Toolbar: Sits directly on page background outside of any cards */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {/* Search Input - fills remaining space */}
-        <div className="relative min-w-[240px] flex-1">
+        <div className="relative min-w-60 flex-1">
           <Search
             className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-stone dark:text-muted-foreground"
             aria-hidden="true"
@@ -454,23 +446,23 @@ function PermissionsContent() {
 
       {/* ONLY thing in a card is the table: Scrollable container for View All */}
       <section className="card overflow-hidden" id="permissions-matrix">
-        <div className="max-h-[540px] overflow-y-auto overflow-x-auto">
+        <div className="max-h-135 overflow-y-auto overflow-x-auto">
           <table className="tbl w-full text-left text-sm">
             <thead className="sticky top-0 z-10 bg-sand/30 dark:bg-muted/80 backdrop-blur-xs">
               <tr>
-                <th scope="col" className="w-[38%] min-w-[280px]">
+                <th scope="col" className="w-[38%] min-w-70">
                   Capability &amp; Description
                 </th>
-                <th scope="col" className="text-center w-[12%] min-w-[90px]">
+                <th scope="col" className="text-center w-[12%] min-w-22.5">
                   Module
                 </th>
-                <th scope="col" className="text-center w-[10%] min-w-[90px]">
+                <th scope="col" className="text-center w-[10%] min-w-22.5">
                   Risk
                 </th>
                 <th
                   scope="col"
                   className={cn(
-                    "text-center min-w-[70px]",
+                    "text-center min-w-17.5",
                     selectedRole === "owner" && "bg-forest/10 font-bold"
                   )}
                 >
@@ -479,7 +471,7 @@ function PermissionsContent() {
                 <th
                   scope="col"
                   className={cn(
-                    "text-center min-w-[70px]",
+                    "text-center min-w-17.5",
                     selectedRole === "admin" && "bg-forest/10 font-bold"
                   )}
                 >
@@ -488,7 +480,7 @@ function PermissionsContent() {
                 <th
                   scope="col"
                   className={cn(
-                    "text-center min-w-[70px]",
+                    "text-center min-w-17.5",
                     selectedRole === "manager" && "bg-forest/10 font-bold"
                   )}
                 >
@@ -497,7 +489,7 @@ function PermissionsContent() {
                 <th
                   scope="col"
                   className={cn(
-                    "text-center min-w-[70px]",
+                    "text-center min-w-17.5",
                     selectedRole === "cashier" && "bg-forest/10 font-bold"
                   )}
                 >
@@ -506,7 +498,7 @@ function PermissionsContent() {
                 <th
                   scope="col"
                   className={cn(
-                    "text-center min-w-[70px]",
+                    "text-center min-w-17.5",
                     selectedRole === "stockClerk" && "bg-forest/10 font-bold"
                   )}
                 >
@@ -570,7 +562,7 @@ function PermissionsContent() {
                     >
                       {perm.roles.owner ? (
                         <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
-                          <Check className="size-3.5 stroke-[3]" />
+                          <Check className="size-3.5 stroke-3" />
                         </span>
                       ) : (
                         <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40">
@@ -587,7 +579,7 @@ function PermissionsContent() {
                     >
                       {perm.roles.admin ? (
                         <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
-                          <Check className="size-3.5 stroke-[3]" />
+                          <Check className="size-3.5 stroke-3" />
                         </span>
                       ) : (
                         <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40">
@@ -604,7 +596,7 @@ function PermissionsContent() {
                     >
                       {perm.roles.manager ? (
                         <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
-                          <Check className="size-3.5 stroke-[3]" />
+                          <Check className="size-3.5 stroke-3" />
                         </span>
                       ) : (
                         <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40">
@@ -621,7 +613,7 @@ function PermissionsContent() {
                     >
                       {perm.roles.cashier ? (
                         <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
-                          <Check className="size-3.5 stroke-[3]" />
+                          <Check className="size-3.5 stroke-3" />
                         </span>
                       ) : (
                         <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40">
@@ -638,7 +630,7 @@ function PermissionsContent() {
                     >
                       {perm.roles.stockClerk ? (
                         <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
-                          <Check className="size-3.5 stroke-[3]" />
+                          <Check className="size-3.5 stroke-3" />
                         </span>
                       ) : (
                         <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40">

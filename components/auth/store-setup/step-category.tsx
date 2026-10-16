@@ -73,7 +73,7 @@ export function StoreSetupCategoryStep({
                       : "border-[#d9d5ce] text-transparent"
                   )}
                 >
-                  <Check className="w-3.5 h-3.5 stroke-[3]" />
+                  <Check className="w-3.5 h-3.5 stroke-3" />
                 </span>
               </div>
 

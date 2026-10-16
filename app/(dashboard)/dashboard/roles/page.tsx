@@ -1,12 +1,10 @@
 "use client";
 
 import {
-  Calendar,
   CheckCircle2,
   Lock,
   Plus,
   Search,
-  Shield,
   ShieldCheck,
   Sliders,
   Trash2,

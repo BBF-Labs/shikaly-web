@@ -101,7 +101,7 @@ export function SidebarStyleSelector({
                     : "border-[#d9d5ce] dark:border-stone-700 text-transparent group-hover:border-stone-400",
                 )}
               >
-                <Check className="size-3.5 stroke-[3]" />
+                <Check className="size-3.5 stroke-3" />
               </span>
             </div>
 

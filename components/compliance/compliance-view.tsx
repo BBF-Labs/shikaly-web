@@ -2,32 +2,27 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  AlertCircle,
   ArrowRight,
   Building2,
   Check,
   CheckCircle2,
   Clock,
-  ExternalLink,
   FileCheck,
   FileText,
   IdCard,
   Landmark,
   PencilLine,
-  Phone,
   ShieldAlert,
   ShieldCheck,
-  UserCheck,
   Users,
 } from "lucide-react";
 
 import { Eyebrow } from "@/components/auth";
-import type { IComplianceStatus, IDirector, TVerificationStatus } from "@/interface";
+import type { IComplianceStatus, IDirector } from "@/interface";
 import { EASINGS, FADE_UP, STAGGER_CONTAINER } from "@/lib";
 import { cn, formatDate } from "@/lib/utils";
 
 import { COMPLIANCE_SECTIONS, VERIFY_STEP_COPY } from "./compliance-steps";
-import { COMPLIANCE_STYLES } from "./compliance-styles";
 import { VerificationTimeline } from "./verification-timeline";
 
 export interface ComplianceViewProps {
