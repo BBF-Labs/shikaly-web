@@ -346,7 +346,7 @@ export function RolesPermissionsView({ className }: RolesPermissionsViewProps) {
       {/* Toolbar: Search, Filter & Buttons beside search (inventory pattern) */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {/* Search Input - fills remaining space */}
-        <div className="relative min-w-[240px] flex-1">
+        <div className="relative min-w-60 flex-1">
           <Search
             className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted"
             aria-hidden="true"
