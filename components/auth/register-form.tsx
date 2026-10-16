@@ -7,16 +7,20 @@ import { useForm, useWatch } from "react-hook-form";
 
 import { registerSchema, scorePassword, type RegisterValues } from "@/lib";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
+
 import { AuthHeading } from "./auth-heading";
-import { FormField, TextInput } from "./form-field";
+import { FormField } from "./form-field";
 import { GoogleButton } from "./google-button";
 import { RequestErrorBanner } from "./notice-banner";
 import { PasswordStrengthMeter } from "./password-strength-meter";
 import { PhoneInput } from "./phone-input";
-import { PillButton } from "./pill-button";
 import { SparkleIcon } from "./sparkle-icon";
 import { TextDivider } from "./text-divider";
 import { PromptLine, TextLink } from "./text-link";
+import { cn } from "@/lib/utils";
 
 export interface RegisterFormProps {
   onSubmit: (values: RegisterValues) => void;
@@ -105,37 +109,37 @@ export function RegisterForm({
         className="flex flex-col gap-3 sm:gap-4 lg:gap-2.5 xl:gap-3.5"
       >
         <FormField label="Full name" htmlFor="name" error={errors.name?.message}>
-          <TextInput
+          <Input
             id="name"
             autoComplete="name"
             placeholder="Ama Mensah"
-            className={INPUT_CLASS}
-            invalid={!!errors.name}
+            className={cn(INPUT_CLASS, "bg-white")}
+            aria-invalid={!!errors.name}
             {...register("name")}
           />
         </FormField>
 
         <FormField label="Business name" htmlFor="businessName" error={errors.businessName?.message}>
-          <TextInput
+          <Input
             id="businessName"
             autoComplete="organization"
             placeholder="Mensah Pharmacy"
-            className={INPUT_CLASS}
-            invalid={!!errors.businessName}
+            className={cn(INPUT_CLASS, "bg-white")}
+            aria-invalid={!!errors.businessName}
             {...register("businessName")}
           />
         </FormField>
 
         <div className={FIELD_GRID}>
           <FormField label="Email" htmlFor="email" error={errors.email?.message}>
-            <TextInput
+            <Input
               id="email"
               type="email"
               inputMode="email"
               autoComplete="email"
               placeholder="ama@mensahpharmacy.com"
-              className={INPUT_CLASS}
-              invalid={!!errors.email}
+              className={cn(INPUT_CLASS, "bg-white")}
+              aria-invalid={!!errors.email}
               {...register("email")}
             />
           </FormField>
@@ -155,13 +159,12 @@ export function RegisterForm({
 
         <div className={FIELD_GRID}>
           <FormField label="Password" htmlFor="password" error={errors.password?.message}>
-            <TextInput
+            <PasswordInput
               id="password"
-              type="password"
               autoComplete="new-password"
               placeholder="At least 8 characters"
-              className={INPUT_CLASS}
-              invalid={!!errors.password}
+              className={cn(INPUT_CLASS, "bg-white")}
+              aria-invalid={!!errors.password}
               {...register("password")}
             />
           </FormField>
@@ -185,13 +188,12 @@ export function RegisterForm({
               ) : null
             }
           >
-            <TextInput
+            <PasswordInput
               id="passwordConfirmation"
-              type="password"
               autoComplete="new-password"
               placeholder="Type it again"
-              className={INPUT_CLASS}
-              invalid={!!errors.passwordConfirmation}
+              className={cn(INPUT_CLASS, "bg-white")}
+              aria-invalid={!!errors.passwordConfirmation}
               {...register("passwordConfirmation")}
             />
           </FormField>
@@ -207,14 +209,15 @@ export function RegisterForm({
 
         <RequestErrorBanner error={error} />
 
-        <PillButton
+        <Button
           type="submit"
+          variant="accent"
           arrow
           pending={pending}
-          className="h-11 text-[0.9375rem] sm:h-12 sm:text-base lg:h-10.5 xl:h-12"
+          className="h-11 text-[0.9375rem] sm:h-12 sm:text-base lg:h-10.5 xl:h-12 w-full"
         >
           Create account
-        </PillButton>
+        </Button>
       </form>
 
       <PromptLine className="mt-3.5 sm:mt-5 lg:mt-3 xl:mt-4 text-xs sm:text-sm">

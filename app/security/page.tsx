@@ -17,6 +17,7 @@ import {
   Plus,
 } from "lucide-react";
 import { BrandLockup } from "@/components/layout";
+import { Button } from "@/components/ui/button";
 import { EASINGS, BUTTON_PRESS } from "@/lib";
 
 export default function SecuritySettingsPage() {
@@ -208,10 +209,15 @@ export default function SecuritySettingsPage() {
               </div>
             </div>
 
-            <button className="inline-flex items-center gap-1.5 text-xs font-bold text-[#EA580C] hover:underline cursor-pointer">
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add another device</span>
-            </button>
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              className="h-auto p-0 font-bold text-[#EA580C] hover:text-[#EA580C]/80"
+              icon={<Plus className="w-3.5 h-3.5" />}
+            >
+              Add another device
+            </Button>
           </motion.div>
 
           {/* Card 2: Code app */}
@@ -246,15 +252,21 @@ export default function SecuritySettingsPage() {
             </div>
 
             <div className="space-y-2">
-              <motion.button
-                whileTap={BUTTON_PRESS}
-                className="w-full rounded-full bg-[#181918] py-3 text-xs font-bold text-white shadow-sm hover:bg-[#2A2B2A] transition-colors cursor-pointer"
+              <Button
+                variant="dark"
+                size="sm"
+                className="w-full rounded-full py-3 font-bold"
               >
                 Set up again
-              </motion.button>
-              <button className="w-full text-center text-xs font-bold text-[#DC2626] hover:underline cursor-pointer">
+              </Button>
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                className="w-full text-center font-bold text-[#DC2626] hover:text-[#DC2626]/80"
+              >
                 Turn off (needs an extra check)
-              </button>
+              </Button>
             </div>
           </motion.div>
 
@@ -286,12 +298,13 @@ export default function SecuritySettingsPage() {
               </div>
             </div>
 
-            <motion.button
-              whileTap={BUTTON_PRESS}
-              className="w-full rounded-full border border-[#141514] bg-transparent py-3 text-xs font-bold text-[#141514] hover:bg-black/5 transition-colors cursor-pointer"
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full rounded-full py-3 font-bold"
             >
               Make a new set
-            </motion.button>
+            </Button>
           </motion.div>
 
         </div>
@@ -316,13 +329,14 @@ export default function SecuritySettingsPage() {
               </p>
             </div>
 
-            <motion.button
-              whileTap={BUTTON_PRESS}
+            <Button
+              variant="destructive"
+              size="sm"
               onClick={handleSignOutAllOthers}
-              className="inline-flex items-center justify-center rounded-full bg-[#FFEAEA] px-5 py-2.5 text-xs font-bold text-[#991B1B] hover:bg-[#FED7D7] transition-colors cursor-pointer self-start sm:self-auto"
+              className="rounded-full self-start sm:self-auto"
             >
               Sign out everywhere else
-            </motion.button>
+            </Button>
           </div>
 
           {/* Sessions Table */}
@@ -355,13 +369,15 @@ export default function SecuritySettingsPage() {
                         {s.isCurrent ? (
                           <span className="font-bold text-[#0D6832]">Current</span>
                         ) : (
-                          <button
+                          <Button
                             type="button"
+                            variant="link"
+                            size="sm"
                             onClick={() => handleSignOutOther(s.id)}
-                            className="font-bold text-[#EA580C] hover:underline cursor-pointer"
+                            className="h-auto p-0 font-bold text-[#EA580C] hover:text-[#EA580C]/80"
                           >
                             Sign out
-                          </button>
+                          </Button>
                         )}
                       </td>
                     </motion.tr>

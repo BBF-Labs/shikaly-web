@@ -3,6 +3,8 @@
 import { Banknote, Check, Zap } from "lucide-react";
 import React from "react";
 
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 
 import { ProviderSwiper } from "./provider-swiper";
@@ -57,17 +59,18 @@ export function StoreSetupPaymentStep({
         ].map((opt) => {
           const isSelected = taxPricingMode === opt.value;
           return (
-            <button
+            <Button
               key={opt.value}
               type="button"
               role="radio"
               aria-checked={isSelected}
+              variant={isSelected ? "dark" : "outline"}
               onClick={() => onTaxPricingModeChange(opt.value as "inclusive" | "exclusive")}
               className={cn(
-                "w-full text-left rounded-xl p-3 sm:p-3.5 cursor-pointer transition-all border-[1.5px] flex items-center justify-between gap-3",
+                "w-full text-left rounded-xl p-3 sm:p-3.5 h-auto border-[1.5px] flex items-center justify-between gap-3 whitespace-normal font-normal",
                 isSelected
-                  ? "bg-[#082a1a] text-white border-[#10251b] shadow-[3px_3px_0_#f15a24]"
-                  : "bg-white text-[#10251b] border-[#d9d5ce] hover:border-[#10251b]"
+                  ? "bg-[#082a1a] text-white border-[#10251b]"
+                  : "bg-white text-[#10251b] border-[#d9d5ce]"
               )}
             >
               <div>
@@ -86,17 +89,15 @@ export function StoreSetupPaymentStep({
               >
                 <Check className="w-3 h-3 stroke-3" />
               </span>
-            </button>
+            </Button>
           );
         })}
       </div>
 
       <label className="flex items-center gap-2.5 text-xs sm:text-sm text-[#10251b] mb-6 cursor-pointer select-none">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={vatRegistered}
           onChange={(e) => onVatRegisteredChange(e.target.checked)}
-          className="size-4 rounded border-[#d9d5ce] accent-[#f15a24] cursor-pointer"
         />
         <span>We&apos;re VAT registered (enforces {currentStatutoryTax} on receipts)</span>
       </label>
@@ -126,20 +127,21 @@ export function StoreSetupPaymentStep({
           const isSelected = paymentCollectionMode === mode.id;
           const Icon = mode.icon;
           return (
-            <button
+            <Button
               key={mode.id}
               type="button"
               role="radio"
               aria-checked={isSelected}
+              variant={isSelected ? "dark" : "outline"}
               onClick={() => onPaymentCollectionModeChange(mode.id as "manual" | "integrated")}
               className={cn(
-                "w-full text-left rounded-xl p-3.5 cursor-pointer transition-all border-[1.5px] flex flex-col justify-between gap-2.5",
+                "w-full text-left rounded-xl p-3.5 h-auto border-[1.5px] flex flex-col justify-between gap-2.5 whitespace-normal font-normal",
                 isSelected
-                  ? "bg-[#082a1a] text-white border-[#10251b] shadow-[3px_3px_0_#f15a24]"
-                  : "bg-white text-[#10251b] border-[#d9d5ce] hover:border-[#10251b]"
+                  ? "bg-[#082a1a] text-white border-[#10251b]"
+                  : "bg-white text-[#10251b] border-[#d9d5ce]"
               )}
             >
-              <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start justify-between gap-2 w-full">
                 <div className="flex items-center gap-2">
                   <span
                     className={cn(
@@ -173,7 +175,7 @@ export function StoreSetupPaymentStep({
                 </span>
               </div>
 
-              <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-current/10">
+              <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-current/10 w-full">
                 <p className={cn("text-xs leading-normal", isSelected ? "text-[#cfe0d6]" : "text-[#6b7570]")}>
                   {mode.desc}
                 </p>
@@ -181,7 +183,7 @@ export function StoreSetupPaymentStep({
                   {mode.fee}
                 </span>
               </div>
-            </button>
+            </Button>
           );
         })}
       </div>

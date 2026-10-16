@@ -1,18 +1,19 @@
 "use client";
 
-import { FingerprintPattern, LockKeyhole } from "lucide-react";
+import { FingerprintPattern } from "lucide-react";
 import { useState } from "react";
 
 import type { TVerificationChannel } from "@/interface";
 import { otpSchema, recoveryCodeSchema, type MfaErrorDetail } from "@/lib";
 import { maskIdentifier } from "@/lib/utils";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
 import { AuthHeading } from "./auth-heading";
-import { FormField, TextInput } from "./form-field";
-import { IconBadge } from "./icon-badge";
+import { FormField } from "./form-field";
 import { RequestErrorBanner } from "./notice-banner";
 import { OtpCodeInput } from "./otp-code-input";
-import { PillButton } from "./pill-button";
 import { TextDivider } from "./text-divider";
 import { PromptLine, TextLink } from "./text-link";
 
@@ -107,20 +108,14 @@ export function MfaForm({
     );
 
   return (
-    <div className="flex flex-col items-center">
-      <IconBadge>
-        <LockKeyhole strokeWidth={1.75} />
-      </IconBadge>
-
+    <div className="flex flex-col">
       <AuthHeading
-        align="center"
-        className="mt-6 sm:mt-8 w-full"
-        descriptionClassName="w-full text-stone leading-relaxed"
         title="One more quick check"
         description={description}
+        descriptionClassName="w-full text-stone leading-relaxed"
       />
 
-      <form noValidate onSubmit={handleSubmit} className="mt-7 flex w-full flex-col gap-5">
+      <form noValidate onSubmit={handleSubmit} className="mt-4 sm:mt-5 flex w-full flex-col gap-3.5 sm:gap-4 lg:gap-3 xl:gap-3.5">
         {factor === "totp" ? (
           <div className="flex w-full flex-col items-center gap-2">
             <OtpCodeInput
@@ -141,7 +136,7 @@ export function MfaForm({
           </div>
         ) : (
           <FormField label="Backup code" htmlFor="backup-code" error={validationError ?? undefined}>
-            <TextInput
+            <Input
               id="backup-code"
               autoComplete="one-time-code"
               autoCapitalize="characters"
@@ -152,8 +147,8 @@ export function MfaForm({
                 setBackupCode(event.target.value);
                 if (validationError) setValidationError(null);
               }}
-              invalid={!!validationError}
-              className="bg-sand text-center font-display text-lg tracking-[0.2em] uppercase"
+              aria-invalid={!!validationError}
+              className="bg-sand text-center font-display text-lg tracking-[0.2em] uppercase h-11 sm:h-12 lg:h-10.5 xl:h-11.5"
               autoFocus
             />
           </FormField>
@@ -161,12 +156,18 @@ export function MfaForm({
 
         <RequestErrorBanner error={error} />
 
-        <PillButton type="submit" arrow pending={pending}>
+        <Button
+          type="submit"
+          variant="accent"
+          arrow
+          pending={pending}
+          className="h-11 text-[0.9375rem] sm:h-12 sm:text-base lg:h-10.5 xl:h-11.5 w-full"
+        >
           Check and continue
-        </PillButton>
+        </Button>
 
         {factor === "totp" && onResend && (
-          <PromptLine className="text-sm">
+          <PromptLine className="text-xs sm:text-sm">
             Didn&apos;t get a code?{" "}
             {resendIn > 0 ? (
               <span className="font-semibold text-charcoal tabular-nums">
@@ -175,54 +176,57 @@ export function MfaForm({
             ) : (
               <span className="inline-flex flex-wrap items-center justify-center gap-1.5 font-semibold">
                 Request new code via{" "}
-                <button
+                <Button
                   type="button"
+                  variant="link"
                   disabled={resendPending}
                   onClick={() => onResend("sms")}
-                  className="rounded-sm text-ember underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ember/40 disabled:opacity-60"
+                  className="h-auto p-0 text-xs sm:text-sm font-semibold text-ember hover:text-ember underline"
                 >
                   SMS
-                </button>
+                </Button>
                 <span className="text-stone">or</span>
-                <button
+                <Button
                   type="button"
+                  variant="link"
                   disabled={resendPending}
                   onClick={() => onResend("email")}
-                  className="rounded-sm text-ember underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ember/40 disabled:opacity-60"
+                  className="h-auto p-0 text-xs sm:text-sm font-semibold text-ember hover:text-ember underline"
                 >
                   Email
-                </button>
+                </Button>
               </span>
             )}
           </PromptLine>
         )}
       </form>
 
-      <TextDivider className="mt-6 mb-4">or try another way</TextDivider>
+      <TextDivider className="my-2.5 sm:my-3.5 lg:my-2 xl:my-2.5 text-xs sm:text-sm">or try another way</TextDivider>
 
-      <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
         {passkeyAvailable && (
-          <PillButton
+          <Button
             variant="outline"
-            size="md"
+            size="default"
+            className="h-11 text-[0.9375rem] sm:h-12 sm:text-base lg:h-10.5 xl:h-11.5"
             icon={<FingerprintPattern />}
             pending={passkeyPending}
             onClick={onPasskey}
           >
             Use passkey
-          </PillButton>
+          </Button>
         )}
-        <PillButton
+        <Button
           variant="outline"
-          size="md"
+          size="default"
+          className={passkeyAvailable ? "h-11 text-[0.9375rem] sm:h-12 sm:text-base lg:h-10.5 xl:h-11.5" : "sm:col-span-2 h-11 text-[0.9375rem] sm:h-12 sm:text-base lg:h-10.5 xl:h-11.5"}
           onClick={switchFactor}
-          className={passkeyAvailable ? undefined : "sm:col-span-2"}
         >
           {factor === "totp" ? "Use a backup code" : "Use verification code"}
-        </PillButton>
+        </Button>
       </div>
 
-      <PromptLine className="mt-6 text-sm">
+      <PromptLine className="mt-3 sm:mt-4 text-xs sm:text-sm">
         Lost your phone and backup codes? <TextLink href={helpHref}>Get help getting back in</TextLink>
       </PromptLine>
     </div>

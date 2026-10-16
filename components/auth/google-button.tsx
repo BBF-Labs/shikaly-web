@@ -1,3 +1,4 @@
+import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /** Google's four-colour "G". */
@@ -13,17 +14,16 @@ function GoogleMark() {
 }
 
 /** "Continue with Google": a full-page redirect to the backend's OAuth start, not a popup. */
-export function GoogleButton({ href, className }: { href: string; className?: string }) {
+export function GoogleButton({ href, className, label = "Continue with Google" }: { href: string; className?: string; label?: string }) {
   return (
-    <a
+    <ButtonLink
       href={href}
-      className={cn(
-        "pressable inline-flex w-full items-center justify-center gap-2.5 rounded-full border-[1.5px] border-charcoal/15 bg-white font-body text-[0.9375rem] font-semibold text-charcoal outline-none hover:border-charcoal/30 hover:bg-sand focus-visible:ring-4 focus-visible:ring-charcoal/15",
-        className,
-      )}
+      variant="outline"
+      size="default"
+      icon={<GoogleMark />}
+      className={cn("w-full h-11 sm:h-12 text-[0.9375rem] font-semibold", className)}
     >
-      <GoogleMark />
-      Continue with Google
-    </a>
+      {label}
+    </ButtonLink>
   );
 }

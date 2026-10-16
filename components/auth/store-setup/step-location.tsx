@@ -4,6 +4,14 @@ import { ArrowLeftRight, ChevronDown, MapPin, Receipt } from "lucide-react";
 import React from "react";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import type { ICountry, ICurrency } from "@/interface";
 import { CURRENCY_SYMBOLS, type getExchangeRateSummary, type StoreSetupValues } from "@/lib";
 
@@ -16,11 +24,14 @@ export interface StoreSetupLocationStepProps {
   availableCurrencies: ICurrency[];
   currentCountryObj?: ICountry;
   countryCode: string;
+  selectedRegion?: string;
   selectedCurrency: string;
   currentStatutoryTax: string;
   fxSummary: ReturnType<typeof getExchangeRateSummary>;
   errors: FieldErrors<StoreSetupValues>;
   onCountrySelect: (code: string) => void;
+  onRegionSelect?: (region: string) => void;
+  onCurrencySelect?: (currency: string) => void;
 }
 
 export function StoreSetupLocationStep({
@@ -30,11 +41,14 @@ export function StoreSetupLocationStep({
   availableCurrencies,
   currentCountryObj,
   countryCode,
+  selectedRegion,
   selectedCurrency,
   currentStatutoryTax,
   fxSummary,
   errors,
   onCountrySelect,
+  onRegionSelect,
+  onCurrencySelect,
 }: StoreSetupLocationStepProps) {
   return (
     <section>
@@ -54,21 +68,21 @@ export function StoreSetupLocationStep({
           <label className="text-xs font-bold text-[#10251b]" htmlFor="country-select">
             Country
           </label>
-          <div className="relative">
-            <select
-              id="country-select"
-              className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b] appearance-none"
-              {...register("countryCode")}
-              onChange={(e) => onCountrySelect(e.target.value)}
-            >
+          <Select
+            value={countryCode}
+            onValueChange={(val) => val && onCountrySelect(val)}
+          >
+            <SelectTrigger id="country-select">
+              <SelectValue placeholder="Select country" />
+            </SelectTrigger>
+            <SelectContent>
               {availableCountries.map((c) => (
-                <option key={c.code} value={c.code}>
+                <SelectItem key={c.code} value={c.code}>
                   {c.name}
-                </option>
+                </SelectItem>
               ))}
-            </select>
-            <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-[#6b7570] pointer-events-none" />
-          </div>
+            </SelectContent>
+          </Select>
           {errors.countryCode && (
             <p className="text-xs font-semibold text-[#c0392b]">{errors.countryCode.message}</p>
           )}
@@ -78,20 +92,21 @@ export function StoreSetupLocationStep({
           <label className="text-xs font-bold text-[#10251b]" htmlFor="region-select">
             Region
           </label>
-          <div className="relative">
-            <select
-              id="region-select"
-              className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b] appearance-none"
-              {...register("region")}
-            >
+          <Select
+            value={selectedRegion}
+            onValueChange={(val) => val && onRegionSelect?.(val)}
+          >
+            <SelectTrigger id="region-select">
+              <SelectValue placeholder="Select region" />
+            </SelectTrigger>
+            <SelectContent>
               {availableRegionList.map((r) => (
-                <option key={r} value={r}>
+                <SelectItem key={r} value={r}>
                   {r}
-                </option>
+                </SelectItem>
               ))}
-            </select>
-            <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-[#6b7570] pointer-events-none" />
-          </div>
+            </SelectContent>
+          </Select>
           {errors.region && (
             <p className="text-xs font-semibold text-[#c0392b]">{errors.region.message}</p>
           )}
@@ -101,20 +116,21 @@ export function StoreSetupLocationStep({
           <label className="text-xs font-bold text-[#10251b]" htmlFor="currency-select">
             Operating currency
           </label>
-          <div className="relative">
-            <select
-              id="currency-select"
-              className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b] appearance-none"
-              {...register("currency")}
-            >
+          <Select
+            value={selectedCurrency}
+            onValueChange={(val) => val && onCurrencySelect?.(val)}
+          >
+            <SelectTrigger id="currency-select">
+              <SelectValue placeholder="Select currency" />
+            </SelectTrigger>
+            <SelectContent>
               {availableCurrencies.map((c) => (
-                <option key={c.code} value={c.code}>
+                <SelectItem key={c.code} value={c.code}>
                   {c.symbol} · {c.code} — {c.name}
-                </option>
+                </SelectItem>
               ))}
-            </select>
-            <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-[#6b7570] pointer-events-none" />
-          </div>
+            </SelectContent>
+          </Select>
           {errors.currency && (
             <p className="text-xs font-semibold text-[#c0392b]">{errors.currency.message}</p>
           )}
@@ -124,10 +140,9 @@ export function StoreSetupLocationStep({
           <label className="text-xs font-bold text-[#10251b]" htmlFor="city-input">
             City / town
           </label>
-          <input
+          <Input
             id="city-input"
             placeholder={CITY_EXAMPLES[countryCode] ?? "e.g. Accra"}
-            className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b]"
             {...register("city")}
           />
           {errors.city && (
@@ -139,10 +154,10 @@ export function StoreSetupLocationStep({
           <label className="text-xs font-bold text-[#10251b]" htmlFor="digital-addr-input">
             {currentCountryObj?.digital_address_pattern ? "Digital address (optional)" : "Store address (optional)"}
           </label>
-          <input
+          <Input
             id="digital-addr-input"
             placeholder={currentCountryObj?.digital_address_pattern ? "GA-123-4567" : "e.g. 12 Main St"}
-            className="w-full bg-white border-[1.5px] border-[#d9d5ce] rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-[#10251b] outline-none transition-all focus:border-[#10251b] focus:shadow-[3px_3px_0_#10251b]"
+            className="font-mono uppercase"
             {...register("digitalAddress")}
           />
           {errors.digitalAddress && (

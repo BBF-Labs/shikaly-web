@@ -108,9 +108,16 @@ export const IDENTITY_ENDPOINTS = {
   me: "/v1/me",
   authorities: "/v1/auth/authorities",
   sessions: "/v1/auth/sessions",
+  revokeOtherSessions: "/v1/auth/sessions/revoke-others",
+  session: (id: string) => `/v1/auth/sessions/${id}`,
+  password: "/v1/me/password",
   passkeys: "/v1/me/passkeys",
   passkeyOptions: "/v1/me/passkeys/options",
   passkey: (id: string) => `/v1/me/passkeys/${id}`,
+  twoFactorEnable: "/v1/me/two-factor/enable",
+  twoFactorConfirm: "/v1/me/two-factor/confirm",
+  twoFactorDisable: "/v1/me/two-factor",
+  twoFactorRecoveryCodes: "/v1/me/two-factor/recovery-codes",
 } as const;
 
 export const TENANCY_ENDPOINTS = {

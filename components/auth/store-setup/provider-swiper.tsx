@@ -3,6 +3,7 @@
 import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import React, { useEffect, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { DETAILED_PAYMENT_PROVIDERS } from "./constants";
@@ -88,24 +89,28 @@ export function ProviderSwiper({ selectedProvider, onSelect }: ProviderSwiperPro
         </div>
 
         <div className="flex items-center gap-1.5">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="icon-xs"
             onClick={handlePrev}
             disabled={!canScrollLeft}
             aria-label="Previous provider"
-            className="size-7 rounded-lg border border-[#d9d5ce] bg-white grid place-items-center text-[#10251b] transition-all hover:border-[#10251b] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+            className="size-7 rounded-lg border-[#d9d5ce] bg-white text-[#10251b]"
           >
             <ChevronLeft className="size-4 stroke-[2.5]" />
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="outline"
+            size="icon-xs"
             onClick={handleNext}
             disabled={!canScrollRight}
             aria-label="Next provider"
-            className="size-7 rounded-lg border border-[#d9d5ce] bg-white grid place-items-center text-[#10251b] transition-all hover:border-[#10251b] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+            className="size-7 rounded-lg border-[#d9d5ce] bg-white text-[#10251b]"
           >
             <ChevronRight className="size-4 stroke-[2.5]" />
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -117,20 +122,21 @@ export function ProviderSwiper({ selectedProvider, onSelect }: ProviderSwiperPro
         {DETAILED_PAYMENT_PROVIDERS.map((prov, i) => {
           const isProvSelected = selectedProvider === prov.value;
           return (
-            <button
+            <Button
               key={prov.value}
               type="button"
               role="radio"
               aria-checked={isProvSelected}
+              variant={isProvSelected ? "dark" : "outline"}
               onClick={() => {
                 onSelect(prov.value);
                 scrollToIndex(i);
               }}
               className={cn(
-                "w-67.5 sm:w-72.5 shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 cursor-pointer transition-all border-[1.5px] flex flex-col justify-between select-none relative",
+                "w-67.5 sm:w-72.5 shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 h-auto border-[1.5px] flex flex-col justify-between select-none relative whitespace-normal font-normal",
                 isProvSelected
-                  ? "bg-[#082a1a] text-white border-[#10251b] shadow-[4px_4px_0_#f15a24]"
-                  : "bg-white text-[#10251b] border-[#d9d5ce] hover:border-[#10251b]"
+                  ? "bg-[#082a1a] text-white border-[#10251b]"
+                  : "bg-white text-[#10251b] border-[#d9d5ce]"
               )}
             >
               <div>
@@ -195,7 +201,7 @@ export function ProviderSwiper({ selectedProvider, onSelect }: ProviderSwiperPro
                   ))}
                 </ul>
               </div>
-            </button>
+            </Button>
           );
         })}
       </div>

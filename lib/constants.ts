@@ -66,6 +66,8 @@ export const ROUTES = {
   REPORTS: "/dashboard/reports",
   /** App appearance and theme settings. */
   APPEARANCE: "/dashboard/appearance",
+  /** User profile, passkeys, sessions, and IAM security settings. */
+  PROFILE: "/dashboard/profile",
   FORGOT_PASSWORD: "/forgot-password",
   CONTACT: "/#contact",
   WAITLIST: "#waitlist",

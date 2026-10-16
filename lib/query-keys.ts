@@ -5,8 +5,12 @@
 export const queryKeys = {
   identity: {
     all: ["identity"] as const,
-    authorities: () => [...queryKeys.identity.all, "authorities"] as const,
+    authorities: (businessId?: string | null) =>
+      [...queryKeys.identity.all, "authorities", businessId ?? "all"] as const,
     profile: () => [...queryKeys.identity.all, "profile"] as const,
+    passkeys: () => [...queryKeys.identity.all, "passkeys"] as const,
+    sessions: () => [...queryKeys.identity.all, "sessions"] as const,
+    recoveryCodes: () => [...queryKeys.identity.all, "recovery-codes"] as const,
   },
   reference: {
     all: ["reference"] as const,

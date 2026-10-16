@@ -4,6 +4,9 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Mail, CheckCircle2 } from "lucide-react";
 import { BrandLockup } from "@/components/layout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -60,26 +63,30 @@ export default function ForgotPasswordPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4 text-left">
-              <div>
-                <label className="block text-xs font-bold text-[#141514] mb-1.5">
+              <div className="space-y-1.5">
+                <Label htmlFor="email-input" className="text-xs font-bold text-[#141514]">
                   Email or phone
-                </label>
-                <input
+                </Label>
+                <Input
+                  id="email-input"
                   type="text"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="ama@pharmacy.com.gh"
                   required
-                  className="w-full rounded-2xl bg-[#F6F4F0] px-4 py-3.5 text-sm font-medium text-[#141514] border-0 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 transition-all"
+                  className="bg-[#F6F4F0] border-transparent focus-visible:border-ink"
                 />
               </div>
 
-              <button
+              <Button
                 type="submit"
-                className="w-full rounded-full bg-[#EA580C] py-4 text-sm font-bold text-white shadow-sm hover:bg-[#D04A08] active:scale-95 transition-all cursor-pointer"
+                variant="accent"
+                size="lg"
+                className="w-full rounded-[14px] font-bold"
+                arrow
               >
-                Send recovery link →
-              </button>
+                Send recovery link
+              </Button>
             </form>
           )}
         </div>

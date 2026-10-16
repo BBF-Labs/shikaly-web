@@ -6,7 +6,6 @@ import { toast } from "sonner";
 
 import {
   AuthBrandPanel,
-  AuthCard,
   AuthSplitLayout,
   MfaForm,
   NoticeBanner,
@@ -20,8 +19,15 @@ import {
 import { useCountdown } from "@/hooks/use-countdown";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import type { TVerificationChannel } from "@/interface";
-import { mapMfaError, ONBOARDING, ROUTES, useAuthStore, type MfaErrorDetail } from "@/lib";
-import { authenticateWithPasskey, PasskeyError } from "@/lib/webauthn";
+import {
+  authenticateWithPasskey,
+  mapMfaError,
+  ONBOARDING,
+  PasskeyError,
+  ROUTES,
+  useAuthStore,
+  type MfaErrorDetail,
+} from "@/lib";
 
 const EXPIRED_TICKET_ERROR: MfaErrorDetail = {
   status: "invalid",
@@ -145,37 +151,35 @@ export default function MfaPage() {
             </>
           }
         >
-          <p className="max-w-lg font-body text-lg leading-relaxed text-white/85">
+          <p className="max-w-lg font-body text-base lg:text-lg leading-relaxed text-white/85">
             Kept safe with fingerprint sign-in, extra codes, and a list of every device you&apos;re
             signed in on.
           </p>
         </AuthBrandPanel>
       }
     >
-      <div className="flex w-full flex-col gap-6">
-        <AuthCard>
-          <MfaForm
-            factor={factor}
-            onFactorChange={(next) => {
-              setLocalError(null);
-              challenge.reset();
-              setFactor(next);
-            }}
-            onSubmit={handleSubmit}
-            onPasskey={handlePasskey}
-            passkeyAvailable={passkeyAvailable}
-            pending={challenge.isPending}
-            passkeyPending={passkeyPending}
-            error={error}
-            helpHref={ROUTES.CONTACT}
-            destinations={destinations}
-            onResend={handleResend}
-            resendIn={cooldown.secondsLeft}
-            resendPending={sendVerification.isPending}
-          />
-        </AuthCard>
+      <div className="flex w-full flex-col gap-4 my-auto">
+        <MfaForm
+          factor={factor}
+          onFactorChange={(next) => {
+            setLocalError(null);
+            challenge.reset();
+            setFactor(next);
+          }}
+          onSubmit={handleSubmit}
+          onPasskey={handlePasskey}
+          passkeyAvailable={passkeyAvailable}
+          pending={challenge.isPending}
+          passkeyPending={passkeyPending}
+          error={error}
+          helpHref={ROUTES.CONTACT}
+          destinations={destinations}
+          onResend={handleResend}
+          resendIn={cooldown.secondsLeft}
+          resendPending={sendVerification.isPending}
+        />
 
-        <NoticeBanner className="px-4 sm:items-center sm:rounded-full sm:text-[0.8125rem] sm:font-semibold">
+        <NoticeBanner className="px-4 py-2 sm:items-center sm:rounded-full sm:text-[0.8125rem] sm:font-semibold">
           Too many wrong tries will pause sign-in on this account for a while.
         </NoticeBanner>
       </div>
