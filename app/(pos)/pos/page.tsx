@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -205,7 +205,7 @@ function PosSellScreen() {
   const [category, setCategory] = useState<string>(ALL_FILTER_VALUE);
   const debouncedSearch = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
   const serverSearch = useProductSearchQuery(debouncedSearch, ready && online && debouncedSearch.length >= SEARCH.MIN_LENGTH);
-  const products = catalogue.data ?? [];
+  const products = useMemo(() => catalogue.data ?? [], [catalogue.data]);
   const categories = useMemo(() => catalogueCategories(products), [products]);
   const results = useMemo(() => {
     const activeCategory = category === ALL_FILTER_VALUE ? null : category;
@@ -260,20 +260,17 @@ function PosSellScreen() {
   const anyDialogOpen =
     !!discountTarget || holdOpen || heldOpen || tenderOpen || refundOpen || !!pendingApproval || mobileCartOpen;
 
-  const focusSearch = useCallback(() => {
+  const focusSearch = () => {
     setMobileCartOpen(false);
     searchRef.current?.focus();
-  }, []);
+  };
 
-  const addToCart = useCallback(
-    (product: IPosProduct, override: IPosApprovalStamp | null = null) => {
-      const lineId = newLineId();
-      const existing = !override ? cart.lines.find((line) => line.product.id === product.id && !line.override) : undefined;
-      dispatch({ type: "add", product, lineId, override });
-      setHighlightLineId(existing?.lineId ?? lineId);
-    },
-    [cart.lines],
-  );
+  const addToCart = (product: IPosProduct, override: IPosApprovalStamp | null = null) => {
+    const lineId = newLineId();
+    const existing = !override ? cart.lines.find((line) => line.product.id === product.id && !line.override) : undefined;
+    dispatch({ type: "add", product, lineId, override });
+    setHighlightLineId(existing?.lineId ?? lineId);
+  };
 
   const openApproval = (next: TPendingApproval) => {
     setApprovalError(null);
@@ -282,40 +279,34 @@ function PosSellScreen() {
   };
 
   /** Adds a product, routing an expired regulated batch through the manager override first. */
-  const handleAddProduct = useCallback(
-    (product: IPosProduct) => {
-      if (completed) setCompleted(null);
-      if (needsExpiredOverride(product, today)) {
-        setApprovalError(null);
-        setApprovalKey((key) => key + 1);
-        setPendingApproval({ kind: "expired", product });
-        return;
-      }
-      addToCart(product);
-      setSearch("");
-    },
-    [addToCart, completed, today],
-  );
+  const handleAddProduct = (product: IPosProduct) => {
+    if (completed) setCompleted(null);
+    if (needsExpiredOverride(product, today)) {
+      setApprovalError(null);
+      setApprovalKey((key) => key + 1);
+      setPendingApproval({ kind: "expired", product });
+      return;
+    }
+    addToCart(product);
+    setSearch("");
+  };
 
-  const handleScan = useCallback(
-    (code: string, source: { fromField: boolean }) => {
-      if (source.fromField) setSearch("");
-      const match = products.find((product) => product.barcode === code || product.sku === code);
-      if (match) {
-        handleAddProduct(match);
-        return;
-      }
-      if (!online) {
-        toast.error(`${code} isn't in this till's offline catalogue.`);
-        return;
-      }
-      barcodeLookup.mutate(code, {
-        onSuccess: handleAddProduct,
-        onError: () => toast.error(`No product has the barcode ${code}.`),
-      });
-    },
-    [products, online, barcodeLookup, handleAddProduct],
-  );
+  const handleScan = (code: string, source: { fromField: boolean }) => {
+    if (source.fromField) setSearch("");
+    const match = products.find((product) => product.barcode === code || product.sku === code);
+    if (match) {
+      handleAddProduct(match);
+      return;
+    }
+    if (!online) {
+      toast.error(`${code} isn't in this till's offline catalogue.`);
+      return;
+    }
+    barcodeLookup.mutate(code, {
+      onSuccess: handleAddProduct,
+      onError: () => toast.error(`No product has the barcode ${code}.`),
+    });
+  };
 
   useBarcodeScanner(handleScan, { enabled: ready && !anyDialogOpen });
 
@@ -488,26 +479,23 @@ function PosSellScreen() {
 
   // Printing.
   const printers = listPrinters(counterStatus);
-  const handlePrint = useCallback(
-    (printerId: string = selectedPrinterId) => {
-      const printer = printers.find((candidate) => candidate.id === printerId) ?? printers[0];
-      const result = printReceipt(printer, () => window.print());
-      if (result.ok) {
-        setPrinterFailure(null);
-        setSelectedPrinterId(printer.id);
-      } else {
-        setPrinterFailure({ printerId: result.printerId, status: result.status });
-      }
-    },
-    [printers, selectedPrinterId],
-  );
+  const handlePrint = (printerId: string = selectedPrinterId) => {
+    const printer = printers.find((candidate) => candidate.id === printerId) ?? printers[0];
+    const result = printReceipt(printer, () => window.print());
+    if (result.ok) {
+      setPrinterFailure(null);
+      setSelectedPrinterId(printer.id);
+    } else {
+      setPrinterFailure({ printerId: result.printerId, status: result.status });
+    }
+  };
 
-  const startNewSale = useCallback(() => {
+  const startNewSale = () => {
     setCompleted(null);
     setPrinterFailure(null);
     setSentMessage(null);
     requestAnimationFrame(() => searchRef.current?.focus());
-  }, []);
+  };
 
   const handleSendReceipt = (channel: TReceiptChannel, recipient: string) => {
     if (!completed) return;

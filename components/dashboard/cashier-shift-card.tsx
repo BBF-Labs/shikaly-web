@@ -2,7 +2,7 @@
 
 import { ArrowRight, ShoppingCart } from "lucide-react";
 
-import { formatGHS } from "@/lib/utils";
+import { cn, formatGHS } from "@/lib/utils";
 
 export interface CashierShiftCardProps {
   openedAt?: string;

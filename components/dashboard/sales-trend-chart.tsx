@@ -12,7 +12,7 @@ import {
   YAxis,
 } from "recharts";
 
-import { formatGHS } from "@/lib/utils";
+import { cn, formatGHS } from "@/lib/utils";
 
 export interface ISalesTrendPoint {
   label: string;

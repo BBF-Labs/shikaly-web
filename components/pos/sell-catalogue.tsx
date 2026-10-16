@@ -8,7 +8,6 @@ import { ALL_FILTER_VALUE, cn, formatGHS } from "@/lib/utils";
 
 import { SellKbd } from "./sell-shortcut-bar";
 
-const LOW_STOCK_THRESHOLD = 5;
 
 export interface SellCatalogueProps {
   products: IPosProduct[];

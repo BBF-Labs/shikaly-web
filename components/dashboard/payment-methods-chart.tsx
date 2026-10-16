@@ -2,7 +2,7 @@
 
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
-import { formatGHS } from "@/lib/utils";
+import { cn, formatGHS } from "@/lib/utils";
 
 export interface IPaymentMethodBreakdown {
   name: string;
