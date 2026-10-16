@@ -175,7 +175,7 @@ export function PayoutsView({
             aria-hidden="true"
           />
           <span
-            className="pointer-events-none absolute rounded-full border-[2px] border-[#f15a24]"
+            className="pointer-events-none absolute rounded-full border-2 border-[#f15a24]"
             style={{ width: 228, height: 228, right: -56, top: -71 }}
             aria-hidden="true"
           />

@@ -252,12 +252,12 @@ export function ContactSection() {
                         </Label>
                         <Select
                           value={businessType}
-                          onValueChange={(val) => val && setBusinessType(val as string)}
+                          onValueChange={(val) => val && setBusinessType(val)}
                         >
-                          <SelectTrigger className="h-12 w-full rounded-2xl bg-[#141514] px-4 text-sm font-medium text-white border-white/10 hover:bg-[#1a1b1a] focus-visible:ring-2 focus-visible:ring-[#EA580C] focus-visible:border-[#EA580C] transition-all cursor-pointer">
+                          <SelectTrigger className="h-12 rounded-2xl bg-[#141514] px-4 text-sm font-medium text-white border-white/10 hover:bg-[#1a1b1a] focus-visible:border-[#EA580C] focus-visible:shadow-[3px_3px_0_#EA580C] transition-all">
                             <SelectValue placeholder="Select business" />
                           </SelectTrigger>
-                          <SelectContent className="bg-[#181918] border-white/10 text-white rounded-2xl shadow-2xl p-1.5 z-50">
+                          <SelectContent className="bg-[#141514] border-white/10 text-white">
                             {[
                               "Pharmacy",
                               "Supermarket",
@@ -268,11 +268,7 @@ export function ContactSection() {
                               "Wholesale Distributor",
                               "Restaurant / Cafe",
                             ].map((type) => (
-                              <SelectItem
-                                key={type}
-                                value={type}
-                                className="text-white hover:bg-white/10 focus:bg-white/10 cursor-pointer rounded-xl py-2 px-3 text-sm"
-                              >
+                              <SelectItem key={type} value={type} className="text-white hover:bg-white/10 focus:bg-white/10">
                                 {type}
                               </SelectItem>
                             ))}
@@ -286,12 +282,12 @@ export function ContactSection() {
                         </Label>
                         <Select
                           value={shopsCount}
-                          onValueChange={(val) => val && setShopsCount(val as string)}
+                          onValueChange={(val) => val && setShopsCount(val)}
                         >
-                          <SelectTrigger className="h-12 w-full rounded-2xl bg-[#141514] px-4 text-sm font-medium text-white border-white/10 hover:bg-[#1a1b1a] focus-visible:ring-2 focus-visible:ring-[#EA580C] focus-visible:border-[#EA580C] transition-all cursor-pointer">
+                          <SelectTrigger className="h-12 rounded-2xl bg-[#141514] px-4 text-sm font-medium text-white border-white/10 hover:bg-[#1a1b1a] focus-visible:border-[#EA580C] focus-visible:shadow-[3px_3px_0_#EA580C] transition-all">
                             <SelectValue placeholder="Number of shops" />
                           </SelectTrigger>
-                          <SelectContent className="bg-[#181918] border-white/10 text-white rounded-2xl shadow-2xl p-1.5 z-50">
+                          <SelectContent className="bg-[#141514] border-white/10 text-white">
                             {[
                               { val: "0 (Online / Social selling only)", lbl: "0 (Online / Social only)" },
                               { val: "1", lbl: "1 shop" },
@@ -299,11 +295,7 @@ export function ContactSection() {
                               { val: "6–10", lbl: "6–10" },
                               { val: "10+", lbl: "10+" },
                             ].map((opt) => (
-                              <SelectItem
-                                key={opt.val}
-                                value={opt.val}
-                                className="text-white hover:bg-white/10 focus:bg-white/10 cursor-pointer rounded-xl py-2 px-3 text-sm"
-                              >
+                              <SelectItem key={opt.val} value={opt.val} className="text-white hover:bg-white/10 focus:bg-white/10">
                                 {opt.lbl}
                               </SelectItem>
                             ))}

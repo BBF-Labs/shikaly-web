@@ -54,7 +54,7 @@ export function StoreSetupCategoryStep({
                     isSelected ? "bg-[#f15a24] text-white" : "bg-[#f1eee8] text-[#10251b]"
                   )}
                 >
-                  <CatIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[2]" />
+                  <CatIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-2" />
                 </span>
                 <span className="flex-1 min-w-0">
                   <b className="block font-bold text-sm sm:text-base leading-tight mb-0.5">{catItem.name}</b>

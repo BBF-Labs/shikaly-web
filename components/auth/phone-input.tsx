@@ -24,7 +24,7 @@ export function PhoneInput({ dialCode, flag, className, invalid, ...props }: Pho
         inputMode="tel"
         autoComplete="tel-national"
         aria-invalid={invalid || undefined}
-        className={cn(flag ? "pl-[6.25rem]" : "pl-[4.75rem]", "bg-white", className)}
+        className={cn(flag ? "pl-25" : "pl-19", "bg-white", className)}
         {...props}
       />
     </div>

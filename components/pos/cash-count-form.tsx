@@ -60,7 +60,7 @@ function CountRow({
         <span
           aria-hidden="true"
           className={cn(
-            "inline-flex h-9 min-w-[4.75rem] items-center justify-center rounded-lg px-2 font-display text-base font-extrabold tracking-tight",
+            "inline-flex h-9 min-w-19 items-center justify-center rounded-lg px-2 font-display text-base font-extrabold tracking-tight",
             denomination.kind === "note" ? "bg-mint text-mint-ink" : "rounded-[8px] bg-ember-soft text-charcoal",
           )}
         >

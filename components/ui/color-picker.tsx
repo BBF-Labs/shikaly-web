@@ -775,7 +775,7 @@ function ColorPickerContent(
         data-slot="color-picker-content"
         {...popoverContentProps}
         style={typeof style === "function" ? undefined : style}
-        className={cn("flex w-[340px] flex-col gap-4 p-4", className)}
+        className={cn("flex w-85 flex-col gap-4 p-4", className)}
       >
         {children}
       </div>
@@ -788,7 +788,7 @@ function ColorPickerContent(
       {...popoverContentProps}
       style={style}
       render={render}
-      className={cn("flex w-[340px] flex-col gap-4 p-4", className)}
+      className={cn("flex w-85 flex-col gap-4 p-4", className)}
     >
       {children}
     </PopoverContent>
@@ -1195,7 +1195,7 @@ function ColorPickerFormatSelect(props: ColorPickerFormatSelectProps) {
       <SelectTrigger
         size={size}
         data-slot="color-picker-format-select"
-        className={cn("w-[90px] uppercase font-mono font-bold", className)}
+        className={cn("w-22.5 uppercase font-mono font-bold", className)}
       >
         <SelectValue />
       </SelectTrigger>
