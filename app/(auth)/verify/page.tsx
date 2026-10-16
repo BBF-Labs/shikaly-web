@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -21,6 +21,7 @@ import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import type { TVerificationChannel } from "@/interface";
 import {
   authenticateWithPasskey,
+  getSafeRedirectUrl,
   mapMfaError,
   ONBOARDING,
   PasskeyError,
@@ -39,8 +40,9 @@ const EXPIRED_TICKET_ERROR: MfaErrorDetail = {
  * The second sign-in step. Answers the MFA ticket the login stored with an OTP code, a backup
  * code or a passkey, then stores the tokens and goes to the business portal.
  */
-export default function MfaPage() {
+function MfaContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const hydrated = useIsHydrated();
   const mfaTicket = useAuthStore((state) => state.mfaTicket);
   const mfaAvailableFactors = useAuthStore((state) => state.mfaAvailableFactors);
@@ -50,6 +52,9 @@ export default function MfaPage() {
   const passkeyOptions = useMfaPasskeyOptionsMutation();
   const sendVerification = useSendVerificationMutation();
   const cooldown = useCountdown();
+
+  const redirectParam = searchParams.get("redirect");
+  const safeRedirect = useMemo(() => getSafeRedirectUrl(redirectParam), [redirectParam]);
 
   const [factor, setFactor] = useState<TMfaCodeFactor>("totp");
   const [localError, setLocalError] = useState<MfaErrorDetail | null>(null);
@@ -78,7 +83,7 @@ export default function MfaPage() {
   const finishSignIn = {
     onSuccess: (tokens: Parameters<typeof setTokens>[0]) => {
       setTokens(tokens);
-      router.replace(ROUTES.PORTAL);
+      router.replace(safeRedirect || ROUTES.PORTAL);
     },
   };
 
@@ -184,5 +189,19 @@ export default function MfaPage() {
         </NoticeBanner>
       </div>
     </AuthSplitLayout>
+  );
+}
+
+export default function MfaPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-sand-light dark:bg-background">
+          <div className="size-8 animate-spin rounded-full border-2 border-forest border-t-transparent dark:border-mint" />
+        </div>
+      }
+    >
+      <MfaContent />
+    </Suspense>
   );
 }

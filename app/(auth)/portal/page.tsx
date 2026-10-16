@@ -10,7 +10,7 @@ import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { IBusinessMembership } from "@/interface";
-import { getErrorMessage, ROUTES, useAuthStore, useScopeStore } from "@/lib";
+import { getErrorMessage, handleAuthFailure, ROUTES, useAuthStore, useScopeStore } from "@/lib";
 
 /** Where a chosen business opens: its dashboard, or the store setup it hasn't finished. */
 function businessHome(business: IBusinessMembership) {
@@ -47,8 +47,8 @@ export default function PortalPage() {
   );
 
   useEffect(() => {
-    if (hydrated && !isAuthenticated) router.replace(ROUTES.SIGN_IN);
-  }, [hydrated, isAuthenticated, router]);
+    if (hydrated && !isAuthenticated) handleAuthFailure();
+  }, [hydrated, isAuthenticated]);
 
   useEffect(() => {
     if (signedIn && !businessesQuery.isLoading && businesses.length === 0 && isPlatformAdmin) {

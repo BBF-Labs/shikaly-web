@@ -14,7 +14,6 @@ import React, { useId, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogClose,
@@ -99,19 +98,20 @@ export function AdminSupportGrantsCard({
 
   return (
     <>
-      <Card className="border border-stone/20 bg-card shadow-xs dark:border-border">
-        <CardHeader className="flex flex-col gap-4 border-b border-border/60 pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-6">
+        {/* Section Header on top */}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest dark:bg-mint/10 dark:text-mint">
               <LifeBuoy className="size-5" aria-hidden="true" />
             </div>
             <div>
-              <CardTitle className="font-heading text-lg font-bold text-foreground">
+              <h2 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                 Timed Support Access Grants
-              </CardTitle>
-              <CardDescription className="text-sm text-stone dark:text-muted-foreground">
+              </h2>
+              <p className="mt-1 text-xs text-stone dark:text-muted-foreground">
                 Cryptographically scoped impersonation sessions into merchant environments with strict audit trails.
-              </CardDescription>
+              </p>
             </div>
           </div>
 
@@ -126,11 +126,11 @@ export function AdminSupportGrantsCard({
               <span>New Grant</span>
             </Button>
           </div>
-        </CardHeader>
+        </div>
 
-        <CardContent className="space-y-4 pt-5">
-          <div className="rounded-xl border border-stone/20 dark:border-border overflow-hidden">
-            <Table>
+        {/* Standalone Table Container */}
+        <div className="overflow-x-auto rounded-[1.25rem] border border-stone/20 bg-white dark:border-border dark:bg-card">
+          <Table>
               <TableHeader className="bg-stone-50/50 dark:bg-muted/30">
                 <TableRow>
                   <TableHead className="w-[200px]">Business ID</TableHead>
@@ -230,9 +230,8 @@ export function AdminSupportGrantsCard({
                 )}
               </TableBody>
             </Table>
-          </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Create Support Grant Dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>

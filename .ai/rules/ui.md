@@ -132,3 +132,26 @@ Always use the design system tokens:
 - **Keyboard Navigation**:
   - All interactive elements must maintain clear focus rings:
     `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`.
+
+---
+
+## 7. Data Tables and Page View Architecture
+
+### Tables Standalone — Never Wrap Tables in Cards
+- **Never** wrap entire tables, search toolbars, or section headers inside `<Card>`, `<CardHeader>`, `<CardTitle>`, or `<CardContent>`.
+- In dashboard and admin views, **tables stand alone** as first-class page structures (following `inventory-view.tsx`, `staff-members-view.tsx`, and `sales-history-view.tsx`).
+
+### Structural Order for Table Pages & Views:
+1. **Texts & Headings on Top**:
+   - The section heading (`<h1>`, `<h2>`, or `<h3>`), optional eyebrow badge, and explanatory subtext (`<p className="mt-1 text-xs text-stone dark:text-muted-foreground">`) sit at the top of the view.
+   - Right-side status badges or count indicators (e.g. `<Badge variant="outline">{count} items</Badge>`) align beside the heading.
+2. **Search & Filter Toolbar on Top**:
+   - Sits directly below the heading text and immediately above the table.
+   - Search input stretches to fill available horizontal space (`className="relative min-w-60 flex-1"`).
+   - Filter segmented controls, select dropdowns, and primary CTA action buttons group on the right (`className="flex flex-wrap items-center gap-2 sm:ml-auto shrink-0 justify-end"`).
+3. **Standalone Table Container**:
+   - Wrapped directly in an overflow container with rounded borders:
+     `<div className="overflow-x-auto rounded-[1.25rem] border border-stone/20 bg-white dark:border-border dark:bg-card">`.
+   - Use `<Table>`, `<TableHeader className="bg-stone-50/50 dark:bg-muted/30">`, `<TableRow>`, `<TableHead>`, `<TableBody>`, `<TableCell>`.
+   - Table rows use subtle hover feedback: `<TableRow className="transition-colors hover:bg-muted/40">`.
+   - Empty states render cleanly inside a full-span `<TableCell colSpan={N}>` with an icon tile, title, and clear guidance.

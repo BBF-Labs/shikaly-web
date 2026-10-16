@@ -1,8 +1,8 @@
 "use client";
 
 import { LoaderCircle } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect, useMemo } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
 
 import { AuthBrandPanel, AuthSplitLayout, LoginForm } from "@/components/auth";
@@ -11,6 +11,7 @@ import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import type { IMfaPending, TLoginResult } from "@/interface";
 import {
   AUTH_ENDPOINTS,
+  getSafeRedirectUrl,
   mapLoginError,
   parseAvailableFactors,
   ROUTES,
@@ -23,23 +24,32 @@ function needsMfa(result: TLoginResult): result is IMfaPending {
   return "mfa_ticket" in result && !!result.mfa_ticket;
 }
 
-/**
- * Sign-in. A login that needs a second step stores the MFA ticket and moves to `/verify`;
- * one that doesn't stores the tokens and goes to the business portal.
- */
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const hydrated = useIsHydrated();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const setTokens = useAuthStore((state) => state.setTokens);
   const setMfaTicket = useAuthStore((state) => state.setMfaTicket);
   const login = useLoginMutation();
 
+  const redirectParam = searchParams.get("redirect");
+  const isExpired = searchParams.get("expired") === "1";
+  const safeRedirect = useMemo(() => getSafeRedirectUrl(redirectParam), [redirectParam]);
+
+  const hasNotifiedExpiry = useRef(false);
+  useEffect(() => {
+    if (isExpired && !hasNotifiedExpiry.current) {
+      hasNotifiedExpiry.current = true;
+      toast.error("Your session has expired. Please sign in again.");
+    }
+  }, [isExpired]);
+
   useEffect(() => {
     if (hydrated && isAuthenticated) {
-      router.replace(ROUTES.PORTAL);
+      router.replace(safeRedirect || ROUTES.PORTAL);
     }
-  }, [hydrated, isAuthenticated, router]);
+  }, [hydrated, isAuthenticated, router, safeRedirect]);
 
   // Memoised on the error itself: `mapLoginError` mints a fresh support reference on every call.
   const error = useMemo(() => (login.error ? mapLoginError(login.error) : null), [login.error]);
@@ -53,11 +63,14 @@ export default function LoginPage() {
             parseAvailableFactors(result.available_factors),
             values.identifier,
           );
-          router.push(ROUTES.MFA);
+          const mfaTarget = safeRedirect
+            ? `${ROUTES.MFA}?redirect=${encodeURIComponent(safeRedirect)}`
+            : ROUTES.MFA;
+          router.push(mfaTarget);
           return;
         }
         setTokens(result);
-        router.replace(ROUTES.PORTAL);
+        router.replace(safeRedirect || ROUTES.PORTAL);
       },
     });
   };
@@ -110,5 +123,23 @@ export default function LoginPage() {
         googleHref={`${CONFIG.API_BASE_URL}${AUTH_ENDPOINTS.googleRedirect}`}
       />
     </AuthSplitLayout>
+  );
+}
+
+/**
+ * Sign-in. A login that needs a second step stores the MFA ticket and moves to `/verify`;
+ * one that doesn't stores the tokens and resumes work at the redirect URL or business portal.
+ */
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-sand-light dark:bg-background">
+          <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
+        </div>
+      }
+    >
+      <LoginContent />
+    </Suspense>
   );
 }

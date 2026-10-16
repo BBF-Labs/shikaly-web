@@ -14,7 +14,6 @@ import React from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { IAdminQueueHealth } from "@/interface";
 import { cn } from "@/lib/utils";
@@ -37,8 +36,9 @@ export function AdminQueueHealthCard({
   const defaultQueueCount = health?.queues?.default ?? 0;
 
   return (
-    <Card className="border border-stone/20 bg-card shadow-xs dark:border-border">
-      <CardHeader className="flex flex-col gap-4 border-b border-border/60 pb-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-6">
+      {/* Section Header on top */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <div
             className={cn(
@@ -52,9 +52,9 @@ export function AdminQueueHealthCard({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <CardTitle className="font-heading text-lg font-bold text-foreground">
+              <h2 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                 Queue & Worker Health
-              </CardTitle>
+              </h2>
               {health && (
                 <Badge
                   variant={isHealthy ? "success" : "destructive"}
@@ -71,9 +71,9 @@ export function AdminQueueHealthCard({
                 </Badge>
               )}
             </div>
-            <CardDescription className="text-sm text-stone dark:text-muted-foreground">
+            <p className="mt-1 text-xs text-stone dark:text-muted-foreground">
               Monitor asynchronous job queues, background sync workers, and infrastructure heartbeat.
-            </CardDescription>
+            </p>
           </div>
         </div>
 
@@ -88,16 +88,15 @@ export function AdminQueueHealthCard({
             size="sm"
             onClick={onRefresh}
             disabled={isLoading}
-            className="h-8 gap-1.5 text-xs font-medium"
+            className="h-8 gap-1.5 text-xs font-semibold"
           >
             <RefreshCw className={cn("size-3.5", isLoading && "animate-spin")} aria-hidden="true" />
             <span>Refresh</span>
           </Button>
         </div>
-      </CardHeader>
+      </div>
 
-      <CardContent className="pt-5">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {/* Redis Cache & Queue Broker */}
           <div className="flex flex-col justify-between rounded-xl border border-stone/20 bg-stone-50/50 p-4 dark:border-border dark:bg-muted/20">
             <div className="flex items-center justify-between">
@@ -216,7 +215,6 @@ export function AdminQueueHealthCard({
             </div>
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
   );
 }

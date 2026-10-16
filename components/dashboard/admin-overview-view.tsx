@@ -8,7 +8,7 @@ import {
   RefreshCw,
   Shield,
   ShieldCheck,
-  Sparkles,
+  Terminal,
 } from "lucide-react";
 import React, { useMemo, useState } from "react";
 
@@ -88,7 +88,7 @@ export function AdminOverviewView({
               System & Tenant Operations
             </span>
             <Badge variant="outline" className="gap-1 font-mono text-[10px] text-primary">
-              <Sparkles className="size-2.5" aria-hidden="true" />
+              <Terminal className="size-2.5" aria-hidden="true" />
               Platform Admin
             </Badge>
           </div>

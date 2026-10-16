@@ -8,7 +8,7 @@ import {
   Shield,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
+  Terminal,
   Store,
 } from "lucide-react";
 import Link from "next/link";
@@ -23,7 +23,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useProfileQuery } from "@/hooks/use-profile";
-import { ROUTES, useAuthStore, useScopeStore } from "@/lib";
+import { handleAuthFailure, ROUTES, useAuthStore, useScopeStore } from "@/lib";
 import { initialsFromName } from "@/lib/utils";
 
 export default function AdminRouteGroupLayout({ children }: { children: React.ReactNode }) {
@@ -39,9 +39,9 @@ export default function AdminRouteGroupLayout({ children }: { children: React.Re
 
   useEffect(() => {
     if (hydrated && !isAuthenticated) {
-      router.replace(ROUTES.SIGN_IN);
+      handleAuthFailure({ redirectUrl: ROUTES.ADMIN });
     }
-  }, [hydrated, isAuthenticated, router]);
+  }, [hydrated, isAuthenticated]);
 
   const profile = profileQuery.data;
 
@@ -134,7 +134,7 @@ export default function AdminRouteGroupLayout({ children }: { children: React.Re
             <Link href={ROUTES.ADMIN} className="flex items-center gap-2.5 transition-opacity hover:opacity-90">
               <BrandLockup />
               <Badge variant="outline" className="gap-1 font-mono text-[10px] text-primary">
-                <Sparkles className="size-2.5" aria-hidden="true" />
+                <Terminal className="size-2.5" aria-hidden="true" />
                 Console
               </Badge>
             </Link>

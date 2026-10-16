@@ -14,10 +14,10 @@ import {
   ScanBarcode,
   Settings,
   Shield,
-  ShieldAlert,
   ShieldCheck,
   ShoppingCart,
   Tag,
+  Terminal,
   Users,
   UserCog,
   Wallet,
@@ -165,7 +165,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     items: [
       {
         label: "Platform Admin",
-        icon: ShieldAlert,
+        icon: Terminal,
         href: ROUTES.ADMIN,
       },
     ],

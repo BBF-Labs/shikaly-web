@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
-import { ROUTES, useAuthStore } from "@/lib";
+import { getSafeRedirectUrl, ROUTES, useAuthStore } from "@/lib";
 
 function CallbackHandler() {
   const router = useRouter();
@@ -21,6 +21,8 @@ function CallbackHandler() {
     const errorDescription = searchParams.get("error_description");
     const accessToken = searchParams.get("access_token");
     const refreshToken = searchParams.get("refresh_token");
+    const redirectParam = searchParams.get("redirect");
+    const safeRedirect = getSafeRedirectUrl(redirectParam);
 
     if (error) {
       toast.error(errorDescription || `Sign in failed: ${error}`);
@@ -35,7 +37,7 @@ function CallbackHandler() {
       });
 
       toast.success("Signed in with Google successfully");
-      router.replace(ROUTES.PORTAL);
+      router.replace(safeRedirect || ROUTES.PORTAL);
       return;
     }
 

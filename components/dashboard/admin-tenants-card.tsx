@@ -17,7 +17,6 @@ import React, { useId, useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogClose,
@@ -140,58 +139,58 @@ export function AdminTenantsCard({
 
   return (
     <>
-      <Card className="border border-stone/20 bg-card shadow-xs dark:border-border">
-        <CardHeader className="flex flex-col gap-4 border-b border-border/60 pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-6">
+        {/* Section Header on top */}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="font-heading text-lg font-bold text-foreground">
+            <h2 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl">
               Tenant Business Directory
-            </CardTitle>
-            <CardDescription className="text-sm text-stone dark:text-muted-foreground">
+            </h2>
+            <p className="mt-1 text-xs text-stone dark:text-muted-foreground">
               Supervise registered businesses, monitor verification status, and manage platform lifecycle.
-            </CardDescription>
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline" className="font-mono text-xs">
               {filteredTenants.length} of {tenants.length} businesses
             </Badge>
           </div>
-        </CardHeader>
+        </div>
 
-        <CardContent className="space-y-4 pt-5">
-          {/* Filters Bar */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1 sm:max-w-xs">
-              <Label htmlFor={searchInputId} className="sr-only">
-                Search businesses
-              </Label>
-              <Input
-                id={searchInputId}
-                type="search"
-                placeholder="Search name, code, category…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                leftIcon={<Search className="size-4 text-stone" aria-hidden="true" />}
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <Filter className="size-4 text-stone" aria-hidden="true" />
-              <Select value={statusFilter} onValueChange={(val) => setStatusFilter(val ?? "all")}>
-                <SelectTrigger className="w-36 text-xs font-medium">
-                  <SelectValue placeholder="All statuses" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All statuses</SelectItem>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="suspended">Suspended</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+        {/* Filters and Search Bar on top */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative min-w-60 flex-1">
+            <Label htmlFor={searchInputId} className="sr-only">
+              Search businesses
+            </Label>
+            <Input
+              id={searchInputId}
+              type="search"
+              placeholder="Search name, code, category…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              leftIcon={<Search className="size-4 text-stone" aria-hidden="true" />}
+            />
           </div>
+          <div className="flex flex-wrap items-center gap-2 sm:ml-auto shrink-0 justify-end">
+            <Filter className="size-4 text-stone" aria-hidden="true" />
+            <Select value={statusFilter} onValueChange={(val) => setStatusFilter(val ?? "all")}>
+              <SelectTrigger className="w-36 text-xs font-medium">
+                <SelectValue placeholder="All statuses" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All statuses</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="suspended">Suspended</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
 
-          {/* Table Container */}
-          <div className="rounded-xl border border-stone/20 dark:border-border overflow-hidden">
-            <Table>
+        {/* Standalone Table Container */}
+        <div className="overflow-x-auto rounded-[1.25rem] border border-stone/20 bg-white dark:border-border dark:bg-card">
+          <Table>
               <TableHeader className="bg-stone-50/50 dark:bg-muted/30">
                 <TableRow>
                   <TableHead className="w-[280px]">Business & Code</TableHead>
@@ -343,8 +342,7 @@ export function AdminTenantsCard({
               </TableBody>
             </Table>
           </div>
-        </CardContent>
-      </Card>
+        </div>
 
       {/* Action Dialog */}
       <Dialog open={activeModal !== null} onOpenChange={(open) => !open && handleCloseModal()}>
