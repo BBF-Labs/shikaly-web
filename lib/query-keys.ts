@@ -82,4 +82,66 @@ export const queryKeys = {
     all: ["waitlist"] as const,
     stats: () => [...queryKeys.waitlist.all, "stats"] as const,
   },
+  products: {
+    all: ["products"] as const,
+    list: (params?: Record<string, unknown>) => [...queryKeys.products.all, "list", params ?? {}] as const,
+    detail: (productId: string) => [...queryKeys.products.all, "detail", productId] as const,
+  },
+  categories: {
+    all: ["categories"] as const,
+    list: () => [...queryKeys.categories.all, "list"] as const,
+  },
+  documents: {
+    all: ["documents"] as const,
+    list: (params?: Record<string, unknown>) => [...queryKeys.documents.all, "list", params ?? {}] as const,
+    detail: (documentId: string) => [...queryKeys.documents.all, "detail", documentId] as const,
+  },
+  notifications: {
+    all: ["notifications"] as const,
+    list: (params?: Record<string, unknown>) => [...queryKeys.notifications.all, "list", params ?? {}] as const,
+    unreadCount: () => [...queryKeys.notifications.all, "unread-count"] as const,
+    preferences: () => [...queryKeys.notifications.all, "preferences"] as const,
+  },
+  subscriptions: {
+    all: ["subscriptions"] as const,
+    plans: () => [...queryKeys.subscriptions.all, "plans"] as const,
+    currentPlan: (businessId?: string) => [...queryKeys.subscriptions.all, "current-plan", businessId ?? "current"] as const,
+    entitlement: (feature: string, businessId?: string) =>
+      [...queryKeys.subscriptions.all, "entitlement", feature, businessId ?? "current"] as const,
+    invoices: (businessId?: string) => [...queryKeys.subscriptions.all, "invoices", businessId ?? "current"] as const,
+  },
+  approvals: {
+    all: ["approvals"] as const,
+    requests: (params?: Record<string, unknown>) => [...queryKeys.approvals.all, "requests", params ?? {}] as const,
+    request: (id: string) => [...queryKeys.approvals.all, "request", id] as const,
+    policies: () => [...queryKeys.approvals.all, "policies"] as const,
+  },
+  ledger: {
+    all: ["ledger"] as const,
+    accounts: () => [...queryKeys.ledger.all, "accounts"] as const,
+    entries: (params?: Record<string, unknown>) => [...queryKeys.ledger.all, "entries", params ?? {}] as const,
+    trialBalance: (params?: Record<string, unknown>) => [...queryKeys.ledger.all, "trial-balance", params ?? {}] as const,
+  },
+  admin: {
+    all: ["admin"] as const,
+    permissions: () => [...queryKeys.admin.all, "permissions"] as const,
+    roles: () => [...queryKeys.admin.all, "roles"] as const,
+    role: (id: string) => [...queryKeys.admin.all, "role", id] as const,
+    tenants: (params?: Record<string, unknown>) => [...queryKeys.admin.all, "tenants", params ?? {}] as const,
+    tenant: (id: string) => [...queryKeys.admin.all, "tenant", id] as const,
+    queuesHealth: () => [...queryKeys.admin.all, "queues-health"] as const,
+    supportGrants: () => [...queryKeys.admin.all, "support-grants"] as const,
+  },
+  sync: {
+    all: ["sync"] as const,
+    devices: () => [...queryKeys.sync.all, "devices"] as const,
+    device: (id: string) => [...queryKeys.sync.all, "device", id] as const,
+    status: () => [...queryKeys.sync.all, "status"] as const,
+  },
+  updates: {
+    all: ["updates"] as const,
+    check: (version: string, channel?: string) => [...queryKeys.updates.all, "check", version, channel ?? "default"] as const,
+    latest: () => [...queryKeys.updates.all, "latest"] as const,
+    releases: (params?: Record<string, unknown>) => [...queryKeys.updates.all, "releases", params ?? {}] as const,
+  },
 } as const;

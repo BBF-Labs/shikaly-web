@@ -4,10 +4,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { queryKeys } from "@/lib";
 import {
+  createBranchRequest,
+  createBusinessRequest,
   getBranchesRequest,
   getBusinessesRequest,
+  getBusinessRequest,
   saveStoreSetupRequest,
 } from "@/services/tenancy.service";
+import type { ICreateBranchRequest, ICreateBusinessRequest } from "@/interface";
 
 /** The businesses the signed-in person belongs to. */
 export function useBusinessesQuery(enabled = true) {
@@ -18,12 +22,45 @@ export function useBusinessesQuery(enabled = true) {
   });
 }
 
+/** Reads a single business and its branches by ID. */
+export function useBusinessQuery(businessId: string, enabled = true) {
+  return useQuery({
+    queryKey: [...queryKeys.tenancy.all, "business", businessId],
+    queryFn: () => getBusinessRequest(businessId),
+    enabled: enabled && !!businessId,
+  });
+}
+
 /** One business's branches; idle until a business is chosen. */
 export function useBranchesQuery(businessId: string) {
   return useQuery({
     queryKey: queryKeys.tenancy.branches(businessId),
     queryFn: () => getBranchesRequest(businessId),
     enabled: !!businessId,
+  });
+}
+
+/** Creates a new business tenant and provisioned starter store. */
+export function useCreateBusinessMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: ICreateBusinessRequest) => createBusinessRequest(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.all });
+    },
+  });
+}
+
+/** Adds a new branch location to an existing business. */
+export function useCreateBranchMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ businessId, data }: { businessId: string; data: ICreateBranchRequest }) =>
+      createBranchRequest(businessId, data),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.branches(variables.businessId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.all });
+    },
   });
 }
 
