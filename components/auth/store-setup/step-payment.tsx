@@ -149,7 +149,7 @@ export function StoreSetupPaymentStep({
                       isSelected ? "bg-white/10 text-white" : "bg-[#f1eee8] text-[#10251b]"
                     )}
                   >
-                    <Icon className="size-4 stroke-[2]" />
+                    <Icon className="size-4 stroke-2" />
                   </span>
                   <div>
                     <b className="font-bold text-sm leading-tight block">{mode.title}</b>

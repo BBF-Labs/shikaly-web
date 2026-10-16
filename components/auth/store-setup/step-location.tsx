@@ -172,7 +172,7 @@ export function StoreSetupLocationStep({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <span className="size-10 sm:size-11 rounded-xl bg-[#f15a24] text-white grid place-items-center shrink-0">
-              <Receipt className="w-5 h-5 stroke-[2]" />
+              <Receipt className="w-5 h-5 stroke-2" />
             </span>
             <div>
               <div className="flex items-center gap-2 mb-0.5">
