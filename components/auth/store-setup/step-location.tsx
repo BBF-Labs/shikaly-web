@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, ChevronDown, MapPin, Receipt } from "lucide-react";
+import { ArrowLeftRight, MapPin, Receipt } from "lucide-react";
 import React from "react";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 
@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import type { ICountry, ICurrency } from "@/interface";
 import { CURRENCY_SYMBOLS, type getExchangeRateSummary, type StoreSetupValues } from "@/lib";
 
-import { CITY_EXAMPLES, COUNTRY_META } from "./constants";
+import { CITY_EXAMPLES } from "./constants";
 
 export interface StoreSetupLocationStepProps {
   register: UseFormRegister<StoreSetupValues>;
@@ -188,7 +188,7 @@ export function StoreSetupLocationStep({
           </div>
 
           {/* Statutory Tax Box */}
-          <div className="bg-black/30 border border-white/10 rounded-xl px-3.5 py-2.5 flex flex-col gap-1 sm:min-w-[210px] sm:text-right">
+          <div className="bg-black/30 border border-white/10 rounded-xl px-3.5 py-2.5 flex flex-col gap-1 sm:min-w-52.5 sm:text-right">
             <div className="flex sm:justify-end items-center gap-2">
               <span className="text-[11px] font-medium text-[#cfe0d6]">
                 Statutory tax defaults

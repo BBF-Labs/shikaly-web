@@ -167,7 +167,7 @@ export function PayoutsView({
       {/* Top Grid: Ready to withdraw + Right Stats */}
       <div className="grid lg:grid-cols-[1.6fr_1fr] gap-5 mb-2">
         {/* Wallet / Amount Card: matching reference UI with signature orange hard shadow and dual concentric curves */}
-        <Card variant="balance" className="p-7 md:p-8 flex flex-col justify-between min-h-[300px]">
+        <Card variant="balance" className="p-7 md:p-8 flex flex-col justify-between min-h-75">
           {/* Two concentric curves at the top-right: one orange, one white */}
           <span
             className="pointer-events-none absolute rounded-full border-[1.5px] border-white/70"
@@ -192,7 +192,7 @@ export function PayoutsView({
           </div>
 
           <div className="relative z-10 mt-auto pt-6 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-sm flex-1 min-w-[200px] text-white/85 leading-relaxed">
+            <p className="text-sm flex-1 min-w-50 text-white/85 leading-relaxed">
               Next payout tomorrow to{" "}
               <a
                 href="#settlement"

@@ -8,7 +8,6 @@ import {
   Search,
   X,
 } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
 
 import type { TMembershipRole } from "@/interface";
@@ -457,7 +456,7 @@ export function InventoryView({
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-bold text-lg">Stocktake · Shelf A (Pain relief)</h3>
-              <p className="text-sm text-[var(--muted)]">
+              <p className="text-sm text-muted">
                 Enter physical counts. Variances post as adjustments after approval.
               </p>
             </div>

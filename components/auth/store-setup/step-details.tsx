@@ -193,7 +193,7 @@ export function StoreSetupDetailsStep({
                 placeholder={phoneRule?.example ?? "24 123 4567"}
                 className={cn(
                   "w-full bg-white",
-                  currentCountryObj?.flag ? "pl-22 sm:pl-[5.75rem]" : "pl-16 sm:pl-[4.5rem]"
+                  currentCountryObj?.flag ? "pl-22 sm:pl-23" : "pl-16 sm:pl-18"
                 )}
                 {...register("phone")}
                 onChange={(e) => {

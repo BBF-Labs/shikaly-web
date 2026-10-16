@@ -1,7 +1,6 @@
 "use client";
 
 import { LoaderCircle, MonitorSmartphone } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { BranchBadge } from "@/components/dashboard";
