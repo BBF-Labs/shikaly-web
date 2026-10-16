@@ -1,0 +1,134 @@
+# UI and Component Standards
+
+Governs: `components/**`, `app/**`, and any file rendering markup or styling.
+
+---
+
+## 1. Golden Rule: Never Use Native HTML Elements When a UI Primitive Exists
+
+If a component exists under `@/components/ui/`, you **MUST** use it. Do not write raw, unstyled, or ad-hoc styled native HTML elements (`<button>`, `<input>`, `<select>`, modal overlay `<div>`s, floating toast banners, etc.).
+
+### Buttons & Interactive Links
+- **Always** use `Button` or `ButtonLink` from `@/components/ui/button`.
+- **Never** write:
+  - `<button className="px-4 py-2 bg-green-600 ...">` ❌
+  - `<button type="submit">` ❌
+  - `<button onClick={onClose} className="absolute top-2 right-2">✕</button>` ❌
+  - `<Link href="..." className="btn btn-primary">` ❌
+  - `<a href="..." className="...">` for in-app navigation ❌
+- **Correct usage**:
+  - `<Button variant="forest" size="sm" onClick={handleSave}>Save</Button>`
+  - `<Button variant="outline" size="sm" onClick={onClose}><X className="size-4" aria-hidden="true" /><span className="sr-only">Close</span></Button>`
+  - `<ButtonLink href={ROUTES.SHIFTS} variant="outline" size="sm"><Calendar className="size-3.5" aria-hidden="true" /><span>Shifts</span></ButtonLink>`
+- **Button Variants**:
+  - `forest`: Primary brand CTA (dark green, 3D tactile elevation).
+  - `ember`: High-emphasis accent action or alert CTA (coral orange).
+  - `outline`: Secondary actions, filters, navigation links, and standard toolbar buttons.
+  - `secondary`: Subdued background action.
+  - `ghost`: Borderless, low-visual-weight interactive targets (e.g. table row actions).
+  - `destructive` / `danger`: Irreversible destructive actions (delete, void, cancel).
+  - `link`: Inline text link styling with button accessibility.
+- **Tactile 3D Feel**: Standard interactive buttons incorporate physical press-depth:
+  `shadow-[2px_2px_0_var(--color-charcoal)] hover:translate-y-[-1px] active:translate-y-[1px] active:shadow-none`.
+
+### Form Controls & Inputs
+- **Text & Search Inputs**: Always use `Input` from `@/components/ui/input`.
+  - Supports `leftIcon` and `rightIcon` props (e.g. `leftIcon={<Search className="size-4" />}`).
+  - Always link with an accessible `<label>` using `htmlFor` and a generated `useId()`.
+- **Password Fields**: Always use `PasswordInput` from `@/components/ui/password-input` (handles visibility toggle and ARIA attributes).
+- **Select Dropdowns**: Always use `Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem` from `@/components/ui/select`. Never use native `<select>`.
+
+### Containers, Cards & Modals
+- **Cards**: Use `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter` from `@/components/ui/card`.
+- **KPI Metrics**: Use `KpiCard` from `@/components/ui/kpi-card` for dashboard summary metrics.
+- **Selectable Options / Configuration Tiles**: Use `OptionCard` from `@/components/ui/option-card`.
+- **Modals & Dialogs**: Always use Radix-backed `Dialog`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter` from `@/components/ui/dialog`.
+  - Never roll custom modal overlays (`<div className="fixed inset-0 bg-black/60 ...">`).
+- **Drawers & Slide-overs**: Use `Sheet`, `SheetContent`, `SheetHeader`, `SheetTitle` from `@/components/ui/sheet`.
+- **Context Menus & Popovers**: Use `DropdownMenu` from `@/components/ui/dropdown-menu` and `Popover` from `@/components/ui/popover`.
+- **Toasts & Feedback**: Always use `toast.success()`, `toast.error()`, `toast.info()`, `toast.warning()` from `"sonner"` (configured with `@/components/ui/sonner`). Never create ad-hoc floating alert banners with `setTimeout`.
+
+---
+
+## 2. Component Import Rules
+
+1. **NO Barrel File for `components/ui/`**:
+   - Directly import each primitive: `import { Button } from "@/components/ui/button";`.
+   - Never create `components/ui/index.ts` and never write `import { Button } from "@/components/ui";`. This is strictly enforced by architecture tests (`no component ui barrel file`).
+2. **Domain Barrels**:
+   - Domain directories (`components/auth`, `components/dashboard`, `components/pos`, `components/tables`, `components/compliance`, `components/layout`) **must** be imported via their domain barrel:
+     `import { StaffShiftsView } from "@/components/dashboard";`
+3. **Class Name Merger**:
+   - Always `import { cn } from "@/lib/utils";`. Never import from `"cn"` or `"clsx"` directly.
+
+---
+
+## 3. Color Tokens & Theme Architecture
+
+### No Arbitrary or Raw Tailwind Color Classes
+Do **not** use arbitrary Tailwind utility colors (`bg-zinc-950`, `bg-zinc-900`, `text-amber-500`, `bg-slate-800`, `bg-gray-100`, `text-blue-600`) or hardcoded hex strings in components.
+
+Always use the design system tokens:
+- **Brand Tokens**:
+  - `forest` (`#0e3022`), `forest-dark` (`#092218`), `forest-light` (`#1b4d38`)
+  - `mint` (`#93e2bb`), `mint-ink` (`#0c3624`)
+  - `charcoal` (`#10251b`), `charcoal-dark` (`#0a1711`)
+  - `sand` (`#fcfbf7`), `sand-light` (`#f5f2eb`), `cream` (`#fdfbf7`)
+  - `ember` (`#ff6b4a`), `ember-dark` (`#e55333`)
+  - `stone` (`#6b7a70`), `stone-light` (`#a4b0a7`)
+- **Semantic CSS Variable Tokens**:
+  - `bg-background`, `text-foreground`
+  - `bg-card`, `text-card-foreground`
+  - `border-border`
+  - `bg-muted`, `text-muted-foreground`
+  - `bg-accent`, `text-accent-foreground`
+  - `bg-destructive`, `text-destructive-foreground`
+
+### Theme Split: Auth Screens vs Dashboard & POS
+1. **Account / Auth Screens (`app/(auth)/**`, `components/auth/**`)**:
+   - Use their dedicated light palette (`sand`, `forest`, `mint`, `ember`, `charcoal`, `stone`).
+   - Must **remain light** regardless of system or user dark mode preferences.
+   - Built with `components/auth/` components, preserving the zero-scroll single-viewport layout.
+2. **Dashboard & POS Screens (`app/(dashboard)/**`, `app/(pos)/**`)**:
+   - Must fully support **both Light and Dark themes** using semantic tokens.
+   - Always pair light surfaces with dark variants:
+     `bg-white dark:bg-card border-stone/15 dark:border-border text-charcoal dark:text-foreground`.
+   - Never write bare `bg-white` or `text-black` without dark mode counterparts in dashboard or POS screens.
+
+---
+
+## 4. Typography & Hierarchy
+
+- **Display & Headings**: `font-display` (Bricolage Grotesque) or `font-heading`.
+- **Body & Controls**: `font-body` (DM Sans / Inter).
+- **Monospace & Numbers**: `font-mono` / `mono` for currency, barcodes, transaction IDs, quantities, Kiosk PINs, and timestamps.
+- **Hierarchy Structure**:
+  - Exactly one `<h1>` per page.
+  - Section headers use `<Eyebrow>` to provide domain context before the title.
+  - Subtext uses `text-stone dark:text-muted-foreground text-sm`.
+
+---
+
+## 5. Micro-Interactions, Motion & States
+
+- **Loading States**:
+  - Buttons undergoing asynchronous mutation must display `<Loader2 className="size-4 animate-spin" />` and set `disabled={isLoading}`.
+  - Data containers loading initial data must use skeletons (`Skeleton` from `@/components/ui/skeleton`), never jarring blank white spaces.
+- **Empty States**:
+  - Data tables and list cards must provide an informative empty state with a Lucide icon tile, clear title, and action button.
+- **Disabled State**:
+  - Standard `disabled:opacity-50 disabled:pointer-events-none`.
+
+---
+
+## 6. Accessibility (A11y) Standards
+
+- **Interactive Element Labels**:
+  - Every icon-only button must have an explicit `aria-label` or `<span className="sr-only">`.
+- **Decorative Elements**:
+  - All Lucide icons used alongside text must specify `aria-hidden="true"`.
+- **Form Associations**:
+  - Every form input must have a linked `<label htmlFor={id}>` where `id` is generated with `useId()`.
+- **Keyboard Navigation**:
+  - All interactive elements must maintain clear focus rings:
+    `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`.

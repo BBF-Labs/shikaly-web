@@ -34,14 +34,6 @@ export interface IBusinessMembership {
   email?: string | null;
 }
 
-export interface IBranch {
-  id: string;
-  name: string;
-  is_main: boolean;
-  region: string | null;
-  digital_address: string | null;
-}
-
 /** `PUT /v1/businesses/{business}`: the sign-up's store setup step. */
 export interface IStoreSetupRequest {
   country_code: string;

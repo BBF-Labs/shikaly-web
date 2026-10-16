@@ -44,6 +44,7 @@ shikaly-web/
 3. **Table State in URL**: Search queries, filters, and pagination are stored in URL search parameters via `nuqs` and `useTableUrlState` so URLs remain shareable and state survives page reload.
 4. **Offline Queue with Idempotency**: Offline writes (sales, shifts) queue in local storage with client-generated UUID idempotency keys before sync (SRS-SYN-FR-003, SRS-SYN-FR-007).
 5. **No Floating Point Money**: Monetary values are displayed from integer pesewas (`minor units`) divided by 100 for display (e.g. `1050 pesewas -> GHS 10.50`). Never do math with raw floats.
+6. **UI Primitives are Mandatory**: Native `<button>`, `<input>`, `<select>`, and custom modal overlays are strictly prohibited when a primitive exists under `components/ui/` (`Button`, `Input`, `Select`, `Dialog`, etc.). See [`.ai/rules/ui.md`](ui.md) for full design system and styling standards.
 
 ### Account screens (`app/(auth)/**`, `components/auth/`)
 
