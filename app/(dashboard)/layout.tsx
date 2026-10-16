@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 import {
   BranchBadge,
-  BranchSwitcher,
+  BranchBusinessSwitcher,
   DashboardLoadError,
   DashboardShell,
   DashboardSkeleton,
@@ -117,22 +117,51 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   const branchList = branches.data ?? [];
-  const branchControl = isBranchBound(membership) ? (
-    <BranchBadge branchName={branchList.find((branch) => branch.id === branchId)?.name ?? "Your branch"} />
-  ) : (
-    <BranchSwitcher
+  const membershipList = memberships ?? [];
+
+  const handleSelectBusiness = (newBusinessId: string) => {
+    if (newBusinessId === businessId) return;
+    setBusinessId(newBusinessId);
+    setBranchId(SCOPE_ALL_VALUE);
+    queryClient.invalidateQueries();
+  };
+
+  const branchControl = (
+    <BranchBusinessSwitcher
+      business={membership}
+      businesses={membershipList}
       branches={branchList}
       activeBranchId={branchId}
-      onSelect={setBranchId}
+      onSelectBranch={setBranchId}
+      onSelectBusiness={handleSelectBusiness}
       allowAll={ALL_BRANCHES_ROLES.includes(membership.role)}
+      isBranchBound={isBranchBound(membership)}
+      onAddBranch={() => router.push(ROUTES.SETTINGS)}
+      variant="header"
+    />
+  );
+
+  const sidebarBranchControl = (
+    <BranchBusinessSwitcher
+      business={membership}
+      businesses={membershipList}
+      branches={branchList}
+      activeBranchId={branchId}
+      onSelectBranch={setBranchId}
+      onSelectBusiness={handleSelectBusiness}
+      allowAll={ALL_BRANCHES_ROLES.includes(membership.role)}
+      isBranchBound={isBranchBound(membership)}
+      onAddBranch={() => router.push(ROUTES.SETTINGS)}
+      variant="sidebar"
     />
   );
 
   return (
     <DashboardShell
       businessName={membership.name}
-      canSwitchBusiness={(memberships?.length ?? 0) > 1}
+      canSwitchBusiness={membershipList.length > 1}
       branchControl={branchControl}
+      sidebarBranchControl={sidebarBranchControl}
       userName={profile.data?.name ?? "Your account"}
       userContact={profile.data?.email ?? profile.data?.phone}
       role={membership.role}

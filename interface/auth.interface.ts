@@ -132,3 +132,29 @@ export interface IProfile {
   authorities: IAuthority[];
   created_at: string | null;
 }
+
+export interface IPasskeyOptionsResponse {
+  challenge_ticket: string;
+  options: Record<string, unknown>;
+}
+
+export interface IPasskeyLoginRequest {
+  challenge_ticket: string;
+  credential: unknown;
+  device_id?: string | null;
+}
+
+export interface IPasskeyRegisterRequest {
+  challenge_ticket: string;
+  name: string;
+  credential: unknown;
+}
+
+export interface IPasskeyItem {
+  id: string;
+  name: string;
+  credential_id: string;
+  last_used_at: string | null;
+  created_at: string | null;
+}
+

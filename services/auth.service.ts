@@ -3,6 +3,10 @@ import type {
   IAuthTokens,
   ICashierPinLoginRequest,
   IMfaChallengeRequest,
+  IPasskeyItem,
+  IPasskeyLoginRequest,
+  IPasskeyOptionsResponse,
+  IPasskeyRegisterRequest,
   IRegisterRequest,
   IRegisterResult,
   ILoginRequest,
@@ -10,7 +14,7 @@ import type {
   IVerificationSendRequest,
   TLoginResult,
 } from "@/interface";
-import { AUTH_ENDPOINTS } from "@/lib";
+import { AUTH_ENDPOINTS, IDENTITY_ENDPOINTS } from "@/lib";
 import Axios from "@/utils/axios";
 
 /** `POST /v1/auth/login` — tokens, or an MFA ticket when a second step is needed. */
@@ -58,3 +62,51 @@ export async function mfaPasskeyOptionsRequest(mfaTicket: string): Promise<unkno
   });
   return res.data.data;
 }
+
+/** `POST /v1/auth/passkey/options` — public options for direct passkey login. */
+export async function passkeyOptionsRequest(
+  identifier?: string,
+): Promise<IPasskeyOptionsResponse> {
+  const res = await Axios.post<IApiEnvelope<IPasskeyOptionsResponse>>(
+    AUTH_ENDPOINTS.passkeyOptions,
+    identifier ? { identifier } : {},
+  );
+  return res.data.data;
+}
+
+/** `POST /v1/auth/passkey/login` — direct passkey sign-in. */
+export async function passkeyLoginRequest(body: IPasskeyLoginRequest): Promise<IAuthTokens> {
+  const res = await Axios.post<IApiEnvelope<IAuthTokens>>(AUTH_ENDPOINTS.passkeyLogin, body);
+  return res.data.data;
+}
+
+/** `GET /v1/me/passkeys` — list current user's enrolled passkeys. */
+export async function listPasskeysRequest(): Promise<IPasskeyItem[]> {
+  const res = await Axios.get<IApiEnvelope<IPasskeyItem[]>>(IDENTITY_ENDPOINTS.passkeys);
+  return res.data.data;
+}
+
+/** `POST /v1/me/passkeys/options` — registration options for current user. */
+export async function passkeyRegistrationOptionsRequest(): Promise<IPasskeyOptionsResponse> {
+  const res = await Axios.post<IApiEnvelope<IPasskeyOptionsResponse>>(
+    IDENTITY_ENDPOINTS.passkeyOptions,
+  );
+  return res.data.data;
+}
+
+/** `POST /v1/me/passkeys` — completes registration. */
+export async function registerPasskeyRequest(
+  body: IPasskeyRegisterRequest,
+): Promise<IPasskeyItem> {
+  const res = await Axios.post<IApiEnvelope<IPasskeyItem>>(
+    IDENTITY_ENDPOINTS.passkeys,
+    body,
+  );
+  return res.data.data;
+}
+
+/** `DELETE /v1/me/passkeys/{id}` — removes a passkey. */
+export async function deletePasskeyRequest(id: string): Promise<void> {
+  await Axios.delete<IApiEnvelope<null>>(IDENTITY_ENDPOINTS.passkey(id));
+}
+

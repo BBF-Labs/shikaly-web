@@ -1,9 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { Suspense, useMemo } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
 import { DashboardHome, type ISetupTask, type ITodaySummary, type TQuickActionId } from "@/components/dashboard";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { TMembershipRole } from "@/interface";
@@ -64,12 +66,27 @@ function greetingFor(hour: number): string {
   return "Good evening";
 }
 
-/**
- * Journey 1, screen 4: the owner lands on a dashboard that already lets them sell. The group layout
- * has resolved the business and branch before this renders.
- */
 export default function DashboardPage() {
+  return (
+    <Suspense fallback={null}>
+      <DashboardPageContent />
+    </Suspense>
+  );
+}
+
+/**
+ * Journey 1, screen 4:
+ * When a business/branch is fresh (nothing sold yet / checklist incomplete):
+ * renders Screen 1 (Fresh store onboarding, welcome card, 4 quick action cards, setup checklist).
+ *
+ * When the business has data or completed the checklist:
+ * renders Screen 2 (Active analytics dashboard with KPIs, sales trend, payment methods, low stock).
+ */
+function DashboardPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const urlView = searchParams.get("view");
+
   const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
   const businesses = useBusinessesQuery();
@@ -83,6 +100,70 @@ export default function DashboardPage() {
       ? "All branches"
       : (branches.data?.find((branch) => branch.id === branchId)?.name ?? "This branch");
   const now = new Date();
+
+  // Persist completed tasks per business and branch
+  const checklistStorageKey = `sk_checklist_${businessId ?? "default"}_${branchId ?? "default"}`;
+  const [completedTaskIds, setCompletedTaskIds] = useLocalStorage<string[]>(
+    checklistStorageKey,
+    [],
+  );
+
+  // Persist view mode ("fresh" | "active") per business and branch
+  const modeStorageKey = `sk_dash_mode_${businessId ?? "default"}_${branchId ?? "default"}`;
+  const [persistedMode, setPersistedMode] = useLocalStorage<"fresh" | "active" | null>(
+    modeStorageKey,
+    null,
+  );
+
+  // Compute tasks with active completion status
+  const tasks: ISetupTask[] = useMemo(() => {
+    const doneSet = new Set(completedTaskIds ?? []);
+    return SETUP_TASKS.map((task) => ({
+      ...task,
+      done: doneSet.has(task.id),
+    }));
+  }, [completedTaskIds]);
+
+  const allTasksDone = tasks.length > 0 && tasks.every((t) => t.done);
+
+  // Determine if Screen 1 (fresh onboarding) or Screen 2 (active analytics) is shown:
+  // 1. URL search parameter (?view=fresh or ?view=active) takes top precedence
+  // 2. User's explicit manual view choice in localStorage takes second precedence
+  // 3. Otherwise: if all checklist tasks are done, show active; otherwise show fresh!
+  const isFresh =
+    urlView === "fresh"
+      ? true
+      : urlView === "active"
+        ? false
+        : persistedMode === "fresh"
+          ? true
+          : persistedMode === "active"
+            ? false
+            : !allTasksDone;
+
+  const handleToggleTaskDone = (taskId: string) => {
+    const current = completedTaskIds ?? [];
+    const isAlreadyDone = current.includes(taskId);
+    const next = isAlreadyDone
+      ? current.filter((id) => id !== taskId)
+      : [...current, taskId];
+
+    setCompletedTaskIds(next);
+
+    if (!isAlreadyDone && next.length === SETUP_TASKS.length) {
+      toast.success("All setup tasks complete! Welcome to your sales dashboard.");
+      setPersistedMode("active");
+    }
+  };
+
+  const handleToggleViewMode = (mode: "fresh" | "active") => {
+    setPersistedMode(mode);
+    if (mode === "active") {
+      toast.info("Viewing active sales analytics dashboard");
+    } else {
+      toast.info("Viewing fresh store onboarding & setup checklist");
+    }
+  };
 
   const handleTaskSelect = (taskId: string) => {
     switch (taskId) {
@@ -100,6 +181,16 @@ export default function DashboardPage() {
         break;
       case PAYOUTS_TASK_ID:
         router.push(ROUTES.PAYOUTS);
+        break;
+      case "reports":
+        router.push(ROUTES.REPORTS);
+        break;
+      case "adjust_stock":
+        router.push(ROUTES.INVENTORY);
+        break;
+      case "rotation":
+      case "rota":
+        router.push(ROUTES.SHIFTS);
         break;
       default:
         toast.info("Opening setup task...");
@@ -130,9 +221,12 @@ export default function DashboardPage() {
       scopeLabel={scopeLabel}
       role={membership?.role ?? "owner"}
       today={EMPTY_TODAY}
-      tasks={SETUP_TASKS}
+      tasks={tasks}
       showSetup={!!membership && SETUP_ROLES.includes(membership.role)}
       showPayouts={!!membership && PAYOUT_ROLES.includes(membership.role)}
+      isFresh={isFresh}
+      onToggleViewMode={handleToggleViewMode}
+      onToggleTaskDone={handleToggleTaskDone}
       onTaskSelect={handleTaskSelect}
       onQuickAction={handleQuickAction}
       onStartVerification={() => router.push(ROUTES.PAYOUTS)}

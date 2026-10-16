@@ -34,6 +34,10 @@ export const ROUTES = {
   PAYOUTS: "/dashboard/payouts",
   /** The payouts verification wizard (Journey 4). */
   PAYOUTS_VERIFY: "/dashboard/payouts/verify",
+  /** Business compliance & KYC verification (§21.8, Journey 4). */
+  COMPLIANCE: "/dashboard/compliance",
+  /** Compliance verification wizard. */
+  COMPLIANCE_VERIFY: "/dashboard/compliance/verify",
   /** C1: the till's PIN keypad (the kiosk lock screen). */
   CASHIER_PIN_SIGN_IN: "/login/pin",
   /** An owner or manager pairs this browser as a till. */
@@ -50,10 +54,18 @@ export const ROUTES = {
   INVENTORY: "/dashboard/inventory",
   /** Store settings: tax, receipts, devices, plan. */
   SETTINGS: "/dashboard/settings",
-  /** Staff roster, cashier PINs, and shift review. */
+  /** Staff roster, cashier PINs, and member invites. */
   STAFF: "/dashboard/staff",
+  /** Custom roles creation, user positions, and scope. */
+  ROLES: "/dashboard/roles",
+  /** Granular capabilities matrix across POS, inventory, staff, and financials. */
+  PERMISSIONS: "/dashboard/permissions",
+  /** Shift logs, cash drawer float reconciliations, and rotations. */
+  SHIFTS: "/dashboard/shifts",
   /** Sales and financial reports. */
   REPORTS: "/dashboard/reports",
+  /** App appearance and theme settings. */
+  APPEARANCE: "/dashboard/appearance",
   FORGOT_PASSWORD: "/forgot-password",
   CONTACT: "/#contact",
   WAITLIST: "#waitlist",
@@ -75,6 +87,8 @@ export const API_ERROR_CODES = {
   INVALID_STEP_UP_TICKET: "INVALID_STEP_UP_TICKET",
   /** Planned: `POST /v1/shifts/start` when this cashier already has an open shift. */
   SHIFT_ALREADY_OPEN: "SHIFT_ALREADY_OPEN",
+  /** When no active shift exists for the cashier/device on `GET /v1/shifts/current`. */
+  NO_ACTIVE_SHIFT: "NO_ACTIVE_SHIFT",
 } as const;
 
 /** Public contact & support info. */

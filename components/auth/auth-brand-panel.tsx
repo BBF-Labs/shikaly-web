@@ -28,19 +28,19 @@ export function AuthBrandPanel({ tone, eyebrow, title, children, className }: Au
   return (
     <section
       className={cn(
-        "flex h-full flex-col rounded-[1.75rem] p-6 text-white sm:p-10 lg:rounded-[2rem] lg:px-8 lg:py-7 xl:rounded-[2.25rem] xl:px-12 xl:py-10",
+        "relative flex h-full w-full min-w-0 flex-col overflow-hidden rounded-[1.75rem] p-6 text-white sm:p-10 lg:rounded-[2rem] lg:px-8 lg:py-7 xl:rounded-[2.25rem] xl:px-12 xl:py-10",
         colours.panel,
         className,
       )}
     >
       <BrandLockup inverse size="md" wrapperClassName="self-start shrink-0" />
 
-      <div className="mt-6 flex flex-col gap-3.5 sm:mt-10 lg:my-auto lg:gap-4 xl:gap-6 lg:py-2 xl:py-4">
+      <div className="mt-6 flex w-full min-w-0 flex-col gap-3.5 sm:mt-10 lg:my-auto lg:gap-4 xl:gap-6 lg:py-2 xl:py-4">
         <Eyebrow className={colours.eyebrow}>{eyebrow}</Eyebrow>
         <h2 className="max-w-xl font-display text-[1.75rem] leading-[1.08] font-extrabold tracking-tight text-balance sm:text-4xl lg:text-[2.25rem] xl:text-5xl lg:text-wrap">
           {title}
         </h2>
-        {children && <div className="mt-1 hidden md:block lg:mt-2 xl:mt-4">{children}</div>}
+        {children && <div className="mt-1 hidden w-full min-w-0 md:block lg:mt-2 xl:mt-4">{children}</div>}
       </div>
 
       <p className={cn("hidden font-body text-xs xl:text-sm lg:block shrink-0", colours.footer)}>

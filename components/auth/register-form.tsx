@@ -31,7 +31,8 @@ export interface RegisterFormProps {
   signInHref: string;
 }
 
-const FIELD_GRID = "grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:gap-4";
+const FIELD_GRID = "grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:gap-3 xl:gap-3.5";
+const INPUT_CLASS = "h-11 sm:h-12 lg:h-10.5 xl:h-11.5 text-sm sm:text-base";
 
 /**
  * The owner's sign-up: name, business, email, phone and a confirmed password, or Google.
@@ -82,23 +83,33 @@ export function RegisterForm({
         title={
           <span className="inline-flex items-center gap-2.5 sm:gap-3">
             Create your account
-            <SparkleIcon className="size-6 sm:size-8 lg:size-7 xl:size-8" />
+            <SparkleIcon className="size-6 sm:size-7 lg:size-6 xl:size-7" />
           </span>
         }
         description="Free to start. Sell for cash today, add card & MoMo anytime."
         descriptionClassName="w-full text-stone leading-relaxed"
       />
 
-      <GoogleButton href={googleHref} className="mt-5 h-12 sm:mt-6 sm:h-12.5 lg:mt-5 lg:h-12 xl:h-12.5 text-base" />
+      <GoogleButton
+        href={googleHref}
+        className="mt-4 sm:mt-6 lg:mt-3.5 xl:mt-5 h-11 text-[0.9375rem] sm:h-12 sm:text-base lg:h-10.5 xl:h-12"
+      />
 
-      <TextDivider className="my-3.5 sm:my-4">or sign up with your email</TextDivider>
+      <TextDivider className="my-2.5 sm:my-3.5 lg:my-2 xl:my-2.5 text-xs sm:text-sm">
+        or sign up with your email
+      </TextDivider>
 
-      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 sm:gap-4.5">
+      <form
+        noValidate
+        onSubmit={handleSubmit(onSubmit)}
+        className="flex flex-col gap-3 sm:gap-4 lg:gap-2.5 xl:gap-3.5"
+      >
         <FormField label="Full name" htmlFor="name" error={errors.name?.message}>
           <TextInput
             id="name"
             autoComplete="name"
             placeholder="Ama Mensah"
+            className={INPUT_CLASS}
             invalid={!!errors.name}
             {...register("name")}
           />
@@ -109,6 +120,7 @@ export function RegisterForm({
             id="businessName"
             autoComplete="organization"
             placeholder="Mensah Pharmacy"
+            className={INPUT_CLASS}
             invalid={!!errors.businessName}
             {...register("businessName")}
           />
@@ -122,6 +134,7 @@ export function RegisterForm({
               inputMode="email"
               autoComplete="email"
               placeholder="ama@mensahpharmacy.com"
+              className={INPUT_CLASS}
               invalid={!!errors.email}
               {...register("email")}
             />
@@ -133,6 +146,7 @@ export function RegisterForm({
               dialCode={dialCode}
               flag={flag}
               placeholder="24 123 4567"
+              className={INPUT_CLASS}
               invalid={!!errors.phone}
               {...register("phone")}
             />
@@ -146,6 +160,7 @@ export function RegisterForm({
               type="password"
               autoComplete="new-password"
               placeholder="At least 8 characters"
+              className={INPUT_CLASS}
               invalid={!!errors.password}
               {...register("password")}
             />
@@ -175,18 +190,19 @@ export function RegisterForm({
               type="password"
               autoComplete="new-password"
               placeholder="Type it again"
+              className={INPUT_CLASS}
               invalid={!!errors.passwordConfirmation}
               {...register("passwordConfirmation")}
             />
           </FormField>
         </div>
 
-        <PasswordStrengthMeter strength={scorePassword(password)} />
+        <PasswordStrengthMeter strength={scorePassword(password)} className="gap-1.5 py-0.5" />
 
         <p className="font-body text-xs leading-normal text-stone">
           By continuing you agree to our{" "}
-          <TextLink href="/terms">Terms</TextLink> &amp;{" "} {/* // * page not built yet */}
-          <TextLink href="/privacy">Privacy Policy</TextLink>. We&apos;ll send a 6-digit code to verify. {/* // * page not built yet */}
+          <TextLink href="/terms">Terms</TextLink> &amp;{" "} {/* // * */}
+          <TextLink href="/privacy">Privacy Policy</TextLink>. We&apos;ll send a 6-digit code to verify. {/* // * */}
         </p>
 
         <RequestErrorBanner error={error} />
@@ -201,8 +217,8 @@ export function RegisterForm({
         </PillButton>
       </form>
 
-      <PromptLine className="mt-4 text-xs sm:text-sm lg:mt-3">
-        Already have a BetaForge account? <TextLink href={signInHref}>Sign in</TextLink>
+      <PromptLine className="mt-3.5 sm:mt-5 lg:mt-3 xl:mt-4 text-xs sm:text-sm">
+        Already have a Shikaly account? <TextLink href={signInHref}>Sign in</TextLink>
       </PromptLine>
     </div>
   );
