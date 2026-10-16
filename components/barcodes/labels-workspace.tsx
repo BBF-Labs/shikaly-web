@@ -532,7 +532,7 @@ function LayoutGlyph({ layoutId, active }: { layoutId: TLabelLayoutId; active: b
           <span
             key={index}
             className={cn(
-              "size-2 rounded-[2px] transition-colors shadow-2xs",
+              "size-2 rounded-xs transition-colors shadow-2xs",
               active ? (index < 9 ? "bg-ember" : "bg-ember/35") : "bg-charcoal/25",
             )}
           />
