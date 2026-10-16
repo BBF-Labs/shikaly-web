@@ -14,6 +14,7 @@ import {
   ScanBarcode,
   Settings,
   Shield,
+  ShieldAlert,
   ShieldCheck,
   ShoppingCart,
   Tag,
@@ -156,6 +157,16 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         label: "Appearance",
         icon: Palette,
         href: ROUTES.APPEARANCE,
+      },
+    ],
+  },
+  {
+    label: "Platform",
+    items: [
+      {
+        label: "Platform Admin",
+        icon: ShieldAlert,
+        href: ROUTES.ADMIN,
       },
     ],
   },

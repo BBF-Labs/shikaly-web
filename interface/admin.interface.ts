@@ -30,3 +30,50 @@ export interface IUpdateRoleRequest {
 export type TRole = unknown[];
 
 // </api:types>
+
+export interface IAdminTenant {
+  id: string;
+  name: string;
+  business_code: string;
+  category: string;
+  country_code: string;
+  base_currency: string;
+  status: "active" | "suspended" | "pending" | string;
+  plan_code?: string;
+  verification_status?: string | { status: string };
+  device_count?: number;
+  branch_count?: number;
+  suspension?: {
+    reason?: string;
+    suspended_at?: string;
+    suspended_by?: string;
+  } | null;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface IAdminQueueHealth {
+  status: "healthy" | "degraded" | string;
+  redis_connected: boolean;
+  database_connected: boolean;
+  failed_jobs_count: number;
+  queues: Record<string, number>;
+  checked_at: string;
+}
+
+export interface IAdminSupportGrant {
+  id: string;
+  business_id: string;
+  business_name?: string;
+  platform_user_id: string;
+  reason: string;
+  approval_id: string;
+  owner_consent_at?: string | null;
+  starts_at: string;
+  expires_at: string;
+  revoked_at?: string | null;
+  is_active: boolean;
+  is_revoked: boolean;
+  is_expired: boolean;
+  created_at: string;
+}

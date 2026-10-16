@@ -22,6 +22,7 @@ import {
 } from "@/services/admin.service";
 import type {
   ICreateRoleRequest,
+  ICreateSupportGrantRequest,
   IListAdminTenantParams,
   IReactivateTenantRequest,
   ISuspendTenantRequest,
@@ -166,7 +167,7 @@ export function useAdminSupportGrantsQuery() {
 export function useCreateAdminSupportGrantMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: unknown) => createAdminSupportGrantRequest(data),
+    mutationFn: (data: ICreateSupportGrantRequest) => createAdminSupportGrantRequest(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.supportGrants() });
     },

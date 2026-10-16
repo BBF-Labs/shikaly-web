@@ -79,4 +79,12 @@ export { ShiftsRotationView } from "./shifts-rotation-view";
 export type { ShiftsRotationViewProps } from "./shifts-rotation-view";
 export { ProfileView } from "./profile-view";
 export type { ProfileViewProps, TProfileTab } from "./profile-view";
+export { AdminOverviewView } from "./admin-overview-view";
+export type { AdminOverviewViewProps, TAdminTab } from "./admin-overview-view";
+export { AdminTenantsCard } from "./admin-tenants-card";
+export type { AdminTenantsCardProps } from "./admin-tenants-card";
+export { AdminQueueHealthCard } from "./admin-queue-health-card";
+export type { AdminQueueHealthCardProps } from "./admin-queue-health-card";
+export { AdminSupportGrantsCard } from "./admin-support-grants-card";
+export type { AdminSupportGrantsCardProps } from "./admin-support-grants-card";
 

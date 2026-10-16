@@ -1,6 +1,10 @@
 import type {
+  IAdminQueueHealth,
+  IAdminSupportGrant,
+  IAdminTenant,
   IApiEnvelope,
   ICreateRoleRequest,
+  ICreateSupportGrantRequest,
   IListAdminTenantParams,
   IReactivateTenantRequest,
   ISuspendTenantRequest,
@@ -56,16 +60,16 @@ export async function syncAdminRolePermissionsRequest(
 }
 
 /** `GET /v1/admin/tenants` — lists tenant businesses for platform administration. */
-export async function listAdminTenantsRequest(params: IListAdminTenantParams = {}): Promise<unknown[]> {
-  const res = await Axios.get<IApiEnvelope<unknown[]>>(ADMIN_ENDPOINTS.tenants, {
+export async function listAdminTenantsRequest(params: IListAdminTenantParams = {}): Promise<IAdminTenant[]> {
+  const res = await Axios.get<IApiEnvelope<IAdminTenant[]>>(ADMIN_ENDPOINTS.tenants, {
     params,
   });
-  return unwrapArray(res.data);
+  return unwrapArray<IAdminTenant>(res.data, "tenants");
 }
 
 /** `GET /v1/admin/tenants/{id}` — retrieves platform tenant profile and metrics. */
-export async function getAdminTenantRequest(tenantId: string): Promise<unknown> {
-  const res = await Axios.get<IApiEnvelope<unknown>>(ADMIN_ENDPOINTS.tenant(tenantId));
+export async function getAdminTenantRequest(tenantId: string): Promise<IAdminTenant> {
+  const res = await Axios.get<IApiEnvelope<IAdminTenant>>(ADMIN_ENDPOINTS.tenant(tenantId));
   return res.data.data;
 }
 
@@ -82,25 +86,26 @@ export async function reactivateAdminTenantRequest(tenantId: string, data: IReac
 }
 
 /** `GET /v1/admin/queues/health` — checks Horizon queue worker health and pending jobs. */
-export async function getAdminQueuesHealthRequest(): Promise<unknown> {
-  const res = await Axios.get<IApiEnvelope<unknown>>(ADMIN_ENDPOINTS.queuesHealth);
+export async function getAdminQueuesHealthRequest(): Promise<IAdminQueueHealth> {
+  const res = await Axios.get<IApiEnvelope<IAdminQueueHealth>>(ADMIN_ENDPOINTS.queuesHealth);
   return res.data.data;
 }
 
 /** `GET /v1/admin/support-grants` — lists active cross-tenant support sessions. */
-export async function listAdminSupportGrantsRequest(): Promise<unknown[]> {
-  const res = await Axios.get<IApiEnvelope<unknown[]>>(ADMIN_ENDPOINTS.supportGrants);
-  return unwrapArray(res.data);
+export async function listAdminSupportGrantsRequest(): Promise<IAdminSupportGrant[]> {
+  const res = await Axios.get<IApiEnvelope<IAdminSupportGrant[]>>(ADMIN_ENDPOINTS.supportGrants);
+  return unwrapArray<IAdminSupportGrant>(res.data, "grants");
 }
 
 /** `POST /v1/admin/support-grants` — initiates a timed support session into a tenant. */
-export async function createAdminSupportGrantRequest(data: unknown): Promise<unknown> {
-  const res = await Axios.post<IApiEnvelope<unknown>>(ADMIN_ENDPOINTS.supportGrants, data);
+export async function createAdminSupportGrantRequest(data: ICreateSupportGrantRequest): Promise<IAdminSupportGrant> {
+  const res = await Axios.post<IApiEnvelope<IAdminSupportGrant>>(ADMIN_ENDPOINTS.supportGrants, data);
   return res.data.data;
 }
 
 /** `POST /v1/admin/support-grants/{id}/revoke` — revokes active support staff access immediately. */
-export async function revokeAdminSupportGrantRequest(grantId: string): Promise<unknown> {
-  const res = await Axios.post<IApiEnvelope<unknown>>(ADMIN_ENDPOINTS.revokeSupportGrant(grantId));
+export async function revokeAdminSupportGrantRequest(grantId: string): Promise<IAdminSupportGrant> {
+  const res = await Axios.post<IApiEnvelope<IAdminSupportGrant>>(ADMIN_ENDPOINTS.revokeSupportGrant(grantId));
   return res.data.data;
 }
+
