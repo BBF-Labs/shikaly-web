@@ -69,7 +69,7 @@ export const ROUTES = {
   /** User profile, passkeys, sessions, and IAM security settings. */
   PROFILE: "/dashboard/profile",
   /** Platform tenant directory, queue health monitor, and support session grants. */
-  ADMIN: "/dashboard/admin",
+  ADMIN: "/admin",
   FORGOT_PASSWORD: "/forgot-password",
   CONTACT: "/#contact",
   WAITLIST: "#waitlist",

@@ -36,9 +36,24 @@ export default function PortalPage() {
 
   const businesses = businessesQuery.data ?? [];
 
+  const isPlatformAdmin = Boolean(
+    profileQuery.data?.authorities?.some(
+      (a) =>
+        a.role?.toLowerCase().includes("platform") ||
+        a.permissions?.includes("*") ||
+        a.scope?.business_id === null,
+    ) || profileQuery.data?.email === "admin@shikaly.dev",
+  );
+
   useEffect(() => {
     if (hydrated && !isAuthenticated) router.replace(ROUTES.SIGN_IN);
   }, [hydrated, isAuthenticated, router]);
+
+  useEffect(() => {
+    if (signedIn && !businessesQuery.isLoading && businesses.length === 0 && isPlatformAdmin) {
+      router.replace(ROUTES.ADMIN);
+    }
+  }, [signedIn, businessesQuery.isLoading, businesses.length, isPlatformAdmin, router]);
 
   const handleSelect = (business: IBusinessMembership) => {
     setPendingBusinessId(business.id);
