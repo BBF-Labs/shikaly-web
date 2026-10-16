@@ -2,17 +2,15 @@
 
 import { useRouter } from "next/navigation";
 
-import { PayoutsAccessDenied, PayoutsLoadError, PayoutsOverview, PayoutsSkeleton } from "@/components/compliance";
+import { PayoutsAccessDenied, PayoutsLoadError, PayoutsSkeleton } from "@/components/compliance";
+import { PayoutsView } from "@/components/dashboard";
 import { useComplianceStatusQuery } from "@/hooks/use-compliance";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import { describeRequestError, isForbiddenError, PAYOUTS, ROUTES, useScopeStore } from "@/lib";
 
-/** The wizard opened straight on the settlement account step, for changing it after approval. */
-const CHANGE_ACCOUNT_HREF = `${ROUTES.PAYOUTS_VERIFY}?step=settlement_account`;
-
 /**
- * Journey 4: Card & MoMo payouts. Shows where verification stands and what's live; selling never
- * waits on it. Owners and business admins only.
+ * Get paid (Payouts): Card and MoMo payout balances, recent settlement history,
+ * and settlement account configuration.
  */
 export default function PayoutsPage() {
   const router = useRouter();
@@ -35,11 +33,35 @@ export default function PayoutsPage() {
   }
   if (!compliance.data) return <PayoutsSkeleton />;
 
+  const isVerified =
+    compliance.data.status === "approved" ||
+    (compliance.data.status as string) === "verified";
+
+  if (isVerified) {
+    return <PayoutsView settlementAccount={compliance.data.settlement_account} />;
+  }
+
   return (
-    <PayoutsOverview
-      compliance={compliance.data}
-      onVerify={() => router.push(ROUTES.PAYOUTS_VERIFY)}
-      onChangeAccount={() => router.push(CHANGE_ACCOUNT_HREF)}
-    />
+    <div className="flex flex-col gap-6">
+      <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <p className="font-bold text-sm text-charcoal dark:text-foreground">
+            Business verification required for automated payouts
+          </p>
+          <p className="text-xs text-stone dark:text-muted-foreground mt-0.5">
+            Your verification status is currently &ldquo;{compliance.data.status.replace("_", " ")}&rdquo;. Submit documents in Compliance to unlock automated Paystack card and MoMo settlements.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => router.push(ROUTES.COMPLIANCE)}
+          className="rounded-xl bg-charcoal text-white dark:bg-foreground dark:text-background px-4 py-2 text-xs font-bold shrink-0 shadow-sm hover:opacity-90 transition-opacity"
+        >
+          Open Compliance
+        </button>
+      </div>
+
+      <PayoutsView settlementAccount={compliance.data.settlement_account} />
+    </div>
   );
 }
