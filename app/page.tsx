@@ -17,7 +17,7 @@ import {
 } from "@/components/landing";
 
 export const metadata: Metadata = {
-  title: "Shikaly — Sell more. Worry less. Grow every day.",
+  title: "Shikaly | Sell more. Worry less. Grow every day.",
   description:
     "One simple app for your sales, stock and money. It keeps working when the internet goes off, and tells you what's happening in every shop.",
 };

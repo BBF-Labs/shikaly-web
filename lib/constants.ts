@@ -97,7 +97,7 @@ export const API_ERROR_CODES = {
 
 /** Public contact & support info. */
 export const PUBLIC_INFO = {
-  SUPPORT_EMAIL: "hello@shikaly.com",
+  SUPPORT_EMAIL: "hello@shikaly.app",
   SITE_NAME: "Shikaly",
   SUITE_NAME: "BetaForge Business Suite",
   COMPANY_NAME: "BetaForge Labs",
