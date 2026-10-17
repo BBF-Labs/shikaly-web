@@ -114,7 +114,8 @@ export interface IPosLinePayload {
 
 /** `POST /v1/pos/cart/hold`. */
 export interface IPosHoldCartRequest {
-  label: string;
+  label?: string;
+  reason?: string;
   lines: (IPosLinePayload & { discount: TPosDiscount | null })[];
   cart_discount: TPosDiscount | null;
   total_minor: number;
@@ -128,6 +129,8 @@ export interface IPosHoldCartRequest {
 /** A held cart (`GET /v1/pos/cart/held`, `POST /v1/pos/cart/resume`). */
 export interface IPosHeldCart {
   id: string;
+  reference?: string;
+  reason?: string | null;
   label: string;
   lines: IPosHoldCartRequest["lines"];
   cart_discount: TPosDiscount | null;

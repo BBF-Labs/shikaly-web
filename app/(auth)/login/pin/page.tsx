@@ -14,6 +14,8 @@ import { useBusinessLookupQuery } from "@/hooks/use-devices";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { usePairedDevice } from "@/hooks/use-paired-device";
+import { useProfileQuery } from "@/hooks/use-profile";
+import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import {
   clearSessionQueries,
   describeRequestError,
@@ -84,14 +86,29 @@ export default function CashierPinPage() {
   const lockout = useCountdown();
   const startLockout = lockout.start;
 
-  // This is the lock screen: whoever was signed in on the till (an owner who just paired it, a
-  // cashier who pressed Lock) is signed out on arrival. Only on arrival, so a PIN unlock's own
-  // tokens aren't touched.
-  useEffect(() => {
-    if (!useAuthStore.getState().isAuthenticated) return;
-    useAuthStore.getState().clearAuth();
-    clearSessionQueries(queryClient);
-  }, [queryClient]);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const profile = useProfileQuery(hydrated && isAuthenticated);
+  const businesses = useBusinessesQuery(hydrated && isAuthenticated);
+
+  const handleManageTill = (event: React.MouseEvent) => {
+    event.preventDefault();
+    const isAuth = useAuthStore.getState().isAuthenticated;
+    if (!isAuth) {
+      router.push(`${ROUTES.SIGN_IN}?redirect=${encodeURIComponent(ROUTES.DEVICES)}`);
+      return;
+    }
+
+    const currentBusinessId = target?.businessId || device?.business_id;
+    const currentBusiness = businesses.data?.find((b) => b.id === currentBusinessId);
+    const role = currentBusiness?.role ?? (profile.data as { role?: string } | null | undefined)?.role ?? null;
+    const canManage = role && ["owner", "business_administrator", "manager"].includes(role);
+
+    if (canManage) {
+      router.push(ROUTES.DEVICES);
+    } else {
+      router.push(`${ROUTES.SIGN_IN}?redirect=${encodeURIComponent(ROUTES.DEVICES)}`);
+    }
+  };
 
   // A stored lockout (from this visit or before a reload) runs its countdown.
   useEffect(() => {
@@ -164,7 +181,7 @@ export default function CashierPinPage() {
           setTokens(result);
           setBusinessId(unlock.businessId);
           setBranchId(unlock.branchId);
-          router.replace(ROUTES.POS_SHIFT_OPEN);
+          router.replace(ROUTES.POS);
         },
         onError: (requestError: unknown) => {
           setPin("");
@@ -221,7 +238,10 @@ export default function CashierPinPage() {
 
   const pairLink = (
     <PromptLine className="text-sm">
-      Owner or manager? <TextLink href={ROUTES.DEVICE_PAIR}>Pair this till</TextLink>
+      Owner or manager?{" "}
+      <TextLink href={ROUTES.DEVICES} onClick={handleManageTill}>
+        Pair this till
+      </TextLink>
     </PromptLine>
   );
   const emailLink = <TextLink href={ROUTES.SIGN_IN}>Sign in with email instead</TextLink>;
@@ -253,7 +273,10 @@ export default function CashierPinPage() {
             <>
               {emailLink}
               <PromptLine className="text-sm">
-                Owner or manager? <TextLink href={ROUTES.DEVICE_PAIR}>Manage this till</TextLink>
+                Owner or manager?{" "}
+                <TextLink href={ROUTES.DEVICES} onClick={handleManageTill}>
+                  Manage this till
+                </TextLink>
               </PromptLine>
             </>
           ) : (

@@ -68,7 +68,14 @@ export function CartHeldListDialog({
               >
                 <PlayCircle className="size-7 shrink-0 text-ember" aria-hidden="true" />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-semibold">{held.label}</span>
+                  <span className="flex items-center gap-2">
+                    {held.reference && (
+                      <span className="inline-flex shrink-0 items-center rounded-[6px] bg-sand px-1.5 py-0.5 font-mono text-[11px] font-bold text-ink border border-border">
+                        {held.reference}
+                      </span>
+                    )}
+                    <span className="truncate font-semibold text-charcoal">{held.reason || held.label}</span>
+                  </span>
                   <span className="truncate text-xs text-stone">
                     {held.item_count} {held.item_count === 1 ? "item" : "items"} · held {formatDateTime(held.held_at)} by {held.held_by}
                   </span>

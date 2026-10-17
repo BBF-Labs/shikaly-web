@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Eyebrow, NoticeBanner } from "@/components/auth";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import {
   type IDenomination,
@@ -219,26 +220,31 @@ export function CashCountForm({
               {formatGHS(totalMinor)}
             </p>
           </div>
-          {confirming ? (
-            <div role="alertdialog" aria-labelledby="confirm-count-text" className="flex flex-col gap-2 sm:items-end">
-              <p id="confirm-count-text" className="text-sm font-semibold sm:text-right">
-                Submit {formatGHS(totalMinor)} as your count? You can&apos;t change it after.
-              </p>
-              <div className="flex gap-2">
-                <Button type="button" variant="outline" size="default" className="sm:w-auto" disabled={pending} onClick={() => setConfirming(false)}>
-                  Keep counting
-                </Button>
-                <Button type="button" variant="accent" size="default" className="sm:w-auto" pending={pending} onClick={onSubmit} autoFocus>
-                  Submit count
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <Button variant="accent" size="default" className="sm:w-auto sm:min-w-56" onClick={() => setConfirming(true)} arrow>
-              Review and submit
-            </Button>
-          )}
+          <Button
+            variant="accent"
+            size="default"
+            className="sm:w-auto sm:min-w-56"
+            onClick={() => setConfirming(true)}
+            disabled={locked}
+            arrow
+          >
+            Review and submit
+          </Button>
         </div>
+
+        <ConfirmDialog
+          open={confirming}
+          onOpenChange={setConfirming}
+          title="Submit cash count?"
+          description={`Submit ${formatGHS(totalMinor)} as your final counted cash? Once submitted, this count cannot be changed.`}
+          confirmLabel="Submit count"
+          cancelLabel="Keep counting"
+          isPending={pending}
+          onConfirm={() => {
+            setConfirming(false);
+            onSubmit();
+          }}
+        />
         {error && (
           <div className="mx-auto w-full max-w-5xl px-4 pb-3 sm:px-6">
             <NoticeBanner live>{error}</NoticeBanner>
