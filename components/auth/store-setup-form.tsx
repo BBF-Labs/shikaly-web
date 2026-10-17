@@ -37,7 +37,7 @@ import {
 export * from "./store-setup";
 
 export function StoreSetupForm({
-  businessName = "MedPlus Pharmacy",
+  businessName = "",
   countries,
   currencies = [],
   regions,
@@ -111,21 +111,47 @@ export function StoreSetupForm({
       countryCode: defaultValues.countryCode || "GH",
       region: defaultValues.region || "Greater Accra",
       currency: defaultValues.currency || initialCurrency?.code || "GHS",
-      businessName: defaultValues.businessName || businessName || "MedPlus Pharmacy",
-      businessCode: defaultValues.businessCode || slugifyBusinessCode(businessName || "MEDPLUS"),
+      businessName: defaultValues.businessName || businessName || "",
+      businessCode: defaultValues.businessCode || (businessName ? slugifyBusinessCode(businessName) : ""),
       staffSize: defaultValues.staffSize || "1-5",
       digitalAddress: defaultValues.digitalAddress || "",
-      mainBranchName: defaultValues.mainBranchName || `${businessName || "Osu"} Main Branch`,
+      mainBranchName: defaultValues.mainBranchName || (businessName ? `${businessName} Main Branch` : ""),
       taxPricingMode: defaultValues.taxPricingMode || "inclusive",
       paymentCollectionMode: defaultValues.paymentCollectionMode || "manual",
       paymentProvider: defaultValues.paymentProvider || "paystack",
       vatRegistered: false,
-      email: initialEmail || "shop@example.com",
-      phone: initialPhone || "241234567",
-      city: defaultValues.city || "Accra",
+      email: initialEmail || "",
+      phone: initialPhone || "",
+      city: defaultValues.city || "",
     },
     mode: "onTouched",
   });
+
+  useEffect(() => {
+    if (defaultValues.businessName && defaultValues.businessName !== getValues("businessName")) {
+      setValue("businessName", defaultValues.businessName);
+    }
+    if (defaultValues.businessCode && defaultValues.businessCode !== getValues("businessCode")) {
+      setValue("businessCode", defaultValues.businessCode);
+    }
+    if (defaultValues.mainBranchName && !getValues("mainBranchName")) {
+      setValue("mainBranchName", defaultValues.mainBranchName);
+    }
+    if (initialEmail && initialEmail !== getValues("email")) {
+      setValue("email", initialEmail);
+    }
+    if (initialPhone && initialPhone !== getValues("phone")) {
+      setValue("phone", initialPhone);
+    }
+  }, [
+    defaultValues.businessName,
+    defaultValues.businessCode,
+    defaultValues.mainBranchName,
+    initialEmail,
+    initialPhone,
+    setValue,
+    getValues,
+  ]);
 
   const category = useWatch({ control, name: "category" }) || "pharmacy";
   const countryCode = useWatch({ control, name: "countryCode" }) || "GH";

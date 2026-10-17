@@ -36,6 +36,8 @@ export interface IBusinessMembership {
 
 /** `PUT /v1/businesses/{business}`: the sign-up's store setup step. */
 export interface IStoreSetupRequest {
+  name?: string;
+  business_name?: string;
   country_code: string;
   currency: string;
   business_code: string;
@@ -43,15 +45,21 @@ export interface IStoreSetupRequest {
   phone: string | null;
   email?: string | null;
   city?: string | null;
+  region?: string | null;
   staff_size?: string | null;
   tax_pricing_mode?: "exclusive" | "inclusive";
   payment_collection_mode?: "manual" | "integrated";
   payment_provider?: string | null;
+  vat_registered?: boolean;
+  vat_number?: string | null;
   /** Fills in the Main Branch registration created (`is_main = true`). */
-  main_branch: {
-    region: string;
+  main_branch?: {
+    name?: string | null;
+    region?: string | null;
     city?: string | null;
-    digital_address: string | null;
+    digital_address?: string | null;
+    phone?: string | null;
+    email?: string | null;
   };
 }
 
