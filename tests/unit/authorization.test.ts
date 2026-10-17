@@ -195,46 +195,27 @@ test.describe("isPlatformOrSystemAdmin & isBusinessAdmin separation", () => {
     },
   ];
 
-  test("identifies dedicated platform operator bootstrap account", () => {
-    expect(isPlatformOrSystemAdmin({ email: "admin@shikaly.dev", authorities: [] })).toBe(true);
-  });
-
-  test("identifies platform / system administrator with null business scope", () => {
-    expect(
-      isPlatformOrSystemAdmin({
-        email: "operator@shikaly.dev",
-        authorities: PLATFORM_ADMIN_AUTHORITY,
-      }),
-    ).toBe(true);
+  test("identifies platform / system administrator with global scope and platform role", () => {
+    expect(isPlatformOrSystemAdmin(PLATFORM_ADMIN_AUTHORITY)).toBe(true);
+    expect(isPlatformOrSystemAdmin({ authorities: PLATFORM_ADMIN_AUTHORITY })).toBe(true);
   });
 
   test("rejects business owners from platform admin status even with wildcard (*) permissions", () => {
-    expect(
-      isPlatformOrSystemAdmin({
-        email: "owner@retailer.com",
-        authorities: BUSINESS_OWNER_AUTHORITY,
-      }),
-    ).toBe(false);
+    expect(isPlatformOrSystemAdmin(BUSINESS_OWNER_AUTHORITY)).toBe(false);
+    expect(isPlatformOrSystemAdmin({ authorities: BUSINESS_OWNER_AUTHORITY })).toBe(false);
   });
 
   test("rejects business administrators from platform admin status", () => {
-    expect(
-      isPlatformOrSystemAdmin({
-        email: "admin@retailer.com",
-        authorities: BUSINESS_ADMIN_AUTHORITY,
-      }),
-    ).toBe(false);
+    expect(isPlatformOrSystemAdmin(BUSINESS_ADMIN_AUTHORITY)).toBe(false);
+    expect(isPlatformOrSystemAdmin({ authorities: BUSINESS_ADMIN_AUTHORITY })).toBe(false);
   });
 
   test("rejects branch staff from platform admin status", () => {
-    expect(
-      isPlatformOrSystemAdmin({
-        email: "cashier@retailer.com",
-        authorities: CASHIER_AUTHORITY,
-      }),
-    ).toBe(false);
+    expect(isPlatformOrSystemAdmin(CASHIER_AUTHORITY)).toBe(false);
+    expect(isPlatformOrSystemAdmin({ authorities: CASHIER_AUTHORITY })).toBe(false);
     expect(isPlatformOrSystemAdmin(null)).toBe(false);
     expect(isPlatformOrSystemAdmin(undefined)).toBe(false);
+    expect(isPlatformOrSystemAdmin({ authorities: [] })).toBe(false);
   });
 
   test("isBusinessAdmin recognizes tenant owners and business admins", () => {

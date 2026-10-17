@@ -193,29 +193,21 @@ export function effectiveScopeParams(
 }
 
 /**
- * Evaluates whether the user holds genuine Platform Administrator or System Administrator authorities.
- *
- * NOTE: The platform admin redirect and console access are reserved strictly for platform and system
- * administrators. Business admins and business owners hold wildcard or administrative permissions
- * strictly within their tenant (`scope.business_id !== null`) and must always route to the business portal.
+ * Evaluates whether the user holds genuine Platform Administrator authorities.
+ * Strictly verifies that the user holds an active authority scoped globally at the platform
+ * level (no business or branch binding) with a platform or system role.
  */
-export function isPlatformOrSystemAdmin(profile?: {
-  email?: string | null;
-  authorities?: IAuthority[] | null;
-} | null): boolean {
-  if (!profile) return false;
+export function isPlatformOrSystemAdmin(
+  target?: { authorities?: IAuthority[] | null } | IAuthority[] | null,
+): boolean {
+  if (!target) return false;
 
-  // Dedicated platform bootstrap operator account
-  if (profile.email === "admin@shikaly.dev") {
-    return true;
-  }
-
-  if (!profile.authorities || profile.authorities.length === 0) {
+  const authorities = Array.isArray(target) ? target : target.authorities;
+  if (!authorities || authorities.length === 0) {
     return false;
   }
 
-  return profile.authorities.some((authority) => {
-    // Platform authorities MUST be platform-scoped with no business association
+  return authorities.some((authority) => {
     const isPlatformScope =
       authority.scope?.business_id === null &&
       authority.scope?.branch_id === null;
@@ -225,12 +217,10 @@ export function isPlatformOrSystemAdmin(profile?: {
     }
 
     const roleName = (authority.role ?? "").toLowerCase();
-    const isPlatformRole =
+    return (
       roleName.includes("platform") ||
-      roleName.includes("system") ||
-      roleName.includes("super admin");
-
-    return isPlatformRole;
+      roleName.includes("system")
+    );
   });
 }
 

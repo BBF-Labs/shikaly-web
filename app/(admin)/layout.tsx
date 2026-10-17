@@ -6,10 +6,8 @@ import {
   LoaderCircle,
   LogOut,
   Shield,
-  ShieldAlert,
   ShieldCheck,
   Terminal,
-  Store,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -18,8 +16,7 @@ import React, { useEffect } from "react";
 import { ThemeToggle } from "@/components/dashboard";
 import { BrandLockup } from "@/components/layout";
 import { Badge } from "@/components/ui/badge";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useProfileQuery } from "@/hooks/use-profile";
@@ -54,6 +51,13 @@ export default function AdminRouteGroupLayout({ children }: { children: React.Re
 
   // Platform administrator verification check — strictly for platform and system admins
   const isPlatformAdmin = isPlatformOrSystemAdmin(profile);
+
+  // Non-platform admins visiting the platform admin console are automatically redirected to the business portal
+  useEffect(() => {
+    if (signedIn && !profileQuery.isLoading && !isPlatformAdmin) {
+      router.replace(ROUTES.PORTAL);
+    }
+  }, [signedIn, profileQuery.isLoading, isPlatformAdmin, router]);
 
   const handleSignOut = () => {
     clearAuth();
@@ -93,33 +97,11 @@ export default function AdminRouteGroupLayout({ children }: { children: React.Re
     );
   }
 
-  // State 3: Authenticated, but lacking platform admin authorities -> Access Denied prompt
+  // State 3: Authenticated, but lacking platform admin authorities -> Redirecting to business portal
   if (!isPlatformAdmin) {
     return (
-      <div className="flex min-h-screen items-center justify-center p-4 bg-background">
-        <Card className="max-w-md border border-stone/20 bg-card p-4 shadow-xl dark:border-border text-center">
-          <CardHeader className="flex flex-col items-center gap-2">
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive dark:bg-destructive/20">
-              <ShieldAlert className="size-7" aria-hidden="true" />
-            </div>
-            <CardTitle className="font-heading text-xl font-bold text-foreground">
-              Platform Admin Scope Required
-            </CardTitle>
-            <CardDescription className="text-sm text-stone dark:text-muted-foreground">
-              This console is restricted to verified system operators. Your account ({profile?.email}) does not have platform-level IAM scope. Business administrators and store staff should access their store via the business portal.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3 pt-2">
-            <ButtonLink href={ROUTES.PORTAL} variant="forest" className="w-full">
-              <Store className="size-4" aria-hidden="true" />
-              <span>Go to Business Portal</span>
-            </ButtonLink>
-            <Button variant="outline" onClick={handleSignOut} className="w-full">
-              <LogOut className="size-4" aria-hidden="true" />
-              <span>Sign Out</span>
-            </Button>
-          </CardContent>
-        </Card>
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
       </div>
     );
   }
