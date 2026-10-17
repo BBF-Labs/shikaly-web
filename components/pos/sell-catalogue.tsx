@@ -31,6 +31,8 @@ export interface SellCatalogueProps {
   onRetry?: () => void;
   /** The server search is still answering. */
   searching?: boolean;
+  /** Quantities currently in cart by product ID */
+  cartQuantities?: Record<string, number>;
 }
 
 /** Moves focus between product tiles with the arrow keys, row by row. */
@@ -68,6 +70,7 @@ export function SellCatalogue({
   error,
   onRetry,
   searching,
+  cartQuantities = {},
 }: SellCatalogueProps) {
   const gridRef = useRef<HTMLUListElement>(null);
 
@@ -198,7 +201,12 @@ export function SellCatalogue({
           >
             {products.map((product) => (
               <li key={product.id}>
-                <ProductTile product={product} expired={isExpired(product)} onAdd={() => onAdd(product)} />
+                <ProductTile
+                  product={product}
+                  expired={isExpired(product)}
+                  inCartQty={cartQuantities[product.id] ?? 0}
+                  onAdd={() => onAdd(product)}
+                />
               </li>
             ))}
           </ul>
@@ -208,37 +216,80 @@ export function SellCatalogue({
   );
 }
 
-function ProductTile({ product, expired, onAdd }: { product: IPosProduct; expired: boolean; onAdd: () => void }) {
-  const outOfStock = product.stock_qty <= 0;
+function ProductTile({
+  product,
+  expired,
+  inCartQty = 0,
+  onAdd,
+}: {
+  product: IPosProduct;
+  expired: boolean;
+  inCartQty?: number;
+  onAdd: () => void;
+}) {
+  const stock = typeof product.stock_qty === "number"
+    ? product.stock_qty
+    : Number((product as any).stock ?? (product as any).quantity_on_hand ?? (product as any).quantity ?? 0);
+  const outOfStock = Number.isNaN(stock) || stock <= 0;
   const categoryLabel = product.category ?? "General";
+  const remainingStock = Math.max(0, stock - inCartQty);
+  const isMaxInCart = !outOfStock && remainingStock <= 0;
 
   return (
     <Button
       type="button"
       variant="outline"
       data-tile
+      disabled={outOfStock || isMaxInCart}
       onClick={onAdd}
-      aria-label={`${product.name}, ${formatGHS(product.price_minor)}${expired ? ", expired batch" : ""}`}
+      aria-label={`${product.name}, ${formatGHS(product.price_minor)}${expired ? ", expired batch" : ""}${outOfStock ? ", out of stock" : isMaxInCart ? ", maximum in cart" : ""}`}
       className={cn(
-        "prod flex flex-col justify-between items-stretch w-full h-full min-h-26.25 rounded-[14px] bg-white border border-bg-3 p-3.5 text-left whitespace-normal font-normal transition-all hover:border-green hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none active:scale-[0.98]",
+        "prod relative flex flex-col justify-between items-stretch w-full h-full min-h-28 rounded-[14px] bg-white border border-bg-3 p-3.5 text-left whitespace-normal font-normal transition-all hover:border-green hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none active:scale-[0.98]",
+        inCartQty > 0 && "ring-2 ring-forest/30 border-forest bg-mint/5",
         expired && "border-danger/40",
-        outOfStock && "opacity-60",
+        (outOfStock || isMaxInCart) &&
+          "opacity-50 cursor-not-allowed bg-sand/30 hover:translate-x-0 hover:translate-y-0 hover:shadow-none hover:border-bg-3 pointer-events-none",
       )}
     >
-      <div className="text-xs text-muted font-medium truncate">
-        {categoryLabel}
-        {product.is_regulated && (
-          <span className="ml-1.5 inline-flex items-center rounded-sm bg-mint px-1 py-0.2 text-[0.625rem] font-bold text-mint-ink">
-            Rx
-          </span>
-        )}
-        {expired && <span className="ml-1 text-danger font-bold"> · Expired batch</span>}
+      <div className="flex items-center justify-between text-xs text-muted font-medium truncate gap-1">
+        <span className="truncate">{categoryLabel}</span>
+        <div className="flex items-center gap-1 shrink-0">
+          {product.is_regulated && (
+            <span className="inline-flex items-center rounded-sm bg-mint px-1 py-0.2 text-[0.625rem] font-bold text-mint-ink">
+              Rx
+            </span>
+          )}
+          {inCartQty > 0 && (
+            <span className="inline-flex items-center rounded-full bg-forest px-1.5 py-0.2 text-[0.6875rem] font-extrabold text-white">
+              {inCartQty} in cart
+            </span>
+          )}
+        </div>
       </div>
+
       <div className="font-semibold text-sm my-1 text-ink leading-snug line-clamp-2">
         {product.name}
       </div>
-      <div className="font-heading font-extrabold text-base text-ink mt-auto">
-        {formatGHS(product.price_minor)}
+
+      <div className="flex items-center justify-between font-heading font-extrabold text-base text-ink mt-auto pt-1 border-t border-bg-3/40">
+        <span>{formatGHS(product.price_minor)}</span>
+        {outOfStock ? (
+          <span className="text-[11px] font-bold text-ember bg-ember/10 px-1.5 py-0.5 rounded">
+            Out of stock
+          </span>
+        ) : isMaxInCart ? (
+          <span className="text-[11px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">
+            Max in cart
+          </span>
+        ) : remainingStock <= 3 ? (
+          <span className="text-[11px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">
+            {remainingStock} left
+          </span>
+        ) : (
+          <span className="text-[11px] font-semibold text-stone bg-sand px-1.5 py-0.5 rounded">
+            {stock} in stock
+          </span>
+        )}
       </div>
     </Button>
   );

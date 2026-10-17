@@ -23,20 +23,20 @@ import {
 const CATALOGUE_STALE_MS = 5 * 60 * 1000;
 
 /** The branch's sellable products, cached for instant local scans and search. */
-export function useSellCatalogueQuery(enabled = true) {
+export function useSellCatalogueQuery(enabled = true, branchId?: string | null) {
   return useQuery({
-    queryKey: queryKeys.sell.catalogue(),
-    queryFn: () => listProductsRequest(),
+    queryKey: branchId ? [...queryKeys.sell.catalogue(), branchId] : queryKeys.sell.catalogue(),
+    queryFn: () => listProductsRequest(branchId ? { branch_id: branchId } : {}),
     enabled,
     staleTime: CATALOGUE_STALE_MS,
   });
 }
 
 /** Server-side product search, for products beyond the cached catalogue page. */
-export function useProductSearchQuery(term: string, enabled: boolean) {
+export function useProductSearchQuery(term: string, enabled: boolean, branchId?: string | null) {
   return useQuery({
-    queryKey: queryKeys.sell.search(term),
-    queryFn: () => listProductsRequest({ search: term }),
+    queryKey: branchId ? [...queryKeys.sell.search(term), branchId] : queryKeys.sell.search(term),
+    queryFn: () => listProductsRequest({ search: term, ...(branchId ? { branch_id: branchId } : {}) }),
     enabled: enabled && term.length > 0,
     placeholderData: keepPreviousData,
   });

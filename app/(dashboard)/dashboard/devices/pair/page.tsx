@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { DevicePairForm } from "@/components/pos";
 import { useClaimDeviceMutation } from "@/hooks/use-devices";
 import { usePairedDevice } from "@/hooks/use-paired-device";
+import { useProfileQuery } from "@/hooks/use-profile";
+import { useSetStaffPinMutation } from "@/hooks/use-staff";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { TMembershipRole } from "@/interface";
 import { describeRequestError, ROUTES, SCOPE_ALL_VALUE, useScopeStore } from "@/lib";
@@ -21,9 +23,11 @@ export default function DevicePairPage() {
   const router = useRouter();
   const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
+  const profile = useProfileQuery();
   const businesses = useBusinessesQuery();
   const branches = useBranchesQuery(businessId);
   const claimDevice = useClaimDeviceMutation();
+  const setStaffPin = useSetStaffPinMutation();
   const [pairedDevice, setPairedDevice] = usePairedDevice();
 
   const membership = businesses.data?.find((business) => business.id === businessId);
@@ -33,7 +37,15 @@ export default function DevicePairPage() {
       ? branchId
       : (branchList.find((branch) => branch.is_main) ?? branchList[0])?.id ?? "";
 
-  const handlePair = ({ branchId: pairBranchId, name }: { branchId: string; name: string }) => {
+  const handlePair = ({
+    branchId: pairBranchId,
+    name,
+    pin,
+  }: {
+    branchId: string;
+    name: string;
+    pin?: string;
+  }) => {
     claimDevice.mutate(
       {
         business_id: businessId,
@@ -44,7 +56,7 @@ export default function DevicePairPage() {
         user_agent: typeof navigator === "undefined" ? null : navigator.userAgent,
       },
       {
-        onSuccess: (result) => {
+        onSuccess: async (result) => {
           setPairedDevice({
             device_id: result.device.id,
             device_token: result.device_token,
@@ -57,7 +69,20 @@ export default function DevicePairPage() {
             pin_length: result.pin_length,
             paired_at: result.device.paired_at,
           });
-          toast.success(`This browser is now ${result.device.name}.`);
+
+          if (pin && profile.data?.id) {
+            try {
+              await setStaffPin.mutateAsync({
+                staffId: profile.data.id,
+                body: { pin, action: "set" },
+              });
+              toast.success(`This browser is now ${result.device.name}. Your cashier PIN is set.`);
+            } catch {
+              toast.success(`This browser is now ${result.device.name}.`);
+            }
+          } else {
+            toast.success(`This browser is now ${result.device.name}.`);
+          }
         },
       },
     );

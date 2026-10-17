@@ -14,10 +14,37 @@ const MOMO_LABELS: Record<NonNullable<IPosPayment["momo_network"]>, string> = {
 // Prints only the receipt, on an 80 mm roll.
 const PRINT_CSS = `
 @media print {
-  @page { size: 80mm auto; margin: 3mm; }
-  body * { visibility: hidden !important; }
-  #${RECEIPT_PRINT_ID}, #${RECEIPT_PRINT_ID} * { visibility: visible !important; }
-  #${RECEIPT_PRINT_ID} { position: fixed; top: 0; left: 0; width: 74mm; margin: 0; box-shadow: none; border-radius: 0; }
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+  html, body {
+    width: 80mm !important;
+    min-width: 80mm !important;
+    max-width: 80mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  #${RECEIPT_PRINT_ID}, #${RECEIPT_PRINT_ID} * {
+    visibility: visible !important;
+  }
+  #${RECEIPT_PRINT_ID} {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 80mm !important;
+    max-width: 80mm !important;
+    margin: 0 !important;
+    padding: 3mm 4mm !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+  }
 }`;
 
 function paymentLabel(payment: IPosPayment): string {
@@ -56,7 +83,7 @@ export function ReceiptPreview({ sale, pendingSync, className }: ReceiptPreviewP
         id={RECEIPT_PRINT_ID}
         aria-label={`Receipt ${sale.receipt_number}`}
         className={cn(
-          "mx-auto w-full max-w-[20rem] bg-white px-5 py-6 font-mono text-xs leading-relaxed text-charcoal shadow-[0_12px_32px_rgb(29_30_27/0.12)] [mask-image:linear-gradient(to_bottom,black_96%,transparent)]",
+          "mx-auto w-full max-w-[20rem] bg-white px-5 py-6 font-mono text-xs leading-relaxed text-charcoal shadow-[0_12px_32px_rgb(29_30_27/0.12)] [mask-image:linear-gradient(to_bottom,black_96%,transparent)] print:shadow-none print:max-w-none print:w-[80mm] print:[mask-image:none]",
           className,
         )}
       >

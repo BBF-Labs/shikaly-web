@@ -214,8 +214,13 @@ function CartLineRow({
   onRemove: () => void;
   onDiscount: () => void;
 }) {
+  const stock = typeof line.product.stock_qty === "number"
+    ? line.product.stock_qty
+    : Number((line.product as any).stock ?? (line.product as any).quantity_on_hand ?? (line.product as any).quantity ?? 0);
   const discount = lineDiscount(line);
-  const overStock = line.quantity > line.product.stock_qty;
+  const overStock = stock > 0 ? line.quantity > stock : false;
+  const isOutOfStock = stock <= 0;
+  const isMaxStock = stock > 0 && line.quantity >= stock;
 
   return (
     <li
@@ -239,11 +244,15 @@ function CartLineRow({
               Expired batch · approved by {line.override.approvedBy}
             </p>
           )}
-          {overStock && (
+          {isOutOfStock ? (
             <p className="text-[0.6875rem] font-semibold text-alert-ink">
-              Only {Math.max(line.product.stock_qty, 0)} on record. Check the shelf.
+              This item is out of stock.
             </p>
-          )}
+          ) : overStock ? (
+            <p className="text-[0.6875rem] font-semibold text-alert-ink">
+              Only {stock} on record. Check the shelf.
+            </p>
+          ) : null}
         </div>
         <p className="shrink-0 text-right font-display text-base font-extrabold tracking-tight tabular-nums">
           {formatGHS(lineTotal(line))}
@@ -272,6 +281,7 @@ function CartLineRow({
             variant="outline"
             size="icon-xs"
             onClick={onIncrement}
+            disabled={isMaxStock || isOutOfStock}
             aria-label={`One more ${line.product.name}`}
           >
             <Plus className="size-3.5" aria-hidden="true" />
