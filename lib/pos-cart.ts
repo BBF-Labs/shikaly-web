@@ -162,10 +162,17 @@ export function toLinePayloads(state: IPosCartState): IPosLinePayload[] {
   }));
 }
 
-/** The body that holds this cart under `label`. */
-export function toHoldRequest(state: IPosCartState, label: string, totals: IPosCartTotals): IPosHoldCartRequest {
+/** The body that holds this cart under `label` or `reason`. */
+export function toHoldRequest(
+  state: IPosCartState,
+  labelOrReason: string,
+  totals: IPosCartTotals,
+  reason?: string,
+): IPosHoldCartRequest {
+  const finalReason = reason ?? (labelOrReason || undefined);
   return {
-    label,
+    label: labelOrReason || finalReason,
+    reason: finalReason,
     lines: toLinePayloads(state).map((payload, index) => ({ ...payload, discount: state.lines[index].discount })),
     cart_discount: state.cartDiscount,
     total_minor: totals.totalMinor,
@@ -178,16 +185,16 @@ export function toHoldRequest(state: IPosCartState, label: string, totals: IPosC
  */
 export function fromHeldCart(held: IPosHeldCart, catalogue: IPosProduct[], makeLineId: () => string): IPosCartState {
   const byId = new Map(catalogue.map((product) => [product.id, product]));
-  const lines: IPosCartLine[] = held.lines.map((line) => ({
+  const lines: IPosCartLine[] = (held.lines ?? []).map((line: any) => ({
     lineId: makeLineId(),
     product: byId.get(line.product_id) ?? {
       id: line.product_id,
-      name: line.name,
-      sku: "",
+      name: line.name ?? line.product_name ?? "Item",
+      sku: line.sku ?? "",
       barcode: null,
       category: null,
       unit: null,
-      price_minor: line.unit_price_minor,
+      price_minor: line.unit_price_minor ?? 0,
       stock_qty: 0,
       is_regulated: false,
       is_taxable: false,

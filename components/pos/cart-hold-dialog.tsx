@@ -12,66 +12,101 @@ import { SellDialog } from "./sell-dialog";
 
 export interface CartHoldDialogProps {
   open: boolean;
-  /** Prefilled label, e.g. "Customer 3". */
-  defaultLabel: string;
   itemCount: number;
   totalMinor: number;
+  initialReason?: string;
+  defaultLabel?: string;
   pending?: boolean;
   error?: string | null;
   onCancel: () => void;
-  onHold: (label: string) => void;
+  onHold: (reason: string) => void;
 }
 
-const LABEL_SUGGESTIONS = ["Getting more cash", "Checking prescription", "Fetching an item"];
+const REASON_SUGGESTIONS = [
+  "Stepped out for cash",
+  "Fetching additional items",
+  "Price / barcode check",
+  "Prescription verification",
+  "Customer stepped away",
+  "Customer requested hold",
+];
 
-/** Parks the current sale under a label so the next customer can be served. */
-export function CartHoldDialog({ open, defaultLabel, itemCount, totalMinor, pending, error, onCancel, onHold }: CartHoldDialogProps) {
+/** Parks the current sale under a reason or note so the next customer can be served. */
+export function CartHoldDialog({
+  open,
+  itemCount,
+  totalMinor,
+  initialReason = "",
+  defaultLabel,
+  pending,
+  error,
+  onCancel,
+  onHold,
+}: CartHoldDialogProps) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [label, setLabel] = useState(defaultLabel);
+  const [reason, setReason] = useState(
+    initialReason || (defaultLabel && !defaultLabel.startsWith("Customer") ? defaultLabel : "")
+  );
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    onHold(reason.trim());
+  };
 
   return (
     <SellDialog
       open={open}
       onOpenChange={(next) => !next && onCancel()}
       title="Hold this sale"
-      description={`${itemCount} ${itemCount === 1 ? "item" : "items"} · ${formatGHS(totalMinor)}. Resume it from Held when they're back.`}
       icon={<PauseCircle className="text-ember" aria-hidden="true" />}
       initialFocus={inputRef}
     >
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          onHold(label.trim() || defaultLabel);
-        }}
-      >
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1 rounded-[14px] bg-sand/60 p-4 border border-border">
+          <div className="font-display text-lg font-extrabold tracking-tight text-charcoal">
+            {itemCount} {itemCount === 1 ? "item" : "items"} · {formatGHS(totalMinor)}
+          </div>
+          <p className="text-xs font-normal text-stone leading-relaxed">
+            Park this cart so you can serve the next customer.
+          </p>
+        </div>
+
+        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-2">
-          <label htmlFor={id} className="text-sm font-semibold">
-            Label
+          <label htmlFor={id} className="text-sm font-semibold text-charcoal">
+            Reason for hold <span className="font-normal text-stone">(optional)</span>
           </label>
           <Input
             ref={inputRef}
             id={id}
-            value={label}
-            onChange={(event) => setLabel(event.target.value)}
-            onFocus={(event) => event.target.select()}
-            maxLength={40}
-            className="h-12 rounded-[12px] bg-white text-base"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            placeholder="e.g. Stepped out for cash, price check, customer forgot phone…"
+            maxLength={100}
+            className="h-12 rounded-[12px] bg-white text-base border-border focus-visible:ring-forest"
           />
-          <div className="flex flex-wrap gap-2">
-            {LABEL_SUGGESTIONS.map((suggestion) => (
-              <Button
-                key={suggestion}
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setLabel(`${defaultLabel} · ${suggestion}`)}
-                className="h-10 rounded-[10px] bg-white px-3.5 text-sm font-medium ring-1 ring-charcoal/10 hover:bg-sand"
-              >
-                {suggestion}
-              </Button>
-            ))}
+          <div className="flex flex-wrap gap-2 pt-1">
+            {REASON_SUGGESTIONS.map((suggestion) => {
+              const active = reason === suggestion;
+              return (
+                <button
+                  key={suggestion}
+                  type="button"
+                  onClick={() => {
+                    setReason(suggestion);
+                    inputRef.current?.focus();
+                  }}
+                  className={`h-9 rounded-[10px] px-3 text-xs font-semibold transition-all border ${
+                    active
+                      ? "bg-forest text-white border-forest shadow-sm"
+                      : "bg-white text-charcoal border-border hover:bg-sand active:scale-95"
+                  }`}
+                >
+                  {suggestion}
+                </button>
+              );
+            })}
           </div>
         </div>
         <RequestErrorBanner error={error ? { title: "Couldn't hold the sale", messages: [error] } : null} />
@@ -84,6 +119,7 @@ export function CartHoldDialog({ open, defaultLabel, itemCount, totalMinor, pend
           </Button>
         </div>
       </form>
-    </SellDialog>
+    </div>
+  </SellDialog>
   );
 }

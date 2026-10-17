@@ -6,11 +6,13 @@ import { useMemo } from "react";
 import { AuthBrandPanel, AuthSplitLayout, RegisterForm, StepList } from "@/components/auth";
 import { useRegisterMutation } from "@/hooks/use-auth";
 import { useGeoDetectQuery } from "@/hooks/use-reference";
+import type { IMfaPending } from "@/interface";
 import {
   AUTH_ENDPOINTS,
   describeRequestError,
   getFieldErrors,
   ONBOARDING,
+  parseAvailableFactors,
   ROUTES,
   useAuthStore,
   useScopeStore,
@@ -24,17 +26,21 @@ const FALLBACK_DIAL_CODE = "+233";
 const FIELD_NAMES: Record<string, keyof RegisterValues> = {
   name: "name",
   business_name: "businessName",
-  identifier: "email",
   email: "email",
   phone: "phone",
   password: "password",
   password_confirmation: "passwordConfirmation",
 };
 
-/** Owner sign-up: step 1 of onboarding. Signs straight in, then asks for the confirmation code. */
+function needsMfa(result: unknown): result is IMfaPending {
+  return typeof result === "object" && result !== null && "mfa_ticket" in result && !!(result as IMfaPending).mfa_ticket;
+}
+
+/** Owner sign-up: step 1 of onboarding. Signs straight in, or challenges MFA if required. */
 export default function RegisterPage() {
   const router = useRouter();
   const setTokens = useAuthStore((state) => state.setTokens);
+  const setMfaTicket = useAuthStore((state) => state.setMfaTicket);
   const setBusinessId = useScopeStore((state) => state.setBusinessId);
   const registerAccount = useRegisterMutation();
   const geo = useGeoDetectQuery();
@@ -62,16 +68,25 @@ export default function RegisterPage() {
       {
         name: values.name,
         business_name: values.businessName?.trim() || values.name,
-        identifier: values.email,
+        email: values.email,
         phone: `${dialCode}${values.phone.replace(/\D/g, "").replace(/^0/, "")}`,
         password: values.password,
         password_confirmation: values.passwordConfirmation,
       },
       {
         onSuccess: (result) => {
+          if (needsMfa(result)) {
+            setMfaTicket(
+              result.mfa_ticket,
+              parseAvailableFactors(result.available_factors),
+              values.email,
+            );
+            router.push(ROUTES.MFA);
+            return;
+          }
           setTokens(result);
           setBusinessId(result.business_id);
-          router.push(ROUTES.SIGN_UP_VERIFY);
+          router.push(ROUTES.SIGN_UP_STORE);
         },
       },
     );

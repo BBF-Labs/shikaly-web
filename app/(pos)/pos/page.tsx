@@ -28,6 +28,7 @@ import {
   type IManagerPinRequest,
   type IRefundSubmission,
 } from "@/components/pos";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { LoaderCircle } from "lucide-react";
 import { useBarcodeScanner } from "@/hooks/use-barcode-scanner";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -244,6 +245,7 @@ function PosSellScreen() {
   const [tenderKey, setTenderKey] = useState(0);
   const [tenderError, setTenderError] = useState<string | null>(null);
   const [holdError, setHoldError] = useState<string | null>(null);
+  const [showEndShiftConfirm, setShowEndShiftConfirm] = useState(false);
 
   // Checkout, receipts, offline queue.
   const [completed, setCompleted] = useState<ICompletedSale | null>(null);
@@ -378,11 +380,14 @@ function PosSellScreen() {
     setMobileCartOpen(false);
     setHoldOpen(true);
   };
-  const handleHold = (label: string) => {
+  const handleHold = (reason: string) => {
     const effectiveDeviceId = pairedDevice?.device_id ?? getOrCreateBrowserTerminalId();
     const effectiveBranchId = pairedDevice?.branch_id ?? branch?.id ?? "";
+    const cleanReason = reason.trim();
     const holdPayload = {
-      ...toHoldRequest(cart, label, totals),
+      ...toHoldRequest(cart, cleanReason, totals, cleanReason),
+      reason: cleanReason || undefined,
+      label: cleanReason || undefined,
       branch_id: effectiveBranchId,
       device_id: effectiveDeviceId,
       shift_id: policy.soloMode ? null : (shift.data?.id ?? null),
@@ -392,7 +397,8 @@ function PosSellScreen() {
       onSuccess: (held) => {
         dispatch({ type: "clear" });
         setHoldOpen(false);
-        toast.success(`Held as “${held.label}”.`);
+        const resolvedTitle = held?.reason || held?.label || held?.reference || "Held sale";
+        toast.success(`Sale held: “${resolvedTitle}”.`);
         focusSearch();
       },
       onError: (error) => setHoldError(describeRequestError(error)),
@@ -401,10 +407,15 @@ function PosSellScreen() {
   const handleResume = (held: IPosHeldCart) => {
     resumeCart.mutate(held.id, {
       onSuccess: (resumed) => {
-        dispatch({ type: "replace", state: fromHeldCart(resumed, products, newLineId) });
+        const resolved = {
+          ...held,
+          ...resumed,
+          label: resumed?.reason || resumed?.label || held?.reason || held?.label || "Held sale",
+        };
+        dispatch({ type: "replace", state: fromHeldCart(resolved, products, newLineId) });
         setHeldOpen(false);
         setCompleted(null);
-        toast.success(`Resumed “${resumed.label}”.`);
+        toast.success(`Resumed “${resolved.label}”.`);
       },
       onError: (error) => toast.error(describeRequestError(error)),
     });
@@ -791,7 +802,7 @@ function PosSellScreen() {
     "this branch";
 
   if (!policy.soloMode) {
-    if (shift.isPending || profile.isPending || branches.isPending || !membership || businessId !== membership.id) {
+    if (shift.isPending || shift.isLoading || (shift.isFetching && !shift.data) || profile.isPending || branches.isPending || !membership || businessId !== membership.id) {
       return <PosGateLoader title={pairedDevice.name} message="Checking register shift status…" />;
     }
     if (shift.isError) {
@@ -853,12 +864,7 @@ function PosSellScreen() {
   );
 
   const handleEndShift = () => {
-    if (cart.lines.length > 0) {
-      if (!window.confirm("You have active items in your cart. Do you want to leave the till and end your shift?")) {
-        return;
-      }
-    }
-    router.push(ROUTES.POS_SHIFT_CLOSE);
+    setShowEndShiftConfirm(true);
   };
 
   const failure = printerFailure ? describePrinterProblem(printerFailure.status) : null;
@@ -979,7 +985,6 @@ function PosSellScreen() {
       {holdOpen && (
         <CartHoldDialog
           open
-          defaultLabel={`Customer ${(heldCarts.data?.length ?? 0) + 1}`}
           itemCount={totals.itemCount}
           totalMinor={totals.totalMinor}
           pending={holdCart.isPending}
@@ -1038,6 +1043,23 @@ function PosSellScreen() {
         onSubmit={handleApprovalSubmit}
         pending={approval.isPending}
         error={approvalError}
+      />
+
+      <ConfirmDialog
+        open={showEndShiftConfirm}
+        onOpenChange={setShowEndShiftConfirm}
+        title="End shift & close register?"
+        description={
+          cart.lines.length > 0
+            ? `You have ${cart.lines.length} ${cart.lines.length === 1 ? "item" : "items"} in your active cart. You can hold this sale first, or proceed to leave the till and count the cash drawer.`
+            : "This will take you to the blind cash count to verify your drawer float and close your shift."
+        }
+        confirmLabel="Proceed to cash count"
+        cancelLabel="Stay on till"
+        onConfirm={() => {
+          setShowEndShiftConfirm(false);
+          router.push(ROUTES.POS_SHIFT_CLOSE);
+        }}
       />
     </>
   );

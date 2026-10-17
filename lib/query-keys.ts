@@ -48,7 +48,7 @@ export const queryKeys = {
     all: ["sell"] as const,
     catalogue: () => [...queryKeys.sell.all, "catalogue"] as const,
     search: (term: string) => [...queryKeys.sell.all, "search", term] as const,
-    currentShift: () => [...queryKeys.sell.all, "current-shift"] as const,
+    currentShift: () => [...queryKeys.shifts.all, "current"] as const,
     heldCarts: () => [...queryKeys.sell.all, "held-carts"] as const,
     receipt: (receipt: string) => [...queryKeys.sell.all, "receipt", receipt] as const,
   },

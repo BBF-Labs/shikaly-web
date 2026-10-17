@@ -4,8 +4,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CashCountForm, KioskHeaderLink, KioskStatus, PosKioskFrame, ShiftSummary, type TSlipWidth } from "@/components/pos";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useLazyRef } from "@/hooks/use-lazy-ref";
@@ -13,10 +15,11 @@ import { usePairedDevice } from "@/hooks/use-paired-device";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useCashUpShiftMutation, useCurrentShiftQuery, useEndShiftMutation } from "@/hooks/use-shifts";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
-import type { ICashUpRequest } from "@/interface";
+import type { ICashUpRequest, TMembershipRole } from "@/interface";
 import {
   clearSessionQueries,
   describeRequestError,
+  queryKeys,
   ROUTES,
   useAuthStore,
   useScopeStore,
@@ -30,12 +33,8 @@ import { formatTime } from "@/lib/utils";
 
 const CASH_UP_ACTION = "cash-up";
 const DEFAULT_SLIP_WIDTH: TSlipWidth = 80;
+const MANAGEMENT_ROLES: TMembershipRole[] = ["owner", "business_administrator", "manager"];
 
-/**
- * C4 then C5: the blind cash-up, and once it's in, the shift summary with the thermal slip and
- * "End shift & sign out". A reload after the count lands straight on the summary, since the open
- * shift then carries it.
- */
 export default function ShiftClosePage() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -49,8 +48,8 @@ export default function ShiftClosePage() {
   const signedIn = hydrated && isAuthenticated;
   const shift = useCurrentShiftQuery(signedIn, device?.device_id);
   const profile = useProfileQuery(signedIn);
-  const businesses = useBusinessesQuery(signedIn && !device);
-  const branches = useBranchesQuery(signedIn && !device ? businessId : "");
+  const businesses = useBusinessesQuery(signedIn);
+  const branches = useBranchesQuery(signedIn ? (device?.business_id ?? businessId) : "");
   const cashUp = useCashUpShiftMutation();
   const endShift = useEndShiftMutation();
   const attemptKeys = useLazyRef(() => createAttemptKeys());
@@ -58,11 +57,39 @@ export default function ShiftClosePage() {
   const [count, setCount] = useState<TCashCount>({});
   const [note, setNote] = useState("");
   const [slipWidth, setSlipWidth] = useState<TSlipWidth>(DEFAULT_SLIP_WIDTH);
+  const [showCloseConfirm, setShowCloseConfirm] = useState(false);
+
+  const activeBusinessId = device?.business_id || businessId;
+  const currentBusiness =
+    businesses.data?.find((b) => b.id === activeBusinessId) ??
+    (businesses.data?.length === 1 ? businesses.data[0] : undefined);
+  const role = currentBusiness?.role ?? (profile.data as { role?: string } | null | undefined)?.role ?? null;
+  const canManage = !!role && MANAGEMENT_ROLES.includes(role as TMembershipRole);
+
+  const routeAfterShiftEnd = () => {
+    queryClient.removeQueries({ queryKey: queryKeys.shifts.all });
+    queryClient.removeQueries({ queryKey: queryKeys.sell.all });
+
+    if (canManage) {
+      router.replace(ROUTES.DASHBOARD);
+    } else {
+      clearAuth();
+      clearSessionQueries(queryClient);
+      router.replace(device ? ROUTES.CASHIER_PIN_SIGN_IN : ROUTES.SIGN_IN);
+    }
+  };
 
   let redirectTo: string | null = null;
   if (hydrated && !isAuthenticated) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
-  // No open shift to count (and not mid sign-out): open one first.
-  else if (shift.isSuccess && shift.data === null && !endShift.isPending && !endShift.isSuccess) {
+  // No open shift to count (and not mid sign-out or cashing-up): open one first.
+  else if (
+    shift.isSuccess &&
+    shift.data === null &&
+    !cashUp.isPending &&
+    !cashUp.isSuccess &&
+    !endShift.isPending &&
+    !endShift.isSuccess
+  ) {
     redirectTo = ROUTES.POS_SHIFT_OPEN;
   }
 
@@ -89,7 +116,16 @@ export default function ShiftClosePage() {
     };
     cashUp.mutate(
       { body, idempotencyKey: attemptKeys.current.keyFor(CASH_UP_ACTION, body) },
-      { onSuccess: () => attemptKeys.current.settle(CASH_UP_ACTION, body) },
+      {
+        onSuccess: () => {
+          attemptKeys.current.settle(CASH_UP_ACTION, body);
+          toast.success("Shift ended and cash-up recorded successfully.");
+          routeAfterShiftEnd();
+        },
+        onError: (err) => {
+          toast.error(describeRequestError(err));
+        },
+      },
     );
   };
 
@@ -99,10 +135,11 @@ export default function ShiftClosePage() {
       { shift_id: shift.data.id, counted_cash_minor: shift.data.summary?.counted_cash_minor ?? totalMinor },
       {
         onSuccess: () => {
-          // The till stays paired; only this cashier's session goes.
-          clearAuth();
-          clearSessionQueries(queryClient);
-          router.replace(ROUTES.CASHIER_PIN_SIGN_IN);
+          toast.success("Shift ended successfully.");
+          routeAfterShiftEnd();
+        },
+        onError: (err) => {
+          toast.error(describeRequestError(err));
         },
       },
     );
@@ -121,8 +158,10 @@ export default function ShiftClosePage() {
         }
       />
     );
-  } else if (endShift.isSuccess) {
-    content = <KioskStatus pending title="Shift ended" description="Signing you out…" />;
+  } else if (cashUp.isSuccess || endShift.isSuccess) {
+    content = <KioskStatus pending title="Shift ended" description={canManage ? "Redirecting to dashboard…" : "Signing you out…"} />;
+  } else if (cashUp.isPending || endShift.isPending) {
+    content = <KioskStatus pending title="Closing shift…" description="Reconciling counted cash drawer float…" />;
   } else if (!signedIn || redirectTo || !shift.data) {
     content = <KioskStatus pending title="Loading your shift…" />;
   } else if (shift.data.summary) {
@@ -137,7 +176,7 @@ export default function ShiftClosePage() {
         slipWidth={slipWidth}
         onSlipWidthChange={setSlipWidth}
         onPrint={() => window.print()}
-        onEndShift={handleEndShift}
+        onEndShift={() => setShowCloseConfirm(true)}
         ending={endShift.isPending}
         error={endShift.error ? describeRequestError(endShift.error) : null}
       />
@@ -161,21 +200,38 @@ export default function ShiftClosePage() {
   }
 
   // Once counted, there's no going back to sell on this shift.
-  const canReturnToTill = signedIn && !!shift.data && !shift.data.summary;
+  const canReturnToTill = signedIn && !!shift.data && !shift.data.summary && !cashUp.isPending && !cashUp.isSuccess;
 
   return (
-    <PosKioskFrame
-      branchName={hydrated ? branchName : null}
-      terminalName={hydrated ? terminalName : null}
-      actions={
-        canReturnToTill ? (
-          <KioskHeaderLink href={ROUTES.POS} icon={<ArrowLeft aria-hidden="true" />}>
-            Back to till
-          </KioskHeaderLink>
-        ) : null
-      }
-    >
-      {content}
-    </PosKioskFrame>
+    <>
+      <PosKioskFrame
+        branchName={hydrated ? branchName : null}
+        terminalName={hydrated ? terminalName : null}
+        actions={
+          canReturnToTill ? (
+            <KioskHeaderLink href={ROUTES.POS} icon={<ArrowLeft aria-hidden="true" />}>
+              Back to till
+            </KioskHeaderLink>
+          ) : null
+        }
+      >
+        {content}
+      </PosKioskFrame>
+
+      <ConfirmDialog
+        open={showCloseConfirm}
+        onOpenChange={setShowCloseConfirm}
+        title="End shift & exit?"
+        description={
+          canManage
+            ? "This will finalize your cash drawer shift and take you back to the business dashboard."
+            : "This will finalize your cash drawer shift and sign you out of this terminal."
+        }
+        confirmLabel={canManage ? "End shift & go to dashboard" : "End shift & sign out"}
+        cancelLabel="Back to summary"
+        isPending={endShift.isPending}
+        onConfirm={handleEndShift}
+      />
+    </>
   );
 }

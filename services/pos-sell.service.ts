@@ -120,6 +120,7 @@ export async function holdCartRequest(body: IPosHoldCartRequest): Promise<IPosHe
 
 export async function resumeCartRequest(heldCartId: string): Promise<IPosHeldCart> {
   const res = await Axios.post<IApiEnvelope<IPosHeldCart>>(POS_SELL_ENDPOINTS.resumeCart, {
+    order_id: heldCartId,
     held_cart_id: heldCartId,
   });
   return res.data.data;
