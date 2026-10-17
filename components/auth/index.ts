@@ -37,3 +37,5 @@ export { TextDivider } from "./text-divider";
 export { PromptLine, TextLink } from "./text-link";
 export { VerifyContactForm } from "./verify-contact-form";
 export type { VerifyContactFormProps } from "./verify-contact-form";
+export { PasskeyEnrollModal } from "./passkey-enroll-modal";
+export type { PasskeyEnrollModalProps } from "./passkey-enroll-modal";

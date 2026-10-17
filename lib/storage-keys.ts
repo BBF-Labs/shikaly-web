@@ -25,4 +25,5 @@ export const STORAGE_KEYS = {
   POS_PIN_LOCKED_UNTIL: "pos.pin_locked_until",
   /** Sales rung up while the till was offline, waiting to sync (`IPosQueuedSale[]`). */
   POS_OFFLINE_QUEUE: "pos.offline_queue",
+  PASSKEY_NUDGE_SNOOZED_UNTIL: "auth.passkey_nudge_snoozed_until",
 } as const;

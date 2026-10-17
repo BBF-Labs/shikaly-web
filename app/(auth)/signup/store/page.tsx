@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { StoreSetupForm } from "@/components/auth";
+import { PasskeyEnrollModal, StoreSetupForm } from "@/components/auth";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
-import { useProfileQuery } from "@/hooks/use-profile";
+import { useProfileQuery, useRegisterPasskeyMutation } from "@/hooks/use-profile";
 import {
   useCountriesQuery,
   useCurrenciesQuery,
@@ -15,13 +15,16 @@ import {
 } from "@/hooks/use-reference";
 import { useBusinessesQuery, useSaveStoreSetupMutation } from "@/hooks/use-tenancy";
 import {
+  browserSupportsWebAuthn,
   describeRequestError,
   getFieldErrors,
   ONBOARDING,
+  PasskeyError,
   ROUTES,
   slugifyBusinessCode,
   toNationalPhone,
   useAuthStore,
+  userAgentLabel,
   useScopeStore,
   type StoreSetupValues,
 } from "@/lib";
@@ -59,6 +62,8 @@ export default function StoreSetupPage() {
 
   const detectedCountry = geo.data?.detected_country.code ?? ONBOARDING.DEFAULT_COUNTRY;
   const [chosenCountry, setChosenCountry] = useState<string | null>(null);
+  const [showPasskeyModal, setShowPasskeyModal] = useState(false);
+  const registerPasskey = useRegisterPasskeyMutation();
   const countryCode = chosenCountry ?? detectedCountry;
   const regions = useRegionsQuery(countryCode);
 
@@ -85,6 +90,31 @@ export default function StoreSetupPage() {
       fieldErrors,
     };
   }, [save.error]);
+
+  const handleEnrollPasskey = async () => {
+    try {
+      const deviceName = userAgentLabel(typeof navigator !== "undefined" ? navigator.userAgent : null);
+      await registerPasskey.mutateAsync(deviceName);
+      toast.success("Passkey saved! You can now sign in in one tap.");
+      setShowPasskeyModal(false);
+      router.replace(ROUTES.DASHBOARD);
+    } catch (caught) {
+      if (caught instanceof PasskeyError) {
+        if (caught.reason === "cancelled") {
+          toast.info("Passkey setup was cancelled.");
+        } else {
+          toast.error(caught.message);
+        }
+      } else {
+        toast.error("Couldn't create the passkey. You can set it up anytime in profile settings.");
+      }
+    }
+  };
+
+  const handleSkipPasskey = () => {
+    setShowPasskeyModal(false);
+    router.replace(ROUTES.DASHBOARD);
+  };
 
   const handleSubmit = (values: StoreSetupValues) => {
     if (!business) return;
@@ -117,7 +147,11 @@ export default function StoreSetupPage() {
       {
         onSuccess: () => {
           toast.success("Your store is ready. Start selling whenever you like.");
-          router.replace(ROUTES.DASHBOARD);
+          if (browserSupportsWebAuthn()) {
+            setShowPasskeyModal(true);
+          } else {
+            router.replace(ROUTES.DASHBOARD);
+          }
         },
       },
     );
@@ -126,40 +160,55 @@ export default function StoreSetupPage() {
   const detectedCountryObj = countries.data?.find((item) => item.code === countryCode);
 
   return (
-    <StoreSetupForm
-      businessName={business?.name ?? "MedPlus Pharmacy"}
-      countries={countries.data ?? []}
-      countriesLoading={countries.isLoading}
-      currencies={currencies.data ?? []}
-      currenciesLoading={currencies.isLoading}
-      regions={regions.data?.regions ?? []}
-      regionsLoading={regions.isLoading}
-      currency={geo.data && countryCode === detectedCountry ? geo.data.currency : null}
-      userEmail={profile.data?.email ?? null}
-      userPhone={profile.data?.phone ?? null}
-      defaultValues={{
-        countryCode: detectedCountry,
-        currency:
-          geo.data && countryCode === detectedCountry
-            ? geo.data.currency.code
-            : (detectedCountryObj?.currency ?? ONBOARDING.DEFAULT_CURRENCY),
-        businessName: business?.name ?? "MedPlus Pharmacy",
-        businessCode: slugifyBusinessCode(business?.name ?? ""),
-        email: profile.data?.email ?? "",
-        phone: profile.data?.phone
-          ? toNationalPhone(profile.data.phone, detectedCountryObj?.dial_code ?? "+233")
-          : "",
-        staffSize: "1-5",
-        taxPricingMode: "exclusive",
-        paymentCollectionMode: "manual",
-        paymentProvider: "paystack",
-      }}
-      countryDetected={!!geo.data?.is_edge_detected && chosenCountry === null}
-      onCountryChange={setChosenCountry}
-      onSubmit={handleSubmit}
-      pending={save.isPending}
-      error={error}
-      fieldErrors={fieldErrors}
-    />
+    <>
+      <StoreSetupForm
+        businessName={business?.name ?? "MedPlus Pharmacy"}
+        countries={countries.data ?? []}
+        countriesLoading={countries.isLoading}
+        currencies={currencies.data ?? []}
+        currenciesLoading={currencies.isLoading}
+        regions={regions.data?.regions ?? []}
+        regionsLoading={regions.isLoading}
+        currency={geo.data && countryCode === detectedCountry ? geo.data.currency : null}
+        userEmail={profile.data?.email ?? null}
+        userPhone={profile.data?.phone ?? null}
+        defaultValues={{
+          countryCode: detectedCountry,
+          currency:
+            geo.data && countryCode === detectedCountry
+              ? geo.data.currency.code
+              : (detectedCountryObj?.currency ?? ONBOARDING.DEFAULT_CURRENCY),
+          businessName: business?.name ?? "MedPlus Pharmacy",
+          businessCode: slugifyBusinessCode(business?.name ?? ""),
+          email: profile.data?.email ?? "",
+          phone: profile.data?.phone
+            ? toNationalPhone(profile.data.phone, detectedCountryObj?.dial_code ?? "+233")
+            : "",
+          staffSize: "1-5",
+          taxPricingMode: "exclusive",
+          paymentCollectionMode: "manual",
+          paymentProvider: "paystack",
+        }}
+        countryDetected={!!geo.data?.is_edge_detected && chosenCountry === null}
+        onCountryChange={setChosenCountry}
+        onSubmit={handleSubmit}
+        pending={save.isPending}
+        error={error}
+        fieldErrors={fieldErrors}
+      />
+      <PasskeyEnrollModal
+        open={showPasskeyModal}
+        onOpenChange={(open) => {
+          if (!open) handleSkipPasskey();
+        }}
+        onEnroll={handleEnrollPasskey}
+        onSkip={handleSkipPasskey}
+        pending={registerPasskey.isPending}
+        title="Your store is ready! Speed up sign-in?"
+        description="Skip typing passwords each morning. Secure your store account and sign in in one tap with Touch ID, Face ID, or Windows Hello."
+        confirmText="Set up passkey"
+        cancelText="Skip to dashboard"
+      />
+    </>
   );
 }

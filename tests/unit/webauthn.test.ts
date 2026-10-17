@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test";
 
 import {
+  browserSupportsWebAuthn,
   PasskeyError,
   passkeyErrorReason,
   toCreationOptionsJSON,
   toRequestOptionsJSON,
 } from "@/lib/webauthn";
+import { STORAGE_KEYS } from "@/lib/storage-keys";
 
 test.describe("passkeyErrorReason", () => {
   test("identifies cancelled and aborted prompts", () => {
@@ -51,5 +53,15 @@ test.describe("toRequestOptionsJSON and toCreationOptionsJSON", () => {
     const bare = { challenge: "ch_123", rpId: "shikaly.com" };
     expect(toRequestOptionsJSON(bare)).toEqual(bare);
     expect(toCreationOptionsJSON(bare)).toEqual(bare);
+  });
+});
+
+test.describe("webauthn integration configuration", () => {
+  test("exports browserSupportsWebAuthn function", () => {
+    expect(typeof browserSupportsWebAuthn).toBe("function");
+  });
+
+  test("defines passkey nudge snooze storage key", () => {
+    expect(STORAGE_KEYS.PASSKEY_NUDGE_SNOOZED_UNTIL).toBe("auth.passkey_nudge_snoozed_until");
   });
 });
