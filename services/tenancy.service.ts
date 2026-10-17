@@ -3,9 +3,12 @@ import type {
   IBranch,
   IBusiness,
   IBusinessMembership,
+  IChecklistResponse,
   ICreateBranchRequest,
   ICreateBusinessRequest,
   IStoreSetupRequest,
+  IToggleChecklistPayload,
+  IUpdateChecklistPayload,
 } from "@/interface";
 import { TENANCY_ENDPOINTS, unwrapArray } from "@/lib";
 import Axios from "@/utils/axios";
@@ -54,3 +57,38 @@ export async function createBranchRequest(businessId: string, data: ICreateBranc
   const res = await Axios.post<IApiEnvelope<IBranch>>(TENANCY_ENDPOINTS.branches(businessId), data);
   return res.data.data;
 }
+
+export async function getChecklistRequest(
+  businessId: string,
+  branchId?: string,
+): Promise<IChecklistResponse> {
+  const params = branchId && branchId !== "all" ? { branch_id: branchId } : {};
+  const res = await Axios.get<IApiEnvelope<IChecklistResponse>>(
+    TENANCY_ENDPOINTS.checklist(businessId),
+    { params },
+  );
+  return res.data.data;
+}
+
+export async function updateChecklistRequest(
+  businessId: string,
+  payload: IUpdateChecklistPayload,
+): Promise<IChecklistResponse> {
+  const res = await Axios.put<IApiEnvelope<IChecklistResponse>>(
+    TENANCY_ENDPOINTS.checklist(businessId),
+    payload,
+  );
+  return res.data.data;
+}
+
+export async function toggleChecklistTaskRequest(
+  businessId: string,
+  payload: IToggleChecklistPayload,
+): Promise<IChecklistResponse> {
+  const res = await Axios.post<IApiEnvelope<IChecklistResponse>>(
+    TENANCY_ENDPOINTS.checklistToggle(businessId),
+    payload,
+  );
+  return res.data.data;
+}
+

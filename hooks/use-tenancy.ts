@@ -9,9 +9,17 @@ import {
   getBranchesRequest,
   getBusinessesRequest,
   getBusinessRequest,
+  getChecklistRequest,
   saveStoreSetupRequest,
+  toggleChecklistTaskRequest,
+  updateChecklistRequest,
 } from "@/services/tenancy.service";
-import type { ICreateBranchRequest, ICreateBusinessRequest } from "@/interface";
+import type {
+  ICreateBranchRequest,
+  ICreateBusinessRequest,
+  IToggleChecklistPayload,
+  IUpdateChecklistPayload,
+} from "@/interface";
 
 /** The businesses the signed-in person belongs to. */
 export function useBusinessesQuery(enabled = true) {
@@ -72,3 +80,38 @@ export function useSaveStoreSetupMutation() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.all }),
   });
 }
+
+export function useChecklistQuery(businessId?: string, branchId?: string, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.tenancy.checklist(businessId, branchId),
+    queryFn: () => getChecklistRequest(businessId!, branchId),
+    enabled: enabled && !!businessId,
+  });
+}
+
+export function useUpdateChecklistMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ businessId, payload }: { businessId: string; payload: IUpdateChecklistPayload }) =>
+      updateChecklistRequest(businessId, payload),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.tenancy.checklist(variables.businessId, variables.payload.branch_id ?? undefined),
+      });
+    },
+  });
+}
+
+export function useToggleChecklistTaskMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ businessId, payload }: { businessId: string; payload: IToggleChecklistPayload }) =>
+      toggleChecklistTaskRequest(businessId, payload),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.tenancy.checklist(variables.businessId, variables.payload.branch_id ?? undefined),
+      });
+    },
+  });
+}
+

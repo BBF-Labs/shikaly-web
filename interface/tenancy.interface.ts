@@ -54,3 +54,25 @@ export interface IStoreSetupRequest {
     digital_address: string | null;
   };
 }
+
+export interface IChecklistResponse {
+  business_id: string;
+  branch_id: string | null;
+  completed_tasks: string[];
+  view_mode: "auto" | "fresh" | "active";
+  all_completed: boolean;
+  last_updated_at: string | null;
+}
+
+export interface IUpdateChecklistPayload {
+  branch_id?: string | null;
+  completed_tasks: string[];
+  view_mode?: "auto" | "fresh" | "active";
+}
+
+export interface IToggleChecklistPayload {
+  task_id: string;
+  branch_id?: string | null;
+  done?: boolean;
+}
+

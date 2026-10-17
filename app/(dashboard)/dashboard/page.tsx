@@ -15,7 +15,13 @@ import { useLowStockQuery } from "@/hooks/use-inventory";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useDailySalesReportQuery } from "@/hooks/use-reports";
-import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
+import {
+  useBranchesQuery,
+  useBusinessesQuery,
+  useChecklistQuery,
+  useToggleChecklistTaskMutation,
+  useUpdateChecklistMutation,
+} from "@/hooks/use-tenancy";
 import type { TMembershipRole } from "@/interface";
 import { ROUTES, SCOPE_ALL_VALUE, useScopeStore } from "@/lib";
 import { formatDate } from "@/lib/utils";
@@ -140,19 +146,37 @@ function DashboardPageContent() {
       : (branches.data?.find((branch) => branch.id === branchId)?.name ?? "This branch");
   const now = new Date();
 
-  // Persist completed tasks per business and branch
+  const activeBranchId = branchId && branchId !== SCOPE_ALL_VALUE ? branchId : undefined;
+  const checklistQuery = useChecklistQuery(businessId, activeBranchId);
+  const toggleTaskMutation = useToggleChecklistTaskMutation();
+  const updateChecklistMutation = useUpdateChecklistMutation();
+
+  // Local fallback storage per business and branch for offline tolerance
   const checklistStorageKey = `sk_checklist_${businessId ?? "default"}_${branchId ?? "default"}`;
-  const [completedTaskIds, setCompletedTaskIds] = useLocalStorage<string[]>(
+  const [localCompletedTaskIds, setLocalCompletedTaskIds] = useLocalStorage<string[]>(
     checklistStorageKey,
     [],
   );
 
-  // Persist view mode ("fresh" | "active") per business and branch
   const modeStorageKey = `sk_dash_mode_${businessId ?? "default"}_${branchId ?? "default"}`;
-  const [persistedMode, setPersistedMode] = useLocalStorage<"fresh" | "active" | null>(
+  const [localPersistedMode, setLocalPersistedMode] = useLocalStorage<"fresh" | "active" | null>(
     modeStorageKey,
     null,
   );
+
+  const completedTaskIds = useMemo(() => {
+    if (checklistQuery.data?.completed_tasks) {
+      return checklistQuery.data.completed_tasks;
+    }
+    return localCompletedTaskIds ?? [];
+  }, [checklistQuery.data?.completed_tasks, localCompletedTaskIds]);
+
+  const persistedMode = useMemo(() => {
+    if (checklistQuery.data?.view_mode && checklistQuery.data.view_mode !== "auto") {
+      return checklistQuery.data.view_mode;
+    }
+    return localPersistedMode;
+  }, [checklistQuery.data?.view_mode, localPersistedMode]);
 
   // Compute tasks with active completion status
   const tasks: ISetupTask[] = useMemo(() => {
@@ -181,22 +205,51 @@ function DashboardPageContent() {
             : !allTasksDone;
 
   const handleToggleTaskDone = (taskId: string) => {
-    const current = completedTaskIds ?? [];
-    const isAlreadyDone = current.includes(taskId);
+    const isAlreadyDone = completedTaskIds.includes(taskId);
     const next = isAlreadyDone
-      ? current.filter((id) => id !== taskId)
-      : [...current, taskId];
+      ? completedTaskIds.filter((id) => id !== taskId)
+      : [...completedTaskIds, taskId];
 
-    setCompletedTaskIds(next);
+    setLocalCompletedTaskIds(next);
+
+    if (businessId) {
+      toggleTaskMutation.mutate({
+        businessId,
+        payload: {
+          task_id: taskId,
+          branch_id: activeBranchId,
+        },
+      });
+    }
 
     if (!isAlreadyDone && next.length === SETUP_TASKS.length) {
       toast.success("All setup tasks complete! Welcome to your sales dashboard.");
-      setPersistedMode("active");
+      setLocalPersistedMode("active");
+      if (businessId) {
+        updateChecklistMutation.mutate({
+          businessId,
+          payload: {
+            branch_id: activeBranchId,
+            completed_tasks: next,
+            view_mode: "active",
+          },
+        });
+      }
     }
   };
 
   const handleToggleViewMode = (mode: "fresh" | "active") => {
-    setPersistedMode(mode);
+    setLocalPersistedMode(mode);
+    if (businessId) {
+      updateChecklistMutation.mutate({
+        businessId,
+        payload: {
+          branch_id: activeBranchId,
+          completed_tasks: completedTaskIds,
+          view_mode: mode,
+        },
+      });
+    }
     if (mode === "active") {
       toast.info("Viewing active sales analytics dashboard");
     } else {
