@@ -75,8 +75,16 @@ export function SetupChecklist({
           <li key={task.id}>
             {task.done ? (
               <div
-                className="group flex w-full items-center justify-between gap-3.5 rounded-2xl border-[1.5px] border-border bg-sand/20 p-3 sm:p-3.5 transition-all hover:border-ink hover:bg-white hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none cursor-pointer"
+                role="button"
+                tabIndex={0}
                 onClick={() => onSelect(task.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelect(task.id);
+                  }
+                }}
+                className="group flex w-full items-center justify-between gap-3.5 rounded-2xl border-[1.5px] border-border/80 bg-sand/20 p-3 sm:p-3.5 transition-all hover:border-ink hover:bg-white hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none cursor-pointer outline-none focus-visible:ring-4 focus-visible:ring-accent/30"
               >
                 <button
                   type="button"
@@ -94,10 +102,10 @@ export function SetupChecklist({
                   <span className="text-sm font-bold text-stone line-through decoration-stone/40">
                     {task.title}
                   </span>
-                  <span className="text-xs text-stone/70">Completed • Click to reopen</span>
+                  <span className="text-xs text-stone/70">Completed • Tap to revisit</span>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-2.5 shrink-0">
                   <Button
                     type="button"
                     variant="ghost"
@@ -106,26 +114,25 @@ export function SetupChecklist({
                       e.stopPropagation();
                       onToggle?.(task.id);
                     }}
-                    className="text-stone hover:text-charcoal hover:border-stone/40"
+                    className="text-xs font-semibold text-stone hover:text-charcoal"
                   >
                     Undo
                   </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => onSelect(task.id)}
-                    className="shrink-0 text-stone font-semibold"
-                  >
-                    Revisit
-                    <ChevronRight className="size-3.5 text-stone" aria-hidden="true" />
-                  </Button>
+                  <ArrowRight className="size-4 text-stone/60 group-hover:text-charcoal group-hover:translate-x-0.5 transition-all" aria-hidden="true" />
                 </div>
               </div>
             ) : task.locked ? (
               <div
-                className="flex w-full items-center justify-between gap-3.5 rounded-2xl border-[1.5px] border-dashed border-stone/30 bg-sand/30 p-3 sm:p-3.5 opacity-75 cursor-not-allowed select-none"
+                role="button"
+                tabIndex={0}
                 onClick={() => onSelect(task.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelect(task.id);
+                  }
+                }}
+                className="flex w-full items-center justify-between gap-3.5 rounded-2xl border-[1.5px] border-dashed border-stone/30 bg-sand/30 p-3 sm:p-3.5 opacity-75 cursor-not-allowed select-none outline-none"
               >
                 <div className="flex size-8 shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-stone/40 bg-white/70 text-stone">
                   <Lock className="size-3.5" aria-hidden="true" />
@@ -143,21 +150,20 @@ export function SetupChecklist({
                   </span>
                 </div>
 
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled
-                  className="shrink-0 opacity-60 pointer-events-none border-[1.5px] border-dashed border-stone/30"
-                >
-                  <Lock className="size-3 mr-1" />
-                  Locked
-                </Button>
+                <Lock className="size-4 shrink-0 text-stone/50" aria-hidden="true" />
               </div>
             ) : (
               <div
-                className="group flex w-full items-center justify-between gap-3.5 rounded-2xl border-[1.5px] border-border bg-white p-3 sm:p-3.5 transition-all hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none cursor-pointer"
+                role="button"
+                tabIndex={0}
                 onClick={() => onSelect(task.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelect(task.id);
+                  }
+                }}
+                className="group flex w-full items-center justify-between gap-3.5 rounded-2xl border-[1.5px] border-border bg-white p-3 sm:p-3.5 transition-all hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none cursor-pointer outline-none focus-visible:ring-4 focus-visible:ring-accent/30"
               >
                 <button
                   type="button"
@@ -178,16 +184,7 @@ export function SetupChecklist({
                   <span className="text-xs text-stone line-clamp-1">{task.description}</span>
                 </div>
 
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onSelect(task.id)}
-                  className="shrink-0 font-bold"
-                >
-                  Start
-                  <ArrowRight className="size-3.5" aria-hidden="true" />
-                </Button>
+                <ArrowRight className="size-4 shrink-0 text-stone group-hover:text-charcoal group-hover:translate-x-0.5 transition-all" aria-hidden="true" />
               </div>
             )}
           </li>
