@@ -3,6 +3,7 @@
 import {
   Activity,
   Building2,
+  CreditCard,
   Layers,
   LifeBuoy,
   RefreshCw,
@@ -16,19 +17,24 @@ import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { KpiCard } from "@/components/ui/kpi-card";
 import type {
+  IAdminCreatePlanRequest,
   IAdminQueueHealth,
   IAdminSupportGrant,
   IAdminTenant,
+  IAdminUpdatePlanRequest,
+  IAdminUpsertPriceRequest,
   ICreateSupportGrantRequest,
+  ISubscriptionPlan,
 } from "@/interface";
 import { ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 
+import { AdminPlansCard } from "./admin-plans-card";
 import { AdminQueueHealthCard } from "./admin-queue-health-card";
 import { AdminSupportGrantsCard } from "./admin-support-grants-card";
 import { AdminTenantsCard } from "./admin-tenants-card";
 
-export type TAdminTab = "tenants" | "queues" | "support";
+export type TAdminTab = "tenants" | "plans" | "queues" | "support";
 
 export interface AdminOverviewViewProps {
   tenants: IAdminTenant[];
@@ -37,10 +43,17 @@ export interface AdminOverviewViewProps {
   isLoadingQueues?: boolean;
   supportGrants: IAdminSupportGrant[];
   isLoadingGrants?: boolean;
+  plans: ISubscriptionPlan[];
+  isLoadingPlans?: boolean;
   onSuspendTenant: (tenantId: string, reason: string) => Promise<void>;
   onReactivateTenant: (tenantId: string, reason: string) => Promise<void>;
   onCreateSupportGrant: (data: ICreateSupportGrantRequest) => Promise<void>;
   onRevokeSupportGrant: (grantId: string) => Promise<void>;
+  onCreatePlan: (data: IAdminCreatePlanRequest) => Promise<void>;
+  onUpdatePlan: (planId: string, data: IAdminUpdatePlanRequest) => Promise<void>;
+  onDeletePlan: (planId: string) => Promise<void>;
+  onUpsertPrice: (planId: string, data: IAdminUpsertPriceRequest) => Promise<void>;
+  onDeletePrice: (planId: string, priceId: string) => Promise<void>;
   onRefreshAll: () => void;
 }
 
@@ -51,10 +64,17 @@ export function AdminOverviewView({
   isLoadingQueues = false,
   supportGrants,
   isLoadingGrants = false,
+  plans = [],
+  isLoadingPlans = false,
   onSuspendTenant,
   onReactivateTenant,
   onCreateSupportGrant,
   onRevokeSupportGrant,
+  onCreatePlan,
+  onUpdatePlan,
+  onDeletePlan,
+  onUpsertPrice,
+  onDeletePrice,
   onRefreshAll,
 }: AdminOverviewViewProps) {
   const [activeTab, setActiveTab] = useState<TAdminTab>("tenants");
@@ -202,6 +222,22 @@ export function AdminOverviewView({
         </Button>
 
         <Button
+          variant={activeTab === "plans" ? "forest" : "outline"}
+          size="sm"
+          onClick={() => setActiveTab("plans")}
+          className="gap-2 text-xs font-semibold"
+        >
+          <CreditCard className="size-3.5" aria-hidden="true" />
+          <span>Plans & Pricing</span>
+          <Badge
+            variant={activeTab === "plans" ? "secondary" : "outline"}
+            className="ml-1 px-1.5 py-0 text-[10px] font-mono"
+          >
+            {plans.length}
+          </Badge>
+        </Button>
+
+        <Button
           variant={activeTab === "queues" ? "forest" : "outline"}
           size="sm"
           onClick={() => setActiveTab("queues")}
@@ -247,6 +283,18 @@ export function AdminOverviewView({
           onSuspendTenant={onSuspendTenant}
           onReactivateTenant={onReactivateTenant}
           onCreateSupportGrant={onCreateSupportGrant}
+        />
+      )}
+
+      {activeTab === "plans" && (
+        <AdminPlansCard
+          plans={plans}
+          isLoading={isLoadingPlans}
+          onCreatePlan={onCreatePlan}
+          onUpdatePlan={onUpdatePlan}
+          onDeletePlan={onDeletePlan}
+          onUpsertPrice={onUpsertPrice}
+          onDeletePrice={onDeletePrice}
         />
       )}
 

@@ -48,7 +48,7 @@ import type {
   IPlanPrice,
   ISubscriptionPlan,
 } from "@/interface";
-import { formatMinorCurrency } from "@/lib";
+import { formatMinorCurrency } from "@/lib/utils";
 
 export interface AdminPlansCardProps {
   plans: ISubscriptionPlan[];
