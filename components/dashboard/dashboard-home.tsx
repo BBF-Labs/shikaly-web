@@ -152,11 +152,11 @@ export function DashboardHome({
         variants={reduceMotion ? undefined : STAGGER_CONTAINER}
         initial={reduceMotion ? false : "hidden"}
         animate="visible"
-        className="flex flex-col gap-6"
+        className="flex flex-col gap-6 w-full max-w-full min-w-0"
       >
         {/* 1. Welcome Card ("Your store is live") */}
-        <motion.div variants={item}>
-          <div className="card-dark relative isolate overflow-hidden rounded-[24px] bg-[#082a1a] p-6 text-white shadow-[4px_4px_0_#10251b] sm:p-10">
+        <motion.div variants={item} className="w-full max-w-full min-w-0">
+          <div className="card-dark relative isolate overflow-hidden rounded-[24px] bg-[#082a1a] p-5 text-white shadow-[4px_4px_0_#10251b] sm:p-10 w-full max-w-full">
             {/* Accent decorative ring */}
             <span
               aria-hidden="true"
@@ -205,13 +205,13 @@ export function DashboardHome({
         </motion.div>
 
         {/* 2. Quick Actions Cards (4 large cards) */}
-        <motion.div variants={item}>
+        <motion.div variants={item} className="w-full max-w-full min-w-0">
           <QuickActions onAction={onQuickAction} />
         </motion.div>
 
         {/* 3. Setup Checklist ("Get set up" - 5 first-week tasks) */}
         {showSetup && (
-          <motion.div variants={item}>
+          <motion.div variants={item} className="w-full max-w-full min-w-0">
             <SetupChecklist
               tasks={tasks}
               onSelect={onTaskSelect}
@@ -232,7 +232,7 @@ export function DashboardHome({
       variants={reduceMotion ? undefined : STAGGER_CONTAINER}
       initial={reduceMotion ? false : "hidden"}
       animate="visible"
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-6 w-full max-w-full min-w-0"
     >
       {/* 1. Page Header & Segmented Range Filter */}
       <motion.div variants={item} className="flex flex-wrap items-center justify-between gap-4">

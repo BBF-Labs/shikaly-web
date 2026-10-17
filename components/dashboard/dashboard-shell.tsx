@@ -250,7 +250,7 @@ export function DashboardShell({
   return (
     <div
       className={cn(
-        "min-h-dvh bg-cream font-body text-charcoal lg:grid transition-all",
+        "min-h-dvh w-full max-w-full overflow-x-clip bg-cream font-body text-charcoal lg:grid transition-all",
         sidebarCollapsed
           ? "lg:grid-cols-[4.5rem_minmax(0,1fr)]"
           : sidebarShell === "full_height"
@@ -288,16 +288,16 @@ export function DashboardShell({
         />
       </aside>
 
-      <div className="flex min-w-0 flex-col">
+      <div className="flex min-w-0 w-full max-w-full flex-col overflow-x-clip">
         {/* Topbar: Exact header matching UI + "Start selling" CTA */}
-        <header className="topbar sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-[#e6e2db] bg-[#faf7f2]/90 px-4 backdrop-blur-md md:px-6">
-          <div className="flex items-center gap-3">
+        <header className="topbar sticky top-0 z-20 flex h-16 w-full max-w-full shrink-0 items-center justify-between gap-2 border-b border-[#e6e2db] bg-[#faf7f2]/90 px-3 backdrop-blur-md sm:gap-3 sm:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             {/* Desktop rail collapse toggle */}
             <button
               type="button"
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
               aria-label="Toggle compact sidebar"
-              className="icon-btn pressable hidden lg:inline-grid size-9 place-items-center rounded-[10px] border border-transparent text-[#3f4a45] transition-colors hover:border-[#e6e2db] hover:bg-[#f1eee8] focus-visible:ring-4 focus-visible:ring-accent/30 cursor-pointer"
+              className="icon-btn pressable hidden lg:inline-grid size-9 shrink-0 place-items-center rounded-[10px] border border-transparent text-[#3f4a45] transition-colors hover:border-[#e6e2db] hover:bg-[#f1eee8] focus-visible:ring-4 focus-visible:ring-accent/30 cursor-pointer"
               title={sidebarCollapsed ? "Expand sidebar" : "Compact sidebar"}
             >
               <PanelLeft className="size-4.5" aria-hidden="true" />
@@ -307,7 +307,7 @@ export function DashboardShell({
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger
                 aria-label="Toggle navigation menu"
-                className="icon-btn pressable inline-grid size-9 place-items-center rounded-[10px] border border-transparent text-[#3f4a45] transition-colors hover:border-[#e6e2db] hover:bg-[#f1eee8] focus-visible:ring-4 focus-visible:ring-accent/30 lg:hidden cursor-pointer"
+                className="icon-btn pressable inline-grid size-9 shrink-0 place-items-center rounded-[10px] border border-transparent text-[#3f4a45] transition-colors hover:border-[#e6e2db] hover:bg-[#f1eee8] focus-visible:ring-4 focus-visible:ring-accent/30 lg:hidden cursor-pointer"
                 title="Toggle sidebar"
               >
                 <PanelLeft className="size-4.5" aria-hidden="true" />
@@ -343,16 +343,16 @@ export function DashboardShell({
             </Sheet>
 
             {/* Store & Branch Switcher: Positioned on left header where Shikaly logo was */}
-            <div className="relative">
+            <div className="relative min-w-0 max-w-[130px] sm:max-w-xs">
               {branchControl}
             </div>
           </div>
 
           {/* Right cluster: Online chip, Start selling CTA, Notifications, User avatar */}
-          <div className="ml-auto flex items-center gap-2 sm:gap-2.5">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             {/* Online / Offline status indicator chip */}
-            <span className="chip chip-ok hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#d9f2e3] px-2.5 py-1 text-[0.72rem] font-bold text-[#1d7a4c]">
-              <span className="dot size-2 rounded-full bg-[#1d7a4c]" aria-hidden="true" />
+            <span className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#d9f2e3] px-2.5 py-1 text-[0.72rem] font-bold text-[#1d7a4c]">
+              <span className="size-2 rounded-full bg-[#1d7a4c]" aria-hidden="true" />
               Online
             </span>
 
@@ -362,9 +362,10 @@ export function DashboardShell({
               variant="accent"
               size="sm"
               onClick={onStartSelling}
+              className="size-8 p-0 sm:h-8 sm:w-auto sm:px-3 shrink-0"
             >
               <ShoppingCart className="size-3.5" aria-hidden="true" />
-              <span className="hidden xs:inline sm:inline">Start selling</span>
+              <span className="hidden sm:inline">Start selling</span>
             </Button>
 
             {/* Notification bell popover */}
@@ -389,7 +390,7 @@ export function DashboardShell({
           </div>
         </header>
 
-        <main id="main-content" tabIndex={-1} className="flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 xl:px-10">
+        <main id="main-content" tabIndex={-1} className="flex-1 w-full max-w-full min-w-0 px-3.5 py-5 outline-none sm:px-6 sm:py-6 lg:px-8 xl:px-10">
           {children}
         </main>
       </div>

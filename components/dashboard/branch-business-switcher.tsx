@@ -114,18 +114,15 @@ export function BranchBusinessSwitcher({
         <PopoverTrigger
           aria-label={`Branch: ${displayLabel}. Change store or branch`}
           className={cn(
-            "store-btn pressable inline-flex h-9 items-center gap-2 rounded-[10px] border border-transparent px-3 font-body text-[0.85rem] font-semibold text-[#10251b] transition-colors hover:border-[#e6e2db] hover:bg-[#f1eee8] outline-none cursor-pointer",
+            "store-btn pressable inline-flex h-9 max-w-full min-w-0 items-center gap-1.5 sm:gap-2 rounded-[10px] border border-transparent px-2 sm:px-3 font-body text-[0.85rem] font-semibold text-[#10251b] transition-colors hover:border-[#e6e2db] hover:bg-[#f1eee8] outline-none cursor-pointer",
             className,
           )}
         >
           <Store className="size-4 shrink-0 text-[#10251b]" aria-hidden="true" />
-          <span className="hidden sm:inline truncate max-w-[10rem] md:max-w-[14rem] lg:max-w-[18rem]">
+          <span className="truncate max-w-[85px] sm:max-w-[12rem] md:max-w-[14rem] lg:max-w-[18rem]">
             {displayLabel}
           </span>
-          <span className="sm:hidden truncate max-w-[7rem]">
-            {displayLabel}
-          </span>
-          <span className="text-xs text-[#6b7570]" aria-hidden="true">
+          <span className="text-xs text-[#6b7570] shrink-0" aria-hidden="true">
             ⇅
           </span>
         </PopoverTrigger>
@@ -135,7 +132,7 @@ export function BranchBusinessSwitcher({
         align={align}
         side="bottom"
         sideOffset={8}
-        className="menu w-[280px] sm:w-[300px] rounded-[16px] border-[1.5px] border-[#10251b] bg-white p-1.5 font-body text-[#10251b] shadow-[4px_4px_0_#10251b] outline-none duration-150"
+        className="menu w-[min(300px,calc(100vw-1.5rem))] rounded-[16px] border-[1.5px] border-[#10251b] bg-white p-1.5 font-body text-[#10251b] shadow-[4px_4px_0_#10251b] outline-none duration-150"
       >
         {/* Search businesses & branches (§21.3) */}
         <div className="relative mb-1 flex items-center">

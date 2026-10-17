@@ -10,13 +10,11 @@ import {
   startShiftRequest,
 } from "@/services/shift.service";
 
-/** The signed-in cashier's open shift (null when none); idle until there's a session. */
-export function useCurrentShiftQuery(enabled = true) {
+export function useCurrentShiftQuery(enabled = true, deviceId?: string | null) {
   return useQuery({
-    queryKey: queryKeys.shifts.current(),
-    queryFn: () => getCurrentShiftRequest(),
+    queryKey: deviceId ? [...queryKeys.shifts.current(), deviceId] : queryKeys.shifts.current(),
+    queryFn: () => getCurrentShiftRequest(deviceId),
     enabled,
-    // The till decides where to send the cashier from this, so it's always read fresh.
     staleTime: 0,
   });
 }

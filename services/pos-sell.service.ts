@@ -77,11 +77,23 @@ export async function listHeldCartsRequest(): Promise<IPosHeldCart[]> {
 
 /** `POST /v1/pos/cart/hold` — parks the current cart under a label. */
 export async function holdCartRequest(body: IPosHoldCartRequest): Promise<IPosHeldCart> {
-  const res = await Axios.post<IApiEnvelope<IPosHeldCart>>(POS_SELL_ENDPOINTS.holdCart, body);
+  const payload = {
+    ...body,
+    items:
+      body.items ??
+      body.lines?.map((line) => ({
+        product_id: line.product_id,
+        quantity: line.quantity,
+        unit_price_minor: line.unit_price_minor,
+        discount_minor: line.discount_minor,
+        tax_rate_bp: 0,
+        batch_id: null,
+      })),
+  };
+  const res = await Axios.post<IApiEnvelope<IPosHeldCart>>(POS_SELL_ENDPOINTS.holdCart, payload);
   return res.data.data;
 }
 
-/** `POST /v1/pos/cart/resume` — takes a held cart back off the shelf. */
 export async function resumeCartRequest(heldCartId: string): Promise<IPosHeldCart> {
   const res = await Axios.post<IApiEnvelope<IPosHeldCart>>(POS_SELL_ENDPOINTS.resumeCart, {
     held_cart_id: heldCartId,
@@ -89,7 +101,6 @@ export async function resumeCartRequest(heldCartId: string): Promise<IPosHeldCar
   return res.data.data;
 }
 
-/** `POST /v1/pos/cart` — calculates item prices, discounts, line totals, and taxes for a cart. */
 export async function calculateCartRequest(
   body: ICalculateCartRequest,
 ): Promise<ICalculateCartResponse> {
@@ -97,7 +108,6 @@ export async function calculateCartRequest(
   return res.data.data;
 }
 
-/** `POST /v1/pos/checkout` — records the sale; the key makes a retried or synced sale land once. */
 export async function checkoutRequest({
   body,
   idempotencyKey,
@@ -107,6 +117,7 @@ export async function checkoutRequest({
 }): Promise<IPosSale> {
   const payload = {
     ...body,
+    operation_id: body.operation_id ?? (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : idempotencyKey),
     items:
       body.items ??
       body.lines?.map((line) => ({

@@ -36,8 +36,10 @@ export default function DevicePairPage() {
   const handlePair = ({ branchId: pairBranchId, name }: { branchId: string; name: string }) => {
     claimDevice.mutate(
       {
+        business_id: businessId,
         branch_id: pairBranchId,
         name,
+        mode: "cloud",
         platform: "web",
         user_agent: typeof navigator === "undefined" ? null : navigator.userAgent,
       },

@@ -100,8 +100,10 @@ export function DevicePairForm({
   const [branchId, setBranchId] = useState(defaultBranchId);
   const [name, setName] = useState(DEFAULT_TERMINAL_NAME);
   const [touched, setTouched] = useState(false);
+  const effectiveBranchId = branchId || defaultBranchId || branches[0]?.id || "";
+  const selectedBranch = branches.find((branch) => branch.id === effectiveBranchId);
   const nameError = touched && name.trim() === "" ? "Give this till a name, like Till 1 or Front counter" : undefined;
-  const branchError = touched && !branchId ? "Choose the branch this till is in" : undefined;
+  const branchError = touched && !effectiveBranchId ? "Choose the branch this till is in" : undefined;
 
   return (
     <div className="flex flex-col gap-6">
@@ -135,16 +137,20 @@ export function DevicePairForm({
               onSubmit={(event) => {
                 event.preventDefault();
                 setTouched(true);
-                if (name.trim() && branchId) onPair({ branchId, name: name.trim() });
+                if (name.trim() && effectiveBranchId) onPair({ branchId: effectiveBranchId, name: name.trim() });
               }}
             >
               <FormField label="Branch" htmlFor="pair-branch" error={branchError}>
                 <Select
-                  value={branchId}
-                  onValueChange={(val) => val && setBranchId(val)}
+                  value={effectiveBranchId}
+                  onValueChange={(val) => {
+                    if (val) setBranchId(val);
+                  }}
                 >
                   <SelectTrigger id="pair-branch" className={cn("h-12", branchError && "border-alert-ink")}>
-                    <SelectValue placeholder="Choose a branch" />
+                    <SelectValue placeholder={branches.length === 0 ? "Loading branches…" : "Choose a branch"}>
+                      {selectedBranch ? `${selectedBranch.name}${selectedBranch.is_main ? " (main)" : ""}` : undefined}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {branches.map((branch) => (

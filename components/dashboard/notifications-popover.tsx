@@ -89,7 +89,7 @@ export function NotificationsPopover({
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="menu w-[320px] sm:w-[360px] rounded-[16px] border-[1.5px] border-[#10251b] bg-white p-0 font-body text-[#10251b] shadow-[4px_4px_0_#10251b] outline-none duration-150"
+        className="menu w-[min(320px,calc(100vw-1.5rem))] sm:w-[360px] rounded-[16px] border-[1.5px] border-[#10251b] bg-white p-0 font-body text-[#10251b] shadow-[4px_4px_0_#10251b] outline-none duration-150"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#e6e2db] px-4 py-3">

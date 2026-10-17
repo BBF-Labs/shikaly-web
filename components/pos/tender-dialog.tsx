@@ -81,7 +81,9 @@ export function TenderDialog({
   const activeRemainingMinor = mode === "split" ? splitTotals.remainingMinor : totalMinor;
 
   const currentTenderedMinor = parseCediStringToMinor(tenderedInput);
-  const singleChange = changeDue(totalMinor, currentTenderedMinor);
+  const targetDueMinor = mode === "single" ? totalMinor : activeRemainingMinor;
+  const currentCashChange = changeDue(targetDueMinor, currentTenderedMinor);
+  const cashCoversDue = currentTenderedMinor >= targetDueMinor && currentTenderedMinor > 0;
   const singleCashReady = currentTenderedMinor >= totalMinor;
   const momoReady = reference.trim().length >= MIN_MOMO_REFERENCE_LENGTH;
   const singleReady =
@@ -229,51 +231,52 @@ export function TenderDialog({
         onKeyDown={handleKeyDown}
       >
         <div className="flex items-center justify-between pb-2 border-b border-charcoal/10 dark:border-border">
-          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-sand/80 dark:bg-muted/50 border border-charcoal/5 dark:border-border">
-            <button
+          <div className="flex items-center gap-1 rounded-[12px] border-[1.5px] border-border bg-white p-1 dark:border-border dark:bg-card">
+            <Button
               type="button"
+              variant={mode === "single" ? "forest" : "ghost"}
+              size="sm"
+              className="h-8 rounded-[8px] px-3.5 text-xs font-semibold"
               onClick={() => setMode("single")}
-              className={cn(
-                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
-                mode === "single"
-                  ? "bg-white text-charcoal shadow-sm dark:bg-card dark:text-foreground"
-                  : "text-stone hover:text-charcoal dark:hover:text-foreground",
-              )}
             >
-              <Wallet className="size-3.5" aria-hidden="true" />
+              <Wallet className="size-3.5 mr-1" aria-hidden="true" />
               Single payment
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant={mode === "split" ? "forest" : "ghost"}
+              size="sm"
+              className="h-8 rounded-[8px] px-3.5 text-xs font-semibold"
               onClick={() => {
                 setMode("split");
                 setTenderedInput("");
               }}
-              className={cn(
-                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
-                mode === "split"
-                  ? "bg-white text-charcoal shadow-sm dark:bg-card dark:text-foreground"
-                  : "text-stone hover:text-charcoal dark:hover:text-foreground",
-              )}
             >
-              <Layers className="size-3.5" aria-hidden="true" />
+              <Layers className="size-3.5 mr-1" aria-hidden="true" />
               Split tender
               {splitPayments.length > 0 && (
-                <span className="ml-1 inline-flex size-4 items-center justify-center rounded-full bg-forest text-[10px] font-bold text-white">
+                <span
+                  className={cn(
+                    "ml-1.5 inline-flex size-4 items-center justify-center rounded-full text-[10px] font-bold",
+                    mode === "split" ? "bg-white text-forest" : "bg-forest text-white",
+                  )}
+                >
                   {splitPayments.length}
                 </span>
               )}
-            </button>
+            </Button>
           </div>
           {mode === "split" && splitPayments.length > 0 && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={handleResetSplit}
-              className="flex items-center gap-1 text-xs font-semibold text-stone hover:text-ember transition-colors"
+              className="h-8 rounded-[8px] px-2.5 text-xs font-semibold text-stone hover:text-ember"
             >
-              <RotateCcw className="size-3" aria-hidden="true" />
+              <RotateCcw className="size-3 mr-1" aria-hidden="true" />
               Reset all
-            </button>
+            </Button>
           )}
         </div>
 
@@ -304,20 +307,27 @@ export function TenderDialog({
                       {formatGHS(splitTotals.remainingMinor)}
                     </p>
                   </div>
-                  {splitTotals.paidMinor > 0 && (
+                  {splitTotals.changeDue > 0 ? (
+                    <div className="text-right">
+                      <p className="text-xs text-mint font-semibold">Change due</p>
+                      <p className="font-display text-xl font-extrabold tabular-nums text-mint">
+                        {formatGHS(splitTotals.changeDue)}
+                      </p>
+                    </div>
+                  ) : splitTotals.paidMinor > 0 ? (
                     <div className="text-right">
                       <p className="text-xs text-white/60">Paid so far</p>
                       <p className="font-display text-lg font-bold tabular-nums text-white/90">
                         {formatGHS(splitTotals.paidMinor)}
                       </p>
                     </div>
-                  )}
+                  ) : null}
                 </div>
               </div>
             )}
 
             {mode === "split" && splitPayments.length > 0 && (
-              <div className="flex flex-col gap-2 rounded-2xl bg-sand/40 p-3 dark:bg-muted/30 border border-charcoal/5 dark:border-border">
+              <div className="flex flex-col gap-2 rounded-xl bg-sand/40 p-3 dark:bg-muted/30 border border-charcoal/10 dark:border-border">
                 <div className="flex items-center justify-between text-xs font-semibold text-stone">
                   <span>Recorded payments</span>
                   <span className="tabular-nums">
@@ -328,7 +338,7 @@ export function TenderDialog({
                   {splitPayments.map((p, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between rounded-xl border border-charcoal/10 bg-white px-3 py-2 text-xs font-medium dark:bg-card dark:border-border shadow-xs"
+                      className="flex items-center justify-between rounded-[10px] border border-charcoal/10 bg-white px-3 py-2 text-xs font-medium dark:bg-card dark:border-border shadow-xs"
                     >
                       <div className="flex items-center gap-2">
                         {p.method === "cash" && <Banknote className="size-4 text-forest" aria-hidden="true" />}
@@ -348,8 +358,8 @@ export function TenderDialog({
                             </p>
                           )}
                           {p.method === "cash" && p.tendered_minor && p.tendered_minor > p.amount_minor && (
-                            <p className="text-[11px] text-stone">
-                              Tendered: {formatGHS(p.tendered_minor)}
+                            <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                              Tendered {formatGHS(p.tendered_minor)} · Change {formatGHS(p.tendered_minor - p.amount_minor)}
                             </p>
                           )}
                         </div>
@@ -438,61 +448,60 @@ export function TenderDialog({
                         </Button>
                       ))}
                     </div>
-                    {mode === "single" && (
-                      <dl className="grid grid-cols-2 gap-2" aria-live="polite">
-                        <div className="relative flex flex-col justify-between rounded-2xl bg-white px-4 py-3 ring-1 ring-charcoal/5 dark:bg-card dark:ring-border">
-                          <div className="flex items-center justify-between">
-                            <dt className="text-xs text-stone">Cash received</dt>
-                            {tenderedInput && (
-                              <button
-                                type="button"
-                                onClick={() => setTenderedInput("")}
-                                className="text-[11px] font-semibold text-stone hover:text-ember transition-colors"
-                              >
-                                Clear
-                              </button>
-                            )}
-                          </div>
-                          <dd className="font-display text-2xl font-extrabold tracking-tight tabular-nums text-charcoal dark:text-foreground">
-                            {tenderedInput ? (
-                              tenderedInput.endsWith(".") ? (
-                                <span>GHS {tenderedInput}</span>
-                              ) : (
-                                formatGHS(currentTenderedMinor)
-                              )
-                            ) : (
-                              <span className="text-stone/50 font-normal">GHS 0.00</span>
-                            )}
-                          </dd>
-                        </div>
-                        <div
-                          className={cn(
-                            "rounded-2xl px-4 py-3 transition-colors duration-200",
-                            singleCashReady && currentTenderedMinor > 0 ? "bg-mint text-mint-ink" : "bg-sand text-stone",
+                    <dl className="grid grid-cols-2 gap-2" aria-live="polite">
+                      <div className="relative flex flex-col justify-between rounded-2xl bg-white px-4 py-3 ring-1 ring-charcoal/5 dark:bg-card dark:ring-border">
+                        <div className="flex items-center justify-between">
+                          <dt className="text-xs text-stone">Cash received</dt>
+                          {tenderedInput && (
+                            <button
+                              type="button"
+                              onClick={() => setTenderedInput("")}
+                              className="text-[11px] font-semibold text-stone hover:text-ember transition-colors"
+                            >
+                              Clear
+                            </button>
                           )}
-                        >
-                          <dt className="text-xs">Change due</dt>
-                          <dd className="font-display text-2xl font-extrabold tracking-tight tabular-nums">
-                            {formatGHS(singleChange)}
-                          </dd>
                         </div>
-                      </dl>
-                    )}
+                        <dd className="font-display text-2xl font-extrabold tracking-tight tabular-nums text-charcoal dark:text-foreground">
+                          {tenderedInput ? (
+                            tenderedInput.endsWith(".") ? (
+                              <span>GHS {tenderedInput}</span>
+                            ) : (
+                              formatGHS(currentTenderedMinor)
+                            )
+                          ) : (
+                            <span className="text-stone/50 font-normal">GHS 0.00</span>
+                          )}
+                        </dd>
+                      </div>
+                      <div
+                        className={cn(
+                          "rounded-2xl px-4 py-3 transition-colors duration-200",
+                          cashCoversDue ? "bg-mint text-mint-ink" : "bg-sand text-stone",
+                        )}
+                      >
+                        <dt className="text-xs">Change due</dt>
+                        <dd className="font-display text-2xl font-extrabold tracking-tight tabular-nums">
+                          {formatGHS(currentCashChange)}
+                        </dd>
+                      </div>
+                    </dl>
                   </>
                 )}
 
                 {method === "momo" && (
                   <div className="flex flex-col gap-3">
-                    <div role="radiogroup" aria-label="MoMo network" className="grid grid-cols-3 gap-2">
+                    <div role="radiogroup" aria-label="MoMo network" className="flex items-center gap-1 rounded-[12px] border-[1.5px] border-border bg-white p-1 dark:border-border dark:bg-card">
                       {MOMO_NETWORKS.map((option) => (
                         <Button
                           key={option.value}
                           type="button"
                           role="radio"
                           aria-checked={network === option.value}
-                          variant={network === option.value ? "accent" : "outline"}
+                          variant={network === option.value ? "forest" : "ghost"}
+                          size="sm"
                           onClick={() => setNetwork(option.value)}
-                          className="flex h-12 items-center justify-center rounded-[12px] text-sm font-bold"
+                          className="h-8 flex-1 rounded-[8px] px-3 text-xs font-semibold"
                         >
                           {option.label}
                         </Button>
@@ -522,7 +531,7 @@ export function TenderDialog({
             )}
 
             {mode === "split" && activeRemainingMinor === 0 && (
-              <div className="rounded-2xl bg-mint/20 border border-mint/40 p-4 text-center">
+              <div className="rounded-xl bg-mint/20 border border-mint/40 p-4 text-center">
                 <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-mint text-mint-ink">
                   <Check className="size-5" aria-hidden="true" />
                 </div>
@@ -532,7 +541,7 @@ export function TenderDialog({
                   {splitPayments.length === 1 ? "" : "s"}.
                 </p>
                 {splitTotals.changeDue > 0 && (
-                  <div className="mt-3 rounded-xl bg-white p-3 dark:bg-card border border-mint/30">
+                  <div className="mt-3 rounded-[10px] bg-white p-3 dark:bg-card border border-mint/30">
                     <p className="text-xs text-stone">Change due to customer</p>
                     <p className="font-display text-2xl font-extrabold text-charcoal dark:text-foreground tabular-nums">
                       {formatGHS(splitTotals.changeDue)}
@@ -581,10 +590,22 @@ export function TenderDialog({
               </div>
             ) : (
               <div className="flex-1 flex flex-col items-center justify-center rounded-[1.5rem] bg-sand/30 p-6 text-center dark:bg-muted/20 border border-charcoal/5 dark:border-border">
-                <p className="text-sm font-bold text-charcoal dark:text-foreground">All split payments added</p>
-                <p className="text-xs text-stone mt-1 max-w-xs">
-                  Review the recorded tenders on the left. Click below to complete checkout and print the receipt.
-                </p>
+                <div className="flex size-12 items-center justify-center rounded-full bg-mint/40 text-mint-ink mb-2">
+                  <Check className="size-6 text-forest" />
+                </div>
+                <p className="text-base font-bold text-charcoal dark:text-foreground">All split payments added</p>
+                {splitTotals.changeDue > 0 ? (
+                  <div className="mt-3 flex flex-col items-center gap-0.5 rounded-xl bg-white p-3 dark:bg-card border border-mint/40 shadow-xs">
+                    <span className="text-xs font-semibold text-stone">Change to give customer</span>
+                    <span className="font-display text-2xl font-extrabold text-forest dark:text-mint tabular-nums">
+                      {formatGHS(splitTotals.changeDue)}
+                    </span>
+                  </div>
+                ) : (
+                  <p className="text-xs text-stone mt-1 max-w-xs">
+                    Review the recorded tenders on the left. Click below to complete checkout and print the receipt.
+                  </p>
+                )}
               </div>
             )}
 
@@ -617,11 +638,28 @@ export function TenderDialog({
                 className="h-16 rounded-[14px] text-base font-bold w-full bg-white hover:bg-sand/60 dark:bg-card border-[1.5px] border-border hover:border-ink hover:shadow-[3px_3px_0_var(--ink)] hover:-translate-x-px hover:-translate-y-px transition-all"
               >
                 <Plus className="size-4 mr-1.5" aria-hidden="true" />
-                Add{" "}
-                {formatGHS(
-                  currentTenderedMinor > 0 ? currentTenderedMinor : activeRemainingMinor,
-                )}{" "}
-                {method === "cash" ? "Cash" : method === "momo" ? "MoMo" : "Card"}
+                {method === "cash" ? (
+                  currentTenderedMinor > activeRemainingMinor ? (
+                    <>
+                      Add {formatGHS(activeRemainingMinor)} Cash
+                      <span className="ml-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                        (Change: {formatGHS(currentTenderedMinor - activeRemainingMinor)})
+                      </span>
+                    </>
+                  ) : (
+                    <>Add {formatGHS(currentTenderedMinor > 0 ? currentTenderedMinor : activeRemainingMinor)} Cash</>
+                  )
+                ) : method === "momo" ? (
+                  <>
+                    Add{" "}
+                    {formatGHS(
+                      currentTenderedMinor > 0 ? Math.min(currentTenderedMinor, activeRemainingMinor) : activeRemainingMinor,
+                    )}{" "}
+                    MoMo
+                  </>
+                ) : (
+                  <>Add {formatGHS(activeRemainingMinor)} Card</>
+                )}
               </Button>
             ) : (
               <Button
@@ -634,6 +672,11 @@ export function TenderDialog({
               >
                 <Check className="size-5 mr-1.5" aria-hidden="true" />
                 Complete split sale ({formatGHS(totalMinor)})
+                {splitTotals.changeDue > 0 && (
+                  <span className="ml-2 text-sm font-semibold opacity-95">
+                    · Change: {formatGHS(splitTotals.changeDue)}
+                  </span>
+                )}
               </Button>
             )}
           </div>
