@@ -92,8 +92,8 @@ export interface IRegisterRequest {
   password_confirmation: string;
 }
 
-/** `POST /v1/auth/register` (201): signed in straight away, with the new business's id. */
-export interface IRegisterResult extends IAuthTokens {
+/** `POST /v1/auth/register` (201): raised MFA ticket or signed in straight away, with the new business's id. */
+export interface IRegisterResult extends Partial<IAuthTokens>, Partial<IMfaPending> {
   user: { id: string; name: string; email: string | null; phone: string | null };
   business_id: string;
 }

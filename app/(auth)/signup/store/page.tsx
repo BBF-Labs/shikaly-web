@@ -1,5 +1,6 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -29,7 +30,6 @@ import {
   type StoreSetupValues,
 } from "@/lib";
 
-/** The backend's field names, mapped onto the form's. */
 const FIELD_NAMES: Record<string, keyof StoreSetupValues> = {
   country_code: "countryCode",
   currency: "currency",
@@ -47,12 +47,12 @@ const FIELD_NAMES: Record<string, keyof StoreSetupValues> = {
   "main_branch.digital_address": "digitalAddress",
 };
 
-/** Sign-up step 3: the store's baseline. Saving it unlocks the dashboard. */
 export default function StoreSetupPage() {
   const router = useRouter();
   const hydrated = useIsHydrated();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const businessId = useScopeStore((state) => state.businessId);
+  const setBusinessId = useScopeStore((state) => state.setBusinessId);
   const businesses = useBusinessesQuery(hydrated && isAuthenticated);
   const profile = useProfileQuery(hydrated && isAuthenticated);
   const countries = useCountriesQuery();
@@ -68,11 +68,25 @@ export default function StoreSetupPage() {
   const regions = useRegionsQuery(countryCode);
 
   useEffect(() => {
-    if (hydrated && !isAuthenticated) router.replace(ROUTES.SIGN_IN);
+    if (hydrated && !isAuthenticated) {
+      router.replace(ROUTES.SIGN_IN);
+    }
   }, [hydrated, isAuthenticated, router]);
 
   const business =
     businesses.data?.find((item) => item.id === businessId) ?? businesses.data?.[0] ?? null;
+
+  useEffect(() => {
+    if (!businessId && business?.id) {
+      setBusinessId(business.id);
+    }
+  }, [businessId, business?.id, setBusinessId]);
+
+  useEffect(() => {
+    if (business?.setup_complete) {
+      router.replace(ROUTES.DASHBOARD);
+    }
+  }, [business?.setup_complete, router]);
 
   const { error, fieldErrors } = useMemo(() => {
     if (!save.error) return { error: null, fieldErrors: undefined };
@@ -81,7 +95,6 @@ export default function StoreSetupPage() {
       const field = FIELD_NAMES[key];
       if (field && messages[0]) fieldErrors[field] = messages[0];
     }
-    // A rejected field already says what's wrong next to it; the banner is for everything else.
     const explained = Object.keys(fieldErrors).length > 0;
     return {
       error: explained
@@ -126,6 +139,7 @@ export default function StoreSetupPage() {
       {
         businessId: business.id,
         body: {
+          name: values.businessName?.trim() || business.name,
           country_code: values.countryCode,
           currency: values.currency || country?.currency || ONBOARDING.DEFAULT_CURRENCY,
           business_code: businessCode,
@@ -133,14 +147,19 @@ export default function StoreSetupPage() {
           phone: phoneDigits ? `${country?.dial_code ?? ""}${phoneDigits}` : null,
           email: values.email?.trim() || null,
           city: values.city?.trim() || null,
+          region: values.region || null,
           staff_size: values.staffSize || "1-5",
           tax_pricing_mode: values.taxPricingMode,
           payment_collection_mode: values.paymentCollectionMode,
           payment_provider: values.paymentCollectionMode === "integrated" ? values.paymentProvider : null,
+          vat_registered: values.vatRegistered,
           main_branch: {
+            name: values.mainBranchName?.trim() || `${values.businessName?.trim() || business.name} Main Branch`,
             region: values.region,
             city: values.city?.trim() || null,
             digital_address: values.digitalAddress || null,
+            phone: phoneDigits ? `${country?.dial_code ?? ""}${phoneDigits}` : null,
+            email: values.email?.trim() || null,
           },
         },
       },
@@ -157,12 +176,63 @@ export default function StoreSetupPage() {
     );
   };
 
+  if (!hydrated || !isAuthenticated || businesses.isLoading || profile.isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-sand-light dark:bg-background">
+        <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
+      </div>
+    );
+  }
+
+  if (!business) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-sand-light p-6 text-center dark:bg-background">
+        <h2 className="text-xl font-bold tracking-tight text-ink dark:text-foreground">
+          No business found
+        </h2>
+        <p className="max-w-md text-sm text-ink-muted dark:text-muted-foreground">
+          We couldn&apos;t locate a business linked to your account. Please sign in again or contact support.
+        </p>
+        <button
+          onClick={() => router.replace(ROUTES.SIGN_IN)}
+          className="rounded-lg border-[1.5px] border-ink bg-forest px-4 py-2 text-sm font-semibold text-sand-light shadow-[3px_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
+        >
+          Back to sign in
+        </button>
+      </div>
+    );
+  }
+
   const detectedCountryObj = countries.data?.find((item) => item.code === countryCode);
+
+  const defaultValues: Partial<StoreSetupValues> = {
+    countryCode: business.country_code || detectedCountry,
+    currency:
+      business.currency ||
+      (geo.data && countryCode === detectedCountry
+        ? geo.data.currency.code
+        : (detectedCountryObj?.currency ?? ONBOARDING.DEFAULT_CURRENCY)),
+    businessName: business.name,
+    businessCode: business.business_code
+      ? business.business_code.replace(/^SHKLY-?/i, "")
+      : slugifyBusinessCode(business.name),
+    email: business.email || profile.data?.email || "",
+    phone: business.phone
+      ? toNationalPhone(business.phone, detectedCountryObj?.dial_code ?? "+233")
+      : profile.data?.phone
+        ? toNationalPhone(profile.data.phone, detectedCountryObj?.dial_code ?? "+233")
+        : "",
+    mainBranchName: `${business.name} Main Branch`,
+    staffSize: "1-5",
+    taxPricingMode: (business.tax_pricing_mode as "exclusive" | "inclusive") || "exclusive",
+    paymentCollectionMode: (business.payment_collection_mode as "manual" | "integrated") || "manual",
+    paymentProvider: "paystack",
+  };
 
   return (
     <>
       <StoreSetupForm
-        businessName={business?.name ?? "MedPlus Pharmacy"}
+        businessName={business.name}
         countries={countries.data ?? []}
         countriesLoading={countries.isLoading}
         currencies={currencies.data ?? []}
@@ -172,23 +242,7 @@ export default function StoreSetupPage() {
         currency={geo.data && countryCode === detectedCountry ? geo.data.currency : null}
         userEmail={profile.data?.email ?? null}
         userPhone={profile.data?.phone ?? null}
-        defaultValues={{
-          countryCode: detectedCountry,
-          currency:
-            geo.data && countryCode === detectedCountry
-              ? geo.data.currency.code
-              : (detectedCountryObj?.currency ?? ONBOARDING.DEFAULT_CURRENCY),
-          businessName: business?.name ?? "MedPlus Pharmacy",
-          businessCode: slugifyBusinessCode(business?.name ?? ""),
-          email: profile.data?.email ?? "",
-          phone: profile.data?.phone
-            ? toNationalPhone(profile.data.phone, detectedCountryObj?.dial_code ?? "+233")
-            : "",
-          staffSize: "1-5",
-          taxPricingMode: "exclusive",
-          paymentCollectionMode: "manual",
-          paymentProvider: "paystack",
-        }}
+        defaultValues={defaultValues}
         countryDetected={!!geo.data?.is_edge_detected && chosenCountry === null}
         onCountryChange={setChosenCountry}
         onSubmit={handleSubmit}

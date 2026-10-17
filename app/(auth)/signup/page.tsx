@@ -75,17 +75,24 @@ export default function RegisterPage() {
       },
       {
         onSuccess: (result) => {
+          if (result.business_id) {
+            setBusinessId(result.business_id);
+          }
           if (needsMfa(result)) {
             setMfaTicket(
               result.mfa_ticket,
               parseAvailableFactors(result.available_factors),
               values.email,
             );
-            router.push(ROUTES.MFA);
+            router.push(`${ROUTES.MFA}?redirect=${encodeURIComponent(ROUTES.SIGN_UP_STORE)}`);
             return;
           }
-          setTokens(result);
-          setBusinessId(result.business_id);
+          if (result.access_token) {
+            setTokens({
+              access_token: result.access_token,
+              refresh_token: result.refresh_token,
+            });
+          }
           router.push(ROUTES.SIGN_UP_STORE);
         },
       },

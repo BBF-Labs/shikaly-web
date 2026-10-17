@@ -27,7 +27,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import type {
@@ -122,9 +122,15 @@ export function SettingsView({
   const [activeTab, setActiveTab] = useState<TSettingsTab>(initialTab);
 
   // Business General Form State
-  const [businessName, setBusinessName] = useState(business?.name ?? "MedPlus Pharmacy");
-  const [businessCode, setBusinessCode] = useState(business?.business_code ?? "MEDPLUS");
-  const [category, setCategory] = useState(business?.category ?? "Pharmacy / Chemist");
+  const [businessName, setBusinessName] = useState(business?.name ?? "");
+  const [businessCode, setBusinessCode] = useState(business?.business_code ?? "");
+  const [category, setCategory] = useState(business?.category ?? "Retail Store");
+
+  useEffect(() => {
+    if (business?.name) setBusinessName(business.name);
+    if (business?.business_code) setBusinessCode(business.business_code);
+    if (business?.category) setCategory(business.category);
+  }, [business?.name, business?.business_code, business?.category]);
 
   // Tax toggles
   const [vatRegistered, setVatRegistered] = useState(true);

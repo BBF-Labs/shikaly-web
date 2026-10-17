@@ -72,7 +72,7 @@ export function StoreSetupDetailsStep({
             autoComplete="off"
             spellCheck={false}
             maxLength={20}
-            placeholder="MEDPLUS"
+            placeholder={businessCode || "STORECODE"}
             className="w-full border-none shadow-none focus-visible:shadow-none bg-transparent px-3.5 py-2.5 text-sm font-mono uppercase font-bold text-[#10251b]"
             {...register("businessCode", {
               setValueAs: (v: string) => v.toUpperCase().replace(/^SHKLY-?/i, "").replace(/[^A-Z0-9-]/g, ""),
@@ -80,7 +80,7 @@ export function StoreSetupDetailsStep({
           />
         </div>
         <p className="text-[11px] sm:text-xs text-[#6b7570]">
-          Permanent code for receipts &amp; cashier login: <span className="font-mono font-bold text-[#10251b]">SHKLY-{(businessCode?.replace(/^SHKLY-?/i, "") || "MEDPLUS").toUpperCase()}</span>
+          Permanent code for receipts &amp; cashier login: <span className="font-mono font-bold text-[#10251b]">SHKLY-{(businessCode?.replace(/^SHKLY-?/i, "") || "STORECODE").toUpperCase()}</span>
         </p>
         {errors.businessCode && (
           <p className="text-xs font-semibold text-[#c0392b]">{errors.businessCode.message}</p>
