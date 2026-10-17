@@ -46,35 +46,6 @@ export interface ReportsViewProps {
   onPeriodChange?: (period: TReportPeriod) => void;
 }
 
-const REPORT_DATA: Record<
-  TReportBreakdown,
-  { name: string; amount: number; orders: number; share: number }[]
-> = {
-  branch: [
-    { name: "Osu Main Branch", amount: 21516, orders: 540, share: 42 },
-    { name: "East Legon", amount: 17840, orders: 482, share: 35 },
-    { name: "Kumasi Adum", amount: 11874, orders: 300, share: 23 },
-  ],
-  product: [
-    { name: "Panadol Extra", amount: 6240, orders: 320, share: 28 },
-    { name: "Vitamin C 1000mg", amount: 5880, orders: 168, share: 26 },
-    { name: "Amoxicillin 250mg", amount: 4920, orders: 205, share: 22 },
-    { name: "Nivea Lotion 400ml", amount: 3720, orders: 60, share: 16 },
-    { name: "ORS sachets", amount: 1980, orders: 565, share: 8 },
-  ],
-  method: [
-    { name: "Mobile Money (MoMo)", amount: 22400, orders: 590, share: 44 },
-    { name: "Cash", amount: 22100, orders: 612, share: 43 },
-    { name: "Card", amount: 6730, orders: 120, share: 13 },
-  ],
-  staff: [
-    { name: "Efua Asante", amount: 14200, orders: 380, share: 30 },
-    { name: "Yaw Owusu", amount: 12950, orders: 345, share: 27 },
-    { name: "Akosua Darko", amount: 11300, orders: 310, share: 24 },
-    { name: "Kojo Mensah", amount: 9800, orders: 287, share: 19 },
-  ],
-};
-
 const PERIOD_LABELS: Record<TReportPeriod, string> = {
   today: "Today",
   yesterday: "Yesterday",
@@ -103,7 +74,7 @@ export function ReportsView({
         { name: "Mobile Money (MoMo)", amount: momoTotal, orders: Math.round(dailySales.reduce((sum, d) => sum + d.sales_count, 0) * 0.45), share: Math.round((momoTotal / total) * 100) },
         { name: "Cash", amount: cashTotal, orders: Math.round(dailySales.reduce((sum, d) => sum + d.sales_count, 0) * 0.42), share: Math.round((cashTotal / total) * 100) },
         { name: "Card", amount: cardTotal, orders: Math.round(dailySales.reduce((sum, d) => sum + d.sales_count, 0) * 0.13), share: Math.round((cardTotal / total) * 100) },
-      ];
+      ].filter((x) => x.amount > 0);
     }
     if (breakdown === "staff" && cashierPerformance && cashierPerformance.length > 0) {
       const total = cashierPerformance.reduce((sum, cp) => sum + cp.total_sales_minor, 0) || 1;
@@ -124,7 +95,16 @@ export function ReportsView({
         share: Math.round((p.valuation_minor / totalVal) * 100),
       }));
     }
-    return REPORT_DATA[breakdown];
+    if (breakdown === "branch" && dailySales && dailySales.length > 0) {
+      const total = dailySales.reduce((sum, d) => sum + (d.gross_sales_minor || 0), 0) || 1;
+      return dailySales.map((d) => ({
+        name: d.branch_id || "Main Branch",
+        amount: (d.gross_sales_minor || 0) / 100,
+        orders: d.sales_count || 0,
+        share: Math.round(((d.gross_sales_minor || 0) / total) * 100),
+      }));
+    }
+    return [];
   }, [breakdown, dailySales, cashierPerformance, stockValuation]);
   const totalRevenue = useMemo(
     () => activeData.reduce((acc, curr) => acc + curr.amount, 0),
@@ -227,14 +207,12 @@ export function ReportsView({
         <KpiCard
           title="Total Gross Sales"
           value={formatGHS(totalRevenue * 100)}
-          trendPct={12.4}
-          trendLabel={`vs previous ${period}`}
+          subtext={`Gross takings for ${PERIOD_LABELS[period].toLowerCase()}`}
         />
         <KpiCard
           title="Total Orders"
           value={totalOrders.toLocaleString()}
-          trendPct={8.1}
-          trendLabel={`vs previous ${period}`}
+          subtext={`Completed orders for ${PERIOD_LABELS[period].toLowerCase()}`}
         />
         <KpiCard
           title="Average Basket"
@@ -242,9 +220,9 @@ export function ReportsView({
           subtext="Per completed receipt"
         />
         <KpiCard
-          title="Active Selling Tills"
-          value="3 / 3"
-          subtext="100% operational"
+          title="Breakdown Groups"
+          value={activeData.length.toString()}
+          subtext="Active data points"
         />
       </div>
 
@@ -260,47 +238,53 @@ export function ReportsView({
         </div>
 
         <div className="h-64 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-              layout="vertical"
-              data={activeData}
-              margin={{ top: 10, right: 30, left: 20, bottom: 5 }}
-            >
-              <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f0eee9" />
-              <XAxis
-                type="number"
-                tickLine={false}
-                axisLine={false}
-                tick={{ fontSize: 11, fill: "#8b8f96" }}
-                tickFormatter={(v) => `₵${(v / 1000).toFixed(0)}k`}
-              />
-              <YAxis
-                type="category"
-                dataKey="name"
-                tickLine={false}
-                axisLine={false}
-                tick={{ fontSize: 12, fill: "#10251b" }}
-                width={140}
-              />
-              <Tooltip
-                formatter={(value: unknown) => [`GHS ${Number(value).toLocaleString()}`, "Revenue"]}
-                contentStyle={{
-                  borderRadius: "1rem",
-                  border: "1.5px solid #d9d5ce",
-                  boxShadow: "3px 3px 0 #10251b",
-                  fontFamily: "var(--font-sans)",
-                }}
-              />
-              <Bar dataKey="amount" radius={[0, 8, 8, 0]}>
-                {activeData.map((_, index) => (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={index === 0 ? "#0b3e26" : "#c9d6cf"}
-                  />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+          {activeData.length === 0 ? (
+            <div className="flex h-full w-full flex-col items-center justify-center text-center text-xs text-muted">
+              No sales data recorded for this breakdown in the selected period.
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                layout="vertical"
+                data={activeData}
+                margin={{ top: 10, right: 30, left: 20, bottom: 5 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f0eee9" />
+                <XAxis
+                  type="number"
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fontSize: 11, fill: "#8b8f96" }}
+                  tickFormatter={(v) => `₵${(v / 1000).toFixed(0)}k`}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fontSize: 12, fill: "#10251b" }}
+                  width={140}
+                />
+                <Tooltip
+                  formatter={(value: unknown) => [`GHS ${Number(value).toLocaleString()}`, "Revenue"]}
+                  contentStyle={{
+                    borderRadius: "1rem",
+                    border: "1.5px solid #d9d5ce",
+                    boxShadow: "3px 3px 0 #10251b",
+                    fontFamily: "var(--font-sans)",
+                  }}
+                />
+                <Bar dataKey="amount" radius={[0, 8, 8, 0]}>
+                  {activeData.map((_, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={index === 0 ? "#0b3e26" : "#c9d6cf"}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          )}
         </div>
       </Card>
 
@@ -316,18 +300,26 @@ export function ReportsView({
             </tr>
           </thead>
           <tbody>
-            {activeData.map((row) => (
-              <tr key={row.name} className="transition-colors">
-                <td className="font-semibold text-ink px-6 py-4">{row.name}</td>
-                <td className="text-right font-medium text-muted px-6 py-4">{row.orders.toLocaleString()}</td>
-                <td className="text-right font-heading font-extrabold text-ink px-6 py-4">{formatGHS(row.amount * 100)}</td>
-                <td className="text-right px-6 py-4">
-                  <span className="chip chip-neutral font-bold inline-flex justify-center min-w-12">
-                    {row.share}%
-                  </span>
+            {activeData.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="px-6 py-12 text-center text-sm text-muted">
+                  No records found for this report breakdown.
                 </td>
               </tr>
-            ))}
+            ) : (
+              activeData.map((row) => (
+                <tr key={row.name} className="transition-colors">
+                  <td className="font-semibold text-ink px-6 py-4">{row.name}</td>
+                  <td className="text-right font-medium text-muted px-6 py-4">{row.orders.toLocaleString()}</td>
+                  <td className="text-right font-heading font-extrabold text-ink px-6 py-4">{formatGHS(row.amount * 100)}</td>
+                  <td className="text-right px-6 py-4">
+                    <span className="chip chip-neutral font-bold inline-flex justify-center min-w-12">
+                      {row.share}%
+                    </span>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </Card>

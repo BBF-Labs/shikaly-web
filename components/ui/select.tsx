@@ -33,9 +33,11 @@ function SelectTrigger({
   className,
   children,
   size = "default",
+  hideChevron = false,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
-  size?: "sm" | "default"
+  size?: "sm" | "default";
+  hideChevron?: boolean;
 }) {
   return (
     <SelectPrimitive.Trigger
@@ -48,9 +50,11 @@ function SelectTrigger({
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon>
-        <ChevronDown className="size-4 opacity-60" />
-      </SelectPrimitive.Icon>
+      {!hideChevron && (
+        <SelectPrimitive.Icon>
+          <ChevronDown className="size-4 opacity-60" />
+        </SelectPrimitive.Icon>
+      )}
     </SelectPrimitive.Trigger>
   )
 }

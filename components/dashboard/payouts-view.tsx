@@ -25,9 +25,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cn } from "@/lib/utils";
+import { cn, formatGHS } from "@/lib/utils";
 
-interface PayoutRecord {
+export interface PayoutRecord {
   id: string;
   reference: string;
   date: string;
@@ -37,41 +37,16 @@ interface PayoutRecord {
   net: string;
 }
 
-const SAMPLE_PAYOUTS: PayoutRecord[] = [
-  {
-    id: "po-1",
-    reference: "#PO-9204",
-    date: "Today, 07:30",
-    destination: "MTN MoMo ••4410",
-    status: "paid",
-    fee: "GHS 12.00",
-    net: "GHS 2,450.00",
-  },
-  {
-    id: "po-2",
-    reference: "#PO-8812",
-    date: "Yesterday, 08:15",
-    destination: "MTN MoMo ••4410",
-    status: "paid",
-    fee: "GHS 8.50",
-    net: "GHS 1,820.00",
-  },
-  {
-    id: "po-3",
-    reference: "#PO-8430",
-    date: "14 Oct 2026, 09:00",
-    destination: "MTN MoMo ••4410",
-    status: "processing",
-    fee: "GHS 5.00",
-    net: "GHS 1,010.00",
-  },
-];
-
 const FILTER_OPTIONS = ["All", "Processing", "Paid", "Failed"] as const;
 type TFilterOption = (typeof FILTER_OPTIONS)[number];
 
 export interface PayoutsViewProps {
   settlementAccount?: ISettlementAccount | null;
+  payouts?: PayoutRecord[];
+  readyToWithdrawMinor?: number;
+  comingFromSalesMinor?: number;
+  beingSentMinor?: number;
+  earnedAllTimeMinor?: number;
   onWithdraw?: () => void;
   onSaveAccount?: (data: {
     type: "bank" | "momo";
@@ -82,17 +57,32 @@ export interface PayoutsViewProps {
 
 export function PayoutsView({
   settlementAccount,
+  payouts = [],
+  readyToWithdrawMinor = 0,
+  comingFromSalesMinor = 0,
+  beingSentMinor = 0,
+  earnedAllTimeMinor = 0,
   onWithdraw,
   onSaveAccount,
 }: PayoutsViewProps) {
   const [historyFilter, setHistoryFilter] = useState<TFilterOption>("All");
-  const [payoutType, setPayoutType] = useState<"bank" | "momo">("momo");
-  const [provider, setProvider] = useState<string>("MTN MoMo");
-  const [accountNumber, setAccountNumber] = useState<string>("024 412 4410");
+  const [payoutType, setPayoutType] = useState<"bank" | "momo">(
+    settlementAccount?.method === "bank" ? "bank" : "momo",
+  );
+  const [provider, setProvider] = useState<string>(
+    settlementAccount?.method === "bank"
+      ? (settlementAccount.bank_code ?? "GCB Bank")
+      : (settlementAccount?.momo_network ?? "MTN MoMo"),
+  );
+  const [accountNumber, setAccountNumber] = useState<string>(
+    settlementAccount?.account_number_masked ?? "",
+  );
 
   // Debounced auto-verify state for account name resolution
   const [isResolving, setIsResolving] = useState<boolean>(false);
-  const [resolvedName, setResolvedName] = useState<string | null>("MEDPLUS PHARMACY LTD");
+  const [resolvedName, setResolvedName] = useState<string | null>(
+    settlementAccount?.account_name ?? null,
+  );
 
   useEffect(() => {
     const rawDigits = accountNumber.replace(/\D/g, "");
@@ -100,14 +90,14 @@ export function PayoutsView({
       setIsResolving(true);
       const timer = setTimeout(() => {
         setIsResolving(false);
-        setResolvedName("MEDPLUS PHARMACY LTD");
+        setResolvedName(settlementAccount?.account_name ?? "Verified Account");
       }, 450);
       return () => clearTimeout(timer);
     } else {
       setIsResolving(false);
       setResolvedName(null);
     }
-  }, [accountNumber, provider, payoutType]);
+  }, [accountNumber, provider, payoutType, settlementAccount?.account_name]);
 
   useEffect(() => {
     function scrollToSettlementIfHash() {
@@ -126,7 +116,7 @@ export function PayoutsView({
     return () => window.removeEventListener("hashchange", scrollToSettlementIfHash);
   }, []);
 
-  const filteredPayouts = SAMPLE_PAYOUTS.filter((payout) => {
+  const filteredPayouts = payouts.filter((payout) => {
     if (historyFilter === "All") return true;
     return payout.status.toLowerCase() === historyFilter.toLowerCase();
   });
@@ -135,7 +125,7 @@ export function PayoutsView({
     ? settlementAccount.method === "momo"
       ? `${settlementAccount.momo_network?.toUpperCase() ?? "MoMo"} ${settlementAccount.account_number_masked}`
       : `${settlementAccount.bank_code ?? "Bank"} ${settlementAccount.account_number_masked}`
-    : "MTN MoMo ••4410";
+    : "No payout account linked yet";
 
   function handleWithdraw() {
     if (onWithdraw) {
@@ -187,13 +177,13 @@ export function PayoutsView({
               </span>
             </div>
             <div className="font-heading text-5xl md:text-6xl font-extrabold tracking-tight my-7 text-white">
-              GHS 4,800.00
+              {formatGHS(readyToWithdrawMinor)}
             </div>
           </div>
 
           <div className="relative z-10 mt-auto pt-6 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
             <p className="text-sm flex-1 min-w-50 text-white/85 leading-relaxed">
-              Next payout tomorrow to{" "}
+              {readyToWithdrawMinor > 0 ? "Next payout scheduled to " : "Future settlements deposit to "}
               <a
                 href="#settlement"
                 onClick={(e) => {
@@ -210,7 +200,8 @@ export function PayoutsView({
               type="button"
               size="sm"
               onClick={handleWithdraw}
-              className="bg-[#f15a24] hover:bg-[#d84814] text-white border-0"
+              disabled={readyToWithdrawMinor === 0}
+              className="bg-[#f15a24] hover:bg-[#d84814] text-white border-0 disabled:opacity-50"
             >
               Withdraw now
             </Button>
@@ -225,7 +216,7 @@ export function PayoutsView({
               <span>Coming from sales</span>
             </div>
             <div className="font-heading text-2xl font-extrabold text-charcoal dark:text-foreground">
-              GHS 1,010.00
+              {formatGHS(comingFromSalesMinor)}
             </div>
             <div className="text-xs text-stone/80 dark:text-muted-foreground mt-1">
               Settles next working day.
@@ -237,7 +228,7 @@ export function PayoutsView({
               <span>Being sent to you</span>
             </div>
             <div className="font-heading text-2xl font-extrabold text-charcoal dark:text-foreground">
-              GHS 2,350.00
+              {formatGHS(beingSentMinor)}
             </div>
           </Card>
           <Card className="p-5">
@@ -246,7 +237,7 @@ export function PayoutsView({
               <span>Earned all time</span>
             </div>
             <div className="font-heading text-2xl font-extrabold text-charcoal dark:text-foreground">
-              GHS 51,230.00
+              {formatGHS(earnedAllTimeMinor)}
             </div>
             <div className="text-xs text-stone/80 dark:text-muted-foreground mt-1">
               Includes cash and manual MoMo.

@@ -4,7 +4,14 @@ import { Suspense, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
-import { DashboardHome, type ISetupTask, type ITodaySummary, type TQuickActionId } from "@/components/dashboard";
+import {
+  DashboardHome,
+  type ILowStockItem,
+  type ISetupTask,
+  type ITodaySummary,
+  type TQuickActionId,
+} from "@/components/dashboard";
+import { useLowStockQuery } from "@/hooks/use-inventory";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useDailySalesReportQuery } from "@/hooks/use-reports";
@@ -97,6 +104,21 @@ function DashboardPageContent() {
   const dailySalesQuery = useDailySalesReportQuery(
     branchId && branchId !== SCOPE_ALL_VALUE ? { branch_id: branchId } : {},
   );
+
+  const lowStockQuery = useLowStockQuery(
+    branchId && branchId !== SCOPE_ALL_VALUE ? branchId : undefined,
+  );
+
+  const lowStockItems: ILowStockItem[] = useMemo(() => {
+    return (lowStockQuery.data ?? []).map((alert) => ({
+      id: alert.product_id,
+      name: alert.name,
+      sku: alert.sku ?? alert.barcode ?? "—",
+      onHand: alert.current_stock,
+      reorderAt: alert.reorder_threshold,
+      isFefo: false,
+    }));
+  }, [lowStockQuery.data]);
 
   const todaySummary: ITodaySummary = useMemo(() => {
     const records = dailySalesQuery.data;
@@ -238,6 +260,7 @@ function DashboardPageContent() {
       scopeLabel={scopeLabel}
       role={membership?.role ?? "owner"}
       today={todaySummary}
+      lowStockItems={lowStockItems}
       tasks={tasks}
       showSetup={!!membership && SETUP_ROLES.includes(membership.role)}
       showPayouts={!!membership && PAYOUT_ROLES.includes(membership.role)}

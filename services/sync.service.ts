@@ -17,8 +17,8 @@ export async function registerSyncDeviceRequest(data: IRegisterDeviceRequest): P
 }
 
 /** `GET /v1/sync/devices` — lists paired till devices and their sync status. */
-export async function listSyncDevicesRequest(): Promise<unknown[]> {
-  const res = await Axios.get<IApiEnvelope<unknown[]>>(SYNC_ENDPOINTS.devices);
+export async function listSyncDevicesRequest(): Promise<ISyncStatus[]> {
+  const res = await Axios.get<IApiEnvelope<ISyncStatus[]>>(SYNC_ENDPOINTS.devices);
   return unwrapArray(res.data);
 }
 

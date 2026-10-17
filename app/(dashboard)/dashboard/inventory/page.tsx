@@ -26,7 +26,7 @@ export default function InventoryPage() {
   const adjustMutation = useAdjustStockMutation();
 
   const items = useMemo(() => {
-    if (!stockQuery.data || stockQuery.data.length === 0) return undefined;
+    if (!stockQuery.data) return undefined;
     return stockQuery.data.map((item) => ({
       id: item.id || item.product_id || "",
       name: item.name || item.product_name || "Unnamed Product",
@@ -39,7 +39,7 @@ export default function InventoryPage() {
   }, [stockQuery.data]);
 
   const batches = useMemo(() => {
-    if (!batchesQuery.data || batchesQuery.data.length === 0) return undefined;
+    if (!batchesQuery.data) return undefined;
     return batchesQuery.data.map((b) => ({
       id: b.id,
       itemName: b.product_name ?? b.item_name ?? "Product",

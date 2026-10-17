@@ -82,7 +82,7 @@ const PERMISSION_CATALOGUE: PermissionGroup[] = [
   },
 ];
 
-interface RoleRecord {
+export interface RoleRecord {
   id: string;
   name: string;
   description: string;
@@ -92,14 +92,14 @@ interface RoleRecord {
   permissions: string[];
 }
 
-const DEFAULT_ROLES: RoleRecord[] = [
+export const DEFAULT_ROLES: RoleRecord[] = [
   {
     id: "role-owner",
     name: "Owner",
     description: "Complete unrestricted business authority, ownership transfers, and compliance verification.",
     scope: "business",
     isSystem: true,
-    userCount: 1,
+    userCount: 0,
     permissions: ["*"],
   },
   {
@@ -108,7 +108,7 @@ const DEFAULT_ROLES: RoleRecord[] = [
     description: "Operations lead with full access across all branches, settlements, and staff settings.",
     scope: "business",
     isSystem: true,
-    userCount: 1,
+    userCount: 0,
     permissions: ["pos.*", "inventory.*", "staff.*", "financials.*"],
   },
   {
@@ -117,7 +117,7 @@ const DEFAULT_ROLES: RoleRecord[] = [
     description: "Branch manager managing cashier shifts, blind cash-ups, inventory, and refunds.",
     scope: "branch",
     isSystem: true,
-    userCount: 1,
+    userCount: 0,
     permissions: [
       "pos.sell",
       "pos.discounts",
@@ -138,7 +138,7 @@ const DEFAULT_ROLES: RoleRecord[] = [
     description: "Register operator running the POS till, scanning barcodes, and float reconciliation.",
     scope: "branch",
     isSystem: true,
-    userCount: 2,
+    userCount: 0,
     permissions: ["pos.sell", "inventory.view"],
   },
   {
@@ -147,7 +147,7 @@ const DEFAULT_ROLES: RoleRecord[] = [
     description: "Receiving clerk handling supplier deliveries, batch expiries, and barcode printing.",
     scope: "branch",
     isSystem: true,
-    userCount: 1,
+    userCount: 0,
     permissions: ["inventory.view", "inventory.manage", "inventory.labels"],
   },
 ];
@@ -156,10 +156,14 @@ type TModuleTab = "all" | "pos" | "inventory" | "staff" | "financials";
 
 export interface RolesPermissionsViewProps {
   className?: string;
+  roles?: RoleRecord[];
 }
 
-export function RolesPermissionsView({ className }: RolesPermissionsViewProps) {
-  const [roles, setRoles] = useState<RoleRecord[]>(DEFAULT_ROLES);
+export function RolesPermissionsView({
+  className,
+  roles: initialRoles = DEFAULT_ROLES,
+}: RolesPermissionsViewProps) {
+  const [roles, setRoles] = useState<RoleRecord[]>(initialRoles);
   const [selectedRoleId, setSelectedRoleId] = useState<string>("role-manager");
   const [activeModuleTab, setActiveModuleTab] = useState<TModuleTab>("pos");
   const [searchQuery, setSearchQuery] = useState("");

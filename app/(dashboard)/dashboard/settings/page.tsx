@@ -10,11 +10,18 @@ import {
   useAuditVerifyMutation,
   useAuditVerifyQuery,
 } from "@/hooks/use-audit";
+import { useStockLocationsQuery } from "@/hooks/use-inventory";
 import {
   useBusinessSettingsQuery,
   useUpdateBusinessSettingsMutation,
 } from "@/hooks/use-settings";
-import { useBusinessesQuery } from "@/hooks/use-tenancy";
+import {
+  useChangeSubscriptionPlanMutation,
+  useCurrentSubscriptionPlanQuery,
+  useSubscriptionPlansQuery,
+} from "@/hooks/use-subscriptions";
+import { useSyncDevicesQuery } from "@/hooks/use-sync";
+import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { IBusinessSettings } from "@/interface";
 import { describeRequestError, useScopeStore } from "@/lib";
 
@@ -31,6 +38,17 @@ export default function SettingsPage() {
   const auditLogsQuery = useAuditLogsQuery({ per_page: 25 }, !!businessId);
   const auditVerifyMutation = useAuditVerifyMutation();
   const auditExportMutation = useAuditExportMutation();
+
+  const subscriptionPlans = useSubscriptionPlansQuery();
+  const currentSubscription = useCurrentSubscriptionPlanQuery(businessId || undefined);
+  const changePlanMutation = useChangeSubscriptionPlanMutation();
+  const branchesQuery = useBranchesQuery(businessId || "");
+  const locationsQuery = useStockLocationsQuery({ active_only: true });
+  const devicesQuery = useSyncDevicesQuery();
+
+  const branchCount = branchesQuery.data?.length ?? membership?.branch_count ?? 1;
+  const warehouseCount = locationsQuery.data?.filter((l) => l.kind === "warehouse").length ?? 0;
+  const deviceCount = devicesQuery.data?.length ?? 0;
 
   const [initialTab] = useState<TSettingsTab>(() => {
     if (typeof window !== "undefined") {
@@ -89,6 +107,18 @@ export default function SettingsPage() {
     }
   };
 
+  const handleChangePlan = async (planCode: string) => {
+    try {
+      await changePlanMutation.mutateAsync({
+        business_id: businessId || undefined,
+        plan_code: planCode,
+      });
+      toast.success(`Successfully switched to ${planCode.toUpperCase()} plan.`);
+    } catch (error) {
+      toast.error(describeRequestError(error));
+    }
+  };
+
   return (
     <SettingsView
       role={role}
@@ -103,6 +133,27 @@ export default function SettingsPage() {
       isExportingAudit={auditExportMutation.isPending}
       onVerifyAudit={handleVerifyAudit}
       onExportAudit={handleExportAudit}
+      devices={devicesQuery.data ?? []}
+      plans={subscriptionPlans.data ?? []}
+      currentSubscription={currentSubscription.data ?? null}
+      isLoadingPlans={subscriptionPlans.isLoading || currentSubscription.isLoading}
+      resourceUsage={{
+        branches: {
+          current: branchCount,
+          max: currentSubscription.data?.branches_limit ?? 1,
+        },
+        warehouses: {
+          current: warehouseCount,
+          max: 1,
+        },
+        devices: {
+          current: deviceCount,
+          max: currentSubscription.data?.devices_limit ?? 2,
+        },
+        offlineLeaseDays: currentSubscription.data?.grace_period_days ? 14 : 7,
+      }}
+      onChangePlan={handleChangePlan}
+      isChangingPlan={changePlanMutation.isPending}
     />
   );
 }

@@ -27,10 +27,10 @@ export function KpiCards({
   averageBasketMinor,
   basketChangePct,
   role,
-  nextPayoutMinor = 480000,
-  nextPayoutDate = "Tomorrow · GCB ••4410",
-  openShiftsText = "2 / 3",
-  reviewRequired = true,
+  nextPayoutMinor = 0,
+  nextPayoutDate,
+  openShiftsText = "0 / 0",
+  reviewRequired = false,
   className,
 }: KpiCardsProps) {
   const isOwner = role === "owner" || role === "business_administrator";
@@ -67,14 +67,14 @@ export function KpiCards({
         <KpiCard
           title="Next Paystack payout"
           value={formatGHS(nextPayoutMinor)}
-          subtext={nextPayoutDate}
+          subtext={nextPayoutDate ?? (nextPayoutMinor > 0 ? "Automated overnight settlement" : "No payout scheduled")}
           icon={Clock}
         />
       ) : (
         <KpiCard
           title="Open shifts"
           value={openShiftsText}
-          subtext={reviewRequired ? "1 shift awaiting review" : undefined}
+          subtext={reviewRequired ? "Shift variance awaiting review" : "All tills reconciled"}
           icon={reviewRequired ? ShieldAlert : undefined}
         />
       )}

@@ -85,28 +85,11 @@ export interface InventoryViewProps {
   onSubmitCount?: (counts: { id: string; counted: number; variance: number }[]) => void;
 }
 
-const DEFAULT_ITEMS: IInventoryItem[] = [
-  { id: "1", name: "Paracetamol 500mg (100s)", barcode: "6034000123457", priceMinor: 850, onHand: 6, minThreshold: 24, category: "Pain relief" },
-  { id: "2", name: "Panadol Extra", barcode: "5012345678900", priceMinor: 1950, onHand: 48, minThreshold: 20, category: "Pain relief" },
-  { id: "3", name: "Amoxicillin 250mg caps", barcode: "6034000987654", priceMinor: 2400, onHand: 3, minThreshold: 20, category: "Antibiotics" },
-  { id: "4", name: "Vitamin C 1000mg", barcode: "8901234567893", priceMinor: 3500, onHand: 9, minThreshold: 15, category: "Supplements" },
-  { id: "5", name: "ORS sachets", barcode: "2000000000121", priceMinor: 350, onHand: 4, minThreshold: 12, category: "First Aid" },
-  { id: "6", name: "Hand sanitizer 250ml", barcode: "6034000555123", priceMinor: 1800, onHand: 36, minThreshold: 10, category: "Personal Care" },
-  { id: "7", name: "Nivea Body Lotion 400ml", barcode: "4005808123456", priceMinor: 6200, onHand: 2, minThreshold: 6, category: "Skincare" },
-];
-
-const DEFAULT_BATCHES: IBatchRecord[] = [
-  { id: "b1", itemName: "Paracetamol 500mg (100s)", batchNumber: "B-2024-001", expiryDate: "2026-11-30", quantity: 6, status: "sell_first" },
-  { id: "b2", itemName: "Panadol Extra", batchNumber: "B-2024-088", expiryDate: "2027-05-15", quantity: 48, status: "sell_first" },
-  { id: "b3", itemName: "Amoxicillin 250mg caps", batchNumber: "B-2024-012", expiryDate: "2026-10-25", quantity: 3, status: "expiring_soon" },
-  { id: "b4", itemName: "Vitamin C 1000mg", batchNumber: "B-2023-991", expiryDate: "2026-09-01", quantity: 9, status: "expired" },
-];
-
 export function InventoryView({
   role = "owner",
   initialTab = "items",
-  items = DEFAULT_ITEMS,
-  batches = DEFAULT_BATCHES,
+  items = [],
+  batches = [],
   isLoading = false,
   onAddProduct,
   onReceiveStock,

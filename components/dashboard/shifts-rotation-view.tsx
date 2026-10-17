@@ -31,71 +31,26 @@ interface ShiftRecord {
   status: "open" | "reviewed" | "pending_review";
 }
 
-const SAMPLE_SHIFTS: ShiftRecord[] = [
-  {
-    id: "shift-104",
-    cashierName: "Efua Asante",
-    branch: "Osu Main",
-    tillName: "Till 1 (Counter Front)",
-    openedAt: "Today, 07:45",
-    closedAt: null,
-    openingFloat: "GHS 200.00",
-    expectedCash: "GHS 1,480.00",
-    countedCash: null,
-    variance: null,
-    status: "open",
-  },
-  {
-    id: "shift-103",
-    cashierName: "Yaw Owusu",
-    branch: "Spintex Branch",
-    tillName: "Till 2 (Express)",
-    openedAt: "Today, 08:00",
-    closedAt: null,
-    openingFloat: "GHS 200.00",
-    expectedCash: "GHS 820.00",
-    countedCash: null,
-    variance: null,
-    status: "open",
-  },
-  {
-    id: "shift-102",
-    cashierName: "Efua Asante",
-    branch: "Osu Main",
-    tillName: "Till 1",
-    openedAt: "Yesterday, 14:00",
-    closedAt: "Yesterday, 21:30",
-    openingFloat: "GHS 200.00",
-    expectedCash: "GHS 2,150.00",
-    countedCash: "GHS 2,150.00",
-    variance: "GHS 0.00",
-    status: "reviewed",
-  },
-  {
-    id: "shift-101",
-    cashierName: "Kwesi Boateng",
-    branch: "Osu Main",
-    tillName: "Till 1",
-    openedAt: "Yesterday, 07:30",
-    closedAt: "Yesterday, 14:00",
-    openingFloat: "GHS 200.00",
-    expectedCash: "GHS 1,840.00",
-    countedCash: "GHS 1,835.00",
-    variance: "-GHS 5.00",
-    status: "pending_review",
-  },
-];
-
 export interface ShiftsRotationViewProps {
+  shifts?: ShiftRecord[];
   className?: string;
 }
 
-export function ShiftsRotationView({ className }: ShiftsRotationViewProps) {
-  const [shifts, setShifts] = useState<ShiftRecord[]>(SAMPLE_SHIFTS);
+export function ShiftsRotationView({
+  shifts: shiftsProp = [],
+  className,
+}: ShiftsRotationViewProps) {
+  const [shifts, setShifts] = useState<ShiftRecord[]>(shiftsProp);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedShift, setSelectedShift] = useState<ShiftRecord | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (shiftsProp) {
+      setShifts(shiftsProp);
+    }
+  }, [shiftsProp]);
 
   const searchInputId = useId();
 
@@ -128,6 +83,16 @@ export function ShiftsRotationView({ className }: ShiftsRotationViewProps) {
   const activeShiftsCount = shifts.filter((s) => s.status === "open").length;
   const pendingAuditCount = shifts.filter((s) => s.status === "pending_review").length;
   const reconciledTodayCount = shifts.filter((s) => s.status === "reviewed").length;
+  const totalFloat = shifts.reduce((sum, s) => {
+    const num = parseFloat(s.openingFloat.replace(/[^0-9.]/g, ""));
+    return sum + (isNaN(num) ? 0 : num);
+  }, 0);
+  const branchCoverageCount = new Set(shifts.map((s) => s.branch).filter(Boolean)).size;
+  const totalVariance = shifts.reduce((sum, s) => {
+    if (!s.variance) return sum;
+    const num = parseFloat(s.variance.replace(/[^0-9.-]/g, ""));
+    return sum + (isNaN(num) ? 0 : num);
+  }, 0);
 
   return (
     <div className={cn("flex flex-col gap-6 w-full", className)}>
@@ -169,7 +134,7 @@ export function ShiftsRotationView({ className }: ShiftsRotationViewProps) {
           <div className="mt-4 flex items-center gap-1.5">
             <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-mint text-mint-ink">
               <Clock className="size-3.5" aria-hidden="true" />
-              GHS 2,300.00 float handled
+              GHS {totalFloat.toFixed(2)} float handled
             </span>
           </div>
         </div>
@@ -181,7 +146,7 @@ export function ShiftsRotationView({ className }: ShiftsRotationViewProps) {
               Reconciled Today
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              {reconciledTodayCount} shift
+              {reconciledTodayCount} {reconciledTodayCount === 1 ? "shift" : "shifts"}
             </div>
           </div>
           <div className="mt-4 flex items-center gap-1.5">
@@ -199,7 +164,11 @@ export function ShiftsRotationView({ className }: ShiftsRotationViewProps) {
               Variance to Audit
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              {pendingAuditCount > 0 ? "-GHS 5.00" : "GHS 0.00"}
+              {totalVariance !== 0
+                ? totalVariance < 0
+                  ? `-GHS ${Math.abs(totalVariance).toFixed(2)}`
+                  : `+GHS ${totalVariance.toFixed(2)}`
+                : "GHS 0.00"}
             </div>
           </div>
           <div className="mt-4 flex items-center gap-1.5">
@@ -224,13 +193,13 @@ export function ShiftsRotationView({ className }: ShiftsRotationViewProps) {
               Branch Coverage
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              2 branches
+              {branchCoverageCount} {branchCoverageCount === 1 ? "branch" : "branches"}
             </div>
           </div>
           <div className="mt-4 flex items-center gap-1.5">
             <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-stone/10 text-stone dark:bg-muted dark:text-muted-foreground">
               <Users className="size-3.5" aria-hidden="true" />
-              All shifts covered
+              {branchCoverageCount > 0 ? "All shifts covered" : "No branch shifts"}
             </span>
           </div>
         </div>
@@ -332,7 +301,9 @@ export function ShiftsRotationView({ className }: ShiftsRotationViewProps) {
                       </div>
                       <h3 className="font-heading text-xl font-bold text-ink">No shift records found</h3>
                       <p className="text-sm text-muted mt-1">
-                        No active or past shifts matching &ldquo;{searchQuery}&rdquo;.
+                        {searchQuery
+                          ? `No active or past shifts matching "${searchQuery}".`
+                          : "No active or past shifts recorded yet. Open a new till shift to start tracking cashier floats."}
                       </p>
                     </div>
                   </td>

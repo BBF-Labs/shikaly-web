@@ -46,7 +46,13 @@ export function SalesTrendChart({ range, data, className }: SalesTrendChartProps
       </div>
 
       <div className="h-64 w-full">
-        <ResponsiveContainer width="100%" height="100%">
+        {data.length === 0 || data.every((d) => d.todaySalesMinor === 0 && (!d.yesterdaySalesMinor || d.yesterdaySalesMinor === 0)) ? (
+          <div className="flex h-full w-full flex-col items-center justify-center rounded-xl border border-dashed border-stone/20 bg-sand/30 p-4 text-center">
+            <p className="text-sm font-semibold text-charcoal">No sales recorded yet</p>
+            <p className="mt-1 text-xs text-stone">Transactions recorded today will plot automatically across the timeline.</p>
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
           {isWeekly ? (
             <BarChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eeece7" />
@@ -130,6 +136,7 @@ export function SalesTrendChart({ range, data, className }: SalesTrendChartProps
             </AreaChart>
           )}
         </ResponsiveContainer>
+        )}
       </div>
     </section>
   );

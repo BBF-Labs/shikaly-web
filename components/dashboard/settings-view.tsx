@@ -1,7 +1,10 @@
 "use client";
 
 import {
+  AlertCircle,
+  ArrowRight,
   Building2,
+  Check,
   CheckCircle2,
   Crown,
   Download,
@@ -10,34 +13,46 @@ import {
   Hash,
   Laptop,
   Lock,
+  MessageSquare,
   Plus,
   Printer,
   Receipt,
   RefreshCw,
   Shield,
   ShieldCheck,
+  Sparkles,
+  Store,
   Wallet,
+  Warehouse,
+  WifiOff,
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import type {
   IAuditChainVerification,
   IAuditEntry,
   IBusinessMembership,
   IBusinessSettings,
+  ICurrentSubscription,
+  ISubscriptionPlan,
+  ISyncStatus,
   TMembershipRole,
 } from "@/interface";
+import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
 import {
   Select,
   SelectContent,
@@ -45,10 +60,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ROUTES } from "@/lib";
-import { cn } from "@/lib/utils";
+import { PlanCard } from "@/components/landing";
+import { FALLBACK_SUBSCRIPTION_PLANS, formatPlanPrice, ROUTES } from "@/lib";
+import { cn, formatDate, formatMinorCurrency } from "@/lib/utils";
 
 export type TSettingsTab = "biz" | "dev" | "audit" | "plans";
+
+export interface SettingsResourceUsage {
+  branches: { current: number; max: number };
+  warehouses: { current: number; max: number };
+  devices: { current: number; max: number };
+  offlineLeaseDays: number;
+}
 
 export interface SettingsViewProps {
   role?: TMembershipRole;
@@ -64,6 +87,15 @@ export interface SettingsViewProps {
   isExportingAudit?: boolean;
   onVerifyAudit?: () => void;
   onExportAudit?: () => void;
+  // Devices
+  devices?: ISyncStatus[];
+  // Subscriptions & Entitlements
+  plans?: ISubscriptionPlan[];
+  currentSubscription?: ICurrentSubscription | null;
+  isLoadingPlans?: boolean;
+  resourceUsage?: SettingsResourceUsage;
+  onChangePlan?: (planCode: string) => Promise<void> | void;
+  isChangingPlan?: boolean;
 }
 
 export function SettingsView({
@@ -79,9 +111,15 @@ export function SettingsView({
   isExportingAudit = false,
   onVerifyAudit,
   onExportAudit,
+  devices = [],
+  plans = [],
+  currentSubscription,
+  isLoadingPlans = false,
+  resourceUsage,
+  onChangePlan,
+  isChangingPlan = false,
 }: SettingsViewProps) {
   const [activeTab, setActiveTab] = useState<TSettingsTab>(initialTab);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   // Business General Form State
   const [businessName, setBusinessName] = useState(business?.name ?? "MedPlus Pharmacy");
@@ -100,10 +138,11 @@ export function SettingsView({
   const [offlineRefundCap, setOfflineRefundCap] = useState("GHS 0.00");
   const [discountCap, setDiscountCap] = useState("10%");
 
-  const showToast = (msg: string) => {
-    setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
-  };
+  // Plan Management State
+  const currency = business?.currency ?? "GHS";
+  const [targetPlan, setTargetPlan] = useState<ISubscriptionPlan | null>(null);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const displayPlans = plans && plans.length > 0 ? plans : FALLBACK_SUBSCRIPTION_PLANS;
 
   const handleSave = () => {
     onSaveSettings?.({
@@ -113,8 +152,18 @@ export function SettingsView({
       allow_offline_sales: true,
       require_manager_for_discounts: true,
     });
-    showToast("Store settings saved successfully");
+    toast.success("Store settings saved successfully");
     onSave?.();
+  };
+
+  const handleConfirmPlanSwitch = async () => {
+    if (!targetPlan) return;
+    try {
+      await onChangePlan?.(targetPlan.code);
+      setIsConfirmOpen(false);
+    } catch {
+      // Handled via toast in page container
+    }
   };
 
   const tabs: { id: TSettingsTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -126,14 +175,6 @@ export function SettingsView({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Toast Alert */}
-      {toastMsg && (
-        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-2xl bg-charcoal px-4 py-3 text-sm font-semibold text-white shadow-xl animate-in fade-in slide-in-from-top-2">
-          <CheckCircle2 className="size-4 text-mint" aria-hidden="true" />
-          <span>{toastMsg}</span>
-        </div>
-      )}
-
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -234,7 +275,7 @@ export function SettingsView({
                 <div>
                   <label className="text-xs font-bold text-charcoal">Subscription plan</label>
                   <div className="mt-1.5 flex items-center justify-between rounded-xl border border-charcoal/15 bg-sand/30 px-3.5 py-2.5 text-sm font-semibold text-charcoal">
-                    <span>Growth · 3 of 3 branches</span>
+                    <span className="capitalize">{currentSubscription?.plan_code ?? "Starter"} · {resourceUsage?.branches.current ?? 1} of {resourceUsage?.branches.max && resourceUsage.branches.max < 9999 ? resourceUsage.branches.max : "∞"} branches</span>
                     <Button
                       type="button"
                       variant="link"
@@ -242,7 +283,7 @@ export function SettingsView({
                       onClick={() => setActiveTab("plans")}
                       className="h-auto p-0 text-xs font-bold text-ember hover:text-ember/80"
                     >
-                      Upgrade
+                      Change plan
                     </Button>
                   </div>
                 </div>
@@ -413,7 +454,7 @@ export function SettingsView({
                 type="button"
                 variant="forest"
                 size="sm"
-                onClick={() => showToast("Pairing code generated: 482 913")}
+                onClick={() => toast.info("Pairing code generated: 482 913")}
                 className="mt-4"
               >
                 <Plus className="size-3.5" />
@@ -432,36 +473,39 @@ export function SettingsView({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-charcoal/5">
-                    <tr className="hover:bg-sand/20">
-                      <td className="px-5 py-4 font-medium text-charcoal">Osu · Till T01</td>
-                      <td className="px-5 py-4 font-mono text-xs font-bold">OSU-T01</td>
-                      <td className="px-5 py-4 text-charcoal-muted">Kiosk</td>
-                      <td className="px-5 py-4">
-                        <span className="inline-flex items-center rounded-full bg-mint/15 px-2.5 py-0.5 text-xs font-semibold text-forest">
-                          Synced
-                        </span>
-                      </td>
-                    </tr>
-                    <tr className="hover:bg-sand/20">
-                      <td className="px-5 py-4 font-medium text-charcoal">Osu · Till T02</td>
-                      <td className="px-5 py-4 font-mono text-xs font-bold">OSU-T02</td>
-                      <td className="px-5 py-4 text-charcoal-muted">Kiosk</td>
-                      <td className="px-5 py-4">
-                        <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
-                          3 queued
-                        </span>
-                      </td>
-                    </tr>
-                    <tr className="hover:bg-sand/20">
-                      <td className="px-5 py-4 font-medium text-charcoal">Kumasi · Mobile</td>
-                      <td className="px-5 py-4 font-mono text-xs font-bold">KSI-M01</td>
-                      <td className="px-5 py-4 text-charcoal-muted">PWA</td>
-                      <td className="px-5 py-4">
-                        <span className="inline-flex items-center rounded-full bg-ember/15 px-2.5 py-0.5 text-xs font-semibold text-ember">
-                          Offline 2h
-                        </span>
-                      </td>
-                    </tr>
+                    {devices.length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="px-5 py-8 text-center text-xs text-charcoal-muted">
+                          No synced devices paired yet. Click &ldquo;Pair new device&rdquo; to connect a till or mobile register.
+                        </td>
+                      </tr>
+                    ) : (
+                      devices.map((device) => (
+                        <tr key={device.device_id} className="hover:bg-sand/20">
+                          <td className="px-5 py-4 font-medium text-charcoal">{device.name}</td>
+                          <td className="px-5 py-4 font-mono text-xs font-bold">{device.device_id.slice(0, 8).toUpperCase()}</td>
+                          <td className="px-5 py-4 text-charcoal-muted capitalize">{device.mode}</td>
+                          <td className="px-5 py-4">
+                            <span
+                              className={cn(
+                                "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                                device.online
+                                  ? device.pending_conflicts_count > 0
+                                    ? "bg-amber-100 text-amber-700"
+                                    : "bg-mint/15 text-forest"
+                                  : "bg-ember/15 text-ember",
+                              )}
+                            >
+                              {device.online
+                                ? device.pending_conflicts_count > 0
+                                  ? `${device.pending_conflicts_count} queued`
+                                  : "Synced"
+                                : "Offline"}
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -478,24 +522,9 @@ export function SettingsView({
                 If a printer fails, the sale completes automatically with a digital receipt.
               </p>
             </div>
-            <Card className="flex flex-col divide-y divide-charcoal/10 p-6">
-              <div className="flex items-center justify-between py-3 first:pt-0">
-                <div>
-                  <p className="text-sm font-bold text-charcoal">Epson TM-T20 · Osu T01</p>
-                  <p className="text-xs text-charcoal-muted">80mm thermal receipt printer · USB</p>
-                </div>
-                <span className="inline-flex items-center rounded-full bg-mint/15 px-2.5 py-0.5 text-xs font-semibold text-forest">
-                  Ready
-                </span>
-              </div>
-              <div className="flex items-center justify-between py-3 last:pb-0">
-                <div>
-                  <p className="text-sm font-bold text-charcoal">Label printer · 50×25mm</p>
-                  <p className="text-xs text-charcoal-muted">Barcode sticker roll · Bluetooth</p>
-                </div>
-                <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
-                  Paper low
-                </span>
+            <Card className="flex flex-col p-6">
+              <div className="py-6 text-center text-xs text-charcoal-muted">
+                No physical receipt or barcode printers paired. Digital receipts will be issued via SMS or email automatically.
               </div>
             </Card>
           </section>
@@ -666,64 +695,317 @@ export function SettingsView({
         </div>
       )}
 
-      {/* TAB 5: PLANS */}
+      {/* TAB 4: PLANS & ENTITLEMENTS */}
       {activeTab === "plans" && (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 py-4">
-          <Card className="p-6">
-            <h3 className="font-display text-xl font-bold">Starter</h3>
-            <p className="mt-1 text-xs text-charcoal-muted">1 main branch · up to 2 tills</p>
-            <div className="my-6">
-              <span className="text-3xl font-extrabold">GHS 120</span>
-              <span className="text-xs text-charcoal-muted"> / month</span>
+        <div className="space-y-8 py-2">
+          {/* Active Subscription Summary Card */}
+          <Card className="p-6 rounded-[20px] border-[1.5px] border-border bg-white dark:bg-card">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-border">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <h3 className="text-xl font-heading font-extrabold text-charcoal dark:text-foreground">
+                    Current Subscription
+                  </h3>
+                  <Badge variant="forest" className="uppercase font-bold text-[10px]">
+                    {currentSubscription?.plan_code ?? "Growth"} Tier
+                  </Badge>
+                  {currentSubscription?.is_grace_period_active ? (
+                    <Badge variant="destructive" className="font-bold text-[10px]">
+                      Grace Period Active
+                    </Badge>
+                  ) : (
+                    <Badge variant="secondary" className="bg-[#0F5132]/10 text-[#0F5132] border-[#0F5132]/20 font-bold text-[10px]">
+                      {currentSubscription?.status ?? "Active"}
+                    </Badge>
+                  )}
+                </div>
+                <p className="text-xs text-charcoal-muted dark:text-muted-foreground mt-1">
+                  {currentSubscription?.current_period_end
+                    ? `Next billing cycle renews on ${formatDate(currentSubscription.current_period_end)}`
+                    : "Flexible billing cycle with continuous offline sync guarantees."}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => toast.info("Your billing receipts are handled via Paystack.")}
+                >
+                  <Receipt className="size-3.5 mr-1.5" />
+                  <span>Invoices</span>
+                </Button>
+              </div>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => showToast("Plan downgrade requested")}
-              className="w-full"
-            >
-              Downgrade
-            </Button>
+
+            {/* Resource Quota Gauges */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-6">
+              {/* Branches Quota */}
+              <div className="p-4 rounded-xl bg-sand/30 dark:bg-muted/30 border border-border/60">
+                <div className="flex items-center justify-between text-xs mb-2">
+                  <span className="font-semibold text-charcoal dark:text-foreground flex items-center gap-1.5">
+                    <Store className="size-3.5 text-forest dark:text-mint" />
+                    <span>Retail Branches</span>
+                  </span>
+                  <span className="font-mono font-bold text-forest dark:text-mint">
+                    {resourceUsage?.branches.current ?? 1} / {currentSubscription?.branches_limit ?? 3}
+                  </span>
+                </div>
+                <Progress
+                  value={
+                    ((resourceUsage?.branches.current ?? 1) /
+                      Math.max(currentSubscription?.branches_limit ?? 3, 1)) *
+                    100
+                  }
+                  className="h-1.5"
+                />
+              </div>
+
+              {/* Warehouses Quota */}
+              <div className="p-4 rounded-xl bg-sand/30 dark:bg-muted/30 border border-border/60">
+                <div className="flex items-center justify-between text-xs mb-2">
+                  <span className="font-semibold text-charcoal dark:text-foreground flex items-center gap-1.5">
+                    <Warehouse className="size-3.5 text-forest dark:text-mint" />
+                    <span>Warehouses</span>
+                  </span>
+                  <span className="font-mono font-bold text-forest dark:text-mint">
+                    {resourceUsage?.warehouses.current ?? 1} / {resourceUsage?.warehouses.max ?? 3}
+                  </span>
+                </div>
+                <Progress
+                  value={
+                    ((resourceUsage?.warehouses.current ?? 1) /
+                      Math.max(resourceUsage?.warehouses.max ?? 3, 1)) *
+                    100
+                  }
+                  className="h-1.5"
+                />
+              </div>
+
+              {/* POS Devices Quota */}
+              <div className="p-4 rounded-xl bg-sand/30 dark:bg-muted/30 border border-border/60">
+                <div className="flex items-center justify-between text-xs mb-2">
+                  <span className="font-semibold text-charcoal dark:text-foreground flex items-center gap-1.5">
+                    <Laptop className="size-3.5 text-forest dark:text-mint" />
+                    <span>Active Tills</span>
+                  </span>
+                  <span className="font-mono font-bold text-forest dark:text-mint">
+                    {resourceUsage?.devices.current ?? 1} / {currentSubscription?.devices_limit ?? 5}
+                  </span>
+                </div>
+                <Progress
+                  value={
+                    ((resourceUsage?.devices.current ?? 1) /
+                      Math.max(currentSubscription?.devices_limit ?? 5, 1)) *
+                    100
+                  }
+                  className="h-1.5"
+                />
+              </div>
+
+              {/* Offline Lease Quota */}
+              <div className="p-4 rounded-xl bg-sand/30 dark:bg-muted/30 border border-border/60">
+                <div className="flex items-center justify-between text-xs mb-2">
+                  <span className="font-semibold text-charcoal dark:text-foreground flex items-center gap-1.5">
+                    <WifiOff className="size-3.5 text-forest dark:text-mint" />
+                    <span>Offline Lease</span>
+                  </span>
+                  <span className="font-mono font-bold text-forest dark:text-mint">
+                    {resourceUsage?.offlineLeaseDays ?? 7} Days
+                  </span>
+                </div>
+                <Progress value={100} className="h-1.5" />
+              </div>
+            </div>
           </Card>
 
-          <Card className="relative border-2 border-forest p-6 shadow-md">
-            <span className="absolute -top-3 right-6 rounded-full bg-forest px-3 py-0.5 text-[0.6875rem] font-bold text-white uppercase">
-              Current
-            </span>
-            <h3 className="font-display text-xl font-bold">Growth</h3>
-            <p className="mt-1 text-xs text-charcoal-muted">Up to 3 branches · unlimited tills</p>
-            <div className="my-6">
-              <span className="text-3xl font-extrabold">GHS 350</span>
-              <span className="text-xs text-charcoal-muted"> / month</span>
+          {/* Available Tiers Grid */}
+          <div>
+            <div className="mb-6">
+              <h3 className="text-xl font-heading font-extrabold text-charcoal dark:text-foreground">
+                Upgrade or Change Plan
+              </h3>
+              <p className="text-xs text-charcoal-muted dark:text-muted-foreground mt-0.5">
+                Scale your retail footprint with transparent entitlement boundaries and instant billing adjustment.
+              </p>
             </div>
-            <Button
-              type="button"
-              disabled
-              variant="outline"
-              size="sm"
-              className="w-full opacity-60"
-            >
-              Your plan
-            </Button>
-          </Card>
 
-          <Card variant="forest" className="p-6 text-white shadow-xl">
-            <h3 className="font-display text-xl font-bold">Enterprise</h3>
-            <p className="mt-1 text-xs text-forest-muted">Unlimited branches, devices &amp; custom ERP API</p>
-            <div className="my-6">
-              <span className="text-3xl font-extrabold text-mint">Custom</span>
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+              {displayPlans.map((plan) => {
+                const isCurrent = currentSubscription?.plan_code === plan.code;
+                return (
+                  <PlanCard
+                    key={plan.id}
+                    plan={plan}
+                    currency={currency}
+                    isCurrentPlan={isCurrent}
+                    isPopular={plan.code === "growth"}
+                    onSelectPlan={(selected) => {
+                      setTargetPlan(selected);
+                      setIsConfirmOpen(true);
+                    }}
+                    disabled={isChangingPlan || isCurrent}
+                  />
+                );
+              })}
             </div>
-            <Button
-              type="button"
-              variant="accent"
-              size="sm"
-              onClick={() => showToast("Our enterprise sales team will reach out to you")}
-              className="w-full"
-            >
-              Upgrade
-            </Button>
-          </Card>
+          </div>
+
+          {/* Elastic Capacity Add-ons */}
+          <div className="pt-6 border-t border-border">
+            <div className="mb-4">
+              <h3 className="text-lg font-heading font-bold text-charcoal dark:text-foreground">
+                Elastic Add-Ons
+              </h3>
+              <p className="text-xs text-charcoal-muted dark:text-muted-foreground mt-0.5">
+                Expand specific resources without changing your subscription tier.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <Card className="p-4 rounded-xl border border-border bg-white dark:bg-card flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <Store className="size-4 text-forest dark:text-mint" />
+                    <Badge variant="outline" className="text-[9px] uppercase font-bold">Add-on</Badge>
+                  </div>
+                  <h4 className="text-xs font-bold text-charcoal dark:text-foreground">Extra Branch</h4>
+                  <p className="text-[11px] text-charcoal-muted dark:text-muted-foreground mt-0.5">
+                    Dedicated till series &amp; separate branch inventory.
+                  </p>
+                </div>
+                <div className="mt-3 pt-2 border-t border-border flex items-baseline justify-between text-xs">
+                  <span className="font-extrabold text-forest dark:text-mint">GH₵ 250</span>
+                  <span className="text-[10px] text-charcoal-muted">/ month</span>
+                </div>
+              </Card>
+
+              <Card className="p-4 rounded-xl border border-border bg-white dark:bg-card flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <Laptop className="size-4 text-forest dark:text-mint" />
+                    <Badge variant="outline" className="text-[9px] uppercase font-bold">Add-on</Badge>
+                  </div>
+                  <h4 className="text-xs font-bold text-charcoal dark:text-foreground">Extra POS Till</h4>
+                  <p className="text-[11px] text-charcoal-muted dark:text-muted-foreground mt-0.5">
+                    Additional counter till or floor tablet with offline lease.
+                  </p>
+                </div>
+                <div className="mt-3 pt-2 border-t border-border flex items-baseline justify-between text-xs">
+                  <span className="font-extrabold text-forest dark:text-mint">GH₵ 100</span>
+                  <span className="text-[10px] text-charcoal-muted">/ month</span>
+                </div>
+              </Card>
+
+              <Card className="p-4 rounded-xl border border-border bg-white dark:bg-card flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <Warehouse className="size-4 text-forest dark:text-mint" />
+                    <Badge variant="outline" className="text-[9px] uppercase font-bold">Add-on</Badge>
+                  </div>
+                  <h4 className="text-xs font-bold text-charcoal dark:text-foreground">Storage Warehouse</h4>
+                  <p className="text-[11px] text-charcoal-muted dark:text-muted-foreground mt-0.5">
+                    Depot or stockroom with internal transfer receipts.
+                  </p>
+                </div>
+                <div className="mt-3 pt-2 border-t border-border flex items-baseline justify-between text-xs">
+                  <span className="font-extrabold text-forest dark:text-mint">GH₵ 120</span>
+                  <span className="text-[10px] text-charcoal-muted">/ month</span>
+                </div>
+              </Card>
+
+              <Card className="p-4 rounded-xl border border-border bg-white dark:bg-card flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <MessageSquare className="size-4 text-forest dark:text-mint" />
+                    <Badge variant="outline" className="text-[9px] uppercase font-bold">Add-on</Badge>
+                  </div>
+                  <h4 className="text-xs font-bold text-charcoal dark:text-foreground">WhatsApp Bot</h4>
+                  <p className="text-[11px] text-charcoal-muted dark:text-muted-foreground mt-0.5">
+                    Order receipts &amp; automated stock queries via chat.
+                  </p>
+                </div>
+                <div className="mt-3 pt-2 border-t border-border flex items-baseline justify-between text-xs">
+                  <span className="font-extrabold text-forest dark:text-mint">GH₵ 450</span>
+                  <span className="text-[10px] text-charcoal-muted">/ month</span>
+                </div>
+              </Card>
+            </div>
+          </div>
+
+          {/* Plan Switch Confirmation Dialog */}
+          <Dialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle className="text-xl font-heading font-extrabold">
+                  Confirm Plan Switch
+                </DialogTitle>
+                <DialogDescription>
+                  You are switching your store subscription to{" "}
+                  <strong className="text-charcoal dark:text-foreground font-bold">
+                    {targetPlan?.name}
+                  </strong>
+                  .
+                </DialogDescription>
+              </DialogHeader>
+
+              {targetPlan && (
+                <div className="space-y-4 my-2 text-xs">
+                  <div className="p-4 rounded-xl bg-sand/40 dark:bg-muted/30 border border-border space-y-2">
+                    <div className="flex justify-between font-medium">
+                      <span className="text-charcoal-muted">New Price:</span>
+                      <span className="font-extrabold font-heading text-sm text-forest dark:text-mint">
+                        {formatPlanPrice(targetPlan, currency).display}{" "}
+                        {formatPlanPrice(targetPlan, currency).suffix}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-charcoal-muted">Branches Limit:</span>
+                      <span className="font-bold">{targetPlan.branches_limit}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-charcoal-muted">POS Tills Limit:</span>
+                      <span className="font-bold">{targetPlan.devices_limit}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-charcoal-muted">Offline Lease:</span>
+                      <span className="font-bold">
+                        {targetPlan.entitlements.offline_lease_days ?? 7} Days
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="text-[11px] text-charcoal-muted leading-relaxed">
+                    Charges will be adjusted at your next billing cycle. If upgrading, new entitlements activate immediately.
+                  </p>
+                </div>
+              )}
+
+              <DialogFooter className="gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsConfirmOpen(false)}
+                  disabled={isChangingPlan}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  variant="accent"
+                  onClick={async () => {
+                    if (!targetPlan || !onChangePlan) return;
+                    await onChangePlan(targetPlan.code);
+                    setIsConfirmOpen(false);
+                  }}
+                  disabled={isChangingPlan}
+                >
+                  {isChangingPlan ? "Updating Plan..." : "Confirm Tier Switch"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
       )}
     </div>

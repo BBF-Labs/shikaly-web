@@ -15,21 +15,34 @@ export interface IDeviceSyncState {
 
 export interface SyncOfflineCardProps {
   className?: string;
+  devices?: IDeviceSyncState[];
+  pendingWrites?: number;
+  lastSync?: string;
 }
 
-const INITIAL_DEVICES: IDeviceSyncState[] = [
-  { id: "1", name: "Osu · Till T01", status: "synced", detail: "Synced" },
-  { id: "2", name: "Osu · Till T02", status: "queued", detail: "3 queued" },
-  { id: "3", name: "East Legon · T01", status: "synced", detail: "Synced" },
-  { id: "4", name: "Kumasi · Mobile PWA", status: "offline", detail: "Offline 2h" },
-];
-
-export function SyncOfflineCard({ className }: SyncOfflineCardProps) {
+export function SyncOfflineCard({
+  className,
+  devices: initialDevices = [],
+  pendingWrites: initialPendingWrites = 0,
+  lastSync: initialLastSync = "Synced",
+}: SyncOfflineCardProps) {
   const [isOnline, setIsOnline] = useState<boolean>(() => (typeof navigator !== "undefined" ? navigator.onLine : true));
-  const [pendingWrites, setPendingWrites] = useState<number>(3);
-  const [lastSync, setLastSync] = useState<string>("2m ago");
+  const [pendingWrites, setPendingWrites] = useState<number>(initialPendingWrites);
+  const [lastSync, setLastSync] = useState<string>(initialLastSync);
   const [syncing, setSyncing] = useState<boolean>(false);
-  const [devices, setDevices] = useState<IDeviceSyncState[]>(INITIAL_DEVICES);
+  const [devices, setDevices] = useState<IDeviceSyncState[]>(initialDevices);
+
+  useEffect(() => {
+    setDevices(initialDevices);
+  }, [initialDevices]);
+
+  useEffect(() => {
+    setPendingWrites(initialPendingWrites);
+  }, [initialPendingWrites]);
+
+  useEffect(() => {
+    setLastSync(initialLastSync);
+  }, [initialLastSync]);
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -54,8 +67,8 @@ export function SyncOfflineCard({ className }: SyncOfflineCardProps) {
       setDevices((prev) =>
         prev.map((d) => (d.status === "queued" ? { ...d, status: "synced", detail: "Synced" } : d)),
       );
-      toast.success("3 offline payloads synced successfully");
-    }, 900);
+      toast.success("Offline payloads synced successfully");
+    }, 600);
   };
 
   return (
@@ -110,21 +123,25 @@ export function SyncOfflineCard({ className }: SyncOfflineCardProps) {
       </div>
 
       <div className="flex flex-col gap-2.5 text-sm">
-        {devices.map((device) => (
-          <div key={device.id} className="flex items-center gap-2">
-            <span
-              className={cn(
-                "size-2 rounded-full shrink-0",
-                device.status === "synced" && "bg-emerald-600",
-                device.status === "queued" && "bg-amber-500",
-                device.status === "offline" && "bg-red-500",
-              )}
-              aria-hidden="true"
-            />
-            <span className="font-medium text-charcoal">{device.name}</span>
-            <span className="ml-auto text-xs font-semibold text-stone">{device.detail}</span>
-          </div>
-        ))}
+        {devices.length === 0 ? (
+          <p className="text-xs text-stone italic text-center py-2">No registered offline tills.</p>
+        ) : (
+          devices.map((device) => (
+            <div key={device.id} className="flex items-center gap-2">
+              <span
+                className={cn(
+                  "size-2 rounded-full shrink-0",
+                  device.status === "synced" && "bg-emerald-600",
+                  device.status === "queued" && "bg-amber-500",
+                  device.status === "offline" && "bg-red-500",
+                )}
+                aria-hidden="true"
+              />
+              <span className="font-medium text-charcoal">{device.name}</span>
+              <span className="ml-auto text-xs font-semibold text-stone">{device.detail}</span>
+            </div>
+          ))
+        )}
       </div>
 
       <button

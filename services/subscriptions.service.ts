@@ -11,8 +11,8 @@ import Axios from "@/utils/axios";
 
 /** `GET /v1/subscriptions/plans` — lists available billing plans (Flex, Starter, Growth, Scale, Enterprise). */
 export async function listSubscriptionPlansRequest(): Promise<ISubscriptionPlan[]> {
-  const res = await Axios.get<IApiEnvelope<ISubscriptionPlan[]>>(SUBSCRIPTION_ENDPOINTS.plans);
-  return unwrapArray(res.data);
+  const res = await Axios.get<IApiEnvelope<{ plans: ISubscriptionPlan[] } | ISubscriptionPlan[]>>(SUBSCRIPTION_ENDPOINTS.plans);
+  return unwrapArray(res.data, "plans");
 }
 
 /** `GET /v1/subscriptions/plan` — retrieves current active subscription plan and status. */
@@ -42,8 +42,8 @@ export async function changeSubscriptionPlanRequest(data: IChangePlanRequest): P
 
 /** `GET /v1/subscriptions/invoices` — retrieves billing invoices and payment receipts. */
 export async function listSubscriptionInvoicesRequest(businessId?: string): Promise<ISubscriptionInvoice[]> {
-  const res = await Axios.get<IApiEnvelope<ISubscriptionInvoice[]>>(SUBSCRIPTION_ENDPOINTS.invoices, {
+  const res = await Axios.get<IApiEnvelope<{ invoices: ISubscriptionInvoice[] } | ISubscriptionInvoice[]>>(SUBSCRIPTION_ENDPOINTS.invoices, {
     params: businessId ? { business_id: businessId } : undefined,
   });
-  return unwrapArray(res.data);
+  return unwrapArray(res.data, "invoices");
 }

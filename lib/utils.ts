@@ -41,6 +41,21 @@ export function formatCedi(amountMinor: number): string {
   return `${CEDI_SYMBOL}${cediAmountFormatter.format(amountMinor / 100)}`;
 }
 
+export function formatMinorCurrency(minor: number, currency = "GHS"): string {
+  const symbols: Record<string, string> = {
+    GHS: "₵",
+    USD: "$",
+    EUR: "€",
+    GBP: "£",
+    NGN: "₦",
+    KES: "KSh ",
+    ZAR: "R ",
+  };
+  const symbol = symbols[currency] ?? `${currency} `;
+  const major = minor / 100;
+  return `${symbol}${major.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
 const COMPACT_NUMBER_SUFFIXES = [
   "",
   "k",
