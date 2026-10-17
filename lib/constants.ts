@@ -52,6 +52,10 @@ export const ROUTES = {
   SALES: "/dashboard/sales",
   /** Inventory & stock catalogue with FEFO batches. */
   INVENTORY: "/dashboard/inventory",
+  /** Stock locations (warehouses, sales floors, reserve rooms). */
+  INVENTORY_LOCATIONS: "/dashboard/inventory/locations",
+  /** Stock transfer orders and dispatches between locations. */
+  INVENTORY_TRANSFERS: "/dashboard/inventory/transfers",
   /** Store settings: tax, receipts, devices, plan. */
   SETTINGS: "/dashboard/settings",
   /** Staff roster, cashier PINs, and member invites. */

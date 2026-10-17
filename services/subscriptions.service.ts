@@ -2,19 +2,22 @@ import type {
   IApiEnvelope,
   IChangePlanRequest,
   ICheckEntitlementSubscriptionParams,
+  ICurrentSubscription,
+  ISubscriptionInvoice,
+  ISubscriptionPlan,
 } from "@/interface";
 import { SUBSCRIPTION_ENDPOINTS, unwrapArray } from "@/lib";
 import Axios from "@/utils/axios";
 
-/** `GET /v1/subscriptions/plans` — lists available billing plans (Free, Growth, Enterprise). */
-export async function listSubscriptionPlansRequest(): Promise<unknown[]> {
-  const res = await Axios.get<IApiEnvelope<unknown[]>>(SUBSCRIPTION_ENDPOINTS.plans);
+/** `GET /v1/subscriptions/plans` — lists available billing plans (Flex, Starter, Growth, Scale, Enterprise). */
+export async function listSubscriptionPlansRequest(): Promise<ISubscriptionPlan[]> {
+  const res = await Axios.get<IApiEnvelope<ISubscriptionPlan[]>>(SUBSCRIPTION_ENDPOINTS.plans);
   return unwrapArray(res.data);
 }
 
 /** `GET /v1/subscriptions/plan` — retrieves current active subscription plan and status. */
-export async function getCurrentSubscriptionPlanRequest(businessId?: string): Promise<unknown> {
-  const res = await Axios.get<IApiEnvelope<unknown>>(SUBSCRIPTION_ENDPOINTS.currentPlan, {
+export async function getCurrentSubscriptionPlanRequest(businessId?: string): Promise<ICurrentSubscription> {
+  const res = await Axios.get<IApiEnvelope<ICurrentSubscription>>(SUBSCRIPTION_ENDPOINTS.currentPlan, {
     params: businessId ? { business_id: businessId } : undefined,
   });
   return res.data.data;
@@ -38,8 +41,8 @@ export async function changeSubscriptionPlanRequest(data: IChangePlanRequest): P
 }
 
 /** `GET /v1/subscriptions/invoices` — retrieves billing invoices and payment receipts. */
-export async function listSubscriptionInvoicesRequest(businessId?: string): Promise<unknown[]> {
-  const res = await Axios.get<IApiEnvelope<unknown[]>>(SUBSCRIPTION_ENDPOINTS.invoices, {
+export async function listSubscriptionInvoicesRequest(businessId?: string): Promise<ISubscriptionInvoice[]> {
+  const res = await Axios.get<IApiEnvelope<ISubscriptionInvoice[]>>(SUBSCRIPTION_ENDPOINTS.invoices, {
     params: businessId ? { business_id: businessId } : undefined,
   });
   return unwrapArray(res.data);

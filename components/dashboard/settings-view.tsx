@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Crown,
   Download,
+  Eye,
   FileCheck2,
   Hash,
   Laptop,
@@ -28,6 +29,13 @@ import type {
   TMembershipRole,
 } from "@/interface";
 import { Button, ButtonLink } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {

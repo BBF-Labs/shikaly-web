@@ -20,3 +20,61 @@ export interface ICheckEntitlementSubscriptionParams {
 }
 
 // </api:types>
+
+export interface IPlanPrice {
+  id: string;
+  currency: string;
+  price_minor: number;
+  country_code?: string | null;
+}
+
+export interface IPlanEntitlements {
+  max_branches?: number;
+  max_non_branch_locations?: number;
+  max_cloud_devices?: number;
+  max_dual_devices?: number;
+  offline_lease_days?: number;
+  platform_fee_bp?: number;
+  platform_fee_cap_minor?: number;
+  features?: string[];
+  [key: string]: unknown;
+}
+
+export interface ISubscriptionPlan {
+  id: string;
+  code: string;
+  name: string;
+  billing_cycle: string;
+  active: boolean;
+  branches_limit: number;
+  devices_limit: number;
+  grace_period_days: number;
+  features: string[];
+  entitlements: IPlanEntitlements;
+  prices: IPlanPrice[];
+}
+
+export interface ICurrentSubscription {
+  id: string;
+  business_id: string;
+  plan_code: string;
+  status: string;
+  current_period_end?: string | null;
+  branches_limit: number;
+  devices_limit: number;
+  grace_period_days: number;
+  is_grace_period_active: boolean;
+  features: string[];
+}
+
+export interface ISubscriptionInvoice {
+  id: string;
+  business_id: string;
+  subscription_id: string;
+  period_start: string;
+  period_end: string;
+  amount_minor: number;
+  currency: string;
+  status: string;
+  created_at?: string;
+}

@@ -30,3 +30,4 @@ export * from "./referenceData.interface";
 export * from "./subscription.interface";
 export * from "./sync.interface";
 export * from "./updates.interface";
+export * from "./adminPlan.interface";

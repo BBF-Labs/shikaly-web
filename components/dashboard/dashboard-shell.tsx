@@ -1,12 +1,14 @@
 "use client";
 
 import {
+  ArrowLeftRight,
   BarChart3,
   Boxes,
   Calendar,
   ChevronDown,
   Crown,
   House,
+  MapPin,
   Palette,
   PanelLeft,
   Plus,
@@ -76,6 +78,18 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         label: "Inventory",
         icon: Boxes,
         href: ROUTES.INVENTORY,
+        allowedRoles: ["owner", "business_administrator", "manager", "stock_clerk"],
+      },
+      {
+        label: "Stock Locations",
+        icon: MapPin,
+        href: ROUTES.INVENTORY_LOCATIONS,
+        allowedRoles: ["owner", "business_administrator", "manager", "stock_clerk"],
+      },
+      {
+        label: "Stock Transfers",
+        icon: ArrowLeftRight,
+        href: ROUTES.INVENTORY_TRANSFERS,
         allowedRoles: ["owner", "business_administrator", "manager", "stock_clerk"],
       },
       {

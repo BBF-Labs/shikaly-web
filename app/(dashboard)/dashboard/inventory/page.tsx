@@ -4,7 +4,11 @@ import { useMemo } from "react";
 import { toast } from "sonner";
 
 import { InventoryView } from "@/components/dashboard";
-import { useAdjustStockMutation, useBatchesQuery, useStockQuery } from "@/hooks/use-inventory";
+import {
+  useAdjustStockMutation,
+  useBatchesQuery,
+  useStockQuery,
+} from "@/hooks/use-inventory";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import { useScopeStore } from "@/lib";
 
@@ -15,8 +19,10 @@ export default function InventoryPage() {
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const role = membership?.role ?? "owner";
 
-  const stockQuery = useStockQuery(branchId && branchId !== "all" ? branchId : undefined);
-  const batchesQuery = useBatchesQuery(branchId && branchId !== "all" ? branchId : undefined);
+  const activeBranchId = branchId && branchId !== "all" ? branchId : undefined;
+
+  const stockQuery = useStockQuery(activeBranchId);
+  const batchesQuery = useBatchesQuery(activeBranchId);
   const adjustMutation = useAdjustStockMutation();
 
   const items = useMemo(() => {
@@ -46,7 +52,7 @@ export default function InventoryPage() {
 
   const handleSubmitCount = (counts: { id: string; counted: number; variance: number }[]) => {
     if (counts.length === 0) return;
-    const branchToUse = branchId && branchId !== "all" ? branchId : membership?.branch_id;
+    const branchToUse = activeBranchId ?? membership?.branch_id;
     if (!branchToUse) {
       toast.success("Stock count submitted for review");
       return;
@@ -84,4 +90,3 @@ export default function InventoryPage() {
     />
   );
 }
-

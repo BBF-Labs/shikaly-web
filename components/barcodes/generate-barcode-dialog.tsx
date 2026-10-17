@@ -1,6 +1,8 @@
 import { Check, WandSparkles } from "lucide-react";
 
-import { NoticeBanner, PillButton } from "@/components/auth";
+import { NoticeBanner } from "@/components/auth";
+import { Button } from "@/components/ui/button";
+import { OptionCard } from "@/components/ui/option-card";
 import type { ILabelProduct } from "@/interface";
 import type { TBarcodeSymbology } from "@/lib";
 import { cn } from "@/lib/utils";
@@ -65,47 +67,24 @@ export function GenerateBarcodeDialog({
       }
     >
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-semibold">Barcode type</legend>
-        {SYMBOLOGY_OPTIONS.map((option) => {
-          const checked = option.value === symbology;
-          return (
-            <label
+        <legend className="mb-2 text-sm font-semibold text-foreground">Barcode type</legend>
+        <div role="radiogroup" aria-label="Barcode symbology" className="flex flex-col gap-2">
+          {SYMBOLOGY_OPTIONS.map((option) => (
+            <OptionCard
               key={option.value}
-              className={cn(
-                "pressable flex cursor-pointer items-start gap-3 rounded-2xl p-3.5 ring-1 transition-shadow has-focus-visible:ring-4 has-focus-visible:ring-ember/30",
-                checked ? "bg-ember-soft/60 ring-ember" : "bg-white ring-charcoal/10 hover:bg-sand",
-              )}
-            >
-              <input
-                type="radio"
-                name="barcode-symbology"
-                value={option.value}
-                checked={checked}
-                onChange={() => onSymbologyChange(option.value)}
-                className="sr-only"
-              />
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full ring-2",
-                  checked ? "bg-ember text-white ring-ember" : "bg-white ring-charcoal/20",
-                )}
-              >
-                {checked && <Check className="size-3" strokeWidth={3} />}
-              </span>
-              <span className="flex flex-col gap-0.5">
-                <span className="text-sm font-semibold">{option.label}</span>
-                <span className="text-xs leading-relaxed text-stone">{option.detail}</span>
-              </span>
-            </label>
-          );
-        })}
+              selected={option.value === symbology}
+              onClick={() => onSymbologyChange(option.value)}
+              title={option.label}
+              description={option.detail}
+            />
+          ))}
+        </div>
       </fieldset>
 
       {first && (
-        <div className="mt-4 rounded-2xl bg-sand p-4">
-          <p className="text-xs font-semibold tracking-wide text-stone uppercase">Preview</p>
-          <div className="mx-auto mt-2 max-w-60 rounded-lg bg-white p-2">
+        <div className="mt-4 rounded-[12px] border-[1.5px] border-border bg-stone-50 p-4 dark:border-border dark:bg-muted/30">
+          <p className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">Preview</p>
+          <div className="mx-auto mt-2 max-w-60 rounded-[8px] border border-border bg-white p-2">
             <BarcodeSvg value={first} symbology={symbology} barHeight={34} />
           </div>
           <ul className="mt-3 flex flex-col gap-1.5 text-sm" aria-label="Codes to be saved">
@@ -129,19 +108,18 @@ export function GenerateBarcodeDialog({
       )}
 
       <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <PillButton variant="outline" size="md" className="sm:w-auto" onClick={onClose} disabled={pending}>
+        <Button variant="outline" size="sm" onClick={onClose} disabled={pending}>
           Cancel
-        </PillButton>
-        <PillButton
-          size="md"
-          className="sm:w-auto"
-          icon={<WandSparkles aria-hidden="true" />}
-          pending={pending}
+        </Button>
+        <Button
+          variant="forest"
+          size="sm"
           onClick={onConfirm}
-          disabled={count === 0}
+          disabled={count === 0 || pending}
         >
-          {count === 1 ? "Save barcode" : `Save ${count} barcodes`}
-        </PillButton>
+          <WandSparkles className="size-3.5" aria-hidden="true" />
+          <span>{count === 1 ? "Save barcode" : `Save ${count} barcodes`}</span>
+        </Button>
       </div>
     </LabelDialog>
   );

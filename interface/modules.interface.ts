@@ -146,13 +146,13 @@ export interface ITransfer {
 }
 
 /** `GET /v1/updates/version-policy` query params. */
-export interface IVersionPolicy167UpdateUpdateParams {
+export interface IVersionPolicy174UpdateUpdateParams {
   app_version: string;
   channel?: "staging" | "stable" | null;
 }
 
 /** `GET /v1/client/version-policy` query params. */
-export interface IVersionPolicy168UpdateUpdateParams {
+export interface IVersionPolicy175UpdateUpdateParams {
   app_version: string;
   channel?: "staging" | "stable" | null;
 }
