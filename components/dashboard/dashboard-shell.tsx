@@ -17,7 +17,6 @@ import {
   ShieldCheck,
   ShoppingCart,
   Tag,
-  Terminal,
   Users,
   UserCog,
   Wallet,
@@ -157,16 +156,6 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         label: "Appearance",
         icon: Palette,
         href: ROUTES.APPEARANCE,
-      },
-    ],
-  },
-  {
-    label: "Platform",
-    items: [
-      {
-        label: "Platform Admin",
-        icon: Terminal,
-        href: ROUTES.ADMIN,
       },
     ],
   },
