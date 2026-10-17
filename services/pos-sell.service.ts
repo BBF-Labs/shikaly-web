@@ -21,6 +21,7 @@ import {
   CATALOGUE_ENDPOINTS,
   getErrorCode,
   getErrorStatus,
+  normalizePaymentMethod,
   PAGINATION,
   POS_SELL_ENDPOINTS,
   RECEIPT_ENDPOINTS,
@@ -76,34 +77,6 @@ export async function listHeldCartsRequest(): Promise<IPosHeldCart[]> {
 
 /** `POST /v1/pos/cart/hold` — parks the current cart under a label. */
 export async function holdCartRequest(body: IPosHoldCartRequest): Promise<IPosHeldCart> {
-  const res = await Axios.post<IApiEnvelope<IPosHeldCart>>(POS_SELL_ENDPOINTS.holdCart, body);
-  return res.data.data;
-}
-
-/** `POST /v1/pos/cart/resume` — takes a held cart back off the shelf. */
-export async function resumeCartRequest(heldCartId: string): Promise<IPosHeldCart> {
-  const res = await Axios.post<IApiEnvelope<IPosHeldCart>>(POS_SELL_ENDPOINTS.resumeCart, {
-    held_cart_id: heldCartId,
-  });
-  return res.data.data;
-}
-
-/** `POST /v1/pos/cart` — calculates item prices, discounts, line totals, and taxes for a cart. */
-export async function calculateCartRequest(
-  body: ICalculateCartRequest,
-): Promise<ICalculateCartResponse> {
-  const res = await Axios.post<IApiEnvelope<ICalculateCartResponse>>(POS_SELL_ENDPOINTS.cart, body);
-  return res.data.data;
-}
-
-/** `POST /v1/pos/checkout` — records the sale; the key makes a retried or synced sale land once. */
-export async function checkoutRequest({
-  body,
-  idempotencyKey,
-}: {
-  body: IPosCheckoutRequest;
-  idempotencyKey: string;
-}): Promise<IPosSale> {
   const payload = {
     ...body,
     items:
@@ -116,6 +89,53 @@ export async function checkoutRequest({
         tax_rate_bp: 0,
         batch_id: null,
       })),
+  };
+  const res = await Axios.post<IApiEnvelope<IPosHeldCart>>(POS_SELL_ENDPOINTS.holdCart, payload);
+  return res.data.data;
+}
+
+export async function resumeCartRequest(heldCartId: string): Promise<IPosHeldCart> {
+  const res = await Axios.post<IApiEnvelope<IPosHeldCart>>(POS_SELL_ENDPOINTS.resumeCart, {
+    held_cart_id: heldCartId,
+  });
+  return res.data.data;
+}
+
+export async function calculateCartRequest(
+  body: ICalculateCartRequest,
+): Promise<ICalculateCartResponse> {
+  const res = await Axios.post<IApiEnvelope<ICalculateCartResponse>>(POS_SELL_ENDPOINTS.cart, body);
+  return res.data.data;
+}
+
+export async function checkoutRequest({
+  body,
+  idempotencyKey,
+}: {
+  body: IPosCheckoutRequest;
+  idempotencyKey: string;
+}): Promise<IPosSale> {
+  const payload = {
+    ...body,
+    operation_id: body.operation_id ?? (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : idempotencyKey),
+    items:
+      body.items ??
+      body.lines?.map((line) => ({
+        product_id: line.product_id,
+        quantity: line.quantity,
+        unit_price_minor: line.unit_price_minor,
+        discount_minor: line.discount_minor,
+        tax_rate_bp: 0,
+        batch_id: null,
+      })),
+    payments: body.payments?.map((payment) => ({
+      method: normalizePaymentMethod(payment.method),
+      amount_minor:
+        payment.method === "cash" && payment.tendered_minor && payment.tendered_minor > payment.amount_minor
+          ? payment.tendered_minor
+          : payment.amount_minor,
+      reference: payment.reference ?? null,
+    })),
   };
   const res = await Axios.post<IApiEnvelope<IPosSale>>(POS_SELL_ENDPOINTS.checkout, payload, {
     headers: { "Idempotency-Key": idempotencyKey },

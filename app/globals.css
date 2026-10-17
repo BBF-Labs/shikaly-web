@@ -350,6 +350,11 @@
     font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
+  @media (pointer: coarse) {
+    input, textarea, select {
+      font-size: 16px;
+    }
+  }
   h1, h2, h3, h4, .font-head, .font-heading, .font-display {
     font-family: var(--font-bricolage), "Bricolage Grotesque", var(--font-dm-sans), "DM Sans", sans-serif;
     letter-spacing: -0.025em;

@@ -1,4 +1,4 @@
-import { Check, WandSparkles } from "lucide-react";
+import { Barcode } from "lucide-react";
 
 import { NoticeBanner } from "@/components/auth";
 import { Button } from "@/components/ui/button";
@@ -117,7 +117,7 @@ export function GenerateBarcodeDialog({
           onClick={onConfirm}
           disabled={count === 0 || pending}
         >
-          <WandSparkles className="size-3.5" aria-hidden="true" />
+          <Barcode className="size-3.5" aria-hidden="true" />
           <span>{count === 1 ? "Save barcode" : `Save ${count} barcodes`}</span>
         </Button>
       </div>

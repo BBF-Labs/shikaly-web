@@ -5,10 +5,12 @@
 
 /** `POST /v1/sync/devices/claim`: an owner or manager registers this browser as a till. */
 export interface IDeviceClaimRequest {
+  business_id?: string;
   branch_id: string;
   name: string;
-  platform: "web";
-  user_agent: string | null;
+  mode?: "dual" | "cloud";
+  platform?: "web";
+  user_agent?: string | null;
 }
 
 /** A registered till (`syn_devices`). */

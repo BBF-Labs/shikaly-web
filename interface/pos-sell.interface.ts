@@ -117,6 +117,11 @@ export interface IPosHoldCartRequest {
   lines: (IPosLinePayload & { discount: TPosDiscount | null })[];
   cart_discount: TPosDiscount | null;
   total_minor: number;
+  branch_id?: string;
+  device_id?: string;
+  shift_id?: string | null;
+  operation_id?: string | null;
+  items?: ICalculateCartItem[];
 }
 
 /** A held cart (`GET /v1/pos/cart/held`, `POST /v1/pos/cart/resume`). */

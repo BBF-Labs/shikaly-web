@@ -47,11 +47,10 @@ export function useBarcodeLookupMutation() {
   return useMutation({ mutationFn: getProductByBarcodeRequest });
 }
 
-/** The open cash-drawer shift on this till (null when none is open). */
-export function useCurrentShiftQuery(enabled = true) {
+export function useCurrentShiftQuery(enabled = true, deviceId?: string | null) {
   return useQuery({
-    queryKey: queryKeys.sell.currentShift(),
-    queryFn: () => getCurrentShiftRequest(),
+    queryKey: deviceId ? [...queryKeys.sell.currentShift(), deviceId] : queryKeys.sell.currentShift(),
+    queryFn: () => getCurrentShiftRequest(deviceId),
     enabled,
     staleTime: 0,
   });
@@ -100,6 +99,7 @@ export function useCheckoutMutation() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.sell.catalogue() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.sell.currentShift() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.all });
     },
   });
 }

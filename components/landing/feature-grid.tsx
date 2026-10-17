@@ -5,7 +5,7 @@ import {
   FileCheck2,
   Lock,
   Scale,
-  Sparkles,
+  Store,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -75,7 +75,7 @@ export function FeatureGrid() {
             variant="outline"
             className="mb-4 border-emerald-500/30 bg-emerald-500/10 text-emerald-400 px-3 py-1 text-xs"
           >
-            <Sparkles className="h-3.5 w-3.5 mr-1.5" />
+            <Store className="h-3.5 w-3.5 mr-1.5" />
             Built Specifically For Ghanaian Commerce
           </Badge>
           <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">

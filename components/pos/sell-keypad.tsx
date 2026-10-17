@@ -5,11 +5,11 @@ import { Delete } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export type TSellKeypadKey = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "00" | "clear" | "backspace";
+export type TSellKeypadKey = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "00" | "." | "clear" | "backspace";
 
 export interface SellKeypadProps {
   onKey: (key: TSellKeypadKey) => void;
-  /** `amount` has a "00" key; `pin` has "Clear" instead. */
+  /** `amount` has a "." key; `pin` has "Clear" instead. */
   variant?: "amount" | "pin";
   disabled?: boolean;
   /** Names the group for screen readers, e.g. "Amount keypad". */
@@ -21,7 +21,7 @@ const DIGITS: TSellKeypadKey[] = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
 /** A 3×4 touch keypad with 56px keys. Physical keyboards type straight into the same handler. */
 export function SellKeypad({ onKey, variant = "amount", disabled, label, className }: SellKeypadProps) {
-  const lastRow: TSellKeypadKey[] = variant === "amount" ? ["00", "0", "backspace"] : ["clear", "0", "backspace"];
+  const lastRow: TSellKeypadKey[] = variant === "amount" ? [".", "0", "backspace"] : ["clear", "0", "backspace"];
 
   return (
     <div role="group" aria-label={label} className={cn("grid grid-cols-3 gap-2", className)}>

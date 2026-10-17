@@ -14,8 +14,10 @@ import {
   PrinterAlert,
   ReceiptSharePanel,
   RefundDialog,
+  PosGateLoader,
   SellCatalogue,
   SellLayout,
+  SellDeviceGate,
   SellShiftGate,
   SellShortcutBar,
   SellSkeleton,
@@ -47,6 +49,7 @@ import {
   useSellCatalogueQuery,
   useSendReceiptMutation,
 } from "@/hooks/use-pos-sell";
+import { useClaimDeviceMutation } from "@/hooks/use-devices";
 import { usePairedDevice } from "@/hooks/use-paired-device";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useSellShortcuts } from "@/hooks/use-sell-shortcuts";
@@ -61,6 +64,7 @@ import type {
   IPosProduct,
   IPosQueuedSale,
   IPosSale,
+  TMembershipRole,
   TPosDiscount,
   TReceiptChannel,
 } from "@/interface";
@@ -69,6 +73,8 @@ import {
   describeRequestError,
   downloadReceiptBlob,
   formatDayISO,
+  getErrorCode,
+  getOrCreateBrowserTerminalId,
   getErrorStatus,
   getItem,
   ROUTES,
@@ -106,6 +112,8 @@ const DEMO_PARAMS = { PRINTER: "printer", SOLO: "solo" } as const;
 /** How long a server search waits after the last keystroke. */
 const SEARCH_DEBOUNCE_MS = 200;
 const EMPTY_QUEUE: IPosQueuedSale[] = [];
+
+const PAIRING_ROLES: TMembershipRole[] = ["owner", "business_administrator", "manager"];
 
 const EXPIRED_REASONS = [
   "Customer informed and insists",
@@ -176,7 +184,9 @@ function PosSellScreen() {
   const counterStatus: TPrinterStatus = parsePrinterSimulation(params.get(DEMO_PARAMS.PRINTER));
 
   const ready = signedIn && !!membership && businessId === membership.id;
-  const shift = useCurrentShiftQuery(ready && !policy.soloMode);
+  const [pairedDevice, setPairedDevice] = usePairedDevice();
+  const claimDevice = useClaimDeviceMutation();
+  const shift = useCurrentShiftQuery(ready && !policy.soloMode && !!pairedDevice, pairedDevice?.device_id);
   const catalogue = useSellCatalogueQuery(ready);
   const heldCarts = useHeldCartsQuery(ready && online);
 
@@ -262,7 +272,6 @@ function PosSellScreen() {
   const sendReceipt = useSendReceiptMutation();
   const receiptPdf = useReceiptPdfMutation();
   const processReturn = useReturnMutation();
-  const [pairedDevice] = usePairedDevice();
   const syncOperations = useSyncOperationsMutation();
 
   const anyDialogOpen =
@@ -358,7 +367,16 @@ function PosSellScreen() {
     setHoldOpen(true);
   };
   const handleHold = (label: string) => {
-    holdCart.mutate(toHoldRequest(cart, label, totals), {
+    const effectiveDeviceId = pairedDevice?.device_id ?? getOrCreateBrowserTerminalId();
+    const effectiveBranchId = pairedDevice?.branch_id ?? branch?.id ?? "";
+    const holdPayload = {
+      ...toHoldRequest(cart, label, totals),
+      branch_id: effectiveBranchId,
+      device_id: effectiveDeviceId,
+      shift_id: policy.soloMode ? null : (shift.data?.id ?? null),
+      operation_id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : undefined,
+    };
+    holdCart.mutate(holdPayload, {
       onSuccess: (held) => {
         dispatch({ type: "clear" });
         setHoldOpen(false);
@@ -418,13 +436,19 @@ function PosSellScreen() {
     finishSale(preview, true);
   };
 
-  const handleConfirmPayment = (payment: IPosPayment) => {
+  const handleConfirmPayment = (payment: IPosPayment | IPosPayment[]) => {
+    const paymentList = Array.isArray(payment) ? payment : [payment];
+    const effectiveDeviceId = pairedDevice?.device_id ?? getOrCreateBrowserTerminalId();
+    const effectiveBranchId = pairedDevice?.branch_id ?? branch?.id ?? "";
     const request: IPosCheckoutRequest = {
+      operation_id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : undefined,
+      branch_id: effectiveBranchId,
+      device_id: effectiveDeviceId,
       shift_id: policy.soloMode ? null : (shift.data?.id ?? null),
       lines: toLinePayloads(cart),
       cart_discount_minor: totals.cartDiscountMinor,
       discount_override_ticket: cart.discountApproval?.ticket ?? null,
-      payments: [payment],
+      payments: paymentList,
     };
     const idempotencyKey = attemptKeys.keyFor("checkout", request);
     if (!online) {
@@ -693,24 +717,77 @@ function PosSellScreen() {
 
   // Gates.
   if (!signedIn || Boolean(redirectTo)) {
+    return <PosGateLoader message="Connecting till session…" />;
+  }
+
+  const handlePairFromGate = ({ branchId: pairBranchId, name }: { branchId: string; name: string }) => {
+    if (!businessId) return;
+    claimDevice.mutate(
+      {
+        business_id: businessId,
+        branch_id: pairBranchId,
+        name,
+        mode: "cloud",
+        platform: "web",
+        user_agent: typeof navigator === "undefined" ? null : navigator.userAgent,
+      },
+      {
+        onSuccess: (result) => {
+          setPairedDevice({
+            device_id: result.device.id,
+            device_token: result.device_token,
+            name: result.device.name,
+            business_id: result.device.business_id,
+            business_name: membership?.name ?? "Your shop",
+            business_code: membership?.business_code ?? null,
+            branch_id: result.device.branch_id,
+            branch_name: branchList.find((b) => b.id === result.device.branch_id)?.name ?? "Your branch",
+            pin_length: result.pin_length,
+            paired_at: result.device.paired_at,
+          });
+          toast.success(`This browser is now paired as ${result.device.name}.`);
+        },
+        onError: (err) => {
+          toast.error(describeRequestError(err));
+        },
+      },
+    );
+  };
+
+  // Pre-gate: if device is not paired yet, NEVER render SellSkeleton or till layout!
+  if (!pairedDevice) {
+    if (!membership || businessId !== membership.id || branches.isPending) {
+      return <PosGateLoader message="Loading till registration…" />;
+    }
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
-      </div>
+      <SellDeviceGate
+        businessName={membership.name ?? "Your shop"}
+        branches={branchList}
+        defaultBranchId={branch?.id ?? branchList[0]?.id ?? ""}
+        canPair={!!role && PAIRING_ROLES.includes(role)}
+        onPair={handlePairFromGate}
+        pending={claimDevice.isPending}
+        error={claimDevice.error ? describeRequestError(claimDevice.error) : null}
+      />
     );
   }
 
-  if (!membership || businessId !== membership.id || profile.isPending || branches.isPending) {
-    return <SellSkeleton />;
-  }
+  const resolvedBranchName =
+    (pairedDevice.branch_name && !pairedDevice.branch_name.includes("-") ? pairedDevice.branch_name : null) ??
+    branchList.find((b) => b.id === (pairedDevice.branch_id || branch?.id))?.name ??
+    branch?.name ??
+    "this branch";
+
   if (!policy.soloMode) {
-    if (shift.isPending) return <SellSkeleton />;
+    if (shift.isPending || profile.isPending || branches.isPending || !membership || businessId !== membership.id) {
+      return <PosGateLoader title={pairedDevice.name} message="Checking register shift status…" />;
+    }
     if (shift.isError) {
       return (
         <SellShiftGate
           state="error"
           cashierName={cashierName}
-          branchName={branch?.name ?? "this branch"}
+          branchName={resolvedBranchName}
           message={describeRequestError(shift.error)}
           onRetry={() => void shift.refetch()}
           retrying={shift.isFetching}
@@ -718,8 +795,18 @@ function PosSellScreen() {
       );
     }
     if (!shift.data || shift.data.status !== "open") {
-      return <SellShiftGate state="no-shift" cashierName={cashierName} branchName={branch?.name ?? "this branch"} />;
+      return (
+        <SellShiftGate
+          state="no-shift"
+          cashierName={cashierName}
+          branchName={resolvedBranchName}
+        />
+      );
     }
+  }
+
+  if (catalogue.isPending) {
+    return <SellSkeleton />;
   }
 
   const cartPanel = (
@@ -761,8 +848,9 @@ function PosSellScreen() {
       <SellLayout
         topBar={
           <SellTopBar
-            businessName={membership.name}
-            branchName={branch?.name ?? "Branch"}
+            businessName={membership?.name ?? "Store"}
+            branchName={resolvedBranchName}
+            tillName={pairedDevice.name}
             cashierName={cashierName}
             shiftLabel={shift.data ? `Shift open since ${formatDateTime(shift.data.opened_at)}` : null}
             soloMode={policy.soloMode}
@@ -933,7 +1021,7 @@ function PosSellScreen() {
 
 export default function PosSellPage() {
   return (
-    <Suspense fallback={<SellSkeleton />}>
+    <Suspense fallback={<PosGateLoader message="Opening POS…" />}>
       <PosSellScreen />
     </Suspense>
   );

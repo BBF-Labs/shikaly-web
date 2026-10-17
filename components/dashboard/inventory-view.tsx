@@ -52,8 +52,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ROUTES } from "@/lib";
+import { ROUTES, normalizeCategoryName } from "@/lib";
 import { cn, formatGHS } from "@/lib/utils";
+import { CategoryCombobox } from "./category-combobox";
 
 export type TInventoryTab = "items" | "batches" | "count";
 
@@ -86,6 +87,8 @@ export interface IStockCountRow {
 export interface InventoryViewProps {
   role?: TMembershipRole;
   initialTab?: TInventoryTab;
+  businessType?: string | null;
+  categories?: (string | { id?: string; name: string; slug?: string })[];
   items?: IInventoryItem[];
   batches?: IBatchRecord[];
   isLoading?: boolean;
@@ -102,6 +105,8 @@ export interface InventoryViewProps {
 export function InventoryView({
   role = "owner",
   initialTab = "items",
+  businessType = "retail",
+  categories: categoriesProp = [],
   items = [],
   batches = [],
   isLoading = false,
@@ -130,7 +135,8 @@ export function InventoryView({
   const [newProductSku, setNewProductSku] = useState("");
   const [newProductBarcode, setNewProductBarcode] = useState("");
   const [newProductAutoBarcode, setNewProductAutoBarcode] = useState(true);
-  const [newProductCategory, setNewProductCategory] = useState("Pain relief");
+  const [newProductCategory, setNewProductCategory] = useState("");
+  const [newProductCategoryId, setNewProductCategoryId] = useState<string | undefined>();
   const [newProductPriceGhs, setNewProductPriceGhs] = useState("");
   const [newProductCostPriceGhs, setNewProductCostPriceGhs] = useState("");
   const [newProductThreshold, setNewProductThreshold] = useState("10");
@@ -189,23 +195,57 @@ export function InventoryView({
     }
   }, []);
 
+  const existingCategoryList = useMemo(() => {
+    const list: Array<{ id?: string; name: string; slug?: string }> = [];
+    const seen = new Set<string>();
+
+    for (const cat of categoriesProp) {
+      const name = typeof cat === "string" ? cat : cat.name;
+      const normalized = normalizeCategoryName(name);
+      const key = normalized.toLowerCase();
+      if (key && !seen.has(key)) {
+        seen.add(key);
+        list.push(typeof cat === "string" ? { name: normalized } : { ...cat, name: normalized });
+      }
+    }
+
+    for (const item of items) {
+      if (item.category) {
+        const normalized = normalizeCategoryName(item.category);
+        const key = normalized.toLowerCase();
+        if (key && !seen.has(key)) {
+          seen.add(key);
+          list.push({ name: normalized });
+        }
+      }
+    }
+
+    return list;
+  }, [items, categoriesProp]);
+
   const categories = useMemo(() => {
     const set = new Set<string>();
     for (const item of items) {
-      if (item.category) set.add(item.category);
+      if (item.category) set.add(normalizeCategoryName(item.category));
     }
-    return Array.from(set);
-  }, [items]);
+    for (const cat of existingCategoryList) {
+      set.add(cat.name);
+    }
+    return Array.from(set).sort();
+  }, [items, existingCategoryList]);
 
   const filteredItems = useMemo(() => {
     return items.filter((it) => {
       const q = searchQuery.toLowerCase();
+      const itCategoryNormalized = it.category ? normalizeCategoryName(it.category) : "General";
       const matchesSearch =
         it.name.toLowerCase().includes(q) ||
         it.barcode.toLowerCase().includes(q) ||
-        (it.category && it.category.toLowerCase().includes(q));
+        itCategoryNormalized.toLowerCase().includes(q);
 
-      const matchesCategory = categoryFilter === "all" || it.category === categoryFilter;
+      const matchesCategory =
+        categoryFilter === "all" ||
+        itCategoryNormalized.toLowerCase() === categoryFilter.toLowerCase();
 
       const isLow = it.onHand < it.minThreshold;
       const matchesStatus =
@@ -258,12 +298,14 @@ export function InventoryView({
     }
     const priceNum = parseFloat(newProductPriceGhs) || 0;
     const costPriceNum = newProductCostPriceGhs ? parseFloat(newProductCostPriceGhs) : undefined;
+    const normalizedCategory = normalizeCategoryName(newProductCategory);
     const payload: ICreateProductRequest = {
       name: newProductName.trim(),
       sku: newProductSku.trim() || undefined,
       barcode: newProductAutoBarcode ? undefined : (newProductBarcode.trim() || undefined),
       auto_generate_barcode: newProductAutoBarcode,
-      category_name: newProductCategory.trim() || undefined,
+      category_name: normalizedCategory || undefined,
+      category_id: newProductCategoryId || undefined,
       retail_price_minor: Math.round(priceNum * 100),
       cost_price_minor: costPriceNum !== undefined ? Math.round(costPriceNum * 100) : undefined,
       low_stock_threshold: parseInt(newProductThreshold, 10) || 10,
@@ -275,6 +317,8 @@ export function InventoryView({
       setNewProductName("");
       setNewProductSku("");
       setNewProductBarcode("");
+      setNewProductCategory("");
+      setNewProductCategoryId(undefined);
       setNewProductPriceGhs("");
       setNewProductCostPriceGhs("");
     } catch {
@@ -700,17 +744,18 @@ export function InventoryView({
           {activeTab === "items" && (
             <>
               {categories.length > 0 && (
-                <Select value={categoryFilter} onValueChange={(val) => setCategoryFilter(val ?? "all")}>
-                  <SelectTrigger className="w-36">
-                    <SelectValue placeholder="Category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Categories</SelectItem>
-                    {categories.map((c) => (
-                      <SelectItem key={c} value={c}>{c}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <div className="w-44">
+                  <CategoryCombobox
+                    value={categoryFilter}
+                    onChange={(val) => setCategoryFilter(val || "all")}
+                    existingCategories={categories}
+                    businessType={businessType}
+                    placeholder="All Categories"
+                    allowAll
+                    allowCustom={false}
+                    size="sm"
+                  />
+                </div>
               )}
 
               <Select value={stockStatusFilter} onValueChange={(val) => setStockStatusFilter(val ?? "all")}>
@@ -895,14 +940,17 @@ export function InventoryView({
 
               <div>
                 <label htmlFor="inv-add-category" className="text-foreground">Category</label>
-                <Input
+                <CategoryCombobox
                   id="inv-add-category"
-                  size="sm"
-                  type="text"
-                  placeholder="e.g. Pain relief, Antibiotics"
-                  className="mt-1"
                   value={newProductCategory}
-                  onChange={(e) => setNewProductCategory(e.target.value)}
+                  onChange={(val, catId) => {
+                    setNewProductCategory(val);
+                    setNewProductCategoryId(catId);
+                  }}
+                  businessType={businessType}
+                  existingCategories={existingCategoryList}
+                  placeholder="Search or enter category…"
+                  className="mt-1"
                 />
               </div>
 
@@ -986,7 +1034,7 @@ export function InventoryView({
                   onChange={(e) => setNewProductTracksBatches(e.target.checked)}
                 />
                 <label htmlFor="inv-add-batches" className="text-xs font-medium cursor-pointer">
-                  Track batch numbers & expiries (FEFO)
+                  Track batch numbers & expiries
                 </label>
               </div>
             </div>
@@ -1027,7 +1075,7 @@ export function InventoryView({
           <DialogHeader>
             <DialogTitle>Receive Stock Delivery</DialogTitle>
             <DialogDescription>
-              Record incoming wholesale stock intake with batch numbers and FEFO expiry tracking.
+              Record incoming wholesale stock intake with batch numbers and expiry tracking.
             </DialogDescription>
           </DialogHeader>
 
@@ -1035,26 +1083,34 @@ export function InventoryView({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs font-semibold py-2">
               <div className="sm:col-span-2">
                 <label htmlFor="inv-recv-product" className="text-foreground">Target Product *</label>
-                <Select
-                  value={receiveProductId || selectedProductId || (items[0]?.id ?? "")}
-                  onValueChange={(val) => {
-                    if (val) {
-                      setReceiveProductId(val);
-                      setSelectedProductId(val);
-                    }
-                  }}
-                >
-                  <SelectTrigger id="inv-recv-product" size="sm" className="mt-1">
-                    <SelectValue placeholder="Select catalogue product" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {items.map((it) => (
-                      <SelectItem key={it.id} value={it.id}>
-                        {it.name} ({it.barcode || "No barcode"}) · On Hand: {it.onHand}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {(() => {
+                  const targetId = receiveProductId || selectedProductId || (items[0]?.id ?? "");
+                  const targetProd = items.find((it) => it.id === targetId);
+                  return (
+                    <Select
+                      value={targetId}
+                      onValueChange={(val) => {
+                        if (val) {
+                          setReceiveProductId(val);
+                          setSelectedProductId(val);
+                        }
+                      }}
+                    >
+                      <SelectTrigger id="inv-recv-product" size="sm" className="mt-1">
+                        <SelectValue placeholder="Select catalogue product">
+                          {targetProd ? `${targetProd.name} (${targetProd.barcode || "No barcode"}) · On Hand: ${targetProd.onHand}` : undefined}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {items.map((it) => (
+                          <SelectItem key={it.id} value={it.id}>
+                            {it.name} ({it.barcode || "No barcode"}) · On Hand: {it.onHand}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  );
+                })()}
               </div>
 
               <div>
@@ -1185,26 +1241,34 @@ export function InventoryView({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs font-semibold py-2">
               <div className="sm:col-span-2">
                 <label htmlFor="inv-adj-product" className="text-foreground">Target Product *</label>
-                <Select
-                  value={adjustProductId || selectedProductId || (items[0]?.id ?? "")}
-                  onValueChange={(val) => {
-                    if (val) {
-                      setAdjustProductId(val);
-                      setSelectedProductId(val);
-                    }
-                  }}
-                >
-                  <SelectTrigger id="inv-adj-product" size="sm" className="mt-1">
-                    <SelectValue placeholder="Select product" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {items.map((it) => (
-                      <SelectItem key={it.id} value={it.id}>
-                        {it.name} · Current on hand: {it.onHand}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {(() => {
+                  const targetId = adjustProductId || selectedProductId || (items[0]?.id ?? "");
+                  const targetProd = items.find((it) => it.id === targetId);
+                  return (
+                    <Select
+                      value={targetId}
+                      onValueChange={(val) => {
+                        if (val) {
+                          setAdjustProductId(val);
+                          setSelectedProductId(val);
+                        }
+                      }}
+                    >
+                      <SelectTrigger id="inv-adj-product" size="sm" className="mt-1">
+                        <SelectValue placeholder="Select product">
+                          {targetProd ? `${targetProd.name} (${targetProd.barcode || "No barcode"}) · On Hand: ${targetProd.onHand}` : undefined}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {items.map((it) => (
+                          <SelectItem key={it.id} value={it.id}>
+                            {it.name} ({it.barcode || "No barcode"}) · On Hand: {it.onHand}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  );
+                })()}
               </div>
 
               <div>

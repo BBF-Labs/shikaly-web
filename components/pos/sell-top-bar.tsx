@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 export interface SellTopBarProps {
   businessName: string;
   branchName: string;
+  tillName?: string;
   cashierName: string;
   /** "Shift open since 08:02", or null in solo mode. */
   shiftLabel: string | null;
@@ -32,6 +33,7 @@ const BAR_BUTTON =
 export function SellTopBar({
   businessName,
   branchName,
+  tillName,
   cashierName,
   shiftLabel,
   soloMode,
@@ -59,7 +61,9 @@ export function SellTopBar({
       <div className="flex min-w-0 flex-1 flex-col leading-tight">
         <p className="truncate font-display text-base font-extrabold tracking-tight sm:text-lg">
           {businessName}
-          <span className="font-body text-sm font-medium text-forest-muted"> · {branchName}</span>
+          <span className="font-body text-sm font-medium text-forest-muted">
+            {" "}· {branchName}{tillName ? ` · ${tillName}` : ""}
+          </span>
         </p>
         <div className="flex min-w-0 items-center gap-1.5 truncate text-xs text-forest-muted">
           {soloMode ? (

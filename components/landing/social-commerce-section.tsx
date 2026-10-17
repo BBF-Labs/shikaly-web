@@ -4,7 +4,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { Share2, ArrowRight, ShieldCheck, Sparkles} from "lucide-react";
+import { Share2, ArrowRight, ShieldCheck } from "lucide-react";
 import { EASINGS, BUTTON_PRESS, IMAGES } from "@/lib";
 
 export function SocialCommerceSection() {
@@ -76,7 +76,7 @@ export function SocialCommerceSection() {
             className="lg:col-span-6 space-y-6 order-1 lg:order-2"
           >
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-black uppercase tracking-wider text-[#FDE7D1] border border-[#FDE7D1]/20">
-              <Sparkles className="w-3.5 h-3.5" />
+              <Share2 className="w-3.5 h-3.5" />
               <span>Campus &amp; Social Commerce</span>
             </div>
 

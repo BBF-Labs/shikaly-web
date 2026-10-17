@@ -42,7 +42,7 @@ export function SetupChecklist({
   return (
     <section
       aria-labelledby="setup-title"
-      className={cn("rounded-[1.75rem] bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-7", className)}
+      className={cn("w-full max-w-full min-w-0 rounded-[1.75rem] bg-white p-4 sm:p-7 shadow-[0_1px_2px_rgb(29_30_27/0.04)]", className)}
     >
       <Eyebrow className="text-ember">First week</Eyebrow>
       <div className="mt-1.5 flex items-baseline justify-between gap-3">

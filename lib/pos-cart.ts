@@ -7,9 +7,11 @@ import type {
   IPosHeldCart,
   IPosHoldCartRequest,
   IPosLinePayload,
+  IPosPayment,
   IPosProduct,
   IPosSale,
   TPosDiscount,
+  TPosPaymentMethod,
 } from "@/interface";
 
 /**
@@ -319,4 +321,109 @@ export function pressAmountKey(currentMinor: number, key: string, maxMinor = 99_
   if (!/^\d{1,2}$/.test(key)) return currentMinor;
   const next = currentMinor * 10 ** key.length + Number(key);
   return next > maxMinor ? currentMinor : next;
+}
+
+/** Parses a decimal cedi string (e.g. "100.4", "50", "0.5") into pesewas minor (e.g. 10040, 5000, 50). */
+export function parseCediStringToMinor(input: string): number {
+  if (!input || input === ".") return 0;
+  const parts = input.split(".");
+  const cedis = parseInt(parts[0] || "0", 10) || 0;
+  if (parts.length < 2) {
+    return cedis * 100;
+  }
+  const fractionStr = parts[1].slice(0, 2).padEnd(2, "0");
+  const pesewas = parseInt(fractionStr, 10) || 0;
+  return cedis * 100 + pesewas;
+}
+
+/** Formats minor pesewas into a clean cedi input string without currency symbol, e.g. 10000 -> "100", 10040 -> "100.4". */
+export function minorToCediString(minor: number): string {
+  if (minor <= 0) return "";
+  const cedis = Math.floor(minor / 100);
+  const pesewas = minor % 100;
+  if (pesewas === 0) return String(cedis);
+  if (pesewas % 10 === 0) return `${cedis}.${pesewas / 10}`;
+  return `${cedis}.${String(pesewas).padStart(2, "0")}`;
+}
+
+/**
+ * Appends or edits a decimal cedi input string with direct digit/dot keypad presses.
+ * Allows entering numbers like "100.4" directly without progressive shift.
+ */
+export function appendCediKey(current: string, key: string, maxCedis = 999_999): string {
+  if (key === "clear") return "";
+  if (key === "backspace") return current.slice(0, -1);
+  if (key === "." || key === ",") {
+    if (!current) return "0.";
+    if (current.includes(".")) return current;
+    return `${current}.`;
+  }
+  if (key === "00") {
+    if (!current || current === "0") return "0";
+    if (current.includes(".")) {
+      const [, dec] = current.split(".");
+      if (dec && dec.length >= 2) return current;
+      if (dec && dec.length === 1) return `${current}0`;
+      return `${current}00`;
+    }
+    const nextNum = Number(`${current}00`);
+    if (nextNum > maxCedis) return current;
+    return `${current}00`;
+  }
+  if (/^\d$/.test(key)) {
+    if (current === "0" && key !== "0") {
+      return key;
+    }
+    if (current === "0" && key === "0") {
+      return "0";
+    }
+    if (current.includes(".")) {
+      const [, dec] = current.split(".");
+      if (dec && dec.length >= 2) return current;
+      return `${current}${key}`;
+    }
+    const nextNum = Number(`${current}${key}`);
+    if (nextNum > maxCedis) return current;
+    return `${current}${key}`;
+  }
+  return current;
+}
+
+export function normalizePaymentMethod(
+  method: TPosPaymentMethod,
+): "cash" | "mobile_money_manual" | "paystack_card" | "paystack_mobile_money" {
+  if (method === "momo" || method === "mobile_money_manual") return "mobile_money_manual";
+  if (method === "card" || method === "paystack_card") return "paystack_card";
+  if (method === "paystack_mobile_money") return "paystack_mobile_money";
+  return "cash";
+}
+
+export interface ISplitTenderTotals {
+  paidMinor: number;
+  remainingMinor: number;
+  totalTenderedMinor: number;
+  changeDue: number;
+  isFullyPaid: boolean;
+}
+
+export function calculateSplitTenderTotals(
+  payments: IPosPayment[],
+  totalMinor: number,
+): ISplitTenderTotals {
+  const paidMinor = payments.reduce((sum, p) => sum + p.amount_minor, 0);
+  const totalTenderedMinor = payments.reduce(
+    (sum, p) => sum + (p.tendered_minor && p.tendered_minor > p.amount_minor ? p.tendered_minor : p.amount_minor),
+    0,
+  );
+  const remainingMinor = Math.max(0, totalMinor - paidMinor);
+  const changeDue = Math.max(0, totalTenderedMinor - totalMinor);
+  const isFullyPaid = paidMinor >= totalMinor;
+
+  return {
+    paidMinor,
+    remainingMinor,
+    totalTenderedMinor,
+    changeDue,
+    isFullyPaid,
+  };
 }

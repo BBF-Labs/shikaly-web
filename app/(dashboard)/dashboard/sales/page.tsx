@@ -4,7 +4,8 @@ import { Suspense, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { SalesHistoryView } from "@/components/dashboard";
+import { type ISaleRecord, SalesHistoryView } from "@/components/dashboard";
+import { useDocumentsQuery } from "@/hooks/use-documents";
 import {
   useHeldCartsQuery,
   useReceiptPdfMutation,
@@ -23,10 +24,55 @@ export default function SalesPage() {
 
 function SalesPageContent() {
   const router = useRouter();
+  const documentsQuery = useDocumentsQuery({ kind: "receipt" });
   const heldCartsQuery = useHeldCartsQuery();
   const sendReceiptMutation = useSendReceiptMutation();
   const resumeCartMutation = useResumeCartMutation();
   const receiptPdfMutation = useReceiptPdfMutation();
+
+  const salesRecords = useMemo<ISaleRecord[]>(() => {
+    if (!documentsQuery.data) return [];
+    return (documentsQuery.data as unknown as Record<string, unknown>[]).map((doc) => {
+      const snap = (typeof doc.snapshot === "object" && doc.snapshot !== null ? doc.snapshot : {}) as Record<string, unknown>;
+      const methodRaw = String(snap.payment_method ?? snap.method ?? "Cash");
+      const method: "Cash" | "MoMo" | "Card" | "Voided" =
+        methodRaw.toLowerCase().includes("momo") || methodRaw.toLowerCase().includes("mobile")
+          ? "MoMo"
+          : methodRaw.toLowerCase().includes("card")
+            ? "Card"
+            : methodRaw.toLowerCase().includes("void")
+              ? "Voided"
+              : "Cash";
+
+      const totalMinor = Number(snap.total_minor ?? snap.amount_minor ?? doc.total_minor ?? 0);
+      const rawItems = Array.isArray(snap.items) ? snap.items : [];
+      const items = rawItems.map((it: Record<string, unknown>) => ({
+        name: String(it.name ?? it.item_name ?? "Item"),
+        qty: Number(it.quantity ?? it.qty ?? 1),
+        priceMinor: Number(it.unit_price_minor ?? it.price_minor ?? 0),
+      }));
+
+      const rawDate = typeof doc.created_at === "string" ? doc.created_at : undefined;
+      const formattedTime = rawDate
+        ? new Date(rawDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        : new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      const num = doc.number !== undefined && doc.number !== null ? String(doc.number) : "";
+      const formattedNum = typeof doc.formatted_number === "string" ? doc.formatted_number : undefined;
+      const docId = typeof doc.id === "string" ? doc.id : "sale";
+
+      return {
+        id: docId,
+        receiptNumber: formattedNum || (num ? `REC-${num.padStart(5, "0")}` : docId.slice(0, 8)),
+        time: formattedTime,
+        cashier: String(snap.cashier_name ?? snap.cashier ?? "Cashier"),
+        itemsCount: items.length || Number(snap.item_count ?? 1),
+        method,
+        totalMinor,
+        items,
+      };
+    });
+  }, [documentsQuery.data]);
 
   const heldCarts = useMemo(() => {
     if (!heldCartsQuery.data || heldCartsQuery.data.length === 0) return undefined;
@@ -73,6 +119,8 @@ function SalesPageContent() {
 
   return (
     <SalesHistoryView
+      initialSales={salesRecords}
+      isLoading={documentsQuery.isLoading}
       heldCarts={heldCarts}
       onNewSale={() => router.push(ROUTES.POS)}
       onResendReceipt={handleResendReceipt}

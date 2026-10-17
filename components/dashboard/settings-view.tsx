@@ -21,7 +21,6 @@ import {
   Settings2,
   Shield,
   ShieldCheck,
-  Sparkles,
   Store,
   Wallet,
   Warehouse,
@@ -476,7 +475,7 @@ export function SettingsView({
                   <thead className="border-b border-charcoal/10 bg-sand/30 text-xs font-semibold text-charcoal-muted uppercase">
                     <tr>
                       <th className="px-5 py-3.5">Device</th>
-                      <th className="px-5 py-3.5">Series</th>
+                      <th className="px-5 py-3.5">Terminal Type</th>
                       <th className="px-5 py-3.5">Mode</th>
                       <th className="px-5 py-3.5">Status</th>
                     </tr>
@@ -489,11 +488,15 @@ export function SettingsView({
                         </td>
                       </tr>
                     ) : (
-                      devices.map((device) => (
-                        <tr key={device.device_id} className="hover:bg-sand/20">
-                          <td className="px-5 py-4 font-medium text-charcoal">{device.name}</td>
-                          <td className="px-5 py-4 font-mono text-xs font-bold">{device.device_id.slice(0, 8).toUpperCase()}</td>
-                          <td className="px-5 py-4 text-charcoal-muted capitalize">{device.mode}</td>
+                      devices.map((device) => {
+                        const devId = (device as unknown as { id?: string }).id ?? device.device_id ?? "";
+                        return (
+                          <tr key={devId || device.name} className="hover:bg-sand/20">
+                            <td className="px-5 py-4 font-medium text-charcoal">{device.name}</td>
+                            <td className="px-5 py-4 text-xs font-semibold text-charcoal">
+                              {device.mode === "cloud" ? "Cloud Register" : "Dual-Mode Till"}
+                            </td>
+                            <td className="px-5 py-4 text-charcoal-muted capitalize">{device.mode}</td>
                           <td className="px-5 py-4">
                             <span
                               className={cn(
@@ -513,7 +516,8 @@ export function SettingsView({
                             </span>
                           </td>
                         </tr>
-                      ))
+                        );
+                      })
                     )}
                   </tbody>
                 </table>

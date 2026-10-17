@@ -10,9 +10,14 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "./globals.css";
 
 export const viewport: Viewport = {
-  themeColor: "#0E3022",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAF7F2" },
+    { media: "(prefers-color-scheme: dark)", color: "#082A1A" },
+  ],
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
 };
 
 export const metadata: Metadata = {
@@ -83,7 +88,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("h-full", "antialiased", "font-sans", fontVariables)}
+      className={cn("h-full", "antialiased", "font-sans", "overflow-x-clip", fontVariables)}
     >
       <head>
         <script
@@ -91,7 +96,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: SIDEBAR_PREFERENCE_SCRIPT }}
         />
       </head>
-      <body className="min-h-screen flex flex-col overflow-x-hidden antialiased bg-[#FAF7F2] text-[#191A19] selection:bg-[#EA580C]/20 selection:text-[#EA580C]">
+      <body className="min-h-screen flex flex-col w-full max-w-full overflow-x-clip antialiased bg-[#FAF7F2] text-[#191A19] selection:bg-[#EA580C]/20 selection:text-[#EA580C]">
         <NuqsAdapter>
           <ThemeProvider
             attribute="class"

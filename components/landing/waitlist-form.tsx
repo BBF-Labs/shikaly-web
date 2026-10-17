@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, ArrowRight, Sparkles, Store, Building2, Phone, Mail, User, MapPin } from "lucide-react";
+import { CheckCircle2, ArrowRight, Store, Building2, Phone, Mail, User, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -135,7 +135,7 @@ export function WaitlistForm() {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-5">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">
-              <Sparkles className="h-3.5 w-3.5" />
+              <Store className="h-3.5 w-3.5" />
               <span>Priority Merchant Cohort</span>
             </div>
             <h3 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">

@@ -17,7 +17,7 @@ import {
   BarChart3,
   Store,
   CheckCircle2,
-  Sparkles,
+  Milestone,
   Share2,
   ArrowRight,
   ArrowLeft,
@@ -220,7 +220,7 @@ export function FeaturesSection() {
         },
         {
           id: "coming-next",
-          icon: <Sparkles className="w-5 h-5" />,
+          icon: <Milestone className="w-5 h-5" />,
           title: "Even more on the way",
           description:
             "Online shop, customer list, WhatsApp orders, reminders and a smart helper.",

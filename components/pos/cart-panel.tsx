@@ -67,7 +67,13 @@ export function CartPanel({
   }, [highlightLineId, lines]);
 
   return (
-    <section aria-label="Current sale" className={cn("flex min-h-0 flex-col rounded-[1.75rem] bg-white ring-1 ring-charcoal/5 print:hidden", className)}>
+    <section
+      aria-label="Current sale"
+      className={cn(
+        "flex h-full min-h-0 flex-1 flex-col rounded-[1.75rem] bg-white ring-1 ring-charcoal/5 dark:bg-card dark:ring-border print:hidden",
+        className,
+      )}
+    >
       <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-2">
         <h2 className="font-display text-xl font-extrabold tracking-tight">
           Current sale
@@ -81,7 +87,7 @@ export function CartPanel({
             variant="ghost"
             size="sm"
             onClick={onClear}
-            className="min-h-9 rounded-[10px] px-3 text-sm font-semibold text-stone hover:bg-sand hover:text-charcoal"
+            className="min-h-8 rounded-[6px] px-3 text-xs font-semibold text-stone hover:bg-sand hover:text-charcoal"
           >
             Clear
           </Button>
@@ -90,8 +96,8 @@ export function CartPanel({
 
       {empty ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-10 text-center">
-          <span className="flex size-16 items-center justify-center rounded-3xl bg-sand text-stone">
-            <ShoppingBasket className="size-8" aria-hidden="true" />
+          <span className="flex size-14 items-center justify-center rounded-[12px] bg-sand/60 text-stone">
+            <ShoppingBasket className="size-7" aria-hidden="true" />
           </span>
           <p className="font-display text-lg font-extrabold tracking-tight">Ready for the next customer</p>
           <p className="max-w-56 text-sm text-stone">Scan a barcode, search, or tap a product to start a sale.</p>
@@ -141,7 +147,7 @@ export function CartPanel({
           </div>
         </dl>
         {discountApprovedBy && (
-          <p className="flex items-center gap-1.5 rounded-xl bg-mint px-3 py-2 text-xs font-semibold text-mint-ink">
+          <p className="flex items-center gap-1.5 rounded-[8px] bg-mint px-3 py-2 text-xs font-semibold text-mint-ink">
             <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
             Discount approved by {discountApprovedBy}
           </p>
@@ -214,21 +220,21 @@ function CartLineRow({
   return (
     <li
       data-line-id={line.lineId}
-      className={cn("flex flex-col gap-2 rounded-2xl px-2 py-3 transition-colors duration-500", highlighted && "bg-ember-soft/50")}
+      className={cn("flex flex-col gap-2 rounded-[10px] px-2 py-3 transition-colors duration-500", highlighted && "bg-ember-soft/50")}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <p className="text-[0.9375rem] leading-snug font-semibold">{line.product.name}</p>
+          <p className="text-[0.9375rem] leading-snug font-semibold text-charcoal dark:text-foreground">{line.product.name}</p>
           <p className="text-xs text-stone tabular-nums">
             {formatGHS(line.product.price_minor)} × {line.quantity}
             {discount > 0 && line.discount && (
-              <span className="ml-1.5 font-semibold text-forest">
+              <span className="ml-1.5 font-semibold text-forest dark:text-mint">
                 {describeDiscount(line.discount)} (−{formatGHS(discount)})
               </span>
             )}
           </p>
           {line.override && (
-            <p className="mt-1 inline-flex w-fit items-center gap-1 rounded-[6px] bg-alert-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-alert-ink">
+            <p className="mt-1 inline-flex w-fit items-center gap-1 rounded-[6px] border border-alert/30 bg-alert-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-alert-ink">
               <ShieldCheck className="size-3" aria-hidden="true" />
               Expired batch · approved by {line.override.approvedBy}
             </p>
@@ -247,52 +253,49 @@ function CartLineRow({
         </p>
       </div>
       <div className="flex items-center gap-1.5">
-        <div role="group" aria-label={`Quantity of ${line.product.name}`} className="flex items-center gap-1 rounded-[10px] bg-sand p-0.5">
+        <div role="group" aria-label={`Quantity of ${line.product.name}`} className="flex items-center gap-1.5 rounded-[10px] bg-sand p-1">
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             size="icon-xs"
             onClick={onDecrement}
             disabled={line.quantity <= 1}
             aria-label={`One less ${line.product.name}`}
-            className="size-8 rounded-[8px] bg-white text-charcoal ring-1 ring-charcoal/5 hover:bg-cream"
           >
-            <Minus className="size-4" aria-hidden="true" />
+            <Minus className="size-3.5" aria-hidden="true" />
           </Button>
-          <span className="min-w-9 text-center font-display text-lg font-extrabold tabular-nums" aria-live="polite">
+          <span className="min-w-8 text-center font-display text-base font-extrabold tabular-nums text-charcoal" aria-live="polite">
             {line.quantity}
           </span>
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             size="icon-xs"
             onClick={onIncrement}
             aria-label={`One more ${line.product.name}`}
-            className="size-8 rounded-[8px] bg-white text-charcoal ring-1 ring-charcoal/5 hover:bg-cream"
           >
-            <Plus className="size-4" aria-hidden="true" />
+            <Plus className="size-3.5" aria-hidden="true" />
           </Button>
         </div>
         <span className="flex-1" />
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
           size="icon-xs"
           onClick={onDiscount}
           aria-label={`Discount ${line.product.name}`}
-          className="size-9 rounded-[10px] text-stone hover:bg-sand hover:text-charcoal"
         >
-          <Percent className="size-4" aria-hidden="true" />
+          <Percent className="size-3.5" aria-hidden="true" />
         </Button>
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
           size="icon-xs"
           onClick={onRemove}
           aria-label={`Remove ${line.product.name}`}
-          className="size-9 rounded-[10px] text-stone hover:bg-alert-soft hover:text-alert-ink"
+          className="text-stone hover:text-danger hover:border-danger hover:shadow-[3px_3px_0_var(--color-danger,#ef4444)]"
         >
-          <Trash2 className="size-4" aria-hidden="true" />
+          <Trash2 className="size-3.5" aria-hidden="true" />
         </Button>
       </div>
     </li>

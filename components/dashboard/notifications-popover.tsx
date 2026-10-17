@@ -32,17 +32,17 @@ export interface NotificationItem {
 export interface NotificationsPopoverProps {
   className?: string;
   items?: NotificationItem[];
+  unreadCount?: number;
   onNotificationClick?: (item: NotificationItem) => void;
+  onMarkAllRead?: () => void;
 }
 
-/**
- * Notifications popover anchored directly beneath the topbar bell icon:
- * Matches app notifications UI and Shikaly Paylead tactile styling.
- */
 export function NotificationsPopover({
   className,
   items: initialItems = [],
+  unreadCount: unreadCountProp,
   onNotificationClick,
+  onMarkAllRead,
 }: NotificationsPopoverProps) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[]>(initialItems);
@@ -51,10 +51,13 @@ export function NotificationsPopover({
     setItems(initialItems);
   }, [initialItems]);
 
-  const unreadCount = items.filter((i) => !i.read).length;
+  const unreadCount = unreadCountProp !== undefined
+    ? unreadCountProp
+    : items.filter((i) => !i.read).length;
 
   const handleMarkAllRead = () => {
     setItems((prev) => prev.map((item) => ({ ...item, read: true })));
+    onMarkAllRead?.();
   };
 
   const handleItemClick = (item: NotificationItem) => {
@@ -86,7 +89,7 @@ export function NotificationsPopover({
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="menu w-[320px] sm:w-[360px] rounded-[16px] border-[1.5px] border-[#10251b] bg-white p-0 font-body text-[#10251b] shadow-[4px_4px_0_#10251b] outline-none duration-150"
+        className="menu w-[min(320px,calc(100vw-1.5rem))] sm:w-[360px] rounded-[16px] border-[1.5px] border-[#10251b] bg-white p-0 font-body text-[#10251b] shadow-[4px_4px_0_#10251b] outline-none duration-150"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#e6e2db] px-4 py-3">

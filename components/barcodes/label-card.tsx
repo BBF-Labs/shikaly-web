@@ -33,7 +33,7 @@ const PRINT_SIZES = {
 export interface LabelCardProps {
   businessName: string;
   title: string;
-  priceMinor: number;
+  priceMinor?: number | null;
   /** The product's unit of measure; loose goods show "/ kg", "/ yard", … after the price. */
   unit?: string | null;
   /** The stored barcode, or null when the product doesn't have one yet. */
@@ -45,8 +45,9 @@ export interface LabelCardProps {
 }
 
 /** The price as a shopper reads it on the sticker: "GHS 12.00 / kg". */
-export function labelPrice(priceMinor: number, unit?: string | null): string {
-  const price = formatGHS(priceMinor);
+export function labelPrice(priceMinor?: number | null, unit?: string | null): string {
+  const safeMinor = typeof priceMinor === "number" && Number.isFinite(priceMinor) ? priceMinor : 0;
+  const price = formatGHS(safeMinor);
   const normalized = unit?.trim().toLowerCase();
   return normalized && !COUNTED_UNITS.has(normalized) ? `${price} / ${normalized}` : price;
 }
@@ -115,7 +116,7 @@ export function LabelCard({
       aria-label={`Label: ${title}`}
       data-label-card=""
       className={cn(
-        "group flex flex-col justify-between rounded-lg border border-dashed border-charcoal/25 bg-white p-2.5 text-center shadow-2xs transition-all hover:border-charcoal/40 hover:shadow-xs",
+        "group flex flex-col justify-between rounded-[10px] border border-dashed border-charcoal/25 bg-white p-2.5 text-center shadow-2xs transition-all hover:border-charcoal/40 hover:shadow-xs",
         className,
       )}
     >

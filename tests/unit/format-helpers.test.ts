@@ -9,12 +9,24 @@ test.describe("formatGHS", () => {
     expect(formatGHS(9175000)).toBe("GHS 91,750.00");
     expect(formatGHS(5)).toBe("GHS 0.05");
   });
+
+  test("handles NaN, undefined, and null safely without returning GHS NaN", () => {
+    expect(formatGHS(NaN)).toBe("GHS 0.00");
+    expect(formatGHS(undefined as unknown as number)).toBe("GHS 0.00");
+    expect(formatGHS(null as unknown as number)).toBe("GHS 0.00");
+  });
 });
 
 test.describe("formatCedi", () => {
   test("uses the Ghana cedi symbol for compact financial summaries", () => {
     expect(formatCedi(9175000)).toBe("₵91,750.00");
     expect(formatCedi(5)).toBe("₵0.05");
+  });
+
+  test("handles NaN, undefined, and null safely", () => {
+    expect(formatCedi(NaN)).toBe("₵0.00");
+    expect(formatCedi(undefined as unknown as number)).toBe("₵0.00");
+    expect(formatCedi(null as unknown as number)).toBe("₵0.00");
   });
 });
 
