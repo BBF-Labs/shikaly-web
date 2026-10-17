@@ -1,13 +1,20 @@
 "use client";
 
-import { Banknote, CreditCard, Smartphone, Wallet } from "lucide-react";
+import { Banknote, Check, CreditCard, Layers, Plus, RotateCcw, Smartphone, Trash2, Wallet } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { RequestErrorBanner } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { IPosPayment, TMomoNetwork, TPosPaymentMethod } from "@/interface";
-import { appendCediKey, changeDue, minorToCediString, parseCediStringToMinor, quickTenderAmounts } from "@/lib";
+import {
+  appendCediKey,
+  calculateSplitTenderTotals,
+  changeDue,
+  minorToCediString,
+  parseCediStringToMinor,
+  quickTenderAmounts,
+} from "@/lib";
 import { cn, formatGHS } from "@/lib/utils";
 
 import { SellDialog } from "./sell-dialog";
@@ -27,12 +34,10 @@ export interface TenderDialogProps {
   itemCount: number;
   pending?: boolean;
   error?: string | null;
-  /** Offline sales are saved on the till and synced later. */
   offline: boolean;
-  /** Card needs the business's payouts verified first. */
   cardEnabled: boolean;
   onCancel: () => void;
-  onConfirm: (payment: IPosPayment) => void;
+  onConfirm: (payment: IPosPayment | IPosPayment[]) => void;
 }
 
 const METHODS: { value: TPosPaymentMethod; label: string; icon: React.ReactNode }[] = [
@@ -41,7 +46,6 @@ const METHODS: { value: TPosPaymentMethod; label: string; icon: React.ReactNode 
   { value: "card", label: "Card", icon: <CreditCard aria-hidden="true" /> },
 ];
 
-/** Taking payment: cash with a keypad, quick notes and change due; MoMo confirmed by hand; card when payouts are on. */
 export function TenderDialog({
   open,
   totalMinor,
@@ -55,31 +59,113 @@ export function TenderDialog({
 }: TenderDialogProps) {
   const referenceId = useId();
   const bodyRef = useRef<HTMLDivElement>(null);
+
+  const [mode, setMode] = useState<"single" | "split">("single");
   const [method, setMethod] = useState<TPosPaymentMethod>("cash");
   const [tenderedInput, setTenderedInput] = useState("");
   const [network, setNetwork] = useState<TMomoNetwork>("mtn");
   const [reference, setReference] = useState("");
+  const [splitPayments, setSplitPayments] = useState<IPosPayment[]>([]);
 
   useEffect(() => {
     if (open) {
+      setMode("single");
       setTenderedInput("");
       setReference("");
       setMethod("cash");
+      setSplitPayments([]);
     }
   }, [open]);
 
-  const tenderedMinor = parseCediStringToMinor(tenderedInput);
-  const change = changeDue(totalMinor, tenderedMinor);
-  const cashReady = tenderedMinor >= totalMinor;
-  const momoReady = reference.trim().length >= MIN_MOMO_REFERENCE_LENGTH;
-  const ready = !pending && (method === "cash" ? cashReady : method === "momo" ? momoReady : false);
+  const splitTotals = calculateSplitTenderTotals(splitPayments, totalMinor);
+  const activeRemainingMinor = mode === "split" ? splitTotals.remainingMinor : totalMinor;
 
-  const confirm = () => {
-    if (!ready) return;
+  const currentTenderedMinor = parseCediStringToMinor(tenderedInput);
+  const singleChange = changeDue(totalMinor, currentTenderedMinor);
+  const singleCashReady = currentTenderedMinor >= totalMinor;
+  const momoReady = reference.trim().length >= MIN_MOMO_REFERENCE_LENGTH;
+  const singleReady =
+    !pending &&
+    (method === "cash" ? singleCashReady : method === "momo" ? momoReady : method === "card" ? true : false);
+
+  const canAddSplitTender =
+    !pending &&
+    activeRemainingMinor > 0 &&
+    (method === "cash"
+      ? (currentTenderedMinor > 0 || activeRemainingMinor > 0)
+      : method === "momo"
+        ? (currentTenderedMinor > 0 || activeRemainingMinor > 0) && momoReady
+        : method === "card"
+          ? true
+          : false);
+
+  const handleAddSplitTender = () => {
+    if (!canAddSplitTender) return;
+    const amountToApply = currentTenderedMinor > 0 ? currentTenderedMinor : activeRemainingMinor;
+    if (amountToApply <= 0) return;
+
     if (method === "cash") {
-      onConfirm({ method: "cash", amount_minor: totalMinor, tendered_minor: tenderedMinor });
+      const isExcess = amountToApply > activeRemainingMinor;
+      const appliedMinor = isExcess ? activeRemainingMinor : amountToApply;
+      setSplitPayments((current) => [
+        ...current,
+        {
+          method: "cash",
+          amount_minor: appliedMinor,
+          tendered_minor: amountToApply,
+        },
+      ]);
+    } else if (method === "momo") {
+      const appliedMinor = Math.min(amountToApply, activeRemainingMinor);
+      setSplitPayments((current) => [
+        ...current,
+        {
+          method: "momo",
+          amount_minor: appliedMinor,
+          momo_network: network,
+          reference: reference.trim(),
+        },
+      ]);
+    } else if (method === "card") {
+      const appliedMinor = Math.min(amountToApply, activeRemainingMinor);
+      setSplitPayments((current) => [
+        ...current,
+        {
+          method: "card",
+          amount_minor: appliedMinor,
+        },
+      ]);
+    }
+
+    setTenderedInput("");
+    setReference("");
+  };
+
+  const handleRemoveSplitPayment = (index: number) => {
+    setSplitPayments((current) => current.filter((_, i) => i !== index));
+    setTenderedInput("");
+  };
+
+  const handleResetSplit = () => {
+    setSplitPayments([]);
+    setTenderedInput("");
+    setReference("");
+  };
+
+  const confirmSingle = () => {
+    if (!singleReady) return;
+    if (method === "cash") {
+      onConfirm({ method: "cash", amount_minor: totalMinor, tendered_minor: currentTenderedMinor });
     } else if (method === "momo") {
       onConfirm({ method: "momo", amount_minor: totalMinor, momo_network: network, reference: reference.trim() });
+    } else if (method === "card") {
+      onConfirm({ method: "card", amount_minor: totalMinor });
+    }
+  };
+
+  const confirmSplit = () => {
+    if (splitTotals.isFullyPaid && splitPayments.length > 0) {
+      onConfirm(splitPayments);
     }
   };
 
@@ -91,7 +177,15 @@ export function TenderDialog({
     const target = event.target as HTMLElement;
     if (event.key === "Enter" && target.tagName !== "BUTTON") {
       event.preventDefault();
-      confirm();
+      if (mode === "single") {
+        confirmSingle();
+      } else {
+        if (splitTotals.isFullyPaid) {
+          confirmSplit();
+        } else if (canAddSplitTender) {
+          handleAddSplitTender();
+        }
+      }
       return;
     }
     if (method !== "cash" || target.tagName === "INPUT") return;
@@ -130,196 +224,422 @@ export function TenderDialog({
       <div
         ref={bodyRef}
         tabIndex={-1}
-        aria-label="Payment. Type the cash received, then press Enter."
-        className="grid gap-5 outline-none md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+        aria-label="Payment dialog"
+        className="flex flex-col gap-4 outline-none"
         onKeyDown={handleKeyDown}
       >
-        <div className="flex flex-col gap-4">
-          <div className="rounded-[1.5rem] bg-charcoal px-5 py-4 text-white">
-            <p className="text-sm text-white/70">Amount due</p>
-            <p className="font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">{formatGHS(totalMinor)}</p>
+        <div className="flex items-center justify-between pb-2 border-b border-charcoal/10 dark:border-border">
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-sand/80 dark:bg-muted/50 border border-charcoal/5 dark:border-border">
+            <button
+              type="button"
+              onClick={() => setMode("single")}
+              className={cn(
+                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
+                mode === "single"
+                  ? "bg-white text-charcoal shadow-sm dark:bg-card dark:text-foreground"
+                  : "text-stone hover:text-charcoal dark:hover:text-foreground",
+              )}
+            >
+              <Wallet className="size-3.5" aria-hidden="true" />
+              Single payment
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("split");
+                setTenderedInput("");
+              }}
+              className={cn(
+                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
+                mode === "split"
+                  ? "bg-white text-charcoal shadow-sm dark:bg-card dark:text-foreground"
+                  : "text-stone hover:text-charcoal dark:hover:text-foreground",
+              )}
+            >
+              <Layers className="size-3.5" aria-hidden="true" />
+              Split tender
+              {splitPayments.length > 0 && (
+                <span className="ml-1 inline-flex size-4 items-center justify-center rounded-full bg-forest text-[10px] font-bold text-white">
+                  {splitPayments.length}
+                </span>
+              )}
+            </button>
           </div>
-
-          <div role="radiogroup" aria-label="Payment method" className="grid grid-cols-3 gap-2.5">
-            {METHODS.map((option) => {
-              const disabled = option.value === "card" && !cardEnabled;
-              const active = method === option.value;
-              return (
-                <Button
-                  key={option.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  aria-disabled={disabled || undefined}
-                  aria-describedby={disabled ? "tender-card-hint" : undefined}
-                  variant={
-                    active
-                      ? option.value === "cash"
-                        ? "forest"
-                        : option.value === "momo"
-                          ? "accent"
-                          : "outline"
-                      : "outline"
-                  }
-                  disabled={disabled}
-                  onClick={() => !disabled && setMethod(option.value)}
-                  className={cn(
-                    "flex h-16 flex-col items-center justify-center gap-1 rounded-2xl text-sm font-bold [&_svg]:size-5",
-                    !active && !disabled && "bg-white text-charcoal",
-                    disabled && "cursor-not-allowed bg-sand text-stone/50 border-stone/20 pointer-events-none",
-                  )}
-                >
-                  {option.icon}
-                  {option.label}
-                </Button>
-              );
-            })}
-          </div>
-          {!cardEnabled && (
-            <p id="tender-card-hint" className="-mt-2 text-xs text-stone">
-              Card needs payout verification. Ask the owner to verify the business.
-            </p>
-          )}
-
-          {method === "cash" && (
-            <>
-              <div className="grid grid-cols-2 gap-2" role="group" aria-label="Quick amounts">
-                {quickTenderAmounts(totalMinor).map((amount, index) => (
-                  <Button
-                    key={amount}
-                    type="button"
-                    variant={tenderedMinor === amount ? "dark" : "outline"}
-                    onClick={() => setTenderedInput(minorToCediString(amount))}
-                    aria-pressed={tenderedMinor === amount}
-                    className="h-13 rounded-2xl text-base font-bold tabular-nums"
-                  >
-                    {index === 0 ? `Exact ${formatGHS(amount)}` : formatGHS(amount)}
-                  </Button>
-                ))}
-              </div>
-              <dl className="grid grid-cols-2 gap-2" aria-live="polite">
-                <div className="relative flex flex-col justify-between rounded-2xl bg-white px-4 py-3 ring-1 ring-charcoal/5 dark:bg-card dark:ring-border">
-                  <div className="flex items-center justify-between">
-                    <dt className="text-xs text-stone">Cash received</dt>
-                    {tenderedInput && (
-                      <button
-                        type="button"
-                        onClick={() => setTenderedInput("")}
-                        className="text-[11px] font-semibold text-stone hover:text-ember transition-colors"
-                      >
-                        Clear
-                      </button>
-                    )}
-                  </div>
-                  <dd className="font-display text-2xl font-extrabold tracking-tight tabular-nums text-charcoal dark:text-foreground">
-                    {tenderedInput ? (
-                      tenderedInput.endsWith(".") ? (
-                        <span>GHS {tenderedInput}</span>
-                      ) : (
-                        formatGHS(tenderedMinor)
-                      )
-                    ) : (
-                      <span className="text-stone/50 font-normal">GHS 0.00</span>
-                    )}
-                  </dd>
-                </div>
-                <div className={cn("rounded-2xl px-4 py-3 transition-colors duration-200", cashReady && tenderedMinor > 0 ? "bg-mint text-mint-ink" : "bg-sand text-stone")}>
-                  <dt className="text-xs">Change due</dt>
-                  <dd className="font-display text-2xl font-extrabold tracking-tight tabular-nums">{formatGHS(change)}</dd>
-                </div>
-              </dl>
-            </>
-          )}
-
-          {method === "momo" && (
-            <div className="flex flex-col gap-3">
-              <div role="radiogroup" aria-label="MoMo network" className="grid grid-cols-3 gap-2">
-                {MOMO_NETWORKS.map((option) => (
-                  <Button
-                    key={option.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={network === option.value}
-                    variant={network === option.value ? "accent" : "outline"}
-                    onClick={() => setNetwork(option.value)}
-                    className="flex h-12 items-center justify-center rounded-[12px] text-sm font-bold"
-                  >
-                    {option.label}
-                  </Button>
-                ))}
-              </div>
-              <label htmlFor={referenceId} className="text-sm font-semibold">
-                Transaction ID from the customer&apos;s confirmation
-              </label>
-              <Input
-                id={referenceId}
-                value={reference}
-                onChange={(event) => setReference(event.target.value.toUpperCase())}
-                autoComplete="off"
-                placeholder="e.g. 7841203356"
-                className="h-12 rounded-[12px] font-mono text-base tracking-wide uppercase"
-              />
-              <p className="text-xs text-stone">
-                Check the customer&apos;s MoMo message shows {formatGHS(totalMinor)} paid to your number before confirming.
-              </p>
-            </div>
+          {mode === "split" && splitPayments.length > 0 && (
+            <button
+              type="button"
+              onClick={handleResetSplit}
+              className="flex items-center gap-1 text-xs font-semibold text-stone hover:text-ember transition-colors"
+            >
+              <RotateCcw className="size-3" aria-hidden="true" />
+              Reset all
+            </button>
           )}
         </div>
 
-        <div className="flex flex-col gap-3">
-          {method === "cash" ? (
-            <div className="flex flex-col gap-2.5">
-              <div className="relative flex items-center">
-                <span className="pointer-events-none absolute left-3.5 font-display text-sm font-bold text-stone">
-                  GHS
-                </span>
-                <Input
-                  id="tender-amount-input"
-                  type="text"
-                  inputMode="decimal"
-                  value={tenderedInput}
-                  onChange={(event) => {
-                    const val = event.target.value.replace(/[^0-9.]/g, "");
-                    const dotCount = (val.match(/\./g) || []).length;
-                    if (dotCount <= 1) {
-                      const parts = val.split(".");
-                      if (parts[1] && parts[1].length > 2) return;
-                      setTenderedInput(val);
-                    }
-                  }}
-                  placeholder="0.00"
-                  className="h-12 rounded-[12px] pl-14 pr-14 font-display text-2xl font-extrabold tracking-tight tabular-nums text-charcoal dark:text-foreground"
-                />
-                {tenderedInput && (
-                  <button
-                    type="button"
-                    onClick={() => setTenderedInput("")}
-                    className="absolute right-3.5 text-xs font-semibold text-stone hover:text-ember transition-colors"
-                  >
-                    Clear
-                  </button>
+        <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="flex flex-col gap-4">
+            {mode === "single" ? (
+              <div className="rounded-[1.5rem] bg-charcoal px-5 py-4 text-white">
+                <p className="text-sm text-white/70">Amount due</p>
+                <p className="font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">
+                  {formatGHS(totalMinor)}
+                </p>
+              </div>
+            ) : (
+              <div className="rounded-[1.5rem] bg-charcoal px-5 py-4 text-white">
+                <div className="flex items-center justify-between text-xs text-white/70">
+                  <span>Order total: {formatGHS(totalMinor)}</span>
+                  <span>{splitPayments.length} tender{splitPayments.length === 1 ? "" : "s"}</span>
+                </div>
+                <div className="mt-2 flex items-baseline justify-between">
+                  <div>
+                    <p className="text-xs text-white/60">Remaining balance</p>
+                    <p
+                      className={cn(
+                        "font-display text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl",
+                        splitTotals.remainingMinor === 0 ? "text-mint" : "text-white",
+                      )}
+                    >
+                      {formatGHS(splitTotals.remainingMinor)}
+                    </p>
+                  </div>
+                  {splitTotals.paidMinor > 0 && (
+                    <div className="text-right">
+                      <p className="text-xs text-white/60">Paid so far</p>
+                      <p className="font-display text-lg font-bold tabular-nums text-white/90">
+                        {formatGHS(splitTotals.paidMinor)}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {mode === "split" && splitPayments.length > 0 && (
+              <div className="flex flex-col gap-2 rounded-2xl bg-sand/40 p-3 dark:bg-muted/30 border border-charcoal/5 dark:border-border">
+                <div className="flex items-center justify-between text-xs font-semibold text-stone">
+                  <span>Recorded payments</span>
+                  <span className="tabular-nums">
+                    {formatGHS(splitTotals.paidMinor)} of {formatGHS(totalMinor)}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1.5 max-h-36 overflow-y-auto pr-1">
+                  {splitPayments.map((p, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between rounded-xl border border-charcoal/10 bg-white px-3 py-2 text-xs font-medium dark:bg-card dark:border-border shadow-xs"
+                    >
+                      <div className="flex items-center gap-2">
+                        {p.method === "cash" && <Banknote className="size-4 text-forest" aria-hidden="true" />}
+                        {p.method === "momo" && <Smartphone className="size-4 text-amber-600" aria-hidden="true" />}
+                        {p.method === "card" && <CreditCard className="size-4 text-blue-600" aria-hidden="true" />}
+                        <div>
+                          <p className="font-bold text-charcoal dark:text-foreground">
+                            {p.method === "cash"
+                              ? "Cash"
+                              : p.method === "momo"
+                                ? (p.momo_network ? MOMO_NETWORKS.find((n) => n.value === p.momo_network)?.label ?? "MoMo" : "MoMo")
+                                : "Card"}
+                          </p>
+                          {p.reference && (
+                            <p className="text-[11px] font-mono text-stone truncate max-w-[120px]">
+                              Ref: {p.reference}
+                            </p>
+                          )}
+                          {p.method === "cash" && p.tendered_minor && p.tendered_minor > p.amount_minor && (
+                            <p className="text-[11px] text-stone">
+                              Tendered: {formatGHS(p.tendered_minor)}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold tabular-nums text-charcoal dark:text-foreground">
+                          {formatGHS(p.amount_minor)}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          onClick={() => handleRemoveSplitPayment(idx)}
+                          className="text-stone hover:text-ember h-7 w-7"
+                          aria-label={`Remove payment ${idx + 1}`}
+                        >
+                          <Trash2 className="size-3.5" aria-hidden="true" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {(mode === "single" || activeRemainingMinor > 0) && (
+              <>
+                <div role="radiogroup" aria-label="Payment method" className="grid grid-cols-3 gap-2.5">
+                  {METHODS.map((option) => {
+                    const disabled = option.value === "card" && !cardEnabled;
+                    const active = method === option.value;
+                    return (
+                      <Button
+                        key={option.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        aria-disabled={disabled || undefined}
+                        aria-describedby={disabled ? "tender-card-hint" : undefined}
+                        variant={
+                          active
+                            ? option.value === "cash"
+                              ? "forest"
+                              : option.value === "momo"
+                                ? "accent"
+                                : "outline"
+                            : "outline"
+                        }
+                        disabled={disabled}
+                        onClick={() => !disabled && setMethod(option.value)}
+                        className={cn(
+                          "flex h-16 flex-col items-center justify-center gap-1 rounded-2xl text-sm font-bold [&_svg]:size-5",
+                          !active && !disabled && "bg-white text-charcoal",
+                          disabled && "cursor-not-allowed bg-sand text-stone/50 border-stone/20 pointer-events-none",
+                        )}
+                      >
+                        {option.icon}
+                        {option.label}
+                      </Button>
+                    );
+                  })}
+                </div>
+                {!cardEnabled && (
+                  <p id="tender-card-hint" className="-mt-2 text-xs text-stone">
+                    Card needs payout verification. Ask the owner to verify the business.
+                  </p>
+                )}
+
+                {method === "cash" && (
+                  <>
+                    <div className="grid grid-cols-2 gap-2" role="group" aria-label="Quick amounts">
+                      {quickTenderAmounts(activeRemainingMinor).map((amount, index) => (
+                        <Button
+                          key={amount}
+                          type="button"
+                          variant={currentTenderedMinor === amount ? "dark" : "outline"}
+                          onClick={() => setTenderedInput(minorToCediString(amount))}
+                          aria-pressed={currentTenderedMinor === amount}
+                          className="h-13 rounded-2xl text-base font-bold tabular-nums"
+                        >
+                          {index === 0
+                            ? mode === "split"
+                              ? `Exact ${formatGHS(amount)}`
+                              : `Exact ${formatGHS(amount)}`
+                            : formatGHS(amount)}
+                        </Button>
+                      ))}
+                    </div>
+                    {mode === "single" && (
+                      <dl className="grid grid-cols-2 gap-2" aria-live="polite">
+                        <div className="relative flex flex-col justify-between rounded-2xl bg-white px-4 py-3 ring-1 ring-charcoal/5 dark:bg-card dark:ring-border">
+                          <div className="flex items-center justify-between">
+                            <dt className="text-xs text-stone">Cash received</dt>
+                            {tenderedInput && (
+                              <button
+                                type="button"
+                                onClick={() => setTenderedInput("")}
+                                className="text-[11px] font-semibold text-stone hover:text-ember transition-colors"
+                              >
+                                Clear
+                              </button>
+                            )}
+                          </div>
+                          <dd className="font-display text-2xl font-extrabold tracking-tight tabular-nums text-charcoal dark:text-foreground">
+                            {tenderedInput ? (
+                              tenderedInput.endsWith(".") ? (
+                                <span>GHS {tenderedInput}</span>
+                              ) : (
+                                formatGHS(currentTenderedMinor)
+                              )
+                            ) : (
+                              <span className="text-stone/50 font-normal">GHS 0.00</span>
+                            )}
+                          </dd>
+                        </div>
+                        <div
+                          className={cn(
+                            "rounded-2xl px-4 py-3 transition-colors duration-200",
+                            singleCashReady && currentTenderedMinor > 0 ? "bg-mint text-mint-ink" : "bg-sand text-stone",
+                          )}
+                        >
+                          <dt className="text-xs">Change due</dt>
+                          <dd className="font-display text-2xl font-extrabold tracking-tight tabular-nums">
+                            {formatGHS(singleChange)}
+                          </dd>
+                        </div>
+                      </dl>
+                    )}
+                  </>
+                )}
+
+                {method === "momo" && (
+                  <div className="flex flex-col gap-3">
+                    <div role="radiogroup" aria-label="MoMo network" className="grid grid-cols-3 gap-2">
+                      {MOMO_NETWORKS.map((option) => (
+                        <Button
+                          key={option.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={network === option.value}
+                          variant={network === option.value ? "accent" : "outline"}
+                          onClick={() => setNetwork(option.value)}
+                          className="flex h-12 items-center justify-center rounded-[12px] text-sm font-bold"
+                        >
+                          {option.label}
+                        </Button>
+                      ))}
+                    </div>
+                    <label htmlFor={referenceId} className="text-sm font-semibold">
+                      Transaction ID from the customer&apos;s confirmation
+                    </label>
+                    <Input
+                      id={referenceId}
+                      value={reference}
+                      onChange={(event) => setReference(event.target.value.toUpperCase())}
+                      autoComplete="off"
+                      placeholder="e.g. 7841203356"
+                      className="h-12 rounded-[12px] font-mono text-base tracking-wide uppercase"
+                    />
+                    <p className="text-xs text-stone">
+                      Verify the customer&apos;s confirmation message for{" "}
+                      {formatGHS(
+                        currentTenderedMinor > 0 ? Math.min(currentTenderedMinor, activeRemainingMinor) : activeRemainingMinor,
+                      )}{" "}
+                      before confirming.
+                    </p>
+                  </div>
+                )}
+              </>
+            )}
+
+            {mode === "split" && activeRemainingMinor === 0 && (
+              <div className="rounded-2xl bg-mint/20 border border-mint/40 p-4 text-center">
+                <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-mint text-mint-ink">
+                  <Check className="size-5" aria-hidden="true" />
+                </div>
+                <p className="mt-2 text-sm font-bold text-mint-ink">Full amount covered</p>
+                <p className="text-xs text-stone mt-0.5">
+                  Order total of {formatGHS(totalMinor)} is fully paid across {splitPayments.length} payment
+                  {splitPayments.length === 1 ? "" : "s"}.
+                </p>
+                {splitTotals.changeDue > 0 && (
+                  <div className="mt-3 rounded-xl bg-white p-3 dark:bg-card border border-mint/30">
+                    <p className="text-xs text-stone">Change due to customer</p>
+                    <p className="font-display text-2xl font-extrabold text-charcoal dark:text-foreground tabular-nums">
+                      {formatGHS(splitTotals.changeDue)}
+                    </p>
+                  </div>
                 )}
               </div>
-              <SellKeypad label="Cash keypad" onKey={pressKey} disabled={pending} />
-            </div>
-          ) : (
-            <div className="hidden flex-1 items-center justify-center rounded-[1.5rem] bg-white/60 p-6 text-center text-sm text-stone md:flex">
-              No change to work out for MoMo. Confirm once the money has landed.
-            </div>
-          )}
-          <RequestErrorBanner error={error ? { title: "The sale didn't go through", messages: [error] } : null} />
-          <Button
-            onClick={confirm}
-            disabled={!ready}
-            pending={pending}
-            size="lg"
-            variant="accent"
-            className="h-16 rounded-[14px] text-lg font-bold w-full"
-          >
-            {method === "momo" ? "Confirm MoMo received" : cashReady ? "Complete sale" : `Enter at least ${formatGHS(totalMinor)}`}
-          </Button>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-3">
+            {mode === "single" || activeRemainingMinor > 0 ? (
+              <div className="flex flex-col gap-2.5">
+                <div className="relative flex items-center">
+                  <span className="pointer-events-none absolute left-3.5 font-display text-sm font-bold text-stone">
+                    GHS
+                  </span>
+                  <Input
+                    id="tender-amount-input"
+                    type="text"
+                    inputMode="decimal"
+                    value={tenderedInput}
+                    onChange={(event) => {
+                      const val = event.target.value.replace(/[^0-9.]/g, "");
+                      const dotCount = (val.match(/\./g) || []).length;
+                      if (dotCount <= 1) {
+                        const parts = val.split(".");
+                        if (parts[1] && parts[1].length > 2) return;
+                        setTenderedInput(val);
+                      }
+                    }}
+                    placeholder={mode === "split" ? minorToCediString(activeRemainingMinor) : "0.00"}
+                    className="h-12 rounded-[12px] pl-14 pr-14 font-display text-2xl font-extrabold tracking-tight tabular-nums text-charcoal dark:text-foreground"
+                  />
+                  {tenderedInput && (
+                    <button
+                      type="button"
+                      onClick={() => setTenderedInput("")}
+                      className="absolute right-3.5 text-xs font-semibold text-stone hover:text-ember transition-colors"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+                <SellKeypad label="Cash keypad" onKey={pressKey} disabled={pending} />
+              </div>
+            ) : (
+              <div className="flex-1 flex flex-col items-center justify-center rounded-[1.5rem] bg-sand/30 p-6 text-center dark:bg-muted/20 border border-charcoal/5 dark:border-border">
+                <p className="text-sm font-bold text-charcoal dark:text-foreground">All split payments added</p>
+                <p className="text-xs text-stone mt-1 max-w-xs">
+                  Review the recorded tenders on the left. Click below to complete checkout and print the receipt.
+                </p>
+              </div>
+            )}
+
+            <RequestErrorBanner error={error ? { title: "The sale didn't go through", messages: [error] } : null} />
+
+            {mode === "single" ? (
+              <Button
+                onClick={confirmSingle}
+                disabled={!singleReady}
+                pending={pending}
+                size="lg"
+                variant="accent"
+                className="h-16 rounded-[14px] text-lg font-bold w-full"
+              >
+                {method === "momo"
+                  ? "Confirm MoMo received"
+                  : method === "card"
+                    ? "Complete card sale"
+                    : singleCashReady
+                      ? "Complete sale"
+                      : `Enter at least ${formatGHS(totalMinor)}`}
+              </Button>
+            ) : activeRemainingMinor > 0 ? (
+              <Button
+                onClick={handleAddSplitTender}
+                disabled={!canAddSplitTender}
+                pending={pending}
+                size="lg"
+                variant="outline"
+                className="h-16 rounded-[14px] text-base font-bold w-full bg-white hover:bg-sand/60 dark:bg-card border-[1.5px] border-border hover:border-ink hover:shadow-[3px_3px_0_var(--ink)] hover:-translate-x-px hover:-translate-y-px transition-all"
+              >
+                <Plus className="size-4 mr-1.5" aria-hidden="true" />
+                Add{" "}
+                {formatGHS(
+                  currentTenderedMinor > 0 ? currentTenderedMinor : activeRemainingMinor,
+                )}{" "}
+                {method === "cash" ? "Cash" : method === "momo" ? "MoMo" : "Card"}
+              </Button>
+            ) : (
+              <Button
+                onClick={confirmSplit}
+                disabled={!splitTotals.isFullyPaid || splitPayments.length === 0}
+                pending={pending}
+                size="lg"
+                variant="forest"
+                className="h-16 rounded-[14px] text-lg font-bold w-full shadow-[3px_3px_0_var(--ink)] hover:-translate-x-px hover:-translate-y-px transition-all"
+              >
+                <Check className="size-5 mr-1.5" aria-hidden="true" />
+                Complete split sale ({formatGHS(totalMinor)})
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </SellDialog>
   );
 }
+
