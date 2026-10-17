@@ -26,6 +26,11 @@ export function useStartShiftMutation() {
     mutationFn: startShiftRequest,
     onSuccess: (shift) => {
       queryClient.setQueryData(queryKeys.shifts.current(), shift);
+      if (shift.device_id) {
+        queryClient.setQueryData([...queryKeys.shifts.current(), shift.device_id], shift);
+        queryClient.setQueryData([...queryKeys.sell.currentShift(), shift.device_id], shift);
+      }
+      void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.sell.all });
     },
   });

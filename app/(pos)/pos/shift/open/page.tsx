@@ -52,7 +52,7 @@ export default function ShiftOpenPage() {
   const [device] = usePairedDevice();
 
   const signedIn = hydrated && isAuthenticated;
-  const shift = useCurrentShiftQuery(signedIn);
+  const shift = useCurrentShiftQuery(signedIn, device?.device_id);
   const profile = useProfileQuery(signedIn);
   const businesses = useBusinessesQuery(signedIn);
   const memberships = businesses.data;
@@ -69,7 +69,8 @@ export default function ShiftOpenPage() {
 
   let redirectTo: string | null = null;
   if (hydrated && !isAuthenticated) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
-  else if (shift.data) redirectTo = ROUTES.POS;
+  else if (hydrated && !device) redirectTo = ROUTES.POS;
+  else if (shift.data && shift.data.status === "open") redirectTo = ROUTES.POS;
 
   useEffect(() => {
     if (redirectTo) router.replace(redirectTo);

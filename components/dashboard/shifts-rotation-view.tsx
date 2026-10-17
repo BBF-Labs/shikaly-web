@@ -388,7 +388,7 @@ export function ShiftsRotationView({
                   Shift Reconciliation Audit
                 </h3>
                 <p className="text-xs text-stone dark:text-muted-foreground mt-0.5">
-                  Reference: {selectedShift.id} · {selectedShift.branch}
+                  Shift Audit · {selectedShift.branch} · {selectedShift.tillName}
                 </p>
               </div>
               <button

@@ -240,7 +240,8 @@ export function DevicesView({
   const handleConfirmRevoke = async () => {
     if (!targetRevokeDevice) return;
     try {
-      await onRevokeDevice(targetRevokeDevice.device_id);
+      const targetId = (targetRevokeDevice as unknown as { id?: string }).id ?? targetRevokeDevice.device_id;
+      await onRevokeDevice(targetId);
       toast.success(`Till ${targetRevokeDevice.name} was revoked.`);
       setTargetRevokeDevice(null);
     } catch {
@@ -720,9 +721,9 @@ export function DevicesView({
               <thead className="border-b border-charcoal/10 bg-sand/40 text-[0.6875rem] font-bold text-charcoal-muted uppercase tracking-wider">
                 <tr>
                   <th className="px-5 py-3.5">Terminal</th>
-                  <th className="px-5 py-3.5">Series Prefix</th>
-                  <th className="px-5 py-3.5">Mode</th>
-                  <th className="px-5 py-3.5">Sync Status</th>
+                  <th className="px-5 py-3.5">Station Type</th>
+                  <th className="px-5 py-3.5">Sync Mode</th>
+                  <th className="px-5 py-3.5">Status</th>
                   <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
@@ -755,18 +756,22 @@ export function DevicesView({
                     </td>
                   </tr>
                 ) : (
-                  devices.map((device) => (
-                    <tr key={device.device_id} className="hover:bg-sand/20 transition-colors">
-                      <td className="px-5 py-4">
-                        <div className="font-bold text-charcoal">{device.name}</div>
-                        <div className="text-[10px] text-charcoal-muted font-mono">{device.device_id}</div>
-                      </td>
-                      <td className="px-5 py-4 font-mono text-xs font-bold text-forest">
-                        {device.device_id.slice(0, 8).toUpperCase()}
-                      </td>
-                      <td className="px-5 py-4 text-xs capitalize text-charcoal-muted">
-                        {device.mode} {device.app_version ? `(v${device.app_version})` : ""}
-                      </td>
+                  devices.map((device) => {
+                    const devId = (device as unknown as { id?: string }).id ?? device.device_id ?? "";
+                    return (
+                      <tr key={devId || device.name} className="hover:bg-sand/20 transition-colors">
+                        <td className="px-5 py-4">
+                          <div className="font-bold text-charcoal">{device.name}</div>
+                          <div className="text-xs text-charcoal-muted">
+                            {device.app_version ? `Version ${device.app_version}` : "Web Counter Register"}
+                          </div>
+                        </td>
+                        <td className="px-5 py-4 text-xs font-semibold text-charcoal">
+                          {device.mode === "cloud" ? "Cloud Register" : "Dual-Mode Terminal"}
+                        </td>
+                        <td className="px-5 py-4 text-xs capitalize text-charcoal-muted">
+                          {device.mode === "cloud" ? "Live Cloud Sync" : "Local Edge Lease"}
+                        </td>
                       <td className="px-5 py-4">
                         <span
                           className={cn(
@@ -804,7 +809,8 @@ export function DevicesView({
                         </Button>
                       </td>
                     </tr>
-                  ))
+                    );
+                  })
                 )}
               </tbody>
             </table>
