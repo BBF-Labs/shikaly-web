@@ -4,13 +4,26 @@ import { Suspense, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
-import { DashboardHome, type ISetupTask, type ITodaySummary, type TQuickActionId } from "@/components/dashboard";
+import {
+  DashboardHome,
+  type ILowStockItem,
+  type ISetupTask,
+  type ITodaySummary,
+  type TQuickActionId,
+} from "@/components/dashboard";
+import { useLowStockQuery } from "@/hooks/use-inventory";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useDailySalesReportQuery } from "@/hooks/use-reports";
-import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
+import {
+  useBranchesQuery,
+  useBusinessesQuery,
+  useChecklistQuery,
+  useToggleChecklistTaskMutation,
+  useUpdateChecklistMutation,
+} from "@/hooks/use-tenancy";
 import type { TMembershipRole } from "@/interface";
-import { ROUTES, SCOPE_ALL_VALUE, useScopeStore } from "@/lib";
+import { getChecklistTaskRoute, ROUTES, SCOPE_ALL_VALUE, useScopeStore } from "@/lib";
 import { formatDate } from "@/lib/utils";
 
 /** Roles that see the Card & MoMo payouts card (they're the ones who can verify the business). */
@@ -21,41 +34,40 @@ const SETUP_ROLES: TMembershipRole[] = ["owner", "business_administrator", "mana
 /** The task that opens payout verification. */
 const PAYOUTS_TASK_ID = "turn_on_payouts";
 
-/** A brand-new shop's first-week tasks. */
-const SETUP_TASKS: ISetupTask[] = [
+const SETUP_TASKS_CONFIG = [
   {
     id: "add_product",
     title: "Add your first product",
     description: "Name, price and barcode. Scan it or type it in.",
-    done: false,
+    href: ROUTES.INVENTORY,
   },
   {
     id: "first_sale",
     title: "Make your first sale",
     description: "Ring it up in cash or MoMo and print the receipt.",
-    done: false,
+    href: ROUTES.POS,
+    dependsOn: "add_product",
   },
   {
     id: "invite_cashier",
     title: "Invite a cashier",
     description: "They sign in with a PIN and only see their branch.",
-    done: false,
+    href: ROUTES.STAFF,
   },
   {
     id: "connect_printer",
     title: "Connect a receipt printer",
     description: "Any 58 mm or 80 mm Bluetooth or USB thermal printer.",
-    done: false,
+    href: ROUTES.DEVICES,
   },
   {
     id: "turn_on_payouts",
     title: "Turn on card & MoMo payouts",
     description: "Verify your business to settle Paystack payments to your bank.",
-    done: false,
+    href: ROUTES.PAYOUTS,
   },
-];
+] as const;
 
-/** Nothing has been sold yet: the sales endpoints arrive with the till. */
 const EMPTY_TODAY: ITodaySummary = { salesMinor: 0, orders: 0, cashMinor: 0, momoMinor: 0 };
 
 const MORNING_ENDS_AT_HOUR = 12;
@@ -98,6 +110,21 @@ function DashboardPageContent() {
     branchId && branchId !== SCOPE_ALL_VALUE ? { branch_id: branchId } : {},
   );
 
+  const lowStockQuery = useLowStockQuery(
+    branchId && branchId !== SCOPE_ALL_VALUE ? branchId : undefined,
+  );
+
+  const lowStockItems: ILowStockItem[] = useMemo(() => {
+    return (lowStockQuery.data ?? []).map((alert) => ({
+      id: alert.product_id,
+      name: alert.name,
+      sku: alert.sku ?? alert.barcode ?? "—",
+      onHand: alert.current_stock,
+      reorderAt: alert.reorder_threshold,
+      isFefo: false,
+    }));
+  }, [lowStockQuery.data]);
+
   const todaySummary: ITodaySummary = useMemo(() => {
     const records = dailySalesQuery.data;
     if (!records || records.length === 0) return EMPTY_TODAY;
@@ -118,27 +145,65 @@ function DashboardPageContent() {
       : (branches.data?.find((branch) => branch.id === branchId)?.name ?? "This branch");
   const now = new Date();
 
-  // Persist completed tasks per business and branch
+  const activeBranchId = branchId && branchId !== SCOPE_ALL_VALUE ? branchId : undefined;
+  const checklistQuery = useChecklistQuery(businessId, activeBranchId);
+  const toggleTaskMutation = useToggleChecklistTaskMutation();
+  const updateChecklistMutation = useUpdateChecklistMutation();
+
+  // Local fallback storage per business and branch for offline tolerance
   const checklistStorageKey = `sk_checklist_${businessId ?? "default"}_${branchId ?? "default"}`;
-  const [completedTaskIds, setCompletedTaskIds] = useLocalStorage<string[]>(
+  const [localCompletedTaskIds, setLocalCompletedTaskIds] = useLocalStorage<string[]>(
     checklistStorageKey,
     [],
   );
 
-  // Persist view mode ("fresh" | "active") per business and branch
   const modeStorageKey = `sk_dash_mode_${businessId ?? "default"}_${branchId ?? "default"}`;
-  const [persistedMode, setPersistedMode] = useLocalStorage<"fresh" | "active" | null>(
+  const [localPersistedMode, setLocalPersistedMode] = useLocalStorage<"fresh" | "active" | null>(
     modeStorageKey,
     null,
   );
 
-  // Compute tasks with active completion status
+  const completedTaskIds = useMemo(() => {
+    if (checklistQuery.data?.completed_tasks) {
+      return checklistQuery.data.completed_tasks;
+    }
+    return localCompletedTaskIds ?? [];
+  }, [checklistQuery.data?.completed_tasks, localCompletedTaskIds]);
+
+  const persistedMode = useMemo(() => {
+    if (checklistQuery.data?.view_mode && checklistQuery.data.view_mode !== "auto") {
+      return checklistQuery.data.view_mode;
+    }
+    return localPersistedMode;
+  }, [checklistQuery.data?.view_mode, localPersistedMode]);
+
+  // Compute tasks with active completion status & dependency locking
   const tasks: ISetupTask[] = useMemo(() => {
     const doneSet = new Set(completedTaskIds ?? []);
-    return SETUP_TASKS.map((task) => ({
-      ...task,
-      done: doneSet.has(task.id),
-    }));
+    return SETUP_TASKS_CONFIG.map((task) => {
+      const isDone = doneSet.has(task.id);
+      const prerequisiteId = "dependsOn" in task ? task.dependsOn : undefined;
+      const isPrerequisiteMet = !prerequisiteId || doneSet.has(prerequisiteId);
+      const isLocked = !isDone && !isPrerequisiteMet;
+
+      const prerequisiteTask = prerequisiteId
+        ? SETUP_TASKS_CONFIG.find((candidate) => candidate.id === prerequisiteId)
+        : undefined;
+
+      return {
+        id: task.id,
+        title: task.title,
+        description: task.description,
+        href: task.href,
+        dependsOn: prerequisiteId,
+        done: isDone,
+        locked: isLocked,
+        lockReason:
+          isLocked && prerequisiteTask
+            ? `Requires "${prerequisiteTask.title}"`
+            : undefined,
+      };
+    });
   }, [completedTaskIds]);
 
   const allTasksDone = tasks.length > 0 && tasks.every((t) => t.done);
@@ -159,22 +224,57 @@ function DashboardPageContent() {
             : !allTasksDone;
 
   const handleToggleTaskDone = (taskId: string) => {
-    const current = completedTaskIds ?? [];
-    const isAlreadyDone = current.includes(taskId);
+    const targetTask = tasks.find((t) => t.id === taskId);
+    if (targetTask?.locked) {
+      toast.warning(targetTask.lockReason ?? "This task is locked by a prerequisite task.");
+      return;
+    }
+
+    const isAlreadyDone = completedTaskIds.includes(taskId);
     const next = isAlreadyDone
-      ? current.filter((id) => id !== taskId)
-      : [...current, taskId];
+      ? completedTaskIds.filter((id) => id !== taskId)
+      : [...completedTaskIds, taskId];
 
-    setCompletedTaskIds(next);
+    setLocalCompletedTaskIds(next);
 
-    if (!isAlreadyDone && next.length === SETUP_TASKS.length) {
+    if (businessId) {
+      toggleTaskMutation.mutate({
+        businessId,
+        payload: {
+          task_id: taskId,
+          branch_id: activeBranchId,
+        },
+      });
+    }
+
+    if (!isAlreadyDone && next.length === SETUP_TASKS_CONFIG.length) {
       toast.success("All setup tasks complete! Welcome to your sales dashboard.");
-      setPersistedMode("active");
+      setLocalPersistedMode("active");
+      if (businessId) {
+        updateChecklistMutation.mutate({
+          businessId,
+          payload: {
+            branch_id: activeBranchId,
+            completed_tasks: next,
+            view_mode: "active",
+          },
+        });
+      }
     }
   };
 
   const handleToggleViewMode = (mode: "fresh" | "active") => {
-    setPersistedMode(mode);
+    setLocalPersistedMode(mode);
+    if (businessId) {
+      updateChecklistMutation.mutate({
+        businessId,
+        payload: {
+          branch_id: activeBranchId,
+          completed_tasks: completedTaskIds,
+          view_mode: mode,
+        },
+      });
+    }
     if (mode === "active") {
       toast.info("Viewing active sales analytics dashboard");
     } else {
@@ -183,34 +283,21 @@ function DashboardPageContent() {
   };
 
   const handleTaskSelect = (taskId: string) => {
-    switch (taskId) {
-      case "add_product":
-        router.push(ROUTES.INVENTORY);
-        break;
-      case "first_sale":
-        router.push(ROUTES.POS);
-        break;
-      case "invite_cashier":
-        router.push(ROUTES.STAFF);
-        break;
-      case "connect_printer":
-        router.push(`${ROUTES.SETTINGS}#dev`);
-        break;
-      case PAYOUTS_TASK_ID:
-        router.push(ROUTES.PAYOUTS);
-        break;
-      case "reports":
-        router.push(ROUTES.REPORTS);
-        break;
-      case "adjust_stock":
-        router.push(ROUTES.INVENTORY);
-        break;
-      case "rotation":
-      case "rota":
-        router.push(ROUTES.SHIFTS);
-        break;
-      default:
-        toast.info("Opening setup task...");
+    const targetTask = tasks.find((t) => t.id === taskId);
+    if (targetTask?.locked) {
+      toast.warning(
+        targetTask.lockReason
+          ? `Please complete "${targetTask.lockReason.replace('Requires "', '').replace('"', '')}" first before opening ${targetTask.title.toLowerCase()}.`
+          : "This task is locked until prerequisites are completed."
+      );
+      return;
+    }
+
+    const targetRoute = targetTask?.href || getChecklistTaskRoute(taskId);
+    if (targetRoute && targetRoute !== ROUTES.DASHBOARD) {
+      router.push(targetRoute);
+    } else {
+      toast.info("Opening setup task...");
     }
   };
 
@@ -238,6 +325,7 @@ function DashboardPageContent() {
       scopeLabel={scopeLabel}
       role={membership?.role ?? "owner"}
       today={todaySummary}
+      lowStockItems={lowStockItems}
       tasks={tasks}
       showSetup={!!membership && SETUP_ROLES.includes(membership.role)}
       showPayouts={!!membership && PAYOUT_ROLES.includes(membership.role)}

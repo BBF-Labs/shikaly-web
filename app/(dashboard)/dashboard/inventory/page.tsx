@@ -4,9 +4,16 @@ import { useMemo } from "react";
 import { toast } from "sonner";
 
 import { InventoryView } from "@/components/dashboard";
-import { useAdjustStockMutation, useBatchesQuery, useStockQuery } from "@/hooks/use-inventory";
+import {
+  useAdjustStockMutation,
+  useBatchesQuery,
+  useReceiveBatchMutation,
+  useStockQuery,
+} from "@/hooks/use-inventory";
+import { useCreateProductMutation } from "@/hooks/use-products";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
-import { useScopeStore } from "@/lib";
+import type { IAdjustStockRequest, ICreateProductRequest, IReceiveBatchRequest } from "@/interface";
+import { describeRequestError, useScopeStore } from "@/lib";
 
 export default function InventoryPage() {
   const businessId = useScopeStore((state) => state.businessId);
@@ -15,12 +22,16 @@ export default function InventoryPage() {
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const role = membership?.role ?? "owner";
 
-  const stockQuery = useStockQuery(branchId && branchId !== "all" ? branchId : undefined);
-  const batchesQuery = useBatchesQuery(branchId && branchId !== "all" ? branchId : undefined);
+  const activeBranchId = branchId && branchId !== "all" ? branchId : undefined;
+
+  const stockQuery = useStockQuery(activeBranchId);
+  const batchesQuery = useBatchesQuery(activeBranchId);
   const adjustMutation = useAdjustStockMutation();
+  const createProductMutation = useCreateProductMutation();
+  const receiveBatchMutation = useReceiveBatchMutation();
 
   const items = useMemo(() => {
-    if (!stockQuery.data || stockQuery.data.length === 0) return undefined;
+    if (!stockQuery.data) return undefined;
     return stockQuery.data.map((item) => ({
       id: item.id || item.product_id || "",
       name: item.name || item.product_name || "Unnamed Product",
@@ -33,7 +44,7 @@ export default function InventoryPage() {
   }, [stockQuery.data]);
 
   const batches = useMemo(() => {
-    if (!batchesQuery.data || batchesQuery.data.length === 0) return undefined;
+    if (!batchesQuery.data) return undefined;
     return batchesQuery.data.map((b) => ({
       id: b.id,
       itemName: b.product_name ?? b.item_name ?? "Product",
@@ -44,9 +55,60 @@ export default function InventoryPage() {
     }));
   }, [batchesQuery.data]);
 
+  const handleAddProduct = async (data: ICreateProductRequest) => {
+    try {
+      await createProductMutation.mutateAsync(data);
+      toast.success(`Product "${data.name}" created successfully`);
+      void stockQuery.refetch();
+    } catch (error) {
+      toast.error(describeRequestError(error) || "Failed to create product");
+      throw error;
+    }
+  };
+
+  const handleReceiveStock = async (data: IReceiveBatchRequest) => {
+    const branchToUse = activeBranchId ?? membership?.branch_id;
+    if (!branchToUse) {
+      toast.error("Please select a branch to receive stock");
+      return;
+    }
+    try {
+      await receiveBatchMutation.mutateAsync({
+        ...data,
+        branch_id: branchToUse,
+      });
+      toast.success(`Batch ${data.batch_no} received into stock successfully`);
+      void batchesQuery.refetch();
+      void stockQuery.refetch();
+    } catch (error) {
+      toast.error(describeRequestError(error) || "Failed to receive stock batch");
+      throw error;
+    }
+  };
+
+  const handleAdjustStock = async (data: IAdjustStockRequest) => {
+    const branchToUse = activeBranchId ?? membership?.branch_id;
+    if (!branchToUse) {
+      toast.error("Please select a branch to adjust stock");
+      return;
+    }
+    try {
+      await adjustMutation.mutateAsync({
+        ...data,
+        branch_id: branchToUse,
+      });
+      toast.success("Stock adjustment recorded successfully");
+      void stockQuery.refetch();
+      void batchesQuery.refetch();
+    } catch (error) {
+      toast.error(describeRequestError(error) || "Failed to record stock adjustment");
+      throw error;
+    }
+  };
+
   const handleSubmitCount = (counts: { id: string; counted: number; variance: number }[]) => {
     if (counts.length === 0) return;
-    const branchToUse = branchId && branchId !== "all" ? branchId : membership?.branch_id;
+    const branchToUse = activeBranchId ?? membership?.branch_id;
     if (!branchToUse) {
       toast.success("Stock count submitted for review");
       return;
@@ -67,7 +129,10 @@ export default function InventoryPage() {
         }),
       ),
     )
-      .then(() => toast.success("Stock count adjustments recorded successfully"))
+      .then(() => {
+        toast.success("Stock count adjustments recorded successfully");
+        void stockQuery.refetch();
+      })
       .catch(() => toast.error("Failed to submit stock count adjustments"));
   };
 
@@ -77,11 +142,13 @@ export default function InventoryPage() {
       items={items}
       batches={batches}
       isLoading={stockQuery.isLoading || batchesQuery.isLoading}
-      onAddProduct={() => toast.info("Opening product catalogue")}
-      onReceiveStock={() => toast.info("Stock receive form ready")}
-      onAdjustStock={() => toast.info("Stock adjustment form ready")}
+      onAddProduct={handleAddProduct}
+      isAddingProduct={createProductMutation.isPending}
+      onReceiveStock={handleReceiveStock}
+      isReceivingStock={receiveBatchMutation.isPending}
+      onAdjustStockSubmit={handleAdjustStock}
+      isAdjustingStock={adjustMutation.isPending}
       onSubmitCount={handleSubmitCount}
     />
   );
 }
-

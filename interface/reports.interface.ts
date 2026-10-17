@@ -5,6 +5,7 @@
 
 export interface IDailySalesReportItem {
   date: string;
+  branch_id?: string | null;
   sales_count: number;
   gross_sales_minor: number;
   discount_minor: number;

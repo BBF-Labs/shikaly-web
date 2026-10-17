@@ -5,8 +5,13 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { SalesHistoryView } from "@/components/dashboard";
-import { useHeldCartsQuery, useResumeCartMutation, useSendReceiptMutation } from "@/hooks/use-pos-sell";
-import { ROUTES } from "@/lib";
+import {
+  useHeldCartsQuery,
+  useReceiptPdfMutation,
+  useResumeCartMutation,
+  useSendReceiptMutation,
+} from "@/hooks/use-pos-sell";
+import { describeRequestError, downloadReceiptBlob, ROUTES } from "@/lib";
 
 export default function SalesPage() {
   return (
@@ -21,6 +26,7 @@ function SalesPageContent() {
   const heldCartsQuery = useHeldCartsQuery();
   const sendReceiptMutation = useSendReceiptMutation();
   const resumeCartMutation = useResumeCartMutation();
+  const receiptPdfMutation = useReceiptPdfMutation();
 
   const heldCarts = useMemo(() => {
     if (!heldCartsQuery.data || heldCartsQuery.data.length === 0) return undefined;
@@ -46,6 +52,16 @@ function SalesPageContent() {
     }
   };
 
+  const handleDownloadReceiptPdf = async (receiptNumber: string) => {
+    try {
+      const blob = await receiptPdfMutation.mutateAsync(receiptNumber);
+      downloadReceiptBlob(blob, `receipt-${receiptNumber}.pdf`);
+      toast.success(`Receipt ${receiptNumber} PDF downloaded`);
+    } catch (error) {
+      toast.error(describeRequestError(error));
+    }
+  };
+
   const handleResumeHeldCart = async (cartId: string) => {
     try {
       await resumeCartMutation.mutateAsync(cartId);
@@ -60,6 +76,8 @@ function SalesPageContent() {
       heldCarts={heldCarts}
       onNewSale={() => router.push(ROUTES.POS)}
       onResendReceipt={handleResendReceipt}
+      onDownloadReceiptPdf={handleDownloadReceiptPdf}
+      isDownloadingReceiptPdf={receiptPdfMutation.isPending}
       onResumeHeldCart={handleResumeHeldCart}
     />
   );

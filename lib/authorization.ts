@@ -191,3 +191,55 @@ export function effectiveScopeParams(
   }
   return params;
 }
+
+/**
+ * Evaluates whether the user holds genuine Platform Administrator authorities.
+ * Strictly verifies that the user holds an active authority scoped globally at the platform
+ * level (no business or branch binding) with a platform or system role.
+ */
+export function isPlatformOrSystemAdmin(
+  target?: { authorities?: IAuthority[] | null } | IAuthority[] | null,
+): boolean {
+  if (!target) return false;
+
+  const authorities = Array.isArray(target) ? target : target.authorities;
+  if (!authorities || authorities.length === 0) {
+    return false;
+  }
+
+  return authorities.some((authority) => {
+    const isPlatformScope =
+      authority.scope?.business_id === null &&
+      authority.scope?.branch_id === null;
+
+    if (!isPlatformScope) {
+      return false;
+    }
+
+    const roleName = (authority.role ?? "").toLowerCase();
+    return (
+      roleName.includes("platform") ||
+      roleName.includes("system")
+    );
+  });
+}
+
+/**
+ * Evaluates whether the caller holds an administrative or ownership role within a business tenant.
+ * Business admins must always route to the business portal and merchant dashboard, never the platform console.
+ */
+export function isBusinessAdmin(authorities?: IAuthority[] | null): boolean {
+  if (!authorities || authorities.length === 0) return false;
+
+  return authorities.some((authority) => {
+    if (!authority.scope?.business_id) return false;
+    const roleLower = (authority.role ?? "").toLowerCase();
+    return (
+      roleLower === "owner" ||
+      roleLower.includes("admin") ||
+      roleLower.includes("business administrator") ||
+      roleLower.includes("manager")
+    );
+  });
+}
+

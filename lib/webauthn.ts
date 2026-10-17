@@ -1,3 +1,4 @@
+export { browserSupportsWebAuthn } from "@simplewebauthn/browser";
 import {
   browserSupportsWebAuthn,
   startAuthentication,

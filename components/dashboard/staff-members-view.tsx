@@ -44,60 +44,27 @@ interface StaffMember {
   joinedDate: string;
 }
 
-const INITIAL_MEMBERS: StaffMember[] = [
-  {
-    id: "staff-1",
-    name: "Kwesi Boateng",
-    phone: "+233 24 123 4567",
-    email: "kwesi.b@medplus.com.gh",
-    role: "Manager",
-    branch: "Osu Main",
-    pinSet: true,
-    status: "active",
-    joinedDate: "12 Aug 2026",
-  },
-  {
-    id: "staff-2",
-    name: "Efua Asante",
-    phone: "+233 20 987 6543",
-    role: "Cashier",
-    branch: "Osu Main",
-    pinSet: true,
-    status: "active",
-    joinedDate: "01 Sep 2026",
-  },
-  {
-    id: "staff-3",
-    name: "Yaw Owusu",
-    phone: "+233 55 432 1098",
-    role: "Cashier",
-    branch: "Spintex Branch",
-    pinSet: true,
-    status: "active",
-    joinedDate: "15 Sep 2026",
-  },
-  {
-    id: "staff-4",
-    name: "Abena Mansa",
-    phone: "+233 27 555 1234",
-    role: "Stock Clerk",
-    branch: "Osu Main",
-    pinSet: false,
-    status: "invited",
-    joinedDate: "Just now",
-  },
-];
-
 export interface StaffMembersViewProps {
   currentRole?: TMembershipRole;
+  members?: StaffMember[];
   className?: string;
 }
 
-export function StaffMembersView({ currentRole = "owner", className }: StaffMembersViewProps) {
-  const [members, setMembers] = useState<StaffMember[]>(INITIAL_MEMBERS);
+export function StaffMembersView({
+  currentRole = "owner",
+  members: membersProp = [],
+  className,
+}: StaffMembersViewProps) {
+  const [members, setMembers] = useState<StaffMember[]>(membersProp);
   const [searchQuery, setSearchQuery] = useState("");
   const [branchFilter, setBranchFilter] = useState("all");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (membersProp) {
+      setMembers(membersProp);
+    }
+  }, [membersProp]);
 
   const searchInputId = useId();
 
@@ -152,6 +119,10 @@ export function StaffMembersView({ currentRole = "owner", className }: StaffMemb
   const pinsConfigured = members.filter((m) => m.pinSet).length;
   const pendingInvites = members.filter((m) => m.status === "invited").length;
 
+  const uniqueBranches = useMemo(() => {
+    return Array.from(new Set(members.map((m) => m.branch).filter(Boolean)));
+  }, [members]);
+
   return (
     <div className={cn("flex flex-col gap-6 w-full", className)}>
       {/* Toast Alert Banner */}
@@ -189,7 +160,9 @@ export function StaffMembersView({ currentRole = "owner", className }: StaffMemb
           <div className="mt-3 flex items-center gap-1.5">
             <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold bg-mint text-mint-ink">
               <Users className="size-3" aria-hidden="true" />
-              Across 2 branches
+              {uniqueBranches.length > 0
+                ? `Across ${uniqueBranches.length} ${uniqueBranches.length === 1 ? "branch" : "branches"}`
+                : "No branches assigned"}
             </span>
           </div>
         </div>
@@ -273,20 +246,16 @@ export function StaffMembersView({ currentRole = "owner", className }: StaffMemb
             >
               All branches
             </button>
-            <button
-              type="button"
-              onClick={() => setBranchFilter("Osu Main")}
-              className={cn(branchFilter === "Osu Main" && "on")}
-            >
-              Osu Main
-            </button>
-            <button
-              type="button"
-              onClick={() => setBranchFilter("Spintex Branch")}
-              className={cn(branchFilter === "Spintex Branch" && "on")}
-            >
-              Spintex
-            </button>
+            {uniqueBranches.map((b) => (
+              <button
+                key={b}
+                type="button"
+                onClick={() => setBranchFilter(b)}
+                className={cn(branchFilter === b && "on")}
+              >
+                {b}
+              </button>
+            ))}
           </div>
 
           <Button
@@ -485,8 +454,13 @@ export function StaffMembersView({ currentRole = "owner", className }: StaffMemb
                       <SelectValue placeholder="Branch" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Osu Main">Osu Main</SelectItem>
-                      <SelectItem value="Spintex Branch">Spintex Branch</SelectItem>
+                      {uniqueBranches.length > 0 ? (
+                        uniqueBranches.map((b) => (
+                          <SelectItem key={b} value={b}>{b}</SelectItem>
+                        ))
+                      ) : (
+                        <SelectItem value="Main Branch">Main Branch</SelectItem>
+                      )}
                     </SelectContent>
                   </Select>
                 </div>

@@ -1,32 +1,50 @@
-import type { Metadata } from "next";
+"use client";
+
 import {
-  LandingHeader,
-  HeroSection,
-  PaymentBar,
-  OverviewBento,
-  IndustrySwitcher,
-  HowItWorks,
-  FeaturesSection,
-  PricingCalculator,
-  PricingSection,
   AboutSection,
   ContactSection,
+  FeaturesSection,
+  HeroSection,
   HeroicCTA,
-  WhatsAppPill,
+  HowItWorks,
+  IndustrySwitcher,
   LandingFooter,
+  LandingHeader,
+  OverviewBento,
+  PaymentBar,
+  PricingCalculator,
+  PricingSection,
+  WhatsAppPill,
 } from "@/components/landing";
-
-export const metadata: Metadata = {
-  title: "Shikaly — Sell more. Worry less. Grow every day.",
-  description:
-    "One simple app for your sales, stock and money. It keeps working when the internet goes off, and tells you what's happening in every shop.",
-};
+import { useIsHydrated } from "@/hooks/use-is-hydrated";
+import { useProfileQuery } from "@/hooks/use-profile";
+import { useSubscriptionPlansQuery } from "@/hooks/use-subscriptions";
+import { FALLBACK_SUBSCRIPTION_PLANS, useAuthStore } from "@/lib";
 
 export default function LandingPage() {
+  const hydrated = useIsHydrated();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const clearAuth = useAuthStore((state) => state.clearAuth);
+  const subscriptionPlans = useSubscriptionPlansQuery();
+  const signedIn = hydrated && isAuthenticated;
+  const profileQuery = useProfileQuery(signedIn);
+  const user = profileQuery.data
+    ? { name: profileQuery.data.name, email: profileQuery.data.email }
+    : null;
+
+  const plans =
+    subscriptionPlans.data && subscriptionPlans.data.length >= 3
+      ? subscriptionPlans.data
+      : FALLBACK_SUBSCRIPTION_PLANS;
+
   return (
     <div className="relative min-h-screen bg-[#FAF7F2] text-[#141514] selection:bg-[#EA580C]/20 selection:text-[#EA580C] font-sans antialiased">
       {/* Navigation Bar */}
-      <LandingHeader />
+      <LandingHeader
+        isAuthenticated={signedIn}
+        user={user}
+        onSignOut={clearAuth}
+      />
 
       <main>
         {/* 1. Hero & Interactive Offline Till Simulator */}
@@ -50,8 +68,8 @@ export default function LandingPage() {
         {/* 7. Transparent Fee Math & Turnover Calculator */}
         <PricingCalculator />
 
-        {/* 8. Pricing Section (Pilot, Business, Enterprise) */}
-        <PricingSection />
+        {/* 8. Commercial Plans (Flex, Starter, Growth, Scale, Enterprise) */}
+        <PricingSection plans={plans} />
 
         {/* 9. Ghanaian Compliance Guarantees & Promises */}
         <AboutSection />

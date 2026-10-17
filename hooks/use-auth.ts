@@ -8,6 +8,8 @@ import {
   loginRequest,
   mfaChallengeRequest,
   mfaPasskeyOptionsRequest,
+  passkeyLoginRequest,
+  passkeyOptionsRequest,
   registerRequest,
   sendVerificationRequest,
 } from "@/services/auth.service";
@@ -35,6 +37,14 @@ export function useMfaChallengeMutation() {
 /** Fetches the passkey options for a pending login's MFA ticket. */
 export function useMfaPasskeyOptionsMutation() {
   return useMutation({ mutationFn: mfaPasskeyOptionsRequest });
+}
+
+export function usePasskeyOptionsMutation() {
+  return useMutation({ mutationFn: passkeyOptionsRequest });
+}
+
+export function usePasskeyLoginMutation() {
+  return useMutation({ mutationFn: passkeyLoginRequest });
 }
 
 /** Sends (or resends) the sign-up confirmation code. */

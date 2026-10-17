@@ -1,6 +1,7 @@
 import { LoaderCircle, PackageCheck, PackageSearch, Plus, ScanLine } from "lucide-react";
 
-import { FormField, NoticeBanner, PillButton } from "@/components/auth";
+import { FormField, NoticeBanner } from "@/components/auth";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -56,7 +57,7 @@ export function ScanResultDialog({
 }: ScanResultDialogProps) {
   return (
     <LabelDialog open={open} onClose={onClose} title="Scanned barcode">
-      <p className="rounded-xl bg-sand px-3.5 py-2.5 text-center font-mono text-lg font-semibold tracking-wider">
+      <p className="rounded-[12px] border-[1.5px] border-border bg-stone-50 px-3.5 py-2.5 text-center font-mono text-lg font-semibold tracking-wider dark:border-border dark:bg-muted/30">
         {code}
       </p>
 
@@ -69,7 +70,7 @@ export function ScanResultDialog({
 
       {state === "found" && product && (
         <div className="mt-5 flex flex-col gap-4">
-          <div className="flex items-start gap-3 rounded-2xl bg-mint p-4 text-mint-ink">
+          <div className="flex items-start gap-3 rounded-[12px] border border-mint-ink/20 bg-mint p-4 text-mint-ink">
             <PackageCheck className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
             <div className="min-w-0">
               <p className="font-semibold">{product.name}</p>
@@ -80,19 +81,21 @@ export function ScanResultDialog({
             </div>
           </div>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <PillButton variant="outline" size="md" className="sm:w-auto" icon={<ScanLine aria-hidden="true" />} onClick={onScanAgain}>
-              Scan another
-            </PillButton>
-            <PillButton size="md" className="sm:w-auto" icon={<Plus aria-hidden="true" />} onClick={() => onAddToLabels(product)}>
-              Add to labels
-            </PillButton>
+            <Button variant="outline" size="sm" className="sm:w-auto" onClick={onScanAgain}>
+              <ScanLine className="size-4" aria-hidden="true" />
+              <span>Scan another</span>
+            </Button>
+            <Button variant="forest" size="sm" className="sm:w-auto" onClick={() => onAddToLabels(product)}>
+              <Plus className="size-4" aria-hidden="true" />
+              <span>Add to labels</span>
+            </Button>
           </div>
         </div>
       )}
 
       {state === "missing" && (
         <div className="mt-5 flex flex-col gap-4">
-          <div className="flex items-start gap-3 rounded-2xl bg-ember-soft/60 p-4">
+          <div className="flex items-start gap-3 rounded-[12px] border border-ember/25 bg-ember-soft/40 p-4">
             <PackageSearch className="mt-0.5 size-5 shrink-0 text-ember" aria-hidden="true" />
             <p className="text-sm leading-relaxed">
               <span className="font-semibold">No product has this barcode yet.</span> If it&apos;s the
@@ -124,18 +127,19 @@ export function ScanResultDialog({
                 </NoticeBanner>
               )}
               <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                <PillButton variant="outline" size="md" className="sm:w-auto" icon={<ScanLine aria-hidden="true" />} onClick={onScanAgain}>
-                  Scan again
-                </PillButton>
-                <PillButton
-                  size="md"
+                <Button variant="outline" size="sm" className="sm:w-auto" onClick={onScanAgain}>
+                  <ScanLine className="size-4" aria-hidden="true" />
+                  <span>Scan again</span>
+                </Button>
+                <Button
+                  variant="forest"
+                  size="sm"
                   className="sm:w-auto"
-                  pending={attachPending}
-                  disabled={!attachProductId}
+                  disabled={!attachProductId || attachPending}
                   onClick={onAttach}
                 >
-                  Attach barcode
-                </PillButton>
+                  {attachPending ? "Attaching…" : "Attach barcode"}
+                </Button>
               </div>
             </>
           ) : (
@@ -149,9 +153,10 @@ export function ScanResultDialog({
           <NoticeBanner live title="Couldn't look that up">
             {errorMessage}
           </NoticeBanner>
-          <PillButton variant="outline" size="md" icon={<ScanLine aria-hidden="true" />} onClick={onScanAgain}>
-            Scan again
-          </PillButton>
+          <Button variant="outline" size="sm" onClick={onScanAgain}>
+            <ScanLine className="size-4" aria-hidden="true" />
+            <span>Scan again</span>
+          </Button>
         </div>
       )}
     </LabelDialog>

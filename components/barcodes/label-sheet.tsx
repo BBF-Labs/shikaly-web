@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 
+import { Button } from "@/components/ui/button";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import type { ILabelProduct } from "@/interface";
 import { labelsPerPage, type ILabelLayout, type TLabelPage } from "@/lib";
@@ -140,31 +141,33 @@ export function LabelSheet({ pages, layout, businessName, previewPageLimit, clas
                   Sheet {safeSheetIndex + 1} of {pages.length}
                 </span>
                 <div className="flex items-center gap-1">
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="xs"
                     disabled={safeSheetIndex === 0}
                     onClick={() => setSheetIndex((prev) => Math.max(0, prev - 1))}
                     aria-label="Previous sheet"
-                    className="pressable inline-flex h-7 items-center gap-1 rounded-md bg-white px-2 text-xs font-semibold text-charcoal shadow-2xs ring-1 ring-charcoal/10 disabled:opacity-40"
                   >
                     <ChevronLeft className="size-3.5" aria-hidden="true" />
-                    Prev
-                  </button>
-                  <button
+                    <span>Prev</span>
+                  </Button>
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="xs"
                     disabled={safeSheetIndex >= pages.length - 1}
                     onClick={() => setSheetIndex((prev) => Math.min(pages.length - 1, prev + 1))}
                     aria-label="Next sheet"
-                    className="pressable inline-flex h-7 items-center gap-1 rounded-md bg-white px-2 text-xs font-semibold text-charcoal shadow-2xs ring-1 ring-charcoal/10 disabled:opacity-40"
                   >
-                    Next
+                    <span>Next</span>
                     <ChevronRight className="size-3.5" aria-hidden="true" />
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
 
-            <div className="mx-auto w-full max-w-2xl rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-charcoal/10 sm:p-4">
+            <div className="mx-auto w-full max-w-2xl rounded-[14px] border-[1.5px] border-border bg-white p-3.5 shadow-sm dark:border-border dark:bg-card sm:p-4">
               <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                 {Array.from({ length: labelsPerPage(layout) }, (_, index) => {
                   const product = currentPage[index] ?? null;

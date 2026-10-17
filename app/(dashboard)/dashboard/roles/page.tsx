@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useAdminRolesQuery } from "@/hooks/use-admin";
 import { ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 
@@ -46,7 +47,7 @@ export const INITIAL_ROLES: RoleRecord[] = [
     description: "Complete unrestricted business authority, ownership transfers, and compliance verification.",
     scope: "business",
     isSystem: true,
-    userCount: 1,
+    userCount: 0,
     permissions: ["*"],
     capabilitiesPreview: ["Full Authority", "Payouts & Settlements", "Compliance Filing", "System Overrides"],
   },
@@ -56,7 +57,7 @@ export const INITIAL_ROLES: RoleRecord[] = [
     description: "Operations lead with full access across all branches, settlements, and staff settings.",
     scope: "business",
     isSystem: true,
-    userCount: 1,
+    userCount: 0,
     permissions: ["pos.*", "inventory.*", "staff.*", "financials.*"],
     capabilitiesPreview: ["Multi-Branch Mgmt", "Staff Allocation", "FEFO Inventory", "Sales Reports"],
   },
@@ -66,7 +67,7 @@ export const INITIAL_ROLES: RoleRecord[] = [
     description: "Branch manager overseeing cashier shifts, blind cash-ups, inventory, and refunds.",
     scope: "branch",
     isSystem: true,
-    userCount: 1,
+    userCount: 0,
     permissions: [
       "pos.sell",
       "pos.discounts",
@@ -88,7 +89,7 @@ export const INITIAL_ROLES: RoleRecord[] = [
     description: "Register operator running the POS till, scanning barcodes, and float reconciliation.",
     scope: "branch",
     isSystem: true,
-    userCount: 2,
+    userCount: 0,
     permissions: ["pos.sell", "inventory.view"],
     capabilitiesPreview: ["Point of Sale Checkout", "Barcode Scanning", "Shift Float Cash-Up"],
   },
@@ -98,13 +99,14 @@ export const INITIAL_ROLES: RoleRecord[] = [
     description: "Receiving clerk handling supplier deliveries, batch expiries, and barcode printing.",
     scope: "branch",
     isSystem: true,
-    userCount: 1,
+    userCount: 0,
     permissions: ["inventory.view", "inventory.manage", "inventory.labels"],
     capabilitiesPreview: ["Receive Stock", "Expiry Tracking", "Sticky Label Printing"],
   },
 ];
 
 export default function RolesPage() {
+  const adminRolesQuery = useAdminRolesQuery();
   const [roles, setRoles] = useState<RoleRecord[]>(INITIAL_ROLES);
   const [searchQuery, setSearchQuery] = useState("");
   const [scopeFilter, setScopeFilter] = useState<"all" | "business" | "branch">("all");

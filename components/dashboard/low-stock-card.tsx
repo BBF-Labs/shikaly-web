@@ -1,25 +1,29 @@
 "use client";
-
-import { useState } from "react";
+ 
+import { useEffect, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { RestockDialog, type ILowStockItem } from "./restock-dialog";
 
 export interface LowStockCardProps {
-  items: ILowStockItem[];
+  items?: ILowStockItem[];
   onViewInventory?: () => void;
   className?: string;
 }
 
 export function LowStockCard({
-  items: initialItems,
+  items: initialItems = [],
   onViewInventory,
   className,
 }: LowStockCardProps) {
   const [items, setItems] = useState<ILowStockItem[]>(initialItems);
   const [activeItem, setActiveItem] = useState<ILowStockItem | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+
+  useEffect(() => {
+    setItems(initialItems);
+  }, [initialItems]);
 
   const handleOpenRestock = (item: ILowStockItem) => {
     setActiveItem(item);
@@ -75,37 +79,45 @@ export function LowStockCard({
               </tr>
             </thead>
             <tbody className="divide-y divide-stone/10">
-              {items.map((item) => (
-                <tr key={item.id} className="hover:bg-sand/40">
-                  <td className="py-3 pr-3 font-medium text-charcoal">
-                    {item.name}
-                    {item.isFefo && (
-                      <span className="ml-1.5 inline-flex items-center rounded-md bg-sand px-1.5 py-0.5 text-[0.625rem] font-bold text-stone">
-                        FEFO
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-3 px-3 font-mono text-xs text-stone">{item.sku}</td>
-                  <td className="py-3 px-3 font-bold text-red-600 tabular-nums">{item.onHand}</td>
-                  <td className="py-3 px-3 text-stone tabular-nums">{item.reorderAt}</td>
-                  <td className="py-3 pl-3 text-right">
-                    {item.requested ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-mint px-2.5 py-1 text-xs font-bold text-mint-ink">
-                        <Check className="size-3.5" aria-hidden="true" />
-                        Requested
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => handleOpenRestock(item)}
-                        className="rounded-lg border border-stone/30 bg-white px-2.5 py-1 text-xs font-bold text-charcoal hover:bg-sand"
-                      >
-                        Create restock request
-                      </button>
-                    )}
+              {items.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="py-6 text-center text-xs text-stone italic">
+                    No items currently running low on stock.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                items.map((item) => (
+                  <tr key={item.id} className="hover:bg-sand/40">
+                    <td className="py-3 pr-3 font-medium text-charcoal">
+                      {item.name}
+                      {item.isFefo && (
+                        <span className="ml-1.5 inline-flex items-center rounded-md bg-sand px-1.5 py-0.5 text-[0.625rem] font-bold text-stone">
+                          FEFO
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3 px-3 font-mono text-xs text-stone">{item.sku}</td>
+                    <td className="py-3 px-3 font-bold text-red-600 tabular-nums">{item.onHand}</td>
+                    <td className="py-3 px-3 text-stone tabular-nums">{item.reorderAt}</td>
+                    <td className="py-3 pl-3 text-right">
+                      {item.requested ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-mint px-2.5 py-1 text-xs font-bold text-mint-ink">
+                          <Check className="size-3.5" aria-hidden="true" />
+                          Requested
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenRestock(item)}
+                          className="rounded-lg border border-stone/30 bg-white px-2.5 py-1 text-xs font-bold text-charcoal hover:bg-sand"
+                        >
+                          Create restock request
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

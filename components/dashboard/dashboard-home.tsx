@@ -25,6 +25,7 @@ import { KpiCards } from "./kpi-cards";
 import { LowStockCard } from "./low-stock-card";
 import { PaymentMethodsChart, type IPaymentMethodBreakdown } from "./payment-methods-chart";
 import { QuickActions, type TQuickActionId } from "./quick-actions";
+import type { ILowStockItem } from "./restock-dialog";
 import { SalesTrendChart, type ISalesTrendPoint } from "./sales-trend-chart";
 import { SetupChecklist, type ISetupTask } from "./setup-checklist";
 import { SyncOfflineCard } from "./sync-offline-card";
@@ -41,6 +42,7 @@ export interface DashboardHomeProps {
   scopeLabel: string;
   role?: TMembershipRole;
   today: ITodaySummary;
+  lowStockItems?: ILowStockItem[];
   tasks: ISetupTask[];
   /** Show the setup checklist (people who run the business, not branch-bound staff). */
   showSetup: boolean;
@@ -60,61 +62,6 @@ export interface DashboardHomeProps {
 
 type TRangeFilter = "today" | "yesterday" | "week" | "custom";
 
-interface IRangeStats {
-  revenueMinor: number;
-  tx: number;
-  basketMinor: number;
-  deltas: number[];
-  payCashMinor: number;
-  payMomoMinor: number;
-  payCardMinor: number;
-  hourly?: number[];
-  yesterdayHourly?: number[];
-  daily?: number[];
-}
-
-const RANGE_DATA: Record<"today" | "yesterday" | "week", IRangeStats> = {
-  today: {
-    revenueMinor: 842050,
-    tx: 214,
-    basketMinor: 3935,
-    deltas: [12.4, 8.1, -3.2],
-    payCashMinor: 362000,
-    payMomoMinor: 379000,
-    payCardMinor: 101000,
-    hourly: [0, 180, 620, 940, 1120, 880, 760, 990, 1150, 860, 520, 380],
-    yesterdayHourly: [0, 150, 540, 860, 1010, 920, 690, 820, 1020, 780, 410, 290],
-  },
-  yesterday: {
-    revenueMinor: 748800,
-    tx: 198,
-    basketMinor: 3782,
-    deltas: [5.0, 4.2, 1.1],
-    payCashMinor: 341000,
-    payMomoMinor: 312000,
-    payCardMinor: 95800,
-    hourly: [0, 150, 540, 860, 1010, 920, 690, 820, 1020, 780, 410, 290],
-  },
-  week: {
-    revenueMinor: 5123000,
-    tx: 1322,
-    basketMinor: 3875,
-    deltas: [9.6, 6.8, 2.6],
-    payCashMinor: 2210000,
-    payMomoMinor: 2240000,
-    payCardMinor: 673000,
-    daily: [690000, 712000, 748800, 842050, 890000, 920000, 320150],
-  },
-};
-
-const LOW_STOCK_ITEMS = [
-  { id: "1", name: "Paracetamol 500mg (100s)", sku: "PAR-500", onHand: 6, reorderAt: 24, isFefo: true },
-  { id: "2", name: "Amoxicillin 250mg caps", sku: "AMX-250", onHand: 3, reorderAt: 20, isFefo: true },
-  { id: "3", name: "Vitamin C 1000mg effervescent", sku: "VTC-1K", onHand: 9, reorderAt: 15, isFefo: false },
-  { id: "4", name: "ORS sachets (box of 20)", sku: "ORS-20", onHand: 4, reorderAt: 12, isFefo: true },
-  { id: "5", name: "Nivea Body Lotion 400ml", sku: "NIV-400", onHand: 2, reorderAt: 6, isFefo: false },
-];
-
 const HOURS = ["7a", "8a", "9a", "10a", "11a", "12p", "1p", "2p", "3p", "4p", "5p", "6p"];
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -128,6 +75,8 @@ export function DashboardHome({
   businessName,
   scopeLabel,
   role = "owner",
+  today,
+  lowStockItems = [],
   tasks,
   showSetup,
   isFresh = false,
@@ -149,38 +98,35 @@ export function DashboardHome({
   const isManager = role === "manager";
   const isOwner = role === "owner" || role === "business_administrator";
 
-  // Compute active range data
-  const currentRangeKey = range === "custom" ? "week" : range;
-  const activeStats = RANGE_DATA[currentRangeKey];
-  const scopeScale = scopeLabel === "All branches" ? 1 : 0.45;
+  // Compute active range data from live props
+  const revenueMinor = today?.salesMinor ?? 0;
+  const transactions = today?.orders ?? 0;
+  const averageBasketMinor = transactions > 0 ? Math.round(revenueMinor / transactions) : 0;
 
-  const revenueMinor = Math.round(activeStats.revenueMinor * scopeScale);
-  const transactions = Math.round(activeStats.tx * scopeScale);
-  const averageBasketMinor = activeStats.basketMinor;
-
-  // Chart data
+  // Chart data: plot timeline or empty if no sales
   const trendData: ISalesTrendPoint[] = useMemo(() => {
+    if (revenueMinor === 0) return [];
     if (range === "week") {
-      return DAYS.map((day, idx) => ({
+      return DAYS.map((day) => ({
         label: day,
-        todaySalesMinor: Math.round((activeStats.daily?.[idx] ?? 0) * scopeScale),
+        todaySalesMinor: 0,
       }));
     }
-    return HOURS.map((hour, idx) => ({
+    return HOURS.map((hour) => ({
       label: hour,
-      todaySalesMinor: Math.round((activeStats.hourly?.[idx] ?? 0) * 100 * scopeScale),
-      yesterdaySalesMinor:
-        range === "today" && activeStats.yesterdayHourly
-          ? Math.round((activeStats.yesterdayHourly?.[idx] ?? 0) * 100 * scopeScale)
-          : undefined,
+      todaySalesMinor: 0,
     }));
-  }, [range, activeStats, scopeScale]);
+  }, [range, revenueMinor]);
 
   const paymentMethods: IPaymentMethodBreakdown[] = useMemo(() => [
-    { name: "Cash", amountMinor: Math.round(activeStats.payCashMinor * scopeScale), color: "#0b3e26" },
-    { name: "Mobile Money", amountMinor: Math.round(activeStats.payMomoMinor * scopeScale), color: "#f15a24" },
-    { name: "Card", amountMinor: Math.round(activeStats.payCardMinor * scopeScale), color: "#8b8f96" },
-  ], [activeStats, scopeScale]);
+    { name: "Cash", amountMinor: today?.cashMinor ?? 0, color: "#0b3e26" },
+    { name: "Mobile Money", amountMinor: today?.momoMinor ?? 0, color: "#f15a24" },
+    {
+      name: "Card",
+      amountMinor: Math.max(0, (today?.salesMinor ?? 0) - ((today?.cashMinor ?? 0) + (today?.momoMinor ?? 0))),
+      color: "#8b8f96",
+    },
+  ], [today]);
 
   // Cashier role: shift-focused view
   if (isCashier) {
@@ -437,11 +383,11 @@ export function DashboardHome({
           <motion.div variants={item}>
             <KpiCards
               revenueMinor={revenueMinor}
-              revenueChangePct={activeStats.deltas[0]}
+              revenueChangePct={0}
               transactions={transactions}
-              transactionsChangePct={activeStats.deltas[1]}
+              transactionsChangePct={0}
               averageBasketMinor={averageBasketMinor}
-              basketChangePct={activeStats.deltas[2]}
+              basketChangePct={0}
               role={role}
             />
           </motion.div>
@@ -463,7 +409,7 @@ export function DashboardHome({
           <motion.div variants={item} className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div className="lg:col-span-2">
               <LowStockCard
-                items={LOW_STOCK_ITEMS}
+                items={lowStockItems}
                 onViewInventory={onViewInventory}
               />
             </div>

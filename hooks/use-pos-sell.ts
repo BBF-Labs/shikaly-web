@@ -8,6 +8,7 @@ import {
   checkoutRequest,
   getCurrentShiftRequest,
   getProductByBarcodeRequest,
+  getReceiptPdfRequest,
   getReceiptRequest,
   holdCartRequest,
   listHeldCartsRequest,
@@ -121,6 +122,11 @@ export function useReceiptQuery(receipt: string) {
 /** Sends a receipt by SMS or WhatsApp from Shikaly's own number. */
 export function useSendReceiptMutation() {
   return useMutation({ mutationFn: sendReceiptRequest });
+}
+
+/** Downloads or streams the printable PDF of a receipt. */
+export function useReceiptPdfMutation() {
+  return useMutation({ mutationFn: getReceiptPdfRequest });
 }
 
 /** Refunds lines from a past sale. */

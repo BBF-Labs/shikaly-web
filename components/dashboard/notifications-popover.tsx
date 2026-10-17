@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Bell,
@@ -29,50 +29,9 @@ export interface NotificationItem {
   read?: boolean;
 }
 
-const DEFAULT_NOTIFICATIONS: NotificationItem[] = [
-  {
-    id: "notif-cash-momo",
-    title: "Cash & MoMo are live",
-    description:
-      "Card payouts switch on once your business is verified. Cash and Mobile Money collections are active and ready to use.",
-    category: "payments",
-    badge: "Live",
-    badgeTone: "ok",
-    actionHref: ROUTES.PAYOUTS,
-    actionLabel: "View payouts & verification",
-    timestamp: "Active",
-    read: false,
-  },
-  {
-    id: "notif-low-stock",
-    title: "5 items running low",
-    description:
-      "Selected inventory items in your active branch have reached or fallen below their reorder threshold.",
-    category: "inventory",
-    badge: "Stock",
-    badgeTone: "warn",
-    actionHref: ROUTES.INVENTORY,
-    actionLabel: "Review stock levels",
-    timestamp: "10m ago",
-    read: false,
-  },
-  {
-    id: "notif-shift-reports",
-    title: "Shift variance & registers",
-    description:
-      "Cashier shifts, opening floats and end-of-day balances are synced and ready for manager review.",
-    category: "sales",
-    badge: "POS",
-    badgeTone: "neutral",
-    actionHref: ROUTES.SALES,
-    actionLabel: "View sales & receipts",
-    timestamp: "1h ago",
-    read: false,
-  },
-];
-
 export interface NotificationsPopoverProps {
   className?: string;
+  items?: NotificationItem[];
   onNotificationClick?: (item: NotificationItem) => void;
 }
 
@@ -82,10 +41,15 @@ export interface NotificationsPopoverProps {
  */
 export function NotificationsPopover({
   className,
+  items: initialItems = [],
   onNotificationClick,
 }: NotificationsPopoverProps) {
   const [open, setOpen] = useState(false);
-  const [items, setItems] = useState<NotificationItem[]>(DEFAULT_NOTIFICATIONS);
+  const [items, setItems] = useState<NotificationItem[]>(initialItems);
+
+  useEffect(() => {
+    setItems(initialItems);
+  }, [initialItems]);
 
   const unreadCount = items.filter((i) => !i.read).length;
 
@@ -148,69 +112,75 @@ export function NotificationsPopover({
 
         {/* Notification items list */}
         <div className="max-h-[22rem] divide-y divide-[#f1eee8] overflow-y-auto">
-          {items.map((item) => {
-            const isCashMoMo = item.id === "notif-cash-momo";
-            return (
-              <div
-                key={item.id}
-                onClick={() => handleItemClick(item)}
-                className={cn(
-                  "group flex flex-col gap-1.5 p-3.5 transition-colors cursor-pointer",
-                  item.read ? "bg-white hover:bg-[#faf7f2]" : "bg-[#faf7f2]/60 hover:bg-[#faf7f2]",
-                  isCashMoMo && "bg-[#f0faf4]/40 hover:bg-[#f0faf4]",
-                )}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    {/* Status Dot */}
-                    {isCashMoMo ? (
-                      <span className="size-2 shrink-0 rounded-full bg-[#1d7a4c]" aria-hidden="true" />
-                    ) : item.badgeTone === "warn" ? (
-                      <span className="size-2 shrink-0 rounded-full bg-[#f15a24]" aria-hidden="true" />
-                    ) : (
-                      <span className="size-2 shrink-0 rounded-full bg-[#6b7570]" aria-hidden="true" />
-                    )}
-
-                    <span className="truncate text-xs font-bold text-[#10251b]">
-                      {item.title}
-                    </span>
-
-                    <span
-                      className={cn(
-                        "chip inline-flex shrink-0 items-center rounded-full px-1.5 py-0.2 text-[0.625rem] font-bold",
-                        item.badgeTone === "ok" && "bg-[#d9f2e3] text-[#1d7a4c]",
-                        item.badgeTone === "warn" && "bg-[#fff1eb] text-[#f15a24]",
-                        item.badgeTone === "neutral" && "bg-[#f1eee8] text-[#3f4a45]",
+          {items.length === 0 ? (
+            <div className="p-6 text-center text-xs text-[#8c9490]">
+              No new notifications at this time.
+            </div>
+          ) : (
+            items.map((item) => {
+              const isCashMoMo = item.id === "notif-cash-momo";
+              return (
+                <div
+                  key={item.id}
+                  onClick={() => handleItemClick(item)}
+                  className={cn(
+                    "group flex flex-col gap-1.5 p-3.5 transition-colors cursor-pointer",
+                    item.read ? "bg-white hover:bg-[#faf7f2]" : "bg-[#faf7f2]/60 hover:bg-[#faf7f2]",
+                    isCashMoMo && "bg-[#f0faf4]/40 hover:bg-[#f0faf4]",
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      {/* Status Dot */}
+                      {isCashMoMo ? (
+                        <span className="size-2 shrink-0 rounded-full bg-[#1d7a4c]" aria-hidden="true" />
+                      ) : item.badgeTone === "warn" ? (
+                        <span className="size-2 shrink-0 rounded-full bg-[#f15a24]" aria-hidden="true" />
+                      ) : (
+                        <span className="size-2 shrink-0 rounded-full bg-[#6b7570]" aria-hidden="true" />
                       )}
-                    >
-                      {item.badge}
+
+                      <span className="truncate text-xs font-bold text-[#10251b]">
+                        {item.title}
+                      </span>
+
+                      <span
+                        className={cn(
+                          "chip inline-flex shrink-0 items-center rounded-full px-1.5 py-0.2 text-[0.625rem] font-bold",
+                          item.badgeTone === "ok" && "bg-[#d9f2e3] text-[#1d7a4c]",
+                          item.badgeTone === "warn" && "bg-[#fff1eb] text-[#f15a24]",
+                          item.badgeTone === "neutral" && "bg-[#f1eee8] text-[#3f4a45]",
+                        )}
+                      >
+                        {item.badge}
+                      </span>
+                    </div>
+
+                    <span className="shrink-0 text-[0.6875rem] text-[#8c9490]">
+                      {item.timestamp}
                     </span>
                   </div>
 
-                  <span className="shrink-0 text-[0.6875rem] text-[#8c9490]">
-                    {item.timestamp}
-                  </span>
+                  <p className="text-[0.78rem] leading-relaxed text-[#59635e]">
+                    {item.description}
+                  </p>
+
+                  {item.actionHref && (
+                    <div className="mt-0.5 flex items-center">
+                      <Link
+                        href={item.actionHref}
+                        onClick={() => setOpen(false)}
+                        className="inline-flex items-center gap-1 text-[0.72rem] font-bold text-[#10251b] hover:text-[#f15a24]"
+                      >
+                        <span>{item.actionLabel}</span>
+                        <ChevronRight className="size-3 transition-transform group-hover:translate-x-0.5" />
+                      </Link>
+                    </div>
+                  )}
                 </div>
-
-                <p className="text-[0.78rem] leading-relaxed text-[#59635e]">
-                  {item.description}
-                </p>
-
-                {item.actionHref && (
-                  <div className="mt-0.5 flex items-center">
-                    <Link
-                      href={item.actionHref}
-                      onClick={() => setOpen(false)}
-                      className="inline-flex items-center gap-1 text-[0.72rem] font-bold text-[#10251b] hover:text-[#f15a24]"
-                    >
-                      <span>{item.actionLabel}</span>
-                      <ChevronRight className="size-3 transition-transform group-hover:translate-x-0.5" />
-                    </Link>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+              );
+            })
+          )}
         </div>
 
         {/* Footer note */}

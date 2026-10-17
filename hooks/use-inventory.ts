@@ -2,13 +2,23 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import type { IReceiveStockTransferRequest } from "@/interface";
 import { queryKeys } from "@/lib";
 import {
   adjustStockRequest,
+  archiveStockLocationRequest,
+  cancelStockTransferRequest,
+  createStockLocationRequest,
+  createStockTransferOrderRequest,
+  dispatchStockTransferRequest,
   getBatchesRequest,
   getLowStockRequest,
   getStockLevelsRequest,
+  getStockLocationsRequest,
+  getStockTransferRequest,
+  getStockTransfersRequest,
   receiveBatchRequest,
+  receiveStockTransferRequest,
   transferStockRequest,
 } from "@/services/inventory.service";
 
@@ -68,3 +78,97 @@ export function useTransferStockMutation() {
     },
   });
 }
+
+/** Lists all stock locations (branch stores, standalone warehouses, quarantine). */
+export function useStockLocationsQuery(params: { branch_id?: string; active_only?: boolean } = {}) {
+  return useQuery({
+    queryKey: queryKeys.inventory.locations(params),
+    queryFn: () => getStockLocationsRequest(params),
+  });
+}
+
+/** Creates a new stock location. */
+export function useCreateStockLocationMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createStockLocationRequest,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.all });
+    },
+  });
+}
+
+/** Archives an empty stock location. */
+export function useArchiveStockLocationMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: archiveStockLocationRequest,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.all });
+    },
+  });
+}
+
+/** Lists inter-location stock transfer orders. */
+export function useStockTransfersQuery(params: { status?: string; branch_id?: string } = {}) {
+  return useQuery({
+    queryKey: queryKeys.inventory.transfers(params),
+    queryFn: () => getStockTransfersRequest(params),
+  });
+}
+
+/** Reads a single stock transfer order. */
+export function useStockTransferQuery(transferId: string, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.inventory.transfer(transferId),
+    queryFn: () => getStockTransferRequest(transferId),
+    enabled: enabled && !!transferId,
+  });
+}
+
+/** Creates an inter-location stock transfer order. */
+export function useCreateStockTransferOrderMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createStockTransferOrderRequest,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.all });
+    },
+  });
+}
+
+/** Dispatches a stock transfer into transit. */
+export function useDispatchStockTransferMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (transferId: string) => dispatchStockTransferRequest(transferId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.all });
+    },
+  });
+}
+
+/** Receives items at the destination location. */
+export function useReceiveStockTransferMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ transferId, body }: { transferId: string; body?: IReceiveStockTransferRequest }) =>
+      receiveStockTransferRequest(transferId, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.all });
+    },
+  });
+}
+
+/** Cancels an in-transit transfer and reverses deducted stock back to source. */
+export function useCancelStockTransferMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ transferId, reason }: { transferId: string; reason?: string }) =>
+      cancelStockTransferRequest(transferId, { reason }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.all });
+    },
+  });
+}
+

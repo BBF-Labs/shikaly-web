@@ -1,5 +1,6 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -9,7 +10,14 @@ import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { IBusinessMembership } from "@/interface";
-import { getErrorMessage, ROUTES, useAuthStore, useScopeStore } from "@/lib";
+import {
+  getErrorMessage,
+  handleAuthFailure,
+  isPlatformOrSystemAdmin,
+  ROUTES,
+  useAuthStore,
+  useScopeStore,
+} from "@/lib";
 
 /** Where a chosen business opens: its dashboard, or the store setup it hasn't finished. */
 function businessHome(business: IBusinessMembership) {
@@ -36,9 +44,31 @@ export default function PortalPage() {
 
   const businesses = businessesQuery.data ?? [];
 
+  const isPlatformAdmin = isPlatformOrSystemAdmin(profileQuery.data);
+
   useEffect(() => {
-    if (hydrated && !isAuthenticated) router.replace(ROUTES.SIGN_IN);
-  }, [hydrated, isAuthenticated, router]);
+    if (hydrated && !isAuthenticated) handleAuthFailure();
+  }, [hydrated, isAuthenticated]);
+
+  useEffect(() => {
+    // Platform and system administrators solely route to the platform admin console.
+    // Business administrators, owners, and merchants always proceed to the business portal.
+    if (signedIn && !profileQuery.isLoading && isPlatformAdmin) {
+      router.replace(ROUTES.ADMIN);
+    }
+  }, [signedIn, profileQuery.isLoading, isPlatformAdmin, router]);
+
+  // Prevent flash of portal UI while auth, businesses or platform admin checks are resolving
+  const isResolving = !hydrated || !isAuthenticated || businessesQuery.isLoading || profileQuery.isLoading;
+  const isRedirectingToAdmin = signedIn && !profileQuery.isLoading && isPlatformAdmin;
+
+  if (isResolving || isRedirectingToAdmin) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-sand-light dark:bg-background">
+        <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
+      </div>
+    );
+  }
 
   const handleSelect = (business: IBusinessMembership) => {
     setPendingBusinessId(business.id);

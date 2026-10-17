@@ -34,14 +34,6 @@ export interface IBusinessMembership {
   email?: string | null;
 }
 
-export interface IBranch {
-  id: string;
-  name: string;
-  is_main: boolean;
-  region: string | null;
-  digital_address: string | null;
-}
-
 /** `PUT /v1/businesses/{business}`: the sign-up's store setup step. */
 export interface IStoreSetupRequest {
   country_code: string;
@@ -62,3 +54,25 @@ export interface IStoreSetupRequest {
     digital_address: string | null;
   };
 }
+
+export interface IChecklistResponse {
+  business_id: string;
+  branch_id: string | null;
+  completed_tasks: string[];
+  view_mode: "auto" | "fresh" | "active";
+  all_completed: boolean;
+  last_updated_at: string | null;
+}
+
+export interface IUpdateChecklistPayload {
+  branch_id?: string | null;
+  completed_tasks: string[];
+  view_mode?: "auto" | "fresh" | "active";
+}
+
+export interface IToggleChecklistPayload {
+  task_id: string;
+  branch_id?: string | null;
+  done?: boolean;
+}
+

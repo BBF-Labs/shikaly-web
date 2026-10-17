@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  FileDown,
   PauseCircle,
   Play,
   Search,
@@ -44,6 +45,8 @@ export interface SalesHistoryViewProps {
   heldCarts?: IHeldCartSummary[];
   onNewSale?: () => void;
   onResendReceipt?: (receiptNumber: string) => void;
+  onDownloadReceiptPdf?: (receiptNumber: string) => void;
+  isDownloadingReceiptPdf?: boolean;
   onResumeHeldCart?: (cartId: string) => void;
 }
 
@@ -62,6 +65,8 @@ export function SalesHistoryView({
   heldCarts = [],
   onNewSale,
   onResendReceipt,
+  onDownloadReceiptPdf,
+  isDownloadingReceiptPdf = false,
   onResumeHeldCart,
 }: SalesHistoryViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
@@ -392,19 +397,35 @@ export function SalesHistoryView({
               </div>
             </div>
 
-            <div className="mt-6 flex items-center justify-between gap-2">
-              <Button
-                type="button"
-                variant="forest"
-                size="sm"
-                onClick={() => {
-                  handleResend(selectedReceipt.receiptNumber);
-                  setSelectedReceipt(null);
-                }}
-              >
-                <Send className="size-3.5" />
-                Resend Receipt
-              </Button>
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="forest"
+                  size="sm"
+                  onClick={() => {
+                    handleResend(selectedReceipt.receiptNumber);
+                    setSelectedReceipt(null);
+                  }}
+                >
+                  <Send className="size-3.5" />
+                  Resend
+                </Button>
+                {onDownloadReceiptPdf && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isDownloadingReceiptPdf}
+                    onClick={() => {
+                      onDownloadReceiptPdf(selectedReceipt.receiptNumber);
+                    }}
+                  >
+                    <FileDown className="size-3.5" />
+                    {isDownloadingReceiptPdf ? "Downloading..." : "Download PDF"}
+                  </Button>
+                )}
+              </div>
               <Button
                 type="button"
                 variant="outline"

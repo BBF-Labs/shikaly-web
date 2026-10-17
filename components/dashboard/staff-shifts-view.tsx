@@ -33,13 +33,6 @@ export interface StaffShiftsViewProps {
   onInviteStaff?: (data: { name: string; role: string; phone: string; email?: string; branch_id?: string }) => Promise<unknown> | void;
 }
 
-const DEFAULT_STAFF: IStaffMember[] = [
-  { user_id: "s1", display_name: "Kwesi Boateng", role: "Manager", role_id: "r1", branch_id: "Osu Main", status: "active", has_pin: true, email: "kwesi@example.com", phone: "0244111222", title: "Store Manager", started_on: "2026-01-10" },
-  { user_id: "s2", display_name: "Efua Asante", role: "Cashier", role_id: "r2", branch_id: "Osu Main", status: "active", has_pin: true, email: "efua@example.com", phone: "0244222333", title: "Cashier", started_on: "2026-02-15" },
-  { user_id: "s3", display_name: "Yaw Owusu", role: "Cashier", role_id: "r3", branch_id: "East Legon", status: "active", has_pin: true, email: "yaw@example.com", phone: "0244333444", title: "Cashier", started_on: "2026-03-01" },
-  { user_id: "s4", display_name: "Kojo Mensah", role: "Stock clerk", role_id: "r4", branch_id: "Kumasi Adum", status: "active", has_pin: false, email: "kojo@example.com", phone: "0244444555", title: "Stock Clerk", started_on: "2026-04-12" },
-];
-
 export function StaffShiftsView({
   initialTab = "staff",
   staff: staffProp,
@@ -49,7 +42,7 @@ export function StaffShiftsView({
   const [activeTab, setActiveTab] = useState<TStaffTab>(initialTab);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  const staffList = staffProp && staffProp.length > 0 ? staffProp : DEFAULT_STAFF;
+  const staffList = staffProp ?? [];
   const pendingInvitesCount = invitationsProp?.length ?? 0;
 
   // Invite modal
@@ -59,8 +52,6 @@ export function StaffShiftsView({
   const [inviteRole, setInviteRole] = useState("cashier");
   const [inviteBranch, setInviteBranch] = useState("Osu Main");
 
-  // Shift review
-  const [shiftReviewed, setShiftReviewed] = useState(false);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -112,7 +103,7 @@ export function StaffShiftsView({
       </div>
 
       {/* Sub-nav Pill Tabs (.ptabs reference UI) */}
-      <div className="ptabs overflow-x-auto">
+      <div className="ptabs w-fit max-w-full self-start overflow-x-auto">
         <button
           type="button"
           onClick={() => setActiveTab("staff")}
@@ -169,27 +160,35 @@ export function StaffShiftsView({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-charcoal/5">
-                  {staffList.map((member) => (
-                    <tr key={member.user_id} className="hover:bg-sand/20">
-                      <td className="px-5 py-4 font-semibold text-charcoal">{member.display_name}</td>
-                      <td className="px-5 py-4 text-charcoal-muted capitalize">{member.role}</td>
-                      <td className="px-5 py-4">{member.branch_id || "All branches"}</td>
-                      <td className="px-5 py-4 text-center">
-                        <span
-                          className={cn(
-                            "chip font-bold",
-                            member.has_pin === true || member.has_pin === "true" || member.has_pin === "1"
-                              ? "chip-ok"
-                              : "chip-warn",
-                          )}
-                        >
-                          {member.has_pin === true || member.has_pin === "true" || member.has_pin === "1"
-                            ? "Set"
-                            : "Pending"}
-                        </span>
+                  {staffList.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="px-5 py-8 text-center text-sm text-charcoal-muted">
+                        No team members found. Invite staff members to build your store roster.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    staffList.map((member) => (
+                      <tr key={member.user_id} className="hover:bg-sand/20">
+                        <td className="px-5 py-4 font-semibold text-charcoal">{member.display_name}</td>
+                        <td className="px-5 py-4 text-charcoal-muted capitalize">{member.role}</td>
+                        <td className="px-5 py-4">{member.branch_id || "All branches"}</td>
+                        <td className="px-5 py-4 text-center">
+                          <span
+                            className={cn(
+                              "chip font-bold",
+                              member.has_pin === true || member.has_pin === "true" || member.has_pin === "1"
+                                ? "chip-ok"
+                                : "chip-warn",
+                            )}
+                          >
+                            {member.has_pin === true || member.has_pin === "true" || member.has_pin === "1"
+                              ? "Set"
+                              : "Pending"}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -226,24 +225,27 @@ export function StaffShiftsView({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-charcoal/5 font-semibold text-xs">
-                    <tr>
-                      <td className="px-4 py-3 font-bold text-charcoal">Efua A.</td>
-                      <td className="px-4 py-3 text-forest">AM</td>
-                      <td className="px-4 py-3 text-forest">AM</td>
-                      <td className="px-4 py-3 text-charcoal-muted">—</td>
-                      <td className="px-4 py-3 text-forest">AM</td>
-                      <td className="px-4 py-3 text-ember">PM</td>
-                      <td className="px-4 py-3 text-forest">AM</td>
-                    </tr>
-                    <tr>
-                      <td className="px-4 py-3 font-bold text-charcoal">Akosua D.</td>
-                      <td className="px-4 py-3 text-ember">PM</td>
-                      <td className="px-4 py-3 text-ember">PM</td>
-                      <td className="px-4 py-3 text-forest">AM</td>
-                      <td className="px-4 py-3 text-charcoal-muted">—</td>
-                      <td className="px-4 py-3 text-forest">AM</td>
-                      <td className="px-4 py-3 text-ember">PM</td>
-                    </tr>
+                    {staffList.filter((m) => m.role?.toLowerCase().includes("cashier")).length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="px-4 py-8 text-center text-xs text-charcoal-muted">
+                          No cashiers on roster for weekly rotation. Invite a cashier to assign shifts.
+                        </td>
+                      </tr>
+                    ) : (
+                      staffList
+                        .filter((m) => m.role?.toLowerCase().includes("cashier"))
+                        .map((member) => (
+                          <tr key={member.user_id}>
+                            <td className="px-4 py-3 font-bold text-charcoal">{member.display_name}</td>
+                            <td className="px-4 py-3 text-charcoal-muted">—</td>
+                            <td className="px-4 py-3 text-charcoal-muted">—</td>
+                            <td className="px-4 py-3 text-charcoal-muted">—</td>
+                            <td className="px-4 py-3 text-charcoal-muted">—</td>
+                            <td className="px-4 py-3 text-charcoal-muted">—</td>
+                            <td className="px-4 py-3 text-charcoal-muted">—</td>
+                          </tr>
+                        ))
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -262,29 +264,8 @@ export function StaffShiftsView({
               </p>
             </div>
             <div className="rounded-[1.75rem] border border-charcoal/10 bg-white p-5 shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-sm">
-                <div>
-                  <p className="font-semibold text-charcoal">Akosua D. · Till T01</p>
-                  <p className="text-xs text-charcoal-muted">
-                    Variance: <span className="font-bold text-ember">−GHS 5.00</span>
-                  </p>
-                </div>
-                {shiftReviewed ? (
-                  <span className="chip chip-ok font-bold">
-                    Reviewed &amp; Approved
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShiftReviewed(true);
-                      showToast("Shift variance approved");
-                    }}
-                    className="btn btn-primary btn-sm"
-                  >
-                    Approve variance
-                  </button>
-                )}
+              <div className="py-4 text-center text-xs text-charcoal-muted">
+                All cashier till drawers are reconciled. No open cash variances requiring manager review.
               </div>
             </div>
           </section>

@@ -10,6 +10,8 @@ import {
   meetsAccessRequirement,
   resolveEffectiveScope,
   effectiveScopeParams,
+  isBusinessAdmin,
+  isPlatformOrSystemAdmin,
   SCOPE_ALL_VALUE,
 } from "@/lib";
 
@@ -173,3 +175,54 @@ test.describe("resolveEffectiveScope", () => {
     });
   });
 });
+
+test.describe("isPlatformOrSystemAdmin & isBusinessAdmin separation", () => {
+  const BUSINESS_OWNER_AUTHORITY: IAuthority[] = [
+    {
+      id: "auth-owner",
+      role: "Owner",
+      scope: { business_id: "biz-uuid-1", branch_id: null },
+      permissions: ["*"],
+    },
+  ];
+
+  const BUSINESS_ADMIN_AUTHORITY: IAuthority[] = [
+    {
+      id: "auth-admin",
+      role: "Business Administrator",
+      scope: { business_id: "biz-uuid-1", branch_id: null },
+      permissions: ["admin.*", "inventory.*", "reports.*"],
+    },
+  ];
+
+  test("identifies platform / system administrator with global scope and platform role", () => {
+    expect(isPlatformOrSystemAdmin(PLATFORM_ADMIN_AUTHORITY)).toBe(true);
+    expect(isPlatformOrSystemAdmin({ authorities: PLATFORM_ADMIN_AUTHORITY })).toBe(true);
+  });
+
+  test("rejects business owners from platform admin status even with wildcard (*) permissions", () => {
+    expect(isPlatformOrSystemAdmin(BUSINESS_OWNER_AUTHORITY)).toBe(false);
+    expect(isPlatformOrSystemAdmin({ authorities: BUSINESS_OWNER_AUTHORITY })).toBe(false);
+  });
+
+  test("rejects business administrators from platform admin status", () => {
+    expect(isPlatformOrSystemAdmin(BUSINESS_ADMIN_AUTHORITY)).toBe(false);
+    expect(isPlatformOrSystemAdmin({ authorities: BUSINESS_ADMIN_AUTHORITY })).toBe(false);
+  });
+
+  test("rejects branch staff from platform admin status", () => {
+    expect(isPlatformOrSystemAdmin(CASHIER_AUTHORITY)).toBe(false);
+    expect(isPlatformOrSystemAdmin({ authorities: CASHIER_AUTHORITY })).toBe(false);
+    expect(isPlatformOrSystemAdmin(null)).toBe(false);
+    expect(isPlatformOrSystemAdmin(undefined)).toBe(false);
+    expect(isPlatformOrSystemAdmin({ authorities: [] })).toBe(false);
+  });
+
+  test("isBusinessAdmin recognizes tenant owners and business admins", () => {
+    expect(isBusinessAdmin(BUSINESS_OWNER_AUTHORITY)).toBe(true);
+    expect(isBusinessAdmin(BUSINESS_ADMIN_AUTHORITY)).toBe(true);
+    expect(isBusinessAdmin(PLATFORM_ADMIN_AUTHORITY)).toBe(false);
+    expect(isBusinessAdmin(CASHIER_AUTHORITY)).toBe(false);
+  });
+});
+

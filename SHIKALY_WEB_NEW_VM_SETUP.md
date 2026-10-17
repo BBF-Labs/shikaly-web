@@ -241,8 +241,6 @@ Example:
 NEXT_PUBLIC_API_BASE_URL=https://dev.shikaly.com/api
 NEXT_PUBLIC_SITE_URL=https://web.shikaly.com
 
-NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
-
 # Optional GIS settings
 # NEXT_PUBLIC_GIS_PREFER_OSM=false
 # NEXT_PUBLIC_OSM_MAP_STYLE_URL=

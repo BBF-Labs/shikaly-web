@@ -5,12 +5,25 @@ import { toast } from "sonner";
 
 import { SettingsView, type TSettingsTab } from "@/components/dashboard";
 import {
+  useAuditExportMutation,
+  useAuditLogsQuery,
+  useAuditVerifyMutation,
+  useAuditVerifyQuery,
+} from "@/hooks/use-audit";
+import { useStockLocationsQuery } from "@/hooks/use-inventory";
+import {
   useBusinessSettingsQuery,
   useUpdateBusinessSettingsMutation,
 } from "@/hooks/use-settings";
-import { useBusinessesQuery } from "@/hooks/use-tenancy";
+import {
+  useChangeSubscriptionPlanMutation,
+  useCurrentSubscriptionPlanQuery,
+  useSubscriptionPlansQuery,
+} from "@/hooks/use-subscriptions";
+import { useSyncDevicesQuery } from "@/hooks/use-sync";
+import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { IBusinessSettings } from "@/interface";
-import { useScopeStore } from "@/lib";
+import { describeRequestError, useScopeStore } from "@/lib";
 
 export default function SettingsPage() {
   const businessId = useScopeStore((state) => state.businessId);
@@ -21,10 +34,26 @@ export default function SettingsPage() {
   const settingsQuery = useBusinessSettingsQuery(businessId || undefined);
   const updateSettingsMutation = useUpdateBusinessSettingsMutation();
 
+  const auditVerifyQuery = useAuditVerifyQuery(!!businessId);
+  const auditLogsQuery = useAuditLogsQuery({ per_page: 25 }, !!businessId);
+  const auditVerifyMutation = useAuditVerifyMutation();
+  const auditExportMutation = useAuditExportMutation();
+
+  const subscriptionPlans = useSubscriptionPlansQuery();
+  const currentSubscription = useCurrentSubscriptionPlanQuery(businessId || undefined);
+  const changePlanMutation = useChangeSubscriptionPlanMutation();
+  const branchesQuery = useBranchesQuery(businessId || "");
+  const locationsQuery = useStockLocationsQuery({ active_only: true });
+  const devicesQuery = useSyncDevicesQuery();
+
+  const branchCount = branchesQuery.data?.length ?? membership?.branch_count ?? 1;
+  const warehouseCount = locationsQuery.data?.filter((l) => l.kind === "warehouse").length ?? 0;
+  const deviceCount = devicesQuery.data?.length ?? 0;
+
   const [initialTab] = useState<TSettingsTab>(() => {
     if (typeof window !== "undefined") {
       const hash = window.location.hash.replace("#", "") as TSettingsTab;
-      if (["biz", "dev", "plans"].includes(hash)) {
+      if (["biz", "dev", "plans", "audit"].includes(hash)) {
         return hash;
       }
     }
@@ -47,6 +76,66 @@ export default function SettingsPage() {
     }
   };
 
+  const handleVerifyAudit = async () => {
+    try {
+      const res = await auditVerifyMutation.mutateAsync();
+      if (res.valid) {
+        toast.success(`Cryptographic hash-chain verified: ${res.total_entries} entries intact.`);
+      } else {
+        toast.error(`Audit chain integrity violation at sequence #${res.broken_seq}: ${res.reason}`);
+      }
+    } catch (error) {
+      toast.error(describeRequestError(error));
+    }
+  };
+
+  const handleExportAudit = async () => {
+    try {
+      const data = await auditExportMutation.mutateAsync({ business_id: businessId || undefined });
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `shikaly-audit-trail-${businessId || "store"}-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast.success(`Audit trail exported (${data.entries_count} entries).`);
+    } catch (error) {
+      toast.error(describeRequestError(error));
+    }
+  };
+
+  const handleChangePlan = async (planCode: string) => {
+    try {
+      await changePlanMutation.mutateAsync({
+        business_id: businessId || undefined,
+        plan_code: planCode,
+      });
+      toast.success(`Successfully switched to ${planCode.toUpperCase()} plan.`);
+    } catch (error) {
+      toast.error(describeRequestError(error));
+    }
+  };
+
+  const activePlan = subscriptionPlans.data?.find(
+    (p) => p.code === currentSubscription.data?.plan_code,
+  );
+  const maxBranches =
+    activePlan?.entitlements?.max_branches ??
+    currentSubscription.data?.branches_limit ??
+    1;
+  const maxWarehouses = activePlan?.entitlements?.max_non_branch_locations ?? 1;
+  const maxDevices =
+    (activePlan?.entitlements?.max_cloud_devices ?? 0) +
+      (activePlan?.entitlements?.max_dual_devices ?? 0) ||
+    currentSubscription.data?.devices_limit ||
+    2;
+  const offlineLeaseDays =
+    activePlan?.entitlements?.offline_lease_days ??
+    (currentSubscription.data?.grace_period_days ? 14 : 7);
+
   return (
     <SettingsView
       role={role}
@@ -55,6 +144,33 @@ export default function SettingsPage() {
       settings={settingsQuery.data}
       isLoading={settingsQuery.isLoading}
       onSaveSettings={handleSaveSettings}
+      auditVerification={auditVerifyQuery.data ?? null}
+      auditLogs={auditLogsQuery.data ?? []}
+      isVerifyingAudit={auditVerifyMutation.isPending}
+      isExportingAudit={auditExportMutation.isPending}
+      onVerifyAudit={handleVerifyAudit}
+      onExportAudit={handleExportAudit}
+      devices={devicesQuery.data ?? []}
+      plans={subscriptionPlans.data ?? []}
+      currentSubscription={currentSubscription.data ?? null}
+      isLoadingPlans={subscriptionPlans.isLoading || currentSubscription.isLoading}
+      resourceUsage={{
+        branches: {
+          current: branchCount,
+          max: maxBranches,
+        },
+        warehouses: {
+          current: warehouseCount,
+          max: maxWarehouses,
+        },
+        devices: {
+          current: deviceCount,
+          max: maxDevices,
+        },
+        offlineLeaseDays,
+      }}
+      onChangePlan={handleChangePlan}
+      isChangingPlan={changePlanMutation.isPending}
     />
   );
 }

@@ -18,7 +18,7 @@ function TabsList({ className, ...props }: TabsPrimitive.List.Props) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
-      className={cn("relative flex items-center", className)}
+      className={cn("relative inline-flex items-center w-fit max-w-full", className)}
       {...props}
     />
   );

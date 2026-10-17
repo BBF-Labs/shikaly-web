@@ -1,10 +1,12 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import { LoaderCircle } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { PasskeyEnrollModal } from "@/components/auth";
 import {
   BranchBadge,
   BranchBusinessSwitcher,
@@ -13,10 +15,22 @@ import {
   DashboardSkeleton,
 } from "@/components/dashboard";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
-import { useProfileQuery } from "@/hooks/use-profile";
+import { useProfileQuery, useRegisterPasskeyMutation } from "@/hooks/use-profile";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { IBranch, IBusinessMembership, TMembershipRole } from "@/interface";
-import { describeRequestError, ROUTES, SCOPE_ALL_VALUE, useAuthStore, useScopeStore } from "@/lib";
+import {
+  browserSupportsWebAuthn,
+  describeRequestError,
+  getItem,
+  PasskeyError,
+  ROUTES,
+  SCOPE_ALL_VALUE,
+  setItem,
+  STORAGE_KEYS,
+  useAuthStore,
+  userAgentLabel,
+  useScopeStore,
+} from "@/lib";
 
 /** Roles that work in one branch and see it as a fixed badge. */
 const BRANCH_BOUND_ROLES: TMembershipRole[] = ["cashier", "stock_clerk"];
@@ -59,9 +73,51 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const setBranchId = useScopeStore((state) => state.setBranchId);
   const resetScope = useScopeStore((state) => state.resetScope);
 
+  const [showPasskeyNudge, setShowPasskeyNudge] = useState(false);
+  const registerPasskey = useRegisterPasskeyMutation();
+
   const signedIn = hydrated && isAuthenticated;
   const businesses = useBusinessesQuery(signedIn);
   const profile = useProfileQuery(signedIn);
+
+  useEffect(() => {
+    if (!hydrated || !signedIn) return;
+    if (!profile.data || (profile.data.passkeys_count ?? 0) > 0) return;
+    if (!browserSupportsWebAuthn()) return;
+
+    const snoozedUntil = getItem<number>(STORAGE_KEYS.PASSKEY_NUDGE_SNOOZED_UNTIL);
+    if (snoozedUntil && Date.now() < snoozedUntil) return;
+
+    const timer = setTimeout(() => {
+      setShowPasskeyNudge(true);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, [hydrated, signedIn, profile.data]);
+
+  const handleEnrollPasskeyNudge = async () => {
+    try {
+      const deviceName = userAgentLabel(typeof navigator !== "undefined" ? navigator.userAgent : null);
+      await registerPasskey.mutateAsync(deviceName);
+      toast.success("Passkey saved! You can now sign in with one tap on this device.");
+      setShowPasskeyNudge(false);
+    } catch (caught) {
+      if (caught instanceof PasskeyError) {
+        if (caught.reason === "cancelled") {
+          toast.info("Passkey setup was cancelled.");
+        } else {
+          toast.error(caught.message);
+        }
+      } else {
+        toast.error("Couldn't create the passkey. You can set it up anytime in profile settings.");
+      }
+    }
+  };
+
+  const handleDismissPasskeyNudge = () => {
+    setShowPasskeyNudge(false);
+    setItem(STORAGE_KEYS.PASSKEY_NUDGE_SNOOZED_UNTIL, Date.now() + 30 * 24 * 60 * 60 * 1000);
+  };
 
   const memberships = businesses.data;
   const membership =
@@ -111,8 +167,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     );
   }
 
+  if (!signedIn || Boolean(redirectTo)) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
+      </div>
+    );
+  }
+
   const branchesSettled = branches.isError || (resolvedBranchId !== null && branchId === resolvedBranchId);
-  if (!signedIn || redirectTo || !membership || !businessInScope || !branchesSettled || profile.isPending) {
+  if (!membership || !businessInScope || !branchesSettled || profile.isPending) {
     return <DashboardSkeleton />;
   }
 
@@ -157,20 +221,35 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   );
 
   return (
-    <DashboardShell
-      businessName={membership.name}
-      canSwitchBusiness={membershipList.length > 1}
-      branchControl={branchControl}
-      sidebarBranchControl={sidebarBranchControl}
-      userName={profile.data?.name ?? "Your account"}
-      userContact={profile.data?.email ?? profile.data?.phone}
-      role={membership.role}
-      pathname={pathname}
-      onStartSelling={() => router.push(ROUTES.POS)}
-      onComingSoon={(label) => toast.info(`${label} is coming soon.`)}
-      onSignOut={handleSignOut}
-    >
-      {children}
-    </DashboardShell>
+    <>
+      <DashboardShell
+        businessName={membership.name}
+        canSwitchBusiness={membershipList.length > 1}
+        branchControl={branchControl}
+        sidebarBranchControl={sidebarBranchControl}
+        userName={profile.data?.name ?? "Your account"}
+        userContact={profile.data?.email ?? profile.data?.phone}
+        role={membership.role}
+        pathname={pathname}
+        onStartSelling={() => router.push(ROUTES.POS)}
+        onComingSoon={(label) => toast.info(`${label} is coming soon.`)}
+        onSignOut={handleSignOut}
+      >
+        {children}
+      </DashboardShell>
+      <PasskeyEnrollModal
+        open={showPasskeyNudge}
+        onOpenChange={(open) => {
+          if (!open) handleDismissPasskeyNudge();
+        }}
+        onEnroll={handleEnrollPasskeyNudge}
+        onSkip={handleDismissPasskeyNudge}
+        pending={registerPasskey.isPending}
+        title="Sign into Shikaly in one tap"
+        description="You just signed in with a password. Save a passkey on this device so you can unlock your store instantly using Face ID, Touch ID, or Windows Hello."
+        confirmText="Enable passkey"
+        cancelText="Maybe later"
+      />
+    </>
   );
 }

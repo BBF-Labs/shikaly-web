@@ -3,7 +3,8 @@
 import { CameraOff, Flashlight, FlashlightOff, LoaderCircle, Search } from "lucide-react";
 import { useState } from "react";
 
-import { FormField, PillButton, TextInput } from "@/components/auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useCameraBarcode, type TCameraScanStatus } from "@/hooks/use-camera-barcode";
 import { isPlausibleBarcode, type TBarcodeFormat } from "@/lib";
 import { cn } from "@/lib/utils";
@@ -86,22 +87,27 @@ export function CameraScanner({ onDetected, onClose }: CameraScannerProps) {
             </p>
           )}
           {torchAvailable && (
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="icon"
               onClick={() => void toggleTorch()}
               aria-pressed={torchOn}
               aria-label={torchOn ? "Turn torch off" : "Turn torch on"}
-              className="pressable absolute top-3 right-3 inline-flex size-11 items-center justify-center rounded-full bg-black/45 text-white outline-none backdrop-blur hover:bg-black/60 focus-visible:ring-4 focus-visible:ring-white/40"
+              className="absolute top-3 right-3 size-10 rounded-[10px] bg-black/50 text-white hover:bg-black/70"
             >
               {torchOn ? <FlashlightOff className="size-5" aria-hidden="true" /> : <Flashlight className="size-5" aria-hidden="true" />}
-            </button>
+            </Button>
           )}
         </div>
       )}
 
       <form onSubmit={submitManual} noValidate className="mt-5 flex flex-col gap-3">
-        <FormField label="Or type the code" htmlFor={MANUAL_INPUT_ID} error={manualError}>
-          <TextInput
+        <div>
+          <label htmlFor={MANUAL_INPUT_ID} className="mb-1 block text-sm font-semibold text-charcoal">
+            Or type the code
+          </label>
+          <Input
             id={MANUAL_INPUT_ID}
             value={manualCode}
             onChange={(event) => {
@@ -112,13 +118,16 @@ export function CameraScanner({ onDetected, onClose }: CameraScannerProps) {
             autoComplete="off"
             spellCheck={false}
             placeholder="e.g. 4006381333931"
-            invalid={!!manualError}
-            className="font-mono tracking-wide lg:h-11"
+            className="font-mono tracking-wide"
           />
-        </FormField>
-        <PillButton type="submit" size="md" variant="dark" icon={<Search aria-hidden="true" />}>
-          Look up
-        </PillButton>
+          {manualError && (
+            <p className="mt-1 text-xs text-destructive">{manualError}</p>
+          )}
+        </div>
+        <Button type="submit" variant="forest" size="default">
+          <Search className="size-4" aria-hidden="true" />
+          <span>Look up</span>
+        </Button>
       </form>
     </LabelDialog>
   );

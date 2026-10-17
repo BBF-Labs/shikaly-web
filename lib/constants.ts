@@ -40,6 +40,8 @@ export const ROUTES = {
   COMPLIANCE_VERIFY: "/dashboard/compliance/verify",
   /** C1: the till's PIN keypad (the kiosk lock screen). */
   CASHIER_PIN_SIGN_IN: "/login/pin",
+  /** Hardware devices, paired tills and thermal receipt printers. */
+  DEVICES: "/dashboard/devices",
   /** An owner or manager pairs this browser as a till. */
   DEVICE_PAIR: "/dashboard/devices/pair",
   /** The selling screen (till). */
@@ -52,6 +54,10 @@ export const ROUTES = {
   SALES: "/dashboard/sales",
   /** Inventory & stock catalogue with FEFO batches. */
   INVENTORY: "/dashboard/inventory",
+  /** Stock locations (warehouses, sales floors, reserve rooms). */
+  INVENTORY_LOCATIONS: "/dashboard/inventory/locations",
+  /** Stock transfer orders and dispatches between locations. */
+  INVENTORY_TRANSFERS: "/dashboard/inventory/transfers",
   /** Store settings: tax, receipts, devices, plan. */
   SETTINGS: "/dashboard/settings",
   /** Staff roster, cashier PINs, and member invites. */
@@ -68,6 +74,8 @@ export const ROUTES = {
   APPEARANCE: "/dashboard/appearance",
   /** User profile, passkeys, sessions, and IAM security settings. */
   PROFILE: "/dashboard/profile",
+  /** Platform tenant directory, queue health monitor, and support session grants. */
+  ADMIN: "/admin",
   FORGOT_PASSWORD: "/forgot-password",
   CONTACT: "/#contact",
   WAITLIST: "#waitlist",
@@ -75,6 +83,33 @@ export const ROUTES = {
   ROADMAP: "#roadmap",
   FAQ: "#faq",
 } as const;
+
+export function getChecklistTaskRoute(taskId: string): string {
+  switch (taskId) {
+    case "add_product":
+      return ROUTES.INVENTORY;
+    case "first_sale":
+      return ROUTES.POS;
+    case "invite_cashier":
+      return ROUTES.STAFF;
+    case "connect_printer":
+      return ROUTES.DEVICES;
+    case "turn_on_payouts":
+      return ROUTES.PAYOUTS;
+    case "verify_business":
+    case "compliance":
+      return ROUTES.COMPLIANCE;
+    case "reports":
+      return ROUTES.REPORTS;
+    case "adjust_stock":
+      return ROUTES.INVENTORY;
+    case "rotation":
+    case "rota":
+      return ROUTES.SHIFTS;
+    default:
+      return ROUTES.DASHBOARD;
+  }
+}
 
 /** Error-envelope `code`s the UI reacts to by name (`getErrorCode`), rather than by status alone. */
 export const API_ERROR_CODES = {
@@ -95,7 +130,7 @@ export const API_ERROR_CODES = {
 
 /** Public contact & support info. */
 export const PUBLIC_INFO = {
-  SUPPORT_EMAIL: "hello@shikaly.com",
+  SUPPORT_EMAIL: "hello@shikaly.app",
   SITE_NAME: "Shikaly",
   SUITE_NAME: "BetaForge Business Suite",
   COMPANY_NAME: "BetaForge Labs",

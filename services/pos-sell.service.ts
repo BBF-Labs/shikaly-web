@@ -140,6 +140,14 @@ export async function sendReceiptRequest({ receipt, ...body }: IReceiptSendReque
   await Axios.post(RECEIPT_ENDPOINTS.send(receipt), body);
 }
 
+/** `GET /v1/documents/receipts/{receipt}/pdf` — downloads or streams the printable PDF of a receipt. */
+export async function getReceiptPdfRequest(receipt: string): Promise<Blob> {
+  const res = await Axios.get(RECEIPT_ENDPOINTS.pdf(receipt), {
+    responseType: "blob",
+  });
+  return res.data;
+}
+
 /** `POST /v1/pos/returns` — refunds lines from a past sale. */
 export async function processReturnRequest(body: IPosReturnRequest): Promise<IPosReturnResult> {
   const res = await Axios.post<IApiEnvelope<IPosReturnResult>>(POS_SELL_ENDPOINTS.returns, body);

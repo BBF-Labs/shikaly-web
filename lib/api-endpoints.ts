@@ -12,7 +12,7 @@ export const AUTH_ENDPOINTS = {
   passwordReset: "/v1/auth/password/reset",
   tokenRefresh: "/v1/auth/token/refresh",
   mfaChallenge: "/v1/auth/mfa/challenge",
-  mfaPasskeyOptions: "/v1/auth/mfa/passkey-options",
+  mfaPasskeyOptions: "/v1/auth/passkey/options",
   passkeyOptions: "/v1/auth/passkey/options",
   passkeyLogin: "/v1/auth/passkey/login",
   /** Re-confirms who's at the keyboard before a sensitive change. */
@@ -68,11 +68,15 @@ export const POS_SELL_ENDPOINTS = {
 /** Maker-checker manager approvals. */
 export const APPROVAL_ENDPOINTS = {
   requests: "/v1/approvals/requests",
+  request: (id: string) => `/v1/approvals/requests/${id}`,
+  decide: (id: string) => `/v1/approvals/requests/${id}/decide`,
+  policies: "/v1/approvals/policies",
 } as const;
 
 /** Receipts endpoints. */
 export const RECEIPT_ENDPOINTS = {
   receipt: (receipt: string) => `/v1/documents/receipts/${encodeURIComponent(receipt)}`,
+  pdf: (receipt: string) => `/v1/documents/receipts/${encodeURIComponent(receipt)}/pdf`,
   send: (receipt: string) => `/v1/documents/receipts/${encodeURIComponent(receipt)}/send`,
 } as const;
 
@@ -101,8 +105,30 @@ export const INVENTORY_ENDPOINTS = {
   stock: "/v1/inventory/stock",
   lowStock: "/v1/inventory/low-stock",
   batches: "/v1/inventory/batches",
+  receiveBatch: "/v1/inventory/batches",
   adjustments: "/v1/inventory/adjustments",
   transfers: "/v1/inventory/transfers",
+  locations: "/v1/inventory/locations",
+  createLocation: "/v1/inventory/locations",
+  archiveLocation: (id: string) => `/v1/inventory/locations/${encodeURIComponent(id)}/archive`,
+  transferOrders: "/v1/inventory/transfers/orders",
+  transfer: (id: string) => `/v1/inventory/transfers/${encodeURIComponent(id)}`,
+  dispatchTransfer: (id: string) => `/v1/inventory/transfers/${encodeURIComponent(id)}/dispatch`,
+  receiveTransfer: (id: string) => `/v1/inventory/transfers/${encodeURIComponent(id)}/receive`,
+  cancelTransfer: (id: string) => `/v1/inventory/transfers/${encodeURIComponent(id)}/cancel`,
+} as const;
+
+/** Stock locations and transfers alias endpoints. */
+export const STOCK_ENDPOINTS = {
+  locations: "/v1/stock/locations",
+  createLocation: "/v1/stock/locations",
+  archiveLocation: (id: string) => `/v1/stock/locations/${encodeURIComponent(id)}/archive`,
+  transfers: "/v1/stock/transfers",
+  transfer: (id: string) => `/v1/stock/transfers/${encodeURIComponent(id)}`,
+  createTransfer: "/v1/stock/transfers",
+  dispatchTransfer: (id: string) => `/v1/stock/transfers/${encodeURIComponent(id)}/dispatch`,
+  receiveTransfer: (id: string) => `/v1/stock/transfers/${encodeURIComponent(id)}/receive`,
+  cancelTransfer: (id: string) => `/v1/stock/transfers/${encodeURIComponent(id)}/cancel`,
 } as const;
 
 /** Staff management, PIN switch, and activity endpoints. */
@@ -121,7 +147,13 @@ export const REPORTS_ENDPOINTS = {
   stockValuation: "/v1/reports/stock-valuation",
   cashierPerformance: "/v1/reports/cashier-performance",
   exportCsv: "/v1/reports/export/csv",
+  exportJobs: "/v1/reports/export/jobs",
+  exportJob: (jobId: string) => `/v1/reports/export/jobs/${encodeURIComponent(jobId)}`,
+  exportJobDownload: (jobId: string) => `/v1/reports/export/jobs/${encodeURIComponent(jobId)}/download`,
+  rebuild: "/v1/reports/rebuild",
+  results: (reportId: string) => `/v1/reports/${encodeURIComponent(reportId)}/results`,
 } as const;
+
 
 /** Business operational settings endpoints. */
 export const SETTINGS_ENDPOINTS = {
@@ -168,4 +200,96 @@ export const TENANCY_ENDPOINTS = {
   businesses: "/v1/businesses",
   business: (businessId: string) => `/v1/businesses/${businessId}`,
   branches: (businessId: string) => `/v1/businesses/${businessId}/branches`,
+  checklist: (businessId: string) => `/v1/businesses/${businessId}/checklist`,
+  checklistToggle: (businessId: string) => `/v1/businesses/${businessId}/checklist/toggle`,
 } as const;
+
+export const PRODUCT_ENDPOINTS = {
+  products: "/v1/products",
+  product: (productId: string) => `/v1/products/${productId}`,
+  importCsv: "/v1/products/import/csv",
+} as const;
+
+export const CATEGORY_ENDPOINTS = {
+  categories: "/v1/categories",
+} as const;
+
+export const DOCUMENTS_ENDPOINTS = {
+  documents: "/v1/documents",
+  generate: "/v1/documents/generate",
+  document: (documentId: string) => `/v1/documents/${documentId}`,
+  pdf: (documentId: string) => `/v1/documents/${documentId}/pdf`,
+  send: (documentId: string) => `/v1/documents/${documentId}/send`,
+} as const;
+
+export const NOTIFICATION_ENDPOINTS = {
+  notifications: "/v1/notifications",
+  unreadCount: "/v1/notifications/unread-count",
+  readAll: "/v1/notifications/read-all",
+  read: (notificationId: string) => `/v1/notifications/${notificationId}/read`,
+  preferences: "/v1/notifications/preferences",
+} as const;
+
+export const SUBSCRIPTION_ENDPOINTS = {
+  plans: "/v1/subscriptions/plans",
+  currentPlan: "/v1/subscriptions/plan",
+  checkEntitlement: "/v1/subscriptions/entitlements/check",
+  changePlan: "/v1/subscriptions/change-plan",
+  invoices: "/v1/subscriptions/invoices",
+} as const;
+
+export const LEDGER_ENDPOINTS = {
+  accounts: "/v1/ledger/accounts",
+  entries: "/v1/ledger/entries",
+  journals: "/v1/ledger/journals",
+  trialBalance: "/v1/ledger/trial-balance",
+  closePeriod: "/v1/ledger/periods/close",
+} as const;
+
+export const ADMIN_ENDPOINTS = {
+  permissions: "/v1/admin/permissions",
+  roles: "/v1/admin/roles",
+  role: (roleId: string) => `/v1/admin/roles/${roleId}`,
+  rolePermissions: (roleId: string) => `/v1/admin/roles/${roleId}/permissions`,
+  tenants: "/v1/admin/tenants",
+  tenant: (tenantId: string) => `/v1/admin/tenants/${tenantId}`,
+  suspendTenant: (tenantId: string) => `/v1/admin/tenants/${tenantId}/suspend`,
+  reactivateTenant: (tenantId: string) => `/v1/admin/tenants/${tenantId}/reactivate`,
+  queuesHealth: "/v1/admin/queues/health",
+  supportGrants: "/v1/admin/support-grants",
+  revokeSupportGrant: (grantId: string) => `/v1/admin/support-grants/${grantId}/revoke`,
+  plans: "/v1/admin/subscriptions/plans",
+  plan: (planId: string) => `/v1/admin/subscriptions/plans/${planId}`,
+  planPrices: (planId: string) => `/v1/admin/subscriptions/plans/${planId}/prices`,
+  planPrice: (planId: string, priceId: string) => `/v1/admin/subscriptions/plans/${planId}/prices/${priceId}`,
+} as const;
+
+export const SYNC_ENDPOINTS = {
+  devices: "/v1/sync/devices",
+  device: (deviceId: string) => `/v1/sync/devices/${deviceId}`,
+  revokeDevice: (deviceId: string) => `/v1/sync/devices/${deviceId}/revoke`,
+  push: "/v1/sync/push",
+  operations: "/v1/sync/operations",
+  pull: "/v1/sync/pull",
+  manifest: "/v1/sync/manifest",
+  deltas: "/v1/sync/deltas",
+  status: "/v1/sync/status",
+} as const;
+
+export const AUDIT_ENDPOINTS = {
+  logs: "/v1/audit/logs",
+  log: (log: string) => `/v1/audit/logs/${encodeURIComponent(log)}`,
+  verify: "/v1/audit/verify",
+  export: "/v1/audit/export",
+} as const;
+
+export const UPDATE_ENDPOINTS = {
+  check: "/v1/updates/check",
+  latestRelease: "/v1/updates/releases/latest",
+  versionPolicy: "/v1/updates/version-policy",
+  releases: "/v1/updates/releases",
+  withdrawRelease: (releaseId: string) => `/v1/updates/releases/${releaseId}/withdraw`,
+} as const;
+
+
+

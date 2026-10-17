@@ -35,38 +35,44 @@ export function PaymentMethodsChart({
         {title}
       </h3>
 
-      <div className="h-40 w-full mb-3">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Tooltip
-              formatter={(val) => [formatGHS(Number(val) || 0), "Total"]}
-              contentStyle={{
-                backgroundColor: "#fff",
-                borderRadius: "12px",
-                border: "1.5px solid #10251b",
-                boxShadow: "3px 3px 0 #10251b",
-                fontSize: "12px",
-                fontWeight: 600,
-              }}
-            />
-            <Pie
-              data={methods}
-              dataKey="amountMinor"
-              nameKey="name"
-              cx="50%"
-              cy="50%"
-              innerRadius={45}
-              outerRadius={68}
-              strokeWidth={0}
-              paddingAngle={2}
-            >
-              {methods.map((entry) => (
-                <Cell key={entry.name} fill={entry.color} />
-              ))}
-            </Pie>
-          </PieChart>
-        </ResponsiveContainer>
-      </div>
+      {totalMinor === 0 ? (
+        <div className="flex h-40 w-full flex-col items-center justify-center rounded-xl border border-dashed border-stone/20 bg-sand/30 p-4 text-center mb-3">
+          <p className="text-xs text-stone">No payments recorded yet</p>
+        </div>
+      ) : (
+        <div className="h-40 w-full mb-3">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Tooltip
+                formatter={(val) => [formatGHS(Number(val) || 0), "Total"]}
+                contentStyle={{
+                  backgroundColor: "#fff",
+                  borderRadius: "12px",
+                  border: "1.5px solid #10251b",
+                  boxShadow: "3px 3px 0 #10251b",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                }}
+              />
+              <Pie
+                data={methods}
+                dataKey="amountMinor"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                innerRadius={45}
+                outerRadius={68}
+                strokeWidth={0}
+                paddingAngle={2}
+              >
+                {methods.map((entry) => (
+                  <Cell key={entry.name} fill={entry.color} />
+                ))}
+              </Pie>
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      )}
 
       <div className="flex flex-col gap-2 border-t border-stone/15 pt-3 text-sm">
         {methods.map((method) => {
