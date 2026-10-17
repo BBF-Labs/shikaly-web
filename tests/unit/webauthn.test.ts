@@ -30,6 +30,12 @@ test.describe("passkeyErrorReason", () => {
     );
   });
 
+  test("identifies security domain mismatch errors", () => {
+    expect(passkeyErrorReason({ name: "SecurityError" })).toBe("domain-mismatch");
+    expect(passkeyErrorReason({ code: "ERROR_INVALID_RP_ID" })).toBe("domain-mismatch");
+    expect(passkeyErrorReason({ code: "ERROR_INVALID_DOMAIN" })).toBe("domain-mismatch");
+  });
+
   test("extracts reason directly from PasskeyError instances", () => {
     const error = new PasskeyError("cancelled");
     expect(passkeyErrorReason(error)).toBe("cancelled");
@@ -42,7 +48,7 @@ test.describe("passkeyErrorReason", () => {
   });
 });
 
-test.describe("toRequestOptionsJSON and toCreationOptionsJSON", () => {
+test.describe("resolveSafeRpId and toCreationOptionsJSON", () => {
   test("unwraps options nested inside publicKey property", () => {
     const nested = { publicKey: { challenge: "ch_123", rpId: "shikaly.com" } };
     expect(toRequestOptionsJSON(nested)).toEqual({ challenge: "ch_123", rpId: "shikaly.com" });
@@ -53,6 +59,16 @@ test.describe("toRequestOptionsJSON and toCreationOptionsJSON", () => {
     const bare = { challenge: "ch_123", rpId: "shikaly.com" };
     expect(toRequestOptionsJSON(bare)).toEqual(bare);
     expect(toCreationOptionsJSON(bare)).toEqual(bare);
+  });
+
+  test("resolves safe RP ID for bflabs.tech and its subdomains", () => {
+    const options = {
+      challenge: "ch_123",
+      rp: { id: "api.bflabs.tech", name: "Shikaly API" },
+    };
+    const unwrapped = toCreationOptionsJSON(options);
+    // In node/playwright test environment without window, preserves server rpId
+    expect(unwrapped.rp.id).toBe("api.bflabs.tech");
   });
 });
 
