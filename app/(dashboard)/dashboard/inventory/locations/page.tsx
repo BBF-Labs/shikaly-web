@@ -8,6 +8,10 @@ import {
   useCreateStockLocationMutation,
   useStockLocationsQuery,
 } from "@/hooks/use-inventory";
+import {
+  useCurrentSubscriptionPlanQuery,
+  useSubscriptionPlansQuery,
+} from "@/hooks/use-subscriptions";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { ICreateStockLocationRequest } from "@/interface";
 import { describeRequestError, useScopeStore } from "@/lib";
@@ -24,6 +28,16 @@ export default function StockLocationsPage() {
   const locationsQuery = useStockLocationsQuery({
     branch_id: activeBranchId,
   });
+
+  const subscriptionPlans = useSubscriptionPlansQuery();
+  const currentSubscription = useCurrentSubscriptionPlanQuery(businessId || undefined);
+
+  const activePlan = subscriptionPlans.data?.find(
+    (p) => p.code === currentSubscription.data?.plan_code,
+  );
+  const maxWarehouses = activePlan?.entitlements?.max_non_branch_locations ?? 1;
+  const currentWarehouses =
+    locationsQuery.data?.filter((l) => l.kind === "warehouse" && !l.archived_at).length ?? 0;
 
   const createLocationMutation = useCreateStockLocationMutation();
   const archiveLocationMutation = useArchiveStockLocationMutation();
@@ -57,6 +71,8 @@ export default function StockLocationsPage() {
       role={role}
       locations={locationsQuery.data}
       isLoading={locationsQuery.isLoading}
+      maxWarehouses={maxWarehouses}
+      currentWarehouses={currentWarehouses}
       onCreateLocation={handleCreateLocation}
       onArchiveLocation={handleArchiveLocation}
     />

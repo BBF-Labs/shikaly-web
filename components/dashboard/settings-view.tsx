@@ -749,13 +749,13 @@ export function SettingsView({
                     <span>Retail Branches</span>
                   </span>
                   <span className="font-mono font-bold text-forest dark:text-mint">
-                    {resourceUsage?.branches.current ?? 1} / {currentSubscription?.branches_limit ?? 3}
+                    {resourceUsage?.branches.current ?? 1} / {resourceUsage?.branches.max ?? 1}
                   </span>
                 </div>
                 <Progress
                   value={
                     ((resourceUsage?.branches.current ?? 1) /
-                      Math.max(currentSubscription?.branches_limit ?? 3, 1)) *
+                      Math.max(resourceUsage?.branches.max ?? 1, 1)) *
                     100
                   }
                   className="h-1.5"
@@ -791,13 +791,13 @@ export function SettingsView({
                     <span>Active Tills</span>
                   </span>
                   <span className="font-mono font-bold text-forest dark:text-mint">
-                    {resourceUsage?.devices.current ?? 1} / {currentSubscription?.devices_limit ?? 5}
+                    {resourceUsage?.devices.current ?? 1} / {resourceUsage?.devices.max ?? 2}
                   </span>
                 </div>
                 <Progress
                   value={
                     ((resourceUsage?.devices.current ?? 1) /
-                      Math.max(currentSubscription?.devices_limit ?? 5, 1)) *
+                      Math.max(resourceUsage?.devices.max ?? 2, 1)) *
                     100
                   }
                   className="h-1.5"

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  AlertTriangle,
   ArrowLeftRight,
   Boxes,
   Building2,
@@ -45,6 +46,8 @@ export interface StockLocationsViewProps {
   role?: TMembershipRole;
   locations?: IStockLocation[];
   isLoading?: boolean;
+  maxWarehouses?: number;
+  currentWarehouses?: number;
   onCreateLocation?: (data: ICreateStockLocationRequest) => Promise<unknown>;
   onArchiveLocation?: (locationId: string) => Promise<unknown>;
 }
@@ -53,10 +56,13 @@ export function StockLocationsView({
   role = "owner",
   locations = [],
   isLoading = false,
+  maxWarehouses = 1,
+  currentWarehouses = 0,
   onCreateLocation,
   onArchiveLocation,
 }: StockLocationsViewProps) {
   const isOwnerLike = role === "owner" || role === "business_administrator" || role === "manager";
+  const isWarehouseQuotaReached = currentWarehouses >= maxWarehouses;
 
   const [searchQuery, setSearchQuery] = useState("");
   const [kindFilter, setKindFilter] = useState<string>("all");
@@ -381,12 +387,31 @@ export function StockLocationsView({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="branch_store">Storefront (Sales &amp; Dispensing)</SelectItem>
-                  <SelectItem value="warehouse">Warehouse (Bulk Storage)</SelectItem>
+                  <SelectItem value="warehouse">
+                    Warehouse (Bulk Storage){isWarehouseQuotaReached ? " — Limit Reached" : ""}
+                  </SelectItem>
                   <SelectItem value="sub_location">Reserve Room (Backstock)</SelectItem>
                   <SelectItem value="quarantine">Quarantine (Damaged/Held)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
+
+            {kind === "warehouse" && isWarehouseQuotaReached && (
+              <div className="rounded-xl border border-ember/30 bg-ember/10 p-3 text-xs text-charcoal dark:text-foreground">
+                <div className="flex items-center gap-2 font-semibold text-ember">
+                  <AlertTriangle className="size-4 shrink-0" />
+                  <span>Warehouse Limit Reached ({currentWarehouses} of {maxWarehouses})</span>
+                </div>
+                <p className="mt-1 text-stone dark:text-muted-foreground">
+                  Your current subscription tier permits up to {maxWarehouses} standalone warehouse{maxWarehouses === 1 ? "" : "s"}. Upgrade your plan to add more warehouses.
+                </p>
+                <div className="mt-2.5">
+                  <ButtonLink href="/dashboard/settings#plans" variant="outline" size="xs">
+                    Upgrade Plan in Settings
+                  </ButtonLink>
+                </div>
+              </div>
+            )}
 
             <div>
               <label htmlFor={addressInputId} className="mb-1 block text-sm font-medium text-charcoal dark:text-foreground">
@@ -419,7 +444,11 @@ export function StockLocationsView({
               >
                 Cancel
               </Button>
-              <Button type="submit" variant="forest" disabled={isSubmitting}>
+              <Button
+                type="submit"
+                variant="forest"
+                disabled={isSubmitting || (kind === "warehouse" && isWarehouseQuotaReached)}
+              >
                 {isSubmitting ? "Creating..." : "Create Location"}
               </Button>
             </DialogFooter>
