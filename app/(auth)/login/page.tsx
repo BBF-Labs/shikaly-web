@@ -81,7 +81,8 @@ function LoginContent() {
     toast.info("Sign in with your password first — you can confirm with your passkey next.");
   };
 
-  if (hydrated && isAuthenticated) {
+  // Guard: Not hydrated or already signed in -> Zero flash of login form while redirecting
+  if (!hydrated || isAuthenticated) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-sand-light dark:bg-background">
         <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />

@@ -26,6 +26,7 @@ import {
   type IManagerPinRequest,
   type IRefundSubmission,
 } from "@/components/pos";
+import { LoaderCircle } from "lucide-react";
 import { useBarcodeScanner } from "@/hooks/use-barcode-scanner";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
@@ -691,7 +692,15 @@ function PosSellScreen() {
   );
 
   // Gates.
-  if (!signedIn || redirectTo || !membership || businessId !== membership.id || profile.isPending || branches.isPending) {
+  if (!signedIn || Boolean(redirectTo)) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
+      </div>
+    );
+  }
+
+  if (!membership || businessId !== membership.id || profile.isPending || branches.isPending) {
     return <SellSkeleton />;
   }
   if (!policy.soloMode) {

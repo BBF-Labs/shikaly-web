@@ -16,6 +16,7 @@ import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { IBranch, IBusinessMembership, TMembershipRole } from "@/interface";
+import { LoaderCircle } from "lucide-react";
 import { describeRequestError, ROUTES, SCOPE_ALL_VALUE, useAuthStore, useScopeStore } from "@/lib";
 
 /** Roles that work in one branch and see it as a fixed badge. */
@@ -111,8 +112,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     );
   }
 
+  if (!signedIn || Boolean(redirectTo)) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
+      </div>
+    );
+  }
+
   const branchesSettled = branches.isError || (resolvedBranchId !== null && branchId === resolvedBranchId);
-  if (!signedIn || redirectTo || !membership || !businessInScope || !branchesSettled || profile.isPending) {
+  if (!membership || !businessInScope || !branchesSettled || profile.isPending) {
     return <DashboardSkeleton />;
   }
 

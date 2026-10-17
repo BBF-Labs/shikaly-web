@@ -17,7 +17,6 @@ import { ThemeToggle } from "@/components/dashboard";
 import { BrandLockup } from "@/components/layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useProfileQuery } from "@/hooks/use-profile";
 import {
@@ -66,39 +65,8 @@ export default function AdminRouteGroupLayout({ children }: { children: React.Re
     router.replace(ROUTES.SIGN_IN);
   };
 
-  // State 1: Hydrating or Unauthenticated -> Zero flash, clean loader while redirecting to sign-in
-  if (!hydrated || !isAuthenticated) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
-      </div>
-    );
-  }
-
-  // State 2: Authenticated, verifying IAM profile -> Clean layout skeleton with zero flash of unauthorized UI
-  if (profileQuery.isLoading) {
-    return (
-      <div className="flex min-h-screen flex-col bg-background">
-        <header className="h-16 border-b border-border/60 px-6 flex items-center justify-between">
-          <Skeleton className="h-8 w-40" />
-          <Skeleton className="h-8 w-24" />
-        </header>
-        <main className="mx-auto max-w-7xl w-full p-8 space-y-6">
-          <Skeleton className="h-10 w-64" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Skeleton className="h-28 rounded-2xl" />
-            <Skeleton className="h-28 rounded-2xl" />
-            <Skeleton className="h-28 rounded-2xl" />
-            <Skeleton className="h-28 rounded-2xl" />
-          </div>
-          <Skeleton className="h-80 rounded-2xl" />
-        </main>
-      </div>
-    );
-  }
-
-  // State 3: Authenticated, but lacking platform admin authorities -> Redirecting to business portal
-  if (!isPlatformAdmin) {
+  // Guard: Not ready, unauthenticated, checking profile, or not a platform admin -> Clean loader, zero UI flash
+  if (!hydrated || !isAuthenticated || profileQuery.isLoading || !isPlatformAdmin) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
