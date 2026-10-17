@@ -82,6 +82,33 @@ export const ROUTES = {
   FAQ: "#faq",
 } as const;
 
+export function getChecklistTaskRoute(taskId: string): string {
+  switch (taskId) {
+    case "add_product":
+      return ROUTES.INVENTORY;
+    case "first_sale":
+      return ROUTES.POS;
+    case "invite_cashier":
+      return ROUTES.STAFF;
+    case "connect_printer":
+      return `${ROUTES.SETTINGS}#dev`;
+    case "turn_on_payouts":
+      return ROUTES.PAYOUTS;
+    case "verify_business":
+    case "compliance":
+      return ROUTES.COMPLIANCE;
+    case "reports":
+      return ROUTES.REPORTS;
+    case "adjust_stock":
+      return ROUTES.INVENTORY;
+    case "rotation":
+    case "rota":
+      return ROUTES.SHIFTS;
+    default:
+      return ROUTES.DASHBOARD;
+  }
+}
+
 /** Error-envelope `code`s the UI reacts to by name (`getErrorCode`), rather than by status alone. */
 export const API_ERROR_CODES = {
   VALIDATION_ERROR: "VALIDATION_ERROR",

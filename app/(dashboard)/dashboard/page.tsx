@@ -23,7 +23,7 @@ import {
   useUpdateChecklistMutation,
 } from "@/hooks/use-tenancy";
 import type { TMembershipRole } from "@/interface";
-import { ROUTES, SCOPE_ALL_VALUE, useScopeStore } from "@/lib";
+import { getChecklistTaskRoute, ROUTES, SCOPE_ALL_VALUE, useScopeStore } from "@/lib";
 import { formatDate } from "@/lib/utils";
 
 /** Roles that see the Card & MoMo payouts card (they're the ones who can verify the business). */
@@ -293,38 +293,11 @@ function DashboardPageContent() {
       return;
     }
 
-    switch (taskId) {
-      case "add_product":
-        router.push(ROUTES.INVENTORY);
-        break;
-      case "first_sale":
-        router.push(ROUTES.POS);
-        break;
-      case "invite_cashier":
-        router.push(ROUTES.STAFF);
-        break;
-      case "connect_printer":
-        router.push(`${ROUTES.SETTINGS}#dev`);
-        break;
-      case PAYOUTS_TASK_ID:
-        router.push(ROUTES.PAYOUTS);
-        break;
-      case "reports":
-        router.push(ROUTES.REPORTS);
-        break;
-      case "adjust_stock":
-        router.push(ROUTES.INVENTORY);
-        break;
-      case "rotation":
-      case "rota":
-        router.push(ROUTES.SHIFTS);
-        break;
-      default:
-        if (targetTask?.href) {
-          router.push(targetTask.href);
-        } else {
-          toast.info("Opening setup task...");
-        }
+    const targetRoute = targetTask?.href || getChecklistTaskRoute(taskId);
+    if (targetRoute && targetRoute !== ROUTES.DASHBOARD) {
+      router.push(targetRoute);
+    } else {
+      toast.info("Opening setup task...");
     }
   };
 
