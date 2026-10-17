@@ -12,6 +12,7 @@ import {
   Palette,
   PanelLeft,
   Plus,
+  Printer,
   ReceiptText,
   ScanBarcode,
   Settings,
@@ -148,6 +149,12 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         label: "Reports",
         icon: BarChart3,
         href: ROUTES.REPORTS,
+        allowedRoles: ["owner", "business_administrator", "manager"],
+      },
+      {
+        label: "Devices & Printers",
+        icon: Printer,
+        href: ROUTES.DEVICES,
         allowedRoles: ["owner", "business_administrator", "manager"],
       },
       {
@@ -491,127 +498,136 @@ function SidebarPanel({
       )}
 
       {/* Main Navigation */}
-      {sidebarCollapsed ? (
-        <nav aria-label="Main" className="no-scrollbar flex flex-1 flex-col items-center gap-1.5 overflow-y-auto py-3">
-          {flatNavItems.map((item) => {
-            const Icon = item.icon;
-            const active = item.href ? pathname === item.href.split("#")[0] : false;
-            if (item.href) {
+      {(() => {
+        const isRouteActive = (href?: string) => {
+          if (!href) return false;
+          const base = href.split("#")[0];
+          if (base === ROUTES.DASHBOARD) return pathname === ROUTES.DASHBOARD;
+          return pathname === base || pathname.startsWith(base + "/");
+        };
+
+        return sidebarCollapsed ? (
+          <nav aria-label="Main" className="no-scrollbar flex flex-1 flex-col items-center gap-1.5 overflow-y-auto py-3">
+            {flatNavItems.map((item) => {
+              const Icon = item.icon;
+              const active = isRouteActive(item.href);
+              if (item.href) {
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    onClick={onNavigate}
+                    title={item.label}
+                    className={cn(
+                      "pressable flex size-10 items-center justify-center rounded-xl transition-all outline-none focus-visible:ring-4 focus-visible:ring-white/30",
+                      active
+                        ? "bg-accent font-bold text-white shadow-[2px_2px_0_rgba(0,0,0,0.35)]"
+                        : "text-[#cfe0d6] hover:bg-white/10 hover:text-white",
+                    )}
+                  >
+                    <Icon className="size-5 shrink-0" aria-hidden="true" />
+                    <span className="sr-only">{item.label}</span>
+                  </Link>
+                );
+              }
               return (
-                <Link
+                <button
                   key={item.label}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  onClick={onNavigate}
-                  title={item.label}
-                  className={cn(
-                    "pressable flex size-10 items-center justify-center rounded-xl transition-all outline-none focus-visible:ring-4 focus-visible:ring-white/30",
-                    active
-                      ? "bg-accent font-bold text-white shadow-[2px_2px_0_rgba(0,0,0,0.35)]"
-                      : "text-[#cfe0d6] hover:bg-white/10 hover:text-white",
-                  )}
+                  type="button"
+                  onClick={() => onComingSoon(item.label)}
+                  title={`${item.label} (Soon)`}
+                  className="pressable flex size-10 items-center justify-center rounded-xl text-white/50 hover:bg-white/10 hover:text-white/80 transition-all outline-none"
                 >
                   <Icon className="size-5 shrink-0" aria-hidden="true" />
                   <span className="sr-only">{item.label}</span>
-                </Link>
+                </button>
               );
-            }
-            return (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => onComingSoon(item.label)}
-                title={`${item.label} (Soon)`}
-                className="pressable flex size-10 items-center justify-center rounded-xl text-white/50 hover:bg-white/10 hover:text-white/80 transition-all outline-none"
-              >
-                <Icon className="size-5 shrink-0" aria-hidden="true" />
-                <span className="sr-only">{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-      ) : (
-        <nav aria-label="Main" className="no-scrollbar -mx-1 mt-4 flex flex-1 flex-col gap-2 overflow-y-auto px-1">
-          {navItemsStyle === "flat" ? (
-            /* Flat list: Direct links in single column */
-            <div className="flex flex-col gap-1">
-              {flatNavItems.map((item) => (
-                <NavRow
-                  key={item.label}
-                  item={item}
-                  active={item.href ? pathname === item.href.split("#")[0] : false}
-                  onComingSoon={onComingSoon}
-                  onNavigate={onNavigate}
-                />
-              ))}
-            </div>
-          ) : (
-            /* Grouped Style: Workflow categories with collapsible accordions */
-            <>
-              {/* Home: Always visible at the top, never collapsible */}
-              <div className="pb-0.5">
-                <NavRow
-                  item={HOME_NAV_ITEM}
-                  active={pathname === ROUTES.DASHBOARD}
-                  onComingSoon={onComingSoon}
-                  onNavigate={onNavigate}
-                />
+            })}
+          </nav>
+        ) : (
+          <nav aria-label="Main" className="no-scrollbar -mx-1 mt-4 flex flex-1 flex-col gap-2 overflow-y-auto px-1">
+            {navItemsStyle === "flat" ? (
+              /* Flat list: Direct links in single column */
+              <div className="flex flex-col gap-1">
+                {flatNavItems.map((item) => (
+                  <NavRow
+                    key={item.label}
+                    item={item}
+                    active={isRouteActive(item.href)}
+                    onComingSoon={onComingSoon}
+                    onNavigate={onNavigate}
+                  />
+                ))}
               </div>
+            ) : (
+              /* Grouped Style: Workflow categories with collapsible accordions */
+              <>
+                {/* Home: Always visible at the top, never collapsible */}
+                <div className="pb-0.5">
+                  <NavRow
+                    item={HOME_NAV_ITEM}
+                    active={pathname === ROUTES.DASHBOARD}
+                    onComingSoon={onComingSoon}
+                    onNavigate={onNavigate}
+                  />
+                </div>
 
-              {/* Collapsible Categories: Sell (open by default), Stock, Business, App */}
-              {visibleGroups.map((group) => {
-                const isExpanded = expandedCategory === group.label;
-                const hasActiveItem = group.items.some(
-                  (item) => item.href && pathname === item.href.split("#")[0],
-                );
+                {/* Collapsible Categories: Sell (open by default), Stock, Business, App */}
+                {visibleGroups.map((group) => {
+                  const isExpanded = expandedCategory === group.label;
+                  const hasActiveItem = group.items.some(
+                    (item) => isRouteActive(item.href),
+                  );
 
-                return (
-                  <div key={group.label} className="flex flex-col gap-1">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleCategory(group.label)}
-                      aria-expanded={isExpanded}
-                      className="pressable flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[0.6875rem] font-bold tracking-wider text-forest-muted uppercase transition-colors hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-white/30 cursor-pointer"
-                    >
-                      <span className="flex items-center gap-2">
-                        <span>{group.label}</span>
-                        {hasActiveItem && !isExpanded && (
-                          <span
-                            className="size-1.5 rounded-full bg-accent"
-                            aria-label="Contains active page"
-                          />
-                        )}
-                      </span>
-                      <ChevronDown
-                        className={cn(
-                          "size-3.5 text-forest-muted transition-transform duration-200",
-                          isExpanded ? "rotate-180 text-white" : "rotate-0",
-                        )}
-                        aria-hidden="true"
-                      />
-                    </button>
-
-                    {isExpanded && (
-                      <ul className="flex flex-col gap-1 pl-1 pt-0.5 animate-in fade-in-50 slide-in-from-top-1 duration-150">
-                        {group.items.map((item) => (
-                          <li key={item.label}>
-                            <NavRow
-                              item={item}
-                              active={item.href ? pathname === item.href.split("#")[0] : false}
-                              onComingSoon={onComingSoon}
-                              onNavigate={onNavigate}
+                  return (
+                    <div key={group.label} className="flex flex-col gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleCategory(group.label)}
+                        aria-expanded={isExpanded}
+                        className="pressable flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[0.6875rem] font-bold tracking-wider text-forest-muted uppercase transition-colors hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-white/30 cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <span>{group.label}</span>
+                          {hasActiveItem && !isExpanded && (
+                            <span
+                              className="size-1.5 rounded-full bg-accent"
+                              aria-label="Contains active page"
                             />
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                );
-              })}
-            </>
-          )}
-        </nav>
-      )}
+                          )}
+                        </span>
+                        <ChevronDown
+                          className={cn(
+                            "size-3.5 text-forest-muted transition-transform duration-200",
+                            isExpanded ? "rotate-180 text-white" : "rotate-0",
+                          )}
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      {isExpanded && (
+                        <ul className="flex flex-col gap-1 pl-1 pt-0.5 animate-in fade-in-50 slide-in-from-top-1 duration-150">
+                          {group.items.map((item) => (
+                            <li key={item.label}>
+                              <NavRow
+                                item={item}
+                                active={isRouteActive(item.href)}
+                                onComingSoon={onComingSoon}
+                                onNavigate={onNavigate}
+                              />
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  );
+                })}
+              </>
+            )}
+          </nav>
+        );
+      })()}
 
       {/* Bottom cluster */}
       <div className={cn("mt-auto shrink-0 pt-3 border-t border-white/10 flex flex-col gap-2", sidebarCollapsed && "items-center")}>

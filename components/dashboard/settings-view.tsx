@@ -18,6 +18,7 @@ import {
   Printer,
   Receipt,
   RefreshCw,
+  Settings2,
   Shield,
   ShieldCheck,
   Sparkles,
@@ -450,16 +451,24 @@ export function SettingsView({
               <p className="mt-1 text-xs text-charcoal-muted">
                 Each till issues receipts from its own series.
               </p>
-              <Button
-                type="button"
-                variant="forest"
-                size="sm"
-                onClick={() => toast.info("Pairing code generated: 482 913")}
-                className="mt-4"
-              >
-                <Plus className="size-3.5" />
-                <span>Pair new device</span>
-              </Button>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <ButtonLink
+                  href={ROUTES.DEVICE_PAIR}
+                  variant="forest"
+                  size="sm"
+                  icon={<Plus className="size-3.5" aria-hidden="true" />}
+                >
+                  Pair new device
+                </ButtonLink>
+                <ButtonLink
+                  href={ROUTES.DEVICES}
+                  variant="outline"
+                  size="sm"
+                  icon={<Settings2 className="size-3.5" aria-hidden="true" />}
+                >
+                  Hardware workspace
+                </ButtonLink>
+              </div>
             </div>
             <Card className="overflow-hidden p-0">
               <div className="overflow-x-auto">
@@ -521,10 +530,50 @@ export function SettingsView({
               <p className="mt-1 text-xs text-charcoal-muted">
                 If a printer fails, the sale completes automatically with a digital receipt.
               </p>
+              <ButtonLink
+                href={ROUTES.DEVICES}
+                variant="outline"
+                size="sm"
+                className="mt-4"
+                icon={<Settings2 className="size-3.5" aria-hidden="true" />}
+              >
+                Printer settings
+              </ButtonLink>
             </div>
-            <Card className="flex flex-col p-6">
-              <div className="py-6 text-center text-xs text-charcoal-muted">
-                No physical receipt or barcode printers paired. Digital receipts will be issued via SMS or email automatically.
+            <Card className="flex flex-col p-6 border-stone/20">
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center justify-between pb-3 border-b border-charcoal/10">
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-9 items-center justify-center rounded-xl bg-mint/20 text-forest">
+                      <Printer className="size-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <div className="font-bold text-xs text-charcoal">Counter Printer (80 mm thermal)</div>
+                      <div className="text-[11px] text-charcoal-muted">ESC/POS USB · Auto-cut enabled</div>
+                    </div>
+                  </div>
+                  <Badge variant="success" className="text-[10px]">
+                    Online
+                  </Badge>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="text-xs text-charcoal-muted">
+                    Digital fallback via SMS/Email is active for all checkout lanes.
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    onClick={() => {
+                      if (typeof window !== "undefined") {
+                        window.print();
+                        toast.success("Test receipt sent to print dialog.");
+                      }
+                    }}
+                  >
+                    Test print
+                  </Button>
+                </div>
               </div>
             </Card>
           </section>

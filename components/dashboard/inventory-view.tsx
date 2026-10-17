@@ -10,13 +10,23 @@ import {
   Printer,
   Search,
   Tag,
+  RotateCcw,
+  Sliders,
+  PackagePlus,
+  LoaderCircle,
 } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import type { TMembershipRole } from "@/interface";
+import type {
+  IAdjustStockRequest,
+  ICreateProductRequest,
+  IReceiveBatchRequest,
+  TMembershipRole,
+} from "@/interface";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { type ColumnDef, DataTable } from "@/components/ui/data-table";
 import {
   Dialog,
@@ -79,8 +89,12 @@ export interface InventoryViewProps {
   items?: IInventoryItem[];
   batches?: IBatchRecord[];
   isLoading?: boolean;
-  onAddProduct?: () => void;
-  onReceiveStock?: () => void;
+  onAddProduct?: (data: ICreateProductRequest) => Promise<unknown> | void;
+  isAddingProduct?: boolean;
+  onReceiveStock?: (data: IReceiveBatchRequest) => Promise<unknown> | void;
+  isReceivingStock?: boolean;
+  onAdjustStockSubmit?: (data: IAdjustStockRequest) => Promise<unknown> | void;
+  isAdjustingStock?: boolean;
   onAdjustStock?: () => void;
   onSubmitCount?: (counts: { id: string; counted: number; variance: number }[]) => void;
 }
@@ -92,7 +106,11 @@ export function InventoryView({
   batches = [],
   isLoading = false,
   onAddProduct,
+  isAddingProduct = false,
   onReceiveStock,
+  isReceivingStock = false,
+  onAdjustStockSubmit,
+  isAdjustingStock = false,
   onAdjustStock,
   onSubmitCount,
 }: InventoryViewProps) {
@@ -104,6 +122,34 @@ export function InventoryView({
   // Modals state
   const [addProductOpen, setAddProductOpen] = useState(false);
   const [receiveStockOpen, setReceiveStockOpen] = useState(false);
+  const [adjustStockOpen, setAdjustStockOpen] = useState(false);
+  const [selectedProductId, setSelectedProductId] = useState<string>("");
+
+  // Add Product form state
+  const [newProductName, setNewProductName] = useState("");
+  const [newProductSku, setNewProductSku] = useState("");
+  const [newProductBarcode, setNewProductBarcode] = useState("");
+  const [newProductAutoBarcode, setNewProductAutoBarcode] = useState(true);
+  const [newProductCategory, setNewProductCategory] = useState("Pain relief");
+  const [newProductPriceGhs, setNewProductPriceGhs] = useState("");
+  const [newProductCostPriceGhs, setNewProductCostPriceGhs] = useState("");
+  const [newProductThreshold, setNewProductThreshold] = useState("10");
+  const [newProductTracksBatches, setNewProductTracksBatches] = useState(true);
+
+  // Receive Stock form state
+  const [receiveProductId, setReceiveProductId] = useState("");
+  const [receiveBatchNo, setReceiveBatchNo] = useState("");
+  const [receiveExpiresOn, setReceiveExpiresOn] = useState("");
+  const [receiveQuantity, setReceiveQuantity] = useState("");
+  const [receiveCostPriceGhs, setReceiveCostPriceGhs] = useState("");
+  const [receiveSupplier, setReceiveSupplier] = useState("");
+  const [receiveInvoiceNo, setReceiveInvoiceNo] = useState("");
+
+  // Adjust Stock form state
+  const [adjustProductId, setAdjustProductId] = useState("");
+  const [adjustDelta, setAdjustDelta] = useState("");
+  const [adjustReason, setAdjustReason] = useState("damage");
+  const [adjustNote, setAdjustNote] = useState("");
 
   // Stock count state
   const [countRows, setCountRows] = useState<IStockCountRow[]>(() =>
@@ -204,6 +250,116 @@ export function InventoryView({
     onSubmitCount?.(payload);
   };
 
+  const handleSaveProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newProductName.trim()) {
+      toast.error("Please enter a product name");
+      return;
+    }
+    const priceNum = parseFloat(newProductPriceGhs) || 0;
+    const costPriceNum = newProductCostPriceGhs ? parseFloat(newProductCostPriceGhs) : undefined;
+    const payload: ICreateProductRequest = {
+      name: newProductName.trim(),
+      sku: newProductSku.trim() || undefined,
+      barcode: newProductAutoBarcode ? undefined : (newProductBarcode.trim() || undefined),
+      auto_generate_barcode: newProductAutoBarcode,
+      category_name: newProductCategory.trim() || undefined,
+      retail_price_minor: Math.round(priceNum * 100),
+      cost_price_minor: costPriceNum !== undefined ? Math.round(costPriceNum * 100) : undefined,
+      low_stock_threshold: parseInt(newProductThreshold, 10) || 10,
+      tracks_batches: newProductTracksBatches,
+    };
+    try {
+      await onAddProduct?.(payload);
+      setAddProductOpen(false);
+      setNewProductName("");
+      setNewProductSku("");
+      setNewProductBarcode("");
+      setNewProductPriceGhs("");
+      setNewProductCostPriceGhs("");
+    } catch {
+      // Error handled by parent
+    }
+  };
+
+  const handleRecordStockReceipt = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const pid = receiveProductId || selectedProductId || (items[0]?.id ?? "");
+    if (!pid) {
+      toast.error("Please select a product");
+      return;
+    }
+    if (!receiveBatchNo.trim()) {
+      toast.error("Please enter a batch number");
+      return;
+    }
+    if (!receiveExpiresOn) {
+      toast.error("Please select an expiry date");
+      return;
+    }
+    const qty = parseInt(receiveQuantity, 10);
+    if (isNaN(qty) || qty <= 0) {
+      toast.error("Please enter a valid received quantity");
+      return;
+    }
+    const costNum = receiveCostPriceGhs ? parseFloat(receiveCostPriceGhs) : null;
+    const noteText = [receiveSupplier.trim(), receiveInvoiceNo.trim()].filter(Boolean).join(" - ") || undefined;
+    const payload: IReceiveBatchRequest = {
+      branch_id: "",
+      product_id: pid,
+      batch_no: receiveBatchNo.trim(),
+      expires_on: receiveExpiresOn,
+      quantity: qty,
+      cost_price: costNum,
+      note: noteText,
+    };
+    try {
+      await onReceiveStock?.(payload);
+      setReceiveStockOpen(false);
+      setReceiveBatchNo("");
+      setReceiveExpiresOn("");
+      setReceiveQuantity("");
+      setReceiveCostPriceGhs("");
+      setReceiveSupplier("");
+      setReceiveInvoiceNo("");
+    } catch {
+      // Error handled by parent
+    }
+  };
+
+  const handleRecordAdjustment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const pid = adjustProductId || selectedProductId || (items[0]?.id ?? "");
+    if (!pid) {
+      toast.error("Please select a product");
+      return;
+    }
+    const delta = parseInt(adjustDelta, 10);
+    if (isNaN(delta) || delta === 0) {
+      toast.error("Please enter a non-zero adjustment delta");
+      return;
+    }
+    if (!adjustNote.trim()) {
+      toast.error("Adjustment note is required explaining the stock delta");
+      return;
+    }
+    const payload: IAdjustStockRequest = {
+      branch_id: "",
+      product_id: pid,
+      quantity_delta: delta,
+      reason: adjustReason,
+      note: adjustNote.trim(),
+    };
+    try {
+      await onAdjustStockSubmit?.(payload);
+      setAdjustStockOpen(false);
+      setAdjustDelta("");
+      setAdjustNote("");
+    } catch {
+      // Error handled by parent
+    }
+  };
+
   // DataTable column definitions for Items
   const itemColumns: ColumnDef<IInventoryItem>[] = useMemo(
     () => [
@@ -276,8 +432,49 @@ export function InventoryView({
           );
         },
       },
+      {
+        id: "actions",
+        header: "Actions",
+        cell: ({ row }) => {
+          if (!canReceiveStock && !isManager) return null;
+          return (
+            <div className="flex items-center justify-end gap-1.5">
+              {canReceiveStock && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  onClick={() => {
+                    setSelectedProductId(row.id);
+                    setReceiveProductId(row.id);
+                    setReceiveStockOpen(true);
+                  }}
+                  title="Receive new delivery batch for this item"
+                >
+                  Receive
+                </Button>
+              )}
+              {isManager && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => {
+                    setSelectedProductId(row.id);
+                    setAdjustProductId(row.id);
+                    setAdjustStockOpen(true);
+                  }}
+                  title="Adjust on-hand stock count or report damage"
+                >
+                  Adjust
+                </Button>
+              )}
+            </div>
+          );
+        },
+      },
     ],
-    [],
+    [canReceiveStock, isManager],
   );
 
   // DataTable column definitions for Batches
@@ -381,10 +578,25 @@ export function InventoryView({
               size="sm"
               onClick={() => {
                 setReceiveStockOpen(true);
-                onReceiveStock?.();
               }}
             >
-              Receive Stock
+              <PackagePlus className="size-4" aria-hidden="true" />
+              <span>Receive Stock</span>
+            </Button>
+          )}
+
+          {isManager && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setAdjustStockOpen(true);
+                onAdjustStock?.();
+              }}
+            >
+              <Sliders className="size-4" aria-hidden="true" />
+              <span>Adjust Stock</span>
             </Button>
           )}
 
@@ -395,7 +607,6 @@ export function InventoryView({
               size="sm"
               onClick={() => {
                 setAddProductOpen(true);
-                onAddProduct?.();
               }}
             >
               <Plus className="size-4" aria-hidden="true" />
@@ -649,84 +860,164 @@ export function InventoryView({
           <DialogHeader>
             <DialogTitle>Add New Product</DialogTitle>
             <DialogDescription>
-              Register a retail product or pharmaceutical SKU in your catalog.
+              Register a retail product or pharmaceutical SKU in your catalog with prices and barcodes.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs font-semibold py-2">
-            <div className="sm:col-span-2">
-              <label className="text-foreground">Product Name</label>
-              <Input
-                size="sm"
-                type="text"
-                placeholder="e.g. Paracetamol 500mg (100s)"
-                className="mt-1"
-              />
-            </div>
-            <div>
-              <label className="text-foreground">Barcode / SKU</label>
-              <Input
-                size="sm"
-                type="text"
-                placeholder="e.g. 6034000123457"
-                className="mt-1 font-mono"
-              />
-            </div>
-            <div>
-              <label className="text-foreground">Category</label>
-              <Select defaultValue="Pain relief">
-                <SelectTrigger size="sm" className="mt-1">
-                  <SelectValue placeholder="Select category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Pain relief">Pain relief</SelectItem>
-                  <SelectItem value="Antibiotics">Antibiotics</SelectItem>
-                  <SelectItem value="Supplements">Supplements</SelectItem>
-                  <SelectItem value="First Aid">First Aid</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-foreground">Selling Price (GHS)</label>
-              <Input
-                size="sm"
-                type="text"
-                placeholder="0.00"
-                className="mt-1"
-              />
-            </div>
-            <div>
-              <label className="text-foreground">Initial Stock</label>
-              <Input
-                size="sm"
-                type="number"
-                placeholder="0"
-                className="mt-1"
-              />
-            </div>
-          </div>
+          <form onSubmit={handleSaveProduct}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs font-semibold py-2">
+              <div className="sm:col-span-2">
+                <label htmlFor="inv-add-name" className="text-foreground">Product Name *</label>
+                <Input
+                  id="inv-add-name"
+                  size="sm"
+                  type="text"
+                  required
+                  placeholder="e.g. Paracetamol 500mg (100s)"
+                  className="mt-1"
+                  value={newProductName}
+                  onChange={(e) => setNewProductName(e.target.value)}
+                />
+              </div>
 
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setAddProductOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              variant="forest"
-              size="sm"
-              onClick={() => {
-                setAddProductOpen(false);
-                toast.success("Product saved successfully");
-              }}
-            >
-              Save Product
-            </Button>
-          </DialogFooter>
+              <div>
+                <label htmlFor="inv-add-sku" className="text-foreground">SKU / Code</label>
+                <Input
+                  id="inv-add-sku"
+                  size="sm"
+                  type="text"
+                  placeholder="e.g. PARA-500"
+                  className="mt-1 font-mono uppercase"
+                  value={newProductSku}
+                  onChange={(e) => setNewProductSku(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="inv-add-category" className="text-foreground">Category</label>
+                <Input
+                  id="inv-add-category"
+                  size="sm"
+                  type="text"
+                  placeholder="e.g. Pain relief, Antibiotics"
+                  className="mt-1"
+                  value={newProductCategory}
+                  onChange={(e) => setNewProductCategory(e.target.value)}
+                />
+              </div>
+
+              <div className="sm:col-span-2 flex items-center justify-between rounded-xl border border-stone/15 p-2.5 bg-muted/20">
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id="inv-add-autobarcode"
+                    checked={newProductAutoBarcode}
+                    onChange={(e) => setNewProductAutoBarcode(e.target.checked)}
+                  />
+                  <label htmlFor="inv-add-autobarcode" className="text-xs font-medium cursor-pointer">
+                    Auto-generate unique GS1/EAN barcode
+                  </label>
+                </div>
+              </div>
+
+              {!newProductAutoBarcode && (
+                <div className="sm:col-span-2">
+                  <label htmlFor="inv-add-barcode" className="text-foreground">Manual Barcode</label>
+                  <Input
+                    id="inv-add-barcode"
+                    size="sm"
+                    type="text"
+                    placeholder="e.g. 6034000123457"
+                    className="mt-1 font-mono"
+                    value={newProductBarcode}
+                    onChange={(e) => setNewProductBarcode(e.target.value)}
+                  />
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="inv-add-price" className="text-foreground">Retail Selling Price (GHS) *</label>
+                <Input
+                  id="inv-add-price"
+                  size="sm"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  required
+                  placeholder="0.00"
+                  className="mt-1 font-mono"
+                  value={newProductPriceGhs}
+                  onChange={(e) => setNewProductPriceGhs(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="inv-add-cost" className="text-foreground">Cost / Purchase Price (GHS)</label>
+                <Input
+                  id="inv-add-cost"
+                  size="sm"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="0.00"
+                  className="mt-1 font-mono"
+                  value={newProductCostPriceGhs}
+                  onChange={(e) => setNewProductCostPriceGhs(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="inv-add-threshold" className="text-foreground">Low Stock Alert Level</label>
+                <Input
+                  id="inv-add-threshold"
+                  size="sm"
+                  type="number"
+                  min="0"
+                  placeholder="10"
+                  className="mt-1"
+                  value={newProductThreshold}
+                  onChange={(e) => setNewProductThreshold(e.target.value)}
+                />
+              </div>
+
+              <div className="flex items-center gap-2 pt-6">
+                <Checkbox
+                  id="inv-add-batches"
+                  checked={newProductTracksBatches}
+                  onChange={(e) => setNewProductTracksBatches(e.target.checked)}
+                />
+                <label htmlFor="inv-add-batches" className="text-xs font-medium cursor-pointer">
+                  Track batch numbers & expiries (FEFO)
+                </label>
+              </div>
+            </div>
+
+            <DialogFooter className="mt-4">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setAddProductOpen(false)}
+                disabled={isAddingProduct}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant="forest"
+                size="sm"
+                disabled={isAddingProduct}
+              >
+                {isAddingProduct ? (
+                  <>
+                    <LoaderCircle className="size-4 animate-spin mr-1.5" aria-hidden="true" />
+                    <span>Saving Product…</span>
+                  </>
+                ) : (
+                  <span>Save Product</span>
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
 
@@ -736,78 +1027,270 @@ export function InventoryView({
           <DialogHeader>
             <DialogTitle>Receive Stock Delivery</DialogTitle>
             <DialogDescription>
-              Record incoming wholesale stock and provision batch numbers.
+              Record incoming wholesale stock intake with batch numbers and FEFO expiry tracking.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs font-semibold py-2">
-            <div className="sm:col-span-2">
-              <label className="text-foreground">Supplier / Wholesaler</label>
-              <Input
-                size="sm"
-                type="text"
-                placeholder="e.g. Ernest Chemist Wholesale"
-                className="mt-1"
-              />
-            </div>
-            <div>
-              <label className="text-foreground">Invoice / PO Number</label>
-              <Input
-                size="sm"
-                type="text"
-                placeholder="INV-8812"
-                className="mt-1"
-              />
-            </div>
-            <div>
-              <label className="text-foreground">Batch Number</label>
-              <Input
-                size="sm"
-                type="text"
-                placeholder="B-2026-X"
-                className="mt-1 font-mono"
-              />
-            </div>
-            <div>
-              <label className="text-foreground">Expiry Date</label>
-              <Input
-                size="sm"
-                type="date"
-                className="mt-1"
-              />
-            </div>
-            <div>
-              <label className="text-foreground">Quantity Received</label>
-              <Input
-                size="sm"
-                type="number"
-                placeholder="50"
-                className="mt-1"
-              />
-            </div>
-          </div>
+          <form onSubmit={handleRecordStockReceipt}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs font-semibold py-2">
+              <div className="sm:col-span-2">
+                <label htmlFor="inv-recv-product" className="text-foreground">Target Product *</label>
+                <Select
+                  value={receiveProductId || selectedProductId || (items[0]?.id ?? "")}
+                  onValueChange={(val) => {
+                    if (val) {
+                      setReceiveProductId(val);
+                      setSelectedProductId(val);
+                    }
+                  }}
+                >
+                  <SelectTrigger id="inv-recv-product" size="sm" className="mt-1">
+                    <SelectValue placeholder="Select catalogue product" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {items.map((it) => (
+                      <SelectItem key={it.id} value={it.id}>
+                        {it.name} ({it.barcode || "No barcode"}) · On Hand: {it.onHand}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
 
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setReceiveStockOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              variant="forest"
-              size="sm"
-              onClick={() => {
-                setReceiveStockOpen(false);
-                toast.success("Stock received and updated into inventory");
-              }}
-            >
-              Record Receipt
-            </Button>
-          </DialogFooter>
+              <div>
+                <label htmlFor="inv-recv-batch" className="text-foreground">Batch Number *</label>
+                <Input
+                  id="inv-recv-batch"
+                  size="sm"
+                  type="text"
+                  required
+                  placeholder="e.g. BAT-2026-001"
+                  className="mt-1 font-mono uppercase"
+                  value={receiveBatchNo}
+                  onChange={(e) => setReceiveBatchNo(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="inv-recv-expiry" className="text-foreground">Expiry Date *</label>
+                <Input
+                  id="inv-recv-expiry"
+                  size="sm"
+                  type="date"
+                  required
+                  className="mt-1"
+                  value={receiveExpiresOn}
+                  onChange={(e) => setReceiveExpiresOn(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="inv-recv-qty" className="text-foreground">Quantity Received *</label>
+                <Input
+                  id="inv-recv-qty"
+                  size="sm"
+                  type="number"
+                  min="1"
+                  required
+                  placeholder="50"
+                  className="mt-1 font-mono"
+                  value={receiveQuantity}
+                  onChange={(e) => setReceiveQuantity(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="inv-recv-cost" className="text-foreground">Unit Cost Price (GHS)</label>
+                <Input
+                  id="inv-recv-cost"
+                  size="sm"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="0.00"
+                  className="mt-1 font-mono"
+                  value={receiveCostPriceGhs}
+                  onChange={(e) => setReceiveCostPriceGhs(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="inv-recv-supplier" className="text-foreground">Supplier / Wholesaler</label>
+                <Input
+                  id="inv-recv-supplier"
+                  size="sm"
+                  type="text"
+                  placeholder="e.g. Ernest Chemist Wholesale"
+                  className="mt-1"
+                  value={receiveSupplier}
+                  onChange={(e) => setReceiveSupplier(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="inv-recv-po" className="text-foreground">Invoice / PO Number</label>
+                <Input
+                  id="inv-recv-po"
+                  size="sm"
+                  type="text"
+                  placeholder="INV-8812"
+                  className="mt-1"
+                  value={receiveInvoiceNo}
+                  onChange={(e) => setReceiveInvoiceNo(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <DialogFooter className="mt-4">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setReceiveStockOpen(false)}
+                disabled={isReceivingStock}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant="forest"
+                size="sm"
+                disabled={isReceivingStock}
+              >
+                {isReceivingStock ? (
+                  <>
+                    <LoaderCircle className="size-4 animate-spin mr-1.5" aria-hidden="true" />
+                    <span>Recording Receipt…</span>
+                  </>
+                ) : (
+                  <span>Record Receipt</span>
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* ADJUST STOCK DIALOG */}
+      <Dialog open={adjustStockOpen} onOpenChange={setAdjustStockOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Record Stock Adjustment</DialogTitle>
+            <DialogDescription>
+              Adjust on-hand inventory levels for breakages, damage, write-offs, or count reconciliation.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleRecordAdjustment}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs font-semibold py-2">
+              <div className="sm:col-span-2">
+                <label htmlFor="inv-adj-product" className="text-foreground">Target Product *</label>
+                <Select
+                  value={adjustProductId || selectedProductId || (items[0]?.id ?? "")}
+                  onValueChange={(val) => {
+                    if (val) {
+                      setAdjustProductId(val);
+                      setSelectedProductId(val);
+                    }
+                  }}
+                >
+                  <SelectTrigger id="inv-adj-product" size="sm" className="mt-1">
+                    <SelectValue placeholder="Select product" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {items.map((it) => (
+                      <SelectItem key={it.id} value={it.id}>
+                        {it.name} · Current on hand: {it.onHand}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <label htmlFor="inv-adj-delta" className="text-foreground">
+                  Stock Delta (+/- units) *
+                </label>
+                <Input
+                  id="inv-adj-delta"
+                  size="sm"
+                  type="number"
+                  required
+                  placeholder="-5 or +10"
+                  className="mt-1 font-mono"
+                  value={adjustDelta}
+                  onChange={(e) => setAdjustDelta(e.target.value)}
+                />
+                <span className="text-[0.6875rem] font-normal text-stone dark:text-muted-foreground mt-0.5 block">
+                  Use negative numbers for damaged/expired stock write-offs.
+                </span>
+              </div>
+
+              <div>
+                <label htmlFor="inv-adj-reason" className="text-foreground">Reason *</label>
+                <Select
+                  value={adjustReason}
+                  onValueChange={(val) => {
+                    if (val) setAdjustReason(val);
+                  }}
+                >
+                  <SelectTrigger id="inv-adj-reason" size="sm" className="mt-1">
+                    <SelectValue placeholder="Select reason" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="damage">Damaged or broken</SelectItem>
+                    <SelectItem value="expiry">Expired batch disposal</SelectItem>
+                    <SelectItem value="adjustment">Stock count reconciliation</SelectItem>
+                    <SelectItem value="loss">Loss or pilferage</SelectItem>
+                    <SelectItem value="return">Customer return</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="inv-adj-note" className="text-foreground">
+                  Explanation Note *
+                </label>
+                <Input
+                  id="inv-adj-note"
+                  size="sm"
+                  type="text"
+                  required
+                  placeholder="e.g. Dropped box during shelf rearrangement in aisle 2"
+                  className="mt-1"
+                  value={adjustNote}
+                  onChange={(e) => setAdjustNote(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <DialogFooter className="mt-4">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setAdjustStockOpen(false)}
+                disabled={isAdjustingStock}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant="destructive"
+                size="sm"
+                disabled={isAdjustingStock}
+              >
+                {isAdjustingStock ? (
+                  <>
+                    <LoaderCircle className="size-4 animate-spin mr-1.5" aria-hidden="true" />
+                    <span>Recording Adjustment…</span>
+                  </>
+                ) : (
+                  <span>Record Adjustment</span>
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </div>

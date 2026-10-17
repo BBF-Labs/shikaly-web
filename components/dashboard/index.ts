@@ -93,4 +93,6 @@ export { AdminSupportGrantsCard } from "./admin-support-grants-card";
 export type { AdminSupportGrantsCardProps } from "./admin-support-grants-card";
 export { AdminPlansCard } from "./admin-plans-card";
 export type { AdminPlansCardProps } from "./admin-plans-card";
+export { DevicesView } from "./devices-view";
+export type { DevicesViewProps } from "./devices-view";
 

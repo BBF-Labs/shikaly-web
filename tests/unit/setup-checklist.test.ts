@@ -59,7 +59,7 @@ test("getChecklistTaskRoute maps each core onboarding task to correct destinatio
   expect(getChecklistTaskRoute("add_product")).toBe(ROUTES.INVENTORY);
   expect(getChecklistTaskRoute("first_sale")).toBe(ROUTES.POS);
   expect(getChecklistTaskRoute("invite_cashier")).toBe(ROUTES.STAFF);
-  expect(getChecklistTaskRoute("connect_printer")).toBe(`${ROUTES.SETTINGS}#dev`);
+  expect(getChecklistTaskRoute("connect_printer")).toBe(ROUTES.DEVICES);
   expect(getChecklistTaskRoute("turn_on_payouts")).toBe(ROUTES.PAYOUTS);
 });
 

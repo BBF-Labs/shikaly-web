@@ -40,6 +40,8 @@ export const ROUTES = {
   COMPLIANCE_VERIFY: "/dashboard/compliance/verify",
   /** C1: the till's PIN keypad (the kiosk lock screen). */
   CASHIER_PIN_SIGN_IN: "/login/pin",
+  /** Hardware devices, paired tills and thermal receipt printers. */
+  DEVICES: "/dashboard/devices",
   /** An owner or manager pairs this browser as a till. */
   DEVICE_PAIR: "/dashboard/devices/pair",
   /** The selling screen (till). */
@@ -91,7 +93,7 @@ export function getChecklistTaskRoute(taskId: string): string {
     case "invite_cashier":
       return ROUTES.STAFF;
     case "connect_printer":
-      return `${ROUTES.SETTINGS}#dev`;
+      return ROUTES.DEVICES;
     case "turn_on_payouts":
       return ROUTES.PAYOUTS;
     case "verify_business":

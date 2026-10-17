@@ -1,10 +1,10 @@
 "use client";
 
-import { KeyRound, LockKeyhole, MonitorSmartphone, ShieldCheck, Unlink } from "lucide-react";
+import { KeyRound, LockKeyhole, MonitorSmartphone, Printer, ShieldCheck, Unlink } from "lucide-react";
 import { useState } from "react";
 
 import { Eyebrow, FormField, NoticeBanner, StepList } from "@/components/auth";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { IBranch, IPairedDevice } from "@/interface";
+import { ROUTES } from "@/lib";
 import { cn, formatDateTime } from "@/lib/utils";
 
 const DEFAULT_TERMINAL_NAME = "Till 1";
@@ -69,7 +70,10 @@ function PairedCard({
         <Button variant="accent" size="lg" className="sm:w-auto" icon={<LockKeyhole aria-hidden="true" />} onClick={onOpenTill}>
           Lock and open the till
         </Button>
-        <Button variant="outline" size="lg" className="sm:w-auto" icon={<Unlink aria-hidden="true" />} onClick={onUnpair}>
+        <ButtonLink variant="outline" size="lg" className="sm:w-auto" icon={<Printer aria-hidden="true" />} href={ROUTES.DEVICES}>
+          Receipt printer setup
+        </ButtonLink>
+        <Button variant="ghost" size="lg" className="sm:w-auto text-ember hover:bg-ember/10" icon={<Unlink aria-hidden="true" />} onClick={onUnpair}>
           Unpair this browser
         </Button>
       </div>

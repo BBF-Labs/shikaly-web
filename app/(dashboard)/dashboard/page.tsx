@@ -58,7 +58,7 @@ const SETUP_TASKS_CONFIG = [
     id: "connect_printer",
     title: "Connect a receipt printer",
     description: "Any 58 mm or 80 mm Bluetooth or USB thermal printer.",
-    href: `${ROUTES.SETTINGS}#dev`,
+    href: ROUTES.DEVICES,
   },
   {
     id: "turn_on_payouts",
