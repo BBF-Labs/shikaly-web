@@ -47,6 +47,8 @@ const SPEC_GAPS = {
   "GET /v1/sync/manifest": ["device_id", "business_id"],
   "GET /v1/audit/logs": ["actor_user_id", "action", "target_type", "from_date", "to_date", "per_page", "page", "business_id"],
   "GET /v1/audit/export": ["from_date", "to_date", "business_id"],
+  "GET /v1/stock/locations": ["branch_id", "active_only"],
+  "GET /v1/stock/transfers": ["status", "branch_id"],
 };
 
 /**

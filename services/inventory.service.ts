@@ -2,12 +2,17 @@ import type {
   IAdjustStockRequest,
   IApiEnvelope,
   IBatchItem,
+  ICreateStockLocationRequest,
+  ICreateStockTransferOrderRequest,
   ILowStockAlert,
   IReceiveBatchRequest,
+  IReceiveStockTransferRequest,
   IStockItem,
+  IStockLocation,
+  IStockTransfer,
   ITransferStockRequest,
 } from "@/interface";
-import { INVENTORY_ENDPOINTS, PAGINATION, unwrapArray } from "@/lib";
+import { INVENTORY_ENDPOINTS, PAGINATION, STOCK_ENDPOINTS, unwrapArray } from "@/lib";
 import Axios from "@/utils/axios";
 
 /** `GET /v1/inventory/stock` — stock levels for products across branches. */
@@ -51,3 +56,72 @@ export async function transferStockRequest(body: ITransferStockRequest): Promise
   const res = await Axios.post<IApiEnvelope<unknown>>(INVENTORY_ENDPOINTS.transfers, body);
   return res.data.data;
 }
+
+/** `GET /v1/stock/locations` — lists stock locations (branch stores, warehouses, quarantine). */
+export async function getStockLocationsRequest(
+  params: { branch_id?: string; active_only?: boolean } = {},
+): Promise<IStockLocation[]> {
+  const res = await Axios.get<IApiEnvelope<IStockLocation[]>>(STOCK_ENDPOINTS.locations, { params });
+  return unwrapArray<IStockLocation>(res.data);
+}
+
+/** `POST /v1/stock/locations` — creates a new warehouse or branch stock location. */
+export async function createStockLocationRequest(
+  body: ICreateStockLocationRequest,
+): Promise<IStockLocation> {
+  const res = await Axios.post<IApiEnvelope<IStockLocation>>(STOCK_ENDPOINTS.createLocation, body);
+  return res.data.data;
+}
+
+/** `POST /v1/stock/locations/{id}/archive` — archives an empty stock location. */
+export async function archiveStockLocationRequest(locationId: string): Promise<unknown> {
+  const res = await Axios.post<IApiEnvelope<unknown>>(STOCK_ENDPOINTS.archiveLocation(locationId));
+  return res.data.data;
+}
+
+/** `GET /v1/stock/transfers` — lists inter-location stock transfer orders. */
+export async function getStockTransfersRequest(
+  params: { status?: string; branch_id?: string } = {},
+): Promise<IStockTransfer[]> {
+  const res = await Axios.get<IApiEnvelope<IStockTransfer[]>>(STOCK_ENDPOINTS.transfers, { params });
+  return unwrapArray<IStockTransfer>(res.data);
+}
+
+/** `GET /v1/stock/transfers/{id}` — retrieves an individual transfer order with line items. */
+export async function getStockTransferRequest(transferId: string): Promise<IStockTransfer> {
+  const res = await Axios.get<IApiEnvelope<IStockTransfer>>(STOCK_ENDPOINTS.transfer(transferId));
+  return res.data.data;
+}
+
+/** `POST /v1/stock/transfers` — creates an inter-location stock transfer order. */
+export async function createStockTransferOrderRequest(
+  body: ICreateStockTransferOrderRequest,
+): Promise<IStockTransfer> {
+  const res = await Axios.post<IApiEnvelope<IStockTransfer>>(STOCK_ENDPOINTS.createTransfer, body);
+  return res.data.data;
+}
+
+/** `POST /v1/stock/transfers/{id}/dispatch` — dispatches stock items into transit. */
+export async function dispatchStockTransferRequest(transferId: string): Promise<IStockTransfer> {
+  const res = await Axios.post<IApiEnvelope<IStockTransfer>>(STOCK_ENDPOINTS.dispatchTransfer(transferId));
+  return res.data.data;
+}
+
+/** `POST /v1/stock/transfers/{id}/receive` — receives dispatched items at destination location. */
+export async function receiveStockTransferRequest(
+  transferId: string,
+  body: IReceiveStockTransferRequest = {},
+): Promise<IStockTransfer> {
+  const res = await Axios.post<IApiEnvelope<IStockTransfer>>(STOCK_ENDPOINTS.receiveTransfer(transferId), body);
+  return res.data.data;
+}
+
+/** `POST /v1/stock/transfers/{id}/cancel` — cancels in-transit transfer and returns stock to source. */
+export async function cancelStockTransferRequest(
+  transferId: string,
+  body: { reason?: string } = {},
+): Promise<IStockTransfer> {
+  const res = await Axios.post<IApiEnvelope<IStockTransfer>>(STOCK_ENDPOINTS.cancelTransfer(transferId), body);
+  return res.data.data;
+}
+

@@ -55,6 +55,10 @@ export const queryKeys = {
     stock: (branchId?: string) => [...queryKeys.inventory.all, "stock", branchId ?? "all"] as const,
     lowStock: (branchId?: string) => [...queryKeys.inventory.all, "low-stock", branchId ?? "all"] as const,
     batches: (branchId?: string) => [...queryKeys.inventory.all, "batches", branchId ?? "all"] as const,
+    locations: (params?: Record<string, unknown>) => [...queryKeys.inventory.all, "locations", params ?? {}] as const,
+    location: (id: string) => [...queryKeys.inventory.all, "location", id] as const,
+    transfers: (params?: Record<string, unknown>) => [...queryKeys.inventory.all, "transfers", params ?? {}] as const,
+    transfer: (id: string) => [...queryKeys.inventory.all, "transfer", id] as const,
   },
   staff: {
     all: ["staff"] as const,
@@ -66,6 +70,9 @@ export const queryKeys = {
     dailySales: (filters?: Record<string, unknown>) => [...queryKeys.reports.all, "daily-sales", filters] as const,
     stockValuation: (branchId?: string) => [...queryKeys.reports.all, "stock-valuation", branchId ?? "all"] as const,
     cashierPerformance: (filters?: Record<string, unknown>) => [...queryKeys.reports.all, "cashier-performance", filters] as const,
+    catalog: () => [...queryKeys.reports.all, "catalog"] as const,
+    results: (reportId: string, params?: Record<string, unknown>) => [...queryKeys.reports.all, "results", reportId, params ?? {}] as const,
+    exportJob: (jobId: string) => [...queryKeys.reports.all, "export-job", jobId] as const,
   },
   settings: {
     all: ["settings"] as const,

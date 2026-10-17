@@ -79,3 +79,81 @@ export interface ITransferStockRequest {
   items: ITransferStockItem[];
   note?: string | null;
 }
+
+export type TLocationKind = "branch_store" | "warehouse" | "sub_location" | "quarantine";
+
+export interface IStockLocation {
+  id: string;
+  business_id: string;
+  branch_id?: string | null;
+  parent_location_id?: string | null;
+  code: string;
+  name: string;
+  kind: TLocationKind;
+  is_sellable: boolean;
+  is_default_for_branch: boolean;
+  region_id?: string | null;
+  digital_address?: string | null;
+  archived_at?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface ICreateStockLocationRequest {
+  branch_id?: string | null;
+  parent_location_id?: string | null;
+  code?: string;
+  name: string;
+  kind?: TLocationKind;
+  is_sellable?: boolean;
+  digital_address?: string | null;
+}
+
+export type TTransferStatus = "draft" | "in_transit" | "received" | "partially_received" | "cancelled";
+
+export interface IStockTransferLine {
+  id: string;
+  transfer_id: string;
+  product_id: string;
+  source_batch_id: string;
+  destination_batch_id?: string | null;
+  quantity_dispatched: number;
+  quantity_received: number;
+}
+
+export interface IStockTransfer {
+  id: string;
+  business_id: string;
+  reference_no: string;
+  source_location_id: string;
+  destination_location_id: string;
+  status: TTransferStatus;
+  note?: string | null;
+  dispatched_by?: string | null;
+  received_by?: string | null;
+  dispatched_at?: string | null;
+  received_at?: string | null;
+  source_location?: IStockLocation;
+  destination_location?: IStockLocation;
+  lines?: IStockTransferLine[];
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface ICreateStockTransferOrderRequest {
+  source_location_id: string;
+  destination_location_id: string;
+  note?: string | null;
+  instant?: boolean;
+  items: Array<{
+    product_id: string;
+    batch_id: string;
+    quantity: number;
+  }>;
+}
+
+export interface IReceiveStockTransferRequest {
+  received_quantities?: Record<string, number>;
+  note?: string | null;
+}
+

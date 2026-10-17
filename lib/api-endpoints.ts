@@ -105,8 +105,30 @@ export const INVENTORY_ENDPOINTS = {
   stock: "/v1/inventory/stock",
   lowStock: "/v1/inventory/low-stock",
   batches: "/v1/inventory/batches",
+  receiveBatch: "/v1/inventory/batches",
   adjustments: "/v1/inventory/adjustments",
   transfers: "/v1/inventory/transfers",
+  locations: "/v1/inventory/locations",
+  createLocation: "/v1/inventory/locations",
+  archiveLocation: (id: string) => `/v1/inventory/locations/${encodeURIComponent(id)}/archive`,
+  transferOrders: "/v1/inventory/transfers/orders",
+  transfer: (id: string) => `/v1/inventory/transfers/${encodeURIComponent(id)}`,
+  dispatchTransfer: (id: string) => `/v1/inventory/transfers/${encodeURIComponent(id)}/dispatch`,
+  receiveTransfer: (id: string) => `/v1/inventory/transfers/${encodeURIComponent(id)}/receive`,
+  cancelTransfer: (id: string) => `/v1/inventory/transfers/${encodeURIComponent(id)}/cancel`,
+} as const;
+
+/** Stock locations and transfers alias endpoints. */
+export const STOCK_ENDPOINTS = {
+  locations: "/v1/stock/locations",
+  createLocation: "/v1/stock/locations",
+  archiveLocation: (id: string) => `/v1/stock/locations/${encodeURIComponent(id)}/archive`,
+  transfers: "/v1/stock/transfers",
+  transfer: (id: string) => `/v1/stock/transfers/${encodeURIComponent(id)}`,
+  createTransfer: "/v1/stock/transfers",
+  dispatchTransfer: (id: string) => `/v1/stock/transfers/${encodeURIComponent(id)}/dispatch`,
+  receiveTransfer: (id: string) => `/v1/stock/transfers/${encodeURIComponent(id)}/receive`,
+  cancelTransfer: (id: string) => `/v1/stock/transfers/${encodeURIComponent(id)}/cancel`,
 } as const;
 
 /** Staff management, PIN switch, and activity endpoints. */
@@ -125,7 +147,13 @@ export const REPORTS_ENDPOINTS = {
   stockValuation: "/v1/reports/stock-valuation",
   cashierPerformance: "/v1/reports/cashier-performance",
   exportCsv: "/v1/reports/export/csv",
+  exportJobs: "/v1/reports/export/jobs",
+  exportJob: (jobId: string) => `/v1/reports/export/jobs/${encodeURIComponent(jobId)}`,
+  exportJobDownload: (jobId: string) => `/v1/reports/export/jobs/${encodeURIComponent(jobId)}/download`,
+  rebuild: "/v1/reports/rebuild",
+  results: (reportId: string) => `/v1/reports/${encodeURIComponent(reportId)}/results`,
 } as const;
+
 
 /** Business operational settings endpoints. */
 export const SETTINGS_ENDPOINTS = {
