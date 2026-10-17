@@ -47,7 +47,7 @@ export default function ShiftClosePage() {
   const [device] = usePairedDevice();
 
   const signedIn = hydrated && isAuthenticated;
-  const shift = useCurrentShiftQuery(signedIn);
+  const shift = useCurrentShiftQuery(signedIn, device?.device_id);
   const profile = useProfileQuery(signedIn);
   const businesses = useBusinessesQuery(signedIn && !device);
   const branches = useBranchesQuery(signedIn && !device ? businessId : "");

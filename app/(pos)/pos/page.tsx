@@ -187,7 +187,7 @@ function PosSellScreen() {
   const [pairedDevice, setPairedDevice] = usePairedDevice();
   const claimDevice = useClaimDeviceMutation();
   const shift = useCurrentShiftQuery(ready && !policy.soloMode && !!pairedDevice, pairedDevice?.device_id);
-  const catalogue = useSellCatalogueQuery(ready);
+  const catalogue = useSellCatalogueQuery(ready, pairedDevice?.branch_id);
   const heldCarts = useHeldCartsQuery(ready && online);
 
   // Session guard and business scope.
@@ -219,7 +219,7 @@ function PosSellScreen() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string>(ALL_FILTER_VALUE);
   const debouncedSearch = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
-  const serverSearch = useProductSearchQuery(debouncedSearch, ready && online && debouncedSearch.length >= SEARCH.MIN_LENGTH);
+  const serverSearch = useProductSearchQuery(debouncedSearch, ready && online && debouncedSearch.length >= SEARCH.MIN_LENGTH, pairedDevice?.branch_id);
   const products = useMemo(() => catalogue.data ?? [], [catalogue.data]);
   const categories = useMemo(() => catalogueCategories(products), [products]);
   const results = useMemo(() => {
@@ -283,9 +283,21 @@ function PosSellScreen() {
   };
 
   const addToCart = (product: IPosProduct, override: IPosApprovalStamp | null = null) => {
-    const lineId = newLineId();
+    const stock =
+      typeof product.stock_qty === "number"
+        ? product.stock_qty
+        : Number((product as any).stock ?? (product as any).quantity_on_hand ?? (product as any).quantity ?? 0);
+    if (Number.isNaN(stock) || stock <= 0) {
+      toast.error(`${product.name} is out of stock.`);
+      return;
+    }
     const existing = !override ? cart.lines.find((line) => line.product.id === product.id && !line.override) : undefined;
-    dispatch({ type: "add", product, lineId, override });
+    if (existing && existing.quantity >= stock) {
+      toast.warning(`Cannot add more than ${stock} in stock for ${product.name}.`);
+      return;
+    }
+    const lineId = newLineId();
+    dispatch({ type: "add", product: { ...product, stock_qty: stock }, lineId, override });
     setHighlightLineId(existing?.lineId ?? lineId);
   };
 
@@ -818,6 +830,14 @@ function PosSellScreen() {
       discountApprovedBy={cart.discountApproval?.approvedBy ?? null}
       highlightLineId={highlightLineId}
       onIncrement={(lineId) => {
+        const candidate = cart.lines.find((line) => line.lineId === lineId);
+        const stock = typeof candidate?.product.stock_qty === "number"
+          ? candidate.product.stock_qty
+          : Number((candidate?.product as any)?.stock ?? (candidate?.product as any)?.quantity_on_hand ?? (candidate?.product as any)?.quantity ?? 0);
+        if (candidate && candidate.quantity >= stock) {
+          toast.warning(`Cannot add more than ${stock} in stock for ${candidate.product.name}.`);
+          return;
+        }
         dispatch({ type: "increment", lineId });
         setHighlightLineId(lineId);
       }}
@@ -889,6 +909,10 @@ function PosSellScreen() {
             error={catalogue.isError ? describeRequestError(catalogue.error) : null}
             onRetry={() => void catalogue.refetch()}
             searching={serverSearch.isFetching}
+            cartQuantities={cart.lines.reduce((acc, line) => {
+              acc[line.product.id] = (acc[line.product.id] ?? 0) + line.quantity;
+              return acc;
+            }, {} as Record<string, number>)}
           />
         }
         cart={cartPanel}

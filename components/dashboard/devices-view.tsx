@@ -14,14 +14,13 @@ import {
   RefreshCw,
   Scissors,
   Settings2,
-  ShieldAlert,
   ShieldCheck,
   Trash2,
   Unlink,
   Usb,
   Wifi,
 } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -48,9 +47,11 @@ import type { IBranch, IPairedDevice, ISyncStatus } from "@/interface";
 import {
   BROWSER_PRINTER_ID,
   COUNTER_PRINTER_ID,
+  getItem,
   listPrinters,
   printReceipt,
   ROUTES,
+  setItem,
   type IReceiptPrinter,
   type TPrinterStatus,
 } from "@/lib";
@@ -82,33 +83,11 @@ interface IConfiguredPrinter extends IReceiptPrinter {
 
 const DEFAULT_PRINTERS: IConfiguredPrinter[] = [
   {
-    id: COUNTER_PRINTER_ID,
-    name: "Front Counter Printer",
-    detail: "80 mm thermal · USB (ESC/POS)",
-    status: "ready",
-    isDefault: true,
-    paperWidth: "80mm",
-    connectionType: "usb",
-    autoCut: true,
-    drawerKick: true,
-  },
-  {
-    id: "back-office",
-    name: "Dispatch / Back Office Printer",
-    detail: "80 mm thermal · Bluetooth",
-    status: "ready",
-    isDefault: false,
-    paperWidth: "80mm",
-    connectionType: "bluetooth",
-    autoCut: true,
-    drawerKick: false,
-  },
-  {
     id: BROWSER_PRINTER_ID,
     name: "System Print Dialog",
-    detail: "Browser print dialog (AirPrint / USB / PDF)",
+    detail: "Browser print dialog (AirPrint / USB driver / PDF)",
     status: "ready",
-    isDefault: false,
+    isDefault: true,
     paperWidth: "80mm",
     connectionType: "browser",
     autoCut: false,
@@ -129,8 +108,18 @@ export function DevicesView({
   onUnpairThisBrowser,
   onOpenTill,
 }: DevicesViewProps) {
-  const [printers, setPrinters] = useState<IConfiguredPrinter[]>(DEFAULT_PRINTERS);
-  const [simulatedCounterStatus, setSimulatedCounterStatus] = useState<TPrinterStatus>("ready");
+  const [printers, setPrinters] = useState<IConfiguredPrinter[]>(() => {
+    const saved = getItem<IConfiguredPrinter[]>("shikaly_printers");
+    if (saved && Array.isArray(saved) && saved.length > 0) {
+      return saved;
+    }
+    return DEFAULT_PRINTERS;
+  });
+
+  useEffect(() => {
+    setItem("shikaly_printers", printers);
+  }, [printers]);
+
   const [defaultPaperWidth, setDefaultPaperWidth] = useState<TPaperWidth>("80mm");
   const [autoCutGlobal, setAutoCutGlobal] = useState(true);
   const [drawerKickGlobal, setDrawerKickGlobal] = useState(true);
@@ -143,27 +132,17 @@ export function DevicesView({
   const [newPrinterPort, setNewPrinterPort] = useState("9100");
   const [newPrinterPaper, setNewPrinterPaper] = useState<TPaperWidth>("80mm");
 
-  // Revoke device confirm dialog state
-  const [targetRevokeDevice, setTargetRevokeDevice] = useState<ISyncStatus | null>(null);
+  // Unpair device confirm dialog state
+  const [targetUnpairDevice, setTargetUnpairDevice] = useState<{
+    id: string;
+    name: string;
+    isCurrentBrowser?: boolean;
+  } | null>(null);
 
   // Active printer testing state
   const [isTestPrinting, setIsTestPrinting] = useState<string | null>(null);
 
   const headingId = useId();
-
-  const handleSimulateStatusChange = (status: TPrinterStatus) => {
-    setSimulatedCounterStatus(status);
-    setPrinters((prev) =>
-      prev.map((p) => (p.id === COUNTER_PRINTER_ID ? { ...p, status } : p)),
-    );
-    if (status === "ready") {
-      toast.success("Counter printer online & ready.");
-    } else if (status === "offline") {
-      toast.warning("Simulated fault: Counter printer disconnected.");
-    } else {
-      toast.warning("Simulated fault: Counter printer out of paper.");
-    }
-  };
 
   const handleExecuteTestPrint = (printer: IConfiguredPrinter) => {
     setIsTestPrinting(printer.id);
@@ -187,9 +166,60 @@ export function DevicesView({
     }, 400);
   };
 
-  const handleSaveNewPrinter = () => {
-    if (!newPrinterName.trim()) {
-      toast.error("Please enter a name for this printer.");
+  const handleRequestPrinterAccess = async () => {
+    if (newPrinterMethod === "usb") {
+      if (typeof navigator !== "undefined" && "usb" in navigator) {
+        try {
+          const usb = (navigator as unknown as { usb: { requestDevice: (o: unknown) => Promise<{ productName?: string; manufacturerName?: string }> } }).usb;
+          const device = await usb.requestDevice({ filters: [] });
+          const label = device.productName || device.manufacturerName || "USB Thermal Printer";
+          setNewPrinterName(label);
+          toast.success(`Access granted for: ${label}`);
+          return label;
+        } catch (err: unknown) {
+          const e = err as { name?: string };
+          if (e?.name !== "NotFoundError") {
+            toast.error("WebUSB permission was denied or cancelled.");
+          }
+          return null;
+        }
+      } else {
+        toast.info("WebUSB is not supported in this browser. Use Chrome/Edge or System Print.");
+        return null;
+      }
+    } else if (newPrinterMethod === "bluetooth") {
+      if (typeof navigator !== "undefined" && "bluetooth" in navigator) {
+        try {
+          const bt = (navigator as unknown as { bluetooth: { requestDevice: (o: unknown) => Promise<{ name?: string }> } }).bluetooth;
+          const device = await bt.requestDevice({ acceptAllDevices: true });
+          const label = device.name || "Bluetooth Thermal Printer";
+          setNewPrinterName(label);
+          toast.success(`Access granted for: ${label}`);
+          return label;
+        } catch (err: unknown) {
+          const e = err as { name?: string };
+          if (e?.name !== "NotFoundError") {
+            toast.error("Bluetooth access was denied or cancelled.");
+          }
+          return null;
+        }
+      } else {
+        toast.info("Web Bluetooth is not supported in this browser. Use Chrome/Edge or System Print.");
+        return null;
+      }
+    }
+    return null;
+  };
+
+  const handleSaveNewPrinter = async () => {
+    let nameToUse = newPrinterName.trim();
+    if (!nameToUse && (newPrinterMethod === "usb" || newPrinterMethod === "bluetooth")) {
+      const detected = await handleRequestPrinterAccess();
+      if (detected) nameToUse = detected;
+    }
+
+    if (!nameToUse) {
+      toast.error("Please enter a name or grant device permission for this printer.");
       return;
     }
 
@@ -202,7 +232,7 @@ export function DevicesView({
 
     const newlyCreated: IConfiguredPrinter = {
       id: newId,
-      name: newPrinterName.trim(),
+      name: nameToUse,
       detail,
       status: "ready",
       paperWidth: newPrinterPaper,
@@ -237,15 +267,19 @@ export function DevicesView({
     toast.success("Printer configuration removed.");
   };
 
-  const handleConfirmRevoke = async () => {
-    if (!targetRevokeDevice) return;
+  const handleConfirmUnpair = async () => {
+    if (!targetUnpairDevice) return;
     try {
-      const targetId = (targetRevokeDevice as unknown as { id?: string }).id ?? targetRevokeDevice.device_id;
-      await onRevokeDevice(targetId);
-      toast.success(`Till ${targetRevokeDevice.name} was revoked.`);
-      setTargetRevokeDevice(null);
+      if (targetUnpairDevice.isCurrentBrowser) {
+        onUnpairThisBrowser();
+      }
+      if (targetUnpairDevice.id) {
+        await onRevokeDevice(targetUnpairDevice.id);
+      }
+      toast.success(`Till ${targetUnpairDevice.name} was unpaired.`);
+      setTargetUnpairDevice(null);
     } catch {
-      toast.error("Failed to revoke terminal device.");
+      toast.error("Failed to unpair terminal device.");
     }
   };
 
@@ -390,7 +424,10 @@ export function DevicesView({
             <MonitorSmartphone className="size-4 text-forest" aria-hidden="true" />
           </div>
           <div className="mt-2.5 font-display text-xl font-bold text-charcoal">
-            {devices.length > 0 ? devices.length : (pairedDevice ? 1 : 0)} Active
+            {devices.filter((d) => !d.revoked && !(d as unknown as { is_revoked?: boolean; revoked_at?: string }).is_revoked && !(d as unknown as { is_revoked?: boolean; revoked_at?: string }).revoked_at).length > 0
+              ? devices.filter((d) => !d.revoked && !(d as unknown as { is_revoked?: boolean; revoked_at?: string }).is_revoked && !(d as unknown as { is_revoked?: boolean; revoked_at?: string }).revoked_at).length
+              : (pairedDevice ? 1 : 0)}{" "}
+            Active
           </div>
           <div className="mt-1 text-xs text-charcoal-muted">
             Issued from isolated series
@@ -452,7 +489,13 @@ export function DevicesView({
                 type="button"
                 variant="outline"
                 size="default"
-                onClick={onUnpairThisBrowser}
+                onClick={() =>
+                  setTargetUnpairDevice({
+                    id: pairedDevice.device_id,
+                    name: pairedDevice.name,
+                    isCurrentBrowser: true,
+                  })
+                }
                 icon={<Unlink className="size-4" aria-hidden="true" />}
               >
                 Unpair till
@@ -497,32 +540,6 @@ export function DevicesView({
           <p className="mt-1.5 text-xs text-charcoal-muted leading-relaxed">
             Standard 80 mm and compact 58 mm printers. Connected via USB ESC/POS, Web Bluetooth, or local raw network TCP.
           </p>
-
-          {/* Testing Simulator Box */}
-          <div className="mt-6 rounded-2xl bg-sand/60 p-4 border border-charcoal/10">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-charcoal uppercase tracking-wider">
-              <ShieldAlert className="size-3.5 text-amber-700" aria-hidden="true" />
-              <span>Fault Recovery Simulator</span>
-            </div>
-            <p className="mt-1 text-xs text-charcoal-muted">
-              Test §21.6 resilience: simulate printer failure to verify sales complete with digital receipts.
-            </p>
-            <div className="mt-3">
-              <Select
-                value={simulatedCounterStatus}
-                onValueChange={(val) => handleSimulateStatusChange(val as TPrinterStatus)}
-              >
-                <SelectTrigger className="h-9 text-xs bg-white">
-                  <SelectValue placeholder="Counter status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ready">Ready (Normal operation)</SelectItem>
-                  <SelectItem value="offline">Offline (Cable disconnected)</SelectItem>
-                  <SelectItem value="paper_out">Out of paper (Roll empty)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
         </div>
 
         <div className="flex flex-col gap-6">
@@ -648,7 +665,7 @@ export function DevicesView({
               <span>Hardware Print Preferences</span>
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-3 items-end gap-4 pt-1">
               <div>
                 <label className="block text-xs font-bold text-charcoal mb-1.5">Standard Roll Width</label>
                 <Select
@@ -665,27 +682,27 @@ export function DevicesView({
                 </Select>
               </div>
 
-              <div className="flex flex-col justify-end">
-                <label className="flex items-center gap-2 text-xs font-semibold text-charcoal cursor-pointer">
+              <div className="pb-2.5">
+                <label className="flex items-center gap-2 text-xs font-semibold text-charcoal cursor-pointer whitespace-nowrap">
                   <input
                     type="checkbox"
                     checked={autoCutGlobal}
                     onChange={(e) => setAutoCutGlobal(e.target.checked)}
                     className="size-4 rounded accent-forest cursor-pointer"
                   />
-                  <span>Auto-cut receipt after sale approval</span>
+                  <span>Auto-cut receipt</span>
                 </label>
               </div>
 
-              <div className="flex flex-col justify-end">
-                <label className="flex items-center gap-2 text-xs font-semibold text-charcoal cursor-pointer">
+              <div className="pb-2.5">
+                <label className="flex items-center gap-2 text-xs font-semibold text-charcoal cursor-pointer whitespace-nowrap">
                   <input
                     type="checkbox"
                     checked={drawerKickGlobal}
                     onChange={(e) => setDrawerKickGlobal(e.target.checked)}
                     className="size-4 rounded accent-forest cursor-pointer"
                   />
-                  <span>Kick cash drawer open on cash tender</span>
+                  <span>Kick cash drawer</span>
                 </label>
               </div>
             </div>
@@ -758,10 +775,26 @@ export function DevicesView({
                 ) : (
                   devices.map((device) => {
                     const devId = (device as unknown as { id?: string }).id ?? device.device_id ?? "";
+                    const isRevoked = Boolean(device.revoked || (device as unknown as { is_revoked?: boolean; revoked_at?: string }).is_revoked || (device as unknown as { is_revoked?: boolean; revoked_at?: string }).revoked_at);
+                    const isThisBrowser = Boolean(
+                      pairedDevice && (devId === pairedDevice.device_id || device.name === pairedDevice.name)
+                    );
                     return (
-                      <tr key={devId || device.name} className="hover:bg-sand/20 transition-colors">
+                      <tr key={devId || device.name} className={cn("transition-colors", isRevoked ? "bg-stone/5 opacity-70" : "hover:bg-sand/20")}>
                         <td className="px-5 py-4">
-                          <div className="font-bold text-charcoal">{device.name}</div>
+                          <div className="flex items-center gap-2">
+                            <span className={cn("font-bold text-charcoal", isRevoked && "line-through text-stone")}>{device.name}</span>
+                            {isThisBrowser && !isRevoked && (
+                              <span className="inline-flex items-center gap-1 rounded-md bg-mint/30 px-2 py-0.5 text-[10px] font-bold text-forest">
+                                This browser (Paired)
+                              </span>
+                            )}
+                            {isRevoked && (
+                              <span className="inline-flex items-center gap-1 rounded-md bg-stone/20 px-2 py-0.5 text-[10px] font-bold text-stone">
+                                Unpaired
+                              </span>
+                            )}
+                          </div>
                           <div className="text-xs text-charcoal-muted">
                             {device.app_version ? `Version ${device.app_version}` : "Web Counter Register"}
                           </div>
@@ -773,40 +806,57 @@ export function DevicesView({
                           {device.mode === "cloud" ? "Live Cloud Sync" : "Local Edge Lease"}
                         </td>
                       <td className="px-5 py-4">
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                            device.online
-                              ? device.pending_conflicts_count > 0
-                                ? "bg-amber-100 text-amber-800"
-                                : "bg-mint/20 text-forest"
-                              : "bg-ember/15 text-ember",
-                          )}
-                        >
+                        {isRevoked ? (
+                          <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-stone/20 text-stone">
+                            <span className="size-1.5 rounded-full bg-stone" aria-hidden="true" />
+                            Unpaired
+                          </span>
+                        ) : (
                           <span
                             className={cn(
-                              "size-1.5 rounded-full",
-                              device.online ? "bg-forest" : "bg-ember",
+                              "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                              device.online
+                                ? device.pending_conflicts_count > 0
+                                  ? "bg-amber-100 text-amber-800"
+                                  : "bg-mint/20 text-forest"
+                                : "bg-ember/15 text-ember",
                             )}
-                            aria-hidden="true"
-                          />
-                          {device.online
-                            ? device.pending_conflicts_count > 0
-                              ? `${device.pending_conflicts_count} queued`
-                              : "Online & Synced"
-                            : "Offline"}
-                        </span>
+                          >
+                            <span
+                              className={cn(
+                                "size-1.5 rounded-full",
+                                device.online ? "bg-forest" : "bg-ember",
+                              )}
+                              aria-hidden="true"
+                            />
+                            {device.online
+                              ? device.pending_conflicts_count > 0
+                                ? `${device.pending_conflicts_count} queued`
+                                : "Online & Synced"
+                              : "Offline"}
+                          </span>
+                        )}
                       </td>
                       <td className="px-5 py-4 text-right">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setTargetRevokeDevice(device)}
-                          className="text-xs text-ember hover:bg-ember/10"
-                        >
-                          Revoke
-                        </Button>
+                        {isRevoked ? (
+                          <span className="text-xs text-stone italic">Unpaired</span>
+                        ) : (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() =>
+                              setTargetUnpairDevice({
+                                id: devId,
+                                name: device.name,
+                                isCurrentBrowser: isThisBrowser,
+                              })
+                            }
+                            className="text-xs text-ember hover:bg-ember/10"
+                          >
+                            Unpair
+                          </Button>
+                        )}
                       </td>
                     </tr>
                     );
@@ -910,15 +960,39 @@ export function DevicesView({
             )}
 
             {newPrinterMethod === "usb" && (
-              <p className="text-xs text-charcoal-muted bg-sand/50 p-3 rounded-xl border border-charcoal/10">
-                Plug the USB cable into this terminal. Any Epson TM-T20/T88, Star Micronics, Xprinter, or generic ESC/POS thermal printer is auto-detected.
-              </p>
+              <div className="flex flex-col gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRequestPrinterAccess}
+                  icon={<Usb className="size-4 text-forest" aria-hidden="true" />}
+                  className="w-full justify-center h-10 font-bold"
+                >
+                  Request USB Device Access
+                </Button>
+                <p className="text-xs text-charcoal-muted bg-sand/50 p-2.5 rounded-xl border border-charcoal/10">
+                  Select your thermal receipt printer from the browser&apos;s device picker. Epson TM, Star, Xprinter, and standard ESC/POS printers are supported.
+                </p>
+              </div>
             )}
 
             {newPrinterMethod === "bluetooth" && (
-              <p className="text-xs text-charcoal-muted bg-sand/50 p-3 rounded-xl border border-charcoal/10">
-                Turn on your Bluetooth mobile printer. Ensure pairing mode is active before saving.
-              </p>
+              <div className="flex flex-col gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRequestPrinterAccess}
+                  icon={<Bluetooth className="size-4 text-forest" aria-hidden="true" />}
+                  className="w-full justify-center h-10 font-bold"
+                >
+                  Scan Bluetooth Printers
+                </Button>
+                <p className="text-xs text-charcoal-muted bg-sand/50 p-2.5 rounded-xl border border-charcoal/10">
+                  Turn on pairing on your mobile wireless printer, then click above to pair with this browser.
+                </p>
+              </div>
             )}
           </div>
 
@@ -944,17 +1018,17 @@ export function DevicesView({
         </DialogContent>
       </Dialog>
 
-      {/* CONFIRM REVOKE DEVICE MODAL */}
+      {/* CONFIRM UNPAIR DEVICE MODAL */}
       <ConfirmDialog
-        open={targetRevokeDevice !== null}
-        onOpenChange={(open) => !open && setTargetRevokeDevice(null)}
-        title={`Revoke till ${targetRevokeDevice?.name ?? ""}?`}
-        description="This terminal will no longer be able to sign sales or sync offline transactions. Cashiers will be immediately signed out on this device."
-        confirmLabel="Revoke till authorization"
-        cancelLabel="Keep active"
+        open={targetUnpairDevice !== null}
+        onOpenChange={(open) => !open && setTargetUnpairDevice(null)}
+        title={`Unpair till ${targetUnpairDevice?.name ?? ""}?`}
+        description="This terminal will no longer be authorized to sign sales or sync offline transactions. Cashiers will be signed out on this till."
+        confirmLabel="Unpair till"
+        cancelLabel="Keep paired"
         variant="destructive"
         isPending={isRevokingDevice}
-        onConfirm={handleConfirmRevoke}
+        onConfirm={handleConfirmUnpair}
       />
     </main>
   );

@@ -34,13 +34,37 @@ export async function listProductsRequest(query: IPosProductQuery = {}): Promise
   const res = await Axios.get<IApiEnvelope<IPosProduct[]>>(CATALOGUE_ENDPOINTS.products, {
     params: { ...query, per_page: PAGINATION.MAX_PER_PAGE },
   });
-  return unwrapArray<IPosProduct>(res.data);
+  const items = unwrapArray<IPosProduct>(res.data);
+  return items.map((product) => ({
+    ...product,
+    stock_qty:
+      typeof product.stock_qty === "number"
+        ? product.stock_qty
+        : Number(
+            (product as any).stock ??
+              (product as any).quantity_on_hand ??
+              (product as any).quantity ??
+              0,
+          ),
+  }));
 }
 
 /** `GET /v1/products/barcode/{code}` — the product a scanned barcode belongs to. */
 export async function getProductByBarcodeRequest(code: string): Promise<IPosProduct> {
   const res = await Axios.get<IApiEnvelope<IPosProduct>>(CATALOGUE_ENDPOINTS.productByBarcode(code));
-  return res.data.data;
+  const product = res.data.data;
+  return {
+    ...product,
+    stock_qty:
+      typeof product.stock_qty === "number"
+        ? product.stock_qty
+        : Number(
+            (product as any).stock ??
+              (product as any).quantity_on_hand ??
+              (product as any).quantity ??
+              0,
+          ),
+  };
 }
 
 /** `GET /v1/shifts/current` — the open cash-drawer shift on this till, or null when none is open. */

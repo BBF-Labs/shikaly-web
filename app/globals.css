@@ -350,9 +350,11 @@
     font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  @media (pointer: coarse) {
-    input, textarea, select {
-      font-size: 16px;
+  @media (hover: none) and (pointer: coarse), (pointer: coarse), screen and (max-width: 768px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
     }
   }
   h1, h2, h3, h4, .font-head, .font-heading, .font-display {
@@ -785,5 +787,14 @@
     border: 2px solid var(--accent);
     border-radius: 50%;
     pointer-events: none;
+  }
+}
+
+/* Prevent iOS Safari auto-zoom on input focus */
+@media (hover: none) and (pointer: coarse), (pointer: coarse), screen and (max-width: 768px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
   }
 }

@@ -35,6 +35,7 @@ export interface IPosProduct {
 export interface IPosProductQuery {
   search?: string;
   category?: string;
+  branch_id?: string;
 }
 
 /** A discount on a line or the whole sale: a percentage (0-100) or a fixed amount in pesewas. */

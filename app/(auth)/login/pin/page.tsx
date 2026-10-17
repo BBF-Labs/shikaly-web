@@ -322,7 +322,7 @@ export default function CashierPinPage() {
     <PosKioskFrame
       branchName={target?.branchName}
       terminalName={target?.terminalName}
-      className="items-center justify-center px-4 py-6 sm:py-10"
+      className="items-center justify-center px-4 py-2 sm:py-3"
     >
       {content}
     </PosKioskFrame>
