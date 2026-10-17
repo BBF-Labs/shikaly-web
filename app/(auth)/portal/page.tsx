@@ -10,7 +10,14 @@ import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { IBusinessMembership } from "@/interface";
-import { getErrorMessage, handleAuthFailure, ROUTES, useAuthStore, useScopeStore } from "@/lib";
+import {
+  getErrorMessage,
+  handleAuthFailure,
+  isPlatformOrSystemAdmin,
+  ROUTES,
+  useAuthStore,
+  useScopeStore,
+} from "@/lib";
 
 /** Where a chosen business opens: its dashboard, or the store setup it hasn't finished. */
 function businessHome(business: IBusinessMembership) {
@@ -37,28 +44,23 @@ export default function PortalPage() {
 
   const businesses = businessesQuery.data ?? [];
 
-  const isPlatformAdmin = Boolean(
-    profileQuery.data?.authorities?.some(
-      (a) =>
-        a.role?.toLowerCase().includes("platform") ||
-        a.permissions?.includes("*") ||
-        a.scope?.business_id === null,
-    ) || profileQuery.data?.email === "admin@shikaly.dev",
-  );
+  const isPlatformAdmin = isPlatformOrSystemAdmin(profileQuery.data);
 
   useEffect(() => {
     if (hydrated && !isAuthenticated) handleAuthFailure();
   }, [hydrated, isAuthenticated]);
 
   useEffect(() => {
-    if (signedIn && !businessesQuery.isLoading && businesses.length === 0 && isPlatformAdmin) {
+    // Platform and system administrators solely route to the platform admin console.
+    // Business administrators, owners, and merchants always proceed to the business portal.
+    if (signedIn && !profileQuery.isLoading && isPlatformAdmin) {
       router.replace(ROUTES.ADMIN);
     }
-  }, [signedIn, businessesQuery.isLoading, businesses.length, isPlatformAdmin, router]);
+  }, [signedIn, profileQuery.isLoading, isPlatformAdmin, router]);
 
   // Prevent flash of portal UI while auth, businesses or platform admin checks are resolving
   const isResolving = !hydrated || !isAuthenticated || businessesQuery.isLoading || profileQuery.isLoading;
-  const isRedirectingToAdmin = signedIn && !businessesQuery.isLoading && businesses.length === 0 && isPlatformAdmin;
+  const isRedirectingToAdmin = signedIn && !profileQuery.isLoading && isPlatformAdmin;
 
   if (isResolving || isRedirectingToAdmin) {
     return (

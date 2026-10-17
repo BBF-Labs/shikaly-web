@@ -23,7 +23,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useProfileQuery } from "@/hooks/use-profile";
-import { handleAuthFailure, ROUTES, useAuthStore, useScopeStore } from "@/lib";
+import {
+  handleAuthFailure,
+  isPlatformOrSystemAdmin,
+  ROUTES,
+  useAuthStore,
+  useScopeStore,
+} from "@/lib";
 import { initialsFromName } from "@/lib/utils";
 
 export default function AdminRouteGroupLayout({ children }: { children: React.ReactNode }) {
@@ -46,15 +52,8 @@ export default function AdminRouteGroupLayout({ children }: { children: React.Re
 
   const profile = profileQuery.data;
 
-  // Platform administrator verification check
-  const isPlatformAdmin = Boolean(
-    profile?.authorities?.some(
-      (a) =>
-        a.role?.toLowerCase().includes("platform") ||
-        a.permissions?.includes("*") ||
-        a.scope?.business_id === null,
-    ) || profile?.email === "admin@shikaly.dev",
-  );
+  // Platform administrator verification check — strictly for platform and system admins
+  const isPlatformAdmin = isPlatformOrSystemAdmin(profile);
 
   const handleSignOut = () => {
     clearAuth();
@@ -107,13 +106,13 @@ export default function AdminRouteGroupLayout({ children }: { children: React.Re
               Platform Admin Scope Required
             </CardTitle>
             <CardDescription className="text-sm text-stone dark:text-muted-foreground">
-              This console is restricted to verified system operators. Your account ({profile?.email}) does not have platform-level IAM scope.
+              This console is restricted to verified system operators. Your account ({profile?.email}) does not have platform-level IAM scope. Business administrators and store staff should access their store via the business portal.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 pt-2">
-            <ButtonLink href={ROUTES.DASHBOARD} variant="forest" className="w-full">
+            <ButtonLink href={ROUTES.PORTAL} variant="forest" className="w-full">
               <Store className="size-4" aria-hidden="true" />
-              <span>Return to Merchant Dashboard</span>
+              <span>Go to Business Portal</span>
             </ButtonLink>
             <Button variant="outline" onClick={handleSignOut} className="w-full">
               <LogOut className="size-4" aria-hidden="true" />

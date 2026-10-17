@@ -191,3 +191,65 @@ export function effectiveScopeParams(
   }
   return params;
 }
+
+/**
+ * Evaluates whether the user holds genuine Platform Administrator or System Administrator authorities.
+ *
+ * NOTE: The platform admin redirect and console access are reserved strictly for platform and system
+ * administrators. Business admins and business owners hold wildcard or administrative permissions
+ * strictly within their tenant (`scope.business_id !== null`) and must always route to the business portal.
+ */
+export function isPlatformOrSystemAdmin(profile?: {
+  email?: string | null;
+  authorities?: IAuthority[] | null;
+} | null): boolean {
+  if (!profile) return false;
+
+  // Dedicated platform bootstrap operator account
+  if (profile.email === "admin@shikaly.dev") {
+    return true;
+  }
+
+  if (!profile.authorities || profile.authorities.length === 0) {
+    return false;
+  }
+
+  return profile.authorities.some((authority) => {
+    // Platform authorities MUST be platform-scoped with no business association
+    const isPlatformScope =
+      authority.scope?.business_id === null &&
+      authority.scope?.branch_id === null;
+
+    if (!isPlatformScope) {
+      return false;
+    }
+
+    const roleName = (authority.role ?? "").toLowerCase();
+    const isPlatformRole =
+      roleName.includes("platform") ||
+      roleName.includes("system") ||
+      roleName.includes("super admin");
+
+    return isPlatformRole;
+  });
+}
+
+/**
+ * Evaluates whether the caller holds an administrative or ownership role within a business tenant.
+ * Business admins must always route to the business portal and merchant dashboard, never the platform console.
+ */
+export function isBusinessAdmin(authorities?: IAuthority[] | null): boolean {
+  if (!authorities || authorities.length === 0) return false;
+
+  return authorities.some((authority) => {
+    if (!authority.scope?.business_id) return false;
+    const roleLower = (authority.role ?? "").toLowerCase();
+    return (
+      roleLower === "owner" ||
+      roleLower.includes("admin") ||
+      roleLower.includes("business administrator") ||
+      roleLower.includes("manager")
+    );
+  });
+}
+
