@@ -28,7 +28,7 @@ export default function DevicePairPage() {
   const branches = useBranchesQuery(businessId);
   const claimDevice = useClaimDeviceMutation();
   const setStaffPin = useSetStaffPinMutation();
-  const [pairedDevice, setPairedDevice] = usePairedDevice();
+  const [pairedDevice, setPairedDevice] = usePairedDevice(businessId);
 
   const membership = businesses.data?.find((business) => business.id === businessId);
   const branchList = branches.data ?? [];
@@ -93,8 +93,8 @@ export default function DevicePairPage() {
   const handleOpenTill = () => router.replace(ROUTES.CASHIER_PIN_SIGN_IN);
 
   const handleUnpair = () => {
-    setPairedDevice(null);
-    toast.info("This browser is no longer a till.");
+    setPairedDevice(null, businessId);
+    toast.info("This browser is no longer a till for this business.");
   };
 
   // Remount the form once the branches arrive, so its branch default can use them.

@@ -29,6 +29,10 @@ export interface MfaFormProps {
   onPasskey: () => void;
   /** Hide the passkey option when the account has none. */
   passkeyAvailable?: boolean;
+  /** Hide the backup code option when the account has none (e.g. signup flow). */
+  backupCodeAvailable?: boolean;
+  /** True when verifying a newly registered account. */
+  isSignUp?: boolean;
   pending?: boolean;
   passkeyPending?: boolean;
   error?: MfaErrorDetail | null;
@@ -46,6 +50,8 @@ export function MfaForm({
   onSubmit,
   onPasskey,
   passkeyAvailable = true,
+  backupCodeAvailable,
+  isSignUp = false,
   pending,
   passkeyPending,
   error,
@@ -58,6 +64,10 @@ export function MfaForm({
   const [otp, setOtp] = useState("");
   const [backupCode, setBackupCode] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
+
+  const showPasskey = !isSignUp && passkeyAvailable;
+  const showBackupCode = !isSignUp && (backupCodeAvailable ?? true);
+  const showAlternatives = showPasskey || showBackupCode;
 
   const switchFactor = () => {
     setValidationError(null);
@@ -78,6 +88,8 @@ export function MfaForm({
     onSubmit(parsed.data.code, factor);
   };
 
+  const actionText = isSignUp ? "verify your account" : "finish signing in";
+
   const description =
     factor === "totp" ? (
       destinations?.email && destinations?.sms ? (
@@ -86,22 +98,22 @@ export function MfaForm({
           <span className="font-semibold text-charcoal">{maskIdentifier(destinations.email)}</span>{" "}
           and{" "}
           <span className="font-semibold text-charcoal">{maskIdentifier(destinations.sms)}</span>.
-          Enter it to finish signing in.
+          Enter it to {actionText}.
         </>
       ) : destinations?.email ? (
         <>
           We sent a 6-digit code to{" "}
           <span className="font-semibold text-charcoal">{maskIdentifier(destinations.email)}</span>.
-          Enter it to finish signing in.
+          Enter it to {actionText}.
         </>
       ) : destinations?.sms ? (
         <>
           We sent a 6-digit code to{" "}
           <span className="font-semibold text-charcoal">{maskIdentifier(destinations.sms)}</span>.
-          Enter it to finish signing in.
+          Enter it to {actionText}.
         </>
       ) : (
-        "We sent a 6-digit code to both your email and phone number. Enter it to finish signing in."
+        `We sent a 6-digit code to both your email and phone number. Enter it to ${actionText}.`
       )
     ) : (
       "Type one of the backup codes you saved when you set up sign-in checks."
@@ -110,7 +122,7 @@ export function MfaForm({
   return (
     <div className="flex flex-col">
       <AuthHeading
-        title="One more quick check"
+        title={isSignUp ? "Verify your account" : "One more quick check"}
         description={description}
         descriptionClassName="w-full text-stone leading-relaxed"
       />
@@ -163,7 +175,7 @@ export function MfaForm({
           pending={pending}
           className="h-11 text-[0.9375rem] sm:h-12 sm:text-base lg:h-10.5 xl:h-11.5 w-full"
         >
-          Check and continue
+          {isSignUp ? "Verify & continue" : "Check and continue"}
         </Button>
 
         {factor === "totp" && onResend && (
@@ -201,33 +213,47 @@ export function MfaForm({
         )}
       </form>
 
-      <TextDivider className="my-2.5 sm:my-3.5 lg:my-2 xl:my-2.5 text-xs sm:text-sm">or try another way</TextDivider>
+      {showAlternatives && (
+        <>
+          <TextDivider className="my-2.5 sm:my-3.5 lg:my-2 xl:my-2.5 text-xs sm:text-sm">or try another way</TextDivider>
 
-      <div className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
-        {passkeyAvailable && (
-          <Button
-            variant="outline"
-            size="default"
-            className="h-11 text-[0.9375rem] sm:h-12 sm:text-base lg:h-10.5 xl:h-11.5"
-            icon={<FingerprintPattern />}
-            pending={passkeyPending}
-            onClick={onPasskey}
-          >
-            Use passkey
-          </Button>
+          <div className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {showPasskey && (
+              <Button
+                variant="outline"
+                size="default"
+                className="h-11 text-[0.9375rem] sm:h-12 sm:text-base lg:h-10.5 xl:h-11.5"
+                icon={<FingerprintPattern />}
+                pending={passkeyPending}
+                onClick={onPasskey}
+              >
+                Use passkey
+              </Button>
+            )}
+            {showBackupCode && (
+              <Button
+                variant="outline"
+                size="default"
+                className={showPasskey ? "h-11 text-[0.9375rem] sm:h-12 sm:text-base lg:h-10.5 xl:h-11.5" : "sm:col-span-2 h-11 text-[0.9375rem] sm:h-12 sm:text-base lg:h-10.5 xl:h-11.5"}
+                onClick={switchFactor}
+              >
+                {factor === "totp" ? "Use a backup code" : "Use verification code"}
+              </Button>
+            )}
+          </div>
+        </>
+      )}
+
+      <PromptLine className="mt-4 sm:mt-5 text-xs sm:text-sm">
+        {isSignUp ? (
+          <>
+            Having trouble receiving your code? <TextLink href={helpHref}>Get help</TextLink>
+          </>
+        ) : (
+          <>
+            Lost your phone and backup codes? <TextLink href={helpHref}>Get help getting back in</TextLink>
+          </>
         )}
-        <Button
-          variant="outline"
-          size="default"
-          className={passkeyAvailable ? "h-11 text-[0.9375rem] sm:h-12 sm:text-base lg:h-10.5 xl:h-11.5" : "sm:col-span-2 h-11 text-[0.9375rem] sm:h-12 sm:text-base lg:h-10.5 xl:h-11.5"}
-          onClick={switchFactor}
-        >
-          {factor === "totp" ? "Use a backup code" : "Use verification code"}
-        </Button>
-      </div>
-
-      <PromptLine className="mt-3 sm:mt-4 text-xs sm:text-sm">
-        Lost your phone and backup codes? <TextLink href={helpHref}>Get help getting back in</TextLink>
       </PromptLine>
     </div>
   );

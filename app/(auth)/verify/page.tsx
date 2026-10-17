@@ -9,6 +9,7 @@ import {
   AuthSplitLayout,
   MfaForm,
   NoticeBanner,
+  StepList,
   type TMfaCodeFactor,
 } from "@/components/auth";
 import {
@@ -56,13 +57,20 @@ function MfaContent() {
   const redirectParam = searchParams.get("redirect");
   const safeRedirect = useMemo(() => getSafeRedirectUrl(redirectParam), [redirectParam]);
 
+  const isSignUp =
+    searchParams.get("signup") === "1" ||
+    redirectParam === ROUTES.SIGN_UP_STORE ||
+    redirectParam?.startsWith(`${ROUTES.SIGN_UP_STORE}?`) ||
+    redirectParam?.startsWith(`${ROUTES.SIGN_UP_STORE}/`);
+
   const [factor, setFactor] = useState<TMfaCodeFactor>("totp");
   const [localError, setLocalError] = useState<MfaErrorDetail | null>(null);
   const [passkeyPending, setPasskeyPending] = useState(false);
 
   // The store reads storage before hydration; the server can't, so gate what the factors change.
   const factors = hydrated ? mfaAvailableFactors : null;
-  const passkeyAvailable = !factors || factors.includes("passkey");
+  const passkeyAvailable = !isSignUp && (!factors || factors.includes("passkey"));
+  const backupCodeAvailable = !isSignUp && (!factors || factors.includes("recovery_code"));
 
   const destinations = useMemo(() => {
     if (!mfaIdentifier) return null;
@@ -83,7 +91,7 @@ function MfaContent() {
   const finishSignIn = {
     onSuccess: (tokens: Parameters<typeof setTokens>[0]) => {
       setTokens(tokens);
-      router.replace(safeRedirect || ROUTES.PORTAL);
+      router.replace(safeRedirect || (isSignUp ? ROUTES.SIGN_UP_STORE : ROUTES.PORTAL));
     },
   };
 
@@ -145,22 +153,37 @@ function MfaContent() {
   return (
     <AuthSplitLayout
       panel={
-        <AuthBrandPanel
-          tone="ember"
-          eyebrow="One more quick check"
-          title={
-            <>
-              Protecting your <br className="hidden lg:block" />
-              business and <br className="hidden lg:block" />
-              every transaction.
-            </>
-          }
-        >
-          <p className="max-w-lg font-body text-base lg:text-lg leading-relaxed text-white/85">
-            Kept safe with fingerprint sign-in, extra codes, and a list of every device you&apos;re
-            signed in on.
-          </p>
-        </AuthBrandPanel>
+        isSignUp ? (
+          <AuthBrandPanel
+            tone="forest"
+            eyebrow="Step 2 of 3"
+            title={
+              <>
+                Let&apos;s make sure <br className="hidden lg:block" />
+                it&apos;s really you.
+              </>
+            }
+          >
+            <StepList steps={[...ONBOARDING.STEPS]} current={1} />
+          </AuthBrandPanel>
+        ) : (
+          <AuthBrandPanel
+            tone="ember"
+            eyebrow="One more quick check"
+            title={
+              <>
+                Protecting your <br className="hidden lg:block" />
+                business and <br className="hidden lg:block" />
+                every transaction.
+              </>
+            }
+          >
+            <p className="max-w-lg font-body text-base lg:text-lg leading-relaxed text-white/85">
+              Kept safe with fingerprint sign-in, extra codes, and a list of every device you&apos;re
+              signed in on.
+            </p>
+          </AuthBrandPanel>
+        )
       }
     >
       <div className="flex w-full flex-col gap-4 my-auto">
@@ -174,6 +197,8 @@ function MfaContent() {
           onSubmit={handleSubmit}
           onPasskey={handlePasskey}
           passkeyAvailable={passkeyAvailable}
+          backupCodeAvailable={backupCodeAvailable}
+          isSignUp={isSignUp}
           pending={challenge.isPending}
           passkeyPending={passkeyPending}
           error={error}

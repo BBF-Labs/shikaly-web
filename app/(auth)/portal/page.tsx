@@ -46,6 +46,12 @@ export default function PortalPage() {
 
   const isPlatformAdmin = isPlatformOrSystemAdmin(profileQuery.data);
 
+  // If the user has a single business with incomplete setup, or an active business with incomplete setup, route to setup wizard
+  const activeMembership = businesses.find((b) => b.id === businessId);
+  const incompleteTarget =
+    (activeMembership && !activeMembership.setup_complete ? activeMembership : null) ??
+    (businesses.length === 1 && !businesses[0].setup_complete ? businesses[0] : null);
+
   useEffect(() => {
     if (hydrated && !isAuthenticated) handleAuthFailure();
   }, [hydrated, isAuthenticated]);
@@ -58,11 +64,21 @@ export default function PortalPage() {
     }
   }, [signedIn, profileQuery.isLoading, isPlatformAdmin, router]);
 
-  // Prevent flash of portal UI while auth, businesses or platform admin checks are resolving
-  const isResolving = !hydrated || !isAuthenticated || businessesQuery.isLoading || profileQuery.isLoading;
-  const isRedirectingToAdmin = signedIn && !profileQuery.isLoading && isPlatformAdmin;
+  useEffect(() => {
+    if (signedIn && !businessesQuery.isLoading && incompleteTarget) {
+      if (businessId !== incompleteTarget.id) {
+        setBusinessId(incompleteTarget.id);
+      }
+      router.replace(ROUTES.SIGN_UP_STORE);
+    }
+  }, [signedIn, businessesQuery.isLoading, incompleteTarget, businessId, setBusinessId, router]);
 
-  if (isResolving || isRedirectingToAdmin) {
+  // Prevent flash of portal UI while auth, businesses, platform admin, or setup checks are resolving
+  const isRedirectingToSetup = signedIn && !businessesQuery.isLoading && Boolean(incompleteTarget);
+  const isRedirectingToAdmin = signedIn && !profileQuery.isLoading && isPlatformAdmin;
+  const isResolving = !hydrated || !isAuthenticated || businessesQuery.isLoading || profileQuery.isLoading;
+
+  if (isResolving || isRedirectingToAdmin || isRedirectingToSetup) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-sand-light dark:bg-background">
         <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />

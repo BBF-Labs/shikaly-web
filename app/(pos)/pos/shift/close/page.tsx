@@ -49,7 +49,8 @@ export default function ShiftClosePage() {
   const shift = useCurrentShiftQuery(signedIn, device?.device_id);
   const profile = useProfileQuery(signedIn);
   const businesses = useBusinessesQuery(signedIn);
-  const branches = useBranchesQuery(signedIn ? (device?.business_id ?? businessId) : "");
+  const activeBusinessId = businessId || (device?.business_id === businessId ? device.business_id : "");
+  const branches = useBranchesQuery(signedIn ? activeBusinessId : "");
   const cashUp = useCashUpShiftMutation();
   const endShift = useEndShiftMutation();
   const attemptKeys = useLazyRef(() => createAttemptKeys());
@@ -59,7 +60,6 @@ export default function ShiftClosePage() {
   const [slipWidth, setSlipWidth] = useState<TSlipWidth>(DEFAULT_SLIP_WIDTH);
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
 
-  const activeBusinessId = device?.business_id || businessId;
   const currentBusiness =
     businesses.data?.find((b) => b.id === activeBusinessId) ??
     (businesses.data?.length === 1 ? businesses.data[0] : undefined);
@@ -75,12 +75,13 @@ export default function ShiftClosePage() {
     } else {
       clearAuth();
       clearSessionQueries(queryClient);
-      router.replace(device ? ROUTES.CASHIER_PIN_SIGN_IN : ROUTES.SIGN_IN);
+      router.replace(device && device.business_id === businessId ? ROUTES.CASHIER_PIN_SIGN_IN : ROUTES.SIGN_IN);
     }
   };
 
   let redirectTo: string | null = null;
   if (hydrated && !isAuthenticated) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
+  else if (hydrated && (!device || device.business_id !== businessId)) redirectTo = ROUTES.POS;
   // No open shift to count (and not mid sign-out or cashing-up): open one first.
   else if (
     shift.isSuccess &&
@@ -97,11 +98,12 @@ export default function ShiftClosePage() {
     if (redirectTo) router.replace(redirectTo);
   }, [redirectTo, router]);
 
+  const isDeviceValid = Boolean(device && device.business_id === businessId);
   const branchName =
-    device?.branch_name ?? branches.data?.find((branch) => branch.id === branchId)?.name ?? "Your branch";
+    (isDeviceValid ? device?.branch_name : null) ?? branches.data?.find((branch) => branch.id === branchId)?.name ?? "Your branch";
   const businessName =
-    device?.business_name ?? businesses.data?.find((business) => business.id === businessId)?.name ?? "Shikaly";
-  const terminalName = device?.name ?? "Unpaired browser";
+    currentBusiness?.name ?? (isDeviceValid ? device?.business_name : null) ?? "Shikaly";
+  const terminalName = (isDeviceValid ? device?.name : null) ?? "Unpaired browser";
   const cashierName = shift.data?.cashier_name ?? profile.data?.name ?? "You";
   const totalMinor = countTotalMinor(count);
 

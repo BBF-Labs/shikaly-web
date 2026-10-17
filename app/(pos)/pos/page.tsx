@@ -777,8 +777,8 @@ function PosSellScreen() {
     );
   };
 
-  // Pre-gate: if device is not paired yet, NEVER render SellSkeleton or till layout!
-  if (!pairedDevice) {
+  // Pre-gate: if device is not paired yet for this business, NEVER render SellSkeleton or till layout!
+  if (!pairedDevice || pairedDevice.business_id !== businessId) {
     if (!membership || businessId !== membership.id || branches.isPending) {
       return <PosGateLoader message="Loading till registration…" />;
     }

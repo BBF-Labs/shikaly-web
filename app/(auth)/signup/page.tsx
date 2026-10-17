@@ -84,7 +84,7 @@ export default function RegisterPage() {
               parseAvailableFactors(result.available_factors),
               values.email,
             );
-            router.push(`${ROUTES.MFA}?redirect=${encodeURIComponent(ROUTES.SIGN_UP_STORE)}`);
+            router.push(`${ROUTES.MFA}?redirect=${encodeURIComponent(ROUTES.SIGN_UP_STORE)}&signup=1`);
             return;
           }
           if (result.access_token) {

@@ -9,6 +9,7 @@ test.describe("getSafeRedirectUrl", () => {
     expect(getSafeRedirectUrl("/dashboard/inventory?filter=low")).toBe("/dashboard/inventory?filter=low");
     expect(getSafeRedirectUrl("/admin")).toBe("/admin");
     expect(getSafeRedirectUrl("/pos")).toBe("/pos");
+    expect(getSafeRedirectUrl(ROUTES.SIGN_UP_STORE)).toBe(ROUTES.SIGN_UP_STORE);
   });
 
   test("rejects external domains and protocol-relative URLs", () => {

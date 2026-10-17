@@ -160,28 +160,36 @@ export function VerifyContactForm({
         </PromptLine>
       </form>
 
-      <TextDivider className="mt-6 mb-4">or try another way</TextDivider>
+      {(onPasskey || onBackupCode) && (
+        <>
+          <TextDivider className="mt-6 mb-4">or try another way</TextDivider>
 
-      <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
-        <Button
-          variant="outline"
-          size="default"
-          icon={<FingerprintPattern />}
-          pending={passkeyPending}
-          onClick={onPasskey}
-          disabled={!passkeyAvailable && !onPasskey}
-        >
-          Use passkey
-        </Button>
-        <Button variant="outline" size="default" onClick={onBackupCode}>
-          Use a backup code
-        </Button>
-      </div>
+          <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+            {onPasskey && (
+              <Button
+                variant="outline"
+                size="default"
+                icon={<FingerprintPattern />}
+                pending={passkeyPending}
+                onClick={onPasskey}
+                disabled={!passkeyAvailable && !onPasskey}
+              >
+                Use passkey
+              </Button>
+            )}
+            {onBackupCode && (
+              <Button variant="outline" size="default" onClick={onBackupCode}>
+                Use a backup code
+              </Button>
+            )}
+          </div>
+        </>
+      )}
 
       {helpHref && (
         <PromptLine className="mt-6 text-sm">
-          Lost your phone and backup codes?{" "}
-          <TextLink href={helpHref}>Get help getting back in</TextLink>
+          Having trouble receiving your code?{" "}
+          <TextLink href={helpHref}>Get help</TextLink>
         </PromptLine>
       )}
     </div>

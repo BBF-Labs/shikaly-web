@@ -84,14 +84,6 @@ export default function VerifyContactPage() {
     );
   };
 
-  const handlePasskey = () => {
-    toast.info("Passkeys can be set up in your store settings after sign-up.");
-  };
-
-  const handleBackupCode = () => {
-    toast.info("Backup codes will be generated when you enable two-step verification.");
-  };
-
   return (
     <AuthSplitLayout
       panel={
@@ -116,8 +108,6 @@ export default function VerifyContactPage() {
         }}
         onSubmit={handleSubmit}
         onResend={handleResend}
-        onPasskey={handlePasskey}
-        onBackupCode={handleBackupCode}
         helpHref={ROUTES.CONTACT}
         resendIn={cooldown.secondsLeft}
         pending={confirm.isPending}

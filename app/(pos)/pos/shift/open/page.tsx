@@ -69,7 +69,7 @@ export default function ShiftOpenPage() {
 
   let redirectTo: string | null = null;
   if (hydrated && !isAuthenticated) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
-  else if (hydrated && !device) redirectTo = ROUTES.POS;
+  else if (hydrated && (!device || device.business_id !== activeBusinessId)) redirectTo = ROUTES.POS;
   else if (shift.data && shift.data.status === "open") redirectTo = ROUTES.POS;
 
   useEffect(() => {
@@ -82,16 +82,17 @@ export default function ShiftOpenPage() {
     router.replace(ROUTES.CASHIER_PIN_SIGN_IN);
   };
 
+  const isDeviceValid = Boolean(device && device.business_id === activeBusinessId);
   const branchList = branches.data ?? [];
   const resolvedBranch =
-    branchList.find((b) => b.id === (device?.branch_id ?? (branchId !== SCOPE_ALL_VALUE && branchId ? branchId : ""))) ??
+    branchList.find((b) => b.id === (isDeviceValid ? device?.branch_id : (branchId !== SCOPE_ALL_VALUE && branchId ? branchId : ""))) ??
     branchList.find((b) => b.id === membership?.branch_id) ??
     branchList.find((b) => b.is_main) ??
     branchList[0];
-  const effectiveBranchId = device?.branch_id ?? resolvedBranch?.id ?? (branchId !== SCOPE_ALL_VALUE ? branchId : "");
+  const effectiveBranchId = (isDeviceValid ? device?.branch_id : null) ?? resolvedBranch?.id ?? (branchId !== SCOPE_ALL_VALUE ? branchId : "");
   const branchName =
-    device?.branch_name ?? resolvedBranch?.name ?? "Your branch";
-  const terminalName = device?.name ?? "Unpaired browser";
+    (isDeviceValid ? device?.branch_name : null) ?? resolvedBranch?.name ?? "Your branch";
+  const terminalName = (isDeviceValid ? device?.name : null) ?? "Unpaired browser";
   const amountMinor = amountEntryToMinor(entry);
 
   const handleSubmit = () => {

@@ -29,6 +29,12 @@ export function getSafeRedirectUrl(target?: string | null): string | null {
 
   // Avoid redirect loops by disallowing auth routes as redirect destinations
   const pathOnly = trimmed.split("?")[0]?.split("#")[0] ?? "";
+
+  // The store onboarding wizard is an authenticated post-signup destination, not an auth loop
+  if (pathOnly === ROUTES.SIGN_UP_STORE || pathOnly.startsWith(`${ROUTES.SIGN_UP_STORE}/`)) {
+    return trimmed;
+  }
+
   const isAuthRoute = AUTH_PATHS.some((authPath) => pathOnly === authPath || pathOnly.startsWith(`${authPath}/`));
   if (isAuthRoute) {
     return null;

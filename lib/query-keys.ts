@@ -145,7 +145,8 @@ export const queryKeys = {
   },
   sync: {
     all: ["sync"] as const,
-    devices: () => [...queryKeys.sync.all, "devices"] as const,
+    devices: (businessId?: string | null) =>
+      [...queryKeys.sync.all, "devices", businessId ?? "current"] as const,
     device: (id: string) => [...queryKeys.sync.all, "device", id] as const,
     status: () => [...queryKeys.sync.all, "status"] as const,
     manifest: (deviceId?: string) => [...queryKeys.sync.all, "manifest", deviceId ?? "current"] as const,

@@ -1,5 +1,6 @@
 "use client";
 
+import { MonitorCheck } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -13,9 +14,10 @@ import { useCountdown } from "@/hooks/use-countdown";
 import { useBusinessLookupQuery } from "@/hooks/use-devices";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useLocalStorage } from "@/hooks/use-local-storage";
-import { usePairedDevice } from "@/hooks/use-paired-device";
+import { useAllPairedDevices, usePairedDevice } from "@/hooks/use-paired-device";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
+import { cn } from "@/lib/utils";
 import {
   clearSessionQueries,
   describeRequestError,
@@ -68,7 +70,6 @@ export default function CashierPinPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const hydrated = useIsHydrated();
-  const [device] = usePairedDevice();
   const setTokens = useAuthStore((state) => state.setTokens);
   const setBusinessId = useScopeStore((state) => state.setBusinessId);
   const setBranchId = useScopeStore((state) => state.setBranchId);
@@ -76,7 +77,14 @@ export default function CashierPinPage() {
 
   const [submittedCode, setSubmittedCode] = useState("");
   const [chosenBranchId, setChosenBranchId] = useState<string | null>(null);
-  const lookup = useBusinessLookupQuery(device ? "" : submittedCode);
+  const allDevices = useAllPairedDevices();
+  const [selectedBusinessId, setSelectedBusinessId] = useState<string | null>(null);
+  const [useShopCode, setUseShopCode] = useState(false);
+  const [showTillPicker, setShowTillPicker] = useState(false);
+  const [device] = usePairedDevice(selectedBusinessId);
+  const activeDevice = useShopCode ? null : device;
+
+  const lookup = useBusinessLookupQuery(activeDevice ? "" : submittedCode);
 
   const [pin, setPin] = useState("");
   const [failures, setFailures] = useState(0);
@@ -98,12 +106,15 @@ export default function CashierPinPage() {
       return;
     }
 
-    const currentBusinessId = target?.businessId || device?.business_id;
+    const currentBusinessId = target?.businessId || activeDevice?.business_id;
     const currentBusiness = businesses.data?.find((b) => b.id === currentBusinessId);
     const role = currentBusiness?.role ?? (profile.data as { role?: string } | null | undefined)?.role ?? null;
     const canManage = role && ["owner", "business_administrator", "manager"].includes(role);
 
     if (canManage) {
+      if (currentBusinessId) {
+        setBusinessId(currentBusinessId);
+      }
       router.push(ROUTES.DEVICES);
     } else {
       router.push(`${ROUTES.SIGN_IN}?redirect=${encodeURIComponent(ROUTES.DEVICES)}`);
@@ -127,16 +138,16 @@ export default function CashierPinPage() {
     lookupBranches.length === 1 ? lookupBranches[0] : lookupBranches.find((branch) => branch.id === chosenBranchId);
 
   let target: IUnlockTarget | null = null;
-  if (device) {
+  if (activeDevice) {
     target = {
-      businessId: device.business_id,
-      businessName: device.business_name,
-      branchId: device.branch_id,
-      branchName: device.branch_name,
-      terminalName: device.name,
-      pinLength: normalizePinLength(device.pin_length),
-      deviceId: device.device_id,
-      deviceToken: device.device_token,
+      businessId: activeDevice.business_id,
+      businessName: activeDevice.business_name,
+      branchId: activeDevice.branch_id,
+      branchName: activeDevice.branch_name,
+      terminalName: activeDevice.name,
+      pinLength: normalizePinLength(activeDevice.pin_length),
+      deviceId: activeDevice.device_id,
+      deviceToken: activeDevice.device_token,
     };
   } else if (lookup.data && lookupBranch) {
     target = {
@@ -249,6 +260,58 @@ export default function CashierPinPage() {
   let content: React.ReactNode;
   if (!hydrated) {
     content = <div className="h-136 w-full max-w-100 rounded-[1.75rem] bg-white/60" aria-hidden="true" />;
+  } else if (showTillPicker && allDevices.length > 1) {
+    content = (
+      <section className="w-full max-w-[25rem] rounded-[1.75rem] bg-white px-5 py-7 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:px-8 sm:py-9">
+        <div className="flex flex-col items-center gap-2 text-center">
+          <span
+            aria-hidden="true"
+            className="flex size-14 items-center justify-center rounded-2xl bg-mint text-mint-ink [&_svg]:size-6"
+          >
+            <MonitorCheck />
+          </span>
+          <h1 className="font-display text-[1.75rem] leading-tight font-extrabold tracking-tight">Select paired till</h1>
+          <p className="text-sm text-stone sm:text-base">Choose which business till you want to unlock.</p>
+        </div>
+        <ul className="mt-7 flex flex-col gap-2.5">
+          {allDevices.map((d) => (
+            <li key={d.device_id}>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => {
+                  setSelectedBusinessId(d.business_id);
+                  setShowTillPicker(false);
+                  setPin("");
+                  setError(null);
+                }}
+                className={cn(
+                  "flex min-h-16 w-full items-center justify-start gap-3 rounded-2xl px-4 text-left border-transparent hover:border-ink hover:bg-ember-soft/60",
+                  d.business_id === activeDevice?.business_id ? "bg-ember-soft/70 border-ink" : "bg-sand",
+                )}
+              >
+                <MonitorCheck className="size-5 shrink-0 text-ember" aria-hidden="true" />
+                <div className="flex flex-1 flex-col truncate">
+                  <span className="font-display text-base font-extrabold tracking-tight truncate">{d.business_name}</span>
+                  <span className="text-xs text-stone truncate">{d.branch_name} · {d.name}</span>
+                </div>
+              </Button>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 flex flex-col items-center gap-2 text-sm">
+          <Button
+            type="button"
+            variant="link"
+            onClick={() => setShowTillPicker(false)}
+            className="h-auto p-0 font-semibold text-stone hover:text-ink"
+          >
+            Cancel
+          </Button>
+        </div>
+      </section>
+    );
   } else if (target) {
     content = (
       <PinUnlockPanel
@@ -269,9 +332,31 @@ export default function CashierPinPage() {
         onKey={handleKey}
         onSubmit={() => submit(pin)}
         footer={
-          device ? (
+          activeDevice ? (
             <>
               {emailLink}
+              {allDevices.length > 1 && (
+                <Button
+                  type="button"
+                  variant="link"
+                  onClick={() => setShowTillPicker(true)}
+                  className="h-auto p-0 font-semibold text-ember hover:text-ember/80 text-sm"
+                >
+                  Switch till ({allDevices.length} paired)
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="link"
+                onClick={() => {
+                  setUseShopCode(true);
+                  setPin("");
+                  setError(null);
+                }}
+                className="h-auto p-0 text-xs text-stone hover:text-ink"
+              >
+                Use another shop code
+              </Button>
               <PromptLine className="text-sm">
                 Owner or manager?{" "}
                 <TextLink href={ROUTES.DEVICES} onClick={handleManageTill}>
@@ -289,6 +374,20 @@ export default function CashierPinPage() {
               >
                 Change shop
               </Button>
+              {allDevices.length > 0 && (
+                <Button
+                  type="button"
+                  variant="link"
+                  onClick={() => {
+                    setUseShopCode(false);
+                    setPin("");
+                    setError(null);
+                  }}
+                  className="h-auto p-0 text-xs text-stone hover:text-ink"
+                >
+                  Back to paired till
+                </Button>
+              )}
               {pairLink}
             </>
           )
@@ -333,6 +432,20 @@ export default function CashierPinPage() {
         }}
         footer={
           <>
+            {allDevices.length > 0 && (
+              <Button
+                type="button"
+                variant="link"
+                onClick={() => {
+                  setUseShopCode(false);
+                  setPin("");
+                  setError(null);
+                }}
+                className="h-auto p-0 font-semibold text-ember hover:text-ember/80 text-sm"
+              >
+                Back to paired till
+              </Button>
+            )}
             {emailLink}
             {pairLink}
           </>

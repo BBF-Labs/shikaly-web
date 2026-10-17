@@ -14,9 +14,9 @@ export default function DevicesPage() {
   const businessId = useScopeStore((state) => state.businessId);
   const businesses = useBusinessesQuery();
   const branches = useBranchesQuery(businessId || "");
-  const syncDevices = useSyncDevicesQuery();
+  const syncDevices = useSyncDevicesQuery(businessId);
   const revokeDeviceMutation = useRevokeSyncDeviceMutation();
-  const [pairedDevice, setPairedDevice] = usePairedDevice();
+  const [pairedDevice, setPairedDevice] = usePairedDevice(businessId);
 
   const membership = businesses.data?.find((b) => b.id === businessId);
 
@@ -30,8 +30,8 @@ export default function DevicesPage() {
   };
 
   const handleUnpairThisBrowser = () => {
-    setPairedDevice(null);
-    toast.info("This browser is no longer a till.");
+    setPairedDevice(null, businessId);
+    toast.info("This browser is no longer a till for this business.");
   };
 
   const handleOpenTill = () => {

@@ -6,7 +6,7 @@ import type {
   IRegisterDeviceRequest,
   ISyncBatchRequest,
 } from "@/interface";
-import { queryKeys } from "@/lib";
+import { queryKeys, useScopeStore } from "@/lib";
 import {
   getSyncDeltasRequest,
   getSyncDeviceRequest,
@@ -20,10 +20,15 @@ import {
 } from "@/services/sync.service";
 
 /** Reads paired terminal devices and synchronization status for the business. */
-export function useSyncDevicesQuery() {
+export function useSyncDevicesQuery(explicitBusinessId?: string | null) {
+  const scopeBusinessId = useScopeStore((state) => state.businessId);
+  const businessId =
+    explicitBusinessId !== undefined ? explicitBusinessId : (scopeBusinessId || null);
+
   return useQuery({
-    queryKey: queryKeys.sync.devices(),
-    queryFn: () => listSyncDevicesRequest(),
+    queryKey: queryKeys.sync.devices(businessId),
+    queryFn: () => listSyncDevicesRequest(businessId ? { business_id: businessId } : undefined),
+    enabled: Boolean(businessId),
   });
 }
 
