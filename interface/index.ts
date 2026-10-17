@@ -1,4 +1,5 @@
 export * from "./api.interface";
+export * from "./audit.interface";
 export * from "./auth.interface";
 export * from "./barcode-label.interface";
 export * from "./compliance.interface";

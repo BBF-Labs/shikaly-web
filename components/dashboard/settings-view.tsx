@@ -4,17 +4,29 @@ import {
   Building2,
   CheckCircle2,
   Crown,
+  Download,
+  FileCheck2,
+  Hash,
   Laptop,
+  Lock,
   Plus,
   Printer,
   Receipt,
+  RefreshCw,
   Shield,
+  ShieldCheck,
   Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
-import type { IBusinessMembership, IBusinessSettings, TMembershipRole } from "@/interface";
+import type {
+  IAuditChainVerification,
+  IAuditEntry,
+  IBusinessMembership,
+  IBusinessSettings,
+  TMembershipRole,
+} from "@/interface";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -28,7 +40,7 @@ import {
 import { ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 
-export type TSettingsTab = "biz" | "dev" | "plans";
+export type TSettingsTab = "biz" | "dev" | "audit" | "plans";
 
 export interface SettingsViewProps {
   role?: TMembershipRole;
@@ -38,6 +50,12 @@ export interface SettingsViewProps {
   isLoading?: boolean;
   onSave?: () => void;
   onSaveSettings?: (settings: IBusinessSettings) => Promise<unknown> | void;
+  auditVerification?: IAuditChainVerification | null;
+  auditLogs?: IAuditEntry[];
+  isVerifyingAudit?: boolean;
+  isExportingAudit?: boolean;
+  onVerifyAudit?: () => void;
+  onExportAudit?: () => void;
 }
 
 export function SettingsView({
@@ -47,6 +65,12 @@ export function SettingsView({
   settings,
   onSave,
   onSaveSettings,
+  auditVerification,
+  auditLogs = [],
+  isVerifyingAudit = false,
+  isExportingAudit = false,
+  onVerifyAudit,
+  onExportAudit,
 }: SettingsViewProps) {
   const [activeTab, setActiveTab] = useState<TSettingsTab>(initialTab);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -88,6 +112,7 @@ export function SettingsView({
   const tabs: { id: TSettingsTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: "biz", label: "General", icon: Building2 },
     { id: "dev", label: "Devices", icon: Laptop },
+    { id: "audit", label: "Audit & Security", icon: Shield },
     { id: "plans", label: "Plan", icon: Crown },
   ];
 
@@ -463,6 +488,170 @@ export function SettingsView({
                 <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
                   Paper low
                 </span>
+              </div>
+            </Card>
+          </section>
+        </div>
+      )}
+
+  {/* TAB 3: AUDIT & SECURITY */}
+      {activeTab === "audit" && (
+        <div className="flex flex-col gap-6 py-2">
+          {/* Cryptographic Chain Integrity Card */}
+          <section className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_1fr]">
+            <div>
+              <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
+                <ShieldCheck className="size-4 text-forest" />
+                <span>Cryptographic Chain</span>
+              </h2>
+              <p className="mt-1 text-xs text-charcoal-muted leading-relaxed">
+                Immutable, append-only hash-chain (MOD-AUD). Guaranteed by PostgreSQL database triggers preventing retro-active alteration.
+              </p>
+            </div>
+
+            <Card className="flex flex-col gap-5 p-6 border-stone/20 shadow-sm">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-charcoal/10 pb-4">
+                <div className="flex items-center gap-3">
+                  <div
+                    className={cn(
+                      "flex size-10 shrink-0 items-center justify-center rounded-xl",
+                      auditVerification?.valid !== false ? "bg-mint/20 text-forest" : "bg-ember/20 text-ember",
+                    )}
+                  >
+                    <Lock className="size-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-display text-sm font-bold text-charcoal">Hash-Chain Status</span>
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold",
+                          auditVerification?.valid !== false ? "bg-mint/20 text-forest" : "bg-ember/20 text-ember",
+                        )}
+                      >
+                        {auditVerification?.valid !== false ? "Verified & Sealed" : "Tamper Detected"}
+                      </span>
+                    </div>
+                    <p className="text-xs text-charcoal-muted mt-0.5">
+                      {auditVerification?.total_entries ?? auditLogs.length} verified sequential entries
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {onVerifyAudit && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={onVerifyAudit}
+                      disabled={isVerifyingAudit}
+                    >
+                      <RefreshCw className={cn("size-3.5", isVerifyingAudit && "animate-spin text-forest")} />
+                      <span>{isVerifyingAudit ? "Verifying..." : "Verify Chain"}</span>
+                    </Button>
+                  )}
+                  {onExportAudit && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={onExportAudit}
+                      disabled={isExportingAudit}
+                    >
+                      <Download className="size-3.5" />
+                      <span>{isExportingAudit ? "Exporting..." : "Export JSON"}</span>
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="rounded-xl bg-sand/60 p-3.5 border border-charcoal/5">
+                  <div className="flex items-center gap-1.5 text-[0.6875rem] font-bold uppercase tracking-wider text-charcoal-muted">
+                    <Hash className="size-3" />
+                    <span>Head Block Hash (SHA-256)</span>
+                  </div>
+                  <div className="mt-1 font-mono text-xs font-semibold text-charcoal break-all select-all">
+                    {auditVerification?.head_hash || (auditLogs[0]?.hash ?? "Genesis (Ready for first entry)")}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-sand/60 p-3.5 border border-charcoal/5">
+                  <div className="flex items-center gap-1.5 text-[0.6875rem] font-bold uppercase tracking-wider text-charcoal-muted">
+                    <FileCheck2 className="size-3" />
+                    <span>Integrity Engine</span>
+                  </div>
+                  <div className="mt-1 text-xs text-charcoal font-medium">
+                    PostgreSQL <code className="font-mono text-forest font-bold">trg_aud_entries_guard</code> trigger prevents DELETE/UPDATE mutations.
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </section>
+
+          {/* Audit Trail Log Records Table */}
+          <section className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_1fr]">
+            <div>
+              <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
+                <FileCheck2 className="size-4 text-forest" />
+                <span>Audit Trail Records</span>
+              </h2>
+              <p className="mt-1 text-xs text-charcoal-muted leading-relaxed">
+                Immutable chronological record of sales, catalog changes, shifts, and authorization events.
+              </p>
+            </div>
+
+            <Card className="overflow-hidden border-stone/20 shadow-sm">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-charcoal/10 bg-sand/50 text-[0.6875rem] font-bold text-charcoal-muted uppercase tracking-wider">
+                    <tr>
+                      <th className="px-5 py-3">Seq</th>
+                      <th className="px-5 py-3">Action</th>
+                      <th className="px-5 py-3">Actor</th>
+                      <th className="px-5 py-3">Target</th>
+                      <th className="px-5 py-3">Cryptographic Hash</th>
+                      <th className="px-5 py-3">Timestamp</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-charcoal/5">
+                    {auditLogs.length > 0 ? (
+                      auditLogs.map((entry) => (
+                        <tr key={entry.id || entry.seq} className="hover:bg-sand/20 transition-colors">
+                          <td className="px-5 py-3.5 font-mono text-xs font-bold text-charcoal">
+                            #{entry.seq}
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span className="inline-flex items-center rounded-md bg-forest/10 px-2 py-0.5 font-mono text-xs font-semibold text-forest">
+                              {entry.action}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5 text-xs text-charcoal">
+                            <div className="font-semibold">{entry.actor_role ?? "User"}</div>
+                            <div className="font-mono text-[0.6875rem] text-charcoal-muted truncate max-w-[8rem]">
+                              {entry.actor_user_id}
+                            </div>
+                          </td>
+                          <td className="px-5 py-3.5 font-mono text-xs text-charcoal-muted">
+                            {entry.target_type ?? "—"}
+                          </td>
+                          <td className="px-5 py-3.5 font-mono text-[0.6875rem] text-charcoal-muted">
+                            {entry.hash ? `${entry.hash.slice(0, 12)}…` : "—"}
+                          </td>
+                          <td className="px-5 py-3.5 text-xs text-charcoal-muted whitespace-nowrap">
+                            {entry.server_time ? new Date(entry.server_time).toLocaleString() : "—"}
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={6} className="px-5 py-8 text-center text-xs text-charcoal-muted">
+                          No audit trail events recorded yet. Run a checkout or update store settings to generate signed entries.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
               </div>
             </Card>
           </section>

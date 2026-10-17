@@ -146,4 +146,11 @@ export const queryKeys = {
     latest: () => [...queryKeys.updates.all, "latest"] as const,
     releases: (params?: Record<string, unknown>) => [...queryKeys.updates.all, "releases", params ?? {}] as const,
   },
+  audit: {
+    all: ["audit"] as const,
+    logs: (params?: Record<string, unknown>) => [...queryKeys.audit.all, "logs", params ?? {}] as const,
+    log: (id: string) => [...queryKeys.audit.all, "log", id] as const,
+    verify: () => [...queryKeys.audit.all, "verify"] as const,
+    export: (params?: Record<string, unknown>) => [...queryKeys.audit.all, "export", params ?? {}] as const,
+  },
 } as const;

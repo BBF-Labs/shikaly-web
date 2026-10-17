@@ -242,6 +242,13 @@ export const SYNC_ENDPOINTS = {
   status: "/v1/sync/status",
 } as const;
 
+export const AUDIT_ENDPOINTS = {
+  logs: "/v1/audit/logs",
+  log: (log: string) => `/v1/audit/logs/${encodeURIComponent(log)}`,
+  verify: "/v1/audit/verify",
+  export: "/v1/audit/export",
+} as const;
+
 export const UPDATE_ENDPOINTS = {
   check: "/v1/updates/check",
   latestRelease: "/v1/updates/releases/latest",
@@ -249,4 +256,6 @@ export const UPDATE_ENDPOINTS = {
   releases: "/v1/updates/releases",
   withdrawRelease: (releaseId: string) => `/v1/updates/releases/${releaseId}/withdraw`,
 } as const;
+
+
 
