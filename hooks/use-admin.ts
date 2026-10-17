@@ -4,13 +4,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { queryKeys } from "@/lib";
 import {
+  createAdminPlanRequest,
   createAdminRoleRequest,
   createAdminSupportGrantRequest,
+  deleteAdminPlanPriceRequest,
+  deleteAdminPlanRequest,
   deleteAdminRoleRequest,
+  getAdminPlanRequest,
   getAdminQueuesHealthRequest,
   getAdminRoleRequest,
   getAdminTenantRequest,
   listAdminPermissionsRequest,
+  listAdminPlansRequest,
   listAdminRolesRequest,
   listAdminSupportGrantsRequest,
   listAdminTenantsRequest,
@@ -18,9 +23,14 @@ import {
   revokeAdminSupportGrantRequest,
   suspendAdminTenantRequest,
   syncAdminRolePermissionsRequest,
+  updateAdminPlanRequest,
   updateAdminRoleRequest,
+  upsertAdminPlanPriceRequest,
 } from "@/services/admin.service";
 import type {
+  IAdminCreatePlanRequest,
+  IAdminUpdatePlanRequest,
+  IAdminUpsertPriceRequest,
   ICreateRoleRequest,
   ICreateSupportGrantRequest,
   IListAdminTenantParams,
@@ -184,3 +194,87 @@ export function useRevokeAdminSupportGrantMutation() {
     },
   });
 }
+
+/** Reads all commercial subscription plans for platform administration. */
+export function useAdminPlansQuery() {
+  return useQuery({
+    queryKey: queryKeys.admin.plans(),
+    queryFn: () => listAdminPlansRequest(),
+  });
+}
+
+/** Reads a single subscription plan by ID. */
+export function useAdminPlanQuery(planId: string, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.admin.plan(planId),
+    queryFn: () => getAdminPlanRequest(planId),
+    enabled: enabled && !!planId,
+  });
+}
+
+/** Creates a new commercial subscription tier. */
+export function useCreateAdminPlanMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: IAdminCreatePlanRequest) => createAdminPlanRequest(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.plans() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions.plans() });
+    },
+  });
+}
+
+/** Updates an existing subscription plan. */
+export function useUpdateAdminPlanMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ planId, data }: { planId: string; data: IAdminUpdatePlanRequest }) =>
+      updateAdminPlanRequest(planId, data),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.plans() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.plan(variables.planId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions.plans() });
+    },
+  });
+}
+
+/** Deletes an unused subscription plan. */
+export function useDeleteAdminPlanMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (planId: string) => deleteAdminPlanRequest(planId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.plans() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions.plans() });
+    },
+  });
+}
+
+/** Upserts a localized price for a plan. */
+export function useUpsertAdminPlanPriceMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ planId, data }: { planId: string; data: IAdminUpsertPriceRequest }) =>
+      upsertAdminPlanPriceRequest(planId, data),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.plans() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.plan(variables.planId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions.plans() });
+    },
+  });
+}
+
+/** Deletes a price from a plan. */
+export function useDeleteAdminPlanPriceMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ planId, priceId }: { planId: string; priceId: string }) =>
+      deleteAdminPlanPriceRequest(planId, priceId),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.plans() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.plan(variables.planId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions.plans() });
+    },
+  });
+}
+

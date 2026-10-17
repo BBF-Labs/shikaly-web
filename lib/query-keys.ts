@@ -140,6 +140,8 @@ export const queryKeys = {
     tenant: (id: string) => [...queryKeys.admin.all, "tenant", id] as const,
     queuesHealth: () => [...queryKeys.admin.all, "queues-health"] as const,
     supportGrants: () => [...queryKeys.admin.all, "support-grants"] as const,
+    plans: () => [...queryKeys.admin.all, "plans"] as const,
+    plan: (id: string) => [...queryKeys.admin.all, "plan", id] as const,
   },
   sync: {
     all: ["sync"] as const,

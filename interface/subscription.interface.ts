@@ -78,3 +78,29 @@ export interface ISubscriptionInvoice {
   status: string;
   created_at?: string;
 }
+
+export interface IAdminCreatePlanRequest {
+  code: string;
+  name: string;
+  billing_cycle: string;
+  active?: boolean;
+  entitlements?: IPlanEntitlements;
+  prices?: Array<{
+    currency: string;
+    price_minor: number;
+    country_code?: string | null;
+  }>;
+}
+
+export interface IAdminUpdatePlanRequest {
+  name?: string;
+  billing_cycle?: string;
+  active?: boolean;
+  entitlements?: IPlanEntitlements;
+}
+
+export interface IAdminUpsertPriceRequest {
+  currency: string;
+  price_minor: number;
+  country_code?: string | null;
+}

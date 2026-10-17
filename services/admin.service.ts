@@ -1,12 +1,17 @@
 import type {
+  IAdminCreatePlanRequest,
   IAdminQueueHealth,
   IAdminSupportGrant,
   IAdminTenant,
+  IAdminUpdatePlanRequest,
+  IAdminUpsertPriceRequest,
   IApiEnvelope,
   ICreateRoleRequest,
   ICreateSupportGrantRequest,
   IListAdminTenantParams,
+  IPlanPrice,
   IReactivateTenantRequest,
+  ISubscriptionPlan,
   ISuspendTenantRequest,
   ISyncRolePermissionsRequest,
   IUpdateRoleRequest,
@@ -106,6 +111,54 @@ export async function createAdminSupportGrantRequest(data: ICreateSupportGrantRe
 /** `POST /v1/admin/support-grants/{id}/revoke` — revokes active support staff access immediately. */
 export async function revokeAdminSupportGrantRequest(grantId: string): Promise<IAdminSupportGrant> {
   const res = await Axios.post<IApiEnvelope<IAdminSupportGrant>>(ADMIN_ENDPOINTS.revokeSupportGrant(grantId));
+  return res.data.data;
+}
+
+/** `GET /v1/admin/subscriptions/plans` — lists all commercial subscription plans. */
+export async function listAdminPlansRequest(): Promise<ISubscriptionPlan[]> {
+  const res = await Axios.get<IApiEnvelope<ISubscriptionPlan[]>>(ADMIN_ENDPOINTS.plans);
+  return unwrapArray<ISubscriptionPlan>(res.data);
+}
+
+/** `POST /v1/admin/subscriptions/plans` — creates a new commercial subscription tier. */
+export async function createAdminPlanRequest(data: IAdminCreatePlanRequest): Promise<ISubscriptionPlan> {
+  const res = await Axios.post<IApiEnvelope<ISubscriptionPlan>>(ADMIN_ENDPOINTS.plans, data);
+  return res.data.data;
+}
+
+/** `GET /v1/admin/subscriptions/plans/{id}` — retrieves a subscription plan by ID. */
+export async function getAdminPlanRequest(planId: string): Promise<ISubscriptionPlan> {
+  const res = await Axios.get<IApiEnvelope<ISubscriptionPlan>>(ADMIN_ENDPOINTS.plan(planId));
+  return res.data.data;
+}
+
+/** `PUT /v1/admin/subscriptions/plans/{id}` — updates an existing subscription plan. */
+export async function updateAdminPlanRequest(
+  planId: string,
+  data: IAdminUpdatePlanRequest,
+): Promise<ISubscriptionPlan> {
+  const res = await Axios.put<IApiEnvelope<ISubscriptionPlan>>(ADMIN_ENDPOINTS.plan(planId), data);
+  return res.data.data;
+}
+
+/** `DELETE /v1/admin/subscriptions/plans/{id}` — removes a subscription plan (must not have active subscribers). */
+export async function deleteAdminPlanRequest(planId: string): Promise<unknown> {
+  const res = await Axios.delete<IApiEnvelope<unknown>>(ADMIN_ENDPOINTS.plan(planId));
+  return res.data.data;
+}
+
+/** `POST /v1/admin/subscriptions/plans/{id}/prices` — upserts a localized price for a plan. */
+export async function upsertAdminPlanPriceRequest(
+  planId: string,
+  data: IAdminUpsertPriceRequest,
+): Promise<IPlanPrice> {
+  const res = await Axios.post<IApiEnvelope<IPlanPrice>>(ADMIN_ENDPOINTS.planPrices(planId), data);
+  return res.data.data;
+}
+
+/** `DELETE /v1/admin/subscriptions/plans/{id}/prices/{priceId}` — deletes a plan price. */
+export async function deleteAdminPlanPriceRequest(planId: string, priceId: string): Promise<unknown> {
+  const res = await Axios.delete<IApiEnvelope<unknown>>(ADMIN_ENDPOINTS.planPrice(planId, priceId));
   return res.data.data;
 }
 

@@ -258,6 +258,10 @@ export const ADMIN_ENDPOINTS = {
   queuesHealth: "/v1/admin/queues/health",
   supportGrants: "/v1/admin/support-grants",
   revokeSupportGrant: (grantId: string) => `/v1/admin/support-grants/${grantId}/revoke`,
+  plans: "/v1/admin/subscriptions/plans",
+  plan: (planId: string) => `/v1/admin/subscriptions/plans/${planId}`,
+  planPrices: (planId: string) => `/v1/admin/subscriptions/plans/${planId}/prices`,
+  planPrice: (planId: string, priceId: string) => `/v1/admin/subscriptions/plans/${planId}/prices/${priceId}`,
 } as const;
 
 export const SYNC_ENDPOINTS = {
