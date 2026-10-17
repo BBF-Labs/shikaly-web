@@ -1,6 +1,5 @@
 "use client";
 
-import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { motion, useReducedMotion } from "framer-motion";
 import { Check, ChevronRight, Lock } from "lucide-react";
 
@@ -76,18 +75,20 @@ export function SetupChecklist({
           <li key={task.id}>
             {task.done ? (
               <div className="group flex items-center gap-3.5 rounded-2xl px-3 py-3 hover:bg-sand/60 transition-colors">
-                <ButtonPrimitive
+                <Button
                   type="button"
+                  variant="ghost"
                   onClick={() => onToggle?.(task.id)}
                   title="Click to mark incomplete"
-                  className="pressable rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ember cursor-pointer"
+                  className="size-7 p-0 rounded-full border-0 shadow-none hover:bg-transparent hover:shadow-none hover:translate-x-0 hover:translate-y-0"
                 >
                   <TaskMark done />
-                </ButtonPrimitive>
-                <ButtonPrimitive
+                </Button>
+                <Button
                   type="button"
+                  variant="ghost"
                   onClick={() => onSelect(task.id)}
-                  className="pressable flex min-w-0 flex-1 items-center justify-between gap-2 text-left outline-none cursor-pointer"
+                  className="h-auto p-0 flex min-w-0 flex-1 items-center justify-between gap-2 text-left border-0 shadow-none hover:bg-transparent hover:shadow-none hover:translate-x-0 hover:translate-y-0 cursor-pointer"
                   title={`Revisit ${task.title}`}
                 >
                   <span className="flex min-w-0 flex-1 flex-col">
@@ -97,7 +98,7 @@ export function SetupChecklist({
                     <span className="text-xs text-stone/60">Completed • Tap to revisit</span>
                   </span>
                   <ChevronRight className="size-4 shrink-0 text-stone/40 opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
-                </ButtonPrimitive>
+                </Button>
                 <Button
                   type="button"
                   variant="ghost"
@@ -109,12 +110,12 @@ export function SetupChecklist({
                 </Button>
               </div>
             ) : task.locked ? (
-              <ButtonPrimitive
+              <Button
                 type="button"
-                className="flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left bg-sand/30 border border-dashed border-stone/20 cursor-not-allowed select-none transition-all outline-none"
-                aria-disabled="true"
+                variant="ghost"
                 disabled
                 onClick={() => onSelect(task.id)}
+                className="h-auto w-full p-0 flex items-center gap-3.5 rounded-2xl px-3 py-3 text-left bg-sand/30 border border-dashed border-stone/20 cursor-not-allowed select-none transition-all shadow-none hover:shadow-none hover:translate-x-0 hover:translate-y-0 opacity-80"
               >
                 <span
                   className="flex size-7 shrink-0 items-center justify-center rounded-full border border-dashed border-stone/30 bg-white/60 text-stone"
@@ -122,40 +123,42 @@ export function SetupChecklist({
                 >
                   <Lock className="size-3 text-stone" aria-hidden="true" />
                 </span>
-                <span className="flex min-w-0 flex-1 flex-col">
+                <span className="flex min-w-0 flex-1 flex-col text-left">
                   <span className="flex items-center gap-2">
                     <span className="text-sm font-medium text-stone">{task.title}</span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-stone/10 px-2 py-0.5 text-[10px] font-semibold text-stone">
                       <Lock className="size-2.5" /> Locked
                     </span>
                   </span>
-                  <span className="text-xs text-stone/80">
+                  <span className="text-xs text-stone/80 font-normal">
                     {task.lockReason ?? task.description}
                   </span>
                 </span>
                 <Lock className="size-4 shrink-0 text-stone/40" aria-hidden="true" />
-              </ButtonPrimitive>
+              </Button>
             ) : (
               <div className="flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left hover:bg-sand transition-colors">
-                <ButtonPrimitive
+                <Button
                   type="button"
+                  variant="ghost"
                   onClick={() => onToggle?.(task.id)}
                   title="Click to mark as done"
-                  className="pressable rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ember cursor-pointer"
+                  className="size-7 p-0 rounded-full border-0 shadow-none hover:bg-transparent hover:shadow-none hover:translate-x-0 hover:translate-y-0"
                 >
                   <TaskMark done={false} />
-                </ButtonPrimitive>
-                <ButtonPrimitive
+                </Button>
+                <Button
                   type="button"
+                  variant="ghost"
                   onClick={() => onSelect(task.id)}
-                  className="pressable flex min-w-0 flex-1 items-center justify-between gap-2 text-left outline-none cursor-pointer"
+                  className="h-auto p-0 flex min-w-0 flex-1 items-center justify-between gap-2 text-left border-0 shadow-none hover:bg-transparent hover:shadow-none hover:translate-x-0 hover:translate-y-0 cursor-pointer"
                 >
-                  <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="flex min-w-0 flex-1 flex-col text-left">
                     <span className="text-sm font-semibold text-charcoal">{task.title}</span>
-                    <span className="text-xs leading-relaxed text-stone">{task.description}</span>
+                    <span className="text-xs leading-relaxed text-stone font-normal">{task.description}</span>
                   </span>
                   <ChevronRight className="size-4 shrink-0 text-stone" aria-hidden="true" />
-                </ButtonPrimitive>
+                </Button>
               </div>
             )}
           </li>
