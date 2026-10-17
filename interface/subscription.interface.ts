@@ -10,8 +10,7 @@
 export interface IChangePlanRequest {
   /** Format: uuid */
   business_id?: string | null;
-  /** @enum {string} */
-  plan_code: "free" | "growth" | "enterprise";
+  plan_code: string;
 }
 
 /** `GET /v1/subscriptions/entitlements/check` query params. */
