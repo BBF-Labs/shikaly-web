@@ -1,19 +1,23 @@
 "use client";
 
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { motion, useReducedMotion } from "framer-motion";
-import { Check, ChevronRight } from "lucide-react";
+import { Check, ChevronRight, Lock } from "lucide-react";
 
 import { Eyebrow } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import { EASINGS } from "@/lib";
 import { cn } from "@/lib/utils";
 
-/** One step of getting a new shop going. */
 export interface ISetupTask {
   id: string;
   title: string;
   description: string;
   done: boolean;
+  href?: string;
+  dependsOn?: string;
+  locked?: boolean;
+  lockReason?: string;
 }
 
 export interface SetupChecklistProps {
@@ -24,7 +28,6 @@ export interface SetupChecklistProps {
   className?: string;
 }
 
-/** "Get set up": the first-week tasks with a progress meter. Open tasks are tappable. */
 export function SetupChecklist({
   tasks,
   onSelect,
@@ -72,50 +75,87 @@ export function SetupChecklist({
         {tasks.map((task) => (
           <li key={task.id}>
             {task.done ? (
-              <div className="group flex items-center gap-3.5 rounded-2xl px-3 py-3">
-                <button
+              <div className="group flex items-center gap-3.5 rounded-2xl px-3 py-3 hover:bg-sand/60 transition-colors">
+                <ButtonPrimitive
                   type="button"
                   onClick={() => onToggle?.(task.id)}
                   title="Click to mark incomplete"
-                  className="pressable rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ember"
+                  className="pressable rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ember cursor-pointer"
                 >
                   <TaskMark done />
-                </button>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-sm font-semibold text-stone line-through decoration-stone/40">
-                    {task.title}
-                  </span>
-                  <span className="sr-only">Done</span>
-                </span>
-                <button
+                </ButtonPrimitive>
+                <ButtonPrimitive
                   type="button"
+                  onClick={() => onSelect(task.id)}
+                  className="pressable flex min-w-0 flex-1 items-center justify-between gap-2 text-left outline-none cursor-pointer"
+                  title={`Revisit ${task.title}`}
+                >
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-sm font-semibold text-stone line-through decoration-stone/40">
+                      {task.title}
+                    </span>
+                    <span className="text-xs text-stone/60">Completed • Tap to revisit</span>
+                  </span>
+                  <ChevronRight className="size-4 shrink-0 text-stone/40 opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+                </ButtonPrimitive>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
                   onClick={() => onToggle?.(task.id)}
                   className="text-xs font-semibold text-stone opacity-0 group-hover:opacity-100 hover:text-charcoal transition-opacity"
                 >
                   Undo
-                </button>
+                </Button>
               </div>
+            ) : task.locked ? (
+              <ButtonPrimitive
+                type="button"
+                className="flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left bg-sand/30 border border-dashed border-stone/20 cursor-not-allowed select-none transition-all outline-none"
+                aria-disabled="true"
+                disabled
+                onClick={() => onSelect(task.id)}
+              >
+                <span
+                  className="flex size-7 shrink-0 items-center justify-center rounded-full border border-dashed border-stone/30 bg-white/60 text-stone"
+                  title={task.lockReason ?? "Task locked by prerequisite"}
+                >
+                  <Lock className="size-3 text-stone" aria-hidden="true" />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-stone">{task.title}</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-stone/10 px-2 py-0.5 text-[10px] font-semibold text-stone">
+                      <Lock className="size-2.5" /> Locked
+                    </span>
+                  </span>
+                  <span className="text-xs text-stone/80">
+                    {task.lockReason ?? task.description}
+                  </span>
+                </span>
+                <Lock className="size-4 shrink-0 text-stone/40" aria-hidden="true" />
+              </ButtonPrimitive>
             ) : (
               <div className="flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left hover:bg-sand transition-colors">
-                <button
+                <ButtonPrimitive
                   type="button"
                   onClick={() => onToggle?.(task.id)}
                   title="Click to mark as done"
-                  className="pressable rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ember"
+                  className="pressable rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ember cursor-pointer"
                 >
                   <TaskMark done={false} />
-                </button>
-                <button
+                </ButtonPrimitive>
+                <ButtonPrimitive
                   type="button"
                   onClick={() => onSelect(task.id)}
-                  className="pressable flex min-w-0 flex-1 items-center justify-between gap-2 text-left outline-none"
+                  className="pressable flex min-w-0 flex-1 items-center justify-between gap-2 text-left outline-none cursor-pointer"
                 >
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="text-sm font-semibold text-charcoal">{task.title}</span>
                     <span className="text-xs leading-relaxed text-stone">{task.description}</span>
                   </span>
                   <ChevronRight className="size-4 shrink-0 text-stone" aria-hidden="true" />
-                </button>
+                </ButtonPrimitive>
               </div>
             )}
           </li>

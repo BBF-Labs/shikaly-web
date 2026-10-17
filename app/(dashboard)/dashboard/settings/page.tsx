@@ -119,6 +119,23 @@ export default function SettingsPage() {
     }
   };
 
+  const activePlan = subscriptionPlans.data?.find(
+    (p) => p.code === currentSubscription.data?.plan_code,
+  );
+  const maxBranches =
+    activePlan?.entitlements?.max_branches ??
+    currentSubscription.data?.branches_limit ??
+    1;
+  const maxWarehouses = activePlan?.entitlements?.max_non_branch_locations ?? 1;
+  const maxDevices =
+    (activePlan?.entitlements?.max_cloud_devices ?? 0) +
+      (activePlan?.entitlements?.max_dual_devices ?? 0) ||
+    currentSubscription.data?.devices_limit ||
+    2;
+  const offlineLeaseDays =
+    activePlan?.entitlements?.offline_lease_days ??
+    (currentSubscription.data?.grace_period_days ? 14 : 7);
+
   return (
     <SettingsView
       role={role}
@@ -140,17 +157,17 @@ export default function SettingsPage() {
       resourceUsage={{
         branches: {
           current: branchCount,
-          max: currentSubscription.data?.branches_limit ?? 1,
+          max: maxBranches,
         },
         warehouses: {
           current: warehouseCount,
-          max: 1,
+          max: maxWarehouses,
         },
         devices: {
           current: deviceCount,
-          max: currentSubscription.data?.devices_limit ?? 2,
+          max: maxDevices,
         },
-        offlineLeaseDays: currentSubscription.data?.grace_period_days ? 14 : 7,
+        offlineLeaseDays,
       }}
       onChangePlan={handleChangePlan}
       isChangingPlan={changePlanMutation.isPending}

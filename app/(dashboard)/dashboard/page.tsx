@@ -34,41 +34,40 @@ const SETUP_ROLES: TMembershipRole[] = ["owner", "business_administrator", "mana
 /** The task that opens payout verification. */
 const PAYOUTS_TASK_ID = "turn_on_payouts";
 
-/** A brand-new shop's first-week tasks. */
-const SETUP_TASKS: ISetupTask[] = [
+const SETUP_TASKS_CONFIG = [
   {
     id: "add_product",
     title: "Add your first product",
     description: "Name, price and barcode. Scan it or type it in.",
-    done: false,
+    href: ROUTES.INVENTORY,
   },
   {
     id: "first_sale",
     title: "Make your first sale",
     description: "Ring it up in cash or MoMo and print the receipt.",
-    done: false,
+    href: ROUTES.POS,
+    dependsOn: "add_product",
   },
   {
     id: "invite_cashier",
     title: "Invite a cashier",
     description: "They sign in with a PIN and only see their branch.",
-    done: false,
+    href: ROUTES.STAFF,
   },
   {
     id: "connect_printer",
     title: "Connect a receipt printer",
     description: "Any 58 mm or 80 mm Bluetooth or USB thermal printer.",
-    done: false,
+    href: `${ROUTES.SETTINGS}#dev`,
   },
   {
     id: "turn_on_payouts",
     title: "Turn on card & MoMo payouts",
     description: "Verify your business to settle Paystack payments to your bank.",
-    done: false,
+    href: ROUTES.PAYOUTS,
   },
-];
+] as const;
 
-/** Nothing has been sold yet: the sales endpoints arrive with the till. */
 const EMPTY_TODAY: ITodaySummary = { salesMinor: 0, orders: 0, cashMinor: 0, momoMinor: 0 };
 
 const MORNING_ENDS_AT_HOUR = 12;
@@ -178,13 +177,33 @@ function DashboardPageContent() {
     return localPersistedMode;
   }, [checklistQuery.data?.view_mode, localPersistedMode]);
 
-  // Compute tasks with active completion status
+  // Compute tasks with active completion status & dependency locking
   const tasks: ISetupTask[] = useMemo(() => {
     const doneSet = new Set(completedTaskIds ?? []);
-    return SETUP_TASKS.map((task) => ({
-      ...task,
-      done: doneSet.has(task.id),
-    }));
+    return SETUP_TASKS_CONFIG.map((task) => {
+      const isDone = doneSet.has(task.id);
+      const prerequisiteId = "dependsOn" in task ? task.dependsOn : undefined;
+      const isPrerequisiteMet = !prerequisiteId || doneSet.has(prerequisiteId);
+      const isLocked = !isDone && !isPrerequisiteMet;
+
+      const prerequisiteTask = prerequisiteId
+        ? SETUP_TASKS_CONFIG.find((candidate) => candidate.id === prerequisiteId)
+        : undefined;
+
+      return {
+        id: task.id,
+        title: task.title,
+        description: task.description,
+        href: task.href,
+        dependsOn: prerequisiteId,
+        done: isDone,
+        locked: isLocked,
+        lockReason:
+          isLocked && prerequisiteTask
+            ? `Requires "${prerequisiteTask.title}"`
+            : undefined,
+      };
+    });
   }, [completedTaskIds]);
 
   const allTasksDone = tasks.length > 0 && tasks.every((t) => t.done);
@@ -205,6 +224,12 @@ function DashboardPageContent() {
             : !allTasksDone;
 
   const handleToggleTaskDone = (taskId: string) => {
+    const targetTask = tasks.find((t) => t.id === taskId);
+    if (targetTask?.locked) {
+      toast.warning(targetTask.lockReason ?? "This task is locked by a prerequisite task.");
+      return;
+    }
+
     const isAlreadyDone = completedTaskIds.includes(taskId);
     const next = isAlreadyDone
       ? completedTaskIds.filter((id) => id !== taskId)
@@ -222,7 +247,7 @@ function DashboardPageContent() {
       });
     }
 
-    if (!isAlreadyDone && next.length === SETUP_TASKS.length) {
+    if (!isAlreadyDone && next.length === SETUP_TASKS_CONFIG.length) {
       toast.success("All setup tasks complete! Welcome to your sales dashboard.");
       setLocalPersistedMode("active");
       if (businessId) {
@@ -258,6 +283,16 @@ function DashboardPageContent() {
   };
 
   const handleTaskSelect = (taskId: string) => {
+    const targetTask = tasks.find((t) => t.id === taskId);
+    if (targetTask?.locked) {
+      toast.warning(
+        targetTask.lockReason
+          ? `Please complete "${targetTask.lockReason.replace('Requires "', '').replace('"', '')}" first before opening ${targetTask.title.toLowerCase()}.`
+          : "This task is locked until prerequisites are completed."
+      );
+      return;
+    }
+
     switch (taskId) {
       case "add_product":
         router.push(ROUTES.INVENTORY);
@@ -285,7 +320,11 @@ function DashboardPageContent() {
         router.push(ROUTES.SHIFTS);
         break;
       default:
-        toast.info("Opening setup task...");
+        if (targetTask?.href) {
+          router.push(targetTask.href);
+        } else {
+          toast.info("Opening setup task...");
+        }
     }
   };
 
