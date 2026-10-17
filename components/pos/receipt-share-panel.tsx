@@ -39,12 +39,24 @@ export function ReceiptSharePanel({
   const phoneInvalid = phone.trim().length > 0 && !normalized;
 
   return (
-    <section aria-labelledby={`${phoneId}-title`} className={cn("flex flex-col gap-3 rounded-[1.5rem] bg-white p-4 ring-1 ring-charcoal/5", className)}>
-      <h3 id={`${phoneId}-title`} className="font-display text-lg font-extrabold tracking-tight">
-        Digital receipt
-      </h3>
+    <section
+      aria-labelledby={`${phoneId}-title`}
+      className={cn(
+        "flex flex-col gap-4 rounded-[1.75rem] bg-white p-5 sm:p-6 border-[1.5px] border-border shadow-[3px_3px_0_var(--ink)] dark:bg-card dark:border-border",
+        className,
+      )}
+    >
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 id={`${phoneId}-title`} className="font-display text-xl font-extrabold tracking-tight">
+            Digital receipt
+          </h3>
+          <p className="text-xs text-stone">Share receipt with the customer instantly via messaging or QR code.</p>
+        </div>
+      </div>
+
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={phoneId} className="text-sm font-semibold">
+        <label htmlFor={phoneId} className="text-xs font-bold uppercase tracking-wider text-charcoal dark:text-foreground">
           Customer&apos;s phone
         </label>
         <Input
@@ -55,26 +67,26 @@ export function ReceiptSharePanel({
           autoComplete="off"
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
-          placeholder="024 123 4567"
+          placeholder="e.g. 024 123 4567"
           aria-invalid={phoneInvalid || undefined}
           aria-describedby={phoneInvalid ? `${phoneId}-error` : undefined}
-          className="h-12 w-full bg-cream px-3.5 text-base"
+          className="h-13 w-full rounded-xl border-[1.5px] border-border bg-sand/30 px-4 text-base font-mono focus:border-ink focus:ring-0"
         />
         {phoneInvalid && (
-          <p id={`${phoneId}-error`} className="text-xs text-alert-ink">
+          <p id={`${phoneId}-error`} className="text-xs font-medium text-alert-ink">
             Enter a full phone number, like 024 123 4567.
           </p>
         )}
       </div>
 
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-col gap-2.5 sm:flex-row">
         <ButtonLink
           href={whatsAppLink(normalized, message)}
           target="_blank"
           rel="noopener noreferrer"
           size="lg"
-          className="flex-1 bg-forest text-white hover:bg-forest/90"
-          icon={<MessageCircle className="size-4" aria-hidden="true" />}
+          className="h-12 flex-1 rounded-xl bg-forest text-white border-[1.5px] border-ink shadow-[2px_2px_0_var(--ink)] font-bold hover:bg-forest/90 hover:-translate-y-0.5 active:translate-y-0 transition-all"
+          icon={<MessageCircle className="size-4.5" aria-hidden="true" />}
         >
           WhatsApp
         </ButtonLink>
@@ -82,12 +94,13 @@ export function ReceiptSharePanel({
           href={smsLink(normalized, message)}
           size="lg"
           variant="dark"
-          className="flex-1"
-          icon={<MessageSquareText className="size-4" aria-hidden="true" />}
+          className="h-12 flex-1 rounded-xl bg-charcoal text-white border-[1.5px] border-ink shadow-[2px_2px_0_var(--ink)] font-bold hover:-translate-y-0.5 active:translate-y-0 transition-all"
+          icon={<MessageSquareText className="size-4.5" aria-hidden="true" />}
         >
           SMS
         </ButtonLink>
       </div>
+
       {canSendFromShikaly && (
         <Button
           type="button"
@@ -95,28 +108,29 @@ export function ReceiptSharePanel({
           size="lg"
           disabled={!normalized || sending}
           onClick={() => normalized && onSend("sms", `+${normalized}`)}
-          className="w-full bg-sand text-charcoal hover:bg-ember-soft hover:text-charcoal"
+          className="h-12 w-full rounded-xl bg-sand text-charcoal border-[1.5px] border-border shadow-[2px_2px_0_var(--ink)] font-bold hover:bg-ember-soft hover:text-charcoal hover:-translate-y-0.5 active:translate-y-0 transition-all"
           icon={<Send className="size-4" aria-hidden="true" />}
         >
           {sending ? "Sending…" : "Text it from Shikaly instead"}
         </Button>
       )}
+
       {sentMessage && (
-        <p role="status" className="rounded-xl bg-mint px-3 py-2 text-sm font-semibold text-mint-ink">
+        <p role="status" className="rounded-xl bg-mint px-4 py-2.5 text-sm font-semibold text-mint-ink border border-mint-ink/20">
           {sentMessage}
         </p>
       )}
 
-      <div className="flex items-center gap-3 rounded-2xl border-[1.5px] border-dashed border-charcoal/20 p-3">
-        <span className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-sand text-charcoal">
-          <QrCode className="size-9" aria-hidden="true" />
+      <div className="flex items-center gap-3.5 rounded-2xl border-[1.5px] border-dashed border-charcoal/25 bg-sand/20 p-3.5">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-sand border-[1.5px] border-border text-charcoal shadow-[1px_1px_0_var(--ink)]">
+          <QrCode className="size-7" aria-hidden="true" />
         </span>
         <div className="min-w-0 text-xs">
-          <p className="font-semibold text-charcoal">Show the link</p>
+          <p className="font-bold text-charcoal text-sm">Customer QR code</p>
           {sale.receipt_url ? (
-            <p className="break-all text-stone">{sale.receipt_url}</p>
+            <p className="break-all text-stone font-mono text-[11px] mt-0.5">{sale.receipt_url}</p>
           ) : (
-            <p className="text-stone">The link appears once this offline sale syncs.</p>
+            <p className="text-stone mt-0.5">The scan link appears once this offline sale syncs.</p>
           )}
         </div>
       </div>

@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import type { IPosSale } from "@/interface";
 import { EASINGS } from "@/lib";
-import { formatGHS } from "@/lib/utils";
+import { cn, formatGHS } from "@/lib/utils";
 
 import { ReceiptPreview } from "./receipt-preview";
 import { SellKbd } from "./sell-shortcut-bar";
@@ -67,23 +67,31 @@ export function SellSuccessView({
   }, [onPrint, onNewSale]);
 
   return (
-    <div className="grid min-h-0 flex-1 gap-3.5 p-3 sm:p-4 lg:grid-cols-[1.1fr_1fr_0.9fr] lg:overflow-hidden overflow-y-auto">
-      {/* COLUMN 1: Payment Success & Actions */}
-      <div className="flex flex-col gap-3">
+    <div
+      className={cn(
+        "grid min-h-0 flex-1 gap-3 p-3 sm:gap-4 sm:p-4",
+        "md:grid-cols-[minmax(0,1fr)_22rem] lg:grid-cols-[minmax(0,1fr)_25rem] xl:grid-cols-[minmax(0,1fr)_27rem]",
+        "overflow-hidden",
+      )}
+    >
+      {/* LEFT COLUMN: Success Summary & Digital Sharing */}
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pr-0.5">
         <motion.section
           initial={reduceMotion ? false : { opacity: 0, transform: "translateY(12px)" }}
           animate={{ opacity: 1, transform: "translateY(0px)" }}
           transition={{ duration: 0.35, ease: EASINGS.easeOut }}
           aria-live="polite"
-          className="flex flex-col gap-3.5 rounded-[1.5rem] bg-forest p-4 sm:p-5 text-white print:hidden"
+          className="flex flex-col gap-5 rounded-[1.75rem] bg-forest p-6 sm:p-7 text-white border-[1.5px] border-ink shadow-[3px_3px_0_var(--ink)] print:hidden"
         >
-          <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="size-8 text-mint shrink-0" aria-hidden="true" />
-            <div className="min-w-0">
-              <h2 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight truncate">
+          <div className="flex items-center gap-3.5">
+            <div className="flex size-12 items-center justify-center rounded-2xl bg-mint text-forest shrink-0 border border-mint-ink/20 shadow-[1px_1px_0_rgba(0,0,0,0.1)]">
+              <CheckCircle2 className="size-8" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight truncate">
                 {pendingSync ? "Saved on this till" : "Paid"} · {formatGHS(sale.total_minor)}
               </h2>
-              <p className="text-xs text-forest-muted">
+              <p className="text-sm text-forest-muted">
                 Receipt {sale.receipt_number}
                 {durationMs !== null && !pendingSync && ` · done in ${(durationMs / MS_PER_SECOND).toFixed(1)} s`}
               </p>
@@ -91,39 +99,39 @@ export function SellSuccessView({
           </div>
 
           {pendingSync && (
-            <p className="flex items-center gap-2 rounded-xl bg-forest-raised px-3 py-2 text-xs">
-              <CloudOff className="size-3.5 shrink-0" aria-hidden="true" />
-              You&apos;re offline. The sale is queued and syncs automatically.
+            <p className="flex items-center gap-2.5 rounded-2xl bg-forest-raised px-4 py-3 text-sm border border-white/10">
+              <CloudOff className="size-4 shrink-0" aria-hidden="true" />
+              You&apos;re offline. The sale is queued and syncs automatically when connection returns.
             </p>
           )}
 
           {cash && (
-            <dl className="grid grid-cols-2 gap-2">
-              <div className="rounded-xl bg-forest-raised px-3 py-2.5">
-                <dt className="text-[11px] text-forest-muted">Cash received</dt>
-                <dd className="font-display text-lg sm:text-xl font-extrabold tracking-tight tabular-nums">
+            <dl className="grid grid-cols-2 gap-3 sm:gap-4">
+              <div className="rounded-2xl bg-forest-raised p-4 sm:p-5 border border-white/10">
+                <dt className="text-xs font-semibold uppercase tracking-wider text-forest-muted">Cash received</dt>
+                <dd className="mt-1 font-display text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums">
                   {formatGHS(cash.tendered_minor ?? cash.amount_minor)}
                 </dd>
               </div>
-              <div className="rounded-xl bg-mint px-3 py-2.5 text-mint-ink">
-                <dt className="text-[11px]">Change due</dt>
-                <dd className="font-display text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums">
+              <div className="rounded-2xl bg-mint p-4 sm:p-5 text-mint-ink border border-mint-ink/20 shadow-[2px_2px_0_rgba(0,0,0,0.15)]">
+                <dt className="text-xs font-bold uppercase tracking-wider">Change due</dt>
+                <dd className="mt-1 font-display text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums">
                   {formatGHS(sale.change_minor)}
                 </dd>
               </div>
             </dl>
           )}
 
-          <div className="flex flex-col gap-2 pt-1 sm:flex-row">
+          <div className="flex flex-col gap-3 pt-1 sm:flex-row">
             <Button
               ref={newSaleRef}
               type="button"
               variant="accent"
-              size="default"
+              size="lg"
               onClick={onNewSale}
               aria-keyshortcuts="N"
-              className="h-11 sm:h-12 flex-1 rounded-[12px] text-sm sm:text-base font-bold"
-              icon={<ShoppingCart className="size-4.5" aria-hidden="true" />}
+              className="h-14 flex-1 rounded-[14px] text-base font-bold border-[1.5px] border-ink shadow-[2px_2px_0_var(--ink)] hover:-translate-y-0.5 active:translate-y-0 transition-all"
+              icon={<ShoppingCart className="size-5" aria-hidden="true" />}
             >
               New sale
               <SellKbd className="hidden bg-white/20 text-white ring-white/30 lg:inline-flex">N</SellKbd>
@@ -131,11 +139,11 @@ export function SellSuccessView({
             <Button
               type="button"
               variant="outline"
-              size="default"
+              size="lg"
               onClick={onPrint}
               aria-keyshortcuts="P"
-              className="h-11 sm:h-12 flex-1 rounded-[12px] text-sm sm:text-base font-bold"
-              icon={<Printer className="size-4.5" aria-hidden="true" />}
+              className="h-14 flex-1 rounded-[14px] text-base font-bold bg-white text-charcoal border-[1.5px] border-ink shadow-[2px_2px_0_var(--ink)] hover:-translate-y-0.5 active:translate-y-0 transition-all"
+              icon={<Printer className="size-5" aria-hidden="true" />}
             >
               Print receipt
               <SellKbd className="hidden lg:inline-flex">P</SellKbd>
@@ -144,11 +152,11 @@ export function SellSuccessView({
               <Button
                 type="button"
                 variant="outline"
-                size="default"
+                size="lg"
                 onClick={onDownloadPdf}
                 disabled={isDownloadingPdf}
-                className="h-11 sm:h-12 rounded-[12px] px-3.5 text-sm sm:text-base font-bold"
-                icon={<FileDown className="size-4.5" aria-hidden="true" />}
+                className="h-14 rounded-[14px] px-5 text-base font-bold bg-white text-charcoal border-[1.5px] border-ink shadow-[2px_2px_0_var(--ink)] hover:-translate-y-0.5 active:translate-y-0 transition-all"
+                icon={<FileDown className="size-5" aria-hidden="true" />}
               >
                 {isDownloadingPdf ? "PDF…" : "PDF"}
               </Button>
@@ -157,20 +165,33 @@ export function SellSuccessView({
         </motion.section>
 
         {printerAlert}
-      </div>
 
-      {/* COLUMN 2: Digital Share Panel */}
-      <div className="flex flex-col gap-3">
         {sharePanel}
+
+        {/* Mobile receipt preview inline under share panel */}
+        <div className="flex md:hidden flex-col items-center gap-2 pt-2">
+          <p className="text-xs font-semibold tracking-wide text-stone uppercase print:hidden">Receipt preview · 80 mm</p>
+          <ReceiptPreview sale={sale} pendingSync={pendingSync} />
+        </div>
       </div>
 
-      {/* COLUMN 3: Live 80mm Receipt Preview */}
-      <div className="flex flex-col items-center gap-1.5 lg:overflow-y-auto lg:max-h-[calc(100vh-8.5rem)]">
-        <p className="text-[11px] font-semibold tracking-wide text-stone uppercase print:hidden">
-          Receipt preview · 80 mm
-        </p>
-        <ReceiptPreview sale={sale} pendingSync={pendingSync} />
-      </div>
+      {/* RIGHT COLUMN: Live 80mm Receipt Preview */}
+      <section
+        aria-label="Receipt preview"
+        className="hidden md:flex h-full min-h-0 flex-col items-center rounded-[1.75rem] bg-white dark:bg-card border-[1.5px] border-border shadow-[3px_3px_0_var(--ink)] p-4 sm:p-5 overflow-hidden print:hidden"
+      >
+        <div className="flex w-full items-center justify-between pb-3 border-b border-charcoal/10 dark:border-border">
+          <p className="font-display text-xs font-extrabold tracking-wider uppercase text-charcoal dark:text-foreground">
+            Receipt preview
+          </p>
+          <span className="rounded-full bg-sand px-2.5 py-0.5 text-xs font-semibold text-stone">
+            80 mm thermal
+          </span>
+        </div>
+        <div className="flex-1 w-full overflow-y-auto py-3 flex justify-center">
+          <ReceiptPreview sale={sale} pendingSync={pendingSync} />
+        </div>
+      </section>
     </div>
   );
 }
