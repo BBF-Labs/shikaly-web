@@ -1,10 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { PayoutsAccessDenied, PayoutsLoadError, PayoutsSkeleton } from "@/components/compliance";
 import { PayoutsView } from "@/components/dashboard";
 import { useComplianceStatusQuery } from "@/hooks/use-compliance";
+import {
+  useBanksQuery,
+  useResolveBankMutation,
+  useSetupSubaccountMutation,
+} from "@/hooks/use-payments";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import { describeRequestError, isForbiddenError, PAYOUTS, ROUTES, useScopeStore } from "@/lib";
 
@@ -19,6 +25,47 @@ export default function PayoutsPage() {
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const allowed = !!membership && PAYOUTS.ROLES.includes(membership.role);
   const compliance = useComplianceStatusQuery(businessId, allowed);
+  const banksQuery = useBanksQuery("GH", allowed);
+  const resolveBankMutation = useResolveBankMutation();
+  const setupSubaccountMutation = useSetupSubaccountMutation();
+
+  const handleResolveAccount = async ({
+    accountNumber,
+    bankCode,
+  }: {
+    accountNumber: string;
+    bankCode: string;
+  }) => {
+    try {
+      const res = await resolveBankMutation.mutateAsync({ accountNumber, bankCode });
+      return res.account_name;
+    } catch {
+      return null;
+    }
+  };
+
+  const handleSaveAccount = async (data: {
+    type: "bank" | "momo";
+    provider: string;
+    accountNumber: string;
+    accountName?: string;
+  }) => {
+    try {
+      await setupSubaccountMutation.mutateAsync({
+        body: {
+          settlement_bank: data.provider,
+          account_number: data.accountNumber,
+          account_name: data.accountName || "Settlement Account",
+          provider: "paystack",
+        },
+      });
+      toast.success("Payout settlement account updated successfully");
+      void compliance.refetch();
+    } catch (error) {
+      toast.error(describeRequestError(error) || "Failed to update payout settlement account");
+      throw error;
+    }
+  };
 
   if (membership && !allowed) return <PayoutsAccessDenied />;
   if (compliance.isError) {
@@ -38,7 +85,15 @@ export default function PayoutsPage() {
     (compliance.data.status as string) === "verified";
 
   if (isVerified) {
-    return <PayoutsView settlementAccount={compliance.data.settlement_account} />;
+    return (
+      <PayoutsView
+        settlementAccount={compliance.data.settlement_account}
+        banks={banksQuery.data}
+        onResolveAccount={handleResolveAccount}
+        onSaveAccount={handleSaveAccount}
+        isSavingAccount={setupSubaccountMutation.isPending}
+      />
+    );
   }
 
   return (
@@ -61,7 +116,13 @@ export default function PayoutsPage() {
         </button>
       </div>
 
-      <PayoutsView settlementAccount={compliance.data.settlement_account} />
+      <PayoutsView
+        settlementAccount={compliance.data.settlement_account}
+        banks={banksQuery.data}
+        onResolveAccount={handleResolveAccount}
+        onSaveAccount={handleSaveAccount}
+        isSavingAccount={setupSubaccountMutation.isPending}
+      />
     </div>
   );
 }

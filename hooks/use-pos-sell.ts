@@ -100,6 +100,7 @@ export function useCheckoutMutation() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.sell.catalogue() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.sell.currentShift() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.all });
     },
   });
 }

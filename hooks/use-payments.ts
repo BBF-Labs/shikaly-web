@@ -82,3 +82,11 @@ export function useRefundPaymentMutation() {
     },
   });
 }
+
+export function useResolveBankMutation() {
+  return useMutation({
+    mutationFn: ({ accountNumber, bankCode }: { accountNumber: string; bankCode: string }) =>
+      resolveBankRequest(accountNumber, bankCode),
+  });
+}
+

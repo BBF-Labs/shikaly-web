@@ -11,13 +11,29 @@ export async function getLabelProductsRequest(): Promise<ILabelProduct[]> {
   const res = await Axios.get<IApiEnvelope<ILabelProduct[]>>(BARCODE_LABEL_ENDPOINTS.labelProducts, {
     params: { per_page: PAGINATION.MAX_PER_PAGE },
   });
-  return unwrapArray<ILabelProduct>(res.data);
+  const items = unwrapArray<ILabelProduct>(res.data);
+  return items.map((item) => ({
+    ...item,
+    unit_of_measure: item.unit_of_measure ?? item.unit ?? "each",
+    retail_price_minor:
+      item.retail_price_minor ??
+      item.price_minor ??
+      (item.retail_price ? Math.round(parseFloat(item.retail_price) * 100) : 0),
+  }));
 }
 
 /** `GET /v1/products/barcode/{code}` — the product a scanned barcode belongs to (404 when none). */
 export async function getProductByBarcodeRequest(code: string): Promise<ILabelProduct> {
   const res = await Axios.get<IApiEnvelope<ILabelProduct>>(BARCODE_LABEL_ENDPOINTS.byBarcode(code));
-  return res.data.data;
+  const item = res.data.data;
+  return {
+    ...item,
+    unit_of_measure: item.unit_of_measure ?? item.unit ?? "each",
+    retail_price_minor:
+      item.retail_price_minor ??
+      item.price_minor ??
+      (item.retail_price ? Math.round(parseFloat(item.retail_price) * 100) : 0),
+  };
 }
 
 /** `PUT /v1/products/{product}` — attaches a generated or scanned barcode to a product. */

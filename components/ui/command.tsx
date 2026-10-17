@@ -80,7 +80,10 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
   return (
     <CommandPrimitive.Item
       data-slot="command-item"
-      className={cn("relative flex cursor-default select-none items-center gap-3 rounded-md px-2 py-2.5 text-sm outline-none data-[disabled=true]:pointer-events-none data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0", className)}
+      className={cn(
+        "relative flex cursor-pointer select-none items-center gap-2.5 rounded-[8px] px-3 py-2 text-sm font-medium text-ink transition-all duration-150 outline-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-sand/80 data-[selected=true]:text-ink data-[selected=true]:translate-x-0.5 data-[state=checked]:bg-emerald-50 data-[state=checked]:text-[#0F5132] data-[state=checked]:font-semibold dark:text-foreground dark:data-[selected=true]:bg-muted/30 dark:data-[selected=true]:text-foreground dark:data-[state=checked]:bg-emerald-950/40 dark:data-[state=checked]:text-emerald-300 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+        className
+      )}
       {...props}
     />
   );

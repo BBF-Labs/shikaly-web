@@ -14,11 +14,14 @@ export interface ILabelProduct {
   /** Manufacturer EAN-13/UPC-A, or an in-store EAN-13 / Code-128; null until one is attached. */
   barcode: string | null;
   /** "piece", "kg", "olonka", "yard", … — loose goods are priced per unit. */
-  unit_of_measure: string;
-  /** Guess: the default variant's retail price, in pesewas. */
+  unit_of_measure?: string | null;
+  unit?: string | null;
+  /** Retail price in pesewas. */
   retail_price_minor: number;
-  category_name: string | null;
-  is_active: boolean;
+  price_minor?: number;
+  retail_price?: string;
+  category_name?: string | null;
+  is_active?: boolean;
 }
 
 /** `PUT /v1/products/{product}` with just the barcode. */

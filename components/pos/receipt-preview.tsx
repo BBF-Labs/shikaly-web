@@ -21,8 +21,14 @@ const PRINT_CSS = `
 }`;
 
 function paymentLabel(payment: IPosPayment): string {
-  if (payment.method === "momo") return payment.momo_network ? MOMO_LABELS[payment.momo_network] : "Mobile money";
-  return payment.method === "card" ? "Card" : "Cash";
+  if (
+    payment.method === "momo" ||
+    payment.method === "mobile_money_manual" ||
+    payment.method === "paystack_mobile_money"
+  ) {
+    return payment.momo_network ? MOMO_LABELS[payment.momo_network] : "Mobile money";
+  }
+  return payment.method === "card" || payment.method === "paystack_card" ? "Card" : "Cash";
 }
 
 export interface ReceiptPreviewProps {

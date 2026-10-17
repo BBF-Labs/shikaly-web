@@ -1,13 +1,13 @@
 "use client";
 
 import { Banknote, CreditCard, Smartphone, Wallet } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { RequestErrorBanner } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { IPosPayment, TMomoNetwork, TPosPaymentMethod } from "@/interface";
-import { changeDue, pressAmountKey, quickTenderAmounts } from "@/lib";
+import { appendCediKey, changeDue, minorToCediString, parseCediStringToMinor, quickTenderAmounts } from "@/lib";
 import { cn, formatGHS } from "@/lib/utils";
 
 import { SellDialog } from "./sell-dialog";
@@ -56,10 +56,19 @@ export function TenderDialog({
   const referenceId = useId();
   const bodyRef = useRef<HTMLDivElement>(null);
   const [method, setMethod] = useState<TPosPaymentMethod>("cash");
-  const [tenderedMinor, setTenderedMinor] = useState(0);
+  const [tenderedInput, setTenderedInput] = useState("");
   const [network, setNetwork] = useState<TMomoNetwork>("mtn");
   const [reference, setReference] = useState("");
 
+  useEffect(() => {
+    if (open) {
+      setTenderedInput("");
+      setReference("");
+      setMethod("cash");
+    }
+  }, [open]);
+
+  const tenderedMinor = parseCediStringToMinor(tenderedInput);
   const change = changeDue(totalMinor, tenderedMinor);
   const cashReady = tenderedMinor >= totalMinor;
   const momoReady = reference.trim().length >= MIN_MOMO_REFERENCE_LENGTH;
@@ -74,7 +83,9 @@ export function TenderDialog({
     }
   };
 
-  const pressKey = (key: TSellKeypadKey) => setTenderedMinor((current) => pressAmountKey(current, key));
+  const pressKey = (key: TSellKeypadKey) => {
+    setTenderedInput((current) => appendCediKey(current, key));
+  };
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     const target = event.target as HTMLElement;
@@ -84,10 +95,26 @@ export function TenderDialog({
       return;
     }
     if (method !== "cash" || target.tagName === "INPUT") return;
-    if (/^\d$/.test(event.key)) pressKey(event.key as TSellKeypadKey);
-    else if (event.key === "Backspace") pressKey("backspace");
-    else return;
-    event.preventDefault();
+    if (event.key === "." || event.key === ",") {
+      pressKey(".");
+      event.preventDefault();
+      return;
+    }
+    if (/^\d$/.test(event.key)) {
+      pressKey(event.key as TSellKeypadKey);
+      event.preventDefault();
+      return;
+    }
+    if (event.key === "Backspace") {
+      pressKey("backspace");
+      event.preventDefault();
+      return;
+    }
+    if (event.key === "Escape" || event.key.toLowerCase() === "c") {
+      pressKey("clear");
+      event.preventDefault();
+      return;
+    }
   };
 
   return (
@@ -162,7 +189,7 @@ export function TenderDialog({
                     key={amount}
                     type="button"
                     variant={tenderedMinor === amount ? "dark" : "outline"}
-                    onClick={() => setTenderedMinor(amount)}
+                    onClick={() => setTenderedInput(minorToCediString(amount))}
                     aria-pressed={tenderedMinor === amount}
                     className="h-13 rounded-2xl text-base font-bold tabular-nums"
                   >
@@ -171,11 +198,32 @@ export function TenderDialog({
                 ))}
               </div>
               <dl className="grid grid-cols-2 gap-2" aria-live="polite">
-                <div className="rounded-2xl bg-white px-4 py-3 ring-1 ring-charcoal/5">
-                  <dt className="text-xs text-stone">Cash received</dt>
-                  <dd className="font-display text-2xl font-extrabold tracking-tight tabular-nums">{formatGHS(tenderedMinor)}</dd>
+                <div className="relative flex flex-col justify-between rounded-2xl bg-white px-4 py-3 ring-1 ring-charcoal/5 dark:bg-card dark:ring-border">
+                  <div className="flex items-center justify-between">
+                    <dt className="text-xs text-stone">Cash received</dt>
+                    {tenderedInput && (
+                      <button
+                        type="button"
+                        onClick={() => setTenderedInput("")}
+                        className="text-[11px] font-semibold text-stone hover:text-ember transition-colors"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                  <dd className="font-display text-2xl font-extrabold tracking-tight tabular-nums text-charcoal dark:text-foreground">
+                    {tenderedInput ? (
+                      tenderedInput.endsWith(".") ? (
+                        <span>GHS {tenderedInput}</span>
+                      ) : (
+                        formatGHS(tenderedMinor)
+                      )
+                    ) : (
+                      <span className="text-stone/50 font-normal">GHS 0.00</span>
+                    )}
+                  </dd>
                 </div>
-                <div className={cn("rounded-2xl px-4 py-3", cashReady && tenderedMinor > 0 ? "bg-mint text-mint-ink" : "bg-sand text-stone")}>
+                <div className={cn("rounded-2xl px-4 py-3 transition-colors duration-200", cashReady && tenderedMinor > 0 ? "bg-mint text-mint-ink" : "bg-sand text-stone")}>
                   <dt className="text-xs">Change due</dt>
                   <dd className="font-display text-2xl font-extrabold tracking-tight tabular-nums">{formatGHS(change)}</dd>
                 </div>
@@ -220,7 +268,40 @@ export function TenderDialog({
 
         <div className="flex flex-col gap-3">
           {method === "cash" ? (
-            <SellKeypad label="Cash keypad" onKey={pressKey} disabled={pending} />
+            <div className="flex flex-col gap-2.5">
+              <div className="relative flex items-center">
+                <span className="pointer-events-none absolute left-3.5 font-display text-sm font-bold text-stone">
+                  GHS
+                </span>
+                <Input
+                  id="tender-amount-input"
+                  type="text"
+                  inputMode="decimal"
+                  value={tenderedInput}
+                  onChange={(event) => {
+                    const val = event.target.value.replace(/[^0-9.]/g, "");
+                    const dotCount = (val.match(/\./g) || []).length;
+                    if (dotCount <= 1) {
+                      const parts = val.split(".");
+                      if (parts[1] && parts[1].length > 2) return;
+                      setTenderedInput(val);
+                    }
+                  }}
+                  placeholder="0.00"
+                  className="h-12 rounded-[12px] pl-14 pr-14 font-display text-2xl font-extrabold tracking-tight tabular-nums text-charcoal dark:text-foreground"
+                />
+                {tenderedInput && (
+                  <button
+                    type="button"
+                    onClick={() => setTenderedInput("")}
+                    className="absolute right-3.5 text-xs font-semibold text-stone hover:text-ember transition-colors"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+              <SellKeypad label="Cash keypad" onKey={pressKey} disabled={pending} />
+            </div>
           ) : (
             <div className="hidden flex-1 items-center justify-center rounded-[1.5rem] bg-white/60 p-6 text-center text-sm text-stone md:flex">
               No change to work out for MoMo. Confirm once the money has landed.

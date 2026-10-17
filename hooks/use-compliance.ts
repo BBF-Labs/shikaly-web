@@ -77,6 +77,9 @@ export function useSubmitComplianceReviewMutation(businessId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => submitComplianceReviewRequest(businessId),
-    onSuccess: (status) => storeStatus(queryClient, businessId, status),
+    onSuccess: (status) => {
+      storeStatus(queryClient, businessId, status);
+      queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.all });
+    },
   });
 }

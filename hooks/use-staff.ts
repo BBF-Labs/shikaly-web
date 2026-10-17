@@ -26,6 +26,7 @@ export function useInviteStaffMutation() {
     mutationFn: inviteStaffRequest,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.staff.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.all });
     },
   });
 }

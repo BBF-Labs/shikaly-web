@@ -37,7 +37,7 @@ import type { TMembershipRole } from "@/interface";
 import { PUBLIC_INFO, ROUTES } from "@/lib";
 import { cn, initialsFromName } from "@/lib/utils";
 
-import { NotificationsPopover } from "./notifications-popover";
+import { type NotificationItem, NotificationsPopover } from "./notifications-popover";
 import { SidebarAccount } from "./sidebar-account";
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
@@ -195,6 +195,10 @@ export interface DashboardShellProps {
   role: TMembershipRole;
   /** The current path, to mark the active nav item. */
   pathname: string;
+  notifications?: NotificationItem[];
+  unreadNotificationsCount?: number;
+  onNotificationClick?: (item: NotificationItem) => void;
+  onMarkAllNotificationsRead?: () => void;
   onStartSelling: () => void;
   /** A nav item whose page isn't built yet was chosen. */
   onComingSoon: (label: string) => void;
@@ -202,7 +206,6 @@ export interface DashboardShellProps {
   children: React.ReactNode;
 }
 
-/** The signed-in app frame: forest sidebar (a sheet on phones), header with business, branch and account. */
 export function DashboardShell({
   businessName,
   canSwitchBusiness: _canSwitchBusiness,
@@ -212,6 +215,10 @@ export function DashboardShell({
   userContact,
   role,
   pathname,
+  notifications,
+  unreadNotificationsCount,
+  onNotificationClick,
+  onMarkAllNotificationsRead,
   onStartSelling,
   onComingSoon,
   onSignOut,
@@ -361,7 +368,12 @@ export function DashboardShell({
             </Button>
 
             {/* Notification bell popover */}
-            <NotificationsPopover />
+            <NotificationsPopover
+              items={notifications}
+              unreadCount={unreadNotificationsCount}
+              onNotificationClick={onNotificationClick}
+              onMarkAllRead={onMarkAllNotificationsRead}
+            />
 
             {/* Darkmode toggle button from UI reference */}
             <ThemeToggle className="hidden sm:inline-grid" />

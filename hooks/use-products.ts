@@ -40,6 +40,7 @@ export function useCreateProductMutation() {
     mutationFn: (data: ICreateProductRequest) => createProductRequest(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.all });
     },
   });
 }

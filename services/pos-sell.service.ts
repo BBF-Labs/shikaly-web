@@ -21,6 +21,7 @@ import {
   CATALOGUE_ENDPOINTS,
   getErrorCode,
   getErrorStatus,
+  normalizePaymentMethod,
   PAGINATION,
   POS_SELL_ENDPOINTS,
   RECEIPT_ENDPOINTS,
@@ -116,6 +117,14 @@ export async function checkoutRequest({
         tax_rate_bp: 0,
         batch_id: null,
       })),
+    payments: body.payments?.map((payment) => ({
+      method: normalizePaymentMethod(payment.method),
+      amount_minor:
+        payment.method === "cash" && payment.tendered_minor && payment.tendered_minor > payment.amount_minor
+          ? payment.tendered_minor
+          : payment.amount_minor,
+      reference: payment.reference ?? null,
+    })),
   };
   const res = await Axios.post<IApiEnvelope<IPosSale>>(POS_SELL_ENDPOINTS.checkout, payload, {
     headers: { "Idempotency-Key": idempotencyKey },

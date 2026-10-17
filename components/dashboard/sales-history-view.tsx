@@ -8,6 +8,7 @@ import {
   Send,
   ShoppingBag,
   X,
+  LoaderCircle,
 } from "lucide-react";
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
@@ -43,14 +44,13 @@ export interface IHeldCartSummary {
 export interface SalesHistoryViewProps {
   initialSales?: ISaleRecord[];
   heldCarts?: IHeldCartSummary[];
+  isLoading?: boolean;
   onNewSale?: () => void;
   onResendReceipt?: (receiptNumber: string) => void;
   onDownloadReceiptPdf?: (receiptNumber: string) => void;
   isDownloadingReceiptPdf?: boolean;
   onResumeHeldCart?: (cartId: string) => void;
 }
-
-
 
 const METHOD_FILTERS: { value: TSalesFilterMethod; label: string }[] = [
   { value: "all", label: "All" },
@@ -63,6 +63,7 @@ const METHOD_FILTERS: { value: TSalesFilterMethod; label: string }[] = [
 export function SalesHistoryView({
   initialSales = [],
   heldCarts = [],
+  isLoading = false,
   onNewSale,
   onResendReceipt,
   onDownloadReceiptPdf,
@@ -214,7 +215,16 @@ export function SalesHistoryView({
                 </tr>
               </thead>
               <tbody>
-                {filteredSales.length === 0 ? (
+                {isLoading ? (
+                  <tr>
+                    <td colSpan={7} className="py-12 text-center text-sm text-muted">
+                      <div className="flex flex-col items-center justify-center gap-2">
+                        <LoaderCircle className="size-6 animate-spin text-forest" />
+                        <span>Loading sales records…</span>
+                      </div>
+                    </td>
+                  </tr>
+                ) : filteredSales.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-12 text-center text-sm text-muted">
                       No receipts match your search or filter criteria.

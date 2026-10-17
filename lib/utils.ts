@@ -25,7 +25,8 @@ export const cediAmountFormatter = new Intl.NumberFormat("en-GH", {
 
 /** An amount in minor units (pesewas), stated in full: `formatGHS(9175000)` -> "GHS 91,750.00". */
 export function formatGHS(amountMinor: number): string {
-  return `${CEDI_CODE} ${cediAmountFormatter.format(amountMinor / 100)}`;
+  const safeMinor = typeof amountMinor === "number" && Number.isFinite(amountMinor) ? amountMinor : 0;
+  return `${CEDI_CODE} ${cediAmountFormatter.format(safeMinor / 100)}`;
 }
 
 /** A typed cedi amount to minor units: `parseCediAmount("12.5")` -> 1250; null unless it's a positive amount with at most 2 decimals. */
@@ -38,7 +39,8 @@ export function parseCediAmount(value: string): number | null {
 
 /** A standalone amount using Ghana's currency symbol: `formatCedi(9175000)` -> "₵91,750.00". */
 export function formatCedi(amountMinor: number): string {
-  return `${CEDI_SYMBOL}${cediAmountFormatter.format(amountMinor / 100)}`;
+  const safeMinor = typeof amountMinor === "number" && Number.isFinite(amountMinor) ? amountMinor : 0;
+  return `${CEDI_SYMBOL}${cediAmountFormatter.format(safeMinor / 100)}`;
 }
 
 export function formatMinorCurrency(minor: number, currency = "GHS"): string {
@@ -52,7 +54,8 @@ export function formatMinorCurrency(minor: number, currency = "GHS"): string {
     ZAR: "R ",
   };
   const symbol = symbols[currency] ?? `${currency} `;
-  const major = minor / 100;
+  const safeMinor = typeof minor === "number" && Number.isFinite(minor) ? minor : 0;
+  const major = safeMinor / 100;
   return `${symbol}${major.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 

@@ -1,5 +1,5 @@
 import {
-  Sparkles,
+  LayoutGrid,
   Layers,
   Milestone,
   HelpCircle,
@@ -20,7 +20,7 @@ export const NAV_ITEMS: INavigationItem[] = [
   {
     label: "Features",
     href: "#features",
-    icon: Sparkles,
+    icon: LayoutGrid,
     section: "Platform",
   },
   {

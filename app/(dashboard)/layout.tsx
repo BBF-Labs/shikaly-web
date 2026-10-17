@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { PasskeyEnrollModal } from "@/components/auth";
@@ -14,7 +14,14 @@ import {
   DashboardShell,
   DashboardSkeleton,
 } from "@/components/dashboard";
+import type { NotificationItem } from "@/components/dashboard/notifications-popover";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
+import {
+  useNotificationsQuery,
+  useReadAllNotificationsMutation,
+  useReadNotificationMutation,
+  useUnreadNotificationsCountQuery,
+} from "@/hooks/use-notifications";
 import { useProfileQuery, useRegisterPasskeyMutation } from "@/hooks/use-profile";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { IBranch, IBusinessMembership, TMembershipRole } from "@/interface";
@@ -79,6 +86,39 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const signedIn = hydrated && isAuthenticated;
   const businesses = useBusinessesQuery(signedIn);
   const profile = useProfileQuery(signedIn);
+  const notificationsQuery = useNotificationsQuery();
+  const unreadCountQuery = useUnreadNotificationsCountQuery();
+  const readNotificationMutation = useReadNotificationMutation();
+  const readAllNotificationsMutation = useReadAllNotificationsMutation();
+
+  const notifications = useMemo<NotificationItem[]>(() => {
+    if (!notificationsQuery.data || !Array.isArray(notificationsQuery.data)) return [];
+    return (notificationsQuery.data as unknown as Record<string, unknown>[]).map((n) => {
+      const type = String(n.type ?? "");
+      const isPos = type.startsWith("pos") || type.startsWith("sales");
+      const isInventory = type.startsWith("inventory") || type.startsWith("stock");
+      const category: "payments" | "inventory" | "sales" = isPos ? "sales" : isInventory ? "inventory" : "payments";
+      const severity = String(n.severity ?? "info");
+      const badgeTone: "ok" | "warn" | "neutral" =
+        severity === "critical" || severity === "warning" ? "warn" : severity === "success" ? "ok" : "neutral";
+
+      const createdDate = typeof n.created_at === "string" ? new Date(n.created_at) : new Date();
+      const timestamp = createdDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      return {
+        id: String(n.id),
+        title: String(n.title ?? "Notification"),
+        description: String(n.body ?? n.message ?? ""),
+        category,
+        badge: category.charAt(0).toUpperCase() + category.slice(1),
+        badgeTone,
+        timestamp,
+        read: Boolean(n.read_at),
+        actionHref: isPos ? ROUTES.SALES : isInventory ? ROUTES.INVENTORY : undefined,
+        actionLabel: isPos ? "View Sales" : isInventory ? "View Stock" : undefined,
+      };
+    });
+  }, [notificationsQuery.data]);
 
   useEffect(() => {
     if (!hydrated || !signedIn) return;
@@ -231,6 +271,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         userContact={profile.data?.email ?? profile.data?.phone}
         role={membership.role}
         pathname={pathname}
+        notifications={notifications}
+        unreadNotificationsCount={unreadCountQuery.data?.count}
+        onNotificationClick={(item) => void readNotificationMutation.mutate(item.id)}
+        onMarkAllNotificationsRead={() => void readAllNotificationsMutation.mutate()}
         onStartSelling={() => router.push(ROUTES.POS)}
         onComingSoon={(label) => toast.info(`${label} is coming soon.`)}
         onSignOut={handleSignOut}

@@ -418,13 +418,14 @@ function PosSellScreen() {
     finishSale(preview, true);
   };
 
-  const handleConfirmPayment = (payment: IPosPayment) => {
+  const handleConfirmPayment = (payment: IPosPayment | IPosPayment[]) => {
+    const paymentList = Array.isArray(payment) ? payment : [payment];
     const request: IPosCheckoutRequest = {
       shift_id: policy.soloMode ? null : (shift.data?.id ?? null),
       lines: toLinePayloads(cart),
       cart_discount_minor: totals.cartDiscountMinor,
       discount_override_ticket: cart.discountApproval?.ticket ?? null,
-      payments: [payment],
+      payments: paymentList,
     };
     const idempotencyKey = attemptKeys.keyFor("checkout", request);
     if (!online) {

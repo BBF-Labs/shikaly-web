@@ -32,17 +32,17 @@ export interface NotificationItem {
 export interface NotificationsPopoverProps {
   className?: string;
   items?: NotificationItem[];
+  unreadCount?: number;
   onNotificationClick?: (item: NotificationItem) => void;
+  onMarkAllRead?: () => void;
 }
 
-/**
- * Notifications popover anchored directly beneath the topbar bell icon:
- * Matches app notifications UI and Shikaly Paylead tactile styling.
- */
 export function NotificationsPopover({
   className,
   items: initialItems = [],
+  unreadCount: unreadCountProp,
   onNotificationClick,
+  onMarkAllRead,
 }: NotificationsPopoverProps) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[]>(initialItems);
@@ -51,10 +51,13 @@ export function NotificationsPopover({
     setItems(initialItems);
   }, [initialItems]);
 
-  const unreadCount = items.filter((i) => !i.read).length;
+  const unreadCount = unreadCountProp !== undefined
+    ? unreadCountProp
+    : items.filter((i) => !i.read).length;
 
   const handleMarkAllRead = () => {
     setItems((prev) => prev.map((item) => ({ ...item, read: true })));
+    onMarkAllRead?.();
   };
 
   const handleItemClick = (item: NotificationItem) => {

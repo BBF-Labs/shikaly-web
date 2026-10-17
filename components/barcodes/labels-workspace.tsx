@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
-import { Minus, Plus, Printer, RotateCw, ScanLine, Search, Sticker, WandSparkles } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Barcode, Minus, Plus, Printer, RotateCw, ScanLine, Search, Sticker } from "lucide-react";
 import { useMemo } from "react";
 
 import { Eyebrow, NoticeBanner } from "@/components/auth";
@@ -41,7 +41,7 @@ const PREVIEW_PAGES: Record<TLabelLayoutId, number> = { thermal: 24, a4: 3 };
 const SEARCH_INPUT_ID = "label-product-search";
 const START_POSITION_ID = "label-start-position";
 
-const CARD_CLASS = "rounded-[1.25rem] border border-stone/15 bg-white p-4 shadow-[0_2px_8px_rgb(29_30_27/0.04)] sm:p-6 dark:bg-card dark:border-border";
+const CARD_CLASS = "rounded-[10px] border border-charcoal/10 bg-white p-4 sm:p-6 dark:bg-card dark:border-border";
 
 export interface LabelsWorkspaceProps {
   businessName: string;
@@ -187,7 +187,7 @@ export function LabelsWorkspace({
             />
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div role="group" aria-label="Show" className="flex items-center gap-1 rounded-[12px] border-[1.5px] border-border bg-white p-1 dark:border-border dark:bg-card">
+              <div role="group" aria-label="Show" className="flex items-center gap-1 rounded-[8px] border-[1.5px] border-border bg-white p-1 dark:border-border dark:bg-card">
                 <FilterChip active={filter === "all"} onClick={() => onFilterChange("all")}>
                   All <span className="opacity-70">({all.length})</span>
                 </FilterChip>
@@ -223,13 +223,13 @@ export function LabelsWorkspace({
             ) : loading ? (
               <div aria-label="Loading products" className="flex flex-col gap-2">
                 {Array.from({ length: 6 }, (_, index) => (
-                  <Skeleton key={index} className="h-16 w-full rounded-[12px]" />
+                  <Skeleton key={index} className="h-16 w-full rounded-[10px] border-[1.5px] border-border/40" />
                 ))}
               </div>
             ) : visible.length === 0 ? (
               <EmptyProducts filter={filter} searching={!!search.trim()} />
             ) : (
-              <ul aria-label="Products" className="-mx-1 flex flex-col gap-1.5">
+              <ul aria-label="Products" className="flex flex-col gap-2">
                 {visible.map((product) => (
                   <ProductRow
                     key={product.id}
@@ -265,6 +265,7 @@ export function LabelsWorkspace({
                       icon={<LayoutGlyph layoutId={id} active={checked} />}
                       title={option.label}
                       description={option.detail}
+                      className="rounded-[10px]"
                     />
                   );
                 })}
@@ -299,7 +300,7 @@ export function LabelsWorkspace({
               </div>
             )}
 
-            <div className="mt-5 flex items-center justify-between gap-3 rounded-[12px] border-[1.5px] border-border bg-stone-50 px-4 py-3 dark:border-border dark:bg-muted/30">
+            <div className="mt-5 flex items-center justify-between gap-3 rounded-[8px] border-[1.5px] border-border bg-stone-50 px-4 py-3 dark:border-border dark:bg-muted/30">
               <p className="text-sm text-foreground" aria-live="polite">
                 <span className="font-display text-lg font-extrabold">{total}</span>{" "}
                 {total === 1 ? "label" : "labels"}
@@ -315,7 +316,7 @@ export function LabelsWorkspace({
             </div>
 
             {selectedWithoutBarcode.length > 0 && (
-              <div className="mt-3 flex flex-col gap-3 rounded-[12px] border-[1.5px] border-ember/30 bg-ember-soft/40 p-4 sm:flex-row sm:items-center sm:justify-between dark:bg-ember-soft/10">
+              <div className="mt-3 flex flex-col gap-3 rounded-[8px] border-[1.5px] border-ember/30 bg-ember-soft/40 p-4 sm:flex-row sm:items-center sm:justify-between dark:bg-ember-soft/10">
                 <p className="text-sm leading-relaxed text-charcoal dark:text-foreground">
                   <span className="font-semibold">
                     {selectedWithoutBarcode.length} selected {selectedWithoutBarcode.length === 1 ? "item has" : "items have"} no barcode.
@@ -327,7 +328,7 @@ export function LabelsWorkspace({
                   className="sm:w-auto shrink-0"
                   onClick={() => onGenerate(selectedWithoutBarcode.map((product) => product.id))}
                 >
-                  <WandSparkles className="size-3.5" aria-hidden="true" />
+                  <Barcode className="size-3.5" aria-hidden="true" />
                   <span>Generate {selectedWithoutBarcode.length === 1 ? "barcode" : "barcodes"}</span>
                 </Button>
               </div>
@@ -359,7 +360,11 @@ export function LabelsWorkspace({
                 {layoutId === "thermal" ? "Continuous roll · 50×25mm" : "A4 · 3×8 grid (24 per sheet)"}
               </span>
             </div>
-            <div aria-label="Label preview" role="region" className="mt-4 rounded-[12px] border-[1.5px] border-border bg-stone-50/50 p-3 sm:p-5 dark:border-border dark:bg-muted/20">
+            <div
+              aria-label="Label preview"
+              role="region"
+              className="mt-4 max-h-[260px] overflow-y-auto overflow-x-hidden rounded-[10px] border border-charcoal/10 bg-stone-50/50 p-3 sm:p-4 dark:border-border dark:bg-muted/20"
+            >
               {pages.length > 0 ? (
                 <LabelSheet
                   pages={pages}
@@ -369,7 +374,7 @@ export function LabelsWorkspace({
                 />
               ) : (
                 <div className="flex flex-col items-center gap-2 px-4 py-12 text-center">
-                  <div className="mb-1 grid size-14 shrink-0 aspect-square place-items-center rounded-[12px] bg-forest text-mint shadow-[3px_3px_0_var(--color-ember)] [&_svg]:size-6 [&_svg]:aspect-square [&_svg]:shrink-0">
+                  <div className="mb-1 grid size-14 shrink-0 aspect-square place-items-center rounded-[8px] bg-forest text-mint shadow-[3px_3px_0_var(--color-ember)] [&_svg]:size-6 [&_svg]:aspect-square [&_svg]:shrink-0">
                     <Sticker className="size-6 text-mint" aria-hidden="true" />
                   </div>
                   <p className="mt-1 text-sm font-semibold text-charcoal dark:text-foreground">Nothing to preview yet</p>
@@ -403,8 +408,8 @@ function FilterChip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "h-7 rounded-[8px] px-3 text-xs font-semibold",
-        active ? "shadow-none" : "text-stone hover:text-charcoal",
+        "h-7 rounded-[8px] px-3 text-xs font-semibold transition-all duration-150",
+        active ? "border-[1.5px] border-forest shadow-none" : "text-stone hover:text-charcoal",
       )}
     >
       {children}
@@ -428,12 +433,19 @@ function ProductRow({
 }) {
   const selected = copies !== undefined;
   const checkboxId = `label-pick-${product.id}`;
+  const reduceMotion = useReducedMotion();
 
   return (
-    <li
+    <motion.li
+      layout="position"
+      initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.18, ease: "easeOut" }}
       className={cn(
-        "flex flex-col gap-2.5 rounded-2xl px-3 py-3 transition-colors sm:flex-row sm:items-center sm:gap-3",
-        selected ? "bg-ember-soft/40" : "hover:bg-sand",
+        "group flex flex-col gap-2.5 rounded-[10px] border-[1.5px] p-3 transition-all duration-150 sm:flex-row sm:items-center sm:gap-3",
+        selected
+          ? "border-forest bg-forest/[0.04] shadow-[3px_3px_0_#072415] dark:border-mint dark:bg-mint/10 dark:shadow-[3px_3px_0_var(--color-mint)]"
+          : "border-border bg-white hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none dark:bg-card dark:border-border dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)]",
       )}
     >
       <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -441,53 +453,71 @@ function ProductRow({
           id={checkboxId}
           checked={selected}
           onChange={onToggle}
-          className="mt-0.5"
+          className="mt-0.5 transition-transform duration-100 group-hover:scale-105 active:scale-95"
         />
-        <label htmlFor={checkboxId} className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5">
-          <span className="text-sm font-semibold text-charcoal sm:text-[0.9375rem]">{product.name}</span>
+        <label htmlFor={checkboxId} className="flex min-w-0 flex-1 cursor-pointer flex-col gap-1">
+          <span className="text-sm font-semibold text-charcoal transition-colors group-hover:text-forest dark:text-foreground dark:group-hover:text-mint sm:text-[0.9375rem]">
+            {product.name}
+          </span>
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone">
-            <span className="tabular-nums">{labelPrice(product.retail_price_minor, product.unit_of_measure)}</span>
+            <span className="font-mono font-medium tabular-nums text-charcoal dark:text-foreground/90">
+              {labelPrice(product.retail_price_minor, product.unit_of_measure)}
+            </span>
             {product.barcode ? (
-              <span className="font-mono text-charcoal/80">{product.barcode}</span>
+              <span className="font-mono text-stone dark:text-muted-foreground">{product.barcode}</span>
             ) : (
-              <span className="rounded-[8px] bg-ember-soft px-2 py-0.5 font-semibold text-ember">No barcode</span>
+              <span className="text-xs font-semibold text-ember">No barcode</span>
             )}
           </span>
         </label>
       </div>
 
-      <div className="flex items-center justify-end gap-2 pl-8 sm:pl-0">
+      <div className="flex items-center justify-end gap-2 pl-7 sm:pl-0">
         {!product.barcode && (
           <Button
             type="button"
             variant="forest"
-            size="sm"
+            size="xs"
             onClick={onGenerate}
             aria-label={`Generate a barcode for ${product.name}`}
-            className="h-8 rounded-[8px] px-2.5 text-xs font-semibold"
+            className="h-7 rounded-[8px] border-[1.5px] px-2 text-xs font-semibold shadow-2xs transition-all duration-150 hover:-translate-y-0.5 active:translate-y-0"
           >
-            <WandSparkles className="size-3.5" aria-hidden="true" />
+            <Barcode className="size-3.5 mr-1" aria-hidden="true" />
             <span>Generate</span>
           </Button>
         )}
-        {selected && <CopiesStepper name={product.name} copies={copies} onChange={onCopiesChange} />}
+        <AnimatePresence mode="wait">
+          {selected && (
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.12 }}
+            >
+              <CopiesStepper name={product.name} copies={copies} onChange={onCopiesChange} />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
-    </li>
+    </motion.li>
   );
 }
 
 function CopiesStepper({ name, copies, onChange }: { name: string; copies: number; onChange: (copies: number) => void }) {
   const clamp = (value: number) => Math.min(Math.max(Math.trunc(value) || 1, 1), MAX_LABEL_COPIES);
   return (
-    <div role="group" aria-label={`Copies of ${name}`} className="flex items-center rounded-[8px] border border-border bg-white p-0.5 dark:bg-card">
+    <div
+      role="group"
+      aria-label={`Copies of ${name}`}
+      className="flex items-center gap-1 rounded-[10px] bg-sand p-1"
+    >
       <Button
         type="button"
-        variant="ghost"
+        variant="outline"
         size="icon-xs"
         aria-label="One fewer"
         disabled={copies <= 1}
         onClick={() => onChange(clamp(copies - 1))}
-        className="size-7 rounded-[6px]"
       >
         <Minus className="size-3.5" aria-hidden="true" />
       </Button>
@@ -499,16 +529,15 @@ function CopiesStepper({ name, copies, onChange }: { name: string; copies: numbe
         value={copies}
         aria-label={`Copies of ${name}`}
         onChange={(event) => onChange(clamp(Number(event.target.value)))}
-        className="h-7 w-10 [appearance:textfield] bg-transparent text-center text-xs font-semibold tabular-nums outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="h-7 w-9 [appearance:textfield] bg-transparent text-center font-display text-sm font-bold tabular-nums text-charcoal outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
       <Button
         type="button"
-        variant="ghost"
+        variant="outline"
         size="icon-xs"
         aria-label="One more"
         disabled={copies >= MAX_LABEL_COPIES}
         onClick={() => onChange(clamp(copies + 1))}
-        className="size-7 rounded-[6px]"
       >
         <Plus className="size-3.5" aria-hidden="true" />
       </Button>
@@ -561,7 +590,7 @@ function EmptyProducts({ filter, searching }: { filter: TLabelFilter; searching:
       ? "Every product has a barcode."
       : "No products yet. Add products to get started.";
   return (
-    <p className="rounded-[12px] border border-dashed border-stone/25 bg-stone-50/50 px-4 py-8 text-center text-sm text-stone dark:border-border dark:bg-muted/20 dark:text-muted-foreground">
+    <p className="rounded-[10px] border-[1.5px] border-dashed border-border bg-stone-50/50 px-4 py-8 text-center text-sm text-stone dark:border-border dark:bg-muted/20 dark:text-muted-foreground">
       {message}
     </p>
   );

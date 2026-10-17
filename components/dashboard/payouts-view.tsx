@@ -10,10 +10,10 @@ import {
   Smartphone,
   Star,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import type { ISettlementAccount } from "@/interface";
+import type { IBankItem, ISettlementAccount } from "@/interface";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -47,12 +47,16 @@ export interface PayoutsViewProps {
   comingFromSalesMinor?: number;
   beingSentMinor?: number;
   earnedAllTimeMinor?: number;
+  banks?: IBankItem[];
+  onResolveAccount?: (params: { accountNumber: string; bankCode: string }) => Promise<string | null> | void;
   onWithdraw?: () => void;
   onSaveAccount?: (data: {
     type: "bank" | "momo";
     provider: string;
     accountNumber: string;
-  }) => void;
+    accountName?: string;
+  }) => Promise<unknown> | void;
+  isSavingAccount?: boolean;
 }
 
 export function PayoutsView({
@@ -62,8 +66,11 @@ export function PayoutsView({
   comingFromSalesMinor = 0,
   beingSentMinor = 0,
   earnedAllTimeMinor = 0,
+  banks = [],
+  onResolveAccount,
   onWithdraw,
   onSaveAccount,
+  isSavingAccount = false,
 }: PayoutsViewProps) {
   const [historyFilter, setHistoryFilter] = useState<TFilterOption>("All");
   const [payoutType, setPayoutType] = useState<"bank" | "momo">(
@@ -71,33 +78,81 @@ export function PayoutsView({
   );
   const [provider, setProvider] = useState<string>(
     settlementAccount?.method === "bank"
-      ? (settlementAccount.bank_code ?? "GCB Bank")
-      : (settlementAccount?.momo_network ?? "MTN MoMo"),
+      ? (settlementAccount.bank_code ?? "GCB")
+      : (settlementAccount?.momo_network ?? "MTN"),
   );
   const [accountNumber, setAccountNumber] = useState<string>(
     settlementAccount?.account_number_masked ?? "",
   );
 
-  // Debounced auto-verify state for account name resolution
   const [isResolving, setIsResolving] = useState<boolean>(false);
   const [resolvedName, setResolvedName] = useState<string | null>(
     settlementAccount?.account_name ?? null,
   );
 
+  const availableProviders = useMemo(() => {
+    if (banks && banks.length > 0) {
+      if (payoutType === "momo") {
+        const momo = banks.filter(
+          (b) => b.type === "mobile_money" || /momo|mtn|telecel|airtel/i.test(b.name),
+        );
+        if (momo.length > 0) return momo;
+      } else {
+        const bankList = banks.filter(
+          (b) => b.type !== "mobile_money" && !/momo|telecel|airtel/i.test(b.name),
+        );
+        if (bankList.length > 0) return bankList;
+      }
+    }
+    return payoutType === "momo"
+      ? [
+          { code: "MTN", name: "MTN MoMo" },
+          { code: "VOD", name: "Telecel Cash" },
+          { code: "ATL", name: "AirtelTigo Money" },
+        ]
+      : [
+          { code: "GCB", name: "GCB Bank" },
+          { code: "ECO", name: "Ecobank Ghana" },
+          { code: "STA", name: "Stanbic Bank" },
+          { code: "ABS", name: "Absa Bank Ghana" },
+          { code: "FID", name: "Fidelity Bank" },
+          { code: "CAL", name: "CalBank" },
+        ];
+  }, [banks, payoutType]);
+
   useEffect(() => {
     const rawDigits = accountNumber.replace(/\D/g, "");
-    if (rawDigits.length >= 10) {
+    if (rawDigits.length >= 10 && provider) {
       setIsResolving(true);
-      const timer = setTimeout(() => {
-        setIsResolving(false);
-        setResolvedName(settlementAccount?.account_name ?? "Verified Account");
-      }, 450);
-      return () => clearTimeout(timer);
+      let isCurrent = true;
+      const timer = setTimeout(async () => {
+        try {
+          if (onResolveAccount) {
+            const name = await onResolveAccount({ accountNumber: rawDigits, bankCode: provider });
+            if (isCurrent) {
+              setResolvedName(name || settlementAccount?.account_name || null);
+            }
+          } else {
+            if (isCurrent) {
+              setResolvedName(settlementAccount?.account_name ?? null);
+            }
+          }
+        } catch {
+          if (isCurrent) setResolvedName(null);
+        } finally {
+          if (isCurrent) setIsResolving(false);
+        }
+      }, 500);
+
+      return () => {
+        isCurrent = false;
+        clearTimeout(timer);
+      };
     } else {
       setIsResolving(false);
       setResolvedName(null);
     }
-  }, [accountNumber, provider, payoutType, settlementAccount?.account_name]);
+  }, [accountNumber, provider, payoutType, settlementAccount?.account_name, onResolveAccount]);
 
   useEffect(() => {
     function scrollToSettlementIfHash() {
@@ -135,11 +190,26 @@ export function PayoutsView({
     }
   }
 
-  function handleSaveAccount() {
-    if (onSaveAccount) {
-      onSaveAccount({ type: payoutType, provider, accountNumber });
+  async function handleSaveAccount() {
+    if (!accountNumber.trim()) {
+      toast.error("Please enter an account or phone number");
+      return;
     }
-    toast.success("Payout account saved");
+    if (onSaveAccount) {
+      try {
+        await onSaveAccount({
+          type: payoutType,
+          provider,
+          accountNumber: accountNumber.trim(),
+          accountName: resolvedName || undefined,
+        });
+        toast.success("Payout settlement account updated successfully");
+      } catch {
+        // Handled in parent
+      }
+    } else {
+      toast.success("Payout account saved");
+    }
   }
 
   return (
@@ -379,7 +449,7 @@ export function PayoutsView({
               selected={payoutType === "momo"}
               onClick={() => {
                 setPayoutType("momo");
-                setProvider("MTN MoMo");
+                setProvider("MTN");
               }}
               icon={<Smartphone className="size-5" />}
               title="Mobile money"
@@ -400,22 +470,11 @@ export function PayoutsView({
                   <SelectValue placeholder="Select provider" />
                 </SelectTrigger>
                 <SelectContent>
-                  {payoutType === "momo" ? (
-                    <>
-                      <SelectItem value="MTN MoMo">MTN MoMo</SelectItem>
-                      <SelectItem value="Telecel Cash">Telecel Cash</SelectItem>
-                      <SelectItem value="AirtelTigo Money">AirtelTigo Money</SelectItem>
-                    </>
-                  ) : (
-                    <>
-                      <SelectItem value="GCB Bank">GCB Bank</SelectItem>
-                      <SelectItem value="Ecobank Ghana">Ecobank Ghana</SelectItem>
-                      <SelectItem value="Stanbic Bank">Stanbic Bank</SelectItem>
-                      <SelectItem value="Absa Bank Ghana">Absa Bank Ghana</SelectItem>
-                      <SelectItem value="Fidelity Bank">Fidelity Bank</SelectItem>
-                      <SelectItem value="CalBank">CalBank</SelectItem>
-                    </>
-                  )}
+                  {availableProviders.map((prov) => (
+                    <SelectItem key={prov.code || prov.name} value={prov.code || prov.name}>
+                      {prov.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -453,9 +512,10 @@ export function PayoutsView({
               type="button"
               variant="forest"
               size="default"
+              disabled={isSavingAccount || isResolving}
               onClick={handleSaveAccount}
             >
-              Save payout account
+              {isSavingAccount ? "Saving..." : "Save payout account"}
             </Button>
           </div>
         </Card>

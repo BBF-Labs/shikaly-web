@@ -21,7 +21,6 @@ import {
   Settings2,
   Shield,
   ShieldCheck,
-  Sparkles,
   Store,
   Wallet,
   Warehouse,
