@@ -19,7 +19,7 @@ import { PromptLine, TextLink } from "./text-link";
 
 export interface LoginFormProps {
   onSubmit: (values: LoginValues) => void;
-  onPasskeySignIn: () => void;
+  onPasskeySignIn: (identifier?: string) => void;
   pending?: boolean;
   passkeyPending?: boolean;
   error?: LoginErrorDetail | null;
@@ -44,6 +44,7 @@ export function LoginForm({
   const {
     register,
     handleSubmit,
+    getValues,
     formState: { errors },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -62,11 +63,13 @@ export function LoginForm({
           />
         )}
         <Button
+          type="button"
           variant="dark"
           className="h-11 text-[0.9375rem] sm:h-13 sm:text-base lg:h-10.5 xl:h-12 w-full"
           icon={<FingerprintPattern />}
           pending={passkeyPending}
-          onClick={onPasskeySignIn}
+          disabled={pending}
+          onClick={() => onPasskeySignIn(getValues("identifier")?.trim() || undefined)}
         >
           Sign in with passkey
         </Button>
@@ -115,6 +118,7 @@ export function LoginForm({
           variant="accent"
           arrow
           pending={pending}
+          disabled={passkeyPending}
           className="h-11 text-[0.9375rem] sm:h-13 sm:text-base lg:h-10.5 xl:h-12 w-full"
         >
           Continue

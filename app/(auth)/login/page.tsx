@@ -2,20 +2,27 @@
 
 import { LoaderCircle } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { AuthBrandPanel, AuthSplitLayout, LoginForm } from "@/components/auth";
-import { useLoginMutation } from "@/hooks/use-auth";
+import {
+  useLoginMutation,
+  usePasskeyLoginMutation,
+  usePasskeyOptionsMutation,
+} from "@/hooks/use-auth";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import type { IMfaPending, TLoginResult } from "@/interface";
 import {
+  authenticateWithPasskey,
   AUTH_ENDPOINTS,
   getSafeRedirectUrl,
   mapLoginError,
   parseAvailableFactors,
+  PasskeyError,
   ROUTES,
   useAuthStore,
+  type LoginErrorDetail,
   type LoginValues,
 } from "@/lib";
 import { CONFIG } from "@/utils/config";
@@ -32,6 +39,11 @@ function LoginContent() {
   const setTokens = useAuthStore((state) => state.setTokens);
   const setMfaTicket = useAuthStore((state) => state.setMfaTicket);
   const login = useLoginMutation();
+  const passkeyOptions = usePasskeyOptionsMutation();
+  const passkeyLogin = usePasskeyLoginMutation();
+
+  const [passkeyPending, setPasskeyPending] = useState(false);
+  const [passkeyError, setPasskeyError] = useState<LoginErrorDetail | null>(null);
 
   const redirectParam = searchParams.get("redirect");
   const isExpired = searchParams.get("expired") === "1";
@@ -52,9 +64,11 @@ function LoginContent() {
   }, [hydrated, isAuthenticated, router, safeRedirect]);
 
   // Memoised on the error itself: `mapLoginError` mints a fresh support reference on every call.
-  const error = useMemo(() => (login.error ? mapLoginError(login.error) : null), [login.error]);
+  const loginError = useMemo(() => (login.error ? mapLoginError(login.error) : null), [login.error]);
+  const error = passkeyError ?? loginError;
 
   const handleSubmit = (values: LoginValues) => {
+    setPasskeyError(null);
     login.mutate(values, {
       onSuccess: (result) => {
         if (needsMfa(result)) {
@@ -75,10 +89,53 @@ function LoginContent() {
     });
   };
 
-  // Passwordless sign-in is out of scope (`.ai/rules/data-fetching.md`, "Passkeys"): the passkey
-  // confirms the second step, after the password.
-  const handlePasskeySignIn = () => {
-    toast.info("Sign in with your password first — you can confirm with your passkey next.");
+  const handlePasskeySignIn = async (identifier?: string) => {
+    setPasskeyError(null);
+    login.reset();
+    setPasskeyPending(true);
+
+    try {
+      const optionsRes = await passkeyOptions.mutateAsync(identifier);
+      const assertion = await authenticateWithPasskey(optionsRes.options);
+      const result = await passkeyLogin.mutateAsync({
+        challenge_ticket: optionsRes.challenge_ticket,
+        credential: assertion,
+      });
+
+      if (needsMfa(result as unknown as TLoginResult)) {
+        setMfaTicket(
+          (result as unknown as IMfaPending).mfa_ticket,
+          parseAvailableFactors((result as unknown as IMfaPending).available_factors),
+          identifier,
+        );
+        const mfaTarget = safeRedirect
+          ? `${ROUTES.MFA}?redirect=${encodeURIComponent(safeRedirect)}`
+          : ROUTES.MFA;
+        router.push(mfaTarget);
+        return;
+      }
+
+      setTokens(result);
+      toast.success("Signed in with passkey.");
+      router.replace(safeRedirect || ROUTES.PORTAL);
+    } catch (caught) {
+      if (caught instanceof PasskeyError) {
+        if (caught.reason === "cancelled") {
+          toast.info("Passkey sign-in was cancelled.");
+        } else {
+          toast.error(caught.message);
+          setPasskeyError({
+            status: "invalid",
+            title: "Passkey sign-in failed",
+            messages: [caught.message],
+          });
+        }
+      } else {
+        setPasskeyError(mapLoginError(caught));
+      }
+    } finally {
+      setPasskeyPending(false);
+    }
   };
 
   // Guard: Not hydrated or already signed in -> Zero flash of login form while redirecting
@@ -117,6 +174,7 @@ function LoginContent() {
         onSubmit={handleSubmit}
         onPasskeySignIn={handlePasskeySignIn}
         pending={login.isPending}
+        passkeyPending={passkeyPending}
         error={error}
         forgotPasswordHref={ROUTES.FORGOT_PASSWORD}
         cashierSignInHref={ROUTES.CASHIER_PIN_SIGN_IN}
