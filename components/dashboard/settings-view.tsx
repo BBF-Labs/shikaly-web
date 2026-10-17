@@ -204,7 +204,7 @@ export function SettingsView({
       </div>
 
       {/* Tabs navigation */}
-      <div className="ptabs overflow-x-auto">
+      <div className="ptabs w-fit max-w-full self-start overflow-x-auto">
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
           const Icon = tab.icon;

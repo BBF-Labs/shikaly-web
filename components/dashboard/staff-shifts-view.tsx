@@ -103,7 +103,7 @@ export function StaffShiftsView({
       </div>
 
       {/* Sub-nav Pill Tabs (.ptabs reference UI) */}
-      <div className="ptabs overflow-x-auto">
+      <div className="ptabs w-fit max-w-full self-start overflow-x-auto">
         <button
           type="button"
           onClick={() => setActiveTab("staff")}

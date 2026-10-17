@@ -134,7 +134,7 @@ export function BusinessPortal({
         className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
       >
         {businesses.map((business, index) => (
-          <motion.li key={business.id} variants={itemVariants} className="flex">
+          <motion.li key={business.id} variants={itemVariants} className="flex h-full">
             <BusinessCard
               business={business}
               tone={monogramTone(business.category, index)}
@@ -146,7 +146,7 @@ export function BusinessPortal({
           </motion.li>
         ))}
         {(addBusinessHref || onAddBusiness) && (
-          <motion.li variants={itemVariants} className="flex">
+          <motion.li variants={itemVariants} className="flex h-full">
             <AddBusinessCard href={addBusinessHref} onClick={onAddBusiness} disabled={locked} />
           </motion.li>
         )}
@@ -247,7 +247,7 @@ function BusinessCard({
       disabled={disabled}
       aria-busy={pending || undefined}
       className={cn(
-        "pressable group flex h-auto min-h-56 w-full flex-col items-stretch justify-start gap-5 p-5 text-left outline-none sm:p-6 rounded-[1.75rem] border-stone-200/80 bg-white shadow-none font-normal",
+        "pressable group flex h-full min-h-56 w-full flex-col items-stretch justify-start gap-5 p-5 text-left outline-none sm:p-6 rounded-[1.75rem] border-stone-200/80 bg-white shadow-none font-normal",
         "hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none",
         "focus-visible:ring-4 focus-visible:ring-ember/30",
         "disabled:cursor-not-allowed",
@@ -317,7 +317,7 @@ function AddBusinessCard({
   disabled: boolean;
 }) {
   const className = cn(
-    "pressable group flex min-h-48 w-full flex-col items-center justify-center gap-3 rounded-[1.75rem] border-2 border-dashed border-ember/40 bg-white/50 p-6 text-center outline-none",
+    "pressable group flex h-full min-h-56 w-full flex-col items-center justify-center gap-3 rounded-[1.75rem] border-2 border-dashed border-ember/40 bg-white/50 p-5 sm:p-6 text-center outline-none",
     "hover:border-ember hover:bg-white focus-visible:ring-4 focus-visible:ring-ember/30",
     "disabled:cursor-not-allowed disabled:opacity-60",
   );
@@ -332,7 +332,7 @@ function AddBusinessCard({
       <span className="font-display text-lg font-extrabold tracking-tight text-charcoal">
         Add new business
       </span>
-      <span className="text-sm text-stone">Run another store from the same account.</span>
+      <span className="text-sm font-normal text-stone">Run another store from the same account.</span>
     </>
   );
 
