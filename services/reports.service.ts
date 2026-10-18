@@ -2,11 +2,21 @@ import type {
   IApiEnvelope,
   ICashierPerformanceItem,
   IDailySalesReportItem,
+  IExportCsvRequest,
+  IExportJobDetail,
+  IExportJobSummary,
+  IRebuildReportRequest,
   IReportFilterParams,
   IStockValuationReportItem,
 } from "@/interface";
 import { REPORTS_ENDPOINTS, unwrapArray } from "@/lib";
 import Axios from "@/utils/axios";
+
+/** `GET /v1/reports` — lists available reporting catalogues and aggregate datasets. */
+export async function listReportCatalogueRequest(): Promise<unknown[]> {
+  const res = await Axios.get<IApiEnvelope<unknown[]>>(REPORTS_ENDPOINTS.reports);
+  return unwrapArray(res.data);
+}
 
 /** `GET /v1/reports/daily-sales` — aggregates gross, net, taxes, discounts, and payment methods. */
 export async function getDailySalesReportRequest(
@@ -38,4 +48,45 @@ export async function getCashierPerformanceReportRequest(
     { params },
   );
   return unwrapArray<ICashierPerformanceItem>(res.data);
+}
+
+/** `GET /v1/reports/export/csv` — streams direct CSV export for specified report type. */
+export async function exportReportsCsvRequest(params: IExportCsvRequest): Promise<Blob> {
+  const res = await Axios.get(REPORTS_ENDPOINTS.exportCsv, {
+    params,
+    responseType: "blob",
+  });
+  return res.data;
+}
+
+/** `POST /v1/reports/export/jobs` — enqueues an asynchronous CSV report export job. */
+export async function createExportJobRequest(data: IExportCsvRequest): Promise<IExportJobSummary> {
+  const res = await Axios.post<IApiEnvelope<IExportJobSummary>>(REPORTS_ENDPOINTS.exportJobs, data);
+  return res.data.data;
+}
+
+/** `GET /v1/reports/export/jobs/{id}` — retrieves status and progress of an export job. */
+export async function getExportJobRequest(jobId: string): Promise<IExportJobDetail> {
+  const res = await Axios.get<IApiEnvelope<IExportJobDetail>>(REPORTS_ENDPOINTS.exportJob(jobId));
+  return res.data.data;
+}
+
+/** `GET /v1/reports/export/jobs/{id}/download` — downloads generated CSV artifact for a completed export job. */
+export async function downloadExportJobRequest(jobId: string): Promise<Blob> {
+  const res = await Axios.get(REPORTS_ENDPOINTS.exportJobDownload(jobId), {
+    responseType: "blob",
+  });
+  return res.data;
+}
+
+/** `POST /v1/reports/rebuild` — triggers daily sales report cache recomputation. */
+export async function rebuildDailySalesReportRequest(data: IRebuildReportRequest = {}): Promise<unknown> {
+  const res = await Axios.post<IApiEnvelope<unknown>>(REPORTS_ENDPOINTS.rebuild, data);
+  return res.data.data;
+}
+
+/** `GET /v1/reports/{reportId}/results` — computes or retrieves precomputed report results. */
+export async function getReportResultsRequest(reportId: string): Promise<unknown[]> {
+  const res = await Axios.get<IApiEnvelope<unknown[]>>(REPORTS_ENDPOINTS.results(reportId));
+  return unwrapArray(res.data);
 }

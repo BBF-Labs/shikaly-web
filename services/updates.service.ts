@@ -44,3 +44,14 @@ export async function withdrawReleaseRequest(
   const res = await Axios.post<IApiEnvelope<unknown>>(UPDATE_ENDPOINTS.withdrawRelease(releaseId), data);
   return res.data.data;
 }
+
+/** `GET /v1/updates/version-policy` — validates client version against minimum required policies. */
+export async function getVersionPolicyRequest(params: {
+  app_version: string;
+  channel?: "staging" | "stable" | string | null;
+}): Promise<unknown> {
+  const res = await Axios.get<IApiEnvelope<unknown>>(UPDATE_ENDPOINTS.versionPolicy, {
+    params,
+  });
+  return res.data.data;
+}

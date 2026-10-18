@@ -22,9 +22,10 @@ import {
 import {
   useChangeSubscriptionPlanMutation,
   useCurrentSubscriptionPlanQuery,
+  useSubscriptionInvoicesQuery,
   useSubscriptionPlansQuery,
 } from "@/hooks/use-subscriptions";
-import { useSyncDevicesQuery } from "@/hooks/use-sync";
+import { useRevokeSyncDeviceMutation, useSyncDevicesQuery } from "@/hooks/use-sync";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { IBusinessSettings, IUpdatePreferencesRequest } from "@/interface";
 import { describeRequestError, useScopeStore } from "@/lib";
@@ -45,10 +46,12 @@ export default function SettingsPage() {
 
   const subscriptionPlans = useSubscriptionPlansQuery();
   const currentSubscription = useCurrentSubscriptionPlanQuery(businessId || undefined);
+  const invoicesQuery = useSubscriptionInvoicesQuery(businessId || undefined);
   const changePlanMutation = useChangeSubscriptionPlanMutation();
   const branchesQuery = useBranchesQuery(businessId || "");
   const locationsQuery = useStockLocationsQuery({ active_only: true });
   const devicesQuery = useSyncDevicesQuery();
+  const revokeDeviceMutation = useRevokeSyncDeviceMutation();
 
   const notifPrefsQuery = useNotificationPreferencesQuery();
   const updateNotifPrefsMutation = useUpdateNotificationPreferencesMutation();
@@ -143,6 +146,16 @@ export default function SettingsPage() {
     activePlan?.entitlements?.offline_lease_days ??
     (currentSubscription.data?.grace_period_days ? 14 : 7);
 
+  const handleRevokeDevice = async (deviceId: string) => {
+    try {
+      await revokeDeviceMutation.mutateAsync(deviceId);
+      toast.success("Till device revoked successfully");
+    } catch (error) {
+      toast.error(describeRequestError(error) || "Failed to revoke till device");
+      throw error;
+    }
+  };
+
   return (
     <SettingsView
       role={role}
@@ -158,9 +171,13 @@ export default function SettingsPage() {
       onVerifyAudit={handleVerifyAudit}
       onExportAudit={handleExportAudit}
       devices={devicesQuery.data ?? []}
+      onRevokeDevice={handleRevokeDevice}
+      isRevokingDevice={revokeDeviceMutation.isPending}
       plans={subscriptionPlans.data ?? []}
       currentSubscription={currentSubscription.data ?? null}
       isLoadingPlans={subscriptionPlans.isLoading || currentSubscription.isLoading}
+      invoices={invoicesQuery.data ?? []}
+      isLoadingInvoices={invoicesQuery.isLoading}
       resourceUsage={{
         branches: {
           current: branchCount,

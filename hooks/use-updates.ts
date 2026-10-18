@@ -6,6 +6,7 @@ import { queryKeys } from "@/lib";
 import {
   checkUpdateReleaseRequest,
   getLatestReleaseRequest,
+  getVersionPolicyRequest,
   listReleasesRequest,
   publishReleaseRequest,
   withdrawReleaseRequest,
@@ -26,6 +27,15 @@ export function useLatestReleaseQuery() {
   return useQuery({
     queryKey: queryKeys.updates.latest(),
     queryFn: () => getLatestReleaseRequest(),
+  });
+}
+
+/** Validates client version against minimum required policies. */
+export function useVersionPolicyQuery(appVersion: string, channel?: string, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.updates.versionPolicy(appVersion, channel),
+    queryFn: () => getVersionPolicyRequest({ app_version: appVersion, channel }),
+    enabled: enabled && !!appVersion,
   });
 }
 

@@ -1,8 +1,11 @@
 import type {
   IApiEnvelope,
   IComplianceDocument,
+  IComplianceExportRecord,
   IComplianceProfileRequest,
+  IComplianceReviewResponse,
   IComplianceStatus,
+  IReviewComplianceRequest,
   ISettlementAccountRequest,
   ISubmitVerificationResponse,
   IUploadComplianceDocumentRequest,
@@ -148,4 +151,25 @@ export async function submitComplianceVerificationRequest(businessId: string): P
     business_id: businessId,
   });
   return res.data.data;
+}
+
+/** `POST /v1/compliance/review` — platform reviewer approval or rejection of KYC compliance submission. */
+export async function reviewComplianceRequest(body: IReviewComplianceRequest): Promise<IComplianceReviewResponse> {
+  const res = await Axios.post<IApiEnvelope<IComplianceReviewResponse>>(COMPLIANCE_ENDPOINTS.review, body);
+  return res.data.data;
+}
+
+/** `GET /v1/compliance/export` — exports complete compliance audit record with verification trail and documents. */
+export async function exportComplianceRecordRequest(): Promise<IComplianceExportRecord> {
+  const res = await Axios.get<IApiEnvelope<IComplianceExportRecord>>(COMPLIANCE_ENDPOINTS.export);
+  return res.data.data;
+}
+
+/** `GET /v1/compliance/taxes` — retrieves computed statutory taxes (GRA VAT, NHIL, GETFund, COVID-19 levy). */
+export async function getComplianceTaxesRequest(params: {
+  amount_minor: number;
+  vat_registered?: boolean;
+}): Promise<unknown[]> {
+  const res = await Axios.get<IApiEnvelope<unknown[]>>(COMPLIANCE_ENDPOINTS.taxes, { params });
+  return unwrapArray(res.data);
 }

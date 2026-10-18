@@ -75,3 +75,9 @@ export async function refundPaymentRequest(body: IRefundRequest): Promise<unknow
   const res = await Axios.post<IApiEnvelope<unknown>>(PAYMENTS_ENDPOINTS.refunds, body);
   return res.data.data;
 }
+
+/** `GET /v1/payments/{payment}` — retrieves payment transaction status and receipt snapshot. */
+export async function getPaymentRequest(paymentId: string): Promise<unknown> {
+  const res = await Axios.get<IApiEnvelope<unknown>>(PAYMENTS_ENDPOINTS.payment(paymentId));
+  return res.data.data;
+}

@@ -7,9 +7,12 @@ import { ReportsView, type TReportPeriod } from "@/components/dashboard";
 import {
   useCashierPerformanceReportQuery,
   useDailySalesReportQuery,
+  useExportCsvMutation,
+  useRebuildDailySalesReportMutation,
   useStockValuationReportQuery,
 } from "@/hooks/use-reports";
-import { useScopeStore } from "@/lib";
+import type { TReportType } from "@/interface";
+import { describeRequestError, useScopeStore } from "@/lib";
 
 export default function ReportsPage() {
   const branchId = useScopeStore((state) => state.branchId);
@@ -36,14 +39,66 @@ export default function ReportsPage() {
   );
   const cashierPerformance = useCashierPerformanceReportQuery(queryParams);
 
+  const exportCsvMutation = useExportCsvMutation();
+  const rebuildMutation = useRebuildDailySalesReportMutation();
+
+  const handleExportCsv = async (reportType: TReportType) => {
+    try {
+      const intervalMap: Record<TReportPeriod, "daily" | "weekly" | "monthly"> = {
+        today: "daily",
+        yesterday: "daily",
+        week: "weekly",
+        month: "monthly",
+      };
+
+      const blob = await exportCsvMutation.mutateAsync({
+        report_type: reportType,
+        branch_id: branchId && branchId !== "all" ? branchId : undefined,
+        interval: intervalMap[period],
+      });
+
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute(
+        "download",
+        `shikaly-report-${reportType}-${period}-${new Date().toISOString().slice(0, 10)}.csv`,
+      );
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      toast.success("CSV report downloaded successfully");
+    } catch (err) {
+      toast.error(describeRequestError(err) || "Failed to export report CSV");
+      throw err;
+    }
+  };
+
+  const handleRebuildReport = async () => {
+    try {
+      await rebuildMutation.mutateAsync({
+        branch_id: branchId && branchId !== "all" ? branchId : undefined,
+      });
+      toast.success("Daily sales report recomputed successfully");
+      void dailySales.refetch();
+    } catch (err) {
+      toast.error(describeRequestError(err) || "Failed to recompute daily sales report");
+      throw err;
+    }
+  };
+
   return (
     <ReportsView
       dailySales={dailySales.data}
       stockValuation={stockValuation.data}
       cashierPerformance={cashierPerformance.data}
       isLoading={dailySales.isLoading || stockValuation.isLoading || cashierPerformance.isLoading}
+      isExportingCsv={exportCsvMutation.isPending}
+      isRebuilding={rebuildMutation.isPending}
       onPeriodChange={(p) => setPeriod(p)}
-      onExportCsv={() => toast.success("Report data exported to CSV")}
+      onExportCsv={handleExportCsv}
+      onRebuildReport={handleRebuildReport}
     />
   );
 }

@@ -5,12 +5,16 @@ import { useMutation } from "@tanstack/react-query";
 import {
   cashierPinLoginRequest,
   confirmVerificationRequest,
+  forgotPasswordRequest,
   loginRequest,
+  logoutRequest,
   mfaChallengeRequest,
   mfaPasskeyOptionsRequest,
   passkeyLoginRequest,
   passkeyOptionsRequest,
+  refreshTokenRequest,
   registerRequest,
+  resetPasswordRequest,
   sendVerificationRequest,
 } from "@/services/auth.service";
 
@@ -55,4 +59,24 @@ export function useSendVerificationMutation() {
 /** Checks the sign-up confirmation code. */
 export function useConfirmVerificationMutation() {
   return useMutation({ mutationFn: confirmVerificationRequest });
+}
+
+/** Revokes current access token and session on the server. */
+export function useLogoutMutation() {
+  return useMutation({ mutationFn: logoutRequest });
+}
+
+/** Rotates refresh token and gets new token pair. */
+export function useRefreshTokenMutation() {
+  return useMutation({ mutationFn: refreshTokenRequest });
+}
+
+/** Dispatches a password reset link to user email. */
+export function useForgotPasswordMutation() {
+  return useMutation({ mutationFn: forgotPasswordRequest });
+}
+
+/** Submits new password with verification token. */
+export function useResetPasswordMutation() {
+  return useMutation({ mutationFn: resetPasswordRequest });
 }

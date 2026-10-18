@@ -7,6 +7,7 @@ import {
   acceptInvitationRequest,
   getStaffActivityRequest,
   getStaffListRequest,
+  getStaffMemberRequest,
   inviteStaffRequest,
   setStaffPinRequest,
   updateStaffRequest,
@@ -17,6 +18,15 @@ export function useStaffListQuery(businessId?: string) {
   return useQuery({
     queryKey: queryKeys.staff.list(businessId),
     queryFn: () => getStaffListRequest(),
+  });
+}
+
+/** Reads single staff member profile details. */
+export function useStaffMemberQuery(staffId: string, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.staff.member(staffId),
+    queryFn: () => getStaffMemberRequest(staffId),
+    enabled: enabled && !!staffId,
   });
 }
 

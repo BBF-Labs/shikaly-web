@@ -23,6 +23,7 @@ import {
   Shield,
   ShieldCheck,
   Store,
+  Trash2,
   Wallet,
   Warehouse,
   WifiOff,
@@ -37,6 +38,7 @@ import type {
   IBusinessMembership,
   IBusinessSettings,
   ICurrentSubscription,
+  ISubscriptionInvoice,
   ISubscriptionPlan,
   ISyncStatus,
   IUpdatePreferencesRequest,
@@ -91,10 +93,14 @@ export interface SettingsViewProps {
   onExportAudit?: () => void;
   // Devices
   devices?: ISyncStatus[];
+  onRevokeDevice?: (deviceId: string) => Promise<unknown> | void;
+  isRevokingDevice?: boolean;
   // Subscriptions & Entitlements
   plans?: ISubscriptionPlan[];
   currentSubscription?: ICurrentSubscription | null;
   isLoadingPlans?: boolean;
+  invoices?: ISubscriptionInvoice[];
+  isLoadingInvoices?: boolean;
   resourceUsage?: SettingsResourceUsage;
   onChangePlan?: (planCode: string) => Promise<void> | void;
   isChangingPlan?: boolean;
@@ -116,9 +122,13 @@ export function SettingsView({
   onVerifyAudit,
   onExportAudit,
   devices = [],
+  onRevokeDevice,
+  isRevokingDevice = false,
   plans = [],
   currentSubscription,
-  isLoadingPlans = false,
+  isLoadingPlans: _isLoadingPlans = false,
+  invoices = [],
+  isLoadingInvoices = false,
   resourceUsage,
   onChangePlan,
   isChangingPlan = false,
@@ -126,6 +136,8 @@ export function SettingsView({
   onUpdateNotificationPreferences,
 }: SettingsViewProps) {
   const [activeTab, setActiveTab] = useState<TSettingsTab>(initialTab);
+  const [invoicesModalOpen, setInvoicesModalOpen] = useState(false);
+  const [deviceToRevoke, setDeviceToRevoke] = useState<string | null>(null);
 
   type TNotifChannel = "in_app" | "sms" | "email" | "whatsapp" | "push";
   const [notifRows, setNotifRows] = useState<{
@@ -559,12 +571,13 @@ export function SettingsView({
                       <th className="px-5 py-3.5">Terminal Type</th>
                       <th className="px-5 py-3.5">Mode</th>
                       <th className="px-5 py-3.5">Status</th>
+                      <th className="px-5 py-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-charcoal/5">
                     {devices.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="px-5 py-8 text-center text-xs text-charcoal-muted">
+                        <td colSpan={5} className="px-5 py-8 text-center text-xs text-charcoal-muted">
                           No synced devices paired yet. Click &ldquo;Pair new device&rdquo; to connect a till or mobile register.
                         </td>
                       </tr>
@@ -578,25 +591,40 @@ export function SettingsView({
                               {device.mode === "cloud" ? "Cloud Register" : "Dual-Mode Till"}
                             </td>
                             <td className="px-5 py-4 text-charcoal-muted capitalize">{device.mode}</td>
-                          <td className="px-5 py-4">
-                            <span
-                              className={cn(
-                                "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                                device.online
+                            <td className="px-5 py-4">
+                              <span
+                                className={cn(
+                                  "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                                  device.online
+                                    ? device.pending_conflicts_count > 0
+                                      ? "bg-amber-100 text-amber-700"
+                                      : "bg-mint/15 text-forest"
+                                    : "bg-ember/15 text-ember",
+                                )}
+                              >
+                                {device.online
                                   ? device.pending_conflicts_count > 0
-                                    ? "bg-amber-100 text-amber-700"
-                                    : "bg-mint/15 text-forest"
-                                  : "bg-ember/15 text-ember",
-                              )}
-                            >
-                              {device.online
-                                ? device.pending_conflicts_count > 0
-                                  ? `${device.pending_conflicts_count} queued`
-                                  : "Synced"
-                                : "Offline"}
-                            </span>
-                          </td>
-                        </tr>
+                                    ? `${device.pending_conflicts_count} queued`
+                                    : "Synced"
+                                  : "Offline"}
+                              </span>
+                            </td>
+                            <td className="px-5 py-4 text-right">
+                              {onRevokeDevice && devId ? (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  className="text-ember hover:bg-ember/10 border-ember/30"
+                                  disabled={isRevokingDevice}
+                                  onClick={() => setDeviceToRevoke(devId)}
+                                >
+                                  <Trash2 className="size-3.5 mr-1" />
+                                  <span>Revoke</span>
+                                </Button>
+                              ) : null}
+                            </td>
+                          </tr>
                         );
                       })
                     )}
@@ -865,7 +893,7 @@ export function SettingsView({
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => toast.info("Your billing receipts are handled via Paystack.")}
+                  onClick={() => setInvoicesModalOpen(true)}
                 >
                   <Receipt className="size-3.5 mr-1.5" />
                   <span>Invoices</span>
@@ -1128,11 +1156,7 @@ export function SettingsView({
                 <Button
                   type="button"
                   variant="accent"
-                  onClick={async () => {
-                    if (!targetPlan || !onChangePlan) return;
-                    await onChangePlan(targetPlan.code);
-                    setIsConfirmOpen(false);
-                  }}
+                  onClick={handleConfirmPlanSwitch}
                   disabled={isChangingPlan}
                 >
                   {isChangingPlan ? "Updating Plan..." : "Confirm Tier Switch"}
@@ -1214,6 +1238,91 @@ export function SettingsView({
           </div>
         </section>
       )}
+
+      {/* INVOICES MODAL */}
+      <Dialog open={invoicesModalOpen} onOpenChange={setInvoicesModalOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Receipt className="size-5 text-forest" />
+              <span>Billing Invoices &amp; Receipts</span>
+            </DialogTitle>
+            <DialogDescription>
+              Billing history, statutory tax invoices, and renewal receipts for {business?.name || "your business"}.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-4 max-h-96 overflow-y-auto">
+            {isLoadingInvoices ? (
+              <div className="py-8 text-center text-sm text-charcoal-muted">Loading invoices...</div>
+            ) : !invoices || invoices.length === 0 ? (
+              <div className="py-8 text-center text-sm text-charcoal-muted">
+                No billing invoices issued yet. Invoices appear automatically at the close of each billing cycle.
+              </div>
+            ) : (
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-border bg-sand/30 font-semibold uppercase text-charcoal-muted">
+                  <tr>
+                    <th className="px-3 py-2">Invoice #</th>
+                    <th className="px-3 py-2">Billing Period</th>
+                    <th className="px-3 py-2">Amount</th>
+                    <th className="px-3 py-2">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {invoices.map((inv) => (
+                    <tr key={inv.id} className="hover:bg-sand/20">
+                      <td className="px-3 py-2.5 font-mono font-semibold">{inv.id.slice(0, 10).toUpperCase()}</td>
+                      <td className="px-3 py-2.5 text-charcoal-muted">
+                        {inv.period_start ? formatDate(inv.period_start) : "—"} &ndash; {inv.period_end ? formatDate(inv.period_end) : "—"}
+                      </td>
+                      <td className="px-3 py-2.5 font-bold font-mono">
+                        {formatMinorCurrency(inv.amount_minor, inv.currency || "GHS")}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <Badge variant={inv.status === "paid" ? "success" : "secondary"} className="text-[10px] uppercase">
+                          {inv.status}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+          <DialogFooter className="mt-4">
+            <Button variant="outline" size="sm" onClick={() => setInvoicesModalOpen(false)}>
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* REVOKE DEVICE CONFIRMATION MODAL */}
+      <Dialog open={!!deviceToRevoke} onOpenChange={(open) => !open && setDeviceToRevoke(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Revoke Till Device?</DialogTitle>
+            <DialogDescription>
+              This terminal device will immediately lose authorization to process offline sales, sync catalogue deltas, or issue receipts under this business.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="mt-4 gap-2">
+            <Button variant="outline" onClick={() => setDeviceToRevoke(null)}>Cancel</Button>
+            <Button
+              variant="destructive"
+              disabled={isRevokingDevice}
+              onClick={async () => {
+                if (deviceToRevoke && onRevokeDevice) {
+                  await onRevokeDevice(deviceToRevoke);
+                  setDeviceToRevoke(null);
+                }
+              }}
+            >
+              Confirm Revocation
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

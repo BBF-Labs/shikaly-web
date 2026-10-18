@@ -34,3 +34,13 @@ export interface INotification {
   read_at?: string | null;
   created_at: string;
 }
+
+export interface IBroadcastAuthRequest {
+  channel_name: string;
+  socket_id: string;
+}
+
+export interface IBroadcastAuthResponse {
+  auth: string;
+  channel_data?: string;
+}

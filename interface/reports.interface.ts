@@ -45,3 +45,33 @@ export interface IReportFilterParams {
   interval?: "day" | "week" | "month";
   cashier_user_id?: string;
 }
+
+export type TReportType =
+  | "daily-sales"
+  | "stock-valuation"
+  | "cashier-performance"
+  | "sales-by-product"
+  | "sales-by-payment-method"
+  | "sales-by-staff";
+
+export interface IRebuildReportRequest {
+  branch_id?: string | null;
+}
+
+export interface IExportJobSummary {
+  job_id: string;
+  report_type: string;
+  status: "queued" | "processing" | "completed" | "failed" | string;
+  created_at?: string | null;
+}
+
+export interface IExportJobDetail {
+  job_id: string;
+  report_type: string;
+  status: "queued" | "processing" | "completed" | "failed" | string;
+  rows_count: number;
+  file_size_bytes: number;
+  file_sha256?: string | null;
+  completed_at?: string | null;
+  download_url?: string | null;
+}

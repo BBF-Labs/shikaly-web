@@ -35,6 +35,9 @@ export const queryKeys = {
     all: ["compliance"] as const,
     status: (businessId: string) => [...queryKeys.compliance.all, "status", businessId] as const,
     documents: (businessId: string) => [...queryKeys.compliance.all, "documents", businessId] as const,
+    export: () => [...queryKeys.compliance.all, "export"] as const,
+    taxes: (amountMinor: number, vatRegistered?: boolean) =>
+      [...queryKeys.compliance.all, "taxes", amountMinor, vatRegistered ?? false] as const,
   },
   shifts: {
     all: ["shifts"] as const,
@@ -65,6 +68,7 @@ export const queryKeys = {
   staff: {
     all: ["staff"] as const,
     list: (businessId?: string) => [...queryKeys.staff.all, "list", businessId ?? "all"] as const,
+    member: (staffId: string) => [...queryKeys.staff.all, "member", staffId] as const,
     activity: (staffId: string) => [...queryKeys.staff.all, "activity", staffId] as const,
   },
   reports: {
@@ -86,6 +90,7 @@ export const queryKeys = {
     banks: (country?: string) => [...queryKeys.payments.all, "banks", country ?? "default"] as const,
     resolveBank: (accountNumber: string, bankCode: string) => [...queryKeys.payments.all, "resolve-bank", accountNumber, bankCode] as const,
     reconciliation: (date?: string) => [...queryKeys.payments.all, "reconciliation", date ?? "today"] as const,
+    payment: (id: string) => [...queryKeys.payments.all, "payment", id] as const,
   },
   waitlist: {
     all: ["waitlist"] as const,
@@ -156,6 +161,8 @@ export const queryKeys = {
     all: ["updates"] as const,
     check: (version: string, channel?: string) => [...queryKeys.updates.all, "check", version, channel ?? "default"] as const,
     latest: () => [...queryKeys.updates.all, "latest"] as const,
+    versionPolicy: (appVersion: string, channel?: string) =>
+      [...queryKeys.updates.all, "version-policy", appVersion, channel ?? "default"] as const,
     releases: (params?: Record<string, unknown>) => [...queryKeys.updates.all, "releases", params ?? {}] as const,
   },
   audit: {

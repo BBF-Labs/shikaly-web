@@ -203,4 +203,15 @@ export interface IRecoveryCodesResponse {
   recovery_codes: string[];
 }
 
+export interface IForgotPasswordRequest {
+  email: string;
+}
+
+export interface IResetPasswordRequest {
+  token: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+}
+
 
