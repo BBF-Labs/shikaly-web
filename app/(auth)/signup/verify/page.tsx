@@ -28,24 +28,20 @@ export default function VerifyContactPage() {
   const sentInitial = useRef(false);
 
   useEffect(() => {
-    if (hydrated) {
-      if (!isAuthenticated) {
-        router.replace(ROUTES.SIGN_UP);
-      } else {
-        router.replace(ROUTES.SIGN_UP_STORE);
-      }
+    if (hydrated && !isAuthenticated) {
+      router.replace(ROUTES.SIGN_UP);
     }
   }, [hydrated, isAuthenticated, router]);
 
   // The first code goes out to both channels as soon as we know where to send it.
   useEffect(() => {
-    if (!profile.data || sentInitial.current || isAuthenticated) return;
+    if (!profile.data || sentInitial.current) return;
     sentInitial.current = true;
     if (profile.data.email) send.mutate({ channel: "email" });
     if (profile.data.phone) send.mutate({ channel: "sms" });
     cooldown.start(ONBOARDING.RESEND_COOLDOWN_SECONDS);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the profile arrives
-  }, [profile.data, isAuthenticated]);
+  }, [profile.data]);
 
   const error = useMemo(() => {
     const failed = confirm.error ?? send.error;

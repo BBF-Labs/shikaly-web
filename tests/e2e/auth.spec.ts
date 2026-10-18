@@ -48,7 +48,7 @@ test.describe("/login", () => {
     await gotoHydrated(page, "/login");
 
     await page.getByLabel("Email or phone").fill("+233 24 000 0000");
-    await page.getByLabel("Password").fill("pharmacy2026");
+    await page.getByLabel("Password", { exact: true }).fill("pharmacy2026");
     await page.getByRole("button", { name: "Continue" }).click();
 
     await expect(page).toHaveURL(/\/verify$/);
@@ -63,7 +63,7 @@ test.describe("/login", () => {
     await gotoHydrated(page, "/login");
 
     await page.getByLabel("Email or phone").fill("ama@pharmacy.com.gh");
-    await page.getByLabel("Password").fill("wrong-password1");
+    await page.getByLabel("Password", { exact: true }).fill("wrong-password1");
     await page.getByRole("button", { name: "Continue" }).click();
 
     const alert = page.getByRole("alert").filter({ hasText: "We could not sign you in" });
