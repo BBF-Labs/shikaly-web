@@ -70,6 +70,7 @@ export const ROUTES = {
   SHIFTS: "/dashboard/shifts",
   /** Sales and financial reports. */
   REPORTS: "/dashboard/reports",
+  LEDGER: "/dashboard/ledger",
   /** App appearance and theme settings. */
   APPEARANCE: "/dashboard/appearance",
   /** User profile, passkeys, sessions, and IAM security settings. */

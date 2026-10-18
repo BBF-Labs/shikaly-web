@@ -50,3 +50,68 @@ export interface IPostJournalRequest {
 }
 
 // </api:types>
+
+export type TLedgerAccountType = "asset" | "liability" | "equity" | "income" | "expense";
+
+export interface ILedgerAccount {
+  id: string;
+  code: string;
+  name: string;
+  type: TLedgerAccountType;
+  currency: string;
+  total_debit_minor: number;
+  total_credit_minor: number;
+  balance_minor: number;
+}
+
+export interface ITrialBalanceAccount {
+  account_id: string;
+  code: string;
+  name: string;
+  type: TLedgerAccountType;
+  debit_minor: number;
+  credit_minor: number;
+}
+
+export interface ITrialBalance {
+  as_of_date: string;
+  currency: string;
+  total_debits_minor: number;
+  total_credits_minor: number;
+  is_balanced: boolean;
+  accounts: ITrialBalanceAccount[];
+}
+
+export interface ITrialBalanceParams {
+  as_of_date?: string;
+  currency?: string;
+}
+
+export interface IJournalEntryLine {
+  id?: string;
+  account_id?: string;
+  account_code?: string;
+  account_name?: string;
+  account_type?: TLedgerAccountType;
+  debit_minor: number;
+  credit_minor: number;
+  currency?: string;
+}
+
+export interface IJournalEntry {
+  id: string;
+  business_id: string;
+  source_type: string;
+  source_id?: string | null;
+  memo?: string | null;
+  posted_at: string;
+  created_at?: string;
+  entries: IJournalEntryLine[];
+}
+
+export interface IPeriodCloseResult {
+  id?: string;
+  business_id?: string;
+  starts_on: string;
+  ends_on: string;
+}

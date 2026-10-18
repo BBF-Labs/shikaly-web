@@ -3,6 +3,7 @@
 import {
   ArrowLeftRight,
   BarChart3,
+  BookOpen,
   Boxes,
   Calendar,
   ChevronDown,
@@ -150,6 +151,12 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         icon: BarChart3,
         href: ROUTES.REPORTS,
         allowedRoles: ["owner", "business_administrator", "manager"],
+      },
+      {
+        label: "General Ledger",
+        icon: BookOpen,
+        href: ROUTES.LEDGER,
+        allowedRoles: ["owner", "business_administrator"],
       },
       {
         label: "Devices & Printers",

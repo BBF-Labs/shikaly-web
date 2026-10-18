@@ -1,0 +1,97 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+
+import { DashboardSkeleton, LedgerView } from "@/components/dashboard";
+import {
+  useClosePeriodMutation,
+  useCreateLedgerAccountMutation,
+  useLedgerAccountsQuery,
+  useLedgerEntriesQuery,
+  usePostJournalMutation,
+  useTrialBalanceQuery,
+} from "@/hooks/use-ledger";
+import { useBusinessesQuery } from "@/hooks/use-tenancy";
+import type {
+  IClosePeriodRequest,
+  ICreateAccountRequest,
+  IPostJournalRequest,
+} from "@/interface";
+import { describeRequestError, useScopeStore } from "@/lib";
+
+export default function LedgerPage() {
+  const businessId = useScopeStore((state) => state.businessId);
+  const businesses = useBusinessesQuery();
+  const membership = businesses.data?.find((candidate) => candidate.id === businessId);
+  const role = membership?.role ?? "owner";
+  const businessCurrency = membership?.currency ?? "GHS";
+
+  const [currency, setCurrency] = useState(businessCurrency);
+  const [asOfDate, setAsOfDate] = useState<string>(() => new Date().toISOString().split("T")[0]);
+
+  const accountsQuery = useLedgerAccountsQuery(currency);
+  const trialBalanceQuery = useTrialBalanceQuery({ as_of_date: asOfDate, currency });
+  const entriesQuery = useLedgerEntriesQuery();
+
+  const createAccountMutation = useCreateLedgerAccountMutation();
+  const postJournalMutation = usePostJournalMutation();
+  const closePeriodMutation = useClosePeriodMutation();
+
+  const isLoading =
+    businesses.isLoading ||
+    accountsQuery.isLoading ||
+    trialBalanceQuery.isLoading ||
+    entriesQuery.isLoading;
+
+  const handleCreateAccount = async (data: ICreateAccountRequest) => {
+    try {
+      await createAccountMutation.mutateAsync(data);
+    } catch (error) {
+      const msg = describeRequestError(error);
+      toast.error(msg || "Failed to create ledger account");
+      throw error;
+    }
+  };
+
+  const handlePostJournal = async (data: IPostJournalRequest) => {
+    try {
+      await postJournalMutation.mutateAsync(data);
+    } catch (error) {
+      const msg = describeRequestError(error);
+      toast.error(msg || "Failed to post balanced journal");
+      throw error;
+    }
+  };
+
+  const handleClosePeriod = async (data: IClosePeriodRequest) => {
+    try {
+      await closePeriodMutation.mutateAsync(data);
+    } catch (error) {
+      const msg = describeRequestError(error);
+      toast.error(msg || "Failed to close accounting period");
+      throw error;
+    }
+  };
+
+  if (businesses.isLoading && !businesses.data) {
+    return <DashboardSkeleton />;
+  }
+
+  return (
+    <LedgerView
+      role={role}
+      accounts={accountsQuery.data ?? []}
+      trialBalance={trialBalanceQuery.data}
+      entries={entriesQuery.data ?? []}
+      isLoading={isLoading}
+      asOfDate={asOfDate}
+      currency={currency}
+      onAsOfDateChange={setAsOfDate}
+      onCurrencyChange={setCurrency}
+      onCreateAccount={handleCreateAccount}
+      onPostJournal={handlePostJournal}
+      onClosePeriod={handleClosePeriod}
+    />
+  );
+}

@@ -127,7 +127,7 @@ export const queryKeys = {
   },
   ledger: {
     all: ["ledger"] as const,
-    accounts: () => [...queryKeys.ledger.all, "accounts"] as const,
+    accounts: (currency?: string) => [...queryKeys.ledger.all, "accounts", currency ?? "default"] as const,
     entries: (params?: Record<string, unknown>) => [...queryKeys.ledger.all, "entries", params ?? {}] as const,
     trialBalance: (params?: Record<string, unknown>) => [...queryKeys.ledger.all, "trial-balance", params ?? {}] as const,
   },

@@ -2,6 +2,17 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import type {
+  IClosePeriodRequest,
+  ICreateAccountRequest,
+  IListEntriesParams,
+  IPeriodCloseResult,
+  IPostJournalRequest,
+  ITrialBalance,
+  ITrialBalanceParams,
+  ILedgerAccount,
+  IJournalEntry,
+} from "@/interface";
 import { queryKeys } from "@/lib";
 import {
   closePeriodRequest,
@@ -11,20 +22,17 @@ import {
   listLedgerEntriesRequest,
   postJournalRequest,
 } from "@/services/ledger.service";
-import type { IClosePeriodRequest, ICreateAccountRequest, IListEntriesParams, IPostJournalRequest } from "@/interface";
 
-/** Reads chart of accounts for the business ledger. */
-export function useLedgerAccountsQuery() {
-  return useQuery({
-    queryKey: queryKeys.ledger.accounts(),
-    queryFn: () => listLedgerAccountsRequest(),
+export function useLedgerAccountsQuery(currency?: string) {
+  return useQuery<ILedgerAccount[]>({
+    queryKey: queryKeys.ledger.accounts(currency),
+    queryFn: () => listLedgerAccountsRequest(currency),
   });
 }
 
-/** Creates a new ledger account within assets, liabilities, equity, revenue, or expense. */
 export function useCreateLedgerAccountMutation() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useMutation<ILedgerAccount, Error, ICreateAccountRequest>({
     mutationFn: (data: ICreateAccountRequest) => createLedgerAccountRequest(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.ledger.all });
@@ -32,18 +40,16 @@ export function useCreateLedgerAccountMutation() {
   });
 }
 
-/** Reads double-entry journal lines with date range and source type filters. */
 export function useLedgerEntriesQuery(params: IListEntriesParams = {}) {
-  return useQuery({
+  return useQuery<IJournalEntry[]>({
     queryKey: queryKeys.ledger.entries(params as Record<string, unknown>),
     queryFn: () => listLedgerEntriesRequest(params),
   });
 }
 
-/** Posts a balanced manual or automatic journal entry to the ledger. */
 export function usePostJournalMutation() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useMutation<IJournalEntry, Error, IPostJournalRequest>({
     mutationFn: (data: IPostJournalRequest) => postJournalRequest(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.ledger.all });
@@ -51,21 +57,20 @@ export function usePostJournalMutation() {
   });
 }
 
-/** Reads the trial balance verifying that total debits equal total credits. */
-export function useTrialBalanceQuery() {
-  return useQuery({
-    queryKey: queryKeys.ledger.trialBalance(),
-    queryFn: () => getTrialBalanceRequest(),
+export function useTrialBalanceQuery(params?: ITrialBalanceParams) {
+  return useQuery<ITrialBalance>({
+    queryKey: queryKeys.ledger.trialBalance(params as Record<string, unknown> | undefined),
+    queryFn: () => getTrialBalanceRequest(params),
   });
 }
 
-/** Closes an accounting period to prevent retrospective adjustments. */
 export function useClosePeriodMutation() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useMutation<IPeriodCloseResult, Error, IClosePeriodRequest>({
     mutationFn: (data: IClosePeriodRequest) => closePeriodRequest(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.ledger.all });
     },
   });
 }
+
