@@ -71,6 +71,8 @@ export const ROUTES = {
   /** Sales and financial reports. */
   REPORTS: "/dashboard/reports",
   LEDGER: "/dashboard/ledger",
+  APPROVALS: "/dashboard/approvals",
+  DOCUMENTS: "/dashboard/documents",
   /** App appearance and theme settings. */
   APPEARANCE: "/dashboard/appearance",
   /** User profile, passkeys, sessions, and IAM security settings. */
@@ -78,6 +80,7 @@ export const ROUTES = {
   /** Platform tenant directory, queue health monitor, and support session grants. */
   ADMIN: "/admin",
   FORGOT_PASSWORD: "/forgot-password",
+  ACCEPT_INVITATION: "/accept-invitation",
   CONTACT: "/#contact",
   WAITLIST: "#waitlist",
   FEATURES: "#features",

@@ -25,8 +25,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useAdminRolesQuery } from "@/hooks/use-admin";
-import { ROUTES } from "@/lib";
+import {
+  useAdminRolesQuery,
+  useCreateAdminRoleMutation,
+  useDeleteAdminRoleMutation,
+} from "@/hooks/use-admin";
+import { describeRequestError, ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 
 export interface RoleRecord {
@@ -107,7 +111,9 @@ export const INITIAL_ROLES: RoleRecord[] = [
 
 export default function RolesPage() {
   const adminRolesQuery = useAdminRolesQuery();
-  const [roles, setRoles] = useState<RoleRecord[]>(INITIAL_ROLES);
+  const createRoleMutation = useCreateAdminRoleMutation();
+  const deleteRoleMutation = useDeleteAdminRoleMutation();
+
   const [searchQuery, setSearchQuery] = useState("");
   const [scopeFilter, setScopeFilter] = useState<"all" | "business" | "branch">("all");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -126,32 +132,57 @@ export default function RolesPage() {
     setTimeout(() => setToastMsg(null), 3000);
   };
 
-  const handleCreateRole = (e: React.FormEvent) => {
+  const roles: RoleRecord[] = useMemo(() => {
+    if (!adminRolesQuery.data || !Array.isArray(adminRolesQuery.data) || adminRolesQuery.data.length === 0) {
+      return INITIAL_ROLES;
+    }
+    return (adminRolesQuery.data as any[]).map((r) => {
+      const perms: string[] = Array.isArray(r.permissions)
+        ? r.permissions.map((p: any) => (typeof p === "string" ? p : p.permission ?? p.key ?? ""))
+        : [];
+      return {
+        id: String(r.id),
+        name: String(r.name),
+        description: String(r.description || "Custom defined role position."),
+        scope: r.scope === "branch" ? "branch" : "business",
+        isSystem: Boolean(r.is_system),
+        userCount: Number(r.user_count ?? r.members_count ?? 0),
+        permissions: perms,
+        capabilitiesPreview: perms.length > 0 ? perms.slice(0, 3) : ["Till Operations"],
+      };
+    });
+  }, [adminRolesQuery.data]);
+
+  const handleCreateRole = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newRoleName.trim()) return;
 
     const template = roles.find((r) => r.id === baseRoleTemplate);
-    const newRole: RoleRecord = {
-      id: `role-custom-${Date.now()}`,
-      name: newRoleName,
-      description: newRoleDescription || "Custom defined role position.",
-      scope: newRoleScope,
-      isSystem: false,
-      userCount: 0,
-      permissions: template ? [...template.permissions] : ["pos.sell"],
-      capabilitiesPreview: template ? [...template.capabilitiesPreview] : ["Till Checkout"],
-    };
-
-    setRoles((prev) => [...prev, newRole]);
-    setNewRoleModalOpen(false);
-    showToast(`Role "${newRoleName}" created successfully`);
-    setNewRoleName("");
-    setNewRoleDescription("");
+    try {
+      await createRoleMutation.mutateAsync({
+        name: newRoleName.trim(),
+        description: newRoleDescription.trim() || undefined,
+        permissions: template?.permissions && template.permissions.length > 0 ? template.permissions : ["pos.sell"],
+        copy_from_role_id: template?.isSystem ? undefined : template?.id,
+      });
+      setNewRoleModalOpen(false);
+      showToast(`Role "${newRoleName}" created successfully`);
+      setNewRoleName("");
+      setNewRoleDescription("");
+    } catch (error) {
+      const msg = describeRequestError(error);
+      showToast(msg || "Failed to create custom role");
+    }
   };
 
-  const handleDeleteRole = (id: string, name: string) => {
-    setRoles((prev) => prev.filter((r) => r.id !== id));
-    showToast(`Role "${name}" deleted`);
+  const handleDeleteRole = async (id: string, name: string) => {
+    try {
+      await deleteRoleMutation.mutateAsync(id);
+      showToast(`Role "${name}" deleted`);
+    } catch (error) {
+      const msg = describeRequestError(error);
+      showToast(msg || `Failed to delete role "${name}"`);
+    }
   };
 
   const filteredRoles = useMemo(() => {

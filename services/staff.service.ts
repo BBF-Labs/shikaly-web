@@ -1,5 +1,7 @@
 import type {
   IApiEnvelope,
+  IAcceptInvitationRequest,
+  IAcceptInvitationResponse,
   ICashierPinRequest,
   IInviteStaffRequest,
   IStaffActivityItem,
@@ -50,4 +52,9 @@ export async function setStaffPinRequest({
 export async function getStaffActivityRequest(staffId: string): Promise<IStaffActivityItem[]> {
   const res = await Axios.get<IApiEnvelope<IStaffActivityItem[]>>(STAFF_ENDPOINTS.activity(staffId));
   return res.data.data ?? [];
+}
+
+export async function acceptInvitationRequest(body: IAcceptInvitationRequest): Promise<IAcceptInvitationResponse> {
+  const res = await Axios.post<IApiEnvelope<IAcceptInvitationResponse>>(STAFF_ENDPOINTS.acceptInvitation, body);
+  return res.data.data;
 }

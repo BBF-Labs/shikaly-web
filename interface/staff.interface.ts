@@ -67,3 +67,16 @@ export interface IStaffActivityItem {
   details?: string | null;
   occurred_at: string;
 }
+
+export interface IAcceptInvitationRequest {
+  token: string;
+  name?: string | null;
+}
+
+export interface IAcceptInvitationResponse {
+  user_id: string;
+  business_id: string;
+  email: string;
+  branch_id?: string | null;
+  role_id: string;
+}

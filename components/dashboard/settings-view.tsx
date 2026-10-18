@@ -3,6 +3,7 @@
 import {
   AlertCircle,
   ArrowRight,
+  Bell,
   Building2,
   Check,
   CheckCircle2,
@@ -38,6 +39,7 @@ import type {
   ICurrentSubscription,
   ISubscriptionPlan,
   ISyncStatus,
+  IUpdatePreferencesRequest,
   TMembershipRole,
 } from "@/interface";
 import { Badge } from "@/components/ui/badge";
@@ -64,7 +66,7 @@ import { PlanCard } from "@/components/landing";
 import { FALLBACK_SUBSCRIPTION_PLANS, formatPlanPrice, ROUTES } from "@/lib";
 import { cn, formatDate, formatMinorCurrency } from "@/lib/utils";
 
-export type TSettingsTab = "biz" | "dev" | "audit" | "plans";
+export type TSettingsTab = "biz" | "dev" | "audit" | "plans" | "notif";
 
 export interface SettingsResourceUsage {
   branches: { current: number; max: number };
@@ -96,6 +98,8 @@ export interface SettingsViewProps {
   resourceUsage?: SettingsResourceUsage;
   onChangePlan?: (planCode: string) => Promise<void> | void;
   isChangingPlan?: boolean;
+  notificationPreferences?: unknown;
+  onUpdateNotificationPreferences?: (data: IUpdatePreferencesRequest) => Promise<unknown> | void;
 }
 
 export function SettingsView({
@@ -118,8 +122,78 @@ export function SettingsView({
   resourceUsage,
   onChangePlan,
   isChangingPlan = false,
+  notificationPreferences,
+  onUpdateNotificationPreferences,
 }: SettingsViewProps) {
   const [activeTab, setActiveTab] = useState<TSettingsTab>(initialTab);
+
+  type TNotifChannel = "in_app" | "sms" | "email" | "whatsapp" | "push";
+  const [notifRows, setNotifRows] = useState<{
+    type: string;
+    label: string;
+    description: string;
+    channels: TNotifChannel[];
+  }[]>([
+    {
+      type: "pos.sale",
+      label: "Sales & POS Transactions",
+      description: "Alerts for new sales, large customer orders, and returns.",
+      channels: ["in_app", "sms", "whatsapp"],
+    },
+    {
+      type: "inventory.low_stock",
+      label: "Stock & Expiry Warnings",
+      description: "Alerts when items hit reorder threshold or approach expiry date.",
+      channels: ["in_app", "email", "sms"],
+    },
+    {
+      type: "shifts.closed",
+      label: "Cashier Shift Reconciliation",
+      description: "End-of-shift cash drawer summaries, over/short variances.",
+      channels: ["in_app", "email"],
+    },
+    {
+      type: "approvals.requested",
+      label: "Maker-Checker Approvals",
+      description: "Notifications when manager overrides or high-value actions are submitted.",
+      channels: ["in_app", "email"],
+    },
+    {
+      type: "iam.security",
+      label: "Security & Device Pairings",
+      description: "New POS device authorizations, passkey enrollments, and logins.",
+      channels: ["in_app", "email", "sms"],
+    },
+  ]);
+  const [isSavingNotifs, setIsSavingNotifs] = useState(false);
+
+  const handleToggleChannel = (type: string, channel: TNotifChannel) => {
+    setNotifRows((prev) =>
+      prev.map((r) => {
+        if (r.type !== type) return r;
+        const exists = r.channels.includes(channel);
+        const updated = exists ? r.channels.filter((c) => c !== channel) : [...r.channels, channel];
+        return { ...r, channels: updated };
+      }),
+    );
+  };
+
+  const handleSaveNotifications = async () => {
+    setIsSavingNotifs(true);
+    try {
+      await onUpdateNotificationPreferences?.({
+        preferences: notifRows.map((r) => ({
+          notification_type: r.type,
+          channels: r.channels,
+        })),
+      });
+      toast.success("Notification preferences saved successfully");
+    } catch {
+      toast.error("Failed to save notification preferences");
+    } finally {
+      setIsSavingNotifs(false);
+    }
+  };
 
   // Business General Form State
   const [businessName, setBusinessName] = useState(business?.name ?? "");
@@ -177,6 +251,7 @@ export function SettingsView({
     { id: "dev", label: "Devices", icon: Laptop },
     { id: "audit", label: "Audit & Security", icon: Shield },
     { id: "plans", label: "Plan", icon: Crown },
+    { id: "notif", label: "Notifications", icon: Bell },
   ];
 
   return (
@@ -1066,6 +1141,78 @@ export function SettingsView({
             </DialogContent>
           </Dialog>
         </div>
+      )}
+
+      {/* TAB 5: NOTIFICATION CHANNELS & PREFERENCES */}
+      {activeTab === "notif" && (
+        <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
+          <div>
+            <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
+              <Bell className="size-4 text-forest" />
+              <span>Notifications</span>
+            </h2>
+            <p className="mt-1 text-xs text-charcoal-muted leading-relaxed">
+              Configure which communication channels receive transaction alerts, low stock warnings, and compliance notifications.
+            </p>
+            <Button
+              type="button"
+              variant="forest"
+              size="sm"
+              onClick={handleSaveNotifications}
+              disabled={isSavingNotifs}
+              className="mt-4 border-[1.5px] border-border shadow-[2px_2px_0_var(--ink)] hover:-translate-y-0.5"
+            >
+              <Check className="size-3.5 mr-1" />
+              <span>{isSavingNotifs ? "Saving..." : "Save Preferences"}</span>
+            </Button>
+          </div>
+
+          <div className="overflow-hidden rounded-[1.75rem] border border-charcoal/10 bg-white shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
+            <div className="overflow-x-auto">
+              <table className="tbl w-full text-left text-sm">
+                <thead>
+                  <tr>
+                    <th className="px-5 py-4">Notification Event</th>
+                    <th className="px-4 py-4 text-center">In-App</th>
+                    <th className="px-4 py-4 text-center">SMS</th>
+                    <th className="px-4 py-4 text-center">Email</th>
+                    <th className="px-4 py-4 text-center">WhatsApp</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-charcoal/5">
+                  {notifRows.map((row) => (
+                    <tr key={row.type} className="hover:bg-sand/20">
+                      <td className="px-5 py-4">
+                        <div className="font-semibold text-charcoal">{row.label}</div>
+                        <div className="text-xs text-charcoal-muted">{row.description}</div>
+                      </td>
+                      {(["in_app", "sms", "email", "whatsapp"] as const).map((channel) => {
+                        const enabled = row.channels.includes(channel);
+                        return (
+                          <td key={channel} className="px-4 py-4 text-center">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleChannel(row.type, channel)}
+                              className={cn(
+                                "size-6 inline-flex items-center justify-center rounded-md border-[1.5px] transition-transform hover:-translate-y-0.5",
+                                enabled
+                                  ? "bg-forest text-white border-forest shadow-[1px_1px_0_var(--ink)]"
+                                  : "bg-sand/30 border-charcoal/20 text-transparent hover:border-charcoal/50",
+                              )}
+                              title={`Toggle ${channel} for ${row.label}`}
+                            >
+                              <Check className="size-3.5" />
+                            </button>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
       )}
     </div>
   );

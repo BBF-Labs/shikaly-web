@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { queryKeys } from "@/lib";
 import {
+  acceptInvitationRequest,
   getStaffActivityRequest,
   getStaffListRequest,
   inviteStaffRequest,
@@ -59,5 +60,16 @@ export function useStaffActivityQuery(staffId: string) {
     queryKey: queryKeys.staff.activity(staffId),
     queryFn: () => getStaffActivityRequest(staffId),
     enabled: Boolean(staffId),
+  });
+}
+
+export function useAcceptInvitationMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: acceptInvitationRequest,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.staff.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.all });
+    },
   });
 }

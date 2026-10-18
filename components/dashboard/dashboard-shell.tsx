@@ -6,8 +6,10 @@ import {
   BookOpen,
   Boxes,
   Calendar,
+  CheckSquare,
   ChevronDown,
   Crown,
+  FileText,
   House,
   MapPin,
   Palette,
@@ -129,6 +131,12 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         href: ROUTES.SHIFTS,
         allowedRoles: ["owner", "business_administrator", "manager"],
       },
+      {
+        label: "Approvals Inbox",
+        icon: CheckSquare,
+        href: ROUTES.APPROVALS,
+        allowedRoles: ["owner", "business_administrator", "manager"],
+      },
     ],
   },
   {
@@ -157,6 +165,12 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         icon: BookOpen,
         href: ROUTES.LEDGER,
         allowedRoles: ["owner", "business_administrator"],
+      },
+      {
+        label: "Documents & Invoices",
+        icon: FileText,
+        href: ROUTES.DOCUMENTS,
+        allowedRoles: ["owner", "business_administrator", "manager", "cashier"],
       },
       {
         label: "Devices & Printers",

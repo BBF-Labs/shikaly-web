@@ -2,6 +2,14 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import type {
+  IApprovalPolicy,
+  IApprovalRequest,
+  IConfigurePolicyRequest,
+  IDecideRequest,
+  IListRequestsParams,
+  ISubmitApprovalRequest,
+} from "@/interface";
 import { queryKeys } from "@/lib";
 import {
   configureApprovalPolicyRequest,
@@ -11,29 +19,25 @@ import {
   listApprovalRequestsRequest,
   submitApprovalRequest,
 } from "@/services/approvals.service";
-import type { IConfigurePolicyRequest, IDecideRequest, IListRequestsParams, ISubmitApprovalRequest } from "@/interface";
 
-/** Reads pending and historic maker-checker approval requests. */
 export function useApprovalRequestsQuery(params: IListRequestsParams = {}) {
-  return useQuery({
+  return useQuery<IApprovalRequest[]>({
     queryKey: queryKeys.approvals.requests(params as Record<string, unknown>),
     queryFn: () => listApprovalRequestsRequest(params),
   });
 }
 
-/** Reads a specific approval request with submitted details and required permissions. */
 export function useApprovalRequestQuery(id: string, enabled = true) {
-  return useQuery({
+  return useQuery<IApprovalRequest>({
     queryKey: queryKeys.approvals.request(id),
     queryFn: () => getApprovalRequestRequest(id),
     enabled: enabled && !!id,
   });
 }
 
-/** Submits an action or transaction that exceeds cashier limits for supervisor review. */
 export function useSubmitApprovalMutation() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useMutation<IApprovalRequest, Error, ISubmitApprovalRequest>({
     mutationFn: (data: ISubmitApprovalRequest) => submitApprovalRequest(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.approvals.all });
@@ -41,10 +45,9 @@ export function useSubmitApprovalMutation() {
   });
 }
 
-/** Resolves an approval request with an approve or reject decision. */
 export function useDecideApprovalMutation() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useMutation<IApprovalRequest, Error, { id: string; data: IDecideRequest }>({
     mutationFn: ({ id, data }: { id: string; data: IDecideRequest }) => decideApprovalRequest(id, data),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.approvals.all });
@@ -53,21 +56,20 @@ export function useDecideApprovalMutation() {
   });
 }
 
-/** Reads business approval thresholds and policy configurations. */
 export function useApprovalPoliciesQuery() {
-  return useQuery({
+  return useQuery<IApprovalPolicy[]>({
     queryKey: queryKeys.approvals.policies(),
     queryFn: () => listApprovalPoliciesRequest(),
   });
 }
 
-/** Configures approval requirement and financial threshold for an action type. */
 export function useConfigureApprovalPolicyMutation() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useMutation<IApprovalPolicy, Error, IConfigurePolicyRequest>({
     mutationFn: (data: IConfigurePolicyRequest) => configureApprovalPolicyRequest(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.approvals.policies() });
     },
   });
 }
+

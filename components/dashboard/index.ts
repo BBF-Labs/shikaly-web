@@ -99,4 +99,8 @@ export { CategoryCombobox } from "./category-combobox";
 export type { CategoryComboboxProps } from "./category-combobox";
 export { LedgerView } from "./ledger-view";
 export type { LedgerViewProps } from "./ledger-view";
+export { ApprovalsView } from "./approvals-view";
+export type { ApprovalsViewProps } from "./approvals-view";
+export { DocumentsView } from "./documents-view";
+export type { DocumentsViewProps } from "./documents-view";
 

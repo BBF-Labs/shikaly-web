@@ -13,14 +13,14 @@ export interface IGenerateDocumentRequest {
   /** Format: uuid */
   device_id?: string | null;
   /** @enum {string|null} */
-  kind?: "receipt" | "invoice" | "credit_note" | "refund_receipt" | null;
+  kind?: "receipt" | "invoice" | "credit_note" | "refund_receipt" | "waybill" | null;
   prefix?: string | null;
   snapshot: string[];
   /** Format: uuid */
   source_id?: string | null;
   source_type?: string | null;
   /** @enum {string|null} */
-  type?: "receipt" | "invoice" | "credit_note" | "refund_receipt" | null;
+  type?: "receipt" | "invoice" | "credit_note" | "refund_receipt" | "waybill" | null;
 }
 
 /** `GET /v1/documents` query params. */
@@ -28,6 +28,7 @@ export interface IListDocumentsParams {
   from_date?: string;
   kind?: string;
   to_date?: string;
+  branch_id?: string;
 }
 
 /** `SendDocumentRequest` */
@@ -38,3 +39,43 @@ export interface ISendDocumentRequest {
 }
 
 // </api:types>
+
+export type TDocumentKind = "receipt" | "invoice" | "credit_note" | "waybill" | "refund_receipt";
+
+export interface IDocumentItem {
+  id?: string;
+  name: string;
+  quantity: number;
+  unit_price_minor?: number;
+  price_minor?: number;
+  total_minor: number;
+}
+
+export interface IDocumentSnapshot {
+  order_number?: string;
+  customer_name?: string;
+  customer_phone?: string;
+  cashier_name?: string;
+  items?: IDocumentItem[];
+  total_minor?: number;
+  currency?: string;
+  tax_minor?: number;
+  notes?: string;
+}
+
+export interface IDocument {
+  id: string;
+  business_id: string;
+  branch_id?: string | null;
+  device_id?: string | null;
+  kind: TDocumentKind;
+  number: number;
+  formatted_number: string;
+  source_type?: string | null;
+  source_id?: string | null;
+  storage_key?: string | null;
+  file_sha256?: string | null;
+  download_url?: string | null;
+  snapshot: IDocumentSnapshot | Record<string, unknown>;
+  created_at: string;
+}

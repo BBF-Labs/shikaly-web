@@ -15,6 +15,7 @@ import { Eyebrow } from "@/components/auth";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useCurrentShiftQuery, useEndShiftMutation } from "@/hooks/use-shifts";
 import { ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +34,9 @@ interface ShiftRecord {
 }
 
 export default function ShiftsPage() {
+  const currentShiftQuery = useCurrentShiftQuery();
+  const endShiftMutation = useEndShiftMutation();
+
   const [shifts, setShifts] = useState<ShiftRecord[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -41,21 +45,65 @@ export default function ShiftsPage() {
 
   const searchInputId = useId();
 
+  const liveShiftRecord: ShiftRecord | null = useMemo(() => {
+    const s = currentShiftQuery.data;
+    if (!s) return null;
+    const floatMinor = Number(s.opening_cash_minor ?? 0);
+    const expectedMinor = Number(s.summary?.expected_cash_minor ?? floatMinor);
+    const countedMinor = s.summary?.counted_cash_minor != null ? Number(s.summary.counted_cash_minor) : null;
+    const varianceMinor = s.summary?.cash_difference_minor != null ? Number(s.summary.cash_difference_minor) : null;
+
+    return {
+      id: s.id,
+      cashierName: s.cashier_name || "Active Cashier",
+      branch: "Main Store",
+      tillName: s.device_id ? `Till #${s.device_id.slice(-4)}` : "POS Till",
+      openedAt: s.opened_at
+        ? new Date(s.opened_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        : "Active",
+      closedAt: s.closed_at
+        ? new Date(s.closed_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        : null,
+      openingFloat: `GHS ${(floatMinor / 100).toFixed(2)}`,
+      expectedCash: `GHS ${(expectedMinor / 100).toFixed(2)}`,
+      countedCash: countedMinor != null ? `GHS ${(countedMinor / 100).toFixed(2)}` : null,
+      variance: varianceMinor != null ? `GHS ${(varianceMinor / 100).toFixed(2)}` : null,
+      status: s.status === "closed" ? "reviewed" : s.summary ? "pending_review" : "open",
+    };
+  }, [currentShiftQuery.data]);
+
+  const allShifts = useMemo(() => {
+    if (!liveShiftRecord) return shifts;
+    const exists = shifts.some((s) => s.id === liveShiftRecord.id);
+    return exists ? shifts : [liveShiftRecord, ...shifts];
+  }, [liveShiftRecord, shifts]);
+
   const showToast = (msg: string) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(null), 3000);
   };
 
-  const handleApproveShift = (id: string) => {
-    setShifts((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, status: "reviewed" } : s))
-    );
-    setSelectedShift(null);
-    showToast("Shift cash-up approved and reconciled");
+  const handleApproveShift = async (id: string) => {
+    try {
+      const s = currentShiftQuery.data;
+      if (liveShiftRecord && liveShiftRecord.id === id && s) {
+        await endShiftMutation.mutateAsync({
+          shift_id: s.id,
+          counted_cash_minor: s.summary?.counted_cash_minor ?? s.opening_cash_minor,
+        });
+      }
+      setShifts((prev) =>
+        prev.map((shift) => (shift.id === id ? { ...shift, status: "reviewed" } : shift))
+      );
+      setSelectedShift(null);
+      showToast("Shift cash-up approved and reconciled");
+    } catch {
+      showToast("Failed to close shift");
+    }
   };
 
   const filteredShifts = useMemo(() => {
-    return shifts.filter((s) => {
+    return allShifts.filter((s) => {
       const q = searchQuery.toLowerCase().trim();
       const matchesSearch =
         !q ||
@@ -65,17 +113,17 @@ export default function ShiftsPage() {
       const matchesStatus = statusFilter === "all" || s.status === statusFilter;
       return matchesSearch && matchesStatus;
     });
-  }, [shifts, searchQuery, statusFilter]);
+  }, [allShifts, searchQuery, statusFilter]);
 
-  const activeShiftsCount = shifts.filter((s) => s.status === "open").length;
-  const pendingAuditCount = shifts.filter((s) => s.status === "pending_review").length;
-  const reconciledTodayCount = shifts.filter((s) => s.status === "reviewed").length;
-  const totalFloat = shifts.reduce((sum, s) => {
+  const activeShiftsCount = allShifts.filter((s) => s.status === "open").length;
+  const pendingAuditCount = allShifts.filter((s) => s.status === "pending_review").length;
+  const reconciledTodayCount = allShifts.filter((s) => s.status === "reviewed").length;
+  const totalFloat = allShifts.reduce((sum, s) => {
     const num = parseFloat(s.openingFloat.replace(/[^0-9.]/g, ""));
     return sum + (isNaN(num) ? 0 : num);
   }, 0);
-  const branchCoverageCount = new Set(shifts.map((s) => s.branch).filter(Boolean)).size;
-  const totalVariance = shifts.reduce((sum, s) => {
+  const branchCoverageCount = new Set(allShifts.map((s) => s.branch).filter(Boolean)).size;
+  const totalVariance = allShifts.reduce((sum, s) => {
     if (!s.variance) return sum;
     const num = parseFloat(s.variance.replace(/[^0-9.-]/g, ""));
     return sum + (isNaN(num) ? 0 : num);

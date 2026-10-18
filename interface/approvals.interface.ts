@@ -40,3 +40,37 @@ export interface ISubmitApprovalRequest {
 }
 
 // </api:types>
+
+export type TApprovalStatus = "pending" | "granted" | "rejected" | "expired";
+
+export interface IApprovalDecision {
+  id: string;
+  checker_user_id: string;
+  decision: "granted" | "rejected";
+  reason?: string | null;
+  decided_at?: string | null;
+}
+
+export interface IApprovalRequest {
+  id: string;
+  business_id: string;
+  maker_user_id: string;
+  action_type: string;
+  target_type?: string | null;
+  target_id?: string | null;
+  details?: Record<string, unknown> | null;
+  reason?: string | null;
+  status: TApprovalStatus;
+  requested_at: string;
+  expires_at?: string | null;
+  is_expired?: boolean;
+  decisions?: IApprovalDecision[];
+}
+
+export interface IApprovalPolicy {
+  id?: string;
+  business_id: string;
+  action_type: string;
+  threshold_minor?: number | null;
+  enabled: boolean;
+}

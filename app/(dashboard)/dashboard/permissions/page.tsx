@@ -25,8 +25,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ROUTES } from "@/lib";
+import {
+  useAdminPermissionsQuery,
+  useAdminRolesQuery,
+  useSyncAdminRolePermissionsMutation,
+} from "@/hooks/use-admin";
+import { describeRequestError, ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 export interface PermissionDefinition {
   id: string;
@@ -214,6 +220,10 @@ function PermissionsContent() {
   const searchParams = useSearchParams();
   const initialRoleParam = searchParams.get("role");
 
+  const permissionsQuery = useAdminPermissionsQuery();
+  const rolesQuery = useAdminRolesQuery();
+  const syncMutation = useSyncAdminRolePermissionsMutation();
+
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedModule, setSelectedModule] = useState<TModuleKey>("all");
   const [selectedRole, setSelectedRole] = useState<TRoleKey>(() => {
@@ -225,10 +235,71 @@ function PermissionsContent() {
     return "all";
   });
 
+  const [rolePermissions, setRolePermissions] = useState<Record<string, string[]>>({});
+  const [isSaving, setIsSaving] = useState(false);
   const [simulatorOpen, setSimulatorOpen] = useState(false);
   const [simRole, setSimRole] = useState<"owner" | "admin" | "manager" | "cashier" | "stockClerk">("cashier");
 
   const searchInputId = useId();
+
+  const activeBackendRole = useMemo(() => {
+    if (!rolesQuery.data || !Array.isArray(rolesQuery.data)) return null;
+    const list = rolesQuery.data as any[];
+    if (selectedRole === "owner") return list.find((r) => r.name?.toLowerCase() === "owner");
+    if (selectedRole === "admin") return list.find((r) => r.name?.toLowerCase().includes("admin"));
+    if (selectedRole === "manager") return list.find((r) => r.name?.toLowerCase().includes("manager"));
+    if (selectedRole === "cashier") return list.find((r) => r.name?.toLowerCase().includes("cashier"));
+    if (selectedRole === "stockClerk") return list.find((r) => r.name?.toLowerCase().includes("stock"));
+    return null;
+  }, [rolesQuery.data, selectedRole]);
+
+  const currentRolePerms = useMemo(() => {
+    if (!activeBackendRole) return [];
+    if (rolePermissions[activeBackendRole.id]) return rolePermissions[activeBackendRole.id];
+    if (Array.isArray(activeBackendRole.permissions)) {
+      return activeBackendRole.permissions.map((p: any) =>
+        typeof p === "string" ? p : p.permission ?? p.key ?? ""
+      );
+    }
+    return [];
+  }, [activeBackendRole, rolePermissions]);
+
+  const handleTogglePermission = (permKey: string) => {
+    if (!activeBackendRole || activeBackendRole.name?.toLowerCase() === "owner") {
+      if (activeBackendRole?.name?.toLowerCase() === "owner") {
+        toast.info("The Owner role retains wildcard capabilities and cannot be restricted.");
+      }
+      return;
+    }
+
+    const current = currentRolePerms.includes(permKey)
+      ? currentRolePerms.filter((k: string) => k !== permKey)
+      : [...currentRolePerms, permKey];
+
+    setRolePermissions((prev) => ({
+      ...prev,
+      [activeBackendRole.id]: current,
+    }));
+  };
+
+  const handleSavePermissions = async () => {
+    if (!activeBackendRole) return;
+    setIsSaving(true);
+    try {
+      await syncMutation.mutateAsync({
+        roleId: activeBackendRole.id,
+        data: {
+          permissions: currentRolePerms,
+        },
+      });
+      toast.success(`Updated capabilities for ${activeBackendRole.name}`);
+    } catch (error) {
+      const msg = describeRequestError(error);
+      toast.error(msg || "Failed to update role permissions");
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const filteredPermissions = useMemo(() => {
     return PERMISSION_CATALOG.filter((perm) => {
@@ -242,11 +313,14 @@ function PermissionsContent() {
       const matchesModule = selectedModule === "all" || perm.module === selectedModule;
 
       const matchesRole =
-        selectedRole === "all" || perm.roles[selectedRole as keyof typeof perm.roles];
+        selectedRole === "all" ||
+        (activeBackendRole && rolePermissions[activeBackendRole.id]
+          ? currentRolePerms.includes(perm.key)
+          : perm.roles[selectedRole as keyof typeof perm.roles]);
 
       return matchesSearch && matchesModule && matchesRole;
     });
-  }, [searchQuery, selectedModule, selectedRole]);
+  }, [searchQuery, selectedModule, selectedRole, activeBackendRole, rolePermissions, currentRolePerms]);
 
   const criticalCount = PERMISSION_CATALOG.filter((p) => p.riskLevel === "critical").length;
   const sensitiveCount = PERMISSION_CATALOG.filter((p) => p.riskLevel === "sensitive").length;
@@ -451,6 +525,39 @@ function PermissionsContent() {
         ))}
       </div>
 
+      {/* Role Customization Banner */}
+      {selectedRole !== "all" && activeBackendRole && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border-[1.5px] border-border bg-white dark:bg-card shadow-[2px_2px_0_var(--ink)]">
+          <div className="flex items-center gap-3">
+            <div className="flex size-9 items-center justify-center rounded-xl bg-forest/10 text-forest border border-forest/20 shrink-0">
+              <Shield className="size-4" />
+            </div>
+            <div>
+              <div className="text-xs font-bold text-foreground">
+                Role: {activeBackendRole.name}
+              </div>
+              <div className="text-[11px] text-muted-foreground">
+                {activeBackendRole.name?.toLowerCase() === "owner"
+                  ? "Owner holds non-restrictable wildcard capabilities (*)."
+                  : "Click permissions in the table below to toggle access, then save changes."}
+              </div>
+            </div>
+          </div>
+
+          {activeBackendRole.name?.toLowerCase() !== "owner" && (
+            <Button
+              type="button"
+              size="sm"
+              disabled={isSaving || syncMutation.isPending}
+              onClick={handleSavePermissions}
+              className="h-8 px-4 text-xs font-bold border-[1.5px] border-border shadow-[2px_2px_0_var(--ink)] hover:-translate-y-0.5"
+            >
+              {isSaving || syncMutation.isPending ? "Saving Changes..." : "Save Role Permissions"}
+            </Button>
+          )}
+        </div>
+      )}
+
       {/* ONLY thing in a card is the table: Scrollable container for View All */}
       <Card className="overflow-hidden p-0" id="permissions-matrix">
         <div className="max-h-135 overflow-y-auto overflow-x-auto">
@@ -577,11 +684,15 @@ function PermissionsContent() {
 
                     <td
                       className={cn(
-                        "text-center py-3.5",
-                        selectedRole === "admin" && "bg-forest/5"
+                        "text-center py-3.5 transition-colors",
+                        selectedRole === "admin" && "bg-forest/5 hover:bg-forest/10 cursor-pointer"
                       )}
+                      onClick={() => selectedRole === "admin" && handleTogglePermission(perm.key)}
+                      title={selectedRole === "admin" ? "Click to toggle this capability" : undefined}
                     >
-                      {perm.roles.admin ? (
+                      {(activeBackendRole?.name?.toLowerCase().includes("admin") && rolePermissions[activeBackendRole.id]
+                        ? currentRolePerms.includes(perm.key)
+                        : perm.roles.admin) ? (
                         <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
                           <Check className="size-3.5 stroke-3" />
                         </span>
@@ -594,11 +705,15 @@ function PermissionsContent() {
 
                     <td
                       className={cn(
-                        "text-center py-3.5",
-                        selectedRole === "manager" && "bg-forest/5"
+                        "text-center py-3.5 transition-colors",
+                        selectedRole === "manager" && "bg-forest/5 hover:bg-forest/10 cursor-pointer"
                       )}
+                      onClick={() => selectedRole === "manager" && handleTogglePermission(perm.key)}
+                      title={selectedRole === "manager" ? "Click to toggle this capability" : undefined}
                     >
-                      {perm.roles.manager ? (
+                      {(activeBackendRole?.name?.toLowerCase().includes("manager") && rolePermissions[activeBackendRole.id]
+                        ? currentRolePerms.includes(perm.key)
+                        : perm.roles.manager) ? (
                         <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
                           <Check className="size-3.5 stroke-3" />
                         </span>
@@ -611,11 +726,15 @@ function PermissionsContent() {
 
                     <td
                       className={cn(
-                        "text-center py-3.5",
-                        selectedRole === "cashier" && "bg-forest/5"
+                        "text-center py-3.5 transition-colors",
+                        selectedRole === "cashier" && "bg-forest/5 hover:bg-forest/10 cursor-pointer"
                       )}
+                      onClick={() => selectedRole === "cashier" && handleTogglePermission(perm.key)}
+                      title={selectedRole === "cashier" ? "Click to toggle this capability" : undefined}
                     >
-                      {perm.roles.cashier ? (
+                      {(activeBackendRole?.name?.toLowerCase().includes("cashier") && rolePermissions[activeBackendRole.id]
+                        ? currentRolePerms.includes(perm.key)
+                        : perm.roles.cashier) ? (
                         <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
                           <Check className="size-3.5 stroke-3" />
                         </span>
@@ -628,11 +747,15 @@ function PermissionsContent() {
 
                     <td
                       className={cn(
-                        "text-center py-3.5",
-                        selectedRole === "stockClerk" && "bg-forest/5"
+                        "text-center py-3.5 transition-colors",
+                        selectedRole === "stockClerk" && "bg-forest/5 hover:bg-forest/10 cursor-pointer"
                       )}
+                      onClick={() => selectedRole === "stockClerk" && handleTogglePermission(perm.key)}
+                      title={selectedRole === "stockClerk" ? "Click to toggle this capability" : undefined}
                     >
-                      {perm.roles.stockClerk ? (
+                      {(activeBackendRole?.name?.toLowerCase().includes("stock") && rolePermissions[activeBackendRole.id]
+                        ? currentRolePerms.includes(perm.key)
+                        : perm.roles.stockClerk) ? (
                         <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
                           <Check className="size-3.5 stroke-3" />
                         </span>

@@ -12,6 +12,10 @@ import {
 } from "@/hooks/use-audit";
 import { useStockLocationsQuery } from "@/hooks/use-inventory";
 import {
+  useNotificationPreferencesQuery,
+  useUpdateNotificationPreferencesMutation,
+} from "@/hooks/use-notifications";
+import {
   useBusinessSettingsQuery,
   useUpdateBusinessSettingsMutation,
 } from "@/hooks/use-settings";
@@ -22,7 +26,7 @@ import {
 } from "@/hooks/use-subscriptions";
 import { useSyncDevicesQuery } from "@/hooks/use-sync";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
-import type { IBusinessSettings } from "@/interface";
+import type { IBusinessSettings, IUpdatePreferencesRequest } from "@/interface";
 import { describeRequestError, useScopeStore } from "@/lib";
 
 export default function SettingsPage() {
@@ -46,6 +50,9 @@ export default function SettingsPage() {
   const locationsQuery = useStockLocationsQuery({ active_only: true });
   const devicesQuery = useSyncDevicesQuery();
 
+  const notifPrefsQuery = useNotificationPreferencesQuery();
+  const updateNotifPrefsMutation = useUpdateNotificationPreferencesMutation();
+
   const branchCount = branchesQuery.data?.length ?? membership?.branch_count ?? 1;
   const warehouseCount = locationsQuery.data?.filter((l) => l.kind === "warehouse").length ?? 0;
   const deviceCount = devicesQuery.data?.length ?? 0;
@@ -53,7 +60,7 @@ export default function SettingsPage() {
   const [initialTab] = useState<TSettingsTab>(() => {
     if (typeof window !== "undefined") {
       const hash = window.location.hash.replace("#", "") as TSettingsTab;
-      if (["biz", "dev", "plans", "audit"].includes(hash)) {
+      if (["biz", "dev", "plans", "audit", "notif"].includes(hash)) {
         return hash;
       }
     }
@@ -171,6 +178,15 @@ export default function SettingsPage() {
       }}
       onChangePlan={handleChangePlan}
       isChangingPlan={changePlanMutation.isPending}
+      notificationPreferences={notifPrefsQuery.data}
+      onUpdateNotificationPreferences={async (data: IUpdatePreferencesRequest) => {
+        try {
+          await updateNotifPrefsMutation.mutateAsync(data);
+        } catch (error) {
+          toast.error(describeRequestError(error));
+          throw error;
+        }
+      }}
     />
   );
 }

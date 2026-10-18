@@ -4,9 +4,16 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { StaffShiftsView, type TStaffTab } from "@/components/dashboard";
-import { useInviteStaffMutation, useStaffListQuery } from "@/hooks/use-staff";
-import { useBusinessesQuery } from "@/hooks/use-tenancy";
-import { useScopeStore } from "@/lib";
+import {
+  useInviteStaffMutation,
+  useSetStaffPinMutation,
+  useStaffActivityQuery,
+  useStaffListQuery,
+  useUpdateStaffMutation,
+} from "@/hooks/use-staff";
+import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
+import type { IStaffMember, IUpdateStaffRequest } from "@/interface";
+import { describeRequestError, useScopeStore } from "@/lib";
 
 export default function StaffPage() {
   const businessId = useScopeStore((state) => state.businessId);
@@ -15,8 +22,15 @@ export default function StaffPage() {
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const currentRole = membership?.role ?? "owner";
 
+  const branchesQuery = useBranchesQuery(businessId);
   const staffQuery = useStaffListQuery(businessId || undefined);
+
   const inviteMutation = useInviteStaffMutation();
+  const updateMutation = useUpdateStaffMutation();
+  const setPinMutation = useSetStaffPinMutation();
+
+  const [activityStaffId, setActivityStaffId] = useState<string | null>(null);
+  const activityQuery = useStaffActivityQuery(activityStaffId ?? "");
 
   const [initialTab] = useState<TStaffTab>(() => {
     if (typeof window !== "undefined") {
@@ -45,8 +59,45 @@ export default function StaffPage() {
         business_id: businessId || null,
       });
       toast.success(`Invitation sent to ${data.phone}`);
-    } catch {
-      toast.error("Failed to send staff invitation");
+    } catch (error) {
+      const msg = describeRequestError(error);
+      toast.error(msg || "Failed to send staff invitation");
+      throw error;
+    }
+  };
+
+  const handleUpdateStaff = async (staffId: string, data: IUpdateStaffRequest) => {
+    try {
+      await updateMutation.mutateAsync({
+        staffId,
+        body: {
+          ...data,
+          business_id: businessId || undefined,
+        },
+      });
+      toast.success("Staff profile updated successfully");
+    } catch (error) {
+      const msg = describeRequestError(error);
+      toast.error(msg || "Failed to update staff member");
+      throw error;
+    }
+  };
+
+  const handleSetPin = async (staffId: string, pin: string) => {
+    try {
+      await setPinMutation.mutateAsync({
+        staffId,
+        body: {
+          pin,
+          action: "set",
+          business_id: businessId || undefined,
+        },
+      });
+      toast.success("Cashier PIN configured successfully");
+    } catch (error) {
+      const msg = describeRequestError(error);
+      toast.error(msg || "Failed to set cashier PIN");
+      throw error;
     }
   };
 
@@ -56,8 +107,15 @@ export default function StaffPage() {
       initialTab={initialTab}
       staff={staffQuery.data?.staff}
       invitations={staffQuery.data?.invitations}
+      branches={branchesQuery.data ?? []}
       isLoading={staffQuery.isLoading}
       onInviteStaff={handleInviteStaff}
+      onUpdateStaff={handleUpdateStaff}
+      onSetPin={handleSetPin}
+      activityList={activityQuery.data}
+      isActivityLoading={activityQuery.isLoading}
+      activeActivityStaffId={activityStaffId}
+      onSelectActivityStaff={(member: IStaffMember | null) => setActivityStaffId(member ? member.user_id : null)}
     />
   );
 }

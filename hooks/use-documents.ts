@@ -2,6 +2,12 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import type {
+  IDocument,
+  IGenerateDocumentRequest,
+  IListDocumentsParams,
+  ISendDocumentRequest,
+} from "@/interface";
 import { queryKeys } from "@/lib";
 import {
   generateDocumentRequest,
@@ -11,29 +17,25 @@ import {
   listDocumentsRequest,
   sendDocumentRequest,
 } from "@/services/documents.service";
-import type { IGenerateDocumentRequest, IListDocumentsParams, ISendDocumentRequest } from "@/interface";
 
-/** Reads generated receipts, invoices, and credit notes with date filters. */
 export function useDocumentsQuery(params: IListDocumentsParams = {}) {
-  return useQuery({
+  return useQuery<IDocument[]>({
     queryKey: queryKeys.documents.list(params as Record<string, unknown>),
     queryFn: () => listDocumentsRequest(params),
   });
 }
 
-/** Reads a single document and its line item snapshot by ID. */
 export function useDocumentQuery(documentId: string, enabled = true) {
-  return useQuery({
+  return useQuery<IDocument>({
     queryKey: queryKeys.documents.detail(documentId),
     queryFn: () => getDocumentRequest(documentId),
     enabled: enabled && !!documentId,
   });
 }
 
-/** Generates a new receipt, invoice, or refund credit note snapshot. */
 export function useGenerateDocumentMutation() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useMutation<IDocument, Error, IGenerateDocumentRequest>({
     mutationFn: (data: IGenerateDocumentRequest) => generateDocumentRequest(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.documents.all });
@@ -41,17 +43,22 @@ export function useGenerateDocumentMutation() {
   });
 }
 
-/** Sends a document directly to a recipient via email, SMS, or WhatsApp. */
 export function useSendDocumentMutation() {
-  return useMutation({
+  return useMutation<unknown, Error, { documentId: string; data: ISendDocumentRequest }>({
     mutationFn: ({ documentId, data }: { documentId: string; data: ISendDocumentRequest }) =>
       sendDocumentRequest(documentId, data),
   });
 }
 
-/** Downloads or streams the printable PDF of a receipt or document. */
 export function useDocumentPdfMutation() {
-  return useMutation({
-    mutationFn: (receiptOrDocId: string) => getReceiptPdfRequest(receiptOrDocId),
+  return useMutation<Blob, Error, string>({
+    mutationFn: async (idOrReceipt: string) => {
+      try {
+        return await getDocumentPdfRequest(idOrReceipt);
+      } catch {
+        return await getReceiptPdfRequest(idOrReceipt);
+      }
+    },
   });
 }
+
