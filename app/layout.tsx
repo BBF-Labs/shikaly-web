@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(CONFIG.SITE_URL),
+  metadataBase: new URL(CONFIG.SITE_URL || "http://localhost:3000"),
   title: {
     default: "Shikaly | Modular Business Suite for Ghanaian Retail & SMEs",
     template: "%s | Shikaly",

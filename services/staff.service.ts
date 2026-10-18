@@ -18,6 +18,12 @@ export async function getStaffListRequest(): Promise<IStaffListResponse> {
   return res.data.data;
 }
 
+/** `GET /v1/staff/{staff}` — retrieves single staff member profile details. */
+export async function getStaffMemberRequest(staffId: string): Promise<IStaffMember> {
+  const res = await Axios.get<IApiEnvelope<IStaffMember>>(STAFF_ENDPOINTS.member(staffId));
+  return res.data.data;
+}
+
 /** `POST /v1/staff` — invites a new staff member or creates their account directly. */
 export async function inviteStaffRequest(body: IInviteStaffRequest): Promise<unknown> {
   const res = await Axios.post<IApiEnvelope<unknown>>(STAFF_ENDPOINTS.staff, body);

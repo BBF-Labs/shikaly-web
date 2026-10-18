@@ -7,6 +7,7 @@ import {
   chargePaymentRequest,
   getBanksRequest,
   getDailyReconciliationRequest,
+  getPaymentRequest,
   getSubaccountRequest,
   refundPaymentRequest,
   resolveBankRequest,
@@ -87,6 +88,15 @@ export function useResolveBankMutation() {
   return useMutation({
     mutationFn: ({ accountNumber, bankCode }: { accountNumber: string; bankCode: string }) =>
       resolveBankRequest(accountNumber, bankCode),
+  });
+}
+
+/** Retrieves payment transaction status and receipt snapshot. */
+export function usePaymentDetailQuery(paymentId?: string, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.payments.payment(paymentId ?? ""),
+    queryFn: () => getPaymentRequest(paymentId!),
+    enabled: enabled && !!paymentId,
   });
 }
 

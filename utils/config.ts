@@ -26,7 +26,7 @@ export const CONFIG = {
   API_BASE_URL: NEXT_PUBLIC_API_BASE_URL ?? "",
 
   /** This app's own public origin — for robots.ts/sitemap.ts, never the API. */
-  SITE_URL: NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  SITE_URL: NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
 
   /** Paystack Popup (Inline.js) on /pay — public key only, never the secret key. */
   PAYSTACK_PUBLIC_KEY: NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY ?? "",

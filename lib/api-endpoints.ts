@@ -9,6 +9,8 @@ export const AUTH_ENDPOINTS = {
   verifyConfirm: "/v1/auth/verify",
   /** Planned, not on the backend yet: a browser redirect to Google's consent screen, not an XHR. */
   googleRedirect: "/v1/auth/oauth/google/redirect",
+  passwordForgot: "/v1/auth/password/forgot",
+  passwordResend: "/v1/auth/password/resend",
   passwordReset: "/v1/auth/password/reset",
   tokenRefresh: "/v1/auth/token/refresh",
   mfaChallenge: "/v1/auth/mfa/challenge",
@@ -88,6 +90,8 @@ export const COMPLIANCE_ENDPOINTS = {
   submit: "/v1/compliance/submit",
   profile: "/v1/compliance/profile",
   settlementAccount: "/v1/compliance/settlement-account",
+  export: "/v1/compliance/export",
+  taxes: "/v1/compliance/taxes",
 } as const;
 
 /** Payments and bank resolution endpoints. */
@@ -98,6 +102,7 @@ export const PAYMENTS_ENDPOINTS = {
   charge: "/v1/payments/charge",
   refunds: "/v1/payments/refunds",
   dailyReconciliation: "/v1/payments/reconciliation/daily",
+  payment: (id: string) => `/v1/payments/${encodeURIComponent(id)}`,
 } as const;
 
 /** Inventory, stock levels, batches, and adjustments endpoints. */
@@ -228,6 +233,7 @@ export const NOTIFICATION_ENDPOINTS = {
   readAll: "/v1/notifications/read-all",
   read: (notificationId: string) => `/v1/notifications/${notificationId}/read`,
   preferences: "/v1/notifications/preferences",
+  broadcastAuth: "/v1/broadcasting/auth",
 } as const;
 
 export const SUBSCRIPTION_ENDPOINTS = {
@@ -286,7 +292,7 @@ export const AUDIT_ENDPOINTS = {
 export const UPDATE_ENDPOINTS = {
   check: "/v1/updates/check",
   latestRelease: "/v1/updates/releases/latest",
-  versionPolicy: "/v1/updates/version-policy",
+  versionPolicy: "/v1/client/version-policy",
   releases: "/v1/updates/releases",
   withdrawRelease: (releaseId: string) => `/v1/updates/releases/${releaseId}/withdraw`,
 } as const;

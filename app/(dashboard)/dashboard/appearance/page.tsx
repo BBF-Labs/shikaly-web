@@ -97,7 +97,7 @@ export default function AppearancePage() {
             <span>Brand accent</span>
           </h2>
           <p className="mt-1 text-sm text-stone dark:text-muted-foreground leading-relaxed">
-            Select your store's highlight color for active navigation tabs, buttons, checkout chips, and shortcuts, or enter your own custom brand color.
+            Select your store&apos;s highlight color for active navigation tabs, buttons, checkout chips, and shortcuts, or enter your own custom brand color.
           </p>
         </div>
         <div>

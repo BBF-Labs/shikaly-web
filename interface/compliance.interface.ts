@@ -154,3 +154,58 @@ export interface IUploadComplianceDocumentRequest {
   file: File;
   director_id?: string | null;
 }
+
+export interface IReviewComplianceRequest {
+  business_id: string;
+  decision: "approved" | "rejected";
+  notes?: string | null;
+  reason?: string | null;
+  approval_id?: string | null;
+}
+
+export interface IComplianceReviewResponse {
+  review: {
+    id: string;
+    verification_id: string;
+    decision: string;
+    notes?: string | null;
+    decided_at: string;
+  };
+  verification: {
+    id: string;
+    business_id: string;
+    status: string;
+    reason?: string | null;
+    decided_at?: string | null;
+    can_accept_live_payments: boolean;
+  };
+}
+
+export interface IComplianceExportRecord {
+  business_id: string;
+  verification_id: string;
+  current_status: string;
+  reason?: string | null;
+  submitted_at?: string | null;
+  decided_at?: string | null;
+  documents: Array<{
+    id: string;
+    doc_type: string;
+    doc_number?: string | null;
+    issued_on?: string | null;
+    expires_on?: string | null;
+    is_expired: boolean;
+    storage_key: string;
+    created_at: string;
+  }>;
+  reviews: Array<{
+    id: string;
+    reviewer_user_id: string;
+    decision: string;
+    notes?: string | null;
+    approval_id?: string | null;
+    decided_at: string;
+  }>;
+  exported_by_user_id: string;
+  exported_at: string;
+}

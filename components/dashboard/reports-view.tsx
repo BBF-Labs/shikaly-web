@@ -3,6 +3,7 @@
 import {
   CheckCircle2,
   Download,
+  RefreshCw,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
@@ -32,6 +33,7 @@ import type {
   ICashierPerformanceItem,
   IDailySalesReportItem,
   IStockValuationReportItem,
+  TReportType,
 } from "@/interface";
 
 export type TReportPeriod = "today" | "yesterday" | "week" | "month";
@@ -42,7 +44,10 @@ export interface ReportsViewProps {
   stockValuation?: IStockValuationReportItem[];
   cashierPerformance?: ICashierPerformanceItem[];
   isLoading?: boolean;
-  onExportCsv?: () => void;
+  isExportingCsv?: boolean;
+  isRebuilding?: boolean;
+  onExportCsv?: (reportType: TReportType) => Promise<void> | void;
+  onRebuildReport?: () => Promise<void> | void;
   onPeriodChange?: (period: TReportPeriod) => void;
 }
 
@@ -57,7 +62,11 @@ export function ReportsView({
   dailySales,
   stockValuation,
   cashierPerformance,
+  isLoading: _isLoading,
+  isExportingCsv = false,
+  isRebuilding = false,
   onExportCsv,
+  onRebuildReport,
   onPeriodChange,
 }: ReportsViewProps) {
   const [period, setPeriod] = useState<TReportPeriod>("week");
@@ -116,7 +125,24 @@ export function ReportsView({
   );
   const avgBasket = totalOrders > 0 ? totalRevenue / totalOrders : 0;
 
-  const handleExport = () => {
+  const handleExport = async () => {
+    const reportTypeMap: Record<TReportBreakdown, TReportType> = {
+      branch: "daily-sales",
+      product: "sales-by-product",
+      method: "sales-by-payment-method",
+      staff: "cashier-performance",
+    };
+    const reportType = reportTypeMap[breakdown] ?? "daily-sales";
+
+    if (onExportCsv) {
+      try {
+        await onExportCsv(reportType);
+        return;
+      } catch {
+        // Fall back to client-side CSV export if server endpoint fails
+      }
+    }
+
     const csvContent =
       "data:text/csv;charset=utf-8," +
       ["Name,Orders,Revenue (GHS),Share (%)"]
@@ -132,7 +158,6 @@ export function ReportsView({
 
     setToastMsg("CSV report exported successfully");
     setTimeout(() => setToastMsg(null), 3000);
-    onExportCsv?.();
   };
 
   return (
@@ -169,15 +194,30 @@ export function ReportsView({
             </SelectContent>
           </Select>
 
+          {/* Recompute Cache button */}
+          {onRebuildReport && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isRebuilding}
+              onClick={() => onRebuildReport()}
+            >
+              <RefreshCw className={cn("size-3.5 text-muted", isRebuilding && "animate-spin")} />
+              <span>{isRebuilding ? "Recomputing..." : "Recompute Cache"}</span>
+            </Button>
+          )}
+
           {/* Export CSV button */}
           <Button
             type="button"
             variant="outline"
             size="sm"
+            disabled={isExportingCsv}
             onClick={handleExport}
           >
             <Download className="size-3.5 text-muted" />
-            <span>Export CSV</span>
+            <span>{isExportingCsv ? "Exporting..." : "Export CSV"}</span>
           </Button>
         </div>
       </div>

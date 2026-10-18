@@ -2,9 +2,16 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { IListNotificationsParams, INotification, IUpdatePreferencesRequest } from "@/interface";
+import type {
+  IBroadcastAuthRequest,
+  IBroadcastAuthResponse,
+  IListNotificationsParams,
+  INotification,
+  IUpdatePreferencesRequest,
+} from "@/interface";
 import { queryKeys } from "@/lib";
 import {
+  authorizeBroadcastChannelRequest,
   getNotificationPreferencesRequest,
   getUnreadNotificationsCountRequest,
   listNotificationsRequest,
@@ -62,6 +69,12 @@ export function useUpdateNotificationPreferencesMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.notifications.preferences() });
     },
+  });
+}
+
+export function useAuthorizeBroadcastChannelMutation() {
+  return useMutation<IBroadcastAuthResponse, Error, IBroadcastAuthRequest>({
+    mutationFn: (body: IBroadcastAuthRequest) => authorizeBroadcastChannelRequest(body),
   });
 }
 

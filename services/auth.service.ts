@@ -2,6 +2,8 @@ import type {
   IApiEnvelope,
   IAuthTokens,
   ICashierPinLoginRequest,
+  IForgotPasswordRequest,
+  ILoginRequest,
   IMfaChallengeRequest,
   IPasskeyItem,
   IPasskeyLoginRequest,
@@ -9,7 +11,7 @@ import type {
   IPasskeyRegisterRequest,
   IRegisterRequest,
   IRegisterResult,
-  ILoginRequest,
+  IResetPasswordRequest,
   IVerificationConfirmRequest,
   IVerificationSendRequest,
   TLoginResult,
@@ -108,5 +110,34 @@ export async function registerPasskeyRequest(
 /** `DELETE /v1/me/passkeys/{id}` — removes a passkey. */
 export async function deletePasskeyRequest(id: string): Promise<void> {
   await Axios.delete<IApiEnvelope<null>>(IDENTITY_ENDPOINTS.passkey(id));
+}
+
+/** `POST /v1/auth/token/refresh` — rotates refresh token and issues new token pair. */
+export async function refreshTokenRequest(body: { refresh_token: string }): Promise<IAuthTokens> {
+  const res = await Axios.post<IApiEnvelope<IAuthTokens>>(AUTH_ENDPOINTS.tokenRefresh, body);
+  return res.data.data;
+}
+
+/** `POST /v1/auth/logout` — revokes current access token and session. */
+export async function logoutRequest(): Promise<void> {
+  await Axios.post<IApiEnvelope<null>>(AUTH_ENDPOINTS.logout);
+}
+
+/** `POST /v1/auth/password/forgot` — requests password reset link or PIN dispatch. */
+export async function forgotPasswordRequest(body: IForgotPasswordRequest): Promise<unknown> {
+  const res = await Axios.post<IApiEnvelope<unknown>>(AUTH_ENDPOINTS.passwordForgot, body);
+  return res.data.data;
+}
+
+/** `POST /v1/auth/password/resend` — resends active password reset code. */
+export async function resendPasswordResetRequest(body: IForgotPasswordRequest): Promise<unknown> {
+  const res = await Axios.post<IApiEnvelope<unknown>>(AUTH_ENDPOINTS.passwordResend, body);
+  return res.data.data;
+}
+
+/** `POST /v1/auth/password/reset` — submits new password with reset token. */
+export async function resetPasswordRequest(body: IResetPasswordRequest): Promise<unknown> {
+  const res = await Axios.post<IApiEnvelope<unknown>>(AUTH_ENDPOINTS.passwordReset, body);
+  return res.data.data;
 }
 

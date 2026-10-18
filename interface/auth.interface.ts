@@ -86,7 +86,7 @@ export type TLoginResult = IAuthTokens | IMfaPending;
 export interface IRegisterRequest {
   name: string;
   business_name: string;
-  email: string;
+  identifier: string;
   phone: string;
   password: string;
   password_confirmation: string;
@@ -201,6 +201,17 @@ export interface ITwoFactorConfirmResponse {
 
 export interface IRecoveryCodesResponse {
   recovery_codes: string[];
+}
+
+export interface IForgotPasswordRequest {
+  email: string;
+}
+
+export interface IResetPasswordRequest {
+  token: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
 }
 
 
