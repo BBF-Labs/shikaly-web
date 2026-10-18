@@ -26,6 +26,15 @@ test.describe("unwrapPage", () => {
       unwrapPage({ data: [{ id: "a" }], pagination: { total: 12, last_page: 2 } }),
     ).toEqual({ items: [{ id: "a" }], total: 12, pageCount: 2 });
   });
+
+  test("reads a paginated items payload from data wrapper", () => {
+    expect(
+      unwrapPage({
+        code: "NOTIFICATIONS_RETRIEVED",
+        data: { items: [{ id: "n1" }], last_page: 1, page: 1, per_page: 25, total: 1 },
+      }),
+    ).toEqual({ items: [{ id: "n1" }], total: 1, pageCount: 1 });
+  });
 });
 
 test.describe("fetchAllPages", () => {

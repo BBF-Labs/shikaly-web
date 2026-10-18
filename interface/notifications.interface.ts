@@ -20,3 +20,17 @@ export interface IUpdatePreferencesRequest {
 }
 
 // </api:types>
+
+export interface INotification {
+  id: string;
+  business_id: string;
+  branch_id?: string | null;
+  type: string;
+  severity: "info" | "success" | "warning" | "critical";
+  title: string;
+  body: string;
+  action_url?: string | null;
+  data?: Record<string, unknown> | null;
+  read_at?: string | null;
+  created_at: string;
+}

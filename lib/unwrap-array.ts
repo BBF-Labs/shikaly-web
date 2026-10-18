@@ -18,16 +18,22 @@ export function unwrapArray<T>(payload: unknown, arrayKey?: string): T[] {
   for (let depth = 0; depth < 3; depth += 1) {
     if (Array.isArray(candidate)) return candidate;
     if (typeof candidate !== "object" || candidate === null) break;
-    if (arrayKey) {
-      const embedded = (candidate as Record<string, unknown>)[arrayKey];
-      if (Array.isArray(embedded)) return embedded as T[];
+    const record = candidate as Record<string, unknown>;
+    if (arrayKey && Array.isArray(record[arrayKey])) {
+      return record[arrayKey] as T[];
+    }
+    if (Array.isArray(record.items)) {
+      return record.items as T[];
+    }
+    if (Array.isArray(record.rows)) {
+      return record.rows as T[];
+    }
+    if (Array.isArray(record.data)) {
+      return record.data as T[];
     }
     if (!("data" in candidate)) break;
-    candidate = (candidate as { data: unknown }).data;
+    candidate = record.data;
   }
-  // Surfaces a genuine shape mismatch (a fourth-level nest, a differently
-  // named key, etc.) in the console instead of silently rendering as if the
-  // backend had returned zero rows.
   if (payload !== undefined) {
     console.warn("[unwrapArray] no array found in payload", payload);
   }

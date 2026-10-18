@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import type { IListNotificationsParams, INotification, IUpdatePreferencesRequest } from "@/interface";
 import { queryKeys } from "@/lib";
 import {
   getNotificationPreferencesRequest,
@@ -11,26 +12,22 @@ import {
   readNotificationRequest,
   updateNotificationPreferencesRequest,
 } from "@/services/notifications.service";
-import type { IListNotificationsParams, IUpdatePreferencesRequest } from "@/interface";
 
-/** Reads user in-app notifications with optional severity filter. */
 export function useNotificationsQuery(params: IListNotificationsParams = {}) {
-  return useQuery({
+  return useQuery<INotification[]>({
     queryKey: queryKeys.notifications.list(params as Record<string, unknown>),
     queryFn: () => listNotificationsRequest(params),
   });
 }
 
-/** Reads unread notifications count for header bell badge and alerts. */
 export function useUnreadNotificationsCountQuery() {
-  return useQuery({
+  return useQuery<{ count: number }>({
     queryKey: queryKeys.notifications.unreadCount(),
     queryFn: () => getUnreadNotificationsCountRequest(),
     refetchInterval: 30000,
   });
 }
 
-/** Marks all unread notifications as read. */
 export function useReadAllNotificationsMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -41,7 +38,6 @@ export function useReadAllNotificationsMutation() {
   });
 }
 
-/** Marks a specific notification as read. */
 export function useReadNotificationMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -52,7 +48,6 @@ export function useReadNotificationMutation() {
   });
 }
 
-/** Reads notification delivery channel preferences. */
 export function useNotificationPreferencesQuery() {
   return useQuery({
     queryKey: queryKeys.notifications.preferences(),
@@ -60,7 +55,6 @@ export function useNotificationPreferencesQuery() {
   });
 }
 
-/** Updates user notification delivery preferences per category. */
 export function useUpdateNotificationPreferencesMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -70,3 +64,4 @@ export function useUpdateNotificationPreferencesMutation() {
     },
   });
 }
+
