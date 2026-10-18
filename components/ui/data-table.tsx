@@ -133,7 +133,7 @@ export function DataTable<T extends Record<string, any>>({
       return data;
     }
 
-    let items = [...data];
+    const items = [...data];
 
     // Client-side sort
     if (sortKey && sortDirection) {
