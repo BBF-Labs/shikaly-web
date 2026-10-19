@@ -21,6 +21,7 @@ import {
 } from "@/hooks/use-settings";
 import { useProfileQuery } from "@/hooks/use-profile";
 import {
+  useCancelSubscriptionDowngradeMutation,
   useChangeSubscriptionPlanMutation,
   useCurrentSubscriptionPlanQuery,
   useSubscriptionInvoicesQuery,
@@ -49,6 +50,7 @@ export default function SettingsPage() {
   const currentSubscription = useCurrentSubscriptionPlanQuery(businessId || undefined);
   const invoicesQuery = useSubscriptionInvoicesQuery(businessId || undefined);
   const changePlanMutation = useChangeSubscriptionPlanMutation();
+  const cancelDowngradeMutation = useCancelSubscriptionDowngradeMutation();
   const branchesQuery = useBranchesQuery(businessId || "");
   const locationsQuery = useStockLocationsQuery({ active_only: true });
   const devicesQuery = useSyncDevicesQuery();
@@ -118,6 +120,15 @@ export default function SettingsPage() {
     }
   };
 
+  const handleCancelDowngrade = async () => {
+    try {
+      await cancelDowngradeMutation.mutateAsync(businessId || undefined);
+      toast.success("Scheduled plan downgrade has been cancelled.");
+    } catch (error) {
+      toast.error(describeRequestError(error));
+    }
+  };
+
   const profileQuery = useProfileQuery(true);
 
   const handleChangePlan = async (planCode: string, targetPlan?: ISubscriptionPlan) => {
@@ -125,6 +136,29 @@ export default function SettingsPage() {
     const planCurrency = membership?.currency || "GHS";
     const price = plan ? getPlanPrice(plan, planCurrency) : null;
     const isPaid = (price?.price_minor ?? 0) > 0;
+
+    const currentPlan = subscriptionPlans.data?.find(
+      (p) => p.code === currentSubscription.data?.plan_code,
+    );
+    const currentRank = currentPlan?.tier_rank ?? 0;
+    const targetRank = plan?.tier_rank ?? 0;
+    const isDowngrade = targetRank < currentRank;
+
+    if (isDowngrade) {
+      try {
+        const res = (await changePlanMutation.mutateAsync({
+          business_id: businessId || undefined,
+          plan_code: planCode,
+        })) as { message?: string } | undefined;
+        toast.success(
+          res?.message ||
+            `Your plan will be downgraded to ${plan?.name ?? planCode.toUpperCase()} at the end of your billing cycle.`,
+        );
+      } catch (error) {
+        toast.error(describeRequestError(error));
+      }
+      return;
+    }
 
     if (!isPaid) {
       try {
@@ -246,6 +280,8 @@ export default function SettingsPage() {
       }}
       onChangePlan={handleChangePlan}
       isChangingPlan={changePlanMutation.isPending}
+      onCancelDowngrade={handleCancelDowngrade}
+      isCancellingDowngrade={cancelDowngradeMutation.isPending}
       notificationPreferences={notifPrefsQuery.data}
       onUpdateNotificationPreferences={async (data: IUpdatePreferencesRequest) => {
         try {

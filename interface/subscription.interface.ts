@@ -44,6 +44,7 @@ export interface ISubscriptionPlan {
   id: string;
   code: string;
   name: string;
+  tier_rank?: number;
   billing_cycle: string;
   active: boolean;
   branches_limit: number;
@@ -58,8 +59,12 @@ export interface ICurrentSubscription {
   id: string;
   business_id: string;
   plan_code: string;
+  tier_rank?: number;
   status: string;
   current_period_end?: string | null;
+  pending_downgrade_plan_code?: string | null;
+  downgrade_effective_at?: string | null;
+  is_downgrade_pending?: boolean;
   branches_limit: number;
   devices_limit: number;
   grace_period_days: number;

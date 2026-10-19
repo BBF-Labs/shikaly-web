@@ -249,6 +249,7 @@ export const SUBSCRIPTION_ENDPOINTS = {
   currentPlan: "/v1/subscriptions/plan",
   checkEntitlement: "/v1/subscriptions/entitlements/check",
   changePlan: "/v1/subscriptions/change-plan",
+  cancelDowngrade: "/v1/subscriptions/cancel-downgrade",
   invoices: "/v1/subscriptions/invoices",
 } as const;
 

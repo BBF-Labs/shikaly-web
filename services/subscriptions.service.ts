@@ -34,9 +34,16 @@ export async function checkSubscriptionEntitlementRequest(
   return res.data.data;
 }
 
-/** `POST /v1/subscriptions/change-plan` — upgrades or downgrades the business tier. */
 export async function changeSubscriptionPlanRequest(data: IChangePlanRequest): Promise<unknown> {
   const res = await Axios.post<IApiEnvelope<unknown>>(SUBSCRIPTION_ENDPOINTS.changePlan, data);
+  return res.data.data;
+}
+
+export async function cancelSubscriptionDowngradeRequest(businessId?: string): Promise<unknown> {
+  const res = await Axios.post<IApiEnvelope<unknown>>(
+    SUBSCRIPTION_ENDPOINTS.cancelDowngrade,
+    businessId ? { business_id: businessId } : {},
+  );
   return res.data.data;
 }
 
