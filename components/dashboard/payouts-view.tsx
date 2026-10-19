@@ -26,7 +26,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cn, formatGHS } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export interface PayoutRecord {
   id: string;
@@ -73,6 +74,7 @@ export function PayoutsView({
   onSaveAccount,
   isSavingAccount = false,
 }: PayoutsViewProps) {
+  const { format: formatPrice } = useBusinessCurrency();
   const [historyFilter, setHistoryFilter] = useState<TFilterOption>("All");
   const [payoutType, setPayoutType] = useState<"bank" | "momo">(
     settlementAccount?.method === "bank" ? "bank" : "momo",
@@ -248,7 +250,7 @@ export function PayoutsView({
               </span>
             </div>
             <div className="font-heading text-5xl md:text-6xl font-extrabold tracking-tight my-7 text-white">
-              {formatGHS(readyToWithdrawMinor)}
+              {formatPrice(readyToWithdrawMinor)}
             </div>
           </div>
 
@@ -287,7 +289,7 @@ export function PayoutsView({
               <span>Coming from sales</span>
             </div>
             <div className="font-heading text-2xl font-extrabold text-charcoal dark:text-foreground">
-              {formatGHS(comingFromSalesMinor)}
+              {formatPrice(comingFromSalesMinor)}
             </div>
             <div className="text-xs text-stone/80 dark:text-muted-foreground mt-1">
               Settles next working day.
@@ -299,7 +301,7 @@ export function PayoutsView({
               <span>Being sent to you</span>
             </div>
             <div className="font-heading text-2xl font-extrabold text-charcoal dark:text-foreground">
-              {formatGHS(beingSentMinor)}
+              {formatPrice(beingSentMinor)}
             </div>
           </Card>
           <Card variant="interactive" className="p-5">
@@ -308,7 +310,7 @@ export function PayoutsView({
               <span>Earned all time</span>
             </div>
             <div className="font-heading text-2xl font-extrabold text-charcoal dark:text-foreground">
-              {formatGHS(earnedAllTimeMinor)}
+              {formatPrice(earnedAllTimeMinor)}
             </div>
             <div className="text-xs text-stone/80 dark:text-muted-foreground mt-1">
               Includes cash and manual MoMo.

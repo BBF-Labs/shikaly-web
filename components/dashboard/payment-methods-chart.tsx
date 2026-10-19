@@ -2,7 +2,8 @@
 
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
-import { cn, formatGHS } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export interface IPaymentMethodBreakdown {
   name: string;
@@ -21,6 +22,7 @@ export function PaymentMethodsChart({
   title = "Payment methods",
   className,
 }: PaymentMethodsChartProps) {
+  const { format: formatPrice } = useBusinessCurrency();
   const totalMinor = methods.reduce((acc, m) => acc + m.amountMinor, 0);
 
   return (
@@ -44,7 +46,7 @@ export function PaymentMethodsChart({
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Tooltip
-                formatter={(val) => [formatGHS(Number(val) || 0), "Total"]}
+                formatter={(val) => [formatPrice(Number(val) || 0), "Total"]}
                 contentStyle={{
                   backgroundColor: "#fff",
                   borderRadius: "12px",
@@ -86,7 +88,7 @@ export function PaymentMethodsChart({
               />
               <span className="font-medium text-charcoal">{method.name}</span>
               <span className="ml-auto font-semibold text-charcoal tabular-nums">
-                {formatGHS(method.amountMinor)}
+                {formatPrice(method.amountMinor)}
               </span>
               <span className="w-10 text-right text-xs font-medium text-stone tabular-nums">
                 {percentage}%

@@ -44,6 +44,7 @@ import { type NotificationItem, NotificationsPopover } from "./notifications-pop
 import { SidebarAccount } from "./sidebar-account";
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
+import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 
 const ROLE_LABELS: Record<TMembershipRole, string> = {
   owner: "Owner",
@@ -59,6 +60,8 @@ interface NavItem {
   /** Only built pages get one; the rest are announced as coming soon. */
   href?: string;
   allowedRoles?: TMembershipRole[];
+  /** Hidden unless the business type has this capability (`reference/business-types`). */
+  requiresCapability?: string;
 }
 
 const HOME_NAV_ITEM: NavItem = {
@@ -449,17 +452,20 @@ function SidebarPanel({
   const { sidebarShell, navItemsStyle, sidebarCollapsed } = useAppearance();
   const [expandedCategory, setExpandedCategory] = useState<string | null>("Sell");
 
+  const { has } = useBusinessCapabilities();
+  const isVisible = (item: NavItem) =>
+    (!item.allowedRoles || item.allowedRoles.includes(currentRole)) &&
+    (!item.requiresCapability || has(item.requiresCapability));
+
   const visibleGroups = NAV_GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter(
-      (item) => !item.allowedRoles || item.allowedRoles.includes(currentRole),
-    ),
+    items: group.items.filter(isVisible),
   })).filter((group) => group.items.length > 0);
 
   const flatNavItems: NavItem[] = [
     HOME_NAV_ITEM,
     ...NAV_GROUPS.flatMap((group) => group.items),
-  ].filter((item) => !item.allowedRoles || item.allowedRoles.includes(currentRole));
+  ].filter(isVisible);
 
   const handleToggleCategory = (label: string) => {
     setExpandedCategory((prev) => (prev === label ? null : label));

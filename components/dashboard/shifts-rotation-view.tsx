@@ -26,7 +26,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ROUTES } from "@/lib";
-import { cn, parseVariance } from "@/lib/utils";
+import { cn, describeVariance } from "@/lib/utils";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 interface ShiftRecord {
   id: string;
@@ -35,10 +36,10 @@ interface ShiftRecord {
   tillName: string;
   openedAt: string;
   closedAt: string | null;
-  openingFloat: string;
-  expectedCash: string;
-  countedCash: string | null;
-  variance: string | null;
+  openingFloatMinor: number;
+  expectedCashMinor: number;
+  countedCashMinor: number | null;
+  varianceMinor: number | null;
   status: "open" | "reviewed" | "pending_review";
 }
 
@@ -51,6 +52,7 @@ export function ShiftsRotationView({
   shifts: shiftsProp = [],
   className,
 }: ShiftsRotationViewProps) {
+  const { format: formatPrice, formatSigned } = useBusinessCurrency();
   const [shifts, setShifts] = useState<ShiftRecord[]>(shiftsProp);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -94,16 +96,9 @@ export function ShiftsRotationView({
   const activeShiftsCount = shifts.filter((s) => s.status === "open").length;
   const pendingAuditCount = shifts.filter((s) => s.status === "pending_review").length;
   const reconciledTodayCount = shifts.filter((s) => s.status === "reviewed").length;
-  const totalFloat = shifts.reduce((sum, s) => {
-    const num = parseFloat(s.openingFloat.replace(/[^0-9.]/g, ""));
-    return sum + (isNaN(num) ? 0 : num);
-  }, 0);
+  const totalFloatMinor = shifts.reduce((sum, s) => sum + s.openingFloatMinor, 0);
   const branchCoverageCount = new Set(shifts.map((s) => s.branch).filter(Boolean)).size;
-  const totalVariance = shifts.reduce((sum, s) => {
-    if (!s.variance) return sum;
-    const num = parseFloat(s.variance.replace(/[^0-9.-]/g, ""));
-    return sum + (isNaN(num) ? 0 : num);
-  }, 0);
+  const totalVarianceMinor = shifts.reduce((sum, s) => sum + (s.varianceMinor ?? 0), 0);
 
   return (
     <div className={cn("flex flex-col gap-6 w-full", className)}>
@@ -145,7 +140,7 @@ export function ShiftsRotationView({
           <div className="mt-4 flex items-center gap-1.5">
             <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-mint text-mint-ink">
               <Clock className="size-3.5" aria-hidden="true" />
-              GHS {totalFloat.toFixed(2)} float handled
+              {formatPrice(totalFloatMinor)} float handled
             </span>
           </div>
         </div>
@@ -175,11 +170,7 @@ export function ShiftsRotationView({
               Variance to Audit
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              {totalVariance !== 0
-                ? totalVariance < 0
-                  ? `-GHS ${Math.abs(totalVariance).toFixed(2)}`
-                  : `+GHS ${totalVariance.toFixed(2)}`
-                : "GHS 0.00"}
+              {formatSigned(totalVarianceMinor)}
             </div>
           </div>
           <div className="mt-4 flex items-center gap-1.5">
@@ -328,14 +319,14 @@ export function ShiftsRotationView({
                     </td>
                     <td className="text-xs text-ink font-medium">{shift.tillName}</td>
                     <td className="mono text-xs text-muted">{shift.openedAt}</td>
-                    <td className="mono text-xs text-muted">{shift.openingFloat}</td>
-                    <td className="mono text-xs font-semibold text-ink">{shift.expectedCash}</td>
+                    <td className="mono text-xs text-muted">{formatPrice(shift.openingFloatMinor)}</td>
+                    <td className="mono text-xs font-semibold text-ink">{formatPrice(shift.expectedCashMinor)}</td>
                     <td className="mono text-xs text-ink">
-                      {shift.countedCash ? shift.countedCash : <span className="text-muted italic">In drawer</span>}
+                      {shift.countedCashMinor != null ? formatPrice(shift.countedCashMinor) : <span className="text-muted italic">In drawer</span>}
                     </td>
                     <td>
                       {(() => {
-                        const parsed = parseVariance(shift.variance);
+                        const parsed = describeVariance(shift.varianceMinor);
                         if (!parsed) {
                           return <span className="text-muted text-xs">—</span>;
                         }
@@ -349,13 +340,13 @@ export function ShiftsRotationView({
                         if (parsed.isNegative) {
                           return (
                             <span className="mono font-bold text-xs text-red-600 dark:text-red-400">
-                              {parsed.text}
+                              {formatSigned(parsed.minor)}
                             </span>
                           );
                         }
                         return (
                           <span className="mono font-bold text-xs text-emerald-600 dark:text-emerald-400">
-                            {parsed.text}
+                            {formatSigned(parsed.minor)}
                           </span>
                         );
                       })()}
@@ -436,26 +427,25 @@ export function ShiftsRotationView({
                 <div className="p-3 flex justify-between items-center bg-card">
                   <span className="font-medium text-stone dark:text-muted-foreground">Opening Float</span>
                   <span className="font-mono font-bold text-charcoal dark:text-foreground">
-                    {selectedShift.openingFloat}
+                    {formatPrice(selectedShift.openingFloatMinor)}
                   </span>
                 </div>
                 <div className="p-3 flex justify-between items-center bg-card">
                   <span className="font-medium text-stone dark:text-muted-foreground">Expected Cash Sales</span>
                   <span className="font-mono font-bold text-charcoal dark:text-foreground">
-                    {selectedShift.expectedCash}
+                    {formatPrice(selectedShift.expectedCashMinor)}
                   </span>
                 </div>
                 <div className="p-3 flex justify-between items-center bg-card">
                   <span className="font-medium text-stone dark:text-muted-foreground">Blind Counted Cash</span>
                   <span className="font-mono font-bold text-charcoal dark:text-foreground">
-                    {selectedShift.countedCash ?? "In progress"}
+                    {selectedShift.countedCashMinor != null ? formatPrice(selectedShift.countedCashMinor) : "In progress"}
                   </span>
                 </div>
                 {(() => {
-                  const parsed = parseVariance(selectedShift.variance);
+                  const parsed = describeVariance(selectedShift.varianceMinor);
                   const isNegative = parsed?.isNegative ?? false;
-                  const shortAmount = parsed ? parsed.text.replace(/^[+-]?GHS\s*/, "GHS ") : "GHS 0.00";
-
+                  
                   return (
                     <>
                       <div className="p-3 flex justify-between items-center bg-sand/20 dark:bg-muted/20">
@@ -468,7 +458,7 @@ export function ShiftsRotationView({
                               : "text-forest dark:text-mint",
                           )}
                         >
-                          {parsed?.text ?? selectedShift.variance ?? "Pending close"}
+                          {parsed ? formatSigned(parsed.minor) : "Pending close"}
                         </span>
                       </div>
                     </>
@@ -477,9 +467,9 @@ export function ShiftsRotationView({
               </Card>
 
               {(() => {
-                const parsed = parseVariance(selectedShift.variance);
+                const parsed = describeVariance(selectedShift.varianceMinor);
                 if (!parsed?.isNegative) return null;
-                const shortAmount = parsed.text.replace(/^[+-]?GHS\s*/, "GHS ");
+                const shortAmount = formatPrice(Math.abs(parsed.minor));
 
                 return (
                   <AlertBanner

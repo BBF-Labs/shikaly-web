@@ -13,13 +13,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 export interface ILowStockItem {
   id: string;
@@ -38,13 +31,6 @@ export interface RestockDialogProps {
   onSubmit: (itemId: string, quantity: number, supplier: string, note: string) => void;
 }
 
-const SUPPLIERS = [
-  "Ernest Chemists Ltd",
-  "Tobinco Pharmaceuticals",
-  "Kinapharma Ghana",
-  "Unichem Ghana",
-];
-
 export function RestockDialog({
   item,
   open,
@@ -52,7 +38,7 @@ export function RestockDialog({
   onSubmit,
 }: RestockDialogProps) {
   const [quantity, setQuantity] = useState<number>(item ? item.reorderAt * 2 : 20);
-  const [supplier, setSupplier] = useState<string>(SUPPLIERS[0]);
+  const [supplier, setSupplier] = useState<string>("");
   const [note, setNote] = useState<string>("");
 
   if (!item) return null;
@@ -96,21 +82,13 @@ export function RestockDialog({
               <label htmlFor="restock-supplier" className="block text-xs font-bold text-ink mb-1.5">
                 Supplier
               </label>
-              <Select
+              <Input
+                id="restock-supplier"
+                type="text"
+                placeholder="Supplier name"
                 value={supplier}
-                onValueChange={(val) => val && setSupplier(val as string)}
-              >
-                <SelectTrigger id="restock-supplier" size="default">
-                  <SelectValue placeholder="Select supplier" />
-                </SelectTrigger>
-                <SelectContent>
-                  {SUPPLIERS.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {s}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                onChange={(e) => setSupplier(e.target.value)}
+              />
             </div>
           </div>
 

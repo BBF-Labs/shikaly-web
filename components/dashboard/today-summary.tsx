@@ -1,7 +1,8 @@
 import { Banknote, ReceiptText, Smartphone, TrendingUp, type LucideIcon } from "lucide-react";
 
 import { Eyebrow } from "@/components/auth";
-import { cn, formatGHS } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 /** Today's takings for the branch (or business) in view. Amounts in pesewas. */
 export interface ITodaySummary {
@@ -20,11 +21,12 @@ export interface TodaySummaryProps {
 
 /** The TODAY tiles, with a friendly nudge while nothing has been sold yet. */
 export function TodaySummary({ summary, scopeLabel, className }: TodaySummaryProps) {
+  const { format: formatPrice } = useBusinessCurrency();
   const tiles: { label: string; value: string; icon: LucideIcon; hint: string }[] = [
-    { label: "Sales", value: formatGHS(summary.salesMinor), icon: TrendingUp, hint: "Total takings" },
+    { label: "Sales", value: formatPrice(summary.salesMinor), icon: TrendingUp, hint: "Total takings" },
     { label: "Orders", value: String(summary.orders), icon: ReceiptText, hint: "Receipts issued" },
-    { label: "Cash", value: formatGHS(summary.cashMinor), icon: Banknote, hint: "In the drawer" },
-    { label: "MoMo", value: formatGHS(summary.momoMinor), icon: Smartphone, hint: "Confirmed manually" },
+    { label: "Cash", value: formatPrice(summary.cashMinor), icon: Banknote, hint: "In the drawer" },
+    { label: "MoMo", value: formatPrice(summary.momoMinor), icon: Smartphone, hint: "Confirmed manually" },
   ];
   const empty = summary.orders === 0;
 

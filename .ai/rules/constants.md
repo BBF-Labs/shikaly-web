@@ -58,9 +58,19 @@ never declares its own copy.
   *pending* values passes `fallback`/`pending`; it doesn't write its own regex. Teach a new status word by
   extending the shared pattern (and `tests/unit/status-variant.test.ts`), not by forking. A free-text
   field that reads like a status (a field visit's `outcome`) goes through the same function.
-- **Money:** `CEDI_SYMBOL` / `CEDI_CODE`, `cediAmountFormatter` (bare 2-dp number, unit stated in the
-  column header) and `formatGHS(amountMinor)` (minor units, "GHS 1,234.50"). No
-  `Intl.NumberFormat("en-GH")` and no hardcoded "GHS"/"₵" outside `lib/utils.ts`.
+- **Money:** `lib/money.ts`: `formatMoney(minor, currency, exponent?)` (`Intl.NumberFormat`, narrow
+  symbol, e.g. "GH₵1,234.50"), `formatMoneyAmount` (bare number for a column whose header states the
+  unit), `formatSignedMoney`, `parseMoney(text, currency)` and `currencyExponent`. In a component use
+  `useBusinessCurrency()` (`{ currency, exponent, format, formatAmount, formatSigned, parse }`): it
+  reads the business currency and the `ref_currencies` exponent. There is no `"GHS"` fallback: while the
+  currency is unknown `format` renders `—`. No hand-written symbol maps, no `/ 100`, no hardcoded
+  "GHS"/"₵" outside `lib/money.ts`, the landing page's marketing copy and the plan add-on price list.
+  Currency-specific data with no API source yet (`GHS_DENOMINATIONS`, the note ladder in
+  `lib/pos-cart.ts`, `USD_EXCHANGE_BENCHMARKS`) is commented as such.
+- **Reference data:** business types, units, tax codes, banks, mobile-money networks, currencies and
+  countries come from `reference/*` through `useReferenceData` / the `use-reference` hooks. Never add
+  a hardcoded list of them; a UI that only exists for some business types asks
+  `useBusinessCapabilities().has("batch_expiry")` (and so on) and renders the generic UI for an empty list.
 - **Dates:** `formatDate` ("15 Sep 2026") and `formatDateTime` ("15 Sep 2026, 14:30"), both `en-GB`,
   both `""` for a missing or unparseable value. A stand-in is the caller's:
   `formatDateTime(v) || "Not closed"`. No `Intl.DateTimeFormat`/`toLocaleDateString` in a component or

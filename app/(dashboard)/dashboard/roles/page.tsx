@@ -70,7 +70,7 @@ export const INITIAL_ROLES: RoleRecord[] = [
     isSystem: true,
     userCount: 0,
     permissions: ["*"],
-    capabilitiesPreview: ["Multi-Branch Mgmt", "Staff Allocation", "FEFO Inventory", "Sales Reports"],
+    capabilitiesPreview: ["Multi-Branch Mgmt", "Staff Allocation", "Inventory Control", "Sales Reports"],
   },
   {
     id: "role-manager",
@@ -106,7 +106,7 @@ export const INITIAL_ROLES: RoleRecord[] = [
   {
     id: "role-stock-clerk",
     name: "Stock Clerk",
-    description: "Receiving clerk handling supplier deliveries, batch expiries, and barcode printing.",
+    description: "Receiving clerk handling supplier deliveries, stock counts, and barcode printing.",
     scope: "branch",
     isSystem: true,
     userCount: 0,

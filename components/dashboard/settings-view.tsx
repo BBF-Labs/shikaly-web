@@ -37,6 +37,9 @@ import type {
   IAuditChainVerification,
   IAuditEntry,
   IBusinessMembership,
+  IBusinessType,
+  ITaxCode,
+  IUpdateBusinessRequest,
   IBusinessSettings,
   ICurrentSubscription,
   ISubscriptionInvoice,
@@ -74,8 +77,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PlanCard } from "@/components/landing";
-import { FALLBACK_SUBSCRIPTION_PLANS, formatPlanPrice, getPlanPrice, ROUTES } from "@/lib";
-import { cn, formatDate, formatMinorCurrency, formatReferenceCode } from "@/lib/utils";
+import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
+import { ADD_ON_PRICES_MINOR, ADD_ON_PRICE_CURRENCY, FALLBACK_SUBSCRIPTION_PLANS, formatPlanPrice, getPlanPrice, ROUTES, summarizeTaxCodes, formatMoney } from "@/lib";
+import { cn, formatDate, formatReferenceCode } from "@/lib/utils";
 
 export type TSettingsTab = "biz" | "dev" | "audit" | "plans" | "notif";
 
@@ -94,6 +98,9 @@ export interface SettingsViewProps {
   isLoading?: boolean;
   onSave?: () => void;
   onSaveSettings?: (settings: IBusinessSettings) => Promise<unknown> | void;
+  businessTypes?: IBusinessType[];
+  taxCodes?: ITaxCode[];
+  onUpdateBusiness?: (body: IUpdateBusinessRequest) => Promise<unknown> | void;
   auditVerification?: IAuditChainVerification | null;
   auditLogs?: IAuditEntry[];
   isVerifyingAudit?: boolean;
@@ -119,6 +126,9 @@ export interface SettingsViewProps {
   onUpdateNotificationPreferences?: (data: IUpdatePreferencesRequest) => Promise<unknown> | void;
 }
 
+const NO_BUSINESS_TYPES: IBusinessType[] = [];
+const NO_TAX_CODES: ITaxCode[] = [];
+
 export function SettingsView({
   role = "owner",
   initialTab = "biz",
@@ -126,6 +136,9 @@ export function SettingsView({
   settings,
   onSave,
   onSaveSettings,
+  onUpdateBusiness,
+  businessTypes = NO_BUSINESS_TYPES,
+  taxCodes = NO_TAX_CODES,
   auditVerification,
   auditLogs = [],
   isVerifyingAudit = false,
@@ -148,6 +161,8 @@ export function SettingsView({
   notificationPreferences,
   onUpdateNotificationPreferences,
 }: SettingsViewProps) {
+  const { has } = useBusinessCapabilities();
+  const taxSummary = summarizeTaxCodes(taxCodes);
   const [activeTab, setActiveTab] = useState<TSettingsTab>(initialTab);
   const [invoicesModalOpen, setInvoicesModalOpen] = useState(false);
   const [deviceToRevoke, setDeviceToRevoke] = useState<string | null>(null);
@@ -167,8 +182,8 @@ export function SettingsView({
     },
     {
       type: "inventory.low_stock",
-      label: "Stock & Expiry Warnings",
-      description: "Alerts when items hit reorder threshold or approach expiry date.",
+      label: "Stock Warnings",
+      description: "Alerts when items hit reorder threshold.",
       channels: ["in_app", "email", "sms"],
     },
     {
@@ -223,7 +238,7 @@ export function SettingsView({
   // Business General Form State
   const [businessName, setBusinessName] = useState(business?.name ?? "");
   const [businessCode, setBusinessCode] = useState(business?.business_code ?? "");
-  const [category, setCategory] = useState(business?.category ?? "Retail Store");
+  const [category, setCategory] = useState(business?.category ?? "");
 
   useEffect(() => {
     if (business?.name) setBusinessName(business.name);
@@ -240,16 +255,19 @@ export function SettingsView({
 
   // Controls
   const [expiredOverride, setExpiredOverride] = useState(true);
-  const [offlineRefundCap, setOfflineRefundCap] = useState("GHS 0.00");
+  const [offlineRefundCap, setOfflineRefundCap] = useState("0.00");
   const [discountCap, setDiscountCap] = useState("10%");
 
   // Plan Management State
-  const currency = business?.currency ?? "GHS";
+  const currency = business?.currency ?? "";
   const [targetPlan, setTargetPlan] = useState<ISubscriptionPlan | null>(null);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const displayPlans = plans && plans.length > 0 ? plans : FALLBACK_SUBSCRIPTION_PLANS;
 
   const handleSave = () => {
+    if (business && category && category !== business.category) {
+      void onUpdateBusiness?.({ category });
+    }
     onSaveSettings?.({
       ...settings,
       receipt_header_text: businessName,
@@ -369,12 +387,16 @@ export function SettingsView({
                     onValueChange={(val) => val && setCategory(val as string)}
                   >
                     <SelectTrigger className="mt-1.5">
-                      <SelectValue placeholder="Select category" />
+                      <SelectValue placeholder="Select category">
+                        {businessTypes.find((type) => type.code === category)?.name}
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Pharmacy / Chemist">Pharmacy / Chemist</SelectItem>
-                      <SelectItem value="Mini-mart / Supermarket">Mini-mart / Supermarket</SelectItem>
-                      <SelectItem value="Retail Store">Retail Store</SelectItem>
+                      {businessTypes.map((type) => (
+                        <SelectItem key={type.code} value={type.code}>
+                          {type.name}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -405,7 +427,7 @@ export function SettingsView({
                 <span>Tax &amp; receipts</span>
               </h2>
               <p className="mt-1 text-xs text-charcoal-muted">
-                Statutory taxes print as separate lines on every receipt according to GRA rules.
+                Statutory taxes print as separate lines on every receipt according to your country's tax rules.
               </p>
             </div>
             <Card className="flex flex-col divide-y divide-charcoal/10 p-6">
@@ -413,7 +435,7 @@ export function SettingsView({
               <div className="flex items-center justify-between py-3 first:pt-0">
                 <div>
                   <p className="text-sm font-bold text-charcoal">VAT registered</p>
-                  <p className="text-xs text-charcoal-muted">Applies VAT 15%, NHIL 2.5%, GETFund 2.5%</p>
+                  <p className="text-xs text-charcoal-muted">{taxSummary ? `Applies ${taxSummary}` : "Applies your statutory taxes"}</p>
                 </div>
                 <button
                   type="button"
@@ -490,27 +512,29 @@ export function SettingsView({
               <p className="mt-1 text-xs text-charcoal-muted">What actions require a manager PIN at the till.</p>
             </div>
             <Card className="flex flex-col divide-y divide-charcoal/10 p-6">
-              <div className="flex items-center justify-between py-3 first:pt-0">
-                <div>
-                  <p className="text-sm font-bold text-charcoal">Sell expired items with override</p>
-                  <p className="text-xs text-charcoal-muted">Requires Manager PIN plus recorded clinical reason</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setExpiredOverride(!expiredOverride)}
-                  className={cn(
-                    "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                    expiredOverride ? "bg-forest" : "bg-sand-hover",
-                  )}
-                >
-                  <span
+              {has("expiry_block") && (
+                <div className="flex items-center justify-between py-3 first:pt-0">
+                  <div>
+                    <p className="text-sm font-bold text-charcoal">Sell expired items with override</p>
+                    <p className="text-xs text-charcoal-muted">Requires Manager PIN plus a recorded reason</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setExpiredOverride(!expiredOverride)}
                     className={cn(
-                      "pointer-events-none inline-block size-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
-                      expiredOverride ? "translate-x-5" : "translate-x-0",
+                      "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
+                      expiredOverride ? "bg-forest" : "bg-sand-hover",
                     )}
-                  />
-                </button>
-              </div>
+                  >
+                    <span
+                      className={cn(
+                        "pointer-events-none inline-block size-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                        expiredOverride ? "translate-x-5" : "translate-x-0",
+                      )}
+                    />
+                  </button>
+                </div>
+              )}
 
               <div className="flex items-center justify-between py-3">
                 <div>
@@ -1102,7 +1126,7 @@ export function SettingsView({
                   </p>
                 </div>
                 <div className="mt-3 pt-2 border-t border-border flex items-baseline justify-between text-xs">
-                  <span className="font-extrabold text-forest dark:text-mint">GH₵ 250</span>
+                  <span className="font-extrabold text-forest dark:text-mint">{formatMoney(ADD_ON_PRICES_MINOR.extraBranch, ADD_ON_PRICE_CURRENCY)}</span>
                   <span className="text-[10px] text-charcoal-muted">/ month</span>
                 </div>
               </Card>
@@ -1119,7 +1143,7 @@ export function SettingsView({
                   </p>
                 </div>
                 <div className="mt-3 pt-2 border-t border-border flex items-baseline justify-between text-xs">
-                  <span className="font-extrabold text-forest dark:text-mint">GH₵ 100</span>
+                  <span className="font-extrabold text-forest dark:text-mint">{formatMoney(ADD_ON_PRICES_MINOR.extraTill, ADD_ON_PRICE_CURRENCY)}</span>
                   <span className="text-[10px] text-charcoal-muted">/ month</span>
                 </div>
               </Card>
@@ -1136,7 +1160,7 @@ export function SettingsView({
                   </p>
                 </div>
                 <div className="mt-3 pt-2 border-t border-border flex items-baseline justify-between text-xs">
-                  <span className="font-extrabold text-forest dark:text-mint">GH₵ 120</span>
+                  <span className="font-extrabold text-forest dark:text-mint">{formatMoney(ADD_ON_PRICES_MINOR.warehouse, ADD_ON_PRICE_CURRENCY)}</span>
                   <span className="text-[10px] text-charcoal-muted">/ month</span>
                 </div>
               </Card>
@@ -1153,7 +1177,7 @@ export function SettingsView({
                   </p>
                 </div>
                 <div className="mt-3 pt-2 border-t border-border flex items-baseline justify-between text-xs">
-                  <span className="font-extrabold text-forest dark:text-mint">GH₵ 450</span>
+                  <span className="font-extrabold text-forest dark:text-mint">{formatMoney(ADD_ON_PRICES_MINOR.whatsappBot, ADD_ON_PRICE_CURRENCY)}</span>
                   <span className="text-[10px] text-charcoal-muted">/ month</span>
                 </div>
               </Card>
@@ -1289,8 +1313,14 @@ export function SettingsView({
                   {notifRows.map((row) => (
                     <TableRow key={row.type} className="hover:bg-sand/15 dark:hover:bg-muted/20 transition-colors">
                       <TableCell className="px-5 py-3.5 whitespace-normal">
-                        <div className="font-semibold text-charcoal dark:text-foreground">{row.label}</div>
-                        <div className="text-xs text-stone dark:text-muted-foreground mt-0.5">{row.description}</div>
+                        <div className="font-semibold text-charcoal dark:text-foreground">
+                          {row.type === "inventory.low_stock" && has("batch_expiry") ? "Stock & Expiry Warnings" : row.label}
+                        </div>
+                        <div className="text-xs text-stone dark:text-muted-foreground mt-0.5">
+                          {row.type === "inventory.low_stock" && has("batch_expiry")
+                            ? "Alerts when items hit reorder threshold or approach expiry date."
+                            : row.description}
+                        </div>
                       </TableCell>
                       {(["in_app", "sms", "email", "whatsapp"] as const).map((channel) => {
                         const enabled = row.channels.includes(channel);
@@ -1359,7 +1389,7 @@ export function SettingsView({
                         {inv.period_start ? formatDate(inv.period_start) : "—"} &ndash; {inv.period_end ? formatDate(inv.period_end) : "—"}
                       </td>
                       <td className="px-3 py-2.5 font-bold font-mono">
-                        {formatMinorCurrency(inv.amount_minor, inv.currency || "GHS")}
+                        {formatMoney(inv.amount_minor, inv.currency || currency)}
                       </td>
                       <td className="px-3 py-2.5">
                         <Badge variant={inv.status === "paid" ? "success" : "secondary"} className="text-[10px] uppercase">

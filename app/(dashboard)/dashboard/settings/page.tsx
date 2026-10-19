@@ -28,7 +28,8 @@ import {
   useSubscriptionPlansQuery,
 } from "@/hooks/use-subscriptions";
 import { useRevokeSyncDeviceMutation, useSyncDevicesQuery } from "@/hooks/use-sync";
-import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
+import { useBusinessTypesQuery, useTaxCodesQuery } from "@/hooks/use-reference";
+import { useBranchesQuery, useBusinessesQuery, useUpdateBusinessMutation } from "@/hooks/use-tenancy";
 import type { IBusinessSettings, ISubscriptionPlan, IUpdatePreferencesRequest } from "@/interface";
 import { describeRequestError, formatDayISO, getPlanPrice, launchPaystackPopup, useScopeStore } from "@/lib";
 
@@ -40,6 +41,9 @@ export default function SettingsPage() {
 
   const settingsQuery = useBusinessSettingsQuery(businessId || undefined);
   const updateSettingsMutation = useUpdateBusinessSettingsMutation();
+  const updateBusinessMutation = useUpdateBusinessMutation();
+  const businessTypes = useBusinessTypesQuery();
+  const taxCodes = useTaxCodesQuery(membership?.country_code ?? undefined);
 
   const auditVerifyQuery = useAuditVerifyQuery(!!businessId);
   const auditLogsQuery = useAuditLogsQuery({ per_page: 25 }, !!businessId);
@@ -133,7 +137,7 @@ export default function SettingsPage() {
 
   const handleChangePlan = async (planCode: string, targetPlan?: ISubscriptionPlan) => {
     const plan = targetPlan || subscriptionPlans.data?.find((p) => p.code === planCode);
-    const planCurrency = membership?.currency || "GHS";
+    const planCurrency = membership?.currency ?? "";
     const price = plan ? getPlanPrice(plan, planCurrency) : null;
     const isPaid = (price?.price_minor ?? 0) > 0;
 
@@ -249,6 +253,9 @@ export default function SettingsPage() {
       settings={settingsQuery.data}
       isLoading={settingsQuery.isLoading}
       onSaveSettings={handleSaveSettings}
+      businessTypes={businessTypes.data ?? []}
+      taxCodes={taxCodes.data ?? []}
+      onUpdateBusiness={(body) => updateBusinessMutation.mutateAsync({ businessId, body })}
       auditVerification={auditVerifyQuery.data ?? null}
       auditLogs={auditLogsQuery.data ?? []}
       isVerifyingAudit={auditVerifyMutation.isPending}

@@ -18,6 +18,7 @@ import { useNetworkStatus } from "@/hooks/use-network-status";
 import { useOfflineSync } from "@/hooks/use-offline-sync";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useDailySalesReportQuery } from "@/hooks/use-reports";
+import { useBusinessTypesQuery } from "@/hooks/use-reference";
 import { useSyncDevicesQuery, useSyncStatusQuery } from "@/hooks/use-sync";
 import {
   useBranchesQuery,
@@ -44,40 +45,6 @@ const SETUP_ROLES: TMembershipRole[] = ["owner", "business_administrator", "mana
 
 /** The task that opens payout verification. */
 const PAYOUTS_TASK_ID = "turn_on_payouts";
-
-const SETUP_TASKS_CONFIG = [
-  {
-    id: "add_product",
-    title: "Add your first product",
-    description: "Name, price and barcode. Scan it or type it in.",
-    href: ROUTES.INVENTORY,
-  },
-  {
-    id: "first_sale",
-    title: "Make your first sale",
-    description: "Ring it up in cash or MoMo and print the receipt.",
-    href: ROUTES.POS,
-    dependsOn: "add_product",
-  },
-  {
-    id: "invite_cashier",
-    title: "Invite a cashier",
-    description: "They sign in with a PIN and only see their branch.",
-    href: ROUTES.STAFF,
-  },
-  {
-    id: "connect_printer",
-    title: "Connect a receipt printer",
-    description: "Any 58 mm or 80 mm Bluetooth or USB thermal printer.",
-    href: ROUTES.DEVICES,
-  },
-  {
-    id: "turn_on_payouts",
-    title: "Turn on card & MoMo payouts",
-    description: "Verify your business to settle Paystack payments to your bank.",
-    href: ROUTES.PAYOUTS,
-  },
-] as const;
 
 const EMPTY_TODAY: ITodaySummary = { salesMinor: 0, orders: 0, cashMinor: 0, momoMinor: 0 };
 const EMPTY_TASK_IDS: string[] = [];
@@ -245,34 +212,27 @@ function DashboardPageContent() {
     return businessPersistedMode;
   }, [checklistQuery.data?.view_mode, localPersistedMode, businessPersistedMode]);
 
-  // Compute tasks with active completion status & dependency locking
+  const businessTypes = useBusinessTypesQuery();
+  const taskDefinitions = useMemo(
+    () =>
+      checklistQuery.data?.tasks ??
+      businessTypes.data?.find((type) => type.code === membership?.category)?.checklist ??
+      [],
+    [checklistQuery.data?.tasks, businessTypes.data, membership?.category],
+  );
+
+  // Tasks come from the server (per business type); completion is the only thing computed here
   const tasks: ISetupTask[] = useMemo(() => {
     const doneSet = new Set(completedTaskIds ?? []);
-    return SETUP_TASKS_CONFIG.map((task) => {
-      const isDone = doneSet.has(task.id) || (task.id === "first_sale" && hasSalesActivity);
-      const prerequisiteId = "dependsOn" in task ? task.dependsOn : undefined;
-      const isPrerequisiteMet = !prerequisiteId || doneSet.has(prerequisiteId) || (prerequisiteId === "add_product" && hasSalesActivity);
-      const isLocked = !isDone && !isPrerequisiteMet;
-
-      const prerequisiteTask = prerequisiteId
-        ? SETUP_TASKS_CONFIG.find((candidate) => candidate.id === prerequisiteId)
-        : undefined;
-
-      return {
-        id: task.id,
-        title: task.title,
-        description: task.description,
-        href: task.href,
-        dependsOn: prerequisiteId,
-        done: isDone,
-        locked: isLocked,
-        lockReason:
-          isLocked && prerequisiteTask
-            ? `Requires "${prerequisiteTask.title}"`
-            : undefined,
-      };
-    });
-  }, [completedTaskIds, hasSalesActivity]);
+    return taskDefinitions.map((task) => ({
+      id: task.id,
+      title: task.title,
+      description: task.description,
+      href: getChecklistTaskRoute(task.id),
+      done: doneSet.has(task.id) || (task.id === "first_sale" && hasSalesActivity),
+      locked: false,
+    }));
+  }, [taskDefinitions, completedTaskIds, hasSalesActivity]);
 
   const allTasksDone = tasks.length > 0 && tasks.every((t) => t.done);
 
@@ -297,11 +257,14 @@ function DashboardPageContent() {
 
   // Zero Gate FOUC: While evaluating whether this store is fresh or active,
   // never flash the checklist before gate criteria and queries are resolved.
+  const tasksResolving =
+    taskDefinitions.length === 0 && (checklistQuery.isLoading || businessTypes.isLoading);
   const isResolving =
-    !urlView &&
-    persistedMode === null &&
-    !hasSalesActivity &&
-    (checklistQuery.isLoading || (dailySalesQuery.isLoading && !dailySalesQuery.data));
+    tasksResolving ||
+    (!urlView &&
+      persistedMode === null &&
+      !hasSalesActivity &&
+      (checklistQuery.isLoading || (dailySalesQuery.isLoading && !dailySalesQuery.data)));
 
   // Determine if Screen 1 (fresh onboarding) or Screen 2 (active analytics) is shown:
   // 1. URL search parameter (?view=fresh or ?view=active) takes top precedence
@@ -343,7 +306,7 @@ function DashboardPageContent() {
       });
     }
 
-    if (!isAlreadyDone && next.length === SETUP_TASKS_CONFIG.length) {
+    if (!isAlreadyDone && next.length === taskDefinitions.length && taskDefinitions.length > 0) {
       toast.success("All setup tasks complete! Welcome to your sales dashboard.");
       setLocalPersistedMode("active");
       setBusinessPersistedMode("active");

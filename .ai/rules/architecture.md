@@ -6,7 +6,7 @@ Governs: `app/**`, `components/**`, `hooks/**`, `interface/**`, `services/**`, `
 
 ## 1. Application Overview
 
-**Shikaly Web** is an installable, offline-capable Progressive Web App (PWA) built with **Next.js (App Router)**, **TypeScript**, **TanStack Query**, **TanStack Table**, **nuqs**, **Zustand**, and **Tailwind CSS**. It serves as the primary point-of-sale, inventory, reporting, and store management interface for retail and pharmacy merchants in Ghana.
+**Shikaly Web** is an installable, offline-capable Progressive Web App (PWA) built with **Next.js (App Router)**, **TypeScript**, **TanStack Query**, **TanStack Table**, **nuqs**, **Zustand**, and **Tailwind CSS**. It serves as the primary point-of-sale, inventory, reporting, and store management interface for retail merchants of every business type (pharmacy, fashion, electronics, supermarket and more).
 
 ### Primary Capabilities (SRS Phase 1)
 - **Point of Sale (POS)**: Rapid scanning, search, cart management, cash/card/momo tender, splits, and discounts (SRS-POS-FR-001..004).
@@ -43,7 +43,9 @@ shikaly-web/
 2. **Writes in Route Containers**: Only route containers (in `components/dashboard/`) or dedicated action hooks trigger mutations and state updates. Child components receive data and callback props purely.
 3. **Table State in URL**: Search queries, filters, and pagination are stored in URL search parameters via `nuqs` and `useTableUrlState` so URLs remain shareable and state survives page reload.
 4. **Offline Queue with Idempotency**: Offline writes (sales, shifts) queue in local storage with client-generated UUID idempotency keys before sync (SRS-SYN-FR-003, SRS-SYN-FR-007).
-5. **No Floating Point Money**: Monetary values are displayed from integer pesewas (`minor units`) divided by 100 for display (e.g. `1050 pesewas -> GHS 10.50`). Never do math with raw floats.
+5. **No Floating Point Money**: Monetary values are integer minor units. Format with `formatMoney` / `useBusinessCurrency().format` and convert typed amounts with `parseMoney` / `majorToMinor` using the currency exponent (`ref_currencies.decimals`); never divide by a hardcoded 100 and never hardcode a currency. Never do math with raw floats.
+
+   Recorded decision: components may call the read-only presentation hooks `useBusinessCurrency` and `useBusinessCapabilities` (cache-backed, no fetching of their own); migrating ~40 components to receive formatters as props would have been churn with no gain. Direct `use*Query` calls in components stay banned (`tests/architecture`).
 6. **UI Primitives are Mandatory**: Native `<button>`, `<input>`, `<select>`, and custom modal overlays are strictly prohibited when a primitive exists under `components/ui/` (`Button`, `Input`, `Select`, `Dialog`, etc.). See [`.ai/rules/ui.md`](ui.md) for full design system and styling standards.
 
 ### Account screens (`app/(auth)/**`, `components/auth/`)

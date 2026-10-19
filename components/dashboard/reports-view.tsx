@@ -38,8 +38,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatDayISO, presetDateRange, toPickerPresetKey, toServerRangePreset } from "@/lib";
-import { cn, formatGHS } from "@/lib/utils";
+import { formatDayISO, presetDateRange, toPickerPresetKey, toServerRangePreset, currencySymbol, minorToMajor } from "@/lib";
+import { cn, formatCompactNumber } from "@/lib/utils";
 
 import type {
   IBranch,
@@ -51,6 +51,7 @@ import type {
   TReportGroupBy,
   TReportType,
 } from "@/interface";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export type TReportPeriod = TRangePreset;
 export type TReportBreakdown = "branch" | "product" | "method" | "staff";
@@ -116,6 +117,7 @@ export function ReportsView({
   onGroupByChange,
   onPeriodChange,
 }: ReportsViewProps) {
+  const { currency, exponent, format: formatPrice } = useBusinessCurrency();
   const [internalPreset, setInternalPreset] = useState<TRangePreset>("week");
   const [breakdown, setBreakdown] = useState<TReportBreakdown>("branch");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -151,16 +153,16 @@ export function ReportsView({
   }, [dailySales]);
 
   // True Store-Wide Totals directly pre-computed by the backend. No frontend reduce/summing.
-  const totalRevenue = reportResponse ? (reportResponse.total_sales_minor || 0) / 100 : 0;
+  const totalRevenueMinor = reportResponse ? reportResponse.total_sales_minor || 0 : 0;
   const totalOrders = reportResponse ? (reportResponse.total_orders || 0) : 0;
-  const avgBasket = reportResponse ? (reportResponse.avg_basket_minor || 0) / 100 : 0;
+  const avgBasketMinor = reportResponse ? reportResponse.avg_basket_minor || 0 : 0;
 
   const activeData = useMemo(() => {
     if (breakdown === "method") {
       if (reportResponse?.payment_methods && reportResponse.payment_methods.length > 0) {
         return reportResponse.payment_methods.map((pm) => ({
           name: METHOD_LABELS[pm.payment_method] || pm.payment_method,
-          amount: (pm.sales_minor || 0) / 100,
+          amountMinor: pm.sales_minor || 0,
           orders: pm.orders_count || 0,
           share: pm.share || 0,
         }));
@@ -178,7 +180,7 @@ export function ReportsView({
 
           return {
             name: rawName,
-            amount: (bs.sales_minor || 0) / 100,
+            amountMinor: bs.sales_minor || 0,
             orders: bs.orders_count || 0,
             share: bs.share || 0,
           };
@@ -190,7 +192,7 @@ export function ReportsView({
       const totalMinor = cashierPerformance.reduce((acc, c) => acc + (c.total_sales_minor || 0), 0) || 1;
       return cashierPerformance.map((cp) => ({
         name: cp.cashier_name || "Staff Member",
-        amount: (cp.total_sales_minor || 0) / 100,
+        amountMinor: cp.total_sales_minor || 0,
         orders: cp.sales_count || 0,
         share: Math.round(((cp.total_sales_minor || 0) / totalMinor) * 100),
       }));
@@ -203,7 +205,7 @@ export function ReportsView({
         const val = p.valuation_minor ?? p.total_cost_minor ?? 0;
         return {
           name: p.name,
-          amount: val / 100,
+          amountMinor: val,
           orders: p.quantity_on_hand || 0,
           share: Math.round((val / totalVal) * 100),
         };
@@ -233,8 +235,8 @@ export function ReportsView({
 
     const csvContent =
       "data:text/csv;charset=utf-8," +
-      ["Name,Orders,Revenue (GHS),Share (%)"]
-        .concat(activeData.map((d) => `"${d.name}",${d.orders},${d.amount},${d.share}`))
+      [`Name,Orders,Revenue (${currency ?? ""}),Share (%)`]
+        .concat(activeData.map((d) => `"${d.name}",${d.orders},${minorToMajor(d.amountMinor, exponent)},${d.share}`))
         .join("\n");
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
@@ -346,7 +348,7 @@ export function ReportsView({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
           title="Total Gross Sales"
-          value={formatGHS(totalRevenue * 100)}
+          value={formatPrice(totalRevenueMinor)}
           subtext={`Gross takings for ${PRESET_LABELS[preset].toLowerCase()}`}
         />
         <KpiCard
@@ -356,7 +358,7 @@ export function ReportsView({
         />
         <KpiCard
           title="Average Basket"
-          value={formatGHS(Math.round(avgBasket * 100))}
+          value={formatPrice(avgBasketMinor)}
           subtext="Per completed receipt"
         />
         <KpiCard
@@ -384,14 +386,10 @@ export function ReportsView({
             </div>
           ) : (
             (() => {
-              const maxRevenue = Math.max(...activeData.map((d) => d.amount), 0);
-              const formatXAxisTick = (v: number) => {
-                if (v === 0) return "₵0";
-                if (maxRevenue < 1000) return `₵${v}`;
-                if (v >= 1000000) return `₵${(v / 1000000).toFixed(1)}M`;
-                if (v >= 1000) return `₵${(v / 1000).toFixed(0)}k`;
-                return `₵${v}`;
-              };
+              const maxRevenue = Math.max(...activeData.map((d) => d.amountMinor), 0);
+              const symbol = currencySymbol(currency);
+              const formatXAxisTick = (v: number) =>
+                v === 0 ? `${symbol}0` : `${symbol}${formatCompactNumber(minorToMajor(v, exponent), maxRevenue < 1000 * 10 ** exponent ? 0 : 1)}`;
               const formatYAxisTick = (name: string) => {
                 if (!name) return "";
                 const limit = isMobile ? 12 : 22;
@@ -417,7 +415,7 @@ export function ReportsView({
                       axisLine={false}
                       tick={{ fontSize: isMobile ? 10 : 11, fill: "#8b8f96" }}
                       tickFormatter={formatXAxisTick}
-                      domain={[0, (dataMax: number) => Math.max(dataMax, 10)]}
+                      domain={[0, (dataMax: number) => Math.max(dataMax, 10 * 10 ** exponent)]}
                       tickCount={isMobile ? 3 : 5}
                     />
                     <YAxis
@@ -430,7 +428,7 @@ export function ReportsView({
                       tickFormatter={formatYAxisTick}
                     />
                     <Tooltip
-                      formatter={(value: unknown) => [`GHS ${Number(value).toLocaleString()}`, "Revenue"]}
+                      formatter={(value: unknown) => [formatPrice(Number(value)), "Revenue"]}
                       contentStyle={{
                         borderRadius: "1rem",
                         border: "1.5px solid #d9d5ce",
@@ -438,7 +436,7 @@ export function ReportsView({
                         fontFamily: "var(--font-sans)",
                       }}
                     />
-                    <Bar dataKey="amount" radius={[0, 8, 8, 0]}>
+                    <Bar dataKey="amountMinor" radius={[0, 8, 8, 0]}>
                       {activeData.map((_, index) => (
                         <Cell
                           key={`cell-${index}`}
@@ -485,7 +483,7 @@ export function ReportsView({
                     {item.orders.toLocaleString()}
                   </TableCell>
                   <TableCell className="px-6 py-3.5 text-right font-bold text-ink">
-                    {formatGHS(item.amount * 100)}
+                    {formatPrice(item.amountMinor)}
                   </TableCell>
                   <TableCell className="px-6 py-3.5 text-right">
                     <div className="flex items-center justify-end gap-2">

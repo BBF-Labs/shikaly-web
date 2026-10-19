@@ -24,6 +24,7 @@ import type {
   IAdminUpdatePlanRequest,
   IAdminUpsertPriceRequest,
   ICreateSupportGrantRequest,
+  ICurrency,
   ISubscriptionPlan,
 } from "@/interface";
 import { ROUTES } from "@/lib";
@@ -37,6 +38,7 @@ import { AdminTenantsCard } from "./admin-tenants-card";
 export type TAdminTab = "tenants" | "plans" | "queues" | "support";
 
 export interface AdminOverviewViewProps {
+  currencies: ICurrency[];
   tenants: IAdminTenant[];
   isLoadingTenants?: boolean;
   queuesHealth?: IAdminQueueHealth;
@@ -58,6 +60,7 @@ export interface AdminOverviewViewProps {
 }
 
 export function AdminOverviewView({
+  currencies,
   tenants,
   isLoadingTenants = false,
   queuesHealth,
@@ -289,6 +292,7 @@ export function AdminOverviewView({
       {activeTab === "plans" && (
         <AdminPlansCard
           plans={plans}
+          currencies={currencies}
           isLoading={isLoadingPlans}
           onCreatePlan={onCreatePlan}
           onUpdatePlan={onUpdatePlan}

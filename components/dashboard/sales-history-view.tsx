@@ -26,7 +26,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { cn, formatGHS } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export type TSalesFilterMethod = "all" | "Cash" | "MoMo" | "Card" | "Voided";
 
@@ -79,6 +80,7 @@ export function SalesHistoryView({
   isDownloadingReceiptPdf = false,
   onResumeHeldCart,
 }: SalesHistoryViewProps) {
+  const { format: formatPrice } = useBusinessCurrency();
   const [searchQuery, setSearchQuery] = useState("");
   const [filterMethod, setFilterMethod] = useState<TSalesFilterMethod>("all");
   const [heldModalOpen, setHeldModalOpen] = useState(false);
@@ -289,7 +291,7 @@ export function SalesHistoryView({
                             isVoided ? "text-muted line-through" : "text-ink",
                           )}
                         >
-                          {formatGHS(sale.totalMinor)}
+                          {formatPrice(sale.totalMinor)}
                         </TableCell>
                         <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                           <Button
@@ -345,7 +347,7 @@ export function SalesHistoryView({
                       <p className="text-sm font-bold text-charcoal">{cart.tillName}</p>
                       <p className="text-xs text-charcoal-muted">
                         Held at {cart.heldAt} · {cart.itemsCount} items ·{" "}
-                        <span className="font-semibold text-charcoal">{formatGHS(cart.totalMinor)}</span>
+                        <span className="font-semibold text-charcoal">{formatPrice(cart.totalMinor)}</span>
                       </p>
                       {cart.note && <p className="mt-1 text-xs italic text-charcoal-muted">&ldquo;{cart.note}&rdquo;</p>}
                     </div>
@@ -408,7 +410,7 @@ export function SalesHistoryView({
                       <span>
                         {item.qty}x {item.name}
                       </span>
-                      <span className="font-mono">{formatGHS(item.priceMinor)}</span>
+                      <span className="font-mono">{formatPrice(item.priceMinor)}</span>
                     </div>
                   ))}
                 </div>
@@ -417,7 +419,7 @@ export function SalesHistoryView({
               <div className="flex justify-between border-t border-charcoal/10 pt-3 font-bold">
                 <span>Total Amount:</span>
                 <span className={selectedReceipt.method === "Voided" ? "line-through text-charcoal-muted" : ""}>
-                  {formatGHS(selectedReceipt.totalMinor)}
+                  {formatPrice(selectedReceipt.totalMinor)}
                 </span>
               </div>
             </div>

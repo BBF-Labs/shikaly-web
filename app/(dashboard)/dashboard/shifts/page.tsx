@@ -27,7 +27,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { useCurrentShiftQuery, useEndShiftMutation, useShiftsQuery } from "@/hooks/use-shifts";
 import { ROUTES, useScopeStore } from "@/lib";
-import { cn, formatReferenceCode, formatVariance, parseVariance } from "@/lib/utils";
+import { cn, describeVariance, formatReferenceCode } from "@/lib/utils";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 interface ShiftRecord {
   id: string;
@@ -36,14 +37,15 @@ interface ShiftRecord {
   tillName: string;
   openedAt: string;
   closedAt: string | null;
-  openingFloat: string;
-  expectedCash: string;
-  countedCash: string | null;
-  variance: string | null;
+  openingFloatMinor: number;
+  expectedCashMinor: number;
+  countedCashMinor: number | null;
+  varianceMinor: number | null;
   status: "open" | "reviewed" | "pending_review";
 }
 
 export default function ShiftsPage() {
+  const { format: formatPrice, formatSigned } = useBusinessCurrency();
   const branchId = useScopeStore((state) => state.branchId);
   const currentShiftQuery = useCurrentShiftQuery();
   const shiftsQuery = useShiftsQuery(
@@ -77,10 +79,10 @@ export default function ShiftsPage() {
       closedAt: s.closed_at
         ? new Date(s.closed_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         : null,
-      openingFloat: `GHS ${(floatMinor / 100).toFixed(2)}`,
-      expectedCash: `GHS ${(expectedMinor / 100).toFixed(2)}`,
-      countedCash: countedMinor != null ? `GHS ${(countedMinor / 100).toFixed(2)}` : null,
-      variance: formatVariance(varianceMinor),
+      openingFloatMinor: floatMinor,
+      expectedCashMinor: expectedMinor,
+      countedCashMinor: countedMinor,
+      varianceMinor,
       status: s.status === "closed" ? "reviewed" : s.summary ? "pending_review" : "open",
     };
   }, [currentShiftQuery.data]);
@@ -121,10 +123,10 @@ export default function ShiftsPage() {
         closedAt: s.closed_at
           ? new Date(s.closed_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
           : null,
-        openingFloat: `GHS ${(floatMinor / 100).toFixed(2)}`,
-        expectedCash: `GHS ${(expectedMinor / 100).toFixed(2)}`,
-        countedCash: countedMinor != null ? `GHS ${(countedMinor / 100).toFixed(2)}` : null,
-        variance: formatVariance(varianceMinor),
+        openingFloatMinor: floatMinor,
+        expectedCashMinor: expectedMinor,
+        countedCashMinor: countedMinor,
+        varianceMinor,
         status: isLiveOpen ? (hasCount ? "pending_review" : "open") : "reviewed",
       };
     });
@@ -203,21 +205,21 @@ export default function ShiftsPage() {
       {
         id: "openingFloat",
         header: "Opening Float",
-        accessorKey: "openingFloat",
-        cell: ({ row }) => <span className="font-mono text-xs text-muted dark:text-muted-foreground">{row.openingFloat}</span>,
+        accessorKey: "openingFloatMinor",
+        cell: ({ row }) => <span className="font-mono text-xs text-muted dark:text-muted-foreground">{formatPrice(row.openingFloatMinor)}</span>,
       },
       {
         id: "expected",
         header: "Expected",
-        accessorKey: "expectedCash",
-        cell: ({ row }) => <span className="font-mono text-xs font-semibold text-ink dark:text-foreground">{row.expectedCash}</span>,
+        accessorKey: "expectedCashMinor",
+        cell: ({ row }) => <span className="font-mono text-xs font-semibold text-ink dark:text-foreground">{formatPrice(row.expectedCashMinor)}</span>,
       },
       {
         id: "counted",
         header: "Counted",
         cell: ({ row }) => (
           <span className="font-mono text-xs text-ink dark:text-foreground">
-            {row.countedCash ? row.countedCash : <span className="text-muted dark:text-muted-foreground italic">In drawer</span>}
+            {row.countedCashMinor != null ? formatPrice(row.countedCashMinor) : <span className="text-muted dark:text-muted-foreground italic">In drawer</span>}
           </span>
         ),
       },
@@ -225,15 +227,15 @@ export default function ShiftsPage() {
         id: "variance",
         header: "Variance",
         cell: ({ row }) => {
-          const parsed = parseVariance(row.variance);
+          const parsed = describeVariance(row.varianceMinor);
           if (!parsed) return <span className="text-muted dark:text-muted-foreground text-xs">—</span>;
           if (parsed.isZero) {
             return <span className="font-mono font-bold text-xs text-emerald-600 dark:text-emerald-400">Exact</span>;
           }
           if (parsed.isNegative) {
-            return <span className="font-mono font-bold text-xs text-red-600 dark:text-red-400">{parsed.text}</span>;
+            return <span className="font-mono font-bold text-xs text-red-600 dark:text-red-400">{formatSigned(parsed.minor)}</span>;
           }
-          return <span className="font-mono font-bold text-xs text-emerald-600 dark:text-emerald-400">{parsed.text}</span>;
+          return <span className="font-mono font-bold text-xs text-emerald-600 dark:text-emerald-400">{formatSigned(parsed.minor)}</span>;
         },
       },
       {
@@ -279,22 +281,15 @@ export default function ShiftsPage() {
         ),
       },
     ],
-    []
+    [formatPrice, formatSigned]
   );
 
   const activeShiftsCount = allShifts.filter((s) => s.status === "open").length;
   const pendingAuditCount = allShifts.filter((s) => s.status === "pending_review").length;
   const reconciledTodayCount = allShifts.filter((s) => s.status === "reviewed").length;
-  const totalFloat = allShifts.reduce((sum, s) => {
-    const num = parseFloat(s.openingFloat.replace(/[^0-9.]/g, ""));
-    return sum + (isNaN(num) ? 0 : num);
-  }, 0);
+  const totalFloatMinor = allShifts.reduce((sum, s) => sum + s.openingFloatMinor, 0);
   const branchCoverageCount = new Set(allShifts.map((s) => s.branch).filter(Boolean)).size;
-  const totalVariance = allShifts.reduce((sum, s) => {
-    if (!s.variance) return sum;
-    const num = parseFloat(s.variance.replace(/[^0-9.-]/g, ""));
-    return sum + (isNaN(num) ? 0 : num);
-  }, 0);
+  const totalVarianceMinor = allShifts.reduce((sum, s) => sum + (s.varianceMinor ?? 0), 0);
 
   return (
     <div className="flex flex-col gap-6 w-full">
@@ -336,7 +331,7 @@ export default function ShiftsPage() {
           <div className="mt-4 flex items-center gap-1.5">
             <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-mint text-mint-ink">
               <Clock className="size-3.5" aria-hidden="true" />
-              GHS {totalFloat.toFixed(2)} float handled
+              {formatPrice(totalFloatMinor)} float handled
             </span>
           </div>
         </div>
@@ -366,11 +361,7 @@ export default function ShiftsPage() {
               Variance to Audit
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              {totalVariance !== 0
-                ? totalVariance < 0
-                  ? `-GHS ${Math.abs(totalVariance).toFixed(2)}`
-                  : `+GHS ${totalVariance.toFixed(2)}`
-                : "GHS 0.00"}
+              {formatSigned(totalVarianceMinor)}
             </div>
           </div>
           <div className="mt-4 flex items-center gap-1.5">
@@ -525,26 +516,25 @@ export default function ShiftsPage() {
                 <div className="p-3 flex justify-between items-center bg-card">
                   <span className="font-medium text-stone dark:text-muted-foreground">Opening Float</span>
                   <span className="font-mono font-bold text-charcoal dark:text-foreground">
-                    {selectedShift.openingFloat}
+                    {formatPrice(selectedShift.openingFloatMinor)}
                   </span>
                 </div>
                 <div className="p-3 flex justify-between items-center bg-card">
                   <span className="font-medium text-stone dark:text-muted-foreground">Expected Cash Sales</span>
                   <span className="font-mono font-bold text-charcoal dark:text-foreground">
-                    {selectedShift.expectedCash}
+                    {formatPrice(selectedShift.expectedCashMinor)}
                   </span>
                 </div>
                 <div className="p-3 flex justify-between items-center bg-card">
                   <span className="font-medium text-stone dark:text-muted-foreground">Blind Counted Cash</span>
                   <span className="font-mono font-bold text-charcoal dark:text-foreground">
-                    {selectedShift.countedCash ?? "In progress"}
+                    {selectedShift.countedCashMinor != null ? formatPrice(selectedShift.countedCashMinor) : "In progress"}
                   </span>
                 </div>
                 {(() => {
-                  const parsed = parseVariance(selectedShift.variance);
+                  const parsed = describeVariance(selectedShift.varianceMinor);
                   const isNegative = parsed?.isNegative ?? false;
-                  const shortAmount = parsed ? parsed.text.replace(/^[+-]?GHS\s*/, "GHS ") : "GHS 0.00";
-
+                  
                   return (
                     <>
                       <div className="p-3 flex justify-between items-center bg-sand/20 dark:bg-muted/20">
@@ -557,7 +547,7 @@ export default function ShiftsPage() {
                               : "text-forest dark:text-mint",
                           )}
                         >
-                          {parsed?.text ?? selectedShift.variance ?? "Pending close"}
+                          {parsed ? formatSigned(parsed.minor) : "Pending close"}
                         </span>
                       </div>
                     </>
@@ -566,9 +556,9 @@ export default function ShiftsPage() {
               </Card>
 
               {(() => {
-                const parsed = parseVariance(selectedShift.variance);
+                const parsed = describeVariance(selectedShift.varianceMinor);
                 if (!parsed?.isNegative) return null;
-                const shortAmount = parsed.text.replace(/^[+-]?GHS\s*/, "GHS ");
+                const shortAmount = formatPrice(Math.abs(parsed.minor));
 
                 return (
                   <AlertBanner

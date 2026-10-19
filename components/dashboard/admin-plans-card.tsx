@@ -46,12 +46,15 @@ import type {
   IAdminUpdatePlanRequest,
   IAdminUpsertPriceRequest,
   IPlanPrice,
+  ICurrency,
   ISubscriptionPlan,
 } from "@/interface";
-import { formatMinorCurrency } from "@/lib/utils";
+import { formatMoney, majorToMinor } from "@/lib";
+
 
 export interface AdminPlansCardProps {
   plans: ISubscriptionPlan[];
+  currencies: ICurrency[];
   isLoading?: boolean;
   onCreatePlan: (data: IAdminCreatePlanRequest) => Promise<void>;
   onUpdatePlan: (planId: string, data: IAdminUpdatePlanRequest) => Promise<void>;
@@ -62,6 +65,7 @@ export interface AdminPlansCardProps {
 
 export function AdminPlansCard({
   plans,
+  currencies,
   isLoading = false,
   onCreatePlan,
   onUpdatePlan,
@@ -96,7 +100,10 @@ export function AdminPlansCard({
 
   // Manage Prices Modal State
   const [pricingPlan, setPricingPlan] = useState<ISubscriptionPlan | null>(null);
-  const [priceCurrency, setPriceCurrency] = useState("GHS");
+  const currencyOptions = currencies;
+  const [chosenPriceCurrency, setPriceCurrency] = useState("");
+  const priceCurrency = chosenPriceCurrency || currencyOptions[0]?.code || "";
+  const priceExponent = currencyOptions.find((option) => option.code === priceCurrency)?.decimals;
   const [priceAmount, setPriceAmount] = useState("");
   const [isUpsertingPrice, setIsUpsertingPrice] = useState(false);
 
@@ -205,7 +212,7 @@ export function AdminPlansCard({
     try {
       await onUpsertPrice(pricingPlan.id, {
         currency: priceCurrency,
-        price_minor: Math.round(major * 100),
+        price_minor: majorToMinor(major, priceExponent ?? 2),
       });
       setPriceAmount("");
     } catch {
@@ -330,7 +337,7 @@ export function AdminPlansCard({
                               variant="outline"
                               className="font-mono text-[10px] border-border/80"
                             >
-                              {p.currency} {formatMinorCurrency(p.price_minor, p.currency)}
+                              {p.currency} {formatMoney(p.price_minor, p.currency)}
                             </Badge>
                           ))
                         ) : (
@@ -345,7 +352,7 @@ export function AdminPlansCard({
                           size="xs"
                           onClick={() => {
                             setPricingPlan(plan);
-                            setPriceCurrency("GHS");
+                            setPriceCurrency("");
                             setPriceAmount("");
                           }}
                           title="Configure multi-currency prices"
@@ -615,7 +622,7 @@ export function AdminPlansCard({
                           {p.currency}
                         </Badge>
                         <span className="font-mono font-semibold text-charcoal dark:text-foreground">
-                          {formatMinorCurrency(p.price_minor, p.currency)}
+                          {formatMoney(p.price_minor, p.currency)}
                         </span>
                         <span className="text-stone">({p.price_minor} minor units)</span>
                       </div>
@@ -645,18 +652,16 @@ export function AdminPlansCard({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label className="text-xs">Currency</Label>
-                  <Select value={priceCurrency} onValueChange={(val) => setPriceCurrency(val ?? "GHS")}>
+                  <Select value={priceCurrency} onValueChange={(val) => setPriceCurrency(val ?? "")}>
                     <SelectTrigger className="mt-1">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="GHS">GHS (Ghanaian Cedi)</SelectItem>
-                      <SelectItem value="NGN">NGN (Nigerian Naira)</SelectItem>
-                      <SelectItem value="KES">KES (Kenyan Shilling)</SelectItem>
-                      <SelectItem value="ZAR">ZAR (South African Rand)</SelectItem>
-                      <SelectItem value="USD">USD (US Dollar)</SelectItem>
-                      <SelectItem value="EUR">EUR (Euro)</SelectItem>
-                      <SelectItem value="GBP">GBP (British Pound)</SelectItem>
+                      {currencyOptions.map((option) => (
+                        <SelectItem key={option.code} value={option.code}>
+                          {option.code} ({option.name})
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>

@@ -64,7 +64,7 @@ const PERMISSION_CATALOGUE: PermissionGroup[] = [
     module: "inventory",
     label: "Inventory & Stock",
     permissions: [
-      { key: "inventory.view", name: "View Inventory & Batches", description: "Inspect current stock balances, FEFO expiries, and alerts." },
+      { key: "inventory.view", name: "View Inventory & Batches", description: "Inspect current stock balances and alerts." },
       { key: "catalog.products.manage", name: "Add & Edit Products", description: "Create catalogue items, retail barcodes, and supply prices." },
       { key: "inventory.transfer", name: "Stock Transfers", description: "Transfer stock manifests between store locations." },
       { key: "inventory.adjust", name: "Stock Adjustments", description: "Record write-offs, breakages, stock takes, and counts." },
@@ -153,7 +153,7 @@ export const DEFAULT_ROLES: RoleRecord[] = [
   {
     id: "role-stock-clerk",
     name: "Stock Clerk",
-    description: "Receiving clerk handling supplier deliveries, batch expiries, and barcode printing.",
+    description: "Receiving clerk handling supplier deliveries, stock counts, and barcode printing.",
     scope: "branch",
     isSystem: true,
     userCount: 0,

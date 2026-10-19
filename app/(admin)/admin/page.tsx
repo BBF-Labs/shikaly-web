@@ -4,6 +4,7 @@ import { Suspense, useCallback } from "react";
 import { toast } from "sonner";
 
 import { AdminOverviewView } from "@/components/dashboard";
+import { useCurrenciesQuery } from "@/hooks/use-reference";
 import {
   useAdminPlansQuery,
   useAdminQueuesHealthQuery,
@@ -40,6 +41,7 @@ function AdminPageContent() {
   const queuesHealthQuery = useAdminQueuesHealthQuery();
   const supportGrantsQuery = useAdminSupportGrantsQuery();
   const plansQuery = useAdminPlansQuery();
+  const currencies = useCurrenciesQuery();
 
   const suspendMutation = useSuspendAdminTenantMutation();
   const reactivateMutation = useReactivateAdminTenantMutation();
@@ -181,6 +183,7 @@ function AdminPageContent() {
 
   return (
     <AdminOverviewView
+      currencies={currencies.data ?? []}
       tenants={tenantsQuery.data ?? []}
       isLoadingTenants={tenantsQuery.isLoading}
       queuesHealth={queuesHealthQuery.data}

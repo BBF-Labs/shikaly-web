@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { cn } from "@/lib/utils";
 import { RestockDialog, type ILowStockItem } from "./restock-dialog";
 
@@ -20,6 +21,7 @@ export function LowStockCard({
   onViewInventory,
   className,
 }: LowStockCardProps) {
+  const { has } = useBusinessCapabilities();
   const [items, setItems] = useState<ILowStockItem[]>(initialItems);
   const [activeItem, setActiveItem] = useState<ILowStockItem | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -109,7 +111,7 @@ export function LowStockCard({
                   <tr key={item.id} className="hover:bg-sand/40">
                     <td className="py-3 pr-3 font-medium text-charcoal">
                       {item.name}
-                      {item.isFefo && (
+                      {item.isFefo && has("batch_expiry") && (
                         <span className="ml-1.5 inline-flex items-center rounded-md bg-sand px-1.5 py-0.5 text-[0.625rem] font-bold text-stone">
                           FEFO
                         </span>
