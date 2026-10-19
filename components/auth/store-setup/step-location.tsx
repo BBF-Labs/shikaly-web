@@ -14,8 +14,9 @@ import {
 import { Input } from "@/components/ui/input";
 import type { ICountry, ICurrency } from "@/interface";
 import { CURRENCY_SYMBOLS, type getExchangeRateSummary, type StoreSetupValues } from "@/lib";
+import { cn } from "@/lib/utils";
 
-import { CITY_EXAMPLES } from "./constants";
+import { ADDRESS_EXAMPLES, CITY_EXAMPLES } from "./constants";
 
 export interface StoreSetupLocationStepProps {
   register: UseFormRegister<StoreSetupValues>;
@@ -142,7 +143,7 @@ export function StoreSetupLocationStep({
           </label>
           <Input
             id="city-input"
-            placeholder={CITY_EXAMPLES[countryCode] ?? "e.g. Accra"}
+            placeholder={currentCountryObj?.city_example ?? CITY_EXAMPLES[countryCode] ?? "e.g. Accra"}
             {...register("city")}
           />
           {errors.city && (
@@ -152,12 +153,19 @@ export function StoreSetupLocationStep({
 
         <div className="flex flex-col gap-1.5 sm:col-span-2">
           <label className="text-xs font-bold text-[#10251b]" htmlFor="digital-addr-input">
-            {currentCountryObj?.digital_address_pattern ? "Digital address (optional)" : "Store address (optional)"}
+            {currentCountryObj?.digital_address_pattern
+              ? "Digital address / GhanaPost GPS (optional)"
+              : "Store address (optional)"}
           </label>
           <Input
             id="digital-addr-input"
-            placeholder={currentCountryObj?.digital_address_pattern ? "GA-123-4567" : "e.g. 12 Main St"}
-            className="font-mono uppercase"
+            placeholder={
+              currentCountryObj?.address_example
+                ?? (currentCountryObj?.digital_address_pattern
+                  ? (ADDRESS_EXAMPLES[countryCode] ?? "GA-183-9021")
+                  : (ADDRESS_EXAMPLES[countryCode] ?? "e.g. 12 Main St"))
+            }
+            className={currentCountryObj?.digital_address_pattern ? "font-mono uppercase" : undefined}
             {...register("digitalAddress")}
           />
           {errors.digitalAddress && (

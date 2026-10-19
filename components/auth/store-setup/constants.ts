@@ -7,7 +7,13 @@ import {
   Smartphone,
 } from "lucide-react";
 
-import type { ICountry, ICurrency } from "@/interface";
+import type {
+  IBusinessCategory,
+  ICountry,
+  ICurrency,
+  IPaymentMode,
+  IPaymentProviderRef,
+} from "@/interface";
 import type { StoreSetupValues } from "@/lib";
 
 export interface StoreSetupFormProps {
@@ -18,6 +24,12 @@ export interface StoreSetupFormProps {
   currenciesLoading?: boolean;
   regions: string[];
   regionsLoading?: boolean;
+  categories?: IBusinessCategory[];
+  categoriesLoading?: boolean;
+  paymentModes?: IPaymentMode[];
+  paymentModesLoading?: boolean;
+  paymentProviders?: IPaymentProviderRef[];
+  paymentProvidersLoading?: boolean;
   currency?: ICurrency | null;
   userEmail?: string | null;
   userPhone?: string | null;
@@ -29,6 +41,21 @@ export interface StoreSetupFormProps {
   error?: { title: string; messages: string[] } | null;
   fieldErrors?: Partial<Record<keyof StoreSetupValues, string>>;
 }
+
+export const CATEGORY_ICON_MAP: Record<string, typeof ShoppingCart> = {
+  supermarket: ShoppingCart,
+  "shopping-cart": ShoppingCart,
+  pharmacy: Pill,
+  pill: Pill,
+  fashion: Shirt,
+  shirt: Shirt,
+  electronics: Smartphone,
+  smartphone: Smartphone,
+  food: GraduationCap,
+  "graduation-cap": GraduationCap,
+  general: MessageCircle,
+  "message-circle": MessageCircle,
+};
 
 export const DEFAULT_CURRENCIES: ICurrency[] = [
   { code: "GHS", name: "Ghanaian Cedi", symbol: "GH₵", decimals: 2, minor_unit: 100 },
@@ -45,6 +72,12 @@ export const CITY_EXAMPLES: Record<string, string> = {
   GH: "e.g. Accra or Kumasi",
   NG: "e.g. Lagos or Abuja",
   KE: "e.g. Nairobi or Mombasa",
+};
+
+export const ADDRESS_EXAMPLES: Record<string, string> = {
+  GH: "GA-183-9021",
+  NG: "e.g. 14 Marina Road, Victoria Island",
+  KE: "e.g. 12 Kimathi St, Nairobi",
 };
 
 export const PAYMENT_MODE_DETAILS = {

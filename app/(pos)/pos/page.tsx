@@ -1056,6 +1056,7 @@ function PosSellScreen() {
         }
         confirmLabel="Proceed to cash count"
         cancelLabel="Stay on till"
+        variant="forest"
         onConfirm={() => {
           setShowEndShiftConfirm(false);
           router.push(ROUTES.POS_SHIFT_CLOSE);

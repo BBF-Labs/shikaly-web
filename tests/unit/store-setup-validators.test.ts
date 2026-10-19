@@ -107,6 +107,21 @@ test.describe("storeSetupSchema", () => {
     expect(parsed.success).toBe(true);
     expect(parsed.data?.currency).toBe("USD");
   });
+
+  test("accepts standard street addresses for non-Ghana businesses without uppercase conversion", () => {
+    const ngSchema = storeSetupSchema({ countryCode: "NG", digitalAddressPattern: null });
+    const parsed = ngSchema.safeParse({
+      ...valid,
+      countryCode: "NG",
+      currency: "NGN",
+      phone: "08031234567",
+      region: "Lagos",
+      city: "Ikeja",
+      digitalAddress: "14 Marina Road, Victoria Island",
+    });
+    expect(parsed.success).toBe(true);
+    expect(parsed.data?.digitalAddress).toBe("14 Marina Road, Victoria Island");
+  });
 });
 
 test.describe("getExchangeRateSummary", () => {

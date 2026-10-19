@@ -14,9 +14,18 @@ import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 
 import { ROUTES } from "@/lib";
+import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { cn, formatGHS } from "@/lib/utils";
 
 export type TSalesFilterMethod = "all" | "Cash" | "MoMo" | "Card" | "Voided";
@@ -163,8 +172,25 @@ export function SalesHistoryView({
               />
             </div>
 
-            {/* Toggles cluster starting from right end */}
-            <div className="flex flex-wrap items-center gap-2 sm:ml-auto shrink-0 justify-end">
+            {/* Toggles cluster: on mobile Held Carts button is on the left */}
+            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:ml-auto shrink-0 w-full sm:w-auto">
+              {/* Held Carts Button */}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setHeldModalOpen(true)}
+                className="order-first sm:order-last shrink-0"
+              >
+                <PauseCircle className="size-3.5 text-accent" />
+                <span>Held carts</span>
+                {heldCarts.length > 0 && (
+                  <span className="rounded-full bg-bg-2 px-1.5 py-0.2 text-[0.6875rem] font-bold text-ink">
+                    {heldCarts.length}
+                  </span>
+                )}
+              </Button>
+
               {/* Method Filter Pills */}
               <div className="fpills">
                 {METHOD_FILTERS.map((filter) => {
@@ -181,102 +207,91 @@ export function SalesHistoryView({
                   );
                 })}
               </div>
-
-              {/* Held Carts Button */}
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setHeldModalOpen(true)}
-              >
-                <PauseCircle className="size-3.5 text-accent" />
-                <span>⏸ Held carts</span>
-                {heldCarts.length > 0 && (
-                  <span className="rounded-full bg-bg-2 px-1.5 py-0.2 text-[0.6875rem] font-bold text-ink">
-                    {heldCarts.length}
-                  </span>
-                )}
-              </Button>
             </div>
           </div>
 
           {/* Sales History Table */}
-          <Card className="overflow-x-auto p-0">
-            <table className="tbl">
-              <thead>
-                <tr>
-                  <th scope="col">Receipt</th>
-                  <th scope="col">Time</th>
-                  <th scope="col">Cashier</th>
-                  <th scope="col">Items</th>
-                  <th scope="col">Method</th>
-                  <th scope="col" className="text-right">Total</th>
-                  <th scope="col" className="text-right"></th>
-                </tr>
-              </thead>
-              <tbody>
+          <Card className="overflow-hidden p-0">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-b-[1.5px] border-border bg-subtle/50 hover:bg-subtle/50">
+                  <TableHead className="font-bold text-muted">Receipt</TableHead>
+                  <TableHead className="font-bold text-muted">Time</TableHead>
+                  <TableHead className="font-bold text-muted">Cashier</TableHead>
+                  <TableHead className="font-bold text-muted">Items</TableHead>
+                  <TableHead className="font-bold text-muted">Method</TableHead>
+                  <TableHead className="text-right font-bold text-muted">Total</TableHead>
+                  <TableHead className="text-right font-bold text-muted"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {isLoading ? (
-                  <tr>
-                    <td colSpan={7} className="py-12 text-center text-sm text-muted">
+                  <TableRow>
+                    <TableCell colSpan={7} className="py-12 text-center text-sm text-muted">
                       <div className="flex flex-col items-center justify-center gap-2">
                         <LoaderCircle className="size-6 animate-spin text-forest" />
                         <span>Loading sales records…</span>
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ) : filteredSales.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="py-12 text-center text-sm text-muted">
-                      No receipts match your search or filter criteria.
-                      <button
+                  <TableRow>
+                    <TableCell colSpan={7} className="py-12 text-center text-sm text-muted">
+                      <span>No receipts match your search or filter criteria.</span>
+                      <Button
                         type="button"
+                        variant="link"
+                        size="sm"
                         onClick={() => {
                           setSearchQuery("");
                           setFilterMethod("all");
                         }}
-                        className="ml-2 font-semibold text-accent hover:underline"
+                        className="ml-2 font-semibold text-accent"
                       >
                         Reset filters
-                      </button>
-                    </td>
-                  </tr>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
                 ) : (
                   filteredSales.map((sale) => {
                     const isVoided = sale.method === "Voided";
                     return (
-                      <tr
+                      <TableRow
                         key={sale.id}
                         onClick={() => setSelectedReceipt(sale)}
-                        className="group cursor-pointer"
+                        className="group cursor-pointer hover:bg-subtle/40 transition-colors"
                       >
-                        <td className="mono font-semibold text-xs text-ink">
+                        <TableCell className="font-mono font-semibold text-xs text-ink">
                           {sale.receiptNumber}
-                        </td>
-                        <td className="text-muted text-xs">{sale.time}</td>
-                        <td className="font-medium text-ink">{sale.cashier}</td>
-                        <td className="text-muted text-xs">{sale.itemsCount}</td>
-                        <td>
-                          <span
-                            className={cn(
-                              "chip",
-                              sale.method === "Cash" && "chip-ok",
-                              sale.method === "MoMo" && "chip-warn",
-                              sale.method === "Card" && "chip-neutral",
-                              isVoided && "chip-danger line-through",
-                            )}
+                        </TableCell>
+                        <TableCell className="text-muted text-xs">{sale.time}</TableCell>
+                        <TableCell className="font-medium text-ink">{sale.cashier}</TableCell>
+                        <TableCell className="text-muted text-xs">{sale.itemsCount}</TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={
+                              sale.method === "Cash"
+                                ? "success"
+                                : sale.method === "MoMo"
+                                  ? "warning"
+                                  : sale.method === "Card"
+                                    ? "outline"
+                                    : "destructive"
+                            }
+                            className={cn(isVoided && "line-through opacity-70")}
                           >
                             {sale.method}
-                          </span>
-                        </td>
-                        <td
+                          </Badge>
+                        </TableCell>
+                        <TableCell
                           className={cn(
                             "text-right font-heading font-extrabold",
                             isVoided ? "text-muted line-through" : "text-ink",
                           )}
                         >
                           {formatGHS(sale.totalMinor)}
-                        </td>
-                        <td className="text-right" onClick={(e) => e.stopPropagation()}>
+                        </TableCell>
+                        <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                           <Button
                             type="button"
                             variant="outline"
@@ -285,13 +300,13 @@ export function SalesHistoryView({
                           >
                             Resend
                           </Button>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     );
                   })
                 )}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </Card>
         </>
       )}

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { ReportsView, type TReportPeriod } from "@/components/dashboard";
+import { ReportsView } from "@/components/dashboard";
 import {
   useCashierPerformanceReportQuery,
   useDailySalesReportQuery,
@@ -11,27 +11,37 @@ import {
   useRebuildDailySalesReportMutation,
   useStockValuationReportQuery,
 } from "@/hooks/use-reports";
-import type { TReportType } from "@/interface";
+import { useBranchesQuery } from "@/hooks/use-tenancy";
+import type { IReportFilterParams, TRangePreset, TReportGroupBy, TReportType } from "@/interface";
 import { describeRequestError, useScopeStore } from "@/lib";
 
 export default function ReportsPage() {
+  const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
-  const [period, setPeriod] = useState<TReportPeriod>("week");
+  const branchesQuery = useBranchesQuery(businessId || "");
+  const [rangePreset, setRangePreset] = useState<TRangePreset>("week");
+  const [startDate, setStartDate] = useState<string>(() =>
+    new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10),
+  );
+  const [endDate, setEndDate] = useState<string>(() =>
+    new Date().toISOString().slice(0, 10),
+  );
+  const [groupBy, setGroupBy] = useState<TReportGroupBy>("daily");
 
-  const queryParams = useMemo(() => {
-    const params: { branch_id?: string; interval?: "day" | "week" | "month" } = {};
+  const queryParams = useMemo<IReportFilterParams>(() => {
+    const params: IReportFilterParams = {
+      range_preset: rangePreset,
+      group_by: groupBy,
+    };
     if (branchId && branchId !== "all") {
       params.branch_id = branchId;
     }
-    if (period === "today" || period === "yesterday") {
-      params.interval = "day";
-    } else if (period === "week") {
-      params.interval = "week";
-    } else if (period === "month") {
-      params.interval = "month";
+    if (rangePreset === "custom") {
+      params.start_date = startDate;
+      params.end_date = endDate;
     }
     return params;
-  }, [branchId, period]);
+  }, [branchId, rangePreset, startDate, endDate, groupBy]);
 
   const dailySales = useDailySalesReportQuery(queryParams);
   const stockValuation = useStockValuationReportQuery(
@@ -44,25 +54,21 @@ export default function ReportsPage() {
 
   const handleExportCsv = async (reportType: TReportType) => {
     try {
-      const intervalMap: Record<TReportPeriod, "daily" | "weekly" | "monthly"> = {
-        today: "daily",
-        yesterday: "daily",
-        week: "weekly",
-        month: "monthly",
-      };
-
       const blob = await exportCsvMutation.mutateAsync({
         report_type: reportType,
         branch_id: branchId && branchId !== "all" ? branchId : undefined,
-        interval: intervalMap[period],
-      });
+        range_preset: rangePreset,
+        start_date: rangePreset === "custom" ? startDate : undefined,
+        end_date: rangePreset === "custom" ? endDate : undefined,
+        group_by: groupBy,
+      } as any);
 
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
       link.setAttribute(
         "download",
-        `shikaly-report-${reportType}-${period}-${new Date().toISOString().slice(0, 10)}.csv`,
+        `shikaly-report-${reportType}-${rangePreset}-${new Date().toISOString().slice(0, 10)}.csv`,
       );
       document.body.appendChild(link);
       link.click();
@@ -93,10 +99,18 @@ export default function ReportsPage() {
       dailySales={dailySales.data}
       stockValuation={stockValuation.data}
       cashierPerformance={cashierPerformance.data}
+      branches={branchesQuery.data ?? []}
       isLoading={dailySales.isLoading || stockValuation.isLoading || cashierPerformance.isLoading}
       isExportingCsv={exportCsvMutation.isPending}
       isRebuilding={rebuildMutation.isPending}
-      onPeriodChange={(p) => setPeriod(p)}
+      rangePreset={rangePreset}
+      startDate={startDate}
+      endDate={endDate}
+      groupBy={groupBy}
+      onRangePresetChange={(p) => setRangePreset(p)}
+      onStartDateChange={(d) => setStartDate(d)}
+      onEndDateChange={(d) => setEndDate(d)}
+      onGroupByChange={(g) => setGroupBy(g)}
       onExportCsv={handleExportCsv}
       onRebuildReport={handleRebuildReport}
     />

@@ -3,6 +3,7 @@
 import { Banknote, Check, Zap } from "lucide-react";
 import React from "react";
 
+import type { IPaymentMode, IPaymentProviderRef } from "@/interface";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,8 @@ export interface StoreSetupPaymentStepProps {
   onPaymentCollectionModeChange: (mode: "manual" | "integrated") => void;
   paymentProvider: string;
   onPaymentProviderChange: (provider: string) => void;
+  paymentModes?: IPaymentMode[];
+  paymentProviders?: IPaymentProviderRef[];
 }
 
 export function StoreSetupPaymentStep({
@@ -31,7 +34,40 @@ export function StoreSetupPaymentStep({
   onPaymentCollectionModeChange,
   paymentProvider,
   onPaymentProviderChange,
+  paymentModes,
+  paymentProviders,
 }: StoreSetupPaymentStepProps) {
+  const defaultModes = [
+    {
+      id: "manual",
+      title: "Manual payments",
+      desc: "Cash & personal till MoMo",
+      badge: "Ready now",
+      fee: "0% Shikaly fee",
+      icon: Banknote,
+    },
+    {
+      id: "integrated",
+      title: "Automated gateway",
+      desc: "Cards, USSD prompt & sweeps",
+      badge: "GH₵5 / settlement",
+      fee: "From 1.25%",
+      icon: Zap,
+    },
+  ];
+
+  const modesList =
+    paymentModes && paymentModes.length > 0
+      ? paymentModes.map((mode) => ({
+          id: mode.id,
+          title: mode.title,
+          desc: mode.desc,
+          badge: mode.badge,
+          fee: mode.fee,
+          icon: mode.id === "manual" ? Banknote : Zap,
+        }))
+      : defaultModes;
+
   return (
     <section>
       <h1 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-[32px] tracking-tight text-[#10251b] mb-2 leading-tight">
@@ -106,24 +142,7 @@ export function StoreSetupPaymentStep({
         How will you collect payments?
       </h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3.5" role="radiogroup" aria-label="Payment collection mode">
-        {[
-          {
-            id: "manual",
-            title: "Manual payments",
-            desc: "Cash & personal till MoMo",
-            badge: "Ready now",
-            fee: "0% Shikaly fee",
-            icon: Banknote,
-          },
-          {
-            id: "integrated",
-            title: "Automated gateway",
-            desc: "Cards, USSD prompt & sweeps",
-            badge: "GH₵5 / settlement",
-            fee: "From 1.25%",
-            icon: Zap,
-          },
-        ].map((mode) => {
+        {modesList.map((mode) => {
           const isSelected = paymentCollectionMode === mode.id;
           const Icon = mode.icon;
           return (
@@ -208,6 +227,7 @@ export function StoreSetupPaymentStep({
         <ProviderSwiper
           selectedProvider={paymentProvider}
           onSelect={onPaymentProviderChange}
+          providers={paymentProviders}
         />
       )}
     </section>

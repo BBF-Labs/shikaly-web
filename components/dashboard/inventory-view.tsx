@@ -23,6 +23,7 @@ import type {
   ICreateProductRequest,
   IReceiveBatchRequest,
   TMembershipRole,
+  TStockAdjustmentReason,
 } from "@/interface";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -99,16 +100,24 @@ export interface InventoryViewProps {
   onAdjustStockSubmit?: (data: IAdjustStockRequest) => Promise<unknown> | void;
   isAdjustingStock?: boolean;
   onAdjustStock?: () => void;
-  onSubmitCount?: (counts: { id: string; counted: number; variance: number }[]) => void;
+  onSubmitCount?: (payload: {
+    counts: { id: string; counted: number; variance: number }[];
+    reason: TStockAdjustmentReason;
+    note?: string;
+  }) => void;
 }
+
+const DEFAULT_ITEMS: IInventoryItem[] = [];
+const DEFAULT_CATEGORIES: (string | { id?: string; name: string; slug?: string })[] = [];
+const DEFAULT_BATCHES: IBatchRecord[] = [];
 
 export function InventoryView({
   role = "owner",
   initialTab = "items",
   businessType = "retail",
-  categories: categoriesProp = [],
-  items = [],
-  batches = [],
+  categories: categoriesProp = DEFAULT_CATEGORIES,
+  items = DEFAULT_ITEMS,
+  batches = DEFAULT_BATCHES,
   isLoading = false,
   onAddProduct,
   isAddingProduct = false,
@@ -154,10 +163,12 @@ export function InventoryView({
   // Adjust Stock form state
   const [adjustProductId, setAdjustProductId] = useState("");
   const [adjustDelta, setAdjustDelta] = useState("");
-  const [adjustReason, setAdjustReason] = useState("damage");
+  const [adjustReason, setAdjustReason] = useState<TStockAdjustmentReason>("damage");
   const [adjustNote, setAdjustNote] = useState("");
 
   // Stock count state
+  const [countReason, setCountReason] = useState<TStockAdjustmentReason>("count");
+  const [countNote, setCountNote] = useState("");
   const [countRows, setCountRows] = useState<IStockCountRow[]>(() =>
     items.map((it) => ({
       id: it.id,
@@ -168,14 +179,24 @@ export function InventoryView({
   );
 
   useEffect(() => {
-    setCountRows(
-      items.map((it) => ({
+    if (!items || items.length === 0) {
+      setCountRows((prev) => (prev.length === 0 ? prev : []));
+      return;
+    }
+    setCountRows((prev) => {
+      if (
+        prev.length === items.length &&
+        prev.every((r, idx) => r.id === items[idx].id && r.systemCount === items[idx].onHand)
+      ) {
+        return prev;
+      }
+      return items.map((it) => ({
         id: it.id,
         itemName: it.name,
         systemCount: it.onHand,
         counted: it.onHand,
-      })),
-    );
+      }));
+    });
   }, [items]);
 
   const searchInputId = useId();
@@ -282,12 +303,20 @@ export function InventoryView({
   };
 
   const handleApplyCount = () => {
+    if (["damage", "expiry", "adjustment"].includes(countReason) && !countNote.trim()) {
+      toast.error("Please provide an audit note explaining the adjustment reason");
+      return;
+    }
     const payload = countRows.map((r) => ({
       id: r.id,
       counted: r.counted,
       variance: r.counted - r.systemCount,
     }));
-    onSubmitCount?.(payload);
+    onSubmitCount?.({
+      counts: payload,
+      reason: countReason,
+      note: countNote.trim() || undefined,
+    });
   };
 
   const handleSaveProduct = async (e: React.FormEvent) => {
@@ -588,9 +617,11 @@ export function InventoryView({
                   : "success"
             }
           >
-            {row.status === "expired" && "Expired · Blocked"}
-            {row.status === "expiring_soon" && "Expiring Soon"}
-            {row.status === "sell_first" && "Sell First"}
+            {row.status === "expired"
+              ? "Expired · Blocked"
+              : row.status === "expiring_soon"
+                ? "Expiring Soon"
+                : "Sell First"}
           </Badge>
         ),
       },
@@ -827,6 +858,52 @@ export function InventoryView({
               </Button>
             )}
           </div>
+
+          {isManager && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl border border-stone/20 bg-stone-50/50 dark:border-border dark:bg-muted/20">
+              <div>
+                <label htmlFor="count-reason" className="text-xs font-bold text-foreground">
+                  Adjustment Reason *
+                </label>
+                <Select
+                  value={countReason}
+                  onValueChange={(val) => {
+                    if (val) setCountReason(val as TStockAdjustmentReason);
+                  }}
+                >
+                  <SelectTrigger id="count-reason" size="sm" className="mt-1 bg-white dark:bg-card">
+                    <SelectValue placeholder="Select reason" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="count">Physical count reconciliation</SelectItem>
+                    <SelectItem value="adjustment">Discrepancy / General adjustment</SelectItem>
+                    <SelectItem value="damage">Damaged or broken stock</SelectItem>
+                    <SelectItem value="expiry">Expired batch disposal</SelectItem>
+                    <SelectItem value="receipt">Stock receipt / Restock</SelectItem>
+                    <SelectItem value="return">Customer return</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label htmlFor="count-note" className="text-xs font-bold text-foreground">
+                  Audit Note {["damage", "expiry", "adjustment"].includes(countReason) ? "*" : "(optional)"}
+                </label>
+                <Input
+                  id="count-note"
+                  size="sm"
+                  type="text"
+                  value={countNote}
+                  onChange={(e) => setCountNote(e.target.value)}
+                  placeholder={
+                    ["damage", "expiry", "adjustment"].includes(countReason)
+                      ? "Explanation note is required for this reason"
+                      : "e.g. Q4 warehouse physical inventory audit"
+                  }
+                  className="mt-1 bg-white dark:bg-card"
+                />
+              </div>
+            </div>
+          )}
 
           <div className="overflow-x-auto rounded-[1.25rem] border border-stone/20 bg-white dark:border-border dark:bg-card">
             <Table>
@@ -1295,17 +1372,18 @@ export function InventoryView({
                 <Select
                   value={adjustReason}
                   onValueChange={(val) => {
-                    if (val) setAdjustReason(val);
+                    if (val) setAdjustReason(val as TStockAdjustmentReason);
                   }}
                 >
                   <SelectTrigger id="inv-adj-reason" size="sm" className="mt-1">
                     <SelectValue placeholder="Select reason" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="damage">Damaged or broken</SelectItem>
+                    <SelectItem value="damage">Damaged or broken stock</SelectItem>
                     <SelectItem value="expiry">Expired batch disposal</SelectItem>
-                    <SelectItem value="adjustment">Stock count reconciliation</SelectItem>
-                    <SelectItem value="loss">Loss or pilferage</SelectItem>
+                    <SelectItem value="count">Physical count reconciliation</SelectItem>
+                    <SelectItem value="adjustment">Discrepancy / General adjustment</SelectItem>
+                    <SelectItem value="receipt">Stock receipt / Restock</SelectItem>
                     <SelectItem value="return">Customer return</SelectItem>
                   </SelectContent>
                 </Select>

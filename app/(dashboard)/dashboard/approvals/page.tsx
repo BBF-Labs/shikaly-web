@@ -12,8 +12,11 @@ import {
 } from "@/hooks/use-approvals";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
-import type { IConfigurePolicyRequest, ISubmitApprovalRequest } from "@/interface";
+import type { IApprovalPolicy, IApprovalRequest, IConfigurePolicyRequest, ISubmitApprovalRequest } from "@/interface";
 import { describeRequestError, useScopeStore } from "@/lib";
+
+const EMPTY_REQUESTS: IApprovalRequest[] = [];
+const EMPTY_POLICIES: IApprovalPolicy[] = [];
 
 export default function ApprovalsPage() {
   const businessId = useScopeStore((state) => state.businessId);
@@ -78,8 +81,8 @@ export default function ApprovalsPage() {
     <ApprovalsView
       role={role}
       currentUserId={currentUserId}
-      requests={requestsQuery.data ?? []}
-      policies={policiesQuery.data ?? []}
+      requests={requestsQuery.data ?? EMPTY_REQUESTS}
+      policies={policiesQuery.data ?? EMPTY_POLICIES}
       isLoading={isLoading}
       onDecide={handleDecide}
       onConfigurePolicy={handleConfigurePolicy}

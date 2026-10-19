@@ -14,8 +14,19 @@ import Link from "next/link";
 import React, { useId, useMemo, useState } from "react";
 
 import { Eyebrow } from "@/components/auth";
+import { AlertBanner } from "@/components/ui/alert-banner";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { ROUTES } from "@/lib";
-import { cn } from "@/lib/utils";
+import { cn, parseVariance } from "@/lib/utils";
 
 interface ShiftRecord {
   id: string;
@@ -323,23 +334,31 @@ export function ShiftsRotationView({
                       {shift.countedCash ? shift.countedCash : <span className="text-muted italic">In drawer</span>}
                     </td>
                     <td>
-                      {shift.variance ? (
-                        shift.variance.startsWith("-") ? (
-                          <span className="mono font-bold text-xs text-red-600 dark:text-red-400">
-                            {shift.variance}
-                          </span>
-                        ) : shift.variance === "GHS 0.00" ? (
+                      {(() => {
+                        const parsed = parseVariance(shift.variance);
+                        if (!parsed) {
+                          return <span className="text-muted text-xs">—</span>;
+                        }
+                        if (parsed.isZero) {
+                          return (
+                            <span className="mono font-bold text-xs text-emerald-600 dark:text-emerald-400">
+                              Exact
+                            </span>
+                          );
+                        }
+                        if (parsed.isNegative) {
+                          return (
+                            <span className="mono font-bold text-xs text-red-600 dark:text-red-400">
+                              {parsed.text}
+                            </span>
+                          );
+                        }
+                        return (
                           <span className="mono font-bold text-xs text-emerald-600 dark:text-emerald-400">
-                            Exact
+                            {parsed.text}
                           </span>
-                        ) : (
-                          <span className="mono font-bold text-xs text-emerald-600 dark:text-emerald-400">
-                            +{shift.variance}
-                          </span>
-                        )
-                      ) : (
-                        <span className="text-muted text-xs">—</span>
-                      )}
+                        );
+                      })()}
                     </td>
                     <td>
                       {shift.status === "open" && (
@@ -354,21 +373,23 @@ export function ShiftsRotationView({
                     </td>
                     <td className="text-right">
                       {shift.status === "pending_review" ? (
-                        <button
+                        <Button
                           type="button"
+                          variant="accent"
+                          size="xs"
                           onClick={() => setSelectedShift(shift)}
-                          className="btn btn-sm btn-accent text-xs font-bold"
                         >
                           Review count
-                        </button>
+                        </Button>
                       ) : (
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="xs"
                           onClick={() => setSelectedShift(shift)}
-                          className="btn btn-sm btn-ghost text-xs font-bold"
                         >
                           Details
-                        </button>
+                        </Button>
                       )}
                     </td>
                   </tr>
@@ -379,31 +400,22 @@ export function ShiftsRotationView({
       </section>
 
       {/* Shift Review / Details Modal */}
-      {selectedShift && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-card border border-stone/20 dark:border-border p-6 shadow-2xl animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-4 border-b border-stone/15 dark:border-border">
-              <div>
-                <h3 className="font-heading text-lg font-bold text-charcoal dark:text-foreground">
-                  Shift Reconciliation Audit
-                </h3>
-                <p className="text-xs text-stone dark:text-muted-foreground mt-0.5">
-                  Shift Audit · {selectedShift.branch} · {selectedShift.tillName}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedShift(null)}
-                className="size-8 rounded-lg grid place-items-center text-stone hover:bg-stone/10 dark:hover:bg-muted"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
+      <Dialog open={selectedShift !== null} onOpenChange={(open) => !open && setSelectedShift(null)}>
+        {selectedShift && (
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="font-heading text-lg font-bold text-charcoal dark:text-foreground">
+                Shift Reconciliation Audit
+              </DialogTitle>
+              <DialogDescription className="text-xs text-stone dark:text-muted-foreground">
+                Shift Audit · {selectedShift.branch} · {selectedShift.tillName}
+              </DialogDescription>
+            </DialogHeader>
 
-            <div className="mt-4 space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-sand/40 dark:bg-muted/30">
+            <div className="mt-2 space-y-4 text-xs">
+              <Card className="grid grid-cols-2 gap-3 p-3.5 bg-sand/30 dark:bg-muted/30 border-border">
                 <div>
-                  <span className="text-stone dark:text-muted-foreground block text-[11px]">
+                  <span className="text-stone dark:text-muted-foreground block text-[11px] font-semibold">
                     Cashier on Register
                   </span>
                   <span className="font-bold text-sm text-charcoal dark:text-foreground mt-0.5 block">
@@ -411,80 +423,102 @@ export function ShiftsRotationView({
                   </span>
                 </div>
                 <div>
-                  <span className="text-stone dark:text-muted-foreground block text-[11px]">
+                  <span className="text-stone dark:text-muted-foreground block text-[11px] font-semibold">
                     Till Terminal
                   </span>
                   <span className="font-bold text-sm text-charcoal dark:text-foreground mt-0.5 block">
                     {selectedShift.tillName}
                   </span>
                 </div>
-              </div>
+              </Card>
 
-              <div className="divide-y divide-stone/10 dark:divide-border rounded-xl border border-stone/15 dark:border-border overflow-hidden">
-                <div className="p-3 flex justify-between items-center bg-white dark:bg-card">
+              <Card className="divide-y divide-border overflow-hidden p-0">
+                <div className="p-3 flex justify-between items-center bg-card">
                   <span className="font-medium text-stone dark:text-muted-foreground">Opening Float</span>
                   <span className="font-mono font-bold text-charcoal dark:text-foreground">
                     {selectedShift.openingFloat}
                   </span>
                 </div>
-                <div className="p-3 flex justify-between items-center bg-white dark:bg-card">
+                <div className="p-3 flex justify-between items-center bg-card">
                   <span className="font-medium text-stone dark:text-muted-foreground">Expected Cash Sales</span>
                   <span className="font-mono font-bold text-charcoal dark:text-foreground">
                     {selectedShift.expectedCash}
                   </span>
                 </div>
-                <div className="p-3 flex justify-between items-center bg-white dark:bg-card">
+                <div className="p-3 flex justify-between items-center bg-card">
                   <span className="font-medium text-stone dark:text-muted-foreground">Blind Counted Cash</span>
                   <span className="font-mono font-bold text-charcoal dark:text-foreground">
                     {selectedShift.countedCash ?? "In progress"}
                   </span>
                 </div>
-                <div className="p-3 flex justify-between items-center bg-sand/30 dark:bg-muted/20">
-                  <span className="font-bold text-charcoal dark:text-foreground">Cash Variance</span>
-                  <span
-                    className={cn(
-                      "font-mono font-black text-sm",
-                      selectedShift.variance?.startsWith("-")
-                        ? "text-red-600 dark:text-red-400"
-                        : "text-emerald-700 dark:text-emerald-400",
-                    )}
-                  >
-                    {selectedShift.variance ?? "Pending close"}
-                  </span>
-                </div>
-              </div>
+                {(() => {
+                  const parsed = parseVariance(selectedShift.variance);
+                  const isNegative = parsed?.isNegative ?? false;
+                  const shortAmount = parsed ? parsed.text.replace(/^[+-]?GHS\s*/, "GHS ") : "GHS 0.00";
 
-              {selectedShift.variance?.startsWith("-") && (
-                <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-300 text-[11px]">
-                  <AlertCircle className="size-4 shrink-0 text-amber-600 mt-0.5" />
-                  <span>
-                    Cashier drawer was short by {selectedShift.variance.replace("-", "")}. Manager approval records this variance into the shift audit ledger.
-                  </span>
-                </div>
-              )}
+                  return (
+                    <>
+                      <div className="p-3 flex justify-between items-center bg-sand/20 dark:bg-muted/20">
+                        <span className="font-bold text-charcoal dark:text-foreground">Cash Variance</span>
+                        <span
+                          className={cn(
+                            "font-mono font-black text-sm",
+                            isNegative
+                              ? "text-destructive"
+                              : "text-forest dark:text-mint",
+                          )}
+                        >
+                          {parsed?.text ?? selectedShift.variance ?? "Pending close"}
+                        </span>
+                      </div>
+                    </>
+                  );
+                })()}
+              </Card>
+
+              {(() => {
+                const parsed = parseVariance(selectedShift.variance);
+                if (!parsed?.isNegative) return null;
+                const shortAmount = parsed.text.replace(/^[+-]?GHS\s*/, "GHS ");
+
+                return (
+                  <AlertBanner
+                    variant="warning"
+                    className="flex items-start gap-2.5 text-xs"
+                  >
+                    <AlertCircle className="size-4 shrink-0 text-warning mt-0.5" />
+                    <span>
+                      Cashier drawer was short by {shortAmount}. Manager approval records this variance into the shift audit ledger.
+                    </span>
+                  </AlertBanner>
+                );
+              })()}
             </div>
 
-            <div className="mt-5 pt-4 border-t border-stone/15 dark:border-border flex items-center justify-end gap-2">
-              <button
+            <DialogFooter>
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setSelectedShift(null)}
-                className="btn btn-sm btn-ghost text-xs"
               >
                 Close
-              </button>
+              </Button>
               {selectedShift.status === "pending_review" && (
-                <button
+                <Button
                   type="button"
+                  variant="forest"
+                  size="sm"
+                  icon={<CheckCircle2 className="size-4" aria-hidden="true" />}
                   onClick={() => handleApproveShift(selectedShift.id)}
-                  className="btn btn-sm btn-primary text-xs"
                 >
                   Approve Cash-Up
-                </button>
+                </Button>
               )}
-            </div>
-          </div>
-        </div>
-      )}
+            </DialogFooter>
+          </DialogContent>
+        )}
+      </Dialog>
     </div>
   );
 }

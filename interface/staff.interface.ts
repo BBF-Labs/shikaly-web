@@ -68,6 +68,27 @@ export interface IStaffActivityItem {
   occurred_at: string;
 }
 
+export interface IStaffActivitySummary {
+  staff_user_id: string;
+  business_id: string;
+  sales_count: number;
+  sales_total_minor: number;
+  discounts_total_minor: number;
+  voids_count: number;
+  refunds_count: number;
+  refunds_total_minor: number;
+  shifts_count: number;
+  recent_orders: Array<{
+    id: string;
+    status: string;
+    total_minor: number;
+    currency: string;
+    created_at: string;
+  }>;
+}
+
+export type TStaffActivityData = IStaffActivitySummary | IStaffActivityItem[];
+
 export interface IAcceptInvitationRequest {
   token: string;
   name?: string | null;

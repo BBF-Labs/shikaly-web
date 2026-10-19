@@ -4,6 +4,8 @@ import type {
   ICreateAccountRequest,
   IJournalEntry,
   ILedgerAccount,
+  ILedgerSummary,
+  ILedgerSummaryParams,
   IListEntriesParams,
   IPeriodCloseResult,
   IPostJournalRequest,
@@ -12,6 +14,13 @@ import type {
 } from "@/interface";
 import { LEDGER_ENDPOINTS, unwrapArray } from "@/lib";
 import Axios from "@/utils/axios";
+
+export async function getLedgerSummaryRequest(params?: ILedgerSummaryParams): Promise<ILedgerSummary> {
+  const res = await Axios.get<IApiEnvelope<ILedgerSummary>>(LEDGER_ENDPOINTS.summary, {
+    params,
+  });
+  return res.data.data;
+}
 
 export async function listLedgerAccountsRequest(currency?: string): Promise<ILedgerAccount[]> {
   const res = await Axios.get<IApiEnvelope<ILedgerAccount[]>>(LEDGER_ENDPOINTS.accounts, {

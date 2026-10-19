@@ -15,7 +15,7 @@ export interface IGenerateDocumentRequest {
   /** @enum {string|null} */
   kind?: "receipt" | "invoice" | "credit_note" | "refund_receipt" | "waybill" | null;
   prefix?: string | null;
-  snapshot: string[];
+  snapshot: Record<string, unknown> | string[];
   /** Format: uuid */
   source_id?: string | null;
   source_type?: string | null;
@@ -61,6 +61,15 @@ export interface IDocumentSnapshot {
   currency?: string;
   tax_minor?: number;
   notes?: string;
+}
+
+export interface IDocumentSummary {
+  total_count?: number;
+  invoice_count: number;
+  receipt_count: number;
+  other_count: number;
+  total_invoiced_minor: number;
+  total_receipts_minor: number;
 }
 
 export interface IDocument {

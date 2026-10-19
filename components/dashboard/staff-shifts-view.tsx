@@ -16,6 +16,8 @@ import { useState } from "react";
 
 import type {
   IStaffActivityItem,
+  IStaffActivitySummary,
+  TStaffActivityData,
   IStaffInvitation,
   IStaffMember,
   IUpdateStaffRequest,
@@ -44,7 +46,7 @@ export interface StaffShiftsViewProps {
   onInviteStaff?: (data: { name: string; role: string; phone: string; email?: string; branch_id?: string }) => Promise<unknown> | void;
   onUpdateStaff?: (staffId: string, data: IUpdateStaffRequest) => Promise<unknown> | void;
   onSetPin?: (staffId: string, pin: string) => Promise<unknown> | void;
-  activityList?: IStaffActivityItem[];
+  activityList?: TStaffActivityData | null;
   isActivityLoading?: boolean;
   activeActivityStaffId?: string | null;
   onSelectActivityStaff?: (member: IStaffMember | null) => void;
@@ -170,14 +172,15 @@ export function StaffShiftsView({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
+            variant="forest"
+            size="sm"
             onClick={() => setInviteModalOpen(true)}
-            className="btn btn-primary btn-sm"
           >
-            <UserPlus className="size-3.5" />
+            <UserPlus className="size-3.5" aria-hidden="true" />
             <span>Invite staff</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -217,14 +220,16 @@ export function StaffShiftsView({
             <p className="mt-1 text-xs text-charcoal-muted leading-relaxed">
               Roles control access permissions. Cashiers and stock clerks log in to the POS with a 4–6 digit PIN.
             </p>
-            <button
+            <Button
               type="button"
+              variant="forest"
+              size="sm"
               onClick={() => setInviteModalOpen(true)}
-              className="pressable mt-4 inline-flex items-center gap-1.5 rounded-full bg-forest px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-forest/90"
+              className="mt-4"
             >
-              <UserPlus className="size-3.5" />
+              <UserPlus className="size-3.5" aria-hidden="true" />
               <span>Invite new member</span>
-            </button>
+            </Button>
           </div>
 
           <div className="overflow-hidden rounded-[1.75rem] border border-charcoal/10 bg-white shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
@@ -280,35 +285,32 @@ export function StaffShiftsView({
                             <div className="flex items-center justify-end gap-1.5">
                               <Button
                                 type="button"
-                                size="sm"
+                                size="xs"
                                 variant="outline"
                                 onClick={() => onSelectActivityStaff?.(member)}
-                                className="h-8 px-2 text-xs font-bold border-[1.5px] border-border shadow-[2px_2px_0_var(--ink)] hover:-translate-y-0.5"
                                 title="View recent staff activity"
                               >
-                                <History className="size-3 mr-1" />
+                                <History className="size-3 mr-1" aria-hidden="true" />
                                 Activity
                               </Button>
                               <Button
                                 type="button"
-                                size="sm"
+                                size="xs"
                                 variant="outline"
                                 onClick={() => handleOpenPin(member)}
-                                className="h-8 px-2 text-xs font-bold border-[1.5px] border-border shadow-[2px_2px_0_var(--ink)] hover:-translate-y-0.5"
                                 title="Set or reset quick-switch PIN"
                               >
-                                <KeyRound className="size-3 mr-1" />
+                                <KeyRound className="size-3 mr-1" aria-hidden="true" />
                                 PIN
                               </Button>
                               <Button
                                 type="button"
-                                size="sm"
-                                variant="ghost"
+                                size="xs"
+                                variant="outline"
                                 onClick={() => handleOpenEdit(member)}
-                                className="h-8 px-2 text-xs font-bold hover:bg-sand/40"
                                 title="Edit role & branch assignment"
                               >
-                                <Pencil className="size-3 mr-1" />
+                                <Pencil className="size-3 mr-1" aria-hidden="true" />
                                 Edit
                               </Button>
                             </div>
@@ -485,7 +487,7 @@ export function StaffShiftsView({
                 <Button
                   type="submit"
                   size="sm"
-                  variant="accent"
+                  variant="forest"
                 >
                   Send invitation
                 </Button>
@@ -498,7 +500,7 @@ export function StaffShiftsView({
       {/* Edit Staff Modal */}
       {editMember && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-[1.75rem] border-[1.5px] border-border bg-white p-6 shadow-[3px_3px_0_var(--ink)] dark:bg-card">
+          <div className="w-full max-w-md rounded-[1.75rem] border-[1.5px] border-border bg-white p-6 shadow-2xl dark:bg-card dark:shadow-[0_24px_64px_rgba(0,0,0,0.6)]">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-display text-base font-bold text-foreground">
@@ -590,7 +592,7 @@ export function StaffShiftsView({
                 <Button
                   type="submit"
                   size="sm"
-                  className="border-[1.5px] border-border shadow-[2px_2px_0_var(--ink)] hover:-translate-y-0.5"
+                  variant="forest"
                 >
                   Save Changes
                 </Button>
@@ -603,7 +605,7 @@ export function StaffShiftsView({
       {/* Cashier PIN Modal */}
       {pinMember && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-[1.75rem] border-[1.5px] border-border bg-white p-6 shadow-[3px_3px_0_var(--ink)] dark:bg-card">
+          <div className="w-full max-w-sm rounded-[1.75rem] border-[1.5px] border-border bg-white p-6 shadow-2xl dark:bg-card dark:shadow-[0_24px_64px_rgba(0,0,0,0.6)]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="flex size-9 items-center justify-center rounded-xl bg-forest/10 text-forest border border-forest/20">
@@ -661,8 +663,8 @@ export function StaffShiftsView({
                 <Button
                   type="submit"
                   size="sm"
+                  variant="forest"
                   disabled={newPin.length < 4}
-                  className="border-[1.5px] border-border shadow-[2px_2px_0_var(--ink)] hover:-translate-y-0.5"
                 >
                   Update PIN
                 </Button>
@@ -694,16 +696,29 @@ function StaffActivityModal({
   branches,
 }: {
   member: IStaffMember;
-  activities?: IStaffActivityItem[];
+  activities?: TStaffActivityData | null;
   isLoading?: boolean;
   onClose: () => void;
   branches: Array<{ id: string; name: string }>;
 }) {
   const branchName = branches.find((b) => b.id === member.branch_id)?.name ?? "All branches";
 
+  const isSummary = activities && !Array.isArray(activities) && "sales_count" in activities;
+  const summary: IStaffActivitySummary | null = isSummary ? (activities as IStaffActivitySummary) : null;
+
+  const activityItems: IStaffActivityItem[] = Array.isArray(activities)
+    ? activities
+    : summary?.recent_orders?.map((ord) => ({
+        id: ord.id,
+        staff_id: member.user_id,
+        action: `Order ${ord.status}`,
+        details: `Amount: ${ord.currency} ${(ord.total_minor / 100).toFixed(2)}`,
+        occurred_at: ord.created_at,
+      })) ?? [];
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-in fade-in">
-      <div className="w-full max-w-lg rounded-2xl border-[1.5px] border-border bg-card p-6 text-card-foreground shadow-[4px_4px_0_var(--ink)]">
+      <div className="w-full max-w-lg rounded-2xl border-[1.5px] border-border bg-card p-6 text-card-foreground shadow-2xl dark:shadow-[0_24px_64px_rgba(0,0,0,0.6)]">
         <div className="flex items-center justify-between border-b border-border/50 pb-3">
           <div>
             <h3 className="font-display text-base font-bold text-foreground">
@@ -722,17 +737,39 @@ function StaffActivityModal({
           </button>
         </div>
 
+        {summary && (
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <div className="rounded-xl border-[1.5px] border-border/80 bg-background/50 p-2.5 text-center shadow-[2px_2px_0_var(--ink)]">
+              <div className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">Sales</div>
+              <div className="text-sm font-bold text-foreground mt-0.5">
+                {(summary.sales_total_minor / 100).toFixed(2)}
+              </div>
+              <div className="text-[10px] text-muted-foreground">{summary.sales_count} orders</div>
+            </div>
+            <div className="rounded-xl border-[1.5px] border-border/80 bg-background/50 p-2.5 text-center shadow-[2px_2px_0_var(--ink)]">
+              <div className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">Shifts</div>
+              <div className="text-sm font-bold text-foreground mt-0.5">{summary.shifts_count}</div>
+              <div className="text-[10px] text-muted-foreground">Completed</div>
+            </div>
+            <div className="rounded-xl border-[1.5px] border-border/80 bg-background/50 p-2.5 text-center shadow-[2px_2px_0_var(--ink)]">
+              <div className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">Voids/Refunds</div>
+              <div className="text-sm font-bold text-foreground mt-0.5">{summary.voids_count + summary.refunds_count}</div>
+              <div className="text-[10px] text-muted-foreground">{summary.voids_count} void / {summary.refunds_count} ref</div>
+            </div>
+          </div>
+        )}
+
         <div className="mt-4 max-h-80 overflow-y-auto space-y-2.5">
           {isLoading ? (
             <div className="py-8 text-center text-xs text-muted-foreground">
               Loading recent staff activity...
             </div>
-          ) : !activities || activities.length === 0 ? (
+          ) : activityItems.length === 0 ? (
             <div className="py-8 text-center text-xs text-muted-foreground">
               No recent activity records found for this team member.
             </div>
           ) : (
-            activities.map((act) => (
+            activityItems.map((act) => (
               <div
                 key={act.id}
                 className="flex items-start justify-between rounded-lg border border-border/60 bg-sand/10 p-3 text-xs"
@@ -764,7 +801,6 @@ function StaffActivityModal({
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="border-[1.5px] border-border shadow-[2px_2px_0_var(--ink)] hover:-translate-y-0.5"
           >
             Close
           </Button>

@@ -19,6 +19,7 @@ import {
 
 import { Eyebrow } from "@/components/auth";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import type { IComplianceStatus, IDirector } from "@/interface";
 import { EASINGS, FADE_UP, STAGGER_CONTAINER } from "@/lib";
 import { cn, formatDate } from "@/lib/utils";
@@ -127,7 +128,7 @@ export function ComplianceView({ compliance, onVerify }: ComplianceViewProps) {
       {/* Bottom Section: Audit Trail & Legal Note */}
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
         <motion.div variants={item}>
-          <section className="rounded-[1.5rem] border border-stone/15 bg-white p-6 shadow-sm dark:bg-card dark:border-border">
+          <Card variant="interactive" className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <Eyebrow className="text-stone dark:text-muted-foreground">Audit Trail</Eyebrow>
@@ -146,11 +147,11 @@ export function ComplianceView({ compliance, onVerify }: ComplianceViewProps) {
               events={compliance.timeline ?? []}
               className="mt-2"
             />
-          </section>
+          </Card>
         </motion.div>
 
         <motion.div variants={item}>
-          <section className="rounded-[1.5rem] border border-stone/15 bg-sand/40 p-6 dark:bg-muted/20 dark:border-border flex flex-col justify-between h-full">
+          <Card variant="interactive" className="bg-sand/40 p-6 dark:bg-muted/20 flex flex-col justify-between h-full">
             <div>
               <div className="flex items-center gap-2 text-charcoal dark:text-foreground font-bold text-sm">
                 <ShieldCheck className="size-4 text-emerald-700 dark:text-emerald-400" />
@@ -181,7 +182,7 @@ export function ComplianceView({ compliance, onVerify }: ComplianceViewProps) {
               <span>Republic of Ghana</span>
               <span className="font-mono">GRA &amp; ORC Standard</span>
             </div>
-          </section>
+          </Card>
         </motion.div>
       </div>
     </motion.div>
@@ -194,9 +195,10 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
   switch (compliance.status) {
     case "approved":
       return (
-        <section
+        <Card
+          variant="forest"
           aria-labelledby="compliance-hero-title"
-          className="relative overflow-hidden rounded-[1.75rem] bg-[#092E1E] p-6 sm:p-8 text-white shadow-[6px_6px_0_#f15a24]"
+          className="rounded-[1.75rem] p-6 sm:p-8 shadow-[6px_6px_0_#f15a24]"
         >
           <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1.5">
@@ -229,12 +231,13 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
               </Button>
             </div>
           </div>
-        </section>
+        </Card>
       );
 
     case "needs_changes":
       return (
-        <section
+        <Card
+          variant="interactive"
           aria-labelledby="compliance-hero-title"
           className="rounded-[1.75rem] border-2 border-red-500/30 bg-red-50/80 p-6 sm:p-7 dark:bg-red-950/20 dark:border-red-500/40"
         >
@@ -286,13 +289,14 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
               </div>
             </div>
           </div>
-        </section>
+        </Card>
       );
 
     case "submitted":
     case "under_review":
       return (
-        <section
+        <Card
+          variant="interactive"
           aria-labelledby="compliance-hero-title"
           className="rounded-[1.75rem] border border-amber-500/30 bg-amber-50/70 p-6 sm:p-7 dark:bg-amber-950/20 dark:border-amber-500/40"
         >
@@ -320,7 +324,7 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
               )}
             </div>
           </div>
-        </section>
+        </Card>
       );
 
     case "in_progress": {
@@ -328,9 +332,10 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
       const percent = Math.round((done / COMPLIANCE_SECTIONS.length) * 100);
 
       return (
-        <section
+        <Card
+          variant="interactive"
           aria-labelledby="compliance-hero-title"
-          className="rounded-[1.75rem] border border-stone/15 bg-white p-6 sm:p-7 shadow-sm dark:bg-card dark:border-border"
+          className="rounded-[1.75rem] p-6 sm:p-7"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <div>
@@ -376,16 +381,17 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </button>
           </div>
-        </section>
+        </Card>
       );
     }
 
     case "not_started":
     default:
       return (
-        <section
+        <Card
+          variant="interactive"
           aria-labelledby="compliance-hero-title"
-          className="rounded-[1.75rem] border border-stone/15 bg-white p-6 sm:p-7 shadow-sm dark:bg-card dark:border-border"
+          className="rounded-[1.75rem] p-6 sm:p-7"
         >
           <Eyebrow className="text-ember">Statutory Identity</Eyebrow>
           <h2
@@ -412,7 +418,7 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
               Takes approx. 8-10 minutes
             </span>
           </div>
-        </section>
+        </Card>
       );
   }
 }
@@ -437,7 +443,7 @@ function EntityRegistrationCard({
           : "Not specified";
 
   return (
-    <section className="rounded-[1.5rem] border border-stone/15 bg-white p-6 shadow-sm dark:bg-card dark:border-border flex flex-col justify-between h-full">
+    <Card variant="interactive" className="p-6 flex flex-col justify-between h-full">
       <div>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
@@ -527,7 +533,7 @@ function EntityRegistrationCard({
           {isComplete ? "Edit registration details" : "Provide RGD details"} &rarr;
         </button>
       </div>
-    </section>
+    </Card>
   );
 }
 
@@ -542,7 +548,7 @@ function TaxIdentityCard({
   const isComplete = Boolean(compliance.steps?.tax);
 
   return (
-    <section className="rounded-[1.5rem] border border-stone/15 bg-white p-6 shadow-sm dark:bg-card dark:border-border flex flex-col justify-between h-full">
+    <Card variant="interactive" className="p-6 flex flex-col justify-between h-full">
       <div>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
@@ -627,16 +633,19 @@ function TaxIdentityCard({
         </div>
       </div>
 
-      <div className="mt-5 pt-4 border-t border-stone/10 dark:border-border">
-        <button
+      <div className="mt-5 pt-4 border-t border-stone/10 dark:border-border flex justify-end">
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={onVerify}
-          className="text-xs font-bold text-forest dark:text-emerald-400 hover:underline flex items-center gap-1"
+          className="gap-1.5"
         >
-          {isComplete ? "Update tax information" : "Provide GRA TIN"} &rarr;
-        </button>
+          <span>{isComplete ? "Update tax information" : "Provide GRA TIN"}</span>
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Button>
       </div>
-    </section>
+    </Card>
   );
 }
 
@@ -648,7 +657,7 @@ function DirectorsKycCard({
   onVerify: () => void;
 }) {
   return (
-    <section className="rounded-[1.5rem] border border-stone/15 bg-white p-6 shadow-sm dark:bg-card dark:border-border">
+    <Card variant="interactive" className="p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div className="flex items-center gap-2.5">
           <div className="size-9 rounded-xl bg-forest/10 text-forest flex items-center justify-center dark:bg-emerald-950/60 dark:text-emerald-400">
@@ -664,13 +673,16 @@ function DirectorsKycCard({
           </div>
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={onVerify}
-          className="text-xs font-bold text-forest dark:text-emerald-400 hover:underline flex items-center gap-1"
+          className="gap-1.5"
         >
-          Manage directors &rarr;
-        </button>
+          <span>Manage directors</span>
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Button>
       </div>
 
       {directors.length === 0 ? (
@@ -683,21 +695,24 @@ function DirectorsKycCard({
             Ghanaian banking regulation requires the verified Ghana Card (front and back) of at least one
             registered business director or sole proprietor.
           </p>
-          <button
+          <Button
             type="button"
+            variant="forest"
+            size="sm"
             onClick={onVerify}
-            className="btn btn-sm btn-primary inline-flex items-center gap-1.5"
+            className="gap-1.5"
           >
             <span>Add director Ghana Card</span>
             <ArrowRight className="size-3.5" aria-hidden="true" />
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {directors.map((director) => (
-            <div
+            <Card
               key={director.id}
-              className="rounded-xl border border-stone/15 bg-sand/20 p-4 dark:bg-muted/30 dark:border-border flex flex-col justify-between"
+              variant="interactive"
+              className="bg-sand/20 p-4 dark:bg-muted/30 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
@@ -739,10 +754,10 @@ function DirectorsKycCard({
                   <Check className="size-3" strokeWidth={3} /> Back ID
                 </span>
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}
-    </section>
+    </Card>
   );
 }

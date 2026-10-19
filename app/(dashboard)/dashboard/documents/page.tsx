@@ -86,6 +86,7 @@ export default function DocumentsPage() {
     <DocumentsView
       role={role}
       documents={documentsQuery.data ?? []}
+      summary={(documentsQuery.data as { summary?: import("@/interface").IDocumentSummary } | undefined)?.summary}
       isLoading={businesses.isLoading || documentsQuery.isLoading}
       onDownloadPdf={handleDownloadPdf}
       onSendDocument={handleSendDocument}

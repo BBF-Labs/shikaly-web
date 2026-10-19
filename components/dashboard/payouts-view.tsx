@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import type { IBankItem, ISettlementAccount } from "@/interface";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { DataTable, type ColumnDef } from "@/components/ui/data-table";
 import { Input } from "@/components/ui/input";
 import { OptionCard } from "@/components/ui/option-card";
 import {
@@ -280,7 +281,7 @@ export function PayoutsView({
 
         {/* 3 Right Stat Cards using Lucide Icons (no emojis) */}
         <div className="flex flex-col gap-3.5">
-          <Card className="p-5">
+          <Card variant="interactive" className="p-5">
             <div className="flex items-center gap-1.5 text-xs font-medium text-stone dark:text-muted-foreground mb-1">
               <Clock className="size-3.5 text-stone dark:text-muted-foreground" aria-hidden="true" />
               <span>Coming from sales</span>
@@ -292,7 +293,7 @@ export function PayoutsView({
               Settles next working day.
             </div>
           </Card>
-          <Card className="p-5">
+          <Card variant="interactive" className="p-5">
             <div className="flex items-center gap-1.5 text-xs font-medium text-stone dark:text-muted-foreground mb-1">
               <ArrowUpRight className="size-3.5 text-stone dark:text-muted-foreground" aria-hidden="true" />
               <span>Being sent to you</span>
@@ -301,7 +302,7 @@ export function PayoutsView({
               {formatGHS(beingSentMinor)}
             </div>
           </Card>
-          <Card className="p-5">
+          <Card variant="interactive" className="p-5">
             <div className="flex items-center gap-1.5 text-xs font-medium text-stone dark:text-muted-foreground mb-1">
               <Star className="size-3.5 fill-current text-stone dark:text-muted-foreground" aria-hidden="true" />
               <span>Earned all time</span>
@@ -322,11 +323,11 @@ export function PayoutsView({
 
       {/* Payout History Section */}
       <section>
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-start mb-4">
           <h2 className="text-2xl font-heading font-bold text-charcoal dark:text-foreground">
             Payout history
           </h2>
-          <div className="flex flex-wrap gap-1.5 ml-auto">
+          <div className="flex flex-wrap items-center gap-1.5 sm:ml-4">
             {FILTER_OPTIONS.map((opt) => (
               <Button
                 key={opt}
@@ -342,79 +343,83 @@ export function PayoutsView({
           </div>
         </div>
 
-        {filteredPayouts.length === 0 ? (
-          <Card className="p-12 text-center flex flex-col items-center mb-8 border-dashed">
-            <div className="size-12 rounded-xl bg-stone/10 flex items-center justify-center text-charcoal dark:bg-muted dark:text-foreground mb-3">
-              <CreditCard className="size-6" />
-            </div>
-            <h3 className="font-heading text-lg font-bold text-charcoal dark:text-foreground">
-              No payouts yet
-            </h3>
-            <p className="text-sm text-stone dark:text-muted-foreground mt-1">
-              {historyFilter === "All"
-                ? "Once you're verified, every Paystack payout lands here."
-                : `No payouts currently marked as "${historyFilter}".`}
-            </p>
-          </Card>
-        ) : (
-          <Card className="overflow-x-auto p-0 mb-8">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border bg-stone/5 dark:bg-muted/30 text-[0.6875rem] font-bold uppercase tracking-wider text-muted dark:text-muted-foreground">
-                <tr>
-                  <th scope="col" className="px-5 py-3.5">Reference</th>
-                  <th scope="col" className="px-5 py-3.5">Date &amp; Time</th>
-                  <th scope="col" className="px-5 py-3.5">Destination</th>
-                  <th scope="col" className="px-5 py-3.5">Status</th>
-                  <th scope="col" className="px-5 py-3.5 text-right">Fee</th>
-                  <th scope="col" className="px-5 py-3.5 text-right">Net Amount</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {filteredPayouts.map((payout) => (
-                  <tr
-                    key={payout.id}
-                    className="hover:bg-sand/30 dark:hover:bg-muted/40 transition-colors"
-                  >
-                    <td className="px-5 py-4 font-mono font-bold text-xs text-ink dark:text-foreground">
-                      {payout.reference}
-                    </td>
-                    <td className="px-5 py-4 text-xs text-muted dark:text-muted-foreground">
-                      {payout.date}
-                    </td>
-                    <td className="px-5 py-4 font-medium text-xs text-ink dark:text-foreground">
-                      {payout.destination}
-                    </td>
-                    <td className="px-5 py-4">
-                      <span
-                        className={cn(
-                          "inline-flex items-center px-2.5 py-0.5 rounded-[6px] text-xs font-bold",
-                          payout.status === "paid" &&
-                            "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
-                          payout.status === "processing" &&
-                            "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
-                          payout.status === "failed" &&
-                            "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300",
-                        )}
-                      >
-                        {payout.status === "paid"
-                          ? "Paid"
-                          : payout.status === "processing"
-                            ? "Processing"
-                            : "Failed"}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4 text-right text-xs font-mono text-muted dark:text-muted-foreground">
-                      {payout.fee}
-                    </td>
-                    <td className="px-5 py-4 text-right font-heading font-extrabold text-ink dark:text-foreground">
-                      {payout.net}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Card>
-        )}
+        <DataTable
+          columns={[
+            {
+              id: "reference",
+              header: "Reference",
+              cell: ({ row }) => (
+                <span className="font-mono font-bold text-xs text-ink dark:text-foreground">
+                  {row.reference}
+                </span>
+              ),
+            },
+            {
+              id: "date",
+              header: "Date & Time",
+              cell: ({ row }) => (
+                <span className="text-xs text-muted dark:text-muted-foreground">
+                  {row.date}
+                </span>
+              ),
+            },
+            {
+              id: "destination",
+              header: "Destination",
+              cell: ({ row }) => (
+                <span className="font-medium text-xs text-ink dark:text-foreground">
+                  {row.destination}
+                </span>
+              ),
+            },
+            {
+              id: "status",
+              header: "Status",
+              cell: ({ row }) => (
+                <span
+                  className={cn(
+                    "inline-flex items-center px-2.5 py-0.5 rounded-[6px] text-xs font-bold",
+                    row.status === "paid" &&
+                      "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
+                    row.status === "processing" &&
+                      "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+                    row.status === "failed" &&
+                      "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300",
+                  )}
+                >
+                  {row.status === "paid"
+                    ? "Paid"
+                    : row.status === "processing"
+                      ? "Processing"
+                      : "Failed"}
+                </span>
+              ),
+            },
+            {
+              id: "fee",
+              header: "Fee",
+              headerClassName: "text-right",
+              className: "text-right font-mono text-xs text-muted dark:text-muted-foreground",
+              cell: ({ row }) => row.fee,
+            },
+            {
+              id: "net",
+              header: "Net Amount",
+              headerClassName: "text-right",
+              className: "text-right font-heading font-extrabold text-ink dark:text-foreground",
+              cell: ({ row }) => row.net,
+            },
+          ]}
+          data={filteredPayouts}
+          pageSize={10}
+          emptyTitle="No payouts yet"
+          emptyDescription={
+            historyFilter === "All"
+              ? "Once you're verified, every Paystack payout lands here."
+              : `No payouts currently marked as "${historyFilter}".`
+          }
+          emptyIcon={<CreditCard className="size-7 text-mint" aria-hidden="true" />}
+        />
       </section>
 
       {/* Payout Account Section (Without Business Verification section) */}
@@ -430,7 +435,7 @@ export function PayoutsView({
             Where Paystack sends your money. The account name must match the owner or business.
           </p>
         </div>
-        <Card className="p-6">
+        <Card variant="interactive" className="p-6">
           <div className="text-sm font-bold mb-3 text-ink dark:text-foreground">
             Payout type
           </div>
@@ -507,7 +512,7 @@ export function PayoutsView({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-end gap-2.5">
             <Button
               type="button"
               variant="forest"

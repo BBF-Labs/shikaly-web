@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { RestockDialog, type ILowStockItem } from "./restock-dialog";
 
@@ -56,14 +57,16 @@ export function LowStockCard({
           </div>
 
           {onViewInventory && (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={onViewInventory}
-              className="inline-flex items-center gap-1 text-sm font-semibold text-forest hover:text-forest-raised"
+              className="gap-1.5"
             >
-              View inventory
+              <span>View inventory</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
-            </button>
+            </Button>
           )}
         </div>
 

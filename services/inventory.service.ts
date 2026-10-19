@@ -62,7 +62,7 @@ export async function getStockLocationsRequest(
   params: { branch_id?: string; active_only?: boolean } = {},
 ): Promise<IStockLocation[]> {
   const res = await Axios.get<IApiEnvelope<IStockLocation[]>>(STOCK_ENDPOINTS.locations, { params });
-  return unwrapArray<IStockLocation>(res.data);
+  return unwrapArray<IStockLocation>(res.data, "locations");
 }
 
 /** `POST /v1/stock/locations` — creates a new warehouse or branch stock location. */

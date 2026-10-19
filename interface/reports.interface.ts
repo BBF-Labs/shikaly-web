@@ -3,10 +3,17 @@
  * Governs daily sales summaries, stock valuations, cashier performance, and CSV exports.
  */
 
+export type TRangePreset = "day" | "week" | "month" | "year" | "custom";
+export type TReportGroupBy = "daily" | "weekly" | "monthly";
+
 export interface IDailySalesReportItem {
+  day?: string;
   date: string;
   branch_id?: string | null;
+  branch_name?: string | null;
+  orders?: number;
   sales_count: number;
+  total_minor?: number;
   gross_sales_minor: number;
   discount_minor: number;
   net_sales_minor: number;
@@ -14,6 +21,41 @@ export interface IDailySalesReportItem {
   cash_minor: number;
   momo_minor: number;
   card_minor: number;
+  currency?: string;
+}
+
+export interface IPaymentMethodBreakdownItem {
+  payment_method: string;
+  sales_minor: number;
+  orders_count: number;
+  share: number;
+}
+
+export interface IBranchSalesBreakdownItem {
+  branch_id: string;
+  branch_name?: string;
+  sales_minor: number;
+  orders_count: number;
+  share: number;
+}
+
+export interface IDailySalesReportResponse {
+  group_by?: TReportGroupBy;
+  start_date?: string | null;
+  end_date?: string | null;
+  branch_id?: string | null;
+  branch_name?: string | null;
+  cashier_user_id?: string | null;
+  currency: string;
+  total_orders: number;
+  total_sales_minor: number;
+  avg_basket_minor: number;
+  cash_minor: number;
+  momo_minor: number;
+  card_minor: number;
+  payment_methods: IPaymentMethodBreakdownItem[];
+  branch_sales: IBranchSalesBreakdownItem[];
+  data: IDailySalesReportItem[];
 }
 
 export interface IStockValuationReportItem {
@@ -21,11 +63,14 @@ export interface IStockValuationReportItem {
   name: string;
   sku: string | null;
   barcode: string | null;
-  category_name: string | null;
   quantity_on_hand: number;
   cost_price_minor: number;
-  retail_price_minor: number;
-  valuation_minor: number;
+  selling_price_minor?: number;
+  total_cost_minor?: number;
+  total_retail_minor?: number;
+  valuation_minor?: number;
+  low_stock_threshold?: number;
+  is_low_stock?: boolean;
 }
 
 export interface ICashierPerformanceItem {
@@ -33,16 +78,34 @@ export interface ICashierPerformanceItem {
   cashier_name: string;
   sales_count: number;
   total_sales_minor: number;
-  discounts_minor: number;
+  average_order_value_minor?: number;
+  discounts_total_minor?: number;
+  tax_total_minor?: number;
+  voids_count?: number;
   refunds_count: number;
-  refunds_minor: number;
+  refunds_total_minor?: number;
+}
+
+export interface IReportCatalogueItem {
+  id: TReportType;
+  name: string;
+  description: string;
+  supported_range_presets: TRangePreset[];
+  supported_dimensions: string[];
+}
+
+export interface IReportCatalogueResponse {
+  reports: IReportCatalogueItem[];
+  formats: string[];
+  timezone: string;
 }
 
 export interface IReportFilterParams {
   branch_id?: string;
-  from?: string;
-  to?: string;
-  interval?: "day" | "week" | "month";
+  range_preset?: TRangePreset;
+  start_date?: string;
+  end_date?: string;
+  group_by?: TReportGroupBy;
   cashier_user_id?: string;
 }
 

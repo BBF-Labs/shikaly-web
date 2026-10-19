@@ -12,8 +12,15 @@ import {
 } from "@/hooks/use-inventory";
 import { useCategoriesQuery, useCreateProductMutation, useProductsQuery } from "@/hooks/use-products";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
-import type { IAdjustStockRequest, ICreateProductRequest, IReceiveBatchRequest } from "@/interface";
+import type {
+  IAdjustStockRequest,
+  ICreateProductRequest,
+  IReceiveBatchRequest,
+  TStockAdjustmentReason,
+} from "@/interface";
 import { describeRequestError, PAGINATION, useScopeStore } from "@/lib";
+
+const EMPTY_ITEMS: IInventoryItem[] = [];
 
 export default function InventoryPage() {
   const businessId = useScopeStore((state) => state.businessId);
@@ -87,14 +94,30 @@ export default function InventoryPage() {
 
   const batches = useMemo(() => {
     if (!batchesQuery.data) return undefined;
-    return batchesQuery.data.map((b) => ({
-      id: b.id,
-      itemName: b.product_name ?? b.item_name ?? "Product",
-      batchNumber: b.batch_no ?? b.batch_number ?? "",
-      expiryDate: b.expires_on ?? b.expiry_date ?? "",
-      quantity: b.quantity,
-      status: (b.status === "good" ? "sell_first" : b.status) as "expired" | "expiring_soon" | "sell_first",
-    }));
+    return batchesQuery.data.map((b) => {
+      const qty = (b as { quantity?: number; quantity_on_hand?: number }).quantity ?? (b as { quantity_on_hand?: number }).quantity_on_hand ?? 0;
+      const rawStatus = b.status as string | undefined;
+      const isExpired = (b as { is_expired?: boolean }).is_expired ?? false;
+      const daysToExpiry = (b as { days_to_expiry?: number | null }).days_to_expiry;
+
+      let status: "expired" | "expiring_soon" | "sell_first" = "sell_first";
+      if (rawStatus === "expired" || isExpired) {
+        status = "expired";
+      } else if (rawStatus === "expiring_soon" || (daysToExpiry !== null && daysToExpiry !== undefined && daysToExpiry <= 30)) {
+        status = "expiring_soon";
+      } else {
+        status = "sell_first";
+      }
+
+      return {
+        id: b.id,
+        itemName: b.product_name ?? b.item_name ?? "Product",
+        batchNumber: b.batch_no ?? b.batch_number ?? "",
+        expiryDate: b.expires_on ?? b.expiry_date ?? "",
+        quantity: qty,
+        status,
+      };
+    });
   }, [batchesQuery.data]);
 
   const handleAddProduct = async (data: ICreateProductRequest) => {
@@ -152,11 +175,16 @@ export default function InventoryPage() {
     }
   };
 
-  const handleSubmitCount = (counts: { id: string; counted: number; variance: number }[]) => {
+  const handleSubmitCount = (payload: {
+    counts: { id: string; counted: number; variance: number }[];
+    reason: TStockAdjustmentReason;
+    note?: string;
+  }) => {
+    const { counts, reason, note } = payload;
     if (counts.length === 0) return;
     const branchToUse = activeBranchId ?? membership?.branch_id;
     if (!branchToUse) {
-      toast.success("Stock count submitted for review");
+      toast.error("Please select a branch to record stock count adjustments");
       return;
     }
     const itemsWithVariance = counts.filter((c) => c.variance !== 0);
@@ -164,23 +192,26 @@ export default function InventoryPage() {
       toast.success("Stock count verified - no variances detected");
       return;
     }
-    Promise.all(
-      itemsWithVariance.map((c) =>
-        adjustMutation.mutateAsync({
-          branch_id: branchToUse,
+
+    adjustMutation
+      .mutateAsync({
+        branch_id: branchToUse,
+        reason: reason ?? "count",
+        note: note || `Physical count adjustment (${itemsWithVariance.length} items adjusted)`,
+        items: itemsWithVariance.map((c) => ({
           product_id: c.id,
           quantity_delta: c.variance,
-          reason: "inventory_count",
-          note: `Physical count adjustment (${c.variance > 0 ? "+" : ""}${c.variance})`,
-        }),
-      ),
-    )
+        })),
+      })
       .then(() => {
-        toast.success("Stock count adjustments recorded successfully");
+        toast.success(`Stock count adjustments recorded successfully (${itemsWithVariance.length} items updated)`);
         void stockQuery.refetch();
+        void batchesQuery.refetch();
         void productsQuery.refetch();
       })
-      .catch(() => toast.error("Failed to submit stock count adjustments"));
+      .catch((error) => {
+        toast.error(describeRequestError(error) || "Failed to submit stock count adjustments");
+      });
   };
 
   return (
@@ -188,7 +219,7 @@ export default function InventoryPage() {
       role={role}
       businessType={membership?.category}
       categories={categoriesQuery.data}
-      items={items}
+      items={items ?? EMPTY_ITEMS}
       batches={batches}
       isLoading={
         (!items && (productsQuery.isLoading || stockQuery.isLoading)) ||

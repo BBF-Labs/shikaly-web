@@ -213,3 +213,31 @@ export function paymentSuccessRate(summary: {
 export function formatSuccessRate(rate: number | null): string {
   return rate === null ? "N/A" : `${rate.toFixed(1)}%`;
 }
+
+export function formatVariance(varianceMinor: number | null | undefined): string | null {
+  if (varianceMinor == null || !Number.isFinite(varianceMinor)) return null;
+  const num = varianceMinor / 100;
+  if (num === 0) return "GHS 0.00";
+  const absFormatted = Math.abs(num).toFixed(2);
+  if (num < 0) return `-GHS ${absFormatted}`;
+  return `+GHS ${absFormatted}`;
+}
+
+export function parseVariance(val: string | null | undefined): {
+  text: string;
+  isNegative: boolean;
+  isZero: boolean;
+  isPositive: boolean;
+} | null {
+  if (!val) return null;
+  const num = parseFloat(val.replace(/[^0-9.-]/g, ""));
+  if (isNaN(num)) return null;
+  if (num === 0) {
+    return { text: "Exact", isNegative: false, isZero: true, isPositive: false };
+  }
+  const absFormatted = Math.abs(num).toFixed(2);
+  if (num < 0) {
+    return { text: `-GHS ${absFormatted}`, isNegative: true, isZero: false, isPositive: false };
+  }
+  return { text: `+GHS ${absFormatted}`, isNegative: false, isZero: false, isPositive: true };
+}

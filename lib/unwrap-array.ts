@@ -31,7 +31,17 @@ export function unwrapArray<T>(payload: unknown, arrayKey?: string): T[] {
     if (Array.isArray(record.data)) {
       return record.data as T[];
     }
-    if (!("data" in candidate)) break;
+    if (Array.isArray(record.locations)) {
+      return record.locations as T[];
+    }
+    if (!("data" in candidate)) {
+      for (const key of Object.keys(record)) {
+        if (Array.isArray(record[key])) {
+          return record[key] as T[];
+        }
+      }
+      break;
+    }
     candidate = record.data;
   }
   if (payload !== undefined) {

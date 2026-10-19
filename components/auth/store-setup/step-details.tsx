@@ -190,7 +190,11 @@ export function StoreSetupDetailsStep({
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel-national"
-                placeholder={phoneRule?.example ?? "24 123 4567"}
+                placeholder={
+                  currentCountryObj?.phone_placeholder
+                    ? currentCountryObj.phone_placeholder.replace(currentCountryObj.dial_code || "", "").trim()
+                    : (phoneRule?.example ?? "24 123 4567")
+                }
                 className={cn(
                   "w-full bg-white",
                   currentCountryObj?.flag ? "pl-22 sm:pl-23" : "pl-16 sm:pl-18"

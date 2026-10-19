@@ -41,6 +41,9 @@ export function StoreSetupForm({
   countries,
   currencies = [],
   regions,
+  categories = [],
+  paymentModes = [],
+  paymentProviders = [],
   currency: initialCurrency,
   userEmail,
   userPhone,
@@ -168,7 +171,12 @@ export function StoreSetupForm({
 
   const currentCountryObj = availableCountries.find((item) => item.code === countryCode);
   const countryMeta = COUNTRY_META[countryCode] ?? COUNTRY_META.GH;
-  const availableRegionList = regions.length > 0 ? regions : countryMeta.r;
+  const availableRegionList =
+    regions.length > 0
+      ? regions
+      : (currentCountryObj?.regions && currentCountryObj.regions.length > 0
+          ? currentCountryObj.regions
+          : countryMeta.r);
 
   const availableCurrencies = useMemo(() => {
     if (currencies && currencies.length > 0) return currencies;
@@ -178,7 +186,7 @@ export function StoreSetupForm({
   const currentStatutoryTax = getStatutoryTax(
     selectedCurrency,
     selectedCurrency === currentCountryObj?.currency
-      ? countryMeta.tax
+      ? (currentCountryObj?.tax_summary || countryMeta.tax)
       : "Standard 0% / Tax exempt",
   );
 
@@ -353,6 +361,7 @@ export function StoreSetupForm({
                 {step === 1 && (
                   <StoreSetupCategoryStep
                     category={category}
+                    categories={categories}
                     onSelectCategory={(val) => {
                       setValue("category", val, { shouldValidate: true, shouldDirty: true });
                       clearErrors("category");
@@ -414,6 +423,8 @@ export function StoreSetupForm({
                     onPaymentCollectionModeChange={(mode) => setValue("paymentCollectionMode", mode)}
                     paymentProvider={paymentProvider}
                     onPaymentProviderChange={(provider) => setValue("paymentProvider", provider)}
+                    paymentModes={paymentModes}
+                    paymentProviders={paymentProviders}
                   />
                 )}
               </motion.div>

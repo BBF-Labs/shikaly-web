@@ -250,10 +250,9 @@ export function storeSetupSchema(options: {
   optionalDigitalAddress?: boolean;
 }) {
   const pattern = options.digitalAddressPattern ? new RegExp(options.digitalAddressPattern) : null;
-  const addressValidator = z
-    .string()
-    .trim()
-    .toUpperCase();
+  const addressValidator = options.digitalAddressPattern
+    ? z.string().trim().toUpperCase()
+    : z.string().trim();
 
   return z.object({
     countryCode: z.string().length(2, "Choose a country"),
@@ -272,12 +271,12 @@ export function storeSetupSchema(options: {
           .nullable()
           .or(z.literal(""))
           .refine((value) => !value || !pattern || pattern.test(value), {
-            message: "Use the format GA-123-4567",
+            message: options.digitalAddressPattern ? "Use the format GA-123-4567" : "Enter a valid address",
           })
       : addressValidator
           .min(1, options.digitalAddressPattern ? "Enter your digital address" : "Enter your store address")
           .refine((value) => !pattern || pattern.test(value), {
-            message: "Use the format GA-123-4567",
+            message: options.digitalAddressPattern ? "Use the format GA-123-4567" : "Enter a valid address",
           }),
     city: z
       .string()

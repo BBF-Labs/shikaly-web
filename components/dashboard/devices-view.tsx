@@ -452,25 +452,27 @@ export function DevicesView({
       <section aria-labelledby="till-status-title">
         {pairedDevice ? (
           <Card className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 p-6 bg-mint/10 border-forest/20 shadow-xs">
-            <div className="flex items-start gap-4">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-mint text-mint-ink shadow-xs">
-                <ShieldCheck className="size-6" aria-hidden="true" />
-              </span>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 id="till-status-title" className="font-display text-xl font-extrabold text-charcoal">
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-3.5">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-mint text-mint-ink shadow-xs">
+                  <ShieldCheck className="size-6" aria-hidden="true" />
+                </span>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 id="till-status-title" className="font-display text-lg sm:text-xl font-extrabold text-charcoal">
                     This browser is registered as {pairedDevice.name}
                   </h2>
                   <Badge variant="success" className="font-bold">
                     Active Till
                   </Badge>
                 </div>
-                <p className="mt-1 text-xs sm:text-sm text-charcoal-muted">
+              </div>
+              <div className="w-full">
+                <p className="text-xs sm:text-sm text-charcoal-muted">
                   Assigned to <strong className="text-charcoal">{pairedDevice.branch_name}</strong> ({businessName}). Paired on {formatDateTime(pairedDevice.paired_at)}.
                 </p>
                 <p className="mt-2 text-xs text-charcoal/80 flex items-center gap-1.5">
-                  <CheckCircle2 className="size-3.5 text-forest" aria-hidden="true" />
-                  Cashiers unlock this screen using their secure 4–6 digit PIN code.
+                  <CheckCircle2 className="size-3.5 text-forest shrink-0" aria-hidden="true" />
+                  <span>Cashiers unlock this screen using their secure 4–6 digit PIN code.</span>
                 </p>
               </div>
             </div>
@@ -504,18 +506,18 @@ export function DevicesView({
           </Card>
         ) : (
           <Card className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 p-6 bg-sand/40 border-stone/20 shadow-xs">
-            <div className="flex items-start gap-4">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-stone/20 text-charcoal shadow-xs">
-                <Laptop className="size-6" aria-hidden="true" />
-              </span>
-              <div>
-                <h2 id="till-status-title" className="font-display text-xl font-extrabold text-charcoal">
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-3.5">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-stone/20 text-charcoal shadow-xs">
+                  <Laptop className="size-6" aria-hidden="true" />
+                </span>
+                <h2 id="till-status-title" className="font-display text-lg sm:text-xl font-extrabold text-charcoal">
                   Turn this browser into a counter till
                 </h2>
-                <p className="mt-1 text-xs sm:text-sm text-charcoal-muted max-w-xl">
-                  Pair this computer or tablet to your branch so cashiers can unlock the register with their PIN without needing your owner password.
-                </p>
               </div>
+              <p className="text-xs sm:text-sm text-charcoal-muted max-w-xl">
+                Pair this computer or tablet to your branch so cashiers can unlock the register with their PIN without needing your owner password.
+              </p>
             </div>
 
             <ButtonLink
@@ -555,30 +557,30 @@ export function DevicesView({
                   key={printer.id}
                   className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 border-stone/20 shadow-xs hover:border-forest/30 transition-colors"
                 >
-                  <div className="flex items-start gap-3.5">
-                    <span
-                      className={cn(
-                        "flex size-11 shrink-0 items-center justify-center rounded-2xl shadow-xs",
-                        isReady
-                          ? "bg-mint/20 text-forest"
-                          : isOffline
-                            ? "bg-amber-100 text-amber-800"
-                            : "bg-orange-100 text-orange-800",
-                      )}
-                    >
-                      {printer.connectionType === "bluetooth" ? (
-                        <Bluetooth className="size-5" aria-hidden="true" />
-                      ) : printer.connectionType === "network" ? (
-                        <Wifi className="size-5" aria-hidden="true" />
-                      ) : printer.connectionType === "browser" ? (
-                        <Printer className="size-5" aria-hidden="true" />
-                      ) : (
-                        <Usb className="size-5" aria-hidden="true" />
-                      )}
-                    </span>
+                  <div className="flex flex-col gap-2.5">
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={cn(
+                          "flex size-10 sm:size-11 shrink-0 items-center justify-center rounded-2xl shadow-xs",
+                          isReady
+                            ? "bg-mint/20 text-forest"
+                            : isOffline
+                              ? "bg-amber-100 text-amber-800"
+                              : "bg-orange-100 text-orange-800",
+                        )}
+                      >
+                        {printer.connectionType === "bluetooth" ? (
+                          <Bluetooth className="size-5" aria-hidden="true" />
+                        ) : printer.connectionType === "network" ? (
+                          <Wifi className="size-5" aria-hidden="true" />
+                        ) : printer.connectionType === "browser" ? (
+                          <Printer className="size-5" aria-hidden="true" />
+                        ) : (
+                          <Usb className="size-5" aria-hidden="true" />
+                        )}
+                      </span>
 
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
+                      <div className="flex items-center gap-2 flex-wrap min-w-0">
                         <h3 className="font-display text-base font-bold text-charcoal">{printer.name}</h3>
                         {printer.isDefault && (
                           <Badge variant="forest" className="text-[10px] uppercase font-bold tracking-wider">
@@ -605,10 +607,12 @@ export function DevicesView({
                           {isReady ? "Ready" : isOffline ? "Disconnected" : "Out of paper"}
                         </span>
                       </div>
+                    </div>
 
-                      <p className="mt-1 text-xs text-charcoal-muted">{printer.detail}</p>
+                    <div className="w-full flex flex-col gap-1.5 pt-0.5">
+                      <p className="text-xs text-charcoal-muted">{printer.detail}</p>
 
-                      <div className="mt-2.5 flex items-center gap-4 text-xs text-charcoal-muted">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-charcoal-muted">
                         <span className="font-medium">Width: {printer.paperWidth}</span>
                         <span>Auto-cut: {printer.autoCut ? "Yes" : "No"}</span>
                         <span>Cash drawer kick: {printer.drawerKick ? "Yes" : "No"}</span>

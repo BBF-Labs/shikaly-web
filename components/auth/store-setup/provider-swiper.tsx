@@ -3,6 +3,7 @@
 import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import React, { useEffect, useState } from "react";
 
+import type { IPaymentProviderRef } from "@/interface";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -11,13 +12,26 @@ import { DETAILED_PAYMENT_PROVIDERS } from "./constants";
 export interface ProviderSwiperProps {
   selectedProvider: string;
   onSelect: (provider: string) => void;
+  providers?: IPaymentProviderRef[];
 }
 
-export function ProviderSwiper({ selectedProvider, onSelect }: ProviderSwiperProps) {
+export function ProviderSwiper({ selectedProvider, onSelect, providers }: ProviderSwiperProps) {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
   const [activeSlide, setActiveSlide] = useState(0);
+
+  const displayProviders =
+    providers && providers.length > 0
+      ? providers.map((prov) => ({
+          value: prov.code,
+          label: prov.name,
+          badge: prov.badge || prov.name,
+          fee: prov.fee || "Standard gateway fees",
+          pros: prov.pros || [],
+          cons: prov.cons || [],
+        }))
+      : DETAILED_PAYMENT_PROVIDERS;
 
   const updateScrollState = React.useCallback(() => {
     if (!containerRef.current) return;
@@ -71,7 +85,7 @@ export function ProviderSwiper({ selectedProvider, onSelect }: ProviderSwiperPro
   };
 
   const handleNext = () => {
-    const targetIdx = Math.min(DETAILED_PAYMENT_PROVIDERS.length - 1, activeSlide + 1);
+    const targetIdx = Math.min(displayProviders.length - 1, activeSlide + 1);
     scrollToIndex(targetIdx);
   };
 
@@ -119,7 +133,7 @@ export function ProviderSwiper({ selectedProvider, onSelect }: ProviderSwiperPro
         ref={containerRef}
         className="flex gap-3.5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2 pt-1 px-0.5 [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden touch-pan-x"
       >
-        {DETAILED_PAYMENT_PROVIDERS.map((prov, i) => {
+        {displayProviders.map((prov, i) => {
           const isProvSelected = selectedProvider === prov.value;
           return (
             <Button

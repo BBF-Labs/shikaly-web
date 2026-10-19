@@ -1,20 +1,17 @@
-/**
- * Reference data (`routes/api/reference.php` on the backend): countries, their regions, and the
- * edge-detected visitor country. Shapes copied from `ReferenceDataController`.
- */
-
-/** One row of `GET /v1/reference/countries`. */
 export interface ICountry {
   code: string;
   name: string;
   dial_code: string | null;
   currency: string | null;
   flag: string | null;
-  /** A regex source, e.g. GhanaPost GPS `^[A-Z]{2}-[0-9]{3,4}-[0-9]{4}$`; null where none applies. */
   digital_address_pattern: string | null;
+  phone_placeholder?: string | null;
+  city_example?: string | null;
+  address_example?: string | null;
+  tax_summary?: string | null;
+  regions?: string[];
 }
 
-/** `GET /v1/reference/regions?country=GH`. Regions are plain names; the backend has no region ids yet. */
 export interface ICountryRegions {
   country_code: string;
   country_name: string;
@@ -29,9 +26,41 @@ export interface ICurrency {
   minor_unit: number;
 }
 
-/** `GET /v1/reference/geo/detect`: falls back to Ghana when there's no edge header. */
 export interface IGeoDetection {
   detected_country: Pick<ICountry, "code" | "name" | "flag" | "dial_code">;
   currency: ICurrency;
   is_edge_detected: boolean;
 }
+
+export interface IBusinessCategory {
+  code: string;
+  name: string;
+  desc: string;
+  defaults: string;
+  icon: string;
+}
+
+export interface IPaymentMode {
+  id: "manual" | "integrated";
+  title: string;
+  badge: string;
+  price: string;
+  fee: string;
+  desc: string;
+  pros: string[];
+  cons: string[];
+  footer?: string;
+}
+
+export interface IPaymentProviderRef {
+  code: string;
+  name: string;
+  badge?: string | null;
+  fee?: string | null;
+  pros: string[];
+  cons: string[];
+  supported_countries: string[];
+  supported_channels: string[];
+  is_active: boolean;
+}
+

@@ -9,9 +9,12 @@ import { PasskeyEnrollModal, StoreSetupForm } from "@/components/auth";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useProfileQuery, useRegisterPasskeyMutation } from "@/hooks/use-profile";
 import {
+  useCategoriesQuery,
   useCountriesQuery,
   useCurrenciesQuery,
   useGeoDetectQuery,
+  usePaymentModesQuery,
+  usePaymentProvidersQuery,
   useRegionsQuery,
 } from "@/hooks/use-reference";
 import { useBusinessesQuery, useSaveStoreSetupMutation } from "@/hooks/use-tenancy";
@@ -57,6 +60,8 @@ export default function StoreSetupPage() {
   const profile = useProfileQuery(hydrated && isAuthenticated);
   const countries = useCountriesQuery();
   const currencies = useCurrenciesQuery();
+  const categories = useCategoriesQuery();
+  const paymentModes = usePaymentModesQuery();
   const geo = useGeoDetectQuery();
   const save = useSaveStoreSetupMutation();
 
@@ -66,6 +71,7 @@ export default function StoreSetupPage() {
   const registerPasskey = useRegisterPasskeyMutation();
   const countryCode = chosenCountry ?? detectedCountry;
   const regions = useRegionsQuery(countryCode);
+  const paymentProviders = usePaymentProvidersQuery(countryCode);
 
   useEffect(() => {
     if (hydrated && !isAuthenticated) {
@@ -239,6 +245,12 @@ export default function StoreSetupPage() {
         currenciesLoading={currencies.isLoading}
         regions={regions.data?.regions ?? []}
         regionsLoading={regions.isLoading}
+        categories={categories.data ?? []}
+        categoriesLoading={categories.isLoading}
+        paymentModes={paymentModes.data ?? []}
+        paymentModesLoading={paymentModes.isLoading}
+        paymentProviders={paymentProviders.data ?? []}
+        paymentProvidersLoading={paymentProviders.isLoading}
         currency={geo.data && countryCode === detectedCountry ? geo.data.currency : null}
         userEmail={profile.data?.email ?? null}
         userPhone={profile.data?.phone ?? null}

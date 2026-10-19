@@ -18,6 +18,10 @@ export const queryKeys = {
     currencies: () => [...queryKeys.reference.all, "currencies"] as const,
     regions: (country: string) => [...queryKeys.reference.all, "regions", country] as const,
     geo: () => [...queryKeys.reference.all, "geo"] as const,
+    categories: () => [...queryKeys.reference.all, "categories"] as const,
+    paymentProviders: (country?: string) =>
+      [...queryKeys.reference.all, "payment-providers", country ?? "all"] as const,
+    paymentModes: () => [...queryKeys.reference.all, "payment-modes"] as const,
   },
   tenancy: {
     all: ["tenancy"] as const,
@@ -42,6 +46,7 @@ export const queryKeys = {
   shifts: {
     all: ["shifts"] as const,
     current: () => [...queryKeys.shifts.all, "current"] as const,
+    list: (filters?: Record<string, unknown>) => [...queryKeys.shifts.all, "list", filters ?? {}] as const,
   },
   devices: {
     all: ["devices"] as const,
@@ -132,6 +137,7 @@ export const queryKeys = {
   },
   ledger: {
     all: ["ledger"] as const,
+    summary: (params?: Record<string, unknown>) => [...queryKeys.ledger.all, "summary", params ?? {}] as const,
     accounts: (currency?: string) => [...queryKeys.ledger.all, "accounts", currency ?? "default"] as const,
     entries: (params?: Record<string, unknown>) => [...queryKeys.ledger.all, "entries", params ?? {}] as const,
     trialBalance: (params?: Record<string, unknown>) => [...queryKeys.ledger.all, "trial-balance", params ?? {}] as const,

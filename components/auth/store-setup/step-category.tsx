@@ -3,22 +3,36 @@
 import { Check } from "lucide-react";
 import React from "react";
 
+import type { IBusinessCategory } from "@/interface";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-import { SETUP_CATEGORIES } from "./constants";
+import { CATEGORY_ICON_MAP, SETUP_CATEGORIES } from "./constants";
 
 export interface StoreSetupCategoryStepProps {
   category: string;
   onSelectCategory: (value: string) => void;
+  categories?: IBusinessCategory[];
   error?: string;
 }
 
 export function StoreSetupCategoryStep({
   category,
   onSelectCategory,
+  categories,
   error,
 }: StoreSetupCategoryStepProps) {
+  const displayCategories =
+    categories && categories.length > 0
+      ? categories.map((cat) => ({
+          value: cat.code,
+          name: cat.name,
+          desc: cat.desc,
+          defaults: cat.defaults,
+          icon: CATEGORY_ICON_MAP[cat.icon] || CATEGORY_ICON_MAP[cat.code] || SETUP_CATEGORIES[0].icon,
+        }))
+      : SETUP_CATEGORIES;
+
   return (
     <section>
       <h1 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-[32px] tracking-tight text-[#10251b] mb-2 leading-tight">
@@ -29,7 +43,7 @@ export function StoreSetupCategoryStep({
       </p>
 
       <div className="flex flex-col gap-3" role="radiogroup" aria-label="Business kind">
-        {SETUP_CATEGORIES.map((catItem) => {
+        {displayCategories.map((catItem) => {
           const isSelected = category === catItem.value;
           const CatIcon = catItem.icon;
           return (

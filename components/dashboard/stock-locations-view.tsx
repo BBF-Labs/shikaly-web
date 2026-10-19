@@ -48,6 +48,8 @@ export interface StockLocationsViewProps {
   isLoading?: boolean;
   maxWarehouses?: number;
   currentWarehouses?: number;
+  countryCode?: string;
+  digitalAddressPattern?: string | null;
   onCreateLocation?: (data: ICreateStockLocationRequest) => Promise<unknown>;
   onArchiveLocation?: (locationId: string) => Promise<unknown>;
 }
@@ -58,11 +60,14 @@ export function StockLocationsView({
   isLoading = false,
   maxWarehouses = 1,
   currentWarehouses = 0,
+  countryCode,
+  digitalAddressPattern,
   onCreateLocation,
   onArchiveLocation,
 }: StockLocationsViewProps) {
   const isOwnerLike = role === "owner" || role === "business_administrator" || role === "manager";
   const isWarehouseQuotaReached = currentWarehouses >= maxWarehouses;
+  const isGhana = (countryCode?.toUpperCase() === "GH") || !!digitalAddressPattern;
 
   const [searchQuery, setSearchQuery] = useState("");
   const [kindFilter, setKindFilter] = useState<string>("all");
@@ -133,12 +138,24 @@ export function StockLocationsView({
   };
 
   const filteredLocations = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
     return locations.filter((loc) => {
+      const name = (loc.name ?? "").toLowerCase();
+      const code = (loc.code ?? "").toLowerCase();
+      const digitalAddress = (loc.digital_address ?? "").toLowerCase();
+
       const matchesSearch =
-        loc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        loc.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        Boolean(loc.digital_address && loc.digital_address.toLowerCase().includes(searchQuery.toLowerCase()));
-      const matchesKind = kindFilter === "all" || loc.kind === kindFilter;
+        !query ||
+        name.includes(query) ||
+        code.includes(query) ||
+        digitalAddress.includes(query);
+
+      const matchesKind =
+        kindFilter === "all" ||
+        loc.kind === kindFilter ||
+        (kindFilter === "sub_location" && (loc.kind === "backroom" || loc.kind === "sub_location")) ||
+        (kindFilter === "warehouse" && (loc.kind === "warehouse" || loc.kind === "distribution_center"));
+
       return matchesSearch && matchesKind;
     });
   }, [locations, searchQuery, kindFilter]);
@@ -157,7 +174,7 @@ export function StockLocationsView({
             </div>
             <div>
               <p className="font-medium text-charcoal dark:text-foreground">{row.name}</p>
-              <p className="font-mono text-xs text-stone dark:text-muted-foreground">{row.code}</p>
+              <p className="font-mono text-xs text-stone dark:text-muted-foreground">{row.code || "—"}</p>
             </div>
           </div>
         ),
@@ -168,13 +185,21 @@ export function StockLocationsView({
         accessorKey: "kind",
         sortable: true,
         cell: ({ row }) => {
-          const kindLabels: Record<TLocationKind, { label: string; variant: "default" | "success" | "outline" | "warning" }> = {
+          const kindLabels: Record<string, { label: string; variant: "default" | "success" | "outline" | "warning" }> = {
             branch_store: { label: "Storefront", variant: "success" },
+            distribution_center: { label: "Distribution Center", variant: "default" },
             warehouse: { label: "Warehouse", variant: "default" },
+            backroom: { label: "Reserve Room", variant: "outline" },
             sub_location: { label: "Reserve Room", variant: "outline" },
             quarantine: { label: "Quarantine", variant: "warning" },
+            transit: { label: "In Transit", variant: "outline" },
+            consignment: { label: "Consignment", variant: "outline" },
+            damaged: { label: "Damaged / Held", variant: "warning" },
           };
-          const config = kindLabels[row.kind] ?? { label: row.kind, variant: "outline" };
+          const config = kindLabels[row.kind] ?? {
+            label: (row.kind || "location").replace(/_/g, " "),
+            variant: "outline" as const,
+          };
           return (
             <Badge variant={config.variant} className="capitalize">
               {config.label}
@@ -208,10 +233,16 @@ export function StockLocationsView({
       },
       {
         id: "digital_address",
-        header: "Address / Coordinates",
+        header: "Address",
         cell: ({ row }) =>
           row.digital_address ? (
-            <span className="font-mono text-xs text-charcoal dark:text-foreground">
+            <span
+              className={
+                isGhana && /^[A-Z]{2}-[0-9]{3,4}-[0-9]{4}$/i.test(row.digital_address)
+                  ? "font-mono text-xs font-medium text-charcoal dark:text-foreground"
+                  : "text-xs text-charcoal dark:text-foreground"
+              }
+            >
               {row.digital_address}
             </span>
           ) : (
@@ -294,7 +325,11 @@ export function StockLocationsView({
           </label>
           <Input
             id={searchInputId}
-            placeholder="Search by name, code, or GhanaPost GPS..."
+            placeholder={
+              isGhana
+                ? "Search by name, code, or digital address..."
+                : "Search by name, code, or address..."
+            }
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             leftIcon={<Search className="size-4 text-stone dark:text-muted-foreground" aria-hidden="true" />}
@@ -351,7 +386,7 @@ export function StockLocationsView({
           <form onSubmit={handleSaveLocation} className="space-y-4 py-2">
             <div>
               <label htmlFor={nameInputId} className="mb-1 block text-sm font-medium text-charcoal dark:text-foreground">
-                Location Name *
+                Name *
               </label>
               <Input
                 id={nameInputId}
@@ -415,11 +450,12 @@ export function StockLocationsView({
 
             <div>
               <label htmlFor={addressInputId} className="mb-1 block text-sm font-medium text-charcoal dark:text-foreground">
-                GhanaPost GPS / Digital Address
+                {isGhana ? "Digital address / GhanaPost GPS (optional)" : "Location / Street address (optional)"}
               </label>
               <Input
                 id={addressInputId}
-                placeholder="e.g. GA-183-9021"
+                placeholder={isGhana ? "e.g. GA-183-9021" : "e.g. 14 Marina Road, Victoria Island"}
+                className={isGhana ? "font-mono uppercase" : undefined}
                 value={digitalAddress}
                 onChange={(e) => setDigitalAddress(e.target.value)}
               />

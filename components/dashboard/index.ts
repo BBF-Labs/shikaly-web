@@ -8,7 +8,7 @@ export { BranchSwitcher } from "./branch-switcher";
 export type { BranchSwitcherProps } from "./branch-switcher";
 export { CashierShiftCard } from "./cashier-shift-card";
 export type { CashierShiftCardProps } from "./cashier-shift-card";
-export { DashboardHome } from "./dashboard-home";
+export { DashboardHome, DashboardHomeSkeleton } from "./dashboard-home";
 export type { DashboardHomeProps } from "./dashboard-home";
 export { DashboardLoadError } from "./dashboard-load-error";
 export type { DashboardLoadErrorProps } from "./dashboard-load-error";

@@ -25,6 +25,8 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Dialog,
   DialogContent,
@@ -41,11 +43,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type {
   IClosePeriodRequest,
   ICreateAccountRequest,
   IJournalEntry,
   ILedgerAccount,
+  ILedgerSummary,
   IPostJournalRequest,
   ITrialBalance,
   TLedgerAccountType,
@@ -58,6 +70,7 @@ export interface LedgerViewProps {
   accounts?: ILedgerAccount[];
   trialBalance?: ITrialBalance;
   entries?: IJournalEntry[];
+  summary?: ILedgerSummary;
   isLoading?: boolean;
   asOfDate?: string;
   currency?: string;
@@ -120,6 +133,7 @@ export function LedgerView({
   accounts = [],
   trialBalance,
   entries = [],
+  summary,
   isLoading = false,
   asOfDate,
   currency = "GHS",
@@ -176,20 +190,18 @@ export function LedgerView({
   const periodEndId = useId();
   const asOfDateInputId = useId();
 
-  // Summary Metrics calculations
-  const totalAccountCount = accounts.length;
-  const accountsByType = useMemo(() => {
-    const counts = { asset: 0, liability: 0, equity: 0, income: 0, expense: 0 };
-    for (const a of accounts) {
-      if (a.type in counts) counts[a.type as TLedgerAccountType]++;
-    }
-    return counts;
-  }, [accounts]);
+  // Summary Metrics calculations (backend precomputed)
+  const totalAccountCount = summary?.total_accounts ?? accounts.length;
+  const accountsByType = summary?.accounts_by_type ?? { asset: 0, liability: 0, equity: 0, income: 0, expense: 0 };
 
-  const totalDebitsMinor = trialBalance?.total_debits_minor ?? 0;
-  const totalCreditsMinor = trialBalance?.total_credits_minor ?? 0;
-  const isTrialBalanced = trialBalance ? trialBalance.is_balanced : totalDebitsMinor === totalCreditsMinor;
-  const trialBalanceDifferenceMinor = Math.abs(totalDebitsMinor - totalCreditsMinor);
+  const totalDebitsMinor = summary?.trial_balance.total_debits_minor ?? trialBalance?.total_debits_minor ?? 0;
+  const totalCreditsMinor = summary?.trial_balance.total_credits_minor ?? trialBalance?.total_credits_minor ?? 0;
+  const isTrialBalanced = summary?.trial_balance.is_balanced ?? trialBalance?.is_balanced ?? totalDebitsMinor === totalCreditsMinor;
+  const trialBalanceDifferenceMinor = summary?.trial_balance.difference_minor ?? trialBalance?.difference_minor ?? Math.abs(totalDebitsMinor - totalCreditsMinor);
+
+  const totalEntriesCount = summary?.total_entries ?? entries.length;
+  const totalJournalLines = summary?.total_journal_lines ?? 0;
+  const entryBreakdown = summary?.entry_breakdown ?? { manual: 0, automated: 0 };
 
   // Journal Line Balancing Calculations
   const calculatedJournalTotals = useMemo(() => {
@@ -457,7 +469,6 @@ export function LedgerView({
                 variant="forest"
                 size="sm"
                 onClick={() => handleOpenPostJournal()}
-                className="shadow-[3px_3px_0_var(--ink)] hover:-translate-y-0.5 transition-transform"
               >
                 <Plus className="size-4" aria-hidden="true" />
                 <span>Post Journal</span>
@@ -467,7 +478,6 @@ export function LedgerView({
                 variant="outline"
                 size="sm"
                 onClick={() => setIsNewAccountOpen(true)}
-                className="shadow-[2px_2px_0_var(--ink)] hover:-translate-y-0.5 transition-transform"
               >
                 <Plus className="size-4" aria-hidden="true" />
                 <span>New Account</span>
@@ -477,7 +487,6 @@ export function LedgerView({
                 variant="outline"
                 size="sm"
                 onClick={() => setIsClosePeriodOpen(true)}
-                className="shadow-[2px_2px_0_var(--ink)] hover:-translate-y-0.5 transition-transform"
               >
                 <Lock className="size-4 text-stone dark:text-muted-foreground" aria-hidden="true" />
                 <span>Close Period</span>
@@ -490,7 +499,12 @@ export function LedgerView({
       {/* 2. Top Metric Cards (Tactile Neo-Brutalist Craft) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {/* Metric 1: Real-time Trial Balance Parity */}
-        <div className="rounded-2xl border-[1.5px] border-border bg-paper p-5 shadow-[3px_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 dark:bg-card">
+        <Card
+          variant="interactive"
+          className="p-5 cursor-pointer"
+          onClick={() => setActiveTab("trial-balance")}
+          title="Click to view Trial Balance"
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
               Trial Balance Status
@@ -525,10 +539,15 @@ export function LedgerView({
             <span>Total Credits: {formatMinorCurrency(totalCreditsMinor, currency)}</span>
             <span>Diff: {formatMinorCurrency(trialBalanceDifferenceMinor, currency)}</span>
           </div>
-        </div>
+        </Card>
 
         {/* Metric 2: Chart of Accounts Depth */}
-        <div className="rounded-2xl border-[1.5px] border-border bg-paper p-5 shadow-[3px_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 dark:bg-card">
+        <Card
+          variant="interactive"
+          className="p-5 cursor-pointer"
+          onClick={() => setActiveTab("accounts")}
+          title="Click to view Chart of Accounts"
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
               Chart of Accounts
@@ -561,28 +580,37 @@ export function LedgerView({
               {accountsByType.expense} Exp
             </span>
           </div>
-        </div>
+        </Card>
 
-        {/* Metric 3: Accounting Integrity & Immutability */}
-        <div className="rounded-2xl border-[1.5px] border-border bg-paper p-5 shadow-[3px_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 dark:bg-card">
+        {/* Metric 3: General Journal Postings */}
+        <Card
+          variant="interactive"
+          className="p-5 cursor-pointer"
+          onClick={() => setActiveTab("entries")}
+          title="Click to view General Journal entries"
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
-              Audit & Immutability
+              Journal Postings
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-forest/10 px-2 py-0.5 text-xs font-bold text-forest dark:bg-mint/10 dark:text-mint">
-              <ShieldCheck className="size-3" aria-hidden="true" />
-              <span>Trigger Guarded</span>
+              <Receipt className="size-3" aria-hidden="true" />
+              <span>Double-Entry</span>
             </span>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-              Append-Only
+              {totalEntriesCount}
+            </span>
+            <span className="text-xs text-stone dark:text-muted-foreground">Recorded Entries</span>
+          </div>
+          <div className="mt-2 flex items-center justify-between text-xs text-stone border-t border-border/60 pt-2 dark:text-muted-foreground">
+            <span>{totalJournalLines} Line Items</span>
+            <span>
+              {entryBreakdown.automated} System · {entryBreakdown.manual} Manual
             </span>
           </div>
-          <p className="mt-2 text-xs text-stone border-t border-border/60 pt-2 dark:text-muted-foreground">
-            Database triggers strictly prevent modifications or deletions on journal lines. Full past-tense audit trail.
-          </p>
-        </div>
+        </Card>
       </div>
 
       {/* 3. Segmented Navigation Bar */}
@@ -617,16 +645,18 @@ export function LedgerView({
         {activeTab === "trial-balance" && (
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-stone dark:text-muted-foreground">
-              <Calendar className="size-3.5" aria-hidden="true" />
               <label htmlFor={asOfDateInputId} className="sr-only">
                 As of date
               </label>
-              <input
+              <DatePicker
                 id={asOfDateInputId}
-                type="date"
+                size="sm"
                 value={asOfDate || new Date().toISOString().split("T")[0]}
-                onChange={(e) => onAsOfDateChange?.(e.target.value)}
-                className="h-8 rounded-lg border border-border bg-paper px-2 text-xs font-bold text-charcoal outline-none focus:border-ink dark:bg-card dark:text-foreground"
+                onChange={(val) => {
+                  if (typeof val === "string") {
+                    onAsOfDateChange?.(val);
+                  }
+                }}
               />
             </div>
 
@@ -634,7 +664,6 @@ export function LedgerView({
               variant="outline"
               size="sm"
               onClick={handleExportTrialBalance}
-              className="h-8 text-xs font-bold"
             >
               <Download className="size-3.5 mr-1" aria-hidden="true" />
               <span>Export CSV</span>
@@ -681,89 +710,84 @@ export function LedgerView({
           </div>
 
           {/* Accounts Table */}
-          <div className="overflow-hidden rounded-2xl border-[1.5px] border-border bg-paper shadow-[3px_3px_0_var(--ink)] dark:bg-card">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-border bg-stone/5 text-xs font-bold uppercase tracking-wider text-stone dark:bg-muted/30 dark:text-muted-foreground">
-                    <th className="py-3 px-4">Code</th>
-                    <th className="py-3 px-4">Account Name</th>
-                    <th className="py-3 px-4">Category</th>
-                    <th className="py-3 px-4 text-right">Debits ({currency})</th>
-                    <th className="py-3 px-4 text-right">Credits ({currency})</th>
-                    <th className="py-3 px-4 text-right">Net Balance ({currency})</th>
-                    <th className="py-3 px-4 text-center">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border text-sm">
-                  {isLoading ? (
-                    <tr>
-                      <td colSpan={7} className="py-12 text-center text-stone dark:text-muted-foreground">
-                        <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-forest" />
-                        <span>Loading chart of accounts...</span>
-                      </td>
-                    </tr>
-                  ) : filteredAccounts.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="py-12 text-center text-stone dark:text-muted-foreground">
-                        <p className="font-semibold">No accounts found.</p>
-                        <p className="text-xs mt-1">Try adjusting your category filter or search terms.</p>
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredAccounts.map((account) => {
-                      const badgeInfo = ACCOUNT_TYPE_BADGES[account.type] || {
-                        variant: "outline",
-                        label: account.type,
-                      };
+          <Card className="overflow-hidden p-0">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-b border-border bg-stone/5 text-xs font-bold uppercase tracking-wider text-stone dark:bg-muted/30 dark:text-muted-foreground">
+                  <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Code</TableHead>
+                  <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Account Name</TableHead>
+                  <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Category</TableHead>
+                  <TableHead className="py-3 px-4 text-right font-bold text-stone dark:text-muted-foreground">Debits ({currency})</TableHead>
+                  <TableHead className="py-3 px-4 text-right font-bold text-stone dark:text-muted-foreground">Credits ({currency})</TableHead>
+                  <TableHead className="py-3 px-4 text-right font-bold text-stone dark:text-muted-foreground">Net Balance ({currency})</TableHead>
+                  <TableHead className="py-3 px-4 text-center font-bold text-stone dark:text-muted-foreground">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {isLoading ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="py-12 text-center text-stone dark:text-muted-foreground">
+                      <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-forest" />
+                      <span>Loading chart of accounts...</span>
+                    </TableCell>
+                  </TableRow>
+                ) : filteredAccounts.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="py-12 text-center text-stone dark:text-muted-foreground">
+                      <p className="font-semibold">No accounts found.</p>
+                      <p className="text-xs mt-1">Try adjusting your category filter or search terms.</p>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  filteredAccounts.map((account) => {
+                    const badgeInfo = ACCOUNT_TYPE_BADGES[account.type] || {
+                      variant: "outline",
+                      label: account.type,
+                    };
 
-                      return (
-                        <tr
-                          key={account.id}
-                          className="hover:bg-stone/5 transition-colors dark:hover:bg-muted/20"
-                        >
-                          <td className="py-3.5 px-4 font-mono font-bold text-charcoal dark:text-foreground">
-                            <span className="rounded border border-border bg-stone/10 px-2 py-0.5 dark:bg-muted font-bold">
-                              {account.code}
-                            </span>
-                          </td>
-                          <td className="py-3.5 px-4 font-semibold text-charcoal dark:text-foreground">
-                            {account.name}
-                          </td>
-                          <td className="py-3.5 px-4">
-                            <Badge variant={badgeInfo.variant} className="text-xs font-bold">
-                              {badgeInfo.label}
-                            </Badge>
-                          </td>
-                          <td className="py-3.5 px-4 text-right font-mono text-stone dark:text-muted-foreground">
-                            {formatMinorCurrency(account.total_debit_minor, account.currency)}
-                          </td>
-                          <td className="py-3.5 px-4 text-right font-mono text-stone dark:text-muted-foreground">
-                            {formatMinorCurrency(account.total_credit_minor, account.currency)}
-                          </td>
-                          <td className="py-3.5 px-4 text-right font-mono font-bold text-charcoal dark:text-foreground">
-                            {formatMinorCurrency(account.balance_minor, account.currency)}
-                          </td>
-                          <td className="py-3.5 px-4 text-center">
-                            {isOwnerLike && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleOpenPostJournal(account.code)}
-                                className="h-7 text-xs font-bold hover:text-forest"
-                              >
-                                <span>Post Entry</span>
-                              </Button>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                    return (
+                      <TableRow key={account.id}>
+                        <TableCell className="py-3.5 px-4 font-mono font-bold text-charcoal dark:text-foreground">
+                          <span className="rounded border border-border bg-stone/10 px-2 py-0.5 dark:bg-muted font-bold">
+                            {account.code}
+                          </span>
+                        </TableCell>
+                        <TableCell className="py-3.5 px-4 font-semibold text-charcoal dark:text-foreground">
+                          {account.name}
+                        </TableCell>
+                        <TableCell className="py-3.5 px-4">
+                          <Badge variant={badgeInfo.variant} className="text-xs font-bold">
+                            {badgeInfo.label}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="py-3.5 px-4 text-right font-mono text-stone dark:text-muted-foreground">
+                          {formatMinorCurrency(account.total_debit_minor, account.currency)}
+                        </TableCell>
+                        <TableCell className="py-3.5 px-4 text-right font-mono text-stone dark:text-muted-foreground">
+                          {formatMinorCurrency(account.total_credit_minor, account.currency)}
+                        </TableCell>
+                        <TableCell className="py-3.5 px-4 text-right font-mono font-bold text-charcoal dark:text-foreground">
+                          {formatMinorCurrency(account.balance_minor, account.currency)}
+                        </TableCell>
+                        <TableCell className="py-3.5 px-4 text-center">
+                          {isOwnerLike && (
+                            <Button
+                              variant="ghost"
+                              size="xs"
+                              onClick={() => handleOpenPostJournal(account.code)}
+                              className="hover:text-forest"
+                            >
+                              <span>Post Entry</span>
+                            </Button>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                )}
+              </TableBody>
+            </Table>
+          </Card>
         </div>
       )}
 
@@ -772,7 +796,7 @@ export function LedgerView({
         <div className="space-y-4">
           {/* Parity Status Banner */}
           <div
-            className={`flex items-center gap-3 rounded-2xl border-[1.5px] p-4 shadow-[3px_3px_0_var(--ink)] ${
+            className={`flex items-center gap-3 rounded-[12px] border-[1.5px] p-4 shadow-xs ${
               isTrialBalanced
                 ? "border-forest/40 bg-forest/5 text-forest dark:border-mint/40 dark:bg-mint/5 dark:text-mint"
                 : "border-destructive/40 bg-destructive/5 text-destructive"
@@ -807,78 +831,73 @@ export function LedgerView({
           </div>
 
           {/* Trial Balance Table */}
-          <div className="overflow-hidden rounded-2xl border-[1.5px] border-border bg-paper shadow-[3px_3px_0_var(--ink)] dark:bg-card">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-border bg-stone/5 text-xs font-bold uppercase tracking-wider text-stone dark:bg-muted/30 dark:text-muted-foreground">
-                    <th className="py-3 px-4">Account Code</th>
-                    <th className="py-3 px-4">Account Name</th>
-                    <th className="py-3 px-4">Category</th>
-                    <th className="py-3 px-4 text-right">Debit Balance ({currency})</th>
-                    <th className="py-3 px-4 text-right">Credit Balance ({currency})</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border text-sm">
-                  {isLoading ? (
-                    <tr>
-                      <td colSpan={5} className="py-12 text-center text-stone dark:text-muted-foreground">
-                        <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-forest" />
-                        <span>Computing trial balance...</span>
-                      </td>
-                    </tr>
-                  ) : !trialBalance || trialBalance.accounts.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="py-12 text-center text-stone dark:text-muted-foreground">
-                        <p className="font-semibold">No ledger entries recorded yet.</p>
-                        <p className="text-xs mt-1">Post a journal entry or complete a sale to generate ledger balances.</p>
-                      </td>
-                    </tr>
-                  ) : (
-                    trialBalance.accounts.map((row) => (
-                      <tr
-                        key={row.account_id}
-                        className="hover:bg-stone/5 transition-colors dark:hover:bg-muted/20"
-                      >
-                        <td className="py-3 px-4 font-mono font-bold text-charcoal dark:text-foreground">
-                          {row.code}
-                        </td>
-                        <td className="py-3 px-4 font-semibold text-charcoal dark:text-foreground">
-                          {row.name}
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className="text-xs font-bold text-stone uppercase dark:text-muted-foreground">
-                            {ACCOUNT_TYPE_LABELS[row.type] || row.type}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono font-semibold text-charcoal dark:text-foreground">
-                          {row.debit_minor > 0 ? formatMinorCurrency(row.debit_minor, currency) : "—"}
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono font-semibold text-charcoal dark:text-foreground">
-                          {row.credit_minor > 0 ? formatMinorCurrency(row.credit_minor, currency) : "—"}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-                {trialBalance && trialBalance.accounts.length > 0 && (
-                  <tfoot>
-                    <tr className="border-t-2 border-border bg-stone/10 font-bold text-charcoal dark:bg-muted/40 dark:text-foreground">
-                      <td colSpan={3} className="py-3.5 px-4 text-base font-display">
-                        Total General Ledger Balance
-                      </td>
-                      <td className="py-3.5 px-4 text-right font-mono text-base text-forest dark:text-mint">
-                        {formatMinorCurrency(trialBalance.total_debits_minor, currency)}
-                      </td>
-                      <td className="py-3.5 px-4 text-right font-mono text-base text-forest dark:text-mint">
-                        {formatMinorCurrency(trialBalance.total_credits_minor, currency)}
-                      </td>
-                    </tr>
-                  </tfoot>
+          <Card className="overflow-hidden p-0">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-b border-border bg-stone/5 text-xs font-bold uppercase tracking-wider text-stone dark:bg-muted/30 dark:text-muted-foreground">
+                  <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Account Code</TableHead>
+                  <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Account Name</TableHead>
+                  <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Category</TableHead>
+                  <TableHead className="py-3 px-4 text-right font-bold text-stone dark:text-muted-foreground">Debit Balance ({currency})</TableHead>
+                  <TableHead className="py-3 px-4 text-right font-bold text-stone dark:text-muted-foreground">Credit Balance ({currency})</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {isLoading ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="py-12 text-center text-stone dark:text-muted-foreground">
+                      <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-forest" />
+                      <span>Computing trial balance...</span>
+                    </TableCell>
+                  </TableRow>
+                ) : !trialBalance || trialBalance.accounts.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="py-12 text-center text-stone dark:text-muted-foreground">
+                      <p className="font-semibold">No ledger entries recorded yet.</p>
+                      <p className="text-xs mt-1">Post a journal entry or complete a sale to generate ledger balances.</p>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  trialBalance.accounts.map((row) => (
+                    <TableRow key={row.account_id}>
+                      <TableCell className="py-3 px-4 font-mono font-bold text-charcoal dark:text-foreground">
+                        {row.code}
+                      </TableCell>
+                      <TableCell className="py-3 px-4 font-semibold text-charcoal dark:text-foreground">
+                        {row.name}
+                      </TableCell>
+                      <TableCell className="py-3 px-4">
+                        <span className="text-xs font-bold text-stone uppercase dark:text-muted-foreground">
+                          {ACCOUNT_TYPE_LABELS[row.type] || row.type}
+                        </span>
+                      </TableCell>
+                      <TableCell className="py-3 px-4 text-right font-mono font-semibold text-charcoal dark:text-foreground">
+                        {row.debit_minor > 0 ? formatMinorCurrency(row.debit_minor, currency) : "—"}
+                      </TableCell>
+                      <TableCell className="py-3 px-4 text-right font-mono font-semibold text-charcoal dark:text-foreground">
+                        {row.credit_minor > 0 ? formatMinorCurrency(row.credit_minor, currency) : "—"}
+                      </TableCell>
+                    </TableRow>
+                  ))
                 )}
-              </table>
-            </div>
-          </div>
+              </TableBody>
+              {trialBalance && trialBalance.accounts.length > 0 && (
+                <TableFooter>
+                  <TableRow className="border-t-2 border-border bg-stone/10 font-bold text-charcoal dark:bg-muted/40 dark:text-foreground">
+                    <TableCell colSpan={3} className="py-3.5 px-4 text-base font-display">
+                      Total General Ledger Balance
+                    </TableCell>
+                    <TableCell className="py-3.5 px-4 text-right font-mono text-base text-forest dark:text-mint">
+                      {formatMinorCurrency(trialBalance.total_debits_minor, currency)}
+                    </TableCell>
+                    <TableCell className="py-3.5 px-4 text-right font-mono text-base text-forest dark:text-mint">
+                      {formatMinorCurrency(trialBalance.total_credits_minor, currency)}
+                    </TableCell>
+                  </TableRow>
+                </TableFooter>
+              )}
+            </Table>
+          </Card>
         </div>
       )}
 
@@ -922,30 +941,31 @@ export function LedgerView({
 
           {/* Journal Entries List */}
           {isLoading ? (
-            <div className="rounded-2xl border-[1.5px] border-border bg-paper p-12 text-center text-stone dark:bg-card dark:text-muted-foreground">
+            <Card className="p-12 text-center text-stone dark:text-muted-foreground">
               <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-forest" />
               <span>Loading journal entries audit trail...</span>
-            </div>
+            </Card>
           ) : filteredEntries.length === 0 ? (
-            <div className="rounded-2xl border-[1.5px] border-border bg-paper p-12 text-center text-stone shadow-[3px_3px_0_var(--ink)] dark:bg-card dark:text-muted-foreground">
+            <Card className="p-12 text-center text-stone dark:text-muted-foreground">
               <Receipt className="size-8 mx-auto mb-2 text-stone/50" />
               <p className="font-semibold text-charcoal dark:text-foreground">No journal entries found</p>
               <p className="text-xs mt-1">Post a manual journal or process a POS sale to see lines here.</p>
-            </div>
+            </Card>
           ) : (
             <div className="space-y-4">
               {filteredEntries.map((journal) => {
-                const totalDebit = journal.entries.reduce((sum, e) => sum + (e.debit_minor || 0), 0);
-                const totalCredit = journal.entries.reduce((sum, e) => sum + (e.credit_minor || 0), 0);
-                const isBalanced = totalDebit === totalCredit;
+                const totalDebit = journal.total_debit_minor ?? journal.entries.reduce((sum, e) => sum + (e.debit_minor || 0), 0);
+                const totalCredit = journal.total_credit_minor ?? journal.entries.reduce((sum, e) => sum + (e.credit_minor || 0), 0);
+                const isBalanced = journal.is_balanced ?? (totalDebit === totalCredit);
                 const dateLabel = journal.posted_at
                   ? new Date(journal.posted_at).toLocaleString()
                   : "Recently";
 
                 return (
-                  <div
+                  <Card
                     key={journal.id}
-                    className="overflow-hidden rounded-2xl border-[1.5px] border-border bg-paper p-5 shadow-[3px_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 dark:bg-card"
+                    variant="interactive"
+                    className="p-5"
                   >
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
                       <div className="flex flex-wrap items-center gap-2">
@@ -976,54 +996,54 @@ export function LedgerView({
                     )}
 
                     {/* Entry Lines Sub-table */}
-                    <div className="mt-3 overflow-x-auto rounded-xl border border-border">
-                      <table className="w-full text-left text-xs border-collapse">
-                        <thead>
-                          <tr className="bg-stone/5 font-bold uppercase text-stone border-b border-border dark:bg-muted/20 dark:text-muted-foreground">
-                            <th className="py-2 px-3">Account Code</th>
-                            <th className="py-2 px-3">Account Name</th>
-                            <th className="py-2 px-3 text-right">Debit ({currency})</th>
-                            <th className="py-2 px-3 text-right">Credit ({currency})</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border">
+                    <div className="mt-3 overflow-hidden rounded-xl border border-border">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="bg-stone/5 font-bold uppercase text-stone border-b border-border dark:bg-muted/20 dark:text-muted-foreground">
+                            <TableHead className="py-2 px-3 text-xs font-bold text-stone dark:text-muted-foreground">Account Code</TableHead>
+                            <TableHead className="py-2 px-3 text-xs font-bold text-stone dark:text-muted-foreground">Account Name</TableHead>
+                            <TableHead className="py-2 px-3 text-right text-xs font-bold text-stone dark:text-muted-foreground">Debit ({currency})</TableHead>
+                            <TableHead className="py-2 px-3 text-right text-xs font-bold text-stone dark:text-muted-foreground">Credit ({currency})</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
                           {journal.entries.map((line, idx) => (
-                            <tr key={line.id || idx} className="hover:bg-stone/5 dark:hover:bg-muted/20">
-                              <td className="py-2 px-3 font-mono font-bold text-charcoal dark:text-foreground">
+                            <TableRow key={line.id || idx}>
+                              <TableCell className="py-2 px-3 font-mono font-bold text-charcoal dark:text-foreground">
                                 {line.account_code || "—"}
-                              </td>
-                              <td className="py-2 px-3 font-medium text-charcoal dark:text-foreground">
+                              </TableCell>
+                              <TableCell className="py-2 px-3 font-medium text-charcoal dark:text-foreground">
                                 {line.account_name || "Account Entry"}
-                              </td>
-                              <td className="py-2 px-3 text-right font-mono font-semibold text-charcoal dark:text-foreground">
+                              </TableCell>
+                              <TableCell className="py-2 px-3 text-right font-mono font-semibold text-charcoal dark:text-foreground">
                                 {line.debit_minor > 0
                                   ? formatMinorCurrency(line.debit_minor, line.currency || currency)
                                   : "—"}
-                              </td>
-                              <td className="py-2 px-3 text-right font-mono font-semibold text-charcoal dark:text-foreground">
+                              </TableCell>
+                              <TableCell className="py-2 px-3 text-right font-mono font-semibold text-charcoal dark:text-foreground">
                                 {line.credit_minor > 0
                                   ? formatMinorCurrency(line.credit_minor, line.currency || currency)
                                   : "—"}
-                              </td>
-                            </tr>
+                              </TableCell>
+                            </TableRow>
                           ))}
-                        </tbody>
-                        <tfoot>
-                          <tr className="bg-stone/10 font-bold border-t border-border dark:bg-muted/40">
-                            <td colSpan={2} className="py-2 px-3">
+                        </TableBody>
+                        <TableFooter>
+                          <TableRow className="bg-stone/10 font-bold border-t border-border dark:bg-muted/40">
+                            <TableCell colSpan={2} className="py-2 px-3">
                               Journal Total
-                            </td>
-                            <td className="py-2 px-3 text-right font-mono text-charcoal dark:text-foreground">
+                            </TableCell>
+                            <TableCell className="py-2 px-3 text-right font-mono text-charcoal dark:text-foreground">
                               {formatMinorCurrency(totalDebit, currency)}
-                            </td>
-                            <td className="py-2 px-3 text-right font-mono text-charcoal dark:text-foreground">
+                            </TableCell>
+                            <TableCell className="py-2 px-3 text-right font-mono text-charcoal dark:text-foreground">
                               {formatMinorCurrency(totalCredit, currency)}
-                            </td>
-                          </tr>
-                        </tfoot>
-                      </table>
+                            </TableCell>
+                          </TableRow>
+                        </TableFooter>
+                      </Table>
                     </div>
-                  </div>
+                  </Card>
                 );
               })}
             </div>
@@ -1197,7 +1217,6 @@ export function LedgerView({
                 type="submit"
                 variant="forest"
                 disabled={isSubmitting || !calculatedJournalTotals.isBalanced}
-                className="shadow-[3px_3px_0_var(--ink)]"
               >
                 {isSubmitting ? "Posting..." : "Post Journal Entry"}
               </Button>
@@ -1307,7 +1326,6 @@ export function LedgerView({
                 type="submit"
                 variant="forest"
                 disabled={isSubmitting}
-                className="shadow-[3px_3px_0_var(--ink)]"
               >
                 {isSubmitting ? "Creating..." : "Create Account"}
               </Button>
@@ -1339,12 +1357,11 @@ export function LedgerView({
                 <label htmlFor={periodStartId} className="text-xs font-bold text-charcoal dark:text-foreground">
                   Starts On *
                 </label>
-                <Input
+                <DatePicker
                   id={periodStartId}
-                  type="date"
-                  required
+                  size="sm"
                   value={periodStartDate}
-                  onChange={(e) => setPeriodStartDate(e.target.value)}
+                  onChange={(val) => typeof val === "string" && setPeriodStartDate(val)}
                 />
               </div>
 
@@ -1352,12 +1369,11 @@ export function LedgerView({
                 <label htmlFor={periodEndId} className="text-xs font-bold text-charcoal dark:text-foreground">
                   Ends On *
                 </label>
-                <Input
+                <DatePicker
                   id={periodEndId}
-                  type="date"
-                  required
+                  size="sm"
                   value={periodEndDate}
-                  onChange={(e) => setPeriodEndDate(e.target.value)}
+                  onChange={(val) => typeof val === "string" && setPeriodEndDate(val)}
                 />
               </div>
             </div>
@@ -1375,7 +1391,6 @@ export function LedgerView({
                 type="submit"
                 variant="destructive"
                 disabled={isSubmitting}
-                className="shadow-[3px_3px_0_var(--ink)]"
               >
                 {isSubmitting ? "Locking..." : "Confirm & Lock Period"}
               </Button>

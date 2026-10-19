@@ -16,15 +16,15 @@ function Card({
       data-variant={variant}
       data-size={size}
       className={cn(
-        "rounded-[1.25rem] transition-all",
+        "rounded-[12px] transition-all",
         variant === "default" &&
-          "border border-stone/15 bg-white text-card-foreground shadow-[0_2px_8px_rgb(29_30_27/0.04)] dark:bg-card dark:border-border",
+          "border-[1.5px] border-border bg-card text-card-foreground shadow-xs dark:bg-card dark:border-border",
         (variant === "forest" || variant === "balance") &&
-          "relative overflow-hidden rounded-[28px] bg-[#092E1E] text-white shadow-[7px_7px_0_#f15a24]",
+          "relative overflow-hidden rounded-[12px] bg-[#092E1E] text-white shadow-[4px_4px_0_#f15a24]",
         variant === "interactive" &&
-          "border border-stone/15 bg-white text-card-foreground shadow-[0_2px_8px_rgb(29_30_27/0.04)] hover:border-charcoal hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--ink)] dark:bg-card dark:border-border",
+          "border-[1.5px] border-border bg-card text-card-foreground shadow-xs hover:border-ink hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--ink)] dark:bg-card dark:border-border dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)]",
         variant === "dashed" &&
-          "border-2 border-dashed border-stone/20 bg-white dark:bg-card dark:border-border",
+          "border-2 border-dashed border-border bg-card dark:bg-card dark:border-border",
         className
       )}
       {...props}
@@ -100,7 +100,7 @@ function CardIcon({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-icon"
       className={cn(
-        "size-12 rounded-xl bg-stone/10 flex items-center justify-center text-charcoal dark:bg-muted dark:text-foreground shrink-0 mb-3 [&_svg]:size-6",
+        "size-12 rounded-[12px] bg-stone/10 flex items-center justify-center text-charcoal dark:bg-muted dark:text-foreground shrink-0 mb-3 [&_svg]:size-6",
         className
       )}
       {...props}

@@ -12,11 +12,18 @@ import {
   Users,
   X,
 } from "lucide-react";
-import Link from "next/link";
 import React, { useId, useMemo, useState } from "react";
 
 import { Eyebrow } from "@/components/auth";
 import { Button, ButtonLink } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -62,7 +69,7 @@ export const INITIAL_ROLES: RoleRecord[] = [
     scope: "business",
     isSystem: true,
     userCount: 0,
-    permissions: ["pos.*", "inventory.*", "staff.*", "financials.*"],
+    permissions: ["*"],
     capabilitiesPreview: ["Multi-Branch Mgmt", "Staff Allocation", "FEFO Inventory", "Sales Reports"],
   },
   {
@@ -73,17 +80,16 @@ export const INITIAL_ROLES: RoleRecord[] = [
     isSystem: true,
     userCount: 0,
     permissions: [
-      "pos.sell",
-      "pos.discounts",
-      "pos.refunds",
-      "pos.price_override",
+      "pos.checkout",
+      "pos.discounts.apply",
+      "pos.refunds.process",
       "inventory.view",
-      "inventory.manage",
-      "inventory.labels",
+      "catalog.products.manage",
+      "inventory.transfer",
       "staff.view",
-      "staff.pins",
-      "shifts.review",
-      "reports.sales",
+      "staff.manage",
+      "pos.shifts.view",
+      "reports.view",
     ],
     capabilitiesPreview: ["Till Sales", "Blind Cash-Ups", "Price Overrides", "Stock Adjustments"],
   },
@@ -94,7 +100,7 @@ export const INITIAL_ROLES: RoleRecord[] = [
     scope: "branch",
     isSystem: true,
     userCount: 0,
-    permissions: ["pos.sell", "inventory.view"],
+    permissions: ["pos.checkout", "inventory.view"],
     capabilitiesPreview: ["Point of Sale Checkout", "Barcode Scanning", "Shift Float Cash-Up"],
   },
   {
@@ -104,7 +110,7 @@ export const INITIAL_ROLES: RoleRecord[] = [
     scope: "branch",
     isSystem: true,
     userCount: 0,
-    permissions: ["inventory.view", "inventory.manage", "inventory.labels"],
+    permissions: ["inventory.view", "catalog.products.manage", "inventory.transfer"],
     capabilitiesPreview: ["Receive Stock", "Expiry Tracking", "Sticky Label Printing"],
   },
 ];
@@ -162,7 +168,7 @@ export default function RolesPage() {
       await createRoleMutation.mutateAsync({
         name: newRoleName.trim(),
         description: newRoleDescription.trim() || undefined,
-        permissions: template?.permissions && template.permissions.length > 0 ? template.permissions : ["pos.sell"],
+        permissions: template?.permissions && template.permissions.length > 0 ? template.permissions : ["pos.checkout"],
         copy_from_role_id: template?.isSystem ? undefined : template?.id,
       });
       setNewRoleModalOpen(false);
@@ -221,10 +227,10 @@ export default function RolesPage() {
         </p>
       </div>
 
-      {/* KPI Cards: Following barcode & label / reports card design */}
+      {/* KPI Cards: Following normalized card radius matching input boxes */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* 1. Total Roles (Dark hero card with accent ring) */}
-        <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-forest p-5 text-white shadow-[3px_3px_0_var(--color-charcoal,#10251b)] sm:p-6 flex flex-col justify-between">
+        {/* 1. Total Roles */}
+        <div className="relative isolate overflow-hidden rounded-[12px] bg-forest p-5 text-white shadow-xs sm:p-6 flex flex-col justify-between">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
@@ -246,7 +252,7 @@ export default function RolesPage() {
         </div>
 
         {/* 2. Staff Coverage */}
-        <div className="rounded-[1.75rem] border border-stone/15 bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
+        <div className="rounded-[12px] border-[1.5px] border-border bg-card p-5 shadow-xs sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
           <div>
             <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
               Staff Allocated
@@ -264,7 +270,7 @@ export default function RolesPage() {
         </div>
 
         {/* 3. Custom Positions */}
-        <div className="rounded-[1.75rem] border border-stone/15 bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
+        <div className="rounded-[12px] border-[1.5px] border-border bg-card p-5 shadow-xs sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
           <div>
             <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
               Custom Positions
@@ -282,7 +288,7 @@ export default function RolesPage() {
         </div>
 
         {/* 4. Permissions Matrix */}
-        <div className="rounded-[1.75rem] border border-stone/15 bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
+        <div className="rounded-[12px] border-[1.5px] border-border bg-card p-5 shadow-xs sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
           <div>
             <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
               Permissions Mapped
@@ -292,20 +298,22 @@ export default function RolesPage() {
             </div>
           </div>
           <div className="mt-4 flex items-center gap-1.5">
-            <Link
+            <ButtonLink
               href={ROUTES.PERMISSIONS}
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-stone/10 text-stone dark:bg-muted dark:text-muted-foreground hover:bg-stone/20 transition-colors"
+              variant="outline"
+              size="xs"
+              arrow
             >
-              <span>View matrix</span> &rarr;
-            </Link>
+              View matrix
+            </ButtonLink>
           </div>
         </div>
       </div>
 
       {/* Toolbar: Outside of card on the page background */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        {/* Search Input - fills remaining space */}
-        <div className="relative min-w-60 flex-1">
+        {/* Search Input */}
+        <div className="relative min-w-60 flex-1 sm:max-w-md">
           <Input
             id={searchInputId}
             type="search"
@@ -316,8 +324,8 @@ export default function RolesPage() {
           />
         </div>
 
-        {/* Filters and Buttons beside Search */}
-        <div className="flex flex-wrap items-center gap-2 sm:ml-auto shrink-0 justify-end">
+        {/* Left-aligned filters and buttons */}
+        <div className="flex flex-wrap items-center gap-2 shrink-0 justify-start">
           <div className="seg">
             <button
               type="button"
@@ -377,7 +385,7 @@ export default function RolesPage() {
         {filteredRoles.map((role) => (
           <div
             key={role.id}
-            className="rounded-[1.5rem] border border-stone/15 bg-white p-5 shadow-xs dark:bg-card dark:border-border flex flex-col justify-between hover:border-charcoal/30 transition-all hover:-translate-y-0.5"
+            className="rounded-[12px] border-[1.5px] border-border bg-white dark:bg-card p-5 shadow-xs transition-all duration-150 hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none dark:border-border dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)] flex flex-col justify-between cursor-pointer"
           >
             <div>
               <div className="flex items-start justify-between gap-2">
@@ -438,14 +446,17 @@ export default function RolesPage() {
                   Permissions &rarr;
                 </ButtonLink>
                 {!role.isSystem && (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     onClick={() => handleDeleteRole(role.id, role.name)}
-                    className="size-7 rounded-lg grid place-items-center text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40"
+                    className="text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40"
                     title="Delete role"
+                    aria-label={`Delete role ${role.name}`}
                   >
                     <Trash2 className="size-3.5" />
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -454,133 +465,122 @@ export default function RolesPage() {
       </div>
 
       {/* Create Custom Role Modal */}
-      {newRoleModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-card border border-stone/20 dark:border-border p-6 shadow-2xl animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-4 border-b border-stone/15 dark:border-border">
-              <div>
-                <h3 className="font-heading text-lg font-bold text-charcoal dark:text-foreground">
-                  Create Custom Role
-                </h3>
-                <p className="text-xs text-stone dark:text-muted-foreground mt-0.5">
-                  Define a tailored position with granular permissions.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setNewRoleModalOpen(false)}
-                className="size-8 rounded-lg grid place-items-center text-stone hover:bg-stone/10 dark:hover:bg-muted"
-              >
-                <X className="size-4" />
-              </button>
+      <Dialog open={newRoleModalOpen} onOpenChange={setNewRoleModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-heading text-lg font-bold text-charcoal dark:text-foreground">
+              Create Custom Role
+            </DialogTitle>
+            <DialogDescription className="text-xs text-stone dark:text-muted-foreground mt-0.5">
+              Define a tailored position with granular permissions.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleCreateRole} className="mt-2 flex flex-col gap-4">
+            <div>
+              <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+                Role Title
+              </label>
+              <Input
+                type="text"
+                required
+                value={newRoleName}
+                onChange={(e) => setNewRoleName(e.target.value)}
+                placeholder="e.g. Senior Shift Supervisor"
+                className="h-10 text-xs"
+              />
             </div>
 
-            <form onSubmit={handleCreateRole} className="mt-4 flex flex-col gap-4">
-              <div>
-                <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
-                  Role Title
-                </label>
-                <Input
-                  type="text"
-                  required
-                  value={newRoleName}
-                  onChange={(e) => setNewRoleName(e.target.value)}
-                  placeholder="e.g. Senior Shift Supervisor"
-                  className="h-10 text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
-                  Role Scope
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setNewRoleScope("branch")}
-                    className={cn(
-                      "p-2.5 rounded-xl border text-xs font-bold text-left",
-                      newRoleScope === "branch"
-                        ? "border-charcoal bg-white shadow-xs dark:bg-muted"
-                        : "border-stone/20 bg-stone/5 text-stone dark:border-border",
-                    )}
-                  >
-                    Branch Scope
-                    <span className="block text-[10px] font-normal text-stone mt-0.5">
-                      Limited to designated branch
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setNewRoleScope("business")}
-                    className={cn(
-                      "p-2.5 rounded-xl border text-xs font-bold text-left",
-                      newRoleScope === "business"
-                        ? "border-charcoal bg-white shadow-xs dark:bg-muted"
-                        : "border-stone/20 bg-stone/5 text-stone dark:border-border",
-                    )}
-                  >
-                    Business Scope
-                    <span className="block text-[10px] font-normal text-stone mt-0.5">
-                      Store-wide across all outlets
-                    </span>
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
-                  Base Template
-                </label>
-                <Select
-                  value={baseRoleTemplate}
-                  onValueChange={(val) => val && setBaseRoleTemplate(val)}
-                >
-                  <SelectTrigger size="sm">
-                    <SelectValue placeholder="Base template" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="role-cashier">Start from Cashier template</SelectItem>
-                    <SelectItem value="role-manager">Start from Manager template</SelectItem>
-                    <SelectItem value="role-stock-clerk">Start from Stock Clerk template</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
-                  Description
-                </label>
-                <textarea
-                  rows={2}
-                  value={newRoleDescription}
-                  onChange={(e) => setNewRoleDescription(e.target.value)}
-                  placeholder="Outline responsibilities and till access expectations…"
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone/25 dark:border-border bg-white dark:bg-card text-charcoal dark:text-foreground outline-none focus:border-accent"
-                />
-              </div>
-
-              <div className="mt-2 pt-4 border-t border-stone/15 dark:border-border flex items-center justify-end gap-2">
-                <Button
+            <div>
+              <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+                Role Scope
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
                   type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setNewRoleModalOpen(false)}
+                  onClick={() => setNewRoleScope("branch")}
+                  className={cn(
+                    "p-3 rounded-[12px] border-[1.5px] text-xs font-bold text-left transition-all cursor-pointer outline-none",
+                    newRoleScope === "branch"
+                      ? "border-ink bg-white text-ink shadow-[2px_2px_0_var(--ink)] dark:bg-card dark:text-foreground dark:border-foreground dark:shadow-[2px_2px_0_var(--foreground)]"
+                      : "border-border bg-stone/5 text-stone hover:border-stone-400 dark:border-border dark:bg-muted/20 dark:text-muted-foreground",
+                  )}
                 >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  variant="forest"
-                  size="sm"
+                  Branch Scope
+                  <span className="block text-[10px] font-normal text-stone dark:text-muted-foreground mt-0.5">
+                    Limited to designated branch
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNewRoleScope("business")}
+                  className={cn(
+                    "p-3 rounded-[12px] border-[1.5px] text-xs font-bold text-left transition-all cursor-pointer outline-none",
+                    newRoleScope === "business"
+                      ? "border-ink bg-white text-ink shadow-[2px_2px_0_var(--ink)] dark:bg-card dark:text-foreground dark:border-foreground dark:shadow-[2px_2px_0_var(--foreground)]"
+                      : "border-border bg-stone/5 text-stone hover:border-stone-400 dark:border-border dark:bg-muted/20 dark:text-muted-foreground",
+                  )}
                 >
-                  Create Role
-                </Button>
+                  Business Scope
+                  <span className="block text-[10px] font-normal text-stone dark:text-muted-foreground mt-0.5">
+                    Store-wide across all outlets
+                  </span>
+                </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+                Base Template
+              </label>
+              <Select
+                value={baseRoleTemplate}
+                onValueChange={(val) => val && setBaseRoleTemplate(val)}
+              >
+                <SelectTrigger size="sm">
+                  <SelectValue placeholder="Base template" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="role-cashier">Start from Cashier template</SelectItem>
+                  <SelectItem value="role-manager">Start from Manager template</SelectItem>
+                  <SelectItem value="role-stock-clerk">Start from Stock Clerk template</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+                Description
+              </label>
+              <textarea
+                rows={2}
+                value={newRoleDescription}
+                onChange={(e) => setNewRoleDescription(e.target.value)}
+                placeholder="Outline responsibilities and till access expectations…"
+                className="w-full px-3.5 py-2 text-xs rounded-[12px] border-[1.5px] border-border bg-white dark:bg-card text-ink dark:text-foreground outline-none transition-all placeholder:text-muted/60 hover:border-stone-400 focus-visible:border-ink focus-visible:shadow-[3px_3px_0_var(--ink)] dark:focus-visible:border-foreground dark:focus-visible:shadow-[3px_3px_0_var(--foreground)]"
+              />
+            </div>
+
+            <DialogFooter className="pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setNewRoleModalOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant="forest"
+                size="sm"
+              >
+                Create Role
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
