@@ -6,6 +6,7 @@ import { QueryProvider } from "@/providers/query-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { CONFIG } from "@/utils/config";
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "./globals.css";
 
@@ -97,6 +98,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen flex flex-col w-full max-w-full overflow-x-clip antialiased bg-[#FAF7F2] text-[#191A19] selection:bg-[#EA580C]/20 selection:text-[#EA580C]">
+        <Script src="https://js.paystack.co/v1/inline.js" strategy="lazyOnload" />
         <NuqsAdapter>
           <ThemeProvider
             attribute="class"

@@ -31,3 +31,4 @@ export * from "./auth-redirect";
 export * from "./subscription-plans";
 export * from "./user-agent";
 export * from "./categories";
+export * from "./paystack-checkout";

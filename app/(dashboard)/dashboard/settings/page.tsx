@@ -19,6 +19,7 @@ import {
   useBusinessSettingsQuery,
   useUpdateBusinessSettingsMutation,
 } from "@/hooks/use-settings";
+import { useProfileQuery } from "@/hooks/use-profile";
 import {
   useChangeSubscriptionPlanMutation,
   useCurrentSubscriptionPlanQuery,
@@ -27,8 +28,8 @@ import {
 } from "@/hooks/use-subscriptions";
 import { useRevokeSyncDeviceMutation, useSyncDevicesQuery } from "@/hooks/use-sync";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
-import type { IBusinessSettings, IUpdatePreferencesRequest } from "@/interface";
-import { describeRequestError, useScopeStore } from "@/lib";
+import type { IBusinessSettings, ISubscriptionPlan, IUpdatePreferencesRequest } from "@/interface";
+import { describeRequestError, getPlanPrice, launchPaystackPopup, useScopeStore } from "@/lib";
 
 export default function SettingsPage() {
   const businessId = useScopeStore((state) => state.businessId);
@@ -117,15 +118,65 @@ export default function SettingsPage() {
     }
   };
 
-  const handleChangePlan = async (planCode: string) => {
-    try {
-      await changePlanMutation.mutateAsync({
-        business_id: businessId || undefined,
+  const profileQuery = useProfileQuery(true);
+
+  const handleChangePlan = async (planCode: string, targetPlan?: ISubscriptionPlan) => {
+    const plan = targetPlan || subscriptionPlans.data?.find((p) => p.code === planCode);
+    const planCurrency = membership?.currency || "GHS";
+    const price = plan ? getPlanPrice(plan, planCurrency) : null;
+    const isPaid = (price?.price_minor ?? 0) > 0;
+
+    if (!isPaid) {
+      try {
+        await changePlanMutation.mutateAsync({
+          business_id: businessId || undefined,
+          plan_code: planCode,
+        });
+        toast.success(`Successfully switched to ${plan?.name ?? planCode.toUpperCase()} plan.`);
+      } catch (error) {
+        toast.error(describeRequestError(error));
+      }
+      return;
+    }
+
+    const userEmail =
+      profileQuery.data?.email ||
+      (typeof membership?.email === "string" ? membership.email : "billing@shikaly.app");
+
+    const launchResult = await launchPaystackPopup({
+      email: userEmail,
+      amountMinor: price!.price_minor,
+      currency: price!.currency || planCurrency,
+      reference: `sub_${businessId || "biz"}_${planCode}_${Date.now()}`,
+      planCode,
+      channels: ["card", "mobile_money"],
+      metadata: {
+        business_id: businessId,
         plan_code: planCode,
-      });
-      toast.success(`Successfully switched to ${planCode.toUpperCase()} plan.`);
-    } catch (error) {
-      toast.error(describeRequestError(error));
+        plan_name: plan?.name,
+      },
+      onSuccess: async (reference) => {
+        try {
+          await changePlanMutation.mutateAsync({
+            business_id: businessId || undefined,
+            plan_code: planCode,
+          });
+          toast.success(
+            `Payment verified (${reference}). Upgraded to ${plan?.name ?? planCode.toUpperCase()} plan!`,
+          );
+        } catch (error) {
+          toast.error(describeRequestError(error));
+        }
+      },
+      onClose: () => {
+        toast.info("Subscription payment was cancelled.");
+      },
+    });
+
+    if (launchResult === "not_ready") {
+      toast.error(
+        "Paystack checkout is not configured. Set NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY to enable live card & MoMo popup.",
+      );
     }
   };
 

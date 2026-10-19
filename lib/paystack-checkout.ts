@@ -30,6 +30,88 @@ declare global {
 
 export type CheckoutLaunch = "popup" | "redirect" | "not_ready" | "unsupported";
 
+export interface IPaystackCheckoutParams {
+  email: string;
+  amountMinor: number;
+  currency?: string;
+  reference?: string;
+  planCode?: string;
+  channels?: string[];
+  metadata?: Record<string, unknown>;
+  onSuccess: (reference: string) => void | Promise<void>;
+  onClose?: () => void;
+}
+
+/**
+ * Dynamically ensures the Paystack Inline.js script is loaded on the document.
+ */
+export function ensurePaystackScript(): Promise<boolean> {
+  if (typeof window === "undefined") return Promise.resolve(false);
+  if (window.PaystackPop) return Promise.resolve(true);
+
+  return new Promise((resolve) => {
+    const existing = document.querySelector<HTMLScriptElement>('script[src*="paystack.co"]');
+    if (existing) {
+      if (window.PaystackPop) {
+        resolve(true);
+        return;
+      }
+      existing.addEventListener("load", () => resolve(!!window.PaystackPop));
+      existing.addEventListener("error", () => resolve(false));
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://js.paystack.co/v1/inline.js";
+    script.async = true;
+    script.onload = () => resolve(!!window.PaystackPop);
+    script.onerror = () => resolve(false);
+    document.head.appendChild(script);
+  });
+}
+
+/**
+ * Launches Paystack Popup for client-side direct payments like subscriptions.
+ */
+export async function launchPaystackPopup(
+  params: IPaystackCheckoutParams,
+): Promise<CheckoutLaunch> {
+  await ensurePaystackScript();
+  const key = CONFIG.PAYSTACK_PUBLIC_KEY;
+
+  if (!window.PaystackPop || !key) {
+    console.warn(
+      "[paystack-checkout] PaystackPop global or NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY missing.",
+      { hasPaystackPop: typeof window !== "undefined" && !!window?.PaystackPop, hasKey: !!key },
+    );
+    return "not_ready";
+  }
+
+  try {
+    const ref = params.reference || `sub_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+    const setupOptions: PaystackPopupSetupOptions = {
+      key,
+      email: params.email,
+      amount: params.amountMinor,
+      currency: params.currency || "GHS",
+      ref,
+      channels: params.channels || ["card", "mobile_money"],
+      callback: (response: PaystackPopupResponse) => {
+        params.onSuccess(response?.reference || ref);
+      },
+      onClose: () => {
+        params.onClose?.();
+      },
+    };
+
+    window.PaystackPop.setup(setupOptions).openIframe();
+    return "popup";
+  } catch (err) {
+    console.error("[paystack-checkout] PaystackPop setup error:", err);
+    return "not_ready";
+  }
+}
+
 /**
  * Hands an authorised public payment intent to its provider's checkout: Paystack as an in-page
  * Popup (public key only — the secret key never leaves shikaly-backend), or a full redirect for a

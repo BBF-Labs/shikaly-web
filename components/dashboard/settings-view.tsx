@@ -73,7 +73,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PlanCard } from "@/components/landing";
-import { FALLBACK_SUBSCRIPTION_PLANS, formatPlanPrice, ROUTES } from "@/lib";
+import { FALLBACK_SUBSCRIPTION_PLANS, formatPlanPrice, getPlanPrice, ROUTES } from "@/lib";
 import { cn, formatDate, formatMinorCurrency } from "@/lib/utils";
 
 export type TSettingsTab = "biz" | "dev" | "audit" | "plans" | "notif";
@@ -110,7 +110,7 @@ export interface SettingsViewProps {
   invoices?: ISubscriptionInvoice[];
   isLoadingInvoices?: boolean;
   resourceUsage?: SettingsResourceUsage;
-  onChangePlan?: (planCode: string) => Promise<void> | void;
+  onChangePlan?: (planCode: string, plan?: ISubscriptionPlan) => Promise<void> | void;
   isChangingPlan?: boolean;
   notificationPreferences?: unknown;
   onUpdateNotificationPreferences?: (data: IUpdatePreferencesRequest) => Promise<unknown> | void;
@@ -259,7 +259,7 @@ export function SettingsView({
   const handleConfirmPlanSwitch = async () => {
     if (!targetPlan) return;
     try {
-      await onChangePlan?.(targetPlan.code);
+      await onChangePlan?.(targetPlan.code, targetPlan);
       setIsConfirmOpen(false);
     } catch {
       // Handled via toast in page container
@@ -1147,7 +1147,9 @@ export function SettingsView({
                   </div>
 
                   <p className="text-[11px] text-charcoal-muted leading-relaxed">
-                    Charges will be adjusted at your next billing cycle. If upgrading, new entitlements activate immediately.
+                    {targetPlan && (getPlanPrice(targetPlan, currency)?.price_minor ?? 0) > 0
+                      ? "You will complete this subscription upgrade via Paystack popup (cards & Mobile Money accepted). New entitlements activate immediately upon verification."
+                      : "Charges will be adjusted at your next billing cycle. If upgrading, new entitlements activate immediately."}
                   </p>
                 </div>
               )}
@@ -1167,7 +1169,11 @@ export function SettingsView({
                   onClick={handleConfirmPlanSwitch}
                   disabled={isChangingPlan}
                 >
-                  {isChangingPlan ? "Updating Plan..." : "Confirm Tier Switch"}
+                  {isChangingPlan
+                    ? "Updating Plan..."
+                    : targetPlan && (getPlanPrice(targetPlan, currency)?.price_minor ?? 0) > 0
+                    ? "Pay with Paystack & Switch"
+                    : "Confirm Tier Switch"}
                 </Button>
               </DialogFooter>
             </DialogContent>
