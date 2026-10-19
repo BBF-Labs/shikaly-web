@@ -23,6 +23,13 @@ export const cediAmountFormatter = new Intl.NumberFormat("en-GH", {
   maximumFractionDigits: 2,
 });
 
+/** A short, stable, human-friendly reference derived from an id: `formatReferenceCode("3f9c…")` -> "#SH-0481". */
+export function formatReferenceCode(id: string): string {
+  const seed = Number.parseInt(id.replace(/[^0-9a-f]/gi, "").slice(0, 8), 16);
+  const code = Number.isNaN(seed) ? 0 : seed % 10000;
+  return `#SH-${String(code).padStart(4, "0")}`;
+}
+
 /** An amount in minor units (pesewas), stated in full: `formatGHS(9175000)` -> "GHS 91,750.00". */
 export function formatGHS(amountMinor: number): string {
   const safeMinor = typeof amountMinor === "number" && Number.isFinite(amountMinor) ? amountMinor : 0;

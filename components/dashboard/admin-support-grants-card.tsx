@@ -42,7 +42,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { IAdminSupportGrant, ICreateSupportGrantRequest } from "@/interface";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatReferenceCode } from "@/lib/utils";
 
 export interface AdminSupportGrantsCardProps {
   grants: IAdminSupportGrant[];
@@ -174,13 +174,13 @@ export function AdminSupportGrantsCard({
                     return (
                       <TableRow key={grant.id} className="transition-colors hover:bg-muted/40">
                         <TableCell className="font-mono text-xs text-foreground">
-                          {grant.business_name || grant.business_id.slice(0, 13) + "…"}
+                          {grant.business_name || formatReferenceCode(grant.business_id)}
                         </TableCell>
 
                         <TableCell>
                           <div className="inline-flex items-center gap-1.5 text-xs text-foreground">
                             <UserCheck className="size-3.5 text-stone" aria-hidden="true" />
-                            <span className="font-mono">{grant.platform_user_id.slice(0, 12)}…</span>
+                            <span className="font-mono">{formatReferenceCode(grant.platform_user_id)}</span>
                           </div>
                         </TableCell>
 

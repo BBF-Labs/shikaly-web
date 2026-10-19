@@ -13,6 +13,7 @@ import {
   useSendReceiptMutation,
 } from "@/hooks/use-pos-sell";
 import { describeRequestError, downloadReceiptBlob, ROUTES } from "@/lib";
+import { formatReferenceCode } from "@/lib/utils";
 
 export default function SalesPage() {
   return (
@@ -57,7 +58,7 @@ function SalesPageContent() {
 
       return {
         id: order.id,
-        receiptNumber: order.receipt_number || order.order_number || order.id.slice(0, 8),
+        receiptNumber: order.receipt_number || order.order_number || formatReferenceCode(order.id),
         time: formattedTime,
         cashier: order.cashier_name || "Cashier",
         itemsCount: order.lines_count || items.length || 1,

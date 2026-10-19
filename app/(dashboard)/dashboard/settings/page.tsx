@@ -30,7 +30,7 @@ import {
 import { useRevokeSyncDeviceMutation, useSyncDevicesQuery } from "@/hooks/use-sync";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { IBusinessSettings, ISubscriptionPlan, IUpdatePreferencesRequest } from "@/interface";
-import { describeRequestError, getPlanPrice, launchPaystackPopup, useScopeStore } from "@/lib";
+import { describeRequestError, formatDayISO, getPlanPrice, launchPaystackPopup, useScopeStore } from "@/lib";
 
 export default function SettingsPage() {
   const businessId = useScopeStore((state) => state.businessId);
@@ -109,7 +109,7 @@ export default function SettingsPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `shikaly-audit-trail-${businessId || "store"}-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `shikaly-audit-trail-${businessId || "store"}-${formatDayISO(new Date())}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

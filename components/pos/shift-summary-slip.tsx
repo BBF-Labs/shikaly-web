@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import type { IShift, IShiftSummary, TTenderMethod } from "@/interface";
 import { classifyVariance, denominationLabel } from "@/lib";
-import { formatDateTime, formatGHS } from "@/lib/utils";
+import { formatDateTime, formatGHS, formatReferenceCode } from "@/lib/utils";
 
 import { TENDER_LABELS, VARIANCE_SLIP_LABELS } from "./shift-summary-labels";
 
@@ -118,7 +118,7 @@ export function ShiftSummarySlip({
       <Rule />
       <Line label="Terminal" value={terminalName} />
       <Line label="Cashier" value={cashierName} />
-      <Line label="Shift" value={shift.id.slice(0, 8).toUpperCase()} />
+      <Line label="Shift" value={formatReferenceCode(shift.id)} />
       <Line label="Opened" value={formatDateTime(shift.opened_at)} />
       <Line label="Counted" value={formatDateTime(summary.counted_at)} />
       <Rule />

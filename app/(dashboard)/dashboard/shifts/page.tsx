@@ -27,7 +27,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useCurrentShiftQuery, useEndShiftMutation, useShiftsQuery } from "@/hooks/use-shifts";
 import { ROUTES, useScopeStore } from "@/lib";
-import { cn, formatVariance, parseVariance } from "@/lib/utils";
+import { cn, formatReferenceCode, formatVariance, parseVariance } from "@/lib/utils";
 
 interface ShiftRecord {
   id: string;
@@ -497,7 +497,7 @@ export default function ShiftsPage() {
                 Shift Reconciliation Audit
               </DialogTitle>
               <DialogDescription className="text-xs text-stone dark:text-muted-foreground">
-                Reference: #{selectedShift.id.slice(0, 6).toUpperCase()} · {selectedShift.branch}
+                Reference: {formatReferenceCode(selectedShift.id)} · {selectedShift.branch}
               </DialogDescription>
             </DialogHeader>
 

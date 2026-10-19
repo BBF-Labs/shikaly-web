@@ -75,7 +75,7 @@ import {
 } from "@/components/ui/table";
 import { PlanCard } from "@/components/landing";
 import { FALLBACK_SUBSCRIPTION_PLANS, formatPlanPrice, getPlanPrice, ROUTES } from "@/lib";
-import { cn, formatDate, formatMinorCurrency } from "@/lib/utils";
+import { cn, formatDate, formatMinorCurrency, formatReferenceCode } from "@/lib/utils";
 
 export type TSettingsTab = "biz" | "dev" | "audit" | "plans" | "notif";
 
@@ -1354,7 +1354,7 @@ export function SettingsView({
                 <tbody className="divide-y divide-border">
                   {invoices.map((inv) => (
                     <tr key={inv.id} className="hover:bg-sand/20">
-                      <td className="px-3 py-2.5 font-mono font-semibold">{inv.id.slice(0, 10).toUpperCase()}</td>
+                      <td className="px-3 py-2.5 font-mono font-semibold">{formatReferenceCode(inv.id)}</td>
                       <td className="px-3 py-2.5 text-charcoal-muted">
                         {inv.period_start ? formatDate(inv.period_start) : "—"} &ndash; {inv.period_end ? formatDate(inv.period_end) : "—"}
                       </td>

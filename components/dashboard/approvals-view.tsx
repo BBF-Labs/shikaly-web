@@ -56,7 +56,7 @@ import type {
   TApprovalStatus,
   TMembershipRole,
 } from "@/interface";
-import { formatMinorCurrency } from "@/lib/utils";
+import { formatMinorCurrency, formatReferenceCode } from "@/lib/utils";
 
 export interface ApprovalsViewProps {
   role?: TMembershipRole;
@@ -446,7 +446,7 @@ export function ApprovalsView({
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-xs font-bold bg-stone/10 px-2 py-0.5 rounded text-charcoal dark:bg-muted dark:text-foreground">
-                          #{req.id.slice(0, 8).toUpperCase()}
+                          {formatReferenceCode(req.id)}
                         </span>
                         <Badge variant="outline" className="text-xs font-bold">
                           {formatActionType(req.action_type)}

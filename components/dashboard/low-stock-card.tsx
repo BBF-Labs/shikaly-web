@@ -13,8 +13,10 @@ export interface LowStockCardProps {
   className?: string;
 }
 
+const DEFAULT_LOW_STOCK_ITEMS: ILowStockItem[] = [];
+
 export function LowStockCard({
-  items: initialItems = [],
+  items: initialItems = DEFAULT_LOW_STOCK_ITEMS,
   onViewInventory,
   className,
 }: LowStockCardProps) {
@@ -23,7 +25,21 @@ export function LowStockCard({
   const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
-    setItems(initialItems);
+    setItems((prev) => {
+      if (prev === initialItems) return prev;
+      if (
+        prev.length === initialItems.length &&
+        prev.every(
+          (item, idx) =>
+            item.id === initialItems[idx]?.id &&
+            item.onHand === initialItems[idx]?.onHand &&
+            item.reorderAt === initialItems[idx]?.reorderAt,
+        )
+      ) {
+        return prev;
+      }
+      return initialItems;
+    });
   }, [initialItems]);
 
   const handleOpenRestock = (item: ILowStockItem) => {
