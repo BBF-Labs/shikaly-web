@@ -21,6 +21,7 @@ import {
   API_ERROR_CODES,
   APPROVAL_ENDPOINTS,
   CATALOGUE_ENDPOINTS,
+  createAttemptKeys,
   getErrorCode,
   getErrorStatus,
   normalizePaymentMethod,
@@ -195,9 +196,17 @@ export async function getReceiptPdfRequest(receipt: string): Promise<Blob> {
   return res.data;
 }
 
-/** `POST /v1/pos/returns` — refunds lines from a past sale. */
+const returnAttemptKeys = createAttemptKeys();
+
+/** `POST /v1/pos/returns` — refunds lines from a past sale. A retry of the same return reuses its Idempotency-Key. */
 export async function processReturnRequest(body: IPosReturnRequest): Promise<IPosReturnResult> {
-  const res = await Axios.post<IApiEnvelope<IPosReturnResult>>(POS_SELL_ENDPOINTS.returns, body);
+  const key = returnAttemptKeys.keyFor("pos.return", body);
+  const res = await Axios.post<IApiEnvelope<IPosReturnResult>>(
+    POS_SELL_ENDPOINTS.returns,
+    { ...body, operation_id: key },
+    { headers: { "Idempotency-Key": key } },
+  );
+  returnAttemptKeys.settle("pos.return", body);
   return res.data.data;
 }
 

@@ -45,7 +45,7 @@ export const queryKeys = {
   },
   shifts: {
     all: ["shifts"] as const,
-    current: () => [...queryKeys.shifts.all, "current"] as const,
+    current: (deviceId?: string | null) => [...queryKeys.shifts.all, "current", deviceId ?? "any"] as const,
     list: (filters?: Record<string, unknown>) => [...queryKeys.shifts.all, "list", filters ?? {}] as const,
   },
   devices: {
@@ -56,7 +56,6 @@ export const queryKeys = {
     all: ["sell"] as const,
     catalogue: () => [...queryKeys.sell.all, "catalogue"] as const,
     search: (term: string) => [...queryKeys.sell.all, "search", term] as const,
-    currentShift: () => [...queryKeys.shifts.all, "current"] as const,
     heldCarts: () => [...queryKeys.sell.all, "held-carts"] as const,
     orders: (filters?: Record<string, unknown>) => [...queryKeys.sell.all, "orders", filters ?? {}] as const,
     receipt: (receipt: string) => [...queryKeys.sell.all, "receipt", receipt] as const,
