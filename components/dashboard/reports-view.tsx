@@ -310,57 +310,36 @@ export function ReportsView({
         </div>
       </div>
 
-      {/* Period Controls: Preset Pills & Custom Date Range Inputs */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        {/* Preset Selector Pills */}
-        <div className="seg">
-          {(["day", "week", "month", "year", "custom"] as TRangePreset[]).map((p) => {
-            const active = preset === p;
-            return (
-              <button
-                key={p}
-                type="button"
-                onClick={() => setPreset(p)}
-                className={cn(active && "on")}
-              >
-                {PRESET_LABELS[p]}
-              </button>
-            );
-          })}
+      {/* Period: same date control as the dashboard home. Presets the server resolves go as range_preset, anything else as custom dates */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-1.5">
+          <Calendar className="size-3.5 text-muted" aria-hidden="true" />
+          <DatePicker
+            mode="range"
+            size="sm"
+            value={pickerValue}
+            maxDate={maxDate}
+            placeholder="Pick a date range"
+            onChange={(value) => onDateRangeChange?.(typeof value === "object" ? value : undefined)}
+            onPresetSelect={(key) => setPreset(toServerRangePreset(key))}
+          />
         </div>
 
-        {/* One range picker: presets the server resolves go as range_preset, anything else as custom dates */}
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border-[1.5px] border-border bg-card p-2 shadow-[2px_2px_0_var(--ink)]">
+        {preset === "custom" && (
           <div className="flex items-center gap-1.5 text-xs font-semibold text-muted">
-            <Calendar className="size-3.5 text-ink" aria-hidden="true" />
-            <span>Dates:</span>
-            <DatePicker
-              mode="range"
-              size="sm"
-              value={pickerValue}
-              maxDate={maxDate}
-              placeholder="Pick a date range"
-              onChange={(value) => onDateRangeChange?.(typeof value === "object" ? value : undefined)}
-              onPresetSelect={(key) => setPreset(toServerRangePreset(key))}
-            />
+            <Layers className="size-3.5 text-muted" aria-hidden="true" />
+            <span>Group:</span>
+            <select
+              value={groupBy}
+              onChange={(e) => onGroupByChange?.(e.target.value as TReportGroupBy)}
+              className="rounded-lg border-[1.5px] border-border bg-white px-2 py-1 text-xs font-semibold text-ink shadow-[1px_1px_0_var(--ink)] focus:outline-none focus:ring-1 focus:ring-ink"
+            >
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
           </div>
-
-          {preset === "custom" && (
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-muted">
-              <Layers className="size-3.5 text-ink" />
-              <span>Group:</span>
-              <select
-                value={groupBy}
-                onChange={(e) => onGroupByChange?.(e.target.value as TReportGroupBy)}
-                className="rounded-lg border-[1.5px] border-border bg-white px-2 py-1 text-xs font-semibold text-ink shadow-[1px_1px_0_var(--ink)] focus:outline-none focus:ring-1 focus:ring-ink"
-              >
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-                <option value="monthly">Monthly</option>
-              </select>
-            </div>
-          )}
-        </div>
+        )}
       </div>
 
       {/* Key Metric Summary Cards */}
