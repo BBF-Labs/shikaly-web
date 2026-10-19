@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import type { IListOrdersParams } from "@/interface";
 import { queryKeys } from "@/lib";
 import {
   calculateCartRequest,
@@ -12,6 +13,7 @@ import {
   getReceiptRequest,
   holdCartRequest,
   listHeldCartsRequest,
+  listOrdersRequest,
   listProductsRequest,
   processReturnRequest,
   requestManagerApprovalRequest,
@@ -99,8 +101,18 @@ export function useCheckoutMutation() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.sell.catalogue() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.sell.currentShift() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sell.orders() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.all });
     },
+  });
+}
+
+export function useOrdersQuery(params: IListOrdersParams = {}, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.sell.orders(params as Record<string, unknown>),
+    queryFn: () => listOrdersRequest(params),
+    enabled,
+    staleTime: 30 * 1000,
   });
 }
 

@@ -67,6 +67,7 @@ export const POS_SELL_ENDPOINTS = {
   heldCarts: "/v1/pos/cart/held",
   resumeCart: "/v1/pos/cart/resume",
   checkout: "/v1/pos/checkout",
+  orders: "/v1/pos/orders",
   returns: "/v1/pos/returns",
   currentShift: "/v1/shifts/current",
 } as const;

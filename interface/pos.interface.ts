@@ -89,3 +89,57 @@ export interface IResumeCartRequest {
 }
 
 // </api:types>
+
+export interface IPosOrderLine {
+  id: string;
+  product_id: string;
+  name: string;
+  batch_id?: string | null;
+  quantity: number;
+  unit_price_minor: number;
+  discount_minor: number;
+  tax_minor: number;
+  total_minor: number;
+}
+
+export interface IPosOrderPayment {
+  id: string;
+  method: "cash" | "mobile_money_manual" | "paystack_card" | "paystack_mobile_money";
+  amount_minor: number;
+  currency: string;
+  reference?: string | null;
+}
+
+export interface IPosOrder {
+  id: string;
+  order_number: string;
+  receipt_number: string;
+  status: "completed" | "open" | "voided" | "cancelled";
+  placed_at: string;
+  created_at?: string;
+  device_time?: string | null;
+  branch_id: string;
+  device_id: string;
+  shift_id?: string | null;
+  cashier_user_id: string;
+  cashier_name: string;
+  subtotal_minor: number;
+  discount_minor: number;
+  tax_minor: number;
+  total_minor: number;
+  currency: string;
+  lines_count: number;
+  lines: IPosOrderLine[];
+  payments: IPosOrderPayment[];
+}
+
+export interface IListOrdersParams {
+  branch_id?: string;
+  device_id?: string;
+  cashier_user_id?: string;
+  status?: "all" | "completed" | "open" | "voided" | "cancelled";
+  start_date?: string;
+  end_date?: string;
+  limit?: number;
+}
+

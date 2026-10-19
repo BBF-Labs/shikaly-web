@@ -80,7 +80,7 @@ export class PasskeyError extends Error {
  * - For subdomains of `shikaly.app` (e.g. `app.shikaly.app` or `business.shikaly.app`), the RP ID can be `shikaly.app`.
  */
 export function resolveSafeRpId(serverRpId?: string): string | undefined {
-  if (typeof window === "undefined" || !serverRpId) return serverRpId;
+  if (typeof window === "undefined" || !window.location || !serverRpId) return serverRpId;
   const hostname = window.location.hostname;
 
   if (hostname === "localhost" || hostname === "127.0.0.1") {

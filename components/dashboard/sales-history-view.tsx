@@ -55,8 +55,8 @@ export interface SalesHistoryViewProps {
   heldCarts?: IHeldCartSummary[];
   isLoading?: boolean;
   onNewSale?: () => void;
-  onResendReceipt?: (receiptNumber: string) => void;
-  onDownloadReceiptPdf?: (receiptNumber: string) => void;
+  onResendReceipt?: (receiptNumber: string, orderId?: string) => void;
+  onDownloadReceiptPdf?: (receiptNumber: string, orderId?: string) => void;
   isDownloadingReceiptPdf?: boolean;
   onResumeHeldCart?: (cartId: string) => void;
 }
@@ -100,10 +100,10 @@ export function SalesHistoryView({
     });
   }, [initialSales, filterMethod, searchQuery]);
 
-  const handleResend = (receiptNumber: string) => {
+  const handleResend = (receiptNumber: string, orderId?: string) => {
     setResendNotification(`Receipt link for ${receiptNumber} sent on WhatsApp & SMS`);
     setTimeout(() => setResendNotification(null), 3000);
-    onResendReceipt?.(receiptNumber);
+    onResendReceipt?.(receiptNumber, orderId);
   };
 
   const isStoreEmpty = initialSales.length === 0;
@@ -429,7 +429,7 @@ export function SalesHistoryView({
                   variant="forest"
                   size="sm"
                   onClick={() => {
-                    handleResend(selectedReceipt.receiptNumber);
+                    handleResend(selectedReceipt.receiptNumber, selectedReceipt.id);
                     setSelectedReceipt(null);
                   }}
                 >
@@ -443,7 +443,7 @@ export function SalesHistoryView({
                     size="sm"
                     disabled={isDownloadingReceiptPdf}
                     onClick={() => {
-                      onDownloadReceiptPdf(selectedReceipt.receiptNumber);
+                      onDownloadReceiptPdf(selectedReceipt.receiptNumber, selectedReceipt.id);
                     }}
                   >
                     <FileDown className="size-3.5" />

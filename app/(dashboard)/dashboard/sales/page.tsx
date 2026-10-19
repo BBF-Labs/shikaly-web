@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { type ISaleRecord, SalesHistoryView } from "@/components/dashboard";
-import { useDocumentsQuery } from "@/hooks/use-documents";
 import {
   useHeldCartsQuery,
+  useOrdersQuery,
   useReceiptPdfMutation,
   useResumeCartMutation,
   useSendReceiptMutation,
@@ -24,62 +24,49 @@ export default function SalesPage() {
 
 function SalesPageContent() {
   const router = useRouter();
-  const documentsQuery = useDocumentsQuery({ kind: "receipt" });
+  const ordersQuery = useOrdersQuery({ status: "all" });
   const heldCartsQuery = useHeldCartsQuery();
   const sendReceiptMutation = useSendReceiptMutation();
   const resumeCartMutation = useResumeCartMutation();
   const receiptPdfMutation = useReceiptPdfMutation();
 
   const salesRecords = useMemo<ISaleRecord[]>(() => {
-    if (!documentsQuery.data) return [];
-    return (documentsQuery.data as unknown as Record<string, unknown>[]).map((doc) => {
-      const snap = (typeof doc.snapshot === "object" && doc.snapshot !== null ? doc.snapshot : {}) as Record<string, unknown>;
-      const methodRaw = String(snap.payment_method ?? snap.method ?? "Cash");
-      const method: "Cash" | "MoMo" | "Card" | "Voided" =
-        methodRaw.toLowerCase().includes("momo") || methodRaw.toLowerCase().includes("mobile")
+    if (!ordersQuery.data) return [];
+    return ordersQuery.data.map((order) => {
+      const primaryPayment = order.payments?.[0];
+      const methodRaw = String(primaryPayment?.method ?? "cash").toLowerCase();
+      const isVoided = order.status === "voided" || order.status === "cancelled";
+      const method: "Cash" | "MoMo" | "Card" | "Voided" = isVoided
+        ? "Voided"
+        : methodRaw.includes("momo") || methodRaw.includes("mobile")
           ? "MoMo"
-          : methodRaw.toLowerCase().includes("card")
+          : methodRaw.includes("card")
             ? "Card"
-            : methodRaw.toLowerCase().includes("void")
-              ? "Voided"
-              : "Cash";
+            : "Cash";
 
-      const totalMinor = Number(snap.total_minor ?? snap.amount_minor ?? doc.total_minor ?? 0);
-      const rawItems = Array.isArray(snap.items) ? snap.items : Array.isArray(snap.lines) ? snap.lines : [];
-      const items = rawItems.map((it: Record<string, unknown>) => ({
-        name: String(it.name ?? it.item_name ?? "Item"),
-        qty: Number(it.quantity ?? it.qty ?? 1),
-        priceMinor: Number(it.unit_price_minor ?? it.price_minor ?? 0),
+      const items = (order.lines ?? []).map((line) => ({
+        name: line.name || "Item",
+        qty: Number(line.quantity ?? 1),
+        priceMinor: Number(line.unit_price_minor ?? 0),
       }));
 
-      const rawDate =
-        typeof doc.issued_at === "string"
-          ? doc.issued_at
-          : typeof snap.placed_at === "string"
-            ? snap.placed_at
-            : typeof doc.created_at === "string"
-              ? doc.created_at
-              : undefined;
+      const rawDate = order.placed_at || order.created_at;
       const formattedTime = rawDate
         ? new Date(rawDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         : new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
-      const num = doc.number !== undefined && doc.number !== null ? String(doc.number) : "";
-      const formattedNum = typeof doc.formatted_number === "string" ? doc.formatted_number : undefined;
-      const docId = typeof doc.id === "string" ? doc.id : "sale";
-
       return {
-        id: docId,
-        receiptNumber: formattedNum || (num ? `REC-${num.padStart(5, "0")}` : docId.slice(0, 8)),
+        id: order.id,
+        receiptNumber: order.receipt_number || order.order_number || order.id.slice(0, 8),
         time: formattedTime,
-        cashier: String(snap.cashier_name ?? snap.cashier ?? "Cashier"),
-        itemsCount: items.length || Number(snap.lines_count ?? snap.item_count ?? 1),
+        cashier: order.cashier_name || "Cashier",
+        itemsCount: order.lines_count || items.length || 1,
         method,
-        totalMinor,
+        totalMinor: Number(order.total_minor ?? 0),
         items,
       };
     });
-  }, [documentsQuery.data]);
+  }, [ordersQuery.data]);
 
   const heldCarts = useMemo(() => {
     if (!heldCartsQuery.data || heldCartsQuery.data.length === 0) return undefined;
@@ -92,10 +79,10 @@ function SalesPageContent() {
     }));
   }, [heldCartsQuery.data]);
 
-  const handleResendReceipt = async (receiptNumber: string) => {
+  const handleResendReceipt = async (receiptNumber: string, orderId?: string) => {
     try {
       await sendReceiptMutation.mutateAsync({
-        receipt: receiptNumber,
+        receipt: orderId || receiptNumber,
         channel: "sms",
         recipient: "customer",
       });
@@ -105,9 +92,9 @@ function SalesPageContent() {
     }
   };
 
-  const handleDownloadReceiptPdf = async (receiptNumber: string) => {
+  const handleDownloadReceiptPdf = async (receiptNumber: string, orderId?: string) => {
     try {
-      const blob = await receiptPdfMutation.mutateAsync(receiptNumber);
+      const blob = await receiptPdfMutation.mutateAsync(orderId || receiptNumber);
       downloadReceiptBlob(blob, `receipt-${receiptNumber}.pdf`);
       toast.success(`Receipt ${receiptNumber} PDF downloaded`);
     } catch (error) {
@@ -127,7 +114,7 @@ function SalesPageContent() {
   return (
     <SalesHistoryView
       initialSales={salesRecords}
-      isLoading={documentsQuery.isLoading}
+      isLoading={ordersQuery.isLoading}
       heldCarts={heldCarts}
       onNewSale={() => router.push(ROUTES.POS)}
       onResendReceipt={handleResendReceipt}

@@ -7,6 +7,8 @@ import type {
   IPosCheckoutRequest,
   IPosHeldCart,
   IPosHoldCartRequest,
+  IPosOrder,
+  IListOrdersParams,
   IPosProduct,
   IPosProductQuery,
   IPosReturnRequest,
@@ -198,3 +200,11 @@ export async function processReturnRequest(body: IPosReturnRequest): Promise<IPo
   const res = await Axios.post<IApiEnvelope<IPosReturnResult>>(POS_SELL_ENDPOINTS.returns, body);
   return res.data.data;
 }
+
+export async function listOrdersRequest(params: IListOrdersParams = {}): Promise<IPosOrder[]> {
+  const res = await Axios.get<IApiEnvelope<IPosOrder[]>>(POS_SELL_ENDPOINTS.orders, {
+    params,
+  });
+  return unwrapArray<IPosOrder>(res.data);
+}
+
