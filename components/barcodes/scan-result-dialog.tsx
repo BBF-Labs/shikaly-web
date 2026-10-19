@@ -10,9 +10,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { ILabelProduct } from "@/interface";
-import { formatGHS } from "@/lib/utils";
+
 
 import { LabelDialog } from "./label-dialog";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 const ATTACH_SELECT_ID = "attach-product";
 
@@ -55,6 +56,7 @@ export function ScanResultDialog({
   onScanAgain,
   onClose,
 }: ScanResultDialogProps) {
+  const { format: formatPrice } = useBusinessCurrency();
   return (
     <LabelDialog open={open} onClose={onClose} title="Scanned barcode">
       <p className="rounded-[12px] border-[1.5px] border-border bg-stone-50 px-3.5 py-2.5 text-center font-mono text-lg font-semibold tracking-wider dark:border-border dark:bg-muted/30">
@@ -75,7 +77,7 @@ export function ScanResultDialog({
             <div className="min-w-0">
               <p className="font-semibold">{product.name}</p>
               <p className="text-sm">
-                {formatGHS(product.retail_price_minor)}
+                {formatPrice(product.retail_price_minor)}
                 {product.sku ? ` · SKU ${product.sku}` : ""}
               </p>
             </div>

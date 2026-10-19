@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils";
 
 import { labelPrice } from "./label-card";
 import { LabelSheet } from "./label-sheet";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 /** Which products the picker lists. */
 export type TLabelFilter = "all" | "missing";
@@ -431,6 +432,7 @@ function ProductRow({
   onCopiesChange: (copies: number) => void;
   onGenerate: () => void;
 }) {
+  const { format: formatPrice } = useBusinessCurrency();
   const selected = copies !== undefined;
   const checkboxId = `label-pick-${product.id}`;
   const reduceMotion = useReducedMotion();
@@ -461,7 +463,7 @@ function ProductRow({
           </span>
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone">
             <span className="font-mono font-medium tabular-nums text-charcoal dark:text-foreground/90">
-              {labelPrice(product.retail_price_minor, product.unit_of_measure)}
+              {labelPrice(product.retail_price_minor, product.unit_of_measure, formatPrice)}
             </span>
             {product.barcode ? (
               <span className="font-mono text-stone dark:text-muted-foreground">{product.barcode}</span>

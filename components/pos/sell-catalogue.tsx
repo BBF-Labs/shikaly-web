@@ -6,9 +6,11 @@ import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { IPosProduct } from "@/interface";
-import { ALL_FILTER_VALUE, cn, formatGHS } from "@/lib/utils";
+import { ALL_FILTER_VALUE, cn } from "@/lib/utils";
 
 import { SellKbd } from "./sell-shortcut-bar";
+import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 
 export interface SellCatalogueProps {
@@ -227,6 +229,9 @@ function ProductTile({
   inCartQty?: number;
   onAdd: () => void;
 }) {
+  const { format: formatPrice } = useBusinessCurrency();
+  const { has } = useBusinessCapabilities();
+  const hasPrescriptionClasses = has("prescription_classes");
   const stock = typeof product.stock_qty === "number"
     ? product.stock_qty
     : Number((product as any).stock ?? (product as any).quantity_on_hand ?? (product as any).quantity ?? 0);
@@ -242,7 +247,7 @@ function ProductTile({
       data-tile
       disabled={outOfStock || isMaxInCart}
       onClick={onAdd}
-      aria-label={`${product.name}, ${formatGHS(product.price_minor)}${expired ? ", expired batch" : ""}${outOfStock ? ", out of stock" : isMaxInCart ? ", maximum in cart" : ""}`}
+      aria-label={`${product.name}, ${formatPrice(product.price_minor)}${expired ? ", expired batch" : ""}${outOfStock ? ", out of stock" : isMaxInCart ? ", maximum in cart" : ""}`}
       className={cn(
         "prod relative flex flex-col justify-between items-stretch w-full h-full min-h-28 rounded-[14px] bg-white border border-bg-3 p-3.5 text-left whitespace-normal font-normal transition-all hover:border-green hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none active:scale-[0.98]",
         inCartQty > 0 && "ring-2 ring-forest/30 border-forest bg-mint/5",
@@ -254,7 +259,7 @@ function ProductTile({
       <div className="flex items-center justify-between text-xs text-muted font-medium truncate gap-1">
         <span className="truncate">{categoryLabel}</span>
         <div className="flex items-center gap-1 shrink-0">
-          {product.is_regulated && (
+          {product.is_regulated && hasPrescriptionClasses && (
             <span className="inline-flex items-center rounded-sm bg-mint px-1 py-0.2 text-[0.625rem] font-bold text-mint-ink">
               Rx
             </span>
@@ -272,7 +277,7 @@ function ProductTile({
       </div>
 
       <div className="flex items-center justify-between font-heading font-extrabold text-base text-ink mt-auto pt-1 border-t border-bg-3/40">
-        <span>{formatGHS(product.price_minor)}</span>
+        <span>{formatPrice(product.price_minor)}</span>
         {outOfStock ? (
           <span className="text-[11px] font-bold text-ember bg-ember/10 px-1.5 py-0.5 rounded">
             Out of stock

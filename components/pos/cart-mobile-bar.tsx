@@ -5,7 +5,8 @@ import { ChevronUp, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import type { IPosCartTotals } from "@/interface";
-import { formatGHS } from "@/lib/utils";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
+
 
 export interface CartMobileBarProps {
   totals: IPosCartTotals;
@@ -18,6 +19,7 @@ export interface CartMobileBarProps {
 
 /** Phones: a sticky bar with the running total that opens the sale as a bottom sheet. */
 export function CartMobileBar({ totals, open, onOpenChange, onPay, children }: CartMobileBarProps) {
+  const { format: formatPrice } = useBusinessCurrency();
   const empty = totals.itemCount === 0;
 
   return (
@@ -28,14 +30,14 @@ export function CartMobileBar({ totals, open, onOpenChange, onPay, children }: C
             type="button"
             variant="outline"
             onClick={() => onOpenChange(true)}
-            aria-label={`View sale: ${totals.itemCount} items, ${formatGHS(totals.totalMinor)}`}
+            aria-label={`View sale: ${totals.itemCount} items, ${formatPrice(totals.totalMinor)}`}
             className="flex h-14 min-w-0 flex-1 items-center justify-between gap-2 rounded-[14px] bg-white px-4 text-left font-normal"
           >
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="text-xs text-stone">
                 {totals.itemCount} {totals.itemCount === 1 ? "item" : "items"}
               </span>
-              <span className="font-display text-lg font-extrabold tracking-tight tabular-nums">{formatGHS(totals.totalMinor)}</span>
+              <span className="font-display text-lg font-extrabold tracking-tight tabular-nums">{formatPrice(totals.totalMinor)}</span>
             </span>
             <ChevronUp className="size-5 shrink-0 text-stone" aria-hidden="true" />
           </Button>

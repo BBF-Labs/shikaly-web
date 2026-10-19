@@ -5,9 +5,10 @@ import { createPortal } from "react-dom";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import type { IShift, IShiftSummary, TTenderMethod } from "@/interface";
 import { classifyVariance, denominationLabel } from "@/lib";
-import { formatDateTime, formatGHS, formatReferenceCode } from "@/lib/utils";
+import { formatDateTime, formatReferenceCode } from "@/lib/utils";
 
 import { TENDER_LABELS, VARIANCE_SLIP_LABELS } from "./shift-summary-labels";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export type TSlipWidth = 80 | 58;
 
@@ -102,6 +103,7 @@ export function ShiftSummarySlip({
   cashierName,
   width,
 }: ShiftSummarySlipProps) {
+  const { currency, exponent, format: formatPrice } = useBusinessCurrency();
   const hydrated = useIsHydrated();
   const variance = classifyVariance(summary.cash_difference_minor);
   const tenders = TENDER_ORDER.map(
@@ -122,14 +124,14 @@ export function ShiftSummarySlip({
       <Line label="Opened" value={formatDateTime(shift.opened_at)} />
       <Line label="Counted" value={formatDateTime(summary.counted_at)} />
       <Rule />
-      <Line label="Opening float" value={formatGHS(shift.opening_cash_minor)} />
-      <Line label="+ Cash sales" value={formatGHS(summary.cash_sales_minor)} />
-      <Line label="- Cash refunds" value={formatGHS(summary.cash_refunds_minor)} />
-      <Line label="Expected cash" value={formatGHS(summary.expected_cash_minor)} strong />
-      <Line label="Counted cash" value={formatGHS(summary.counted_cash_minor)} strong />
+      <Line label="Opening float" value={formatPrice(shift.opening_cash_minor)} />
+      <Line label="+ Cash sales" value={formatPrice(summary.cash_sales_minor)} />
+      <Line label="- Cash refunds" value={formatPrice(summary.cash_refunds_minor)} />
+      <Line label="Expected cash" value={formatPrice(summary.expected_cash_minor)} strong />
+      <Line label="Counted cash" value={formatPrice(summary.counted_cash_minor)} strong />
       <Line
         label={`Variance (${VARIANCE_SLIP_LABELS[variance]})`}
-        value={formatGHS(summary.cash_difference_minor)}
+        value={formatPrice(summary.cash_difference_minor)}
         strong
       />
       <Rule />
@@ -138,11 +140,11 @@ export function ShiftSummarySlip({
         <Line
           key={tender.method}
           label={`${TENDER_LABELS[tender.method]} (${tender.count})`}
-          value={formatGHS(tender.amount_minor)}
+          value={formatPrice(tender.amount_minor)}
         />
       ))}
-      <Line label="Gross sales" value={formatGHS(summary.gross_sales_minor)} strong />
-      <Line label={`Refunds (${summary.refunds_count})`} value={formatGHS(summary.refunds_minor)} />
+      <Line label="Gross sales" value={formatPrice(summary.gross_sales_minor)} strong />
+      <Line label={`Refunds (${summary.refunds_count})`} value={formatPrice(summary.refunds_minor)} />
       <Line label="Receipts" value={String(summary.receipts_count)} />
       {summary.denominations.length > 0 && (
         <>
@@ -151,8 +153,8 @@ export function ShiftSummarySlip({
           {summary.denominations.map((line) => (
             <Line
               key={line.denomination}
-              label={`${denominationLabel(line.value_minor)} ${line.kind} x ${line.quantity}`}
-              value={formatGHS(line.value_minor * line.quantity)}
+              label={`${denominationLabel(line.value_minor, currency, exponent)} ${line.kind} x ${line.quantity}`}
+              value={formatPrice(line.value_minor * line.quantity)}
             />
           ))}
         </>

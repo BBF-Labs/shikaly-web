@@ -7,7 +7,8 @@ import type { IPosSale, TReceiptChannel } from "@/interface";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { normalizePhone, receiptMessage, smsLink, whatsAppLink } from "@/lib";
-import { cn, formatGHS } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export interface ReceiptSharePanelProps {
   sale: IPosSale;
@@ -32,10 +33,11 @@ export function ReceiptSharePanel({
   phoneRef,
   className,
 }: ReceiptSharePanelProps) {
+  const { format: formatPrice } = useBusinessCurrency();
   const phoneId = useId();
   const [phone, setPhone] = useState("");
   const normalized = normalizePhone(phone);
-  const message = receiptMessage(sale, formatGHS);
+  const message = receiptMessage(sale, formatPrice);
   const phoneInvalid = phone.trim().length > 0 && !normalized;
 
   return (

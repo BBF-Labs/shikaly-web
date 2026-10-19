@@ -4,10 +4,11 @@ import { Eyebrow, NoticeBanner } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import type { IShift, IShiftSummary, TTenderMethod } from "@/interface";
 import { type TVariance, classifyVariance } from "@/lib";
-import { cn, formatDateTime, formatGHS, formatTime } from "@/lib/utils";
+import { cn, formatDateTime, formatTime } from "@/lib/utils";
 
 import { TENDER_LABELS } from "./shift-summary-labels";
 import { ShiftSummarySlip, type TSlipWidth } from "./shift-summary-slip";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export interface ShiftSummaryProps {
   shift: IShift;
@@ -33,9 +34,9 @@ const VARIANCE_STYLES: Record<TVariance, { card: string; icon: React.ReactNode }
   short: { card: "bg-alert-soft text-alert-ink", icon: <TrendingDown /> },
 };
 
-function varianceHeadline(variance: TVariance, differenceMinor: number): string {
+function varianceHeadline(variance: TVariance, differenceMinor: number, formatPrice: (minor: number) => string): string {
   if (variance === "balanced") return "Balanced";
-  const amount = formatGHS(Math.abs(differenceMinor));
+  const amount = formatPrice(Math.abs(differenceMinor));
   return variance === "over" ? `Over by ${amount}` : `Short by ${amount}`;
 }
 
@@ -75,6 +76,7 @@ export function ShiftSummary({
   ending,
   error,
 }: ShiftSummaryProps) {
+  const { format: formatPrice } = useBusinessCurrency();
   const variance = classifyVariance(summary.cash_difference_minor);
   const style = VARIANCE_STYLES[variance];
   const tenders = TENDER_ORDER.map(
@@ -102,7 +104,7 @@ export function ShiftSummary({
             </span>
             <div>
               <p className="font-display text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-[2rem]">
-                {varianceHeadline(variance, summary.cash_difference_minor)}
+                {varianceHeadline(variance, summary.cash_difference_minor, formatPrice)}
               </p>
               <p className="mt-1 max-w-md text-[0.9375rem]">{varianceDetail(variance)}</p>
             </div>
@@ -110,11 +112,11 @@ export function ShiftSummary({
           <dl className="grid grid-cols-2 gap-3 sm:min-w-80">
             <div className="rounded-2xl bg-white/70 px-4 py-3">
               <dt className="text-xs font-semibold tracking-wide uppercase opacity-80">Expected</dt>
-              <dd className="font-display text-xl font-extrabold tabular-nums">{formatGHS(summary.expected_cash_minor)}</dd>
+              <dd className="font-display text-xl font-extrabold tabular-nums">{formatPrice(summary.expected_cash_minor)}</dd>
             </div>
             <div className="rounded-2xl bg-white/70 px-4 py-3">
               <dt className="text-xs font-semibold tracking-wide uppercase opacity-80">Counted</dt>
-              <dd className="font-display text-xl font-extrabold tabular-nums">{formatGHS(summary.counted_cash_minor)}</dd>
+              <dd className="font-display text-xl font-extrabold tabular-nums">{formatPrice(summary.counted_cash_minor)}</dd>
             </div>
           </dl>
         </section>
@@ -125,12 +127,12 @@ export function ShiftSummary({
               Cash in the drawer
             </h2>
             <dl className="mt-2 divide-y divide-charcoal/5 text-[0.9375rem]">
-              <Row label="Opening float" value={formatGHS(shift.opening_cash_minor)} muted />
-              <Row label="Cash sales" value={`+ ${formatGHS(summary.cash_sales_minor)}`} muted />
-              <Row label="Cash refunds" value={`− ${formatGHS(summary.cash_refunds_minor)}`} muted />
-              <Row label="Expected cash" value={formatGHS(summary.expected_cash_minor)} strong />
-              <Row label="Counted cash" value={formatGHS(summary.counted_cash_minor)} strong />
-              <Row label="Variance" value={formatGHS(summary.cash_difference_minor)} strong />
+              <Row label="Opening float" value={formatPrice(shift.opening_cash_minor)} muted />
+              <Row label="Cash sales" value={`+ ${formatPrice(summary.cash_sales_minor)}`} muted />
+              <Row label="Cash refunds" value={`− ${formatPrice(summary.cash_refunds_minor)}`} muted />
+              <Row label="Expected cash" value={formatPrice(summary.expected_cash_minor)} strong />
+              <Row label="Counted cash" value={formatPrice(summary.counted_cash_minor)} strong />
+              <Row label="Variance" value={formatPrice(summary.cash_difference_minor)} strong />
             </dl>
           </section>
 
@@ -143,14 +145,14 @@ export function ShiftSummary({
                 <Row
                   key={tender.method}
                   label={`${TENDER_LABELS[tender.method]} · ${tender.count} ${tender.count === 1 ? "sale" : "sales"}`}
-                  value={formatGHS(tender.amount_minor)}
+                  value={formatPrice(tender.amount_minor)}
                   muted
                 />
               ))}
-              <Row label="Gross sales" value={formatGHS(summary.gross_sales_minor)} strong />
+              <Row label="Gross sales" value={formatPrice(summary.gross_sales_minor)} strong />
               <Row
                 label={`Refunds · ${summary.refunds_count}`}
-                value={formatGHS(summary.refunds_minor)}
+                value={formatPrice(summary.refunds_minor)}
                 muted
               />
               <Row label="Receipts issued" value={String(summary.receipts_count)} strong />

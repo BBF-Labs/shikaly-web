@@ -7,7 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { IOfflineSaleEntry, TOfflineSaleStatus } from "@/interface";
-import { cn, formatDateTime, formatGHS } from "@/lib/utils";
+import { cn, formatDateTime } from "@/lib/utils";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export interface PendingSalesPanelProps {
   entries: IOfflineSaleEntry[];
@@ -30,6 +31,7 @@ function itemCount(entry: IOfflineSaleEntry): number {
 }
 
 export function PendingSalesPanel({ entries, online, syncing, onSyncNow, onRetry, onDiscard }: PendingSalesPanelProps) {
+  const { format: formatPrice } = useBusinessCurrency();
   const [reasonFor, setReasonFor] = useState<string | null>(null);
   const [discarding, setDiscarding] = useState<IOfflineSaleEntry | null>(null);
 
@@ -77,7 +79,7 @@ export function PendingSalesPanel({ entries, online, syncing, onSyncNow, onRetry
                   <p className="font-display text-base font-extrabold text-ink">{entry.preview.receipt_number}</p>
                   <Badge variant={copy.variant}>{copy.label}</Badge>
                   <p className="ml-auto font-display text-base font-extrabold tabular-nums text-ink">
-                    {formatGHS(entry.preview.total_minor)}
+                    {formatPrice(entry.preview.total_minor)}
                   </p>
                 </div>
                 <p className="text-xs text-stone">
@@ -137,7 +139,7 @@ export function PendingSalesPanel({ entries, online, syncing, onSyncNow, onRetry
         title="Discard this sale?"
         description={
           discarding
-            ? `${discarding.preview.receipt_number} (${formatGHS(discarding.preview.total_minor)}) was never recorded on the server. Discarding removes it for good, and the cash taken must be reconciled by hand.`
+            ? `${discarding.preview.receipt_number} (${formatPrice(discarding.preview.total_minor)}) was never recorded on the server. Discarding removes it for good, and the cash taken must be reconciled by hand.`
             : undefined
         }
         confirmLabel="Discard sale"

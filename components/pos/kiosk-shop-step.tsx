@@ -69,7 +69,7 @@ export function KioskBusinessCodeForm({ defaultCode = "", onSubmit, pending, err
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
-            placeholder="e.g. ASANTEPHARM"
+            placeholder="e.g. SHKLY-MYSHOP"
             className="h-14 font-display text-xl font-extrabold tracking-wide uppercase sm:h-14 lg:h-14 xl:h-14"
             autoFocus
             aria-describedby={fieldError ? fieldErrorId("business-code") : "business-code-hint"}

@@ -32,6 +32,8 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { LoaderCircle } from "lucide-react";
 import { useBarcodeScanner } from "@/hooks/use-barcode-scanner";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
+import { useTaxCodesQuery } from "@/hooks/use-reference";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useNetworkStatus } from "@/hooks/use-network-status";
 import { useOfflineQueue } from "@/hooks/use-offline-queue";
@@ -106,8 +108,10 @@ import {
   parsePrinterSimulation,
   printReceipt,
   type TPrinterStatus,
+  sumTaxBps,
 } from "@/lib";
-import { ALL_FILTER_VALUE, formatDateTime, formatGHS } from "@/lib/utils";
+import { ALL_FILTER_VALUE, formatDateTime } from "@/lib/utils";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 // Demo switch: `?printer=offline|paper-out` simulates a printer fault.
 const DEMO_PARAMS = { PRINTER: "printer" } as const;
@@ -160,6 +164,7 @@ function discountActionFor(target: TDiscountTargetRef, discount: TPosDiscount | 
  * under `components/pos/` only render.
  */
 function PosSellScreen() {
+  const { format: formatPrice } = useBusinessCurrency();
   const router = useRouter();
   const params = useSearchParams();
   const hydrated = useIsHydrated();
@@ -177,6 +182,10 @@ function PosSellScreen() {
     memberships?.find((candidate) => candidate.id === businessId) ??
     (memberships?.length === 1 ? memberships[0] : undefined);
   const branches = useBranchesQuery(membership?.id ?? "");
+  const { has } = useBusinessCapabilities();
+  const expiryBlock = has("expiry_block");
+  const taxCodes = useTaxCodesQuery(membership?.country_code ?? undefined);
+  const statutoryTaxBps = useMemo(() => sumTaxBps(taxCodes.data ?? []), [taxCodes.data]);
   const role = membership?.role ?? null;
 
   const counterStatus: TPrinterStatus = parsePrinterSimulation(params.get(DEMO_PARAMS.PRINTER));
@@ -187,7 +196,10 @@ function PosSellScreen() {
   const settings = useBusinessSettingsQuery(ready ? businessId : undefined);
   const settingsResolved = settings.isFetchedAfterMount || settings.fetchStatus === "paused";
   const soloMode = settingsResolved && readSoloModeSetting(settings.data);
-  const policy = useMemo(() => ({ ...POS_POLICY_DEFAULTS, soloMode }), [soloMode]);
+  const policy = useMemo(
+    () => ({ ...POS_POLICY_DEFAULTS, soloMode, inclusiveTaxBps: statutoryTaxBps }),
+    [soloMode, statutoryTaxBps],
+  );
   const shift = useCurrentShiftQuery(ready && settingsResolved && !soloMode && !!pairedDevice, pairedDevice?.device_id);
   const gate = decidePosShiftGate({
     settingsResolved,
@@ -319,7 +331,7 @@ function PosSellScreen() {
   /** Adds a product, routing an expired regulated batch through the manager override first. */
   const handleAddProduct = (product: IPosProduct) => {
     if (completed) setCompleted(null);
-    if (needsExpiredOverride(product, today)) {
+    if (needsExpiredOverride(product, today, expiryBlock)) {
       setApprovalError(null);
       setApprovalKey((key) => key + 1);
       setPendingApproval({ kind: "expired", product });
@@ -562,7 +574,7 @@ function PosSellScreen() {
       ? "Offline, only receipts from this till's current session can be found."
       : null;
   const assessRefund = (amountMinor: number) =>
-    checkRefund({ online, amountMinor, role, policy, formatAmount: formatGHS });
+    checkRefund({ online, amountMinor, role, policy, formatAmount: formatPrice });
 
   const openRefund = () => {
     setMobileCartOpen(false);
@@ -631,9 +643,9 @@ function PosSellScreen() {
       };
     }
     return {
-      title: `Approve a ${formatGHS(pendingApproval.submission.amountMinor)} refund`,
+      title: `Approve a ${formatPrice(pendingApproval.submission.amountMinor)} refund`,
       summary: pendingApproval.offline
-        ? `This till is offline. Offline refunds are capped at ${formatGHS(policy.offlineRefundCapMinor)} and need a manager's PIN.`
+        ? `This till is offline. Offline refunds are capped at ${formatPrice(policy.offlineRefundCapMinor)} and need a manager's PIN.`
         : `Refunding against ${pendingApproval.submission.receiptNumber}: ${pendingApproval.submission.reason}.`,
       reasonRequired: true,
       reasonSuggestions: [pendingApproval.submission.reason],
@@ -864,7 +876,7 @@ function PosSellScreen() {
             onSearchChange={setSearch}
             onSubmitCode={(code) => handleScan(code, { fromField: true })}
             onAdd={handleAddProduct}
-            isExpired={(product) => needsExpiredOverride(product, today)}
+            isExpired={(product) => needsExpiredOverride(product, today, expiryBlock)}
             searchRef={searchRef}
             loading={catalogue.isPending}
             error={catalogue.isError ? describeRequestError(catalogue.error) : null}

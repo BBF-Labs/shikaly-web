@@ -8,17 +8,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { IPosPayment, TMomoNetwork, TPosPaymentMethod } from "@/interface";
 import {
-  appendCediKey,
+  appendAmountKey,
   calculateSplitTenderTotals,
   changeDue,
-  minorToCediString,
-  parseCediStringToMinor,
+  minorToAmountString,
+  parseAmountToMinor,
   quickTenderAmounts,
 } from "@/lib";
-import { cn, formatGHS } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 import { SellDialog } from "./sell-dialog";
 import { SellKeypad, type TSellKeypadKey } from "./sell-keypad";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 const MOMO_NETWORKS: { value: TMomoNetwork; label: string }[] = [
   { value: "mtn", label: "MTN MoMo" },
@@ -57,6 +58,7 @@ export function TenderDialog({
   onCancel,
   onConfirm,
 }: TenderDialogProps) {
+  const { currency, exponent, format: formatPrice, formatAmount } = useBusinessCurrency();
   const referenceId = useId();
   const bodyRef = useRef<HTMLDivElement>(null);
 
@@ -80,7 +82,7 @@ export function TenderDialog({
   const splitTotals = calculateSplitTenderTotals(splitPayments, totalMinor);
   const activeRemainingMinor = mode === "split" ? splitTotals.remainingMinor : totalMinor;
 
-  const currentTenderedMinor = parseCediStringToMinor(tenderedInput);
+  const currentTenderedMinor = parseAmountToMinor(tenderedInput, exponent);
   const targetDueMinor = mode === "single" ? totalMinor : activeRemainingMinor;
   const currentCashChange = changeDue(targetDueMinor, currentTenderedMinor);
   const cashCoversDue = currentTenderedMinor >= targetDueMinor && currentTenderedMinor > 0;
@@ -172,7 +174,7 @@ export function TenderDialog({
   };
 
   const pressKey = (key: TSellKeypadKey) => {
-    setTenderedInput((current) => appendCediKey(current, key));
+    setTenderedInput((current) => appendAmountKey(current, key, exponent));
   };
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
@@ -286,13 +288,13 @@ export function TenderDialog({
               <div className="rounded-[1.5rem] bg-charcoal px-5 py-4 text-white">
                 <p className="text-sm text-white/70">Amount due</p>
                 <p className="font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">
-                  {formatGHS(totalMinor)}
+                  {formatPrice(totalMinor)}
                 </p>
               </div>
             ) : (
               <div className="rounded-[1.5rem] bg-charcoal px-5 py-4 text-white">
                 <div className="flex items-center justify-between text-xs text-white/70">
-                  <span>Order total: {formatGHS(totalMinor)}</span>
+                  <span>Order total: {formatPrice(totalMinor)}</span>
                   <span>{splitPayments.length} tender{splitPayments.length === 1 ? "" : "s"}</span>
                 </div>
                 <div className="mt-2 flex items-baseline justify-between">
@@ -304,21 +306,21 @@ export function TenderDialog({
                         splitTotals.remainingMinor === 0 ? "text-mint" : "text-white",
                       )}
                     >
-                      {formatGHS(splitTotals.remainingMinor)}
+                      {formatPrice(splitTotals.remainingMinor)}
                     </p>
                   </div>
                   {splitTotals.changeDue > 0 ? (
                     <div className="text-right">
                       <p className="text-xs text-mint font-semibold">Change due</p>
                       <p className="font-display text-xl font-extrabold tabular-nums text-mint">
-                        {formatGHS(splitTotals.changeDue)}
+                        {formatPrice(splitTotals.changeDue)}
                       </p>
                     </div>
                   ) : splitTotals.paidMinor > 0 ? (
                     <div className="text-right">
                       <p className="text-xs text-white/60">Paid so far</p>
                       <p className="font-display text-lg font-bold tabular-nums text-white/90">
-                        {formatGHS(splitTotals.paidMinor)}
+                        {formatPrice(splitTotals.paidMinor)}
                       </p>
                     </div>
                   ) : null}
@@ -331,7 +333,7 @@ export function TenderDialog({
                 <div className="flex items-center justify-between text-xs font-semibold text-stone">
                   <span>Recorded payments</span>
                   <span className="tabular-nums">
-                    {formatGHS(splitTotals.paidMinor)} of {formatGHS(totalMinor)}
+                    {formatPrice(splitTotals.paidMinor)} of {formatPrice(totalMinor)}
                   </span>
                 </div>
                 <div className="flex flex-col gap-1.5 max-h-36 overflow-y-auto pr-1">
@@ -359,14 +361,14 @@ export function TenderDialog({
                           )}
                           {p.method === "cash" && p.tendered_minor && p.tendered_minor > p.amount_minor && (
                             <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                              Tendered {formatGHS(p.tendered_minor)} · Change {formatGHS(p.tendered_minor - p.amount_minor)}
+                              Tendered {formatPrice(p.tendered_minor)} · Change {formatPrice(p.tendered_minor - p.amount_minor)}
                             </p>
                           )}
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="font-bold tabular-nums text-charcoal dark:text-foreground">
-                          {formatGHS(p.amount_minor)}
+                          {formatPrice(p.amount_minor)}
                         </span>
                         <Button
                           type="button"
@@ -431,20 +433,20 @@ export function TenderDialog({
                 {method === "cash" && (
                   <>
                     <div className="grid grid-cols-2 gap-2" role="group" aria-label="Quick amounts">
-                      {quickTenderAmounts(activeRemainingMinor).map((amount, index) => (
+                      {quickTenderAmounts(activeRemainingMinor, exponent).map((amount, index) => (
                         <Button
                           key={amount}
                           type="button"
                           variant={currentTenderedMinor === amount ? "dark" : "outline"}
-                          onClick={() => setTenderedInput(minorToCediString(amount))}
+                          onClick={() => setTenderedInput(minorToAmountString(amount, exponent))}
                           aria-pressed={currentTenderedMinor === amount}
                           className="h-13 rounded-2xl text-base font-bold tabular-nums"
                         >
                           {index === 0
                             ? mode === "split"
-                              ? `Exact ${formatGHS(amount)}`
-                              : `Exact ${formatGHS(amount)}`
-                            : formatGHS(amount)}
+                              ? `Exact ${formatPrice(amount)}`
+                              : `Exact ${formatPrice(amount)}`
+                            : formatPrice(amount)}
                         </Button>
                       ))}
                     </div>
@@ -465,12 +467,12 @@ export function TenderDialog({
                         <dd className="font-display text-2xl font-extrabold tracking-tight tabular-nums text-charcoal dark:text-foreground">
                           {tenderedInput ? (
                             tenderedInput.endsWith(".") ? (
-                              <span>GHS {tenderedInput}</span>
+                              <span>{currency ?? ""} {tenderedInput}</span>
                             ) : (
-                              formatGHS(currentTenderedMinor)
+                              formatPrice(currentTenderedMinor)
                             )
                           ) : (
-                            <span className="text-stone/50 font-normal">GHS 0.00</span>
+                            <span className="text-stone/50 font-normal">{formatPrice(0)}</span>
                           )}
                         </dd>
                       </div>
@@ -482,7 +484,7 @@ export function TenderDialog({
                       >
                         <dt className="text-xs">Change due</dt>
                         <dd className="font-display text-2xl font-extrabold tracking-tight tabular-nums">
-                          {formatGHS(currentCashChange)}
+                          {formatPrice(currentCashChange)}
                         </dd>
                       </div>
                     </dl>
@@ -520,7 +522,7 @@ export function TenderDialog({
                     />
                     <p className="text-xs text-stone">
                       Verify the customer&apos;s confirmation message for{" "}
-                      {formatGHS(
+                      {formatPrice(
                         currentTenderedMinor > 0 ? Math.min(currentTenderedMinor, activeRemainingMinor) : activeRemainingMinor,
                       )}{" "}
                       before confirming.
@@ -537,14 +539,14 @@ export function TenderDialog({
                 </div>
                 <p className="mt-2 text-sm font-bold text-mint-ink">Full amount covered</p>
                 <p className="text-xs text-stone mt-0.5">
-                  Order total of {formatGHS(totalMinor)} is fully paid across {splitPayments.length} payment
+                  Order total of {formatPrice(totalMinor)} is fully paid across {splitPayments.length} payment
                   {splitPayments.length === 1 ? "" : "s"}.
                 </p>
                 {splitTotals.changeDue > 0 && (
                   <div className="mt-3 rounded-[10px] bg-white p-3 dark:bg-card border border-mint/30">
                     <p className="text-xs text-stone">Change due to customer</p>
                     <p className="font-display text-2xl font-extrabold text-charcoal dark:text-foreground tabular-nums">
-                      {formatGHS(splitTotals.changeDue)}
+                      {formatPrice(splitTotals.changeDue)}
                     </p>
                   </div>
                 )}
@@ -557,7 +559,7 @@ export function TenderDialog({
               <div className="flex flex-col gap-2.5">
                 <div className="relative flex items-center">
                   <span className="pointer-events-none absolute left-3.5 font-display text-sm font-bold text-stone">
-                    GHS
+                    {currency ?? ""}
                   </span>
                   <Input
                     id="tender-amount-input"
@@ -573,7 +575,7 @@ export function TenderDialog({
                         setTenderedInput(val);
                       }
                     }}
-                    placeholder={mode === "split" ? minorToCediString(activeRemainingMinor) : "0.00"}
+                    placeholder={mode === "split" ? minorToAmountString(activeRemainingMinor, exponent) : formatAmount(0)}
                     className="h-12 rounded-[12px] pl-14 pr-14 font-display text-2xl font-extrabold tracking-tight tabular-nums text-charcoal dark:text-foreground"
                   />
                   {tenderedInput && (
@@ -598,7 +600,7 @@ export function TenderDialog({
                   <div className="mt-3 flex flex-col items-center gap-0.5 rounded-xl bg-white p-3 dark:bg-card border border-mint/40 shadow-xs">
                     <span className="text-xs font-semibold text-stone">Change to give customer</span>
                     <span className="font-display text-2xl font-extrabold text-forest dark:text-mint tabular-nums">
-                      {formatGHS(splitTotals.changeDue)}
+                      {formatPrice(splitTotals.changeDue)}
                     </span>
                   </div>
                 ) : (
@@ -626,7 +628,7 @@ export function TenderDialog({
                     ? "Complete card sale"
                     : singleCashReady
                       ? "Complete sale"
-                      : `Enter at least ${formatGHS(totalMinor)}`}
+                      : `Enter at least ${formatPrice(totalMinor)}`}
               </Button>
             ) : activeRemainingMinor > 0 ? (
               <Button
@@ -641,24 +643,24 @@ export function TenderDialog({
                 {method === "cash" ? (
                   currentTenderedMinor > activeRemainingMinor ? (
                     <>
-                      Add {formatGHS(activeRemainingMinor)} Cash
+                      Add {formatPrice(activeRemainingMinor)} Cash
                       <span className="ml-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                        (Change: {formatGHS(currentTenderedMinor - activeRemainingMinor)})
+                        (Change: {formatPrice(currentTenderedMinor - activeRemainingMinor)})
                       </span>
                     </>
                   ) : (
-                    <>Add {formatGHS(currentTenderedMinor > 0 ? currentTenderedMinor : activeRemainingMinor)} Cash</>
+                    <>Add {formatPrice(currentTenderedMinor > 0 ? currentTenderedMinor : activeRemainingMinor)} Cash</>
                   )
                 ) : method === "momo" ? (
                   <>
                     Add{" "}
-                    {formatGHS(
+                    {formatPrice(
                       currentTenderedMinor > 0 ? Math.min(currentTenderedMinor, activeRemainingMinor) : activeRemainingMinor,
                     )}{" "}
                     MoMo
                   </>
                 ) : (
-                  <>Add {formatGHS(activeRemainingMinor)} Card</>
+                  <>Add {formatPrice(activeRemainingMinor)} Card</>
                 )}
               </Button>
             ) : (
@@ -671,10 +673,10 @@ export function TenderDialog({
                 className="h-16 rounded-[14px] text-lg font-bold w-full shadow-[3px_3px_0_var(--ink)] hover:-translate-x-px hover:-translate-y-px transition-all"
               >
                 <Check className="size-5 mr-1.5" aria-hidden="true" />
-                Complete split sale ({formatGHS(totalMinor)})
+                Complete split sale ({formatPrice(totalMinor)})
                 {splitTotals.changeDue > 0 && (
                   <span className="ml-2 text-sm font-semibold opacity-95">
-                    · Change: {formatGHS(splitTotals.changeDue)}
+                    · Change: {formatPrice(splitTotals.changeDue)}
                   </span>
                 )}
               </Button>

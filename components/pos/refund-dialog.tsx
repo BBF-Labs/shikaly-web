@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { IPosSale, TPosPaymentMethod } from "@/interface";
 import { refundLineAmount, type TRefundDecision } from "@/lib";
-import { cn, formatDateTime, formatGHS } from "@/lib/utils";
+import { cn, formatDateTime } from "@/lib/utils";
 
 import { SellDialog } from "./sell-dialog";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 const REFUND_REASONS = ["Damaged or faulty", "Wrong item", "Expired on purchase", "Customer changed mind"];
 
@@ -53,6 +54,7 @@ export function RefundDialog({
   submitError,
   result,
 }: RefundDialogProps) {
+  const { format: formatPrice } = useBusinessCurrency();
   const numberId = useId();
   const numberRef = useRef<HTMLInputElement>(null);
   const [receiptNumber, setReceiptNumber] = useState("");
@@ -93,7 +95,7 @@ export function RefundDialog({
       {result ? (
         <div className="flex flex-col items-center gap-3 py-6 text-center" role="status">
           <CheckCircle2 className="size-12 text-forest" aria-hidden="true" />
-          <p className="font-display text-2xl font-extrabold tracking-tight">Refunded {formatGHS(result.amountMinor)}</p>
+          <p className="font-display text-2xl font-extrabold tracking-tight">Refunded {formatPrice(result.amountMinor)}</p>
           <p className="text-sm text-stone">
             {result.refundNumber}
             {result.approvedBy && ` · approved by ${result.approvedBy}`}
@@ -141,7 +143,7 @@ export function RefundDialog({
             <>
               <div className="rounded-2xl bg-white p-3 ring-1 ring-charcoal/5">
                 <p className="px-1 pb-2 text-xs text-stone">
-                  {receipt.receipt_number} · {formatDateTime(receipt.created_at)} · {formatGHS(receipt.total_minor)} · {receipt.cashier_name}
+                  {receipt.receipt_number} · {formatDateTime(receipt.created_at)} · {formatPrice(receipt.total_minor)} · {receipt.cashier_name}
                 </p>
                 <ul className="flex flex-col divide-y divide-charcoal/5" aria-label="Items on this receipt">
                   {lines.map((line) => {
@@ -152,7 +154,7 @@ export function RefundDialog({
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold">{line.name}</p>
                           <p className="text-xs text-stone">
-                            {line.quantity} × {formatGHS(line.unit_price_minor)}
+                            {line.quantity} × {formatPrice(line.unit_price_minor)}
                             {line.refunded_qty > 0 && ` · ${line.refunded_qty} already refunded`}
                           </p>
                         </div>
@@ -245,7 +247,7 @@ export function RefundDialog({
                 pending={submitPending}
                 disabled={selected.length === 0 || !reason || !decision.allowed}
               >
-                {amountMinor > 0 ? `Refund ${formatGHS(amountMinor)}` : "Choose items to refund"}
+                {amountMinor > 0 ? `Refund ${formatPrice(amountMinor)}` : "Choose items to refund"}
               </Button>
             </>
           )}

@@ -1,7 +1,8 @@
 import { labelSymbologyFor, type TLabelLayoutId } from "@/lib";
-import { cn, formatGHS } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 import { BarcodeSvg } from "./barcode-svg";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 /** Units that read as "each" and so don't get a "/ unit" after the price. */
 const COUNTED_UNITS = new Set(["piece", "pieces", "pc", "pcs", "each", "unit", "item"]);
@@ -44,10 +45,14 @@ export interface LabelCardProps {
   className?: string;
 }
 
-/** The price as a shopper reads it on the sticker: "GHS 12.00 / kg". */
-export function labelPrice(priceMinor?: number | null, unit?: string | null): string {
+/** The price as a shopper reads it on the sticker: "GH₵12.00 / kg". */
+export function labelPrice(
+  priceMinor: number | null | undefined,
+  unit: string | null | undefined,
+  formatPrice: (minor: number) => string,
+): string {
   const safeMinor = typeof priceMinor === "number" && Number.isFinite(priceMinor) ? priceMinor : 0;
-  const price = formatGHS(safeMinor);
+  const price = formatPrice(safeMinor);
   const normalized = unit?.trim().toLowerCase();
   return normalized && !COUNTED_UNITS.has(normalized) ? `${price} / ${normalized}` : price;
 }
@@ -67,9 +72,10 @@ export function LabelCard({
   forPrint = false,
   className,
 }: LabelCardProps) {
+  const { format: formatPrice } = useBusinessCurrency();
   const drawable = barcode ? labelSymbologyFor(barcode) : null;
   const printScale = PRINT_SIZES[size];
-  const priceFormatted = labelPrice(priceMinor, unit);
+  const priceFormatted = labelPrice(priceMinor, unit, formatPrice);
 
   if (forPrint) {
     return (

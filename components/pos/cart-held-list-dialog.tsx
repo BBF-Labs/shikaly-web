@@ -5,9 +5,10 @@ import { PauseCircle, PlayCircle } from "lucide-react";
 import { RequestErrorBanner } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import type { IPosHeldCart } from "@/interface";
-import { cn, formatDateTime, formatGHS } from "@/lib/utils";
+import { cn, formatDateTime } from "@/lib/utils";
 
 import { SellDialog } from "./sell-dialog";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export interface CartHeldListDialogProps {
   open: boolean;
@@ -33,6 +34,7 @@ export function CartHeldListDialog({
   onClose,
   onResume,
 }: CartHeldListDialogProps) {
+  const { format: formatPrice } = useBusinessCurrency();
   return (
     <SellDialog
       open={open}
@@ -60,7 +62,7 @@ export function CartHeldListDialog({
                 variant="outline"
                 disabled={cartHasItems || !!resumingId}
                 onClick={() => onResume(held)}
-                aria-label={`Resume ${held.label}, ${held.item_count} items, ${formatGHS(held.total_minor)}`}
+                aria-label={`Resume ${held.label}, ${held.item_count} items, ${formatPrice(held.total_minor)}`}
                 className={cn(
                   "flex min-h-18 w-full items-center justify-start gap-3 rounded-[14px] bg-white px-4 py-3 text-left font-normal",
                   resumingId === held.id && "border-ember ring-2 ring-ember",
@@ -80,7 +82,7 @@ export function CartHeldListDialog({
                     {held.item_count} {held.item_count === 1 ? "item" : "items"} · held {formatDateTime(held.held_at)} by {held.held_by}
                   </span>
                 </span>
-                <span className="font-display text-lg font-extrabold tracking-tight tabular-nums">{formatGHS(held.total_minor)}</span>
+                <span className="font-display text-lg font-extrabold tracking-tight tabular-nums">{formatPrice(held.total_minor)}</span>
               </Button>
             </li>
           ))}
