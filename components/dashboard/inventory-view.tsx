@@ -28,6 +28,7 @@ import type {
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { DatePicker } from "@/components/ui/date-picker";
 import { type ColumnDef, DataTable } from "@/components/ui/data-table";
 import {
   Dialog,
@@ -53,7 +54,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ROUTES, normalizeCategoryName } from "@/lib";
+import { ROUTES, formatDayISO, normalizeCategoryName } from "@/lib";
 import { cn, formatGHS } from "@/lib/utils";
 import { CategoryCombobox } from "./category-combobox";
 
@@ -155,6 +156,7 @@ export function InventoryView({
   const [receiveProductId, setReceiveProductId] = useState("");
   const [receiveBatchNo, setReceiveBatchNo] = useState("");
   const [receiveExpiresOn, setReceiveExpiresOn] = useState("");
+  const [todayISO] = useState(() => formatDayISO(new Date()));
   const [receiveQuantity, setReceiveQuantity] = useState("");
   const [receiveCostPriceGhs, setReceiveCostPriceGhs] = useState("");
   const [receiveSupplier, setReceiveSupplier] = useState("");
@@ -1206,14 +1208,16 @@ export function InventoryView({
 
               <div>
                 <label htmlFor="inv-recv-expiry" className="text-foreground">Expiry Date *</label>
-                <Input
+                <DatePicker
                   id="inv-recv-expiry"
+                  mode="single"
                   size="sm"
-                  type="date"
-                  required
-                  className="mt-1"
-                  value={receiveExpiresOn}
-                  onChange={(e) => setReceiveExpiresOn(e.target.value)}
+                  presets={false}
+                  minDate={todayISO}
+                  className="mt-1 w-full"
+                  placeholder="Pick an expiry date"
+                  value={receiveExpiresOn || undefined}
+                  onChange={(value) => setReceiveExpiresOn(typeof value === "string" ? value : "")}
                 />
               </div>
 

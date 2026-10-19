@@ -21,6 +21,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { DatePicker, type DateRangeValue } from "@/components/ui/date-picker";
 import { KpiCard } from "@/components/ui/kpi-card";
 import {
   Select,
@@ -37,6 +38,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatDayISO, presetDateRange, toPickerPresetKey, toServerRangePreset } from "@/lib";
 import { cn, formatGHS } from "@/lib/utils";
 
 import type {
@@ -68,8 +70,7 @@ export interface ReportsViewProps {
   onExportCsv?: (reportType: TReportType) => Promise<void> | void;
   onRebuildReport?: () => Promise<void> | void;
   onRangePresetChange?: (preset: TRangePreset) => void;
-  onStartDateChange?: (date: string) => void;
-  onEndDateChange?: (date: string) => void;
+  onDateRangeChange?: (range: DateRangeValue | undefined) => void;
   onGroupByChange?: (groupBy: TReportGroupBy) => void;
   onPeriodChange?: (period: TReportPeriod) => void;
 }
@@ -111,8 +112,7 @@ export function ReportsView({
   onExportCsv,
   onRebuildReport,
   onRangePresetChange,
-  onStartDateChange,
-  onEndDateChange,
+  onDateRangeChange,
   onGroupByChange,
   onPeriodChange,
 }: ReportsViewProps) {
@@ -129,6 +129,12 @@ export function ReportsView({
   }, []);
 
   const preset = controlledPreset ?? internalPreset;
+  const [maxDate] = useState(() => formatDayISO(new Date()));
+  const presetKey = toPickerPresetKey(preset);
+  const presetRange = presetKey ? presetDateRange(presetKey) : null;
+  const pickerValue: DateRangeValue = presetRange
+    ? { from: presetRange.date_from, to: presetRange.date_to }
+    : { from: startDate, to: endDate };
 
   const setPreset = (p: TRangePreset) => {
     setInternalPreset(p);
@@ -323,30 +329,23 @@ export function ReportsView({
           })}
         </div>
 
-        {/* Custom Range Date Pickers & Group By */}
-        {preset === "custom" && (
-          <div className="flex flex-wrap items-center gap-3 rounded-2xl border-[1.5px] border-border bg-card p-2 shadow-[2px_2px_0_var(--ink)]">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-muted">
-              <Calendar className="size-3.5 text-ink" />
-              <span>From:</span>
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => onStartDateChange?.(e.target.value)}
-                className="rounded-lg border-[1.5px] border-border bg-white px-2 py-1 text-xs font-semibold text-ink shadow-[1px_1px_0_var(--ink)] focus:outline-none focus:ring-1 focus:ring-ink"
-              />
-            </div>
+        {/* One range picker: presets the server resolves go as range_preset, anything else as custom dates */}
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border-[1.5px] border-border bg-card p-2 shadow-[2px_2px_0_var(--ink)]">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+            <Calendar className="size-3.5 text-ink" aria-hidden="true" />
+            <span>Dates:</span>
+            <DatePicker
+              mode="range"
+              size="sm"
+              value={pickerValue}
+              maxDate={maxDate}
+              placeholder="Pick a date range"
+              onChange={(value) => onDateRangeChange?.(typeof value === "object" ? value : undefined)}
+              onPresetSelect={(key) => setPreset(toServerRangePreset(key))}
+            />
+          </div>
 
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-muted">
-              <span>To:</span>
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => onEndDateChange?.(e.target.value)}
-                className="rounded-lg border-[1.5px] border-border bg-white px-2 py-1 text-xs font-semibold text-ink shadow-[1px_1px_0_var(--ink)] focus:outline-none focus:ring-1 focus:ring-ink"
-              />
-            </div>
-
+          {preset === "custom" && (
             <div className="flex items-center gap-1.5 text-xs font-semibold text-muted">
               <Layers className="size-3.5 text-ink" />
               <span>Group:</span>
@@ -360,8 +359,8 @@ export function ReportsView({
                 <option value="monthly">Monthly</option>
               </select>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Key Metric Summary Cards */}

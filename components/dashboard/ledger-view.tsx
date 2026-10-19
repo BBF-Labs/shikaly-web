@@ -63,7 +63,8 @@ import type {
   TLedgerAccountType,
   TMembershipRole,
 } from "@/interface";
-import { formatMinorCurrency } from "@/lib/utils";
+import { formatDayISO } from "@/lib";
+import { formatMinorCurrency, formatReferenceCode } from "@/lib/utils";
 
 export interface LedgerViewProps {
   role?: TMembershipRole;
@@ -175,10 +176,11 @@ export function LedgerView({
   const [newAccountCurrency, setNewAccountCurrency] = useState(currency);
 
   // Close Period Form State
-  const [periodStartDate, setPeriodStartDate] = useState(
-    new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split("T")[0]
-  );
-  const [periodEndDate, setPeriodEndDate] = useState(new Date().toISOString().split("T")[0]);
+  const [periodStartDate, setPeriodStartDate] = useState(() => {
+    const now = new Date();
+    return formatDayISO(new Date(now.getFullYear(), now.getMonth(), 1));
+  });
+  const [periodEndDate, setPeriodEndDate] = useState(() => formatDayISO(new Date()));
 
   // Unique accessible IDs
   const accountSearchId = useId();
@@ -651,7 +653,7 @@ export function LedgerView({
               <DatePicker
                 id={asOfDateInputId}
                 size="sm"
-                value={asOfDate || new Date().toISOString().split("T")[0]}
+                value={asOfDate || formatDayISO(new Date())}
                 onChange={(val) => {
                   if (typeof val === "string") {
                     onAsOfDateChange?.(val);
@@ -970,7 +972,7 @@ export function LedgerView({
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-xs font-bold bg-stone/10 px-2 py-0.5 rounded text-charcoal dark:bg-muted dark:text-foreground">
-                          #{journal.id.slice(0, 8).toUpperCase()}
+                          {formatReferenceCode(journal.id)}
                         </span>
                         <Badge variant="outline" className="text-xs font-bold uppercase tracking-wider">
                           {formatSourceType(journal.source_type)}

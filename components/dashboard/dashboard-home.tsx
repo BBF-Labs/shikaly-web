@@ -16,8 +16,9 @@ import {
 
 import { Skeleton } from "@/components/loader";
 import { Button } from "@/components/ui/button";
+import { DatePicker, type DateRangeValue } from "@/components/ui/date-picker";
 import type { TMembershipRole } from "@/interface";
-import { FADE_UP, STAGGER_CONTAINER } from "@/lib";
+import { classifyDayRange, FADE_UP, formatDayISO, STAGGER_CONTAINER, todayRange } from "@/lib";
 import { cn } from "@/lib/utils";
 
 import { ActivityFeedCard } from "./activity-feed-card";
@@ -29,7 +30,7 @@ import { QuickActions, type TQuickActionId } from "./quick-actions";
 import type { ILowStockItem } from "./restock-dialog";
 import { SalesTrendChart, type ISalesTrendPoint } from "./sales-trend-chart";
 import { SetupChecklist, type ISetupTask } from "./setup-checklist";
-import { SyncOfflineCard } from "./sync-offline-card";
+import { SyncOfflineCard, type SyncOfflineCardProps } from "./sync-offline-card";
 import { type ITodaySummary } from "./today-summary";
 
 export interface DashboardHomeProps {
@@ -60,9 +61,9 @@ export interface DashboardHomeProps {
   onViewInventory?: () => void;
   onBackToTill?: () => void;
   onCloseShift?: () => void;
+  sync: SyncOfflineCardProps;
 }
 
-type TRangeFilter = "today" | "yesterday" | "week" | "custom";
 
 const HOURS = ["7a", "8a", "9a", "10a", "11a", "12p", "1p", "2p", "3p", "4p", "5p", "6p"];
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -158,6 +159,8 @@ export function DashboardHomeSkeleton() {
   );
 }
 
+const DEFAULT_LOW_STOCK_ITEMS: ILowStockItem[] = [];
+
 export function DashboardHome({
   isLoading = false,
   firstName,
@@ -166,7 +169,7 @@ export function DashboardHome({
   scopeLabel,
   role = "owner",
   today,
-  lowStockItems = [],
+  lowStockItems = DEFAULT_LOW_STOCK_ITEMS,
   tasks,
   showSetup,
   isFresh = false,
@@ -177,12 +180,13 @@ export function DashboardHome({
   onStartVerification,
   onViewInventory,
   onCloseShift,
+  sync,
 }: DashboardHomeProps) {
   const reduceMotion = useReducedMotion();
   const item = reduceMotion ? undefined : FADE_UP;
 
-  const [range, setRange] = useState<TRangeFilter>("today");
-  const [customDate, setCustomDate] = useState<string>("");
+  const [dateRange, setDateRange] = useState<DateRangeValue>(() => todayRange());
+  const range = useMemo(() => classifyDayRange(dateRange), [dateRange]);
 
   // Compute active range data from live props
   const revenueMinor = today?.salesMinor ?? 0;
@@ -342,30 +346,20 @@ export function DashboardHome({
 
         {/* Filters */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="seg">
-            {(["today", "yesterday", "week", "custom"] as const).map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setRange(r)}
-                className={cn(range === r && "on")}
-              >
-                {r === "week" ? "This week" : r.charAt(0).toUpperCase() + r.slice(1)}
-              </button>
-            ))}
+          <div className="flex items-center gap-1.5">
+            <Calendar className="size-3.5 text-muted" aria-hidden="true" />
+            <DatePicker
+              mode="range"
+              size="sm"
+              value={dateRange}
+              maxDate={formatDayISO(new Date())}
+              placeholder="Pick a date range"
+              onChange={(value) => {
+                if (typeof value === "object") setDateRange(value);
+                else setDateRange(todayRange());
+              }}
+            />
           </div>
-
-          {range === "custom" && (
-            <div className="flex items-center gap-1.5 rounded-xl border border-border bg-white px-2 py-1">
-              <Calendar className="size-3.5 text-muted" aria-hidden="true" />
-              <input
-                type="date"
-                value={customDate}
-                onChange={(e) => setCustomDate(e.target.value)}
-                className="text-xs font-medium text-ink outline-none bg-transparent"
-              />
-            </div>
-          )}
         </div>
       </motion.div>
 
@@ -508,7 +502,7 @@ export function DashboardHome({
               />
             </div>
             <div className="flex flex-col gap-6">
-              <SyncOfflineCard />
+              <SyncOfflineCard {...sync} />
               <ActivityFeedCard role={role} />
             </div>
           </motion.div>

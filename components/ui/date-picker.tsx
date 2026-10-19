@@ -43,6 +43,7 @@ export interface DatePickerProps {
   value?: string | DateRangeValue;
   onChange?: (val: string | DateRangeValue | undefined) => void;
   presets?: boolean;
+  onPresetSelect?: (preset: string) => void;
   minDate?: string;
   maxDate?: string;
   placeholder?: string;
@@ -59,6 +60,7 @@ export function DatePicker({
   value,
   onChange,
   presets = true,
+  onPresetSelect,
   minDate,
   maxDate,
   placeholder,
@@ -137,6 +139,8 @@ export function DatePicker({
     }
 
     const resolved = presetDateRange(presetKey);
+    // Fired after `onChange` so a caller's "custom range" handler is overridden by the preset it names.
+    const notifyPreset = () => onPresetSelect?.(presetKey);
     if (mode === "single") {
       onChange?.(resolved.date_from);
       if (resolved.date_from) {
@@ -156,6 +160,7 @@ export function DatePicker({
         }
       }
     }
+    notifyPreset();
     setOpen(false);
   };
 

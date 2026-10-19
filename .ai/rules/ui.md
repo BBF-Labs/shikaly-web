@@ -37,6 +37,7 @@ If a component exists under `@/components/ui/`, you **MUST** use it. Do not writ
   - Always link with an accessible `<label>` using `htmlFor` and a generated `useId()`.
 - **Password Fields**: Always use `PasswordInput` from `@/components/ui/password-input` (handles visibility toggle and ARIA attributes).
 - **Select Dropdowns**: Always use `Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem` from `@/components/ui/select`. Never use native `<select>`.
+- **Dates**: Always use `DatePicker` from `@/components/ui/date-picker` (`mode="single"` with `minDate`/`maxDate`, or `mode="range"`). Never use a native `<input type="date">`. Build day strings with `formatDayISO` from `@/lib`, never `new Date().toISOString().split("T")[0]` (that is the UTC day and can be yesterday on the till). Picker presets map to the backend `DateRangeResolver` through `toServerRangePreset`: `today/week/month/year` are sent as `range_preset` `day/week/month/year` (the server resolves the full period, the picker runs to today, and the totals match because future days hold no sales); every other range, including last 7/30 days, is sent as `custom` with explicit `start_date`/`end_date`.
 
 ### Containers, Cards & Modals
 - **Cards**: Use `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter` from `@/components/ui/card`.

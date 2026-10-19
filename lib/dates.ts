@@ -1,6 +1,8 @@
 import { UTCDate } from "@date-fns/utc";
 import {
   compareAsc,
+  differenceInCalendarDays,
+  parseISO,
   compareDesc,
   endOfMonth,
   format,
@@ -12,6 +14,7 @@ import {
   subMonths,
 } from "date-fns";
 
+import type { TRangePreset } from "@/interface";
 import { ALL_FILTER_VALUE } from "@/lib/utils";
 
 export interface DateRangeFilter {
@@ -28,10 +31,44 @@ export interface DatePresetOption {
 export const DATE_PRESET_OPTIONS: DatePresetOption[] = [
   { label: "Today", value: "today" },
   { label: "Yesterday", value: "yesterday" },
+  { label: "Last 7 days", value: "last_7_days" },
+  { label: "Last 30 days", value: "last_30_days" },
   { label: "This week", value: "week" },
   { label: "This month", value: "month" },
+  { label: "This year", value: "year" },
   { label: "All dates", value: ALL_FILTER_VALUE },
 ];
+
+// Report endpoints resolve `range_preset` on the server (DateRangeResolver: day|week|month|year|custom)
+// as the full calendar period, while the picker's "week"/"month"/"year" run up to today. The totals are
+// identical because a future day holds no sales, so these picker presets are sent as the server preset
+// and every other picker range goes as `custom` with explicit dates.
+const SERVER_RANGE_PRESETS: Record<string, TRangePreset> = {
+  today: "day",
+  week: "week",
+  month: "month",
+  year: "year",
+};
+
+const PICKER_KEYS_BY_SERVER_PRESET: Record<TRangePreset, string | null> = {
+  day: "today",
+  week: "week",
+  month: "month",
+  year: "year",
+  custom: null,
+};
+
+export function toServerRangePreset(pickerPreset: string): TRangePreset {
+  return SERVER_RANGE_PRESETS[pickerPreset] ?? "custom";
+}
+
+export function toPickerPresetKey(serverPreset: TRangePreset): string | null {
+  return PICKER_KEYS_BY_SERVER_PRESET[serverPreset];
+}
+
+export function daysAgoISO(days: number, now: Date = new Date()): string {
+  return formatDayISO(subDays(now, days));
+}
 
 /** Formats a date into a standard UTC calendar day string (`YYYY-MM-DD`). */
 export function formatDayISO(date: Date): string {
@@ -69,6 +106,15 @@ export function presetDateRange(
         date_from: formatDayISO(startOfMonth(day)),
         date_to: formatDayISO(day),
       };
+    case "year":
+      return {
+        date_from: formatDayISO(startOfYear(day)),
+        date_to: formatDayISO(day),
+      };
+    case "last_7_days":
+      return { date_from: formatDayISO(subDays(day, 6)), date_to: formatDayISO(day) };
+    case "last_30_days":
+      return { date_from: formatDayISO(subDays(day, 29)), date_to: formatDayISO(day) };
     default:
       return {};
   }
@@ -129,4 +175,23 @@ export function yearToDateRange(now: Date = new Date()): { date_from: string; da
 /** Chronologically compares two date values (strings or Date objects) descending (newest first). */
 export function compareDatesDesc(a: string | Date, b: string | Date): number {
   return compareDesc(new Date(a), new Date(b));
+}
+
+export type TDayRangeKind = "today" | "yesterday" | "week" | "custom";
+
+export function classifyDayRange(range: { from?: string; to?: string }, now: Date = new Date()): TDayRangeKind {
+  const today = formatDayISO(now);
+  const from = range.from ?? today;
+  const to = range.to ?? from;
+  if (from === to) {
+    if (from === today) return "today";
+    if (from === formatDayISO(subDays(now, 1))) return "yesterday";
+  }
+  const span = differenceInCalendarDays(parseISO(to), parseISO(from)) + 1;
+  return span >= 2 && span <= 7 ? "week" : "custom";
+}
+
+export function todayRange(now: Date = new Date()): { from: string; to: string } {
+  const today = formatDayISO(now);
+  return { from: today, to: today };
 }
