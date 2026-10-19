@@ -14,7 +14,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { IReviewNote, ISettlementAccount, ISettlementAccountRequest, TSettlementMethod } from "@/interface";
-import { PAYOUTS, settlementAccountSchema, type SettlementAccountValues } from "@/lib";
+import { settlementAccountSchema, type SettlementAccountValues } from "@/lib";
+import { useSettlementProviders } from "@/hooks/use-settlement-providers";
 import { cn } from "@/lib/utils";
 
 import { COMPLIANCE_STYLES } from "./compliance-styles";
@@ -65,6 +66,7 @@ export function SettlementAccountStep({
   pending,
   focusHeading,
 }: SettlementAccountStepProps) {
+  const { banks, networks } = useSettlementProviders();
   const changing = mode === "change";
   // Open on the form when there is no account yet, or a reviewer flagged the one on file.
   const [editing, setEditing] = useState(
@@ -202,9 +204,9 @@ export function SettlementAccountStep({
                   <SelectValue placeholder="Choose your bank" />
                 </SelectTrigger>
                 <SelectContent>
-                  {PAYOUTS.BANKS.map((bank) => (
-                    <SelectItem key={bank.value} value={bank.value}>
-                      {bank.label}
+                  {banks.map((bank) => (
+                    <SelectItem key={bank.code} value={bank.code}>
+                      {bank.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -214,21 +216,21 @@ export function SettlementAccountStep({
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 text-xs font-semibold text-charcoal sm:text-sm">MoMo network</legend>
               <div role="radiogroup" aria-label="MoMo network" className="grid grid-cols-3 gap-2">
-                {PAYOUTS.MOMO_NETWORKS.map((network) => {
-                  const active = momoNetwork === network.value;
+                {networks.map((network) => {
+                  const active = momoNetwork === network.code;
                   return (
                     <button
-                      key={network.value}
+                      key={network.code}
                       type="button"
                       role="radio"
                       aria-checked={active}
-                      onClick={() => setValue("momoNetwork", network.value, { shouldValidate: true, shouldDirty: true })}
+                      onClick={() => setValue("momoNetwork", network.code, { shouldValidate: true, shouldDirty: true })}
                       className={cn(
                         "pressable h-11 rounded-xl bg-white px-2 text-sm font-semibold ring-1 outline-none focus-visible:ring-2 focus-visible:ring-ember",
                         active ? "text-charcoal ring-2 ring-ember" : "text-charcoal/80 ring-charcoal/10 hover:ring-charcoal/25",
                       )}
                     >
-                      {network.label}
+                      {network.name}
                     </button>
                   );
                 })}
@@ -257,7 +259,7 @@ export function SettlementAccountStep({
               <TextInput
                 id="accountName"
                 autoComplete="off"
-                placeholder="Asante Pharmacy Ltd"
+                placeholder="Registered account name"
                 invalid={!!errors.accountName}
                 {...register("accountName")}
               />

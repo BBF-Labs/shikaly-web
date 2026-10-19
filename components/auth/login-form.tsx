@@ -88,7 +88,7 @@ export function LoginForm({
             type="text"
             inputMode="email"
             autoComplete="username"
-            placeholder="ama@pharmacy.com.gh"
+            placeholder="you@yourbusiness.com"
             aria-invalid={!!errors.identifier}
             className="h-12 bg-white text-base"
             {...register("identifier")}

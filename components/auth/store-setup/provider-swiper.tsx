@@ -7,8 +7,6 @@ import type { IPaymentProviderRef } from "@/interface";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-import { DETAILED_PAYMENT_PROVIDERS } from "./constants";
-
 export interface ProviderSwiperProps {
   selectedProvider: string;
   onSelect: (provider: string) => void;
@@ -21,17 +19,14 @@ export function ProviderSwiper({ selectedProvider, onSelect, providers }: Provid
   const [canScrollRight, setCanScrollRight] = useState(true);
   const [activeSlide, setActiveSlide] = useState(0);
 
-  const displayProviders =
-    providers && providers.length > 0
-      ? providers.map((prov) => ({
-          value: prov.code,
-          label: prov.name,
-          badge: prov.badge || prov.name,
-          fee: prov.fee || "Standard gateway fees",
-          pros: prov.pros || [],
-          cons: prov.cons || [],
-        }))
-      : DETAILED_PAYMENT_PROVIDERS;
+  const displayProviders = (providers ?? []).map((prov) => ({
+    value: prov.code,
+    label: prov.name,
+    badge: prov.badge || prov.name,
+    fee: prov.fee || "Standard gateway fees",
+    pros: prov.pros || [],
+    cons: prov.cons || [],
+  }));
 
   const updateScrollState = React.useCallback(() => {
     if (!containerRef.current) return;
@@ -222,7 +217,7 @@ export function ProviderSwiper({ selectedProvider, onSelect, providers }: Provid
 
       {/* Pagination Indicators / Dots */}
       <div className="flex items-center justify-center gap-1.5 pt-1">
-        {DETAILED_PAYMENT_PROVIDERS.map((prov, i) => (
+        {displayProviders.map((prov, i) => (
           <button
             key={prov.value}
             type="button"

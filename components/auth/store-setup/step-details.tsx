@@ -183,7 +183,7 @@ export function StoreSetupDetailsStep({
                 className="pointer-events-none absolute inset-y-0 left-0 flex items-center gap-1.5 border-r border-[#d9d5ce] pr-2.5 pl-3 text-xs sm:text-sm font-semibold text-[#10251b]"
               >
                 {currentCountryObj?.flag && <span className="text-sm leading-none">{currentCountryObj.flag}</span>}
-                <span>{currentCountryObj?.dial_code ?? "+233"}</span>
+                <span>{currentCountryObj?.dial_code ?? ""}</span>
               </span>
               <Input
                 id="phone-input"
@@ -193,7 +193,7 @@ export function StoreSetupDetailsStep({
                 placeholder={
                   currentCountryObj?.phone_placeholder
                     ? currentCountryObj.phone_placeholder.replace(currentCountryObj.dial_code || "", "").trim()
-                    : (phoneRule?.example ?? "24 123 4567")
+                    : (phoneRule?.example ?? "")
                 }
                 className={cn(
                   "w-full bg-white",
@@ -272,7 +272,7 @@ export function StoreSetupDetailsStep({
         <Input
           id="main-branch-input"
           className="w-full bg-white"
-          placeholder="e.g. Osu Main Branch"
+          placeholder="e.g. Main Branch"
           {...register("mainBranchName")}
         />
         <p className="text-[11px] sm:text-xs text-[#6b7570]">
