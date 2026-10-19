@@ -27,10 +27,14 @@ export const REFERENCE_ENDPOINTS = {
   currencies: "/v1/reference/currencies",
   regions: "/v1/reference/regions",
   geoDetect: "/v1/reference/geo/detect",
+  categories: "/v1/reference/categories",
+  paymentProviders: "/v1/reference/payment-providers",
+  paymentModes: "/v1/reference/payment-modes",
 } as const;
 
 /** Cashier shifts (MOD-POS). */
 export const SHIFT_ENDPOINTS = {
+  list: "/v1/shifts",
   start: "/v1/shifts/start",
   current: "/v1/shifts/current",
   cashUp: "/v1/shifts/cash-up",
@@ -181,6 +185,9 @@ export const UNAUTHENTICATED_ENDPOINTS: string[] = [
   REFERENCE_ENDPOINTS.currencies,
   REFERENCE_ENDPOINTS.regions,
   REFERENCE_ENDPOINTS.geoDetect,
+  REFERENCE_ENDPOINTS.categories,
+  REFERENCE_ENDPOINTS.paymentProviders,
+  REFERENCE_ENDPOINTS.paymentModes,
 ];
 
 export const ALL_AUTH_ENDPOINTS: string[] = Object.values(AUTH_ENDPOINTS);
@@ -222,9 +229,9 @@ export const CATEGORY_ENDPOINTS = {
 export const DOCUMENTS_ENDPOINTS = {
   documents: "/v1/documents",
   generate: "/v1/documents/generate",
-  document: (documentId: string) => `/v1/documents/${documentId}`,
-  pdf: (documentId: string) => `/v1/documents/${documentId}/pdf`,
-  send: (documentId: string) => `/v1/documents/${documentId}/send`,
+  document: (documentId: string) => `/v1/documents/${encodeURIComponent(documentId)}`,
+  pdf: (documentId: string) => `/v1/documents/${encodeURIComponent(documentId)}/pdf`,
+  send: (documentId: string) => `/v1/documents/${encodeURIComponent(documentId)}/send`,
 } as const;
 
 export const NOTIFICATION_ENDPOINTS = {
@@ -245,6 +252,7 @@ export const SUBSCRIPTION_ENDPOINTS = {
 } as const;
 
 export const LEDGER_ENDPOINTS = {
+  summary: "/v1/ledger/summary",
   accounts: "/v1/ledger/accounts",
   entries: "/v1/ledger/entries",
   journals: "/v1/ledger/journals",

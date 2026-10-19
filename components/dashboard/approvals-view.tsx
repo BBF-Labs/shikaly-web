@@ -23,6 +23,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -39,6 +40,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type {
   IApprovalPolicy,
   IApprovalRequest,
@@ -266,7 +275,6 @@ export function ApprovalsView({
             variant="forest"
             size="sm"
             onClick={() => setIsNewRequestOpen(true)}
-            className="shadow-[3px_3px_0_var(--ink)] hover:-translate-y-0.5 transition-transform"
           >
             <Plus className="size-4" aria-hidden="true" />
             <span>Request Approval</span>
@@ -277,69 +285,66 @@ export function ApprovalsView({
       {/* 2. Top Metric Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {/* Card 1: Pending Approvals */}
-        <div className="rounded-2xl border-[1.5px] border-border bg-paper p-5 shadow-[3px_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 dark:bg-card">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
-              Pending Inbox
-            </span>
-            <div className="flex items-center gap-1.5 rounded-full bg-amber/15 px-2.5 py-1 text-xs font-extrabold text-amber">
-              <Clock className="size-3.5" aria-hidden="true" />
-              <span>Awaiting Sign-off</span>
+        <Card variant="interactive" className="p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
+                Pending Inbox
+              </span>
+              <div className="flex items-center gap-1.5 rounded-full bg-amber/15 px-2.5 py-1 text-xs font-extrabold text-amber">
+                <Clock className="size-3.5" aria-hidden="true" />
+                <span>Awaiting Sign-off</span>
+              </div>
+            </div>
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
+                {pendingRequests.length}
+              </span>
+              <span className="text-xs text-stone dark:text-muted-foreground">Action items</span>
             </div>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-              {pendingRequests.length}
-            </span>
-            <span className="text-xs text-stone dark:text-muted-foreground">Action items</span>
-          </div>
-          <p className="mt-2 text-xs text-stone border-t border-border/60 pt-2 dark:text-muted-foreground">
-            Transactions requiring supervisor verification before processing.
-          </p>
-        </div>
+        </Card>
 
         {/* Card 2: Active Threshold Policies */}
-        <div className="rounded-2xl border-[1.5px] border-border bg-paper p-5 shadow-[3px_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 dark:bg-card">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
-              Enforced Policies
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-forest/10 px-2 py-0.5 text-xs font-bold text-forest dark:bg-mint/10 dark:text-mint">
-              <Sliders className="size-3" aria-hidden="true" />
-              <span>Configured</span>
-            </span>
+        <Card variant="interactive" className="p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
+                Enforced Policies
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-forest/10 px-2 py-0.5 text-xs font-bold text-forest dark:bg-mint/10 dark:text-mint">
+                <Sliders className="size-3" aria-hidden="true" />
+                <span>Configured</span>
+              </span>
+            </div>
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
+                {enabledPoliciesCount} / {policies.length || 6}
+              </span>
+              <span className="text-xs text-stone dark:text-muted-foreground">Active rules</span>
+            </div>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-              {enabledPoliciesCount} / {policies.length || 6}
-            </span>
-            <span className="text-xs text-stone dark:text-muted-foreground">Active rules</span>
-          </div>
-          <p className="mt-2 text-xs text-stone border-t border-border/60 pt-2 dark:text-muted-foreground">
-            Threshold policies automatically intercept operations above financial limits.
-          </p>
-        </div>
+        </Card>
 
         {/* Card 3: Segregation Invariant */}
-        <div className="rounded-2xl border-[1.5px] border-border bg-paper p-5 shadow-[3px_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 dark:bg-card">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
-              Duty Segregation
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-forest/10 px-2 py-0.5 text-xs font-bold text-forest dark:bg-mint/10 dark:text-mint">
-              <ShieldCheck className="size-3" aria-hidden="true" />
-              <span>Strict Rule</span>
-            </span>
+        <Card variant="interactive" className="p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
+                Duty Segregation
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-forest/10 px-2 py-0.5 text-xs font-bold text-forest dark:bg-mint/10 dark:text-mint">
+                <ShieldCheck className="size-3" aria-hidden="true" />
+                <span>Strict Rule</span>
+              </span>
+            </div>
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
+                Two-Person
+              </span>
+            </div>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-              Two-Person
-            </span>
-          </div>
-          <p className="mt-2 text-xs text-stone border-t border-border/60 pt-2 dark:text-muted-foreground">
-            The maker who submits a request is barred by database trigger from acting as the checker.
-          </p>
-        </div>
+        </Card>
       </div>
 
       {/* 3. Segmented Navigation Tabs */}
@@ -378,23 +383,19 @@ export function ApprovalsView({
           {/* Toolbar */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative min-w-60 flex-1">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-stone dark:text-muted-foreground"
-                aria-hidden="true"
-              />
               <Input
                 id={searchInputId}
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search requests by reason, operation, or reference..."
-                className="pl-10"
+                leftIcon={<Search className="size-4" />}
               />
             </div>
 
             <div className="flex items-center gap-2">
               <Select value={actionFilter} onValueChange={(val) => setActionFilter(val ?? "all")}>
-                <SelectTrigger className="w-52">
+                <SelectTrigger size="sm" className="w-52">
                   <SelectValue placeholder="All Operations" />
                 </SelectTrigger>
                 <SelectContent>
@@ -412,12 +413,12 @@ export function ApprovalsView({
 
           {/* Requests Content */}
           {isLoading ? (
-            <div className="rounded-2xl border-[1.5px] border-border bg-paper p-12 text-center text-stone dark:bg-card dark:text-muted-foreground">
+            <div className="rounded-[12px] border-[1.5px] border-border bg-white p-12 text-center text-stone dark:bg-card dark:text-muted-foreground shadow-xs">
               <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-forest" />
               <span>Loading approval requests...</span>
             </div>
           ) : displayedRequests.length === 0 ? (
-            <div className="rounded-2xl border-[1.5px] border-border bg-paper p-12 text-center text-stone shadow-[3px_3px_0_var(--ink)] dark:bg-card dark:text-muted-foreground">
+            <div className="rounded-[12px] border-[1.5px] border-border bg-white p-12 text-center text-stone shadow-xs dark:bg-card dark:text-muted-foreground">
               <CheckSquare className="size-8 mx-auto mb-2 text-stone/50" />
               <p className="font-semibold text-charcoal dark:text-foreground">
                 {activeTab === "pending" ? "No pending approvals" : "No decision history found"}
@@ -440,7 +441,7 @@ export function ApprovalsView({
                 return (
                   <div
                     key={req.id}
-                    className="rounded-2xl border-[1.5px] border-border bg-paper p-5 shadow-[3px_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 dark:bg-card"
+                    className="rounded-[12px] border-[1.5px] border-border bg-white p-5 shadow-xs transition-all duration-150 hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none dark:bg-card dark:border-border dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)]"
                   >
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
                       <div className="flex flex-wrap items-center gap-2">
@@ -562,68 +563,63 @@ export function ApprovalsView({
 
       {/* TAB 3: THRESHOLD POLICIES */}
       {activeTab === "policies" && (
-        <div className="space-y-4">
-          <div className="overflow-hidden rounded-2xl border-[1.5px] border-border bg-paper shadow-[3px_3px_0_var(--ink)] dark:bg-card">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-border bg-stone/5 text-xs font-bold uppercase tracking-wider text-stone dark:bg-muted/30 dark:text-muted-foreground">
-                    <th className="py-3 px-4">Operation</th>
-                    <th className="py-3 px-4">Threshold Amount</th>
-                    <th className="py-3 px-4">Enforcement Status</th>
-                    <th className="py-3 px-4 text-center">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border text-sm">
-                  {policies.length === 0 ? (
-                    <tr>
-                      <td colSpan={4} className="py-12 text-center text-stone dark:text-muted-foreground">
-                        <p className="font-semibold">Default policies active</p>
-                        <p className="text-xs mt-1">Configure custom thresholds for manager approval intercepts.</p>
-                      </td>
-                    </tr>
-                  ) : (
-                    policies.map((policy) => (
-                      <tr key={policy.action_type} className="hover:bg-stone/5 dark:hover:bg-muted/20">
-                        <td className="py-3.5 px-4 font-semibold text-charcoal dark:text-foreground">
-                          {formatActionType(policy.action_type)}
-                        </td>
-                        <td className="py-3.5 px-4 font-mono font-bold text-charcoal dark:text-foreground">
-                          {policy.threshold_minor !== null && policy.threshold_minor !== undefined && policy.threshold_minor > 0
-                            ? formatMinorCurrency(policy.threshold_minor, "GHS")
-                            : "Always Required (₵0.00)"}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          {policy.enabled ? (
-                            <Badge variant="forest" className="text-xs font-bold">
-                              Enforced
-                            </Badge>
-                          ) : (
-                            <Badge variant="muted" className="text-xs font-bold">
-                              Disabled
-                            </Badge>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-4 text-center">
-                          {isManagerLike && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleOpenEditPolicy(policy)}
-                              className="h-7 text-xs font-bold hover:text-forest"
-                            >
-                              <span>Edit Rule</span>
-                            </Button>
-                          )}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+        <Card className="overflow-hidden p-0">
+          <Table className="w-full text-left">
+            <TableHeader>
+              <TableRow className="border-b border-border bg-stone/5 text-xs font-bold uppercase tracking-wider text-stone dark:bg-muted/30 dark:text-muted-foreground">
+                <TableHead className="py-3 px-6 font-bold text-stone dark:text-muted-foreground">Operation</TableHead>
+                <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Threshold Amount</TableHead>
+                <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Enforcement Status</TableHead>
+                <TableHead className="py-3 px-6 text-right font-bold text-stone dark:text-muted-foreground">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y divide-border text-sm">
+              {policies.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={4} className="py-12 text-center text-stone dark:text-muted-foreground">
+                    <p className="font-semibold text-charcoal dark:text-foreground">Default policies active</p>
+                    <p className="text-xs mt-1">Configure custom thresholds for manager approval intercepts.</p>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                policies.map((policy) => (
+                  <TableRow key={policy.action_type} className="hover:bg-stone/5 dark:hover:bg-muted/20">
+                    <TableCell className="py-3.5 px-6 font-semibold text-charcoal dark:text-foreground">
+                      {formatActionType(policy.action_type)}
+                    </TableCell>
+                    <TableCell className="py-3.5 px-4 font-mono font-bold text-charcoal dark:text-foreground">
+                      {policy.threshold_minor !== null && policy.threshold_minor !== undefined && policy.threshold_minor > 0
+                        ? formatMinorCurrency(policy.threshold_minor, "GHS")
+                        : "Always Required (₵0.00)"}
+                    </TableCell>
+                    <TableCell className="py-3.5 px-4">
+                      {policy.enabled ? (
+                        <Badge variant="forest" className="text-xs font-bold">
+                          Enforced
+                        </Badge>
+                      ) : (
+                        <Badge variant="muted" className="text-xs font-bold">
+                          Disabled
+                        </Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="py-3.5 px-6 text-right">
+                      {isManagerLike && (
+                        <Button
+                          variant="outline"
+                          size="xs"
+                          onClick={() => handleOpenEditPolicy(policy)}
+                        >
+                          Edit Rule
+                        </Button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </Card>
       )}
 
       {/* DIALOG 1: DECIDE APPROVAL REQUEST */}
@@ -680,7 +676,6 @@ export function ApprovalsView({
                 type="submit"
                 variant={decisionType === "granted" ? "forest" : "destructive"}
                 disabled={isDeciding}
-                className="shadow-[3px_3px_0_var(--ink)]"
               >
                 {isDeciding ? "Resolving..." : decisionType === "granted" ? "Confirm Approval" : "Confirm Rejection"}
               </Button>
@@ -757,7 +752,6 @@ export function ApprovalsView({
                 type="submit"
                 variant="forest"
                 disabled={isSavingPolicy}
-                className="shadow-[3px_3px_0_var(--ink)]"
               >
                 {isSavingPolicy ? "Saving..." : "Save Policy"}
               </Button>
@@ -838,7 +832,6 @@ export function ApprovalsView({
                 type="submit"
                 variant="forest"
                 disabled={isSubmittingNew}
-                className="shadow-[3px_3px_0_var(--ink)]"
               >
                 {isSubmittingNew ? "Submitting..." : "Submit Request"}
               </Button>

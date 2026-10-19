@@ -26,12 +26,13 @@ import {
   User,
   XCircle,
 } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { UserAvatar } from "@/components/dashboard/user-avatar";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -42,6 +43,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import {
   Select,
@@ -452,54 +454,58 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
     ),
   );
 
+  const tabs = [
+    { id: "profile", label: "General & Identity", icon: User },
+    { id: "security", label: "Password & 2FA", icon: Lock },
+    { id: "passkeys", label: "Passkeys (FIDO2)", icon: Fingerprint, count: passkeys.length },
+    { id: "sessions", label: "Active Sessions", icon: Laptop, count: sessions.length },
+    { id: "authorities", label: "Roles & Permissions", icon: Shield },
+  ] as const;
+
   return (
     <div className={cn("flex flex-col gap-6 w-full max-w-6xl mx-auto", className)}>
       {/* Header and User Hero Summary */}
-      <section className="card p-6 sm:p-8 bg-white dark:bg-card border-stone/20 dark:border-border relative overflow-hidden">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <div className="flex items-center gap-5">
+      <Card className="p-5 sm:p-8 relative overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6">
+          <div className="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
             <UserAvatar
               name={profile.name}
               seed={profile.id}
-              size={72}
-              className="ring-4 ring-forest/20 shadow-sm shrink-0"
+              size={64}
+              className="ring-4 ring-forest/20 shadow-sm shrink-0 size-14 sm:size-16"
             />
-            <div className="flex flex-col">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-charcoal dark:text-foreground">
+            <div className="flex flex-col min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <h1 className="font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold text-charcoal dark:text-foreground truncate">
                   {profile.name}
                 </h1>
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider",
-                    profile.status === "active"
-                      ? "bg-mint text-mint-ink"
-                      : "bg-danger/10 text-danger",
-                  )}
+                <Badge
+                  variant={profile.status === "active" ? "forest" : "destructive"}
+                  className="uppercase font-bold tracking-wider"
                 >
                   <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
                   {profile.status}
-                </span>
+                </Badge>
                 {profile.two_factor_enabled ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-forest/10 px-2.5 py-0.5 text-xs font-semibold text-forest dark:text-emerald-400">
+                  <Badge variant="forest" className="font-semibold">
                     <ShieldCheck className="size-3.5" aria-hidden="true" />
                     2FA Protected
-                  </span>
+                  </Badge>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
+                  <Badge variant="warning" className="font-semibold">
                     <ShieldAlert className="size-3.5" aria-hidden="true" />
                     Standard Security
-                  </span>
+                  </Badge>
                 )}
               </div>
 
-              <div className="mt-1.5 flex flex-wrap items-center gap-y-1 gap-x-4 text-xs sm:text-sm text-stone dark:text-muted-foreground">
+              <div className="mt-2 sm:mt-1.5 flex flex-wrap items-center gap-y-1.5 gap-x-4 text-xs sm:text-sm text-stone dark:text-muted-foreground">
                 {profile.email && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Mail className="size-3.5" aria-hidden="true" />
-                    {profile.email}
+                  <span className="inline-flex items-center gap-1.5 min-w-0">
+                    <Mail className="size-3.5 shrink-0" aria-hidden="true" />
+                    <span className="break-all">{profile.email}</span>
                     {profile.email_verified && (
-                      <span title="Verified email" className="inline-flex">
+                      <span title="Verified email" className="inline-flex shrink-0">
                         <CheckCircle2
                           className="size-3 text-forest dark:text-emerald-400"
                           aria-hidden="true"
@@ -509,140 +515,89 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   </span>
                 )}
                 {profile.phone && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Phone className="size-3.5" aria-hidden="true" />
-                    {profile.phone}
+                  <span className="inline-flex items-center gap-1.5 shrink-0">
+                    <Phone className="size-3.5 shrink-0" aria-hidden="true" />
+                    <span>{profile.phone}</span>
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="size-3.5" aria-hidden="true" />
-                  Joined {formatDate(profile.created_at)}
+                <span className="inline-flex items-center gap-1.5 shrink-0">
+                  <Calendar className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>Joined {formatDate(profile.created_at)}</span>
                 </span>
-              </div>
-
-              <div className="mt-2.5 flex items-center gap-2">
-                <span className="text-[11px] font-mono text-stone/80 dark:text-muted-foreground/80">
-                  ID: {profile.id}
+                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-stone/80 dark:text-muted-foreground/80 shrink-0">
+                  <span>Ref: #{profile.id.slice(0, 8).toUpperCase()}</span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={handleCopyId}
+                    title="Copy User ID"
+                    aria-label="Copy User ID"
+                    className="size-5 p-0 text-stone hover:text-charcoal dark:hover:text-foreground"
+                  >
+                    {copiedId ? (
+                      <Check className="size-3 text-forest" />
+                    ) : (
+                      <Copy className="size-3" />
+                    )}
+                  </Button>
                 </span>
-                <button
-                  type="button"
-                  onClick={handleCopyId}
-                  className="pressable text-stone hover:text-charcoal dark:hover:text-foreground inline-flex items-center gap-1 text-xs"
-                  aria-label="Copy User ID"
-                >
-                  {copiedId ? (
-                    <Check className="size-3 text-forest" />
-                  ) : (
-                    <Copy className="size-3" />
-                  )}
-                </button>
               </div>
             </div>
           </div>
 
           {onSignOut && (
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="btn btn-sm btn-outline text-danger border-danger/30 hover:bg-danger/10 self-start sm:self-auto shrink-0"
-            >
-              <LogOut className="size-4 mr-1.5" aria-hidden="true" />
-              Sign out
-            </button>
+            <div className="hidden sm:block shrink-0">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onSignOut}
+                className="text-danger border-danger/30 hover:bg-danger/10 hover:border-danger hover:text-danger"
+                icon={<LogOut className="size-4 mr-0.5" aria-hidden="true" />}
+              >
+                Sign out
+              </Button>
+            </div>
           )}
         </div>
-      </section>
+      </Card>
 
-      {/* Navigation Segmented Tabs - sitting directly on page background */}
-      <nav
-        aria-label="Profile navigation sections"
-        className="flex flex-wrap items-center gap-1.5 p-1 bg-stone/10 dark:bg-muted/60 rounded-2xl w-fit"
-      >
-        <button
-          type="button"
-          onClick={() => setActiveTab("profile")}
-          className={cn(
-            "pressable inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all",
-            activeTab === "profile"
-              ? "bg-white dark:bg-card text-charcoal dark:text-foreground shadow-xs"
-              : "text-stone dark:text-muted-foreground hover:text-charcoal dark:hover:text-foreground",
-          )}
-        >
-          <User className="size-4" aria-hidden="true" />
-          General & Identity
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("security")}
-          className={cn(
-            "pressable inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all",
-            activeTab === "security"
-              ? "bg-white dark:bg-card text-charcoal dark:text-foreground shadow-xs"
-              : "text-stone dark:text-muted-foreground hover:text-charcoal dark:hover:text-foreground",
-          )}
-        >
-          <Lock className="size-4" aria-hidden="true" />
-          Password & 2FA
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("passkeys")}
-          className={cn(
-            "pressable inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all",
-            activeTab === "passkeys"
-              ? "bg-white dark:bg-card text-charcoal dark:text-foreground shadow-xs"
-              : "text-stone dark:text-muted-foreground hover:text-charcoal dark:hover:text-foreground",
-          )}
-        >
-          <Fingerprint className="size-4" aria-hidden="true" />
-          Passkeys (FIDO2)
-          {passkeys.length > 0 && (
-            <span className="rounded-full bg-forest/15 px-1.5 py-0.2 text-[10px] font-bold text-forest dark:text-emerald-400">
-              {passkeys.length}
-            </span>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("sessions")}
-          className={cn(
-            "pressable inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all",
-            activeTab === "sessions"
-              ? "bg-white dark:bg-card text-charcoal dark:text-foreground shadow-xs"
-              : "text-stone dark:text-muted-foreground hover:text-charcoal dark:hover:text-foreground",
-          )}
-        >
-          <Laptop className="size-4" aria-hidden="true" />
-          Active Sessions
-          {sessions.length > 0 && (
-            <span className="rounded-full bg-stone/20 px-1.5 py-0.2 text-[10px] font-bold text-charcoal dark:text-foreground">
-              {sessions.length}
-            </span>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("authorities")}
-          className={cn(
-            "pressable inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all",
-            activeTab === "authorities"
-              ? "bg-white dark:bg-card text-charcoal dark:text-foreground shadow-xs"
-              : "text-stone dark:text-muted-foreground hover:text-charcoal dark:hover:text-foreground",
-          )}
-        >
-          <Shield className="size-4" aria-hidden="true" />
-          Roles & Permissions
-        </button>
-      </nav>
+      {/* Tabs navigation */}
+      <div className="ptabs w-fit max-w-full self-start overflow-x-auto">
+        {tabs.map((tab) => {
+          const active = activeTab === tab.id;
+          const Icon = tab.icon;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id as TProfileTab)}
+              className={cn(active && "on")}
+            >
+              <Icon className={cn("size-3.5", active ? "text-accent" : "text-muted")} />
+              <span>{tab.label}</span>
+              {"count" in tab && typeof tab.count === "number" && tab.count > 0 && (
+                <span
+                  className={cn(
+                    "ml-1 rounded-full px-1.5 py-0.2 text-[10px] font-bold",
+                    active
+                      ? "bg-forest/15 text-forest dark:bg-mint/20 dark:text-mint"
+                      : "bg-stone/20 text-charcoal dark:bg-muted dark:text-foreground",
+                  )}
+                >
+                  {tab.count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
 
       {/* Tab 1: Profile & Identity */}
       {activeTab === "profile" && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <section className="card p-6 bg-white dark:bg-card border-stone/20 dark:border-border lg:col-span-2">
+          <Card className="p-6 lg:col-span-2">
             <h2 className="font-heading text-lg font-bold text-charcoal dark:text-foreground mb-1">
               Personal Information
             </h2>
@@ -651,89 +606,67 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
             </p>
 
             <form onSubmit={handleProfileSubmit} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="profile-name"
-                  className="block text-sm font-semibold text-charcoal dark:text-foreground mb-1"
-                >
+              <div className="space-y-1.5">
+                <Label htmlFor="profile-name">
                   Full Name
-                </label>
-                <input
+                </Label>
+                <Input
                   id="profile-name"
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="input w-full rounded-xl"
                   placeholder="e.g. Kwame Mensah"
                   required
                 />
               </div>
 
-              <div>
-                <label
-                  htmlFor="profile-email"
-                  className="block text-sm font-semibold text-charcoal dark:text-foreground mb-1"
-                >
+              <div className="space-y-1.5">
+                <Label htmlFor="profile-email">
                   Email Address
-                </label>
-                <input
+                </Label>
+                <Input
                   id="profile-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="input w-full rounded-xl"
                   placeholder="name@business.com"
                   required
                 />
-                <p className="mt-1 text-xs text-stone dark:text-muted-foreground">
+                <p className="text-xs text-stone dark:text-muted-foreground">
                   Used for password resets, compliance filings, and security notifications.
                 </p>
               </div>
 
-              <div>
-                <label
-                  htmlFor="profile-phone"
-                  className="block text-sm font-semibold text-charcoal dark:text-foreground mb-1"
-                >
+              <div className="space-y-1.5">
+                <Label htmlFor="profile-phone">
                   Phone Number
-                </label>
-                <input
+                </Label>
+                <Input
                   id="profile-phone"
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="input w-full rounded-xl"
                   placeholder="+233 24 000 0000"
                 />
-                <p className="mt-1 text-xs text-stone dark:text-muted-foreground">
+                <p className="text-xs text-stone dark:text-muted-foreground">
                   International format with country code (e.g. +233 for Ghana).
                 </p>
               </div>
 
               <div className="pt-4 flex justify-end">
-                <button
+                <Button
                   type="submit"
-                  disabled={isSavingProfile}
-                  className="btn btn-primary inline-flex items-center gap-2 shadow-[2px_2px_0_var(--color-charcoal,#10251b)]"
+                  loading={isSavingProfile}
+                  icon={<Check className="size-4" aria-hidden="true" />}
                 >
-                  {isSavingProfile ? (
-                    <>
-                      <RefreshCw className="size-4 animate-spin" aria-hidden="true" />
-                      Saving changes...
-                    </>
-                  ) : (
-                    <>
-                      <Check className="size-4" aria-hidden="true" />
-                      Save Details
-                    </>
-                  )}
-                </button>
+                  Save Details
+                </Button>
               </div>
             </form>
-          </section>
+          </Card>
 
           {/* Account Summary Card */}
-          <aside className="card p-6 bg-sand/30 dark:bg-muted/40 border-stone/20 dark:border-border h-fit space-y-4">
+          <Card className="p-6 bg-sand/30 dark:bg-muted/40 h-fit space-y-4">
             <h3 className="font-heading text-base font-bold text-charcoal dark:text-foreground">
               Account Overview
             </h3>
@@ -774,7 +707,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                 </span>
               </div>
             </div>
-          </aside>
+          </Card>
         </div>
       )}
 
@@ -783,7 +716,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
             {/* Change Password Card */}
-            <section className="card p-6 bg-white dark:bg-card border-stone/20 dark:border-border">
+            <Card className="p-6">
               <h2 className="font-heading text-lg font-bold text-charcoal dark:text-foreground mb-1">
                 Change Password
               </h2>
@@ -792,13 +725,10 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
               </p>
 
               <form onSubmit={handlePasswordSubmit} className="space-y-4">
-                <div>
-                  <label
-                    htmlFor="current-password"
-                    className="block text-sm font-semibold text-charcoal dark:text-foreground mb-1"
-                  >
+                <div className="space-y-1.5">
+                  <Label htmlFor="current-password">
                     Current Password
-                  </label>
+                  </Label>
                   <PasswordInput
                     id="current-password"
                     value={currentPassword}
@@ -809,13 +739,10 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   />
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="new-password"
-                    className="block text-sm font-semibold text-charcoal dark:text-foreground mb-1"
-                  >
+                <div className="space-y-1.5">
+                  <Label htmlFor="new-password">
                     New Password
-                  </label>
+                  </Label>
                   <PasswordInput
                     id="new-password"
                     value={newPassword}
@@ -826,13 +753,10 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   />
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="confirm-password"
-                    className="block text-sm font-semibold text-charcoal dark:text-foreground mb-1"
-                  >
+                <div className="space-y-1.5">
+                  <Label htmlFor="confirm-password">
                     Confirm New Password
-                  </label>
+                  </Label>
                   <PasswordInput
                     id="confirm-password"
                     value={confirmPassword}
@@ -844,29 +768,20 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                 </div>
 
                 <div className="pt-4 flex justify-end">
-                  <button
+                  <Button
                     type="submit"
+                    loading={isChangingPassword}
                     disabled={isChangingPassword || !currentPassword || !newPassword}
-                    className="btn btn-primary inline-flex items-center gap-2 shadow-[2px_2px_0_var(--color-charcoal,#10251b)]"
+                    icon={<KeyRound className="size-4" aria-hidden="true" />}
                   >
-                    {isChangingPassword ? (
-                      <>
-                        <RefreshCw className="size-4 animate-spin" aria-hidden="true" />
-                        Updating password...
-                      </>
-                    ) : (
-                      <>
-                        <KeyRound className="size-4" aria-hidden="true" />
-                        Update Password
-                      </>
-                    )}
-                  </button>
+                    Update Password
+                  </Button>
                 </div>
               </form>
-            </section>
+            </Card>
 
             {/* Authenticator App (TOTP) Card */}
-            <section className="card p-6 bg-white dark:bg-card border-stone/20 dark:border-border">
+            <Card className="p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-4">
                   <div className="size-11 rounded-2xl bg-forest/10 flex items-center justify-center text-forest dark:text-emerald-400 shrink-0 mt-0.5">
@@ -879,21 +794,21 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                       </h3>
                       {profile.two_factor_enabled ? (
                         <>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-mint text-mint-ink px-2.5 py-0.5 text-xs font-bold">
+                          <Badge variant="forest" className="font-bold">
                             <Check className="size-3" />
                             Active
-                          </span>
+                          </Badge>
                           {activeProviderDisplay && (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-sand/60 dark:bg-muted text-charcoal dark:text-foreground px-2.5 py-0.5 text-xs font-semibold border border-stone/20 dark:border-border">
+                            <Badge variant="outline" className="font-semibold">
                               <Smartphone className="size-3 text-forest dark:text-emerald-400" />
                               {activeProviderDisplay}
-                            </span>
+                            </Badge>
                           )}
                         </>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 px-2.5 py-0.5 text-xs font-semibold">
+                        <Badge variant="warning" className="font-semibold">
                           Not configured
-                        </span>
+                        </Badge>
                       )}
                     </div>
                     <p className="text-xs text-stone dark:text-muted-foreground mt-1 max-w-xl leading-relaxed">
@@ -911,8 +826,8 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                         variant="outline"
                         size="sm"
                         onClick={handleOpenSetupModal}
+                        icon={<RefreshCw className="size-3.5 mr-0.5" />}
                       >
-                        <RefreshCw className="size-3.5 mr-1.5" />
                         Reconfigure
                       </Button>
                       <Button
@@ -920,7 +835,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                         variant="outline"
                         size="sm"
                         onClick={() => setIsDisableTwoFactorModalOpen(true)}
-                        className="text-danger border-danger/30 hover:bg-danger/10"
+                        className="text-danger border-danger/30 hover:bg-danger/10 hover:border-danger hover:text-danger"
                       >
                         Turn off 2FA
                       </Button>
@@ -931,17 +846,17 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                       variant="forest"
                       size="sm"
                       onClick={handleOpenSetupModal}
+                      icon={<ShieldCheck className="size-3.5 mr-0.5" />}
                     >
-                      <ShieldCheck className="size-3.5 mr-1.5" />
                       Set up Authenticator
                     </Button>
                   )}
                 </div>
               </div>
-            </section>
+            </Card>
 
             {/* Backup Recovery Codes Card */}
-            <section className="card p-6 bg-white dark:bg-card border-stone/20 dark:border-border">
+            <Card className="p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                 <div className="flex items-center gap-3">
                   <div className="size-10 rounded-xl bg-forest/10 flex items-center justify-center text-forest dark:text-emerald-400">
@@ -1075,21 +990,23 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                           </div>
 
                           {revealRecoveryCodes ? (
-                            <button
+                            <Button
                               type="button"
+                              variant="ghost"
+                              size="icon-xs"
                               onClick={() => handleCopySingleCode(code, idx)}
                               title={`Copy code #${idx + 1}`}
                               aria-label={`Copy code #${idx + 1}`}
-                              className="pressable p-1.5 rounded-lg text-stone/70 dark:text-muted-foreground hover:text-forest dark:hover:text-emerald-400 hover:bg-forest/10 dark:hover:bg-emerald-950/40 transition-colors shrink-0 ml-2"
+                              className="size-7 p-0 text-stone hover:text-forest dark:hover:text-emerald-400 shrink-0 ml-2"
                             >
                               {copiedSingleIndex === idx ? (
                                 <Check className="size-3.5 text-forest dark:text-emerald-400" />
                               ) : (
                                 <Copy className="size-3.5" />
                               )}
-                            </button>
+                            </Button>
                           ) : (
-                            <span className="size-6 shrink-0" />
+                            <span className="size-7 shrink-0" />
                           )}
                         </div>
                       ))}
@@ -1108,11 +1025,11 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   </div>
                 </div>
               )}
-            </section>
+            </Card>
           </div>
 
           {/* Security Status Overview */}
-          <aside className="card p-6 bg-sand/30 dark:bg-muted/40 border-stone/20 dark:border-border h-fit space-y-4">
+          <Card className="p-6 bg-sand/30 dark:bg-muted/40 h-fit space-y-4">
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-xl bg-forest/10 flex items-center justify-center text-forest dark:text-emerald-400">
                 <ShieldCheck className="size-5" />
@@ -1161,7 +1078,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                 </span>
               </div>
             </div>
-          </aside>
+          </Card>
         </div>
       )}
 
@@ -1178,18 +1095,17 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
               </p>
             </div>
 
-            <button
+            <Button
               type="button"
               onClick={() => setIsPasskeyModalOpen(true)}
-              className="btn btn-primary inline-flex items-center gap-2 shadow-[2px_2px_0_var(--color-charcoal,#10251b)] shrink-0"
+              icon={<Plus className="size-4" aria-hidden="true" />}
             >
-              <Plus className="size-4" aria-hidden="true" />
               Enroll Passkey
-            </button>
+            </Button>
           </div>
 
           {/* Passkey list card */}
-          <section className="card overflow-hidden bg-white dark:bg-card border-stone/20 dark:border-border">
+          <Card className="overflow-hidden">
             {passkeys.length === 0 ? (
               <div className="p-8 text-center space-y-3">
                 <div className="size-12 rounded-full bg-forest/10 text-forest mx-auto flex items-center justify-center">
@@ -1202,14 +1118,16 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   Enrolling a passkey allows you to sign in with your fingerprint, face, or security key
                   with cryptographic phishing resistance.
                 </p>
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => setIsPasskeyModalOpen(true)}
-                  className="btn btn-outline btn-sm inline-flex items-center gap-1.5 mt-2"
+                  className="mt-2"
+                  icon={<Plus className="size-4" />}
                 >
-                  <Plus className="size-4" />
                   Add your first passkey
-                </button>
+                </Button>
               </div>
             ) : (
               <ul className="divide-y divide-stone/15 dark:divide-border" role="list">
@@ -1234,8 +1152,10 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                       </div>
                     </div>
 
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon-sm"
                       disabled={isDeletingPasskey}
                       onClick={() => {
                         if (
@@ -1246,16 +1166,16 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                           void onDeletePasskey(passkey.id);
                         }
                       }}
-                      className="pressable p-2 rounded-lg text-stone hover:text-danger hover:bg-danger/10 transition-colors"
+                      className="text-stone hover:text-danger hover:bg-danger/10"
                       aria-label={`Delete passkey ${passkey.name}`}
                     >
                       <Trash2 className="size-4.5" />
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>
             )}
-          </section>
+          </Card>
         </div>
       )}
 
@@ -1273,20 +1193,22 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
             </div>
 
             {sessions.filter((s) => !s.current).length > 0 && (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 disabled={isRevokingAllSessions}
                 onClick={() => setIsRevokeOthersModalOpen(true)}
-                className="btn btn-outline btn-sm text-danger border-danger/30 hover:bg-danger/10 inline-flex items-center gap-1.5 shrink-0"
+                className="text-danger border-danger/30 hover:bg-danger/10 hover:border-danger hover:text-danger shrink-0"
+                icon={<LogOut className="size-4" aria-hidden="true" />}
               >
-                <LogOut className="size-4" aria-hidden="true" />
                 Revoke All Other Sessions
-              </button>
+              </Button>
             )}
           </div>
 
           {/* Session Cards */}
-          <section className="card overflow-hidden bg-white dark:bg-card border-stone/20 dark:border-border">
+          <Card className="overflow-hidden">
             <ul className="divide-y divide-stone/15 dark:divide-border" role="list">
               {sessions.map((session) => (
                 <li
@@ -1308,10 +1230,10 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                           {session.name || "Web Browser Session"}
                         </p>
                         {session.current && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-mint px-2 py-0.5 text-[10px] font-bold text-mint-ink">
+                          <Badge variant="forest" className="text-[10px] font-bold">
                             <span className="size-1.5 rounded-full bg-forest animate-pulse" />
                             Current Session
-                          </span>
+                          </Badge>
                         )}
                       </div>
 
@@ -1324,23 +1246,25 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   </div>
 
                   {!session.current && (
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="sm"
                       disabled={isRevokingSession}
                       onClick={() => {
                         if (confirm("Revoke this session? This device will be signed out immediately.")) {
                           void onRevokeSession(session.id);
                         }
                       }}
-                      className="btn btn-ghost btn-sm text-danger hover:bg-danger/10"
+                      className="text-danger hover:bg-danger/10 hover:text-danger"
                     >
                       Revoke
-                    </button>
+                    </Button>
                   )}
                 </li>
               ))}
             </ul>
-          </section>
+          </Card>
         </div>
       )}
 
@@ -1357,17 +1281,18 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
               </p>
             </div>
 
-            <Link
+            <ButtonLink
               href={ROUTES.PERMISSIONS}
-              className="btn btn-outline btn-sm inline-flex items-center gap-1.5 shrink-0"
+              variant="outline"
+              size="sm"
+              icon={<ShieldCheck className="size-4" />}
             >
-              <ShieldCheck className="size-4" />
               View Full Matrix
-            </Link>
+            </ButtonLink>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <section className="card p-5 bg-white dark:bg-card border-stone/20 dark:border-border">
+            <Card className="p-5">
               <h3 className="font-heading text-sm font-bold text-charcoal dark:text-foreground mb-3 flex items-center gap-2">
                 <Shield className="size-4 text-forest" />
                 Assigned Roles
@@ -1376,21 +1301,22 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
               <div className="flex flex-wrap gap-2">
                 {userRoles.length > 0 ? (
                   userRoles.map((role) => (
-                    <span
+                    <Badge
                       key={role}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-forest/10 px-3 py-1 text-xs font-bold text-forest dark:text-emerald-400 capitalize border border-forest/20"
+                      variant="forest"
+                      className="capitalize"
                     >
                       <Check className="size-3" />
                       {role.replace(/_/g, " ")}
-                    </span>
+                    </Badge>
                   ))
                 ) : (
                   <span className="text-xs text-stone">No direct roles assigned.</span>
                 )}
               </div>
-            </section>
+            </Card>
 
-            <section className="card p-5 bg-white dark:bg-card border-stone/20 dark:border-border">
+            <Card className="p-5">
               <h3 className="font-heading text-sm font-bold text-charcoal dark:text-foreground mb-3 flex items-center gap-2">
                 <Lock className="size-4 text-forest" />
                 Active Scoping Boundary
@@ -1406,11 +1332,11 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   <span className="font-semibold text-charcoal dark:text-foreground">All Branches (Global)</span>
                 </div>
               </div>
-            </section>
+            </Card>
           </div>
 
           {/* Granular Authorities List */}
-          <section className="card overflow-hidden bg-white dark:bg-card border-stone/20 dark:border-border">
+          <Card className="overflow-hidden">
             <div className="px-5 py-4 border-b border-stone/15 dark:border-border flex items-center justify-between">
               <h3 className="font-heading text-sm font-bold text-charcoal dark:text-foreground">
                 Granted Permissions &amp; Roles
@@ -1430,25 +1356,29 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                     <span className="font-bold text-sm text-charcoal dark:text-foreground capitalize">
                       {auth.role.replace(/_/g, " ")} Scope
                     </span>
-                    <span className="text-xs font-mono bg-stone/10 px-2 py-0.5 rounded text-stone">
+                    <Badge
+                      variant="outline"
+                      className="font-mono text-xs font-semibold text-charcoal dark:text-foreground bg-card border-stone/30 dark:border-border shadow-2xs"
+                    >
                       Branch: {auth.scope?.branch_id ?? "All Branches"}
-                    </span>
+                    </Badge>
                   </div>
 
                   <div className="flex flex-wrap gap-1.5">
                     {auth.permissions?.map((perm) => (
-                      <span
+                      <Badge
                         key={perm}
-                        className="rounded-md bg-white dark:bg-card px-2 py-0.5 font-mono text-[11px] text-charcoal dark:text-foreground border border-stone/15 dark:border-border"
+                        variant="outline"
+                        className="font-mono text-[11px]"
                       >
                         {perm}
-                      </span>
+                      </Badge>
                     ))}
                   </div>
                 </div>
               ))}
             </div>
-          </section>
+          </Card>
         </div>
       )}
 
@@ -1469,13 +1399,10 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
           </DialogHeader>
 
           <form onSubmit={handleCreatePasskey} className="space-y-4 my-2">
-            <div>
-              <label
-                htmlFor="passkey-name-input"
-                className="block text-sm font-bold text-charcoal dark:text-foreground mb-1.5"
-              >
+            <div className="space-y-1.5">
+              <Label htmlFor="passkey-name-input">
                 Passkey Device Name
-              </label>
+              </Label>
               <Input
                 id="passkey-name-input"
                 type="text"
@@ -1627,14 +1554,16 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                       <span className="text-stone dark:text-muted-foreground font-medium">
                         Can&apos;t scan? Enter key manually:
                       </span>
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="xs"
                         onClick={handleCopySecret}
-                        className="pressable inline-flex items-center gap-1 font-semibold text-forest dark:text-emerald-400 hover:underline"
+                        className="h-auto p-0 font-semibold text-forest dark:text-emerald-400 hover:underline hover:bg-transparent"
                       >
                         {copiedSecret ? <Check className="size-3" /> : <Copy className="size-3" />}
                         {copiedSecret ? "Copied" : "Copy key"}
-                      </button>
+                      </Button>
                     </div>
                     <div className="font-mono text-xs font-bold text-charcoal dark:text-foreground tracking-widest break-all select-all bg-sand/40 dark:bg-muted/50 py-1 px-2 rounded text-center">
                       {totpSetupData.secret.match(/.{1,4}/g)?.join(" ") ?? totpSetupData.secret}
@@ -1689,13 +1618,13 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
 
             {/* Step 4: Verification Code Input */}
             <form onSubmit={handleConfirmTwoFactor} className="space-y-2.5 pt-1">
-              <div>
-                <label
+              <div className="space-y-1">
+                <Label
                   htmlFor="totp-confirm-code"
-                  className="block text-xs font-semibold text-charcoal dark:text-foreground mb-1"
+                  className="text-xs font-semibold"
                 >
                   Enter the 6-digit code shown in your app:
-                </label>
+                </Label>
                 <Input
                   id="totp-confirm-code"
                   type="text"

@@ -1,11 +1,12 @@
 "use client";
 
-import { Suspense, useMemo } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
 import {
   DashboardHome,
+  DashboardHomeSkeleton,
   type ILowStockItem,
   type ISetupTask,
   type ITodaySummary,
@@ -81,7 +82,7 @@ function greetingFor(hour: number): string {
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<DashboardHomeSkeleton />}>
       <DashboardPageContent />
     </Suspense>
   );
@@ -126,16 +127,43 @@ function DashboardPageContent() {
   }, [lowStockQuery.data]);
 
   const todaySummary: ITodaySummary = useMemo(() => {
-    const records = dailySalesQuery.data;
-    if (!records || records.length === 0) return EMPTY_TODAY;
-    const latest = records[records.length - 1];
+    const response = dailySalesQuery.data;
+    if (!response) return EMPTY_TODAY;
+    const items = Array.isArray(response) ? response : response.data || [];
+    if (items.length === 0) {
+      if ("total_sales_minor" in response) {
+        return {
+          salesMinor: response.total_sales_minor || 0,
+          orders: response.total_orders || 0,
+          cashMinor: response.cash_minor || 0,
+          momoMinor: response.momo_minor || 0,
+        };
+      }
+      return EMPTY_TODAY;
+    }
+    const latest = items[items.length - 1];
     return {
-      salesMinor: latest.gross_sales_minor ?? 0,
-      orders: latest.sales_count ?? 0,
-      cashMinor: latest.cash_minor ?? 0,
-      momoMinor: latest.momo_minor ?? 0,
+      salesMinor: (latest as any).total_minor ?? latest.gross_sales_minor ?? 0,
+      orders: (latest as any).orders ?? latest.sales_count ?? 0,
+      cashMinor: (latest as any).cash_minor ?? 0,
+      momoMinor: (latest as any).momo_minor ?? 0,
     };
   }, [dailySalesQuery.data]);
+
+  const hasSalesActivity = useMemo(() => {
+    if (todaySummary.salesMinor > 0 || todaySummary.orders > 0) return true;
+    const response = dailySalesQuery.data;
+    if (!response) return false;
+    if ("total_sales_minor" in response && (response.total_sales_minor > 0 || response.total_orders > 0)) {
+      return true;
+    }
+    const items = Array.isArray(response) ? response : response.data || [];
+    return items.some(
+      (r) =>
+        ((r as any).total_minor ?? r.gross_sales_minor ?? 0) > 0 ||
+        ((r as any).orders ?? r.sales_count ?? 0) > 0
+    );
+  }, [todaySummary, dailySalesQuery.data]);
 
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const firstName = profile.data?.name.trim().split(/\s+/)[0] || "there";
@@ -150,40 +178,56 @@ function DashboardPageContent() {
   const toggleTaskMutation = useToggleChecklistTaskMutation();
   const updateChecklistMutation = useUpdateChecklistMutation();
 
-  // Local fallback storage per business and branch for offline tolerance
+  // Local fallback storage per business and branch for offline tolerance & instant synchronous hydration
   const checklistStorageKey = `sk_checklist_${businessId ?? "default"}_${branchId ?? "default"}`;
+  const businessChecklistStorageKey = `sk_checklist_${businessId ?? "default"}`;
   const [localCompletedTaskIds, setLocalCompletedTaskIds] = useLocalStorage<string[]>(
     checklistStorageKey,
     [],
   );
+  const [businessCompletedTaskIds, setBusinessCompletedTaskIds] = useLocalStorage<string[]>(
+    businessChecklistStorageKey,
+    [],
+  );
 
   const modeStorageKey = `sk_dash_mode_${businessId ?? "default"}_${branchId ?? "default"}`;
+  const businessModeStorageKey = `sk_dash_mode_${businessId ?? "default"}`;
   const [localPersistedMode, setLocalPersistedMode] = useLocalStorage<"fresh" | "active" | null>(
     modeStorageKey,
     null,
   );
+  const [businessPersistedMode, setBusinessPersistedMode] = useLocalStorage<"fresh" | "active" | null>(
+    businessModeStorageKey,
+    null,
+  );
 
   const completedTaskIds = useMemo(() => {
-    if (checklistQuery.data?.completed_tasks) {
+    if (checklistQuery.data?.completed_tasks && checklistQuery.data.completed_tasks.length > 0) {
       return checklistQuery.data.completed_tasks;
     }
-    return localCompletedTaskIds ?? [];
-  }, [checklistQuery.data?.completed_tasks, localCompletedTaskIds]);
+    if (localCompletedTaskIds && localCompletedTaskIds.length > 0) {
+      return localCompletedTaskIds;
+    }
+    return businessCompletedTaskIds ?? [];
+  }, [checklistQuery.data?.completed_tasks, localCompletedTaskIds, businessCompletedTaskIds]);
 
   const persistedMode = useMemo(() => {
     if (checklistQuery.data?.view_mode && checklistQuery.data.view_mode !== "auto") {
       return checklistQuery.data.view_mode;
     }
-    return localPersistedMode;
-  }, [checklistQuery.data?.view_mode, localPersistedMode]);
+    if (localPersistedMode !== null) {
+      return localPersistedMode;
+    }
+    return businessPersistedMode;
+  }, [checklistQuery.data?.view_mode, localPersistedMode, businessPersistedMode]);
 
   // Compute tasks with active completion status & dependency locking
   const tasks: ISetupTask[] = useMemo(() => {
     const doneSet = new Set(completedTaskIds ?? []);
     return SETUP_TASKS_CONFIG.map((task) => {
-      const isDone = doneSet.has(task.id);
+      const isDone = doneSet.has(task.id) || (task.id === "first_sale" && hasSalesActivity);
       const prerequisiteId = "dependsOn" in task ? task.dependsOn : undefined;
-      const isPrerequisiteMet = !prerequisiteId || doneSet.has(prerequisiteId);
+      const isPrerequisiteMet = !prerequisiteId || doneSet.has(prerequisiteId) || (prerequisiteId === "add_product" && hasSalesActivity);
       const isLocked = !isDone && !isPrerequisiteMet;
 
       const prerequisiteTask = prerequisiteId
@@ -204,14 +248,41 @@ function DashboardPageContent() {
             : undefined,
       };
     });
-  }, [completedTaskIds]);
+  }, [completedTaskIds, hasSalesActivity]);
 
   const allTasksDone = tasks.length > 0 && tasks.every((t) => t.done);
+
+  // Sync server checklist tasks into local storage so next visits resolve synchronously
+  useEffect(() => {
+    if (checklistQuery.data?.completed_tasks && checklistQuery.data.completed_tasks.length > 0) {
+      setLocalCompletedTaskIds(checklistQuery.data.completed_tasks);
+      setBusinessCompletedTaskIds(checklistQuery.data.completed_tasks);
+    }
+  }, [checklistQuery.data?.completed_tasks, setLocalCompletedTaskIds, setBusinessCompletedTaskIds]);
+
+  // Sync active view mode into local storage when checklist is completed or store has sales
+  useEffect(() => {
+    if (checklistQuery.data?.view_mode && checklistQuery.data.view_mode !== "auto") {
+      setLocalPersistedMode(checklistQuery.data.view_mode);
+      setBusinessPersistedMode(checklistQuery.data.view_mode);
+    } else if (allTasksDone || hasSalesActivity) {
+      setLocalPersistedMode("active");
+      setBusinessPersistedMode("active");
+    }
+  }, [checklistQuery.data?.view_mode, allTasksDone, hasSalesActivity, setLocalPersistedMode, setBusinessPersistedMode]);
+
+  // Zero Gate FOUC: While evaluating whether this store is fresh or active,
+  // never flash the checklist before gate criteria and queries are resolved.
+  const isResolving =
+    !urlView &&
+    persistedMode === null &&
+    !hasSalesActivity &&
+    (checklistQuery.isLoading || (dailySalesQuery.isLoading && !dailySalesQuery.data));
 
   // Determine if Screen 1 (fresh onboarding) or Screen 2 (active analytics) is shown:
   // 1. URL search parameter (?view=fresh or ?view=active) takes top precedence
   // 2. User's explicit manual view choice in localStorage takes second precedence
-  // 3. Otherwise: if all checklist tasks are done, show active; otherwise show fresh!
+  // 3. Otherwise: if all checklist tasks are done or store has sales, show active; otherwise show fresh!
   const isFresh =
     urlView === "fresh"
       ? true
@@ -221,7 +292,7 @@ function DashboardPageContent() {
           ? true
           : persistedMode === "active"
             ? false
-            : !allTasksDone;
+            : !allTasksDone && !hasSalesActivity;
 
   const handleToggleTaskDone = (taskId: string) => {
     const targetTask = tasks.find((t) => t.id === taskId);
@@ -236,6 +307,7 @@ function DashboardPageContent() {
       : [...completedTaskIds, taskId];
 
     setLocalCompletedTaskIds(next);
+    setBusinessCompletedTaskIds(next);
 
     if (businessId) {
       toggleTaskMutation.mutate({
@@ -250,6 +322,7 @@ function DashboardPageContent() {
     if (!isAlreadyDone && next.length === SETUP_TASKS_CONFIG.length) {
       toast.success("All setup tasks complete! Welcome to your sales dashboard.");
       setLocalPersistedMode("active");
+      setBusinessPersistedMode("active");
       if (businessId) {
         updateChecklistMutation.mutate({
           businessId,
@@ -265,6 +338,7 @@ function DashboardPageContent() {
 
   const handleToggleViewMode = (mode: "fresh" | "active") => {
     setLocalPersistedMode(mode);
+    setBusinessPersistedMode(mode);
     if (businessId) {
       updateChecklistMutation.mutate({
         businessId,
@@ -318,6 +392,7 @@ function DashboardPageContent() {
 
   return (
     <DashboardHome
+      isLoading={isResolving}
       firstName={firstName}
       greeting={greetingFor(now.getHours())}
       dateLabel={formatDate(now.toISOString())}

@@ -48,13 +48,31 @@ export interface IBatchItem {
   status: "expired" | "expiring_soon" | "sell_first" | "good";
 }
 
+export type TStockAdjustmentReason =
+  | "adjustment"
+  | "damage"
+  | "expiry"
+  | "count"
+  | "receipt"
+  | "sale"
+  | "return";
+
+export interface IAdjustStockItem {
+  product_id: string;
+  quantity_delta: number;
+  batch_id?: string | null;
+  reason?: TStockAdjustmentReason;
+  note?: string | null;
+}
+
 export interface IAdjustStockRequest {
   branch_id: string;
-  product_id: string;
+  product_id?: string;
   batch_id?: string | null;
-  quantity_delta: number;
-  reason: string;
+  quantity_delta?: number;
+  reason?: TStockAdjustmentReason;
   note?: string | null;
+  items?: IAdjustStockItem[];
 }
 
 export interface IReceiveBatchRequest {
@@ -80,7 +98,16 @@ export interface ITransferStockRequest {
   note?: string | null;
 }
 
-export type TLocationKind = "branch_store" | "warehouse" | "sub_location" | "quarantine";
+export type TLocationKind =
+  | "branch_store"
+  | "warehouse"
+  | "distribution_center"
+  | "quarantine"
+  | "backroom"
+  | "sub_location"
+  | "transit"
+  | "consignment"
+  | "damaged";
 
 export interface IStockLocation {
   id: string;
@@ -140,16 +167,19 @@ export interface IStockTransfer {
   updated_at?: string;
 }
 
+export interface ICreateStockTransferOrderLine {
+  product_id: string;
+  batch_id: string;
+  quantity: number;
+}
+
 export interface ICreateStockTransferOrderRequest {
   source_location_id: string;
   destination_location_id: string;
-  note?: string | null;
-  instant?: boolean;
-  items: Array<{
-    product_id: string;
-    batch_id: string;
-    quantity: number;
-  }>;
+  notes?: string | null;
+  auto_dispatch?: boolean;
+  single_step?: boolean;
+  lines: ICreateStockTransferOrderLine[];
 }
 
 export interface IReceiveStockTransferRequest {

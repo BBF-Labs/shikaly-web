@@ -52,12 +52,26 @@ export interface StockTransfersViewProps {
   role?: TMembershipRole;
   transfers?: IStockTransfer[];
   locations?: IStockLocation[];
-  items?: { id: string; name: string; barcode?: string; onHand?: number; batchId?: string }[];
+  items?: { id: string; productId?: string; name: string; barcode?: string; onHand?: number; batchId?: string }[];
   isLoading?: boolean;
   onCreateTransfer?: (data: ICreateStockTransferOrderRequest) => Promise<unknown>;
   onDispatchTransfer?: (transferId: string) => Promise<unknown>;
   onReceiveTransfer?: (transferId: string, body?: IReceiveStockTransferRequest) => Promise<unknown>;
   onCancelTransfer?: (transferId: string, reason?: string) => Promise<unknown>;
+}
+
+function formatLocationKind(kind?: string): string {
+  if (!kind) return "Location";
+  switch (kind) {
+    case "branch_store":
+      return "Branch Store";
+    case "warehouse":
+      return "Warehouse";
+    case "quarantine":
+      return "Quarantine";
+    default:
+      return kind.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  }
 }
 
 export function StockTransfersView({
@@ -102,19 +116,68 @@ export function StockTransfersView({
   const cancelReasonInputId = useId();
   const receiveNotesInputId = useId();
 
+  // Selected source & destination location objects for accurate SelectValue rendering
+  const selectedSource = useMemo(
+    () => locations.find((l) => l.id === sourceLocationId),
+    [locations, sourceLocationId],
+  );
+
+  const availableDestLocations = useMemo(
+    () => locations.filter((l) => l.id !== sourceLocationId),
+    [locations, sourceLocationId],
+  );
+
+  const selectedDest = useMemo(
+    () => locations.find((l) => l.id === destLocationId),
+    [locations, destLocationId],
+  );
+
+  const selectedProductIds = useMemo(() => {
+    return new Set(transferLines.map((line) => line.productId).filter(Boolean));
+  }, [transferLines]);
+
+  const canAddLine = useMemo(() => {
+    return items.length > 0 && selectedProductIds.size < items.length;
+  }, [items.length, selectedProductIds.size]);
+
+  const totalTransferUnits = useMemo(() => {
+    return transferLines.reduce((sum, line) => sum + (Number(line.quantity) || 0), 0);
+  }, [transferLines]);
+
   const handleOpenCreateModal = () => {
-    setSourceLocationId(locations[0]?.id || "");
-    setDestLocationId(locations[1]?.id || "");
+    const defaultSource = locations[0]?.id || "";
+    const defaultDest = locations.find((l) => l.id !== defaultSource)?.id || "";
+    setSourceLocationId(defaultSource);
+    setDestLocationId(defaultDest);
     setTransferNotes("");
     setIsInstant(false);
-    setTransferLines([{ productId: items[0]?.id || "", batchId: items[0]?.batchId || "default", quantity: 1 }]);
+
+    const initialItem = items[0];
+    setTransferLines(
+      initialItem
+        ? [{ productId: initialItem.productId || initialItem.id, batchId: initialItem.batchId || "", quantity: 1 }]
+        : [],
+    );
     setIsCreateModalOpen(true);
   };
 
+  const handleSourceLocationChange = (val: string) => {
+    setSourceLocationId(val);
+    if (destLocationId === val) {
+      const nextDest = locations.find((l) => l.id !== val)?.id || "";
+      setDestLocationId(nextDest);
+    }
+  };
+
   const handleAddLine = () => {
+    const nextItem = items.find((item) => !selectedProductIds.has(item.productId || item.id));
+    if (!nextItem) {
+      toast.info("All available products have already been added to this transfer order");
+      return;
+    }
     setTransferLines((prev) => [
       ...prev,
-      { productId: items[0]?.id || "", batchId: items[0]?.batchId || "default", quantity: 1 },
+      { productId: nextItem.productId || nextItem.id, batchId: nextItem.batchId || "", quantity: 1 },
     ]);
   };
 
@@ -127,14 +190,24 @@ export function StockTransfersView({
       prev.map((line, i) => {
         if (i !== index) return line;
         if (field === "productId") {
-          const item = items.find((candidate) => candidate.id === val);
+          const item = items.find((candidate) => (candidate.productId || candidate.id) === val);
           return {
             ...line,
             productId: String(val),
-            batchId: item?.batchId || "default",
+            batchId: item?.batchId || "",
           };
         }
-        return { ...line, [field]: Number(val) };
+        return { ...line, [field]: Math.max(1, Number(val) || 1) };
+      }),
+    );
+  };
+
+  const handleQuantityStep = (index: number, delta: number) => {
+    setTransferLines((prev) =>
+      prev.map((line, i) => {
+        if (i !== index) return line;
+        const newQty = Math.max(1, (line.quantity || 1) + delta);
+        return { ...line, quantity: newQty };
       }),
     );
   };
@@ -154,6 +227,23 @@ export function StockTransfersView({
       toast.error("Please add at least one item with a quantity greater than zero");
       return;
     }
+
+    const missingBatch = validLines.some((l) => !l.batchId);
+    if (missingBatch) {
+      toast.error("All selected items must have an assigned stock batch");
+      return;
+    }
+
+    // Guard against duplicates
+    const seenProductIds = new Set<string>();
+    for (const line of validLines) {
+      if (seenProductIds.has(line.productId)) {
+        toast.error("Duplicate items detected in transfer order. Please consolidate line items.");
+        return;
+      }
+      seenProductIds.add(line.productId);
+    }
+
     if (!onCreateTransfer) return;
 
     setIsSubmitting(true);
@@ -161,11 +251,12 @@ export function StockTransfersView({
       await onCreateTransfer({
         source_location_id: sourceLocationId,
         destination_location_id: destLocationId,
-        note: transferNotes.trim() || undefined,
-        instant: isInstant,
-        items: validLines.map((l) => ({
+        notes: transferNotes.trim() || undefined,
+        auto_dispatch: isInstant,
+        single_step: isInstant,
+        lines: validLines.map((l) => ({
           product_id: l.productId,
-          batch_id: l.batchId || "default",
+          batch_id: l.batchId,
           quantity: l.quantity,
         })),
       });
@@ -493,19 +584,54 @@ export function StockTransfersView({
           </DialogHeader>
 
           <form onSubmit={handleSaveTransfer} className="space-y-4 py-2">
+            {/* Warning if fewer than 2 locations exist in business */}
+            {locations.length < 2 && (
+              <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-50/80 p-3.5 text-xs text-amber-900 dark:bg-amber-950/30 dark:text-amber-200 dark:border-amber-500/40">
+                <AlertCircle className="size-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+                <div className="flex-1">
+                  <span className="font-bold">Multiple stock locations required: </span>
+                  {locations.length === 0
+                    ? "No stock locations found. You need at least two locations (e.g. Warehouse and Store) to transfer stock."
+                    : `Only 1 location exists (${locations[0]?.name}). You need at least two locations to transfer stock.`}
+                  <div className="mt-2">
+                    <ButtonLink
+                      href={ROUTES.INVENTORY_LOCATIONS}
+                      variant="outline"
+                      size="sm"
+                      className="bg-white dark:bg-card text-xs h-7 px-2.5"
+                    >
+                      Manage Stock Locations &rarr;
+                    </ButtonLink>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Origin & Destination Grid */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-sm font-medium text-charcoal dark:text-foreground">
+                <label className="mb-1.5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted dark:text-muted-foreground">
                   Source Location *
                 </label>
-                <Select value={sourceLocationId} onValueChange={(val) => setSourceLocationId(val ?? "")}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select origin" />
+                <Select
+                  value={sourceLocationId}
+                  onValueChange={(val) => handleSourceLocationChange(val ?? "")}
+                  disabled={locations.length === 0}
+                >
+                  <SelectTrigger className="h-11">
+                    <SelectValue placeholder={locations.length === 0 ? "No locations found" : "Select origin"}>
+                      {selectedSource ? `${selectedSource.name} (${formatLocationKind(selectedSource.kind)})` : undefined}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {locations.map((loc) => (
                       <SelectItem key={loc.id} value={loc.id}>
-                        {loc.name} ({loc.kind})
+                        <div className="flex items-center justify-between gap-3 w-full">
+                          <span>{loc.name}</span>
+                          <span className="text-xs text-muted dark:text-muted-foreground font-normal">
+                            {formatLocationKind(loc.kind)}
+                          </span>
+                        </div>
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -513,86 +639,219 @@ export function StockTransfersView({
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-charcoal dark:text-foreground">
+                <label className="mb-1.5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted dark:text-muted-foreground">
                   Destination Location *
                 </label>
-                <Select value={destLocationId} onValueChange={(val) => setDestLocationId(val ?? "")}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select destination" />
+                <Select
+                  value={destLocationId}
+                  onValueChange={(val) => setDestLocationId(val ?? "")}
+                  disabled={availableDestLocations.length === 0}
+                >
+                  <SelectTrigger className="h-11">
+                    <SelectValue
+                      placeholder={
+                        availableDestLocations.length === 0
+                          ? "No other location available"
+                          : "Select destination"
+                      }
+                    >
+                      {selectedDest ? `${selectedDest.name} (${formatLocationKind(selectedDest.kind)})` : undefined}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    {locations
-                      .filter((loc) => loc.id !== sourceLocationId)
-                      .map((loc) => (
-                        <SelectItem key={loc.id} value={loc.id}>
-                          {loc.name} ({loc.kind})
-                        </SelectItem>
-                      ))}
+                    {availableDestLocations.map((loc) => (
+                      <SelectItem key={loc.id} value={loc.id}>
+                        <div className="flex items-center justify-between gap-3 w-full">
+                          <span>{loc.name}</span>
+                          <span className="text-xs text-muted dark:text-muted-foreground font-normal">
+                            {formatLocationKind(loc.kind)}
+                          </span>
+                        </div>
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
             </div>
 
-            {/* Line items */}
-            <div className="space-y-3 pt-2">
+            {/* Transfer Line Items Card Section */}
+            <div className="rounded-[14px] border-[1.5px] border-border bg-stone/5 dark:bg-muted/10 p-3.5 sm:p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-charcoal dark:text-foreground">
-                  Transfer Line Items
-                </span>
-                <Button type="button" variant="outline" size="sm" onClick={handleAddLine}>
+                <div className="flex items-center gap-2">
+                  <Boxes className="size-4 text-forest dark:text-mint" aria-hidden="true" />
+                  <span className="text-sm font-bold text-charcoal dark:text-foreground">
+                    Transfer Line Items
+                  </span>
+                  <Badge variant="outline" className="text-[11px] font-mono px-2 py-0.5">
+                    {transferLines.length} {transferLines.length === 1 ? "item" : "items"}
+                  </Badge>
+                </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleAddLine}
+                  disabled={!canAddLine}
+                  className="h-8 gap-1.5 text-xs bg-white dark:bg-card"
+                >
                   <Plus className="size-3.5" aria-hidden="true" />
-                  <span>Add Line</span>
+                  <span>Add Product</span>
                 </Button>
               </div>
 
-              <div className="max-h-60 space-y-2 overflow-y-auto pr-1">
-                {transferLines.map((line, idx) => (
-                  <div key={idx} className="flex items-center gap-2">
-                    <div className="flex-1">
-                      <Select
-                        value={line.productId}
-                        onValueChange={(val) => handleLineChange(idx, "productId", val ?? "")}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select product" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {items.map((item) => (
-                            <SelectItem key={item.id} value={item.id}>
-                              {item.name} ({item.onHand ?? 0} on hand)
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
+              {items.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-border bg-white dark:bg-card p-6 text-center text-xs text-stone dark:text-muted-foreground">
+                  No inventory products found in stock. Make sure your product catalog has items before creating transfers.
+                </div>
+              ) : transferLines.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-border bg-white dark:bg-card p-6 text-center text-xs text-stone dark:text-muted-foreground">
+                  No items added yet. Click &quot;Add Product&quot; to specify products and quantities to transfer.
+                </div>
+              ) : (
+                <div className="max-h-72 space-y-2.5 overflow-y-auto pr-1">
+                  {transferLines.map((line, idx) => {
+                    const currentItem = items.find((it) => (it.productId || it.id) === line.productId);
+                    const availableForThisLine = items.filter(
+                      (it) => (it.productId || it.id) === line.productId || !selectedProductIds.has(it.productId || it.id),
+                    );
 
-                    <div className="w-24">
-                      <Input
-                        type="number"
-                        min="1"
-                        placeholder="Qty"
-                        value={line.quantity}
-                        onChange={(e) =>
-                          handleLineChange(idx, "quantity", parseInt(e.target.value, 10) || 0)
-                        }
-                      />
-                    </div>
-
-                    {transferLines.length > 1 && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleRemoveLine(idx)}
-                        className="text-stone hover:text-destructive"
-                        aria-label={`Remove line ${idx + 1}`}
+                    return (
+                      <div
+                        key={idx}
+                        className="rounded-[10px] border-[1.5px] border-border bg-white dark:bg-card p-3 shadow-2xs space-y-2.5"
                       >
-                        <Trash2 className="size-4" aria-hidden="true" />
-                      </Button>
-                    )}
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                          {/* Product Select */}
+                          <div className="flex-1 min-w-0">
+                            <Select
+                              value={line.productId}
+                              onValueChange={(val) => handleLineChange(idx, "productId", val ?? "")}
+                            >
+                              <SelectTrigger className="h-10 text-xs sm:text-sm">
+                                <SelectValue placeholder="Choose a product to transfer">
+                                  {currentItem ? (
+                                    <div className="flex items-center gap-2 truncate">
+                                      <span className="font-semibold text-charcoal dark:text-foreground truncate">
+                                        {currentItem.name}
+                                      </span>
+                                      {currentItem.barcode && (
+                                        <span className="font-mono text-[11px] text-muted dark:text-muted-foreground shrink-0">
+                                          ({currentItem.barcode})
+                                        </span>
+                                      )}
+                                    </div>
+                                  ) : undefined}
+                                </SelectValue>
+                              </SelectTrigger>
+                              <SelectContent>
+                                {availableForThisLine.map((item) => {
+                                  const pId = item.productId || item.id;
+                                  return (
+                                    <SelectItem key={item.id} value={pId}>
+                                      <div className="flex items-center justify-between gap-3 w-full">
+                                        <span className="font-medium truncate">{item.name}</span>
+                                        <span className="font-mono text-xs text-forest dark:text-mint shrink-0 font-bold">
+                                          {item.onHand ?? 0} in stock
+                                        </span>
+                                      </div>
+                                    </SelectItem>
+                                  );
+                                })}
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          {/* Quantity Controls & Remove */}
+                          <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                            <div className="flex items-center gap-1 bg-stone/5 dark:bg-muted/30 border border-border rounded-lg p-0.5">
+                              <button
+                                type="button"
+                                onClick={() => handleQuantityStep(idx, -1)}
+                                disabled={line.quantity <= 1}
+                                className="size-7 inline-flex items-center justify-center rounded-md text-stone hover:bg-stone/10 hover:text-charcoal disabled:opacity-30 disabled:pointer-events-none transition-colors dark:text-muted-foreground dark:hover:text-foreground"
+                                aria-label="Decrease quantity"
+                              >
+                                -
+                              </button>
+                              <Input
+                                type="number"
+                                min="1"
+                                className="h-7 w-16 text-center font-mono font-bold text-xs p-1 border-0 bg-transparent shadow-none focus-visible:ring-0"
+                                value={line.quantity}
+                                onChange={(e) =>
+                                  handleLineChange(idx, "quantity", parseInt(e.target.value, 10) || 1)
+                                }
+                              />
+                              <button
+                                type="button"
+                                onClick={() => handleQuantityStep(idx, 1)}
+                                className="size-7 inline-flex items-center justify-center rounded-md text-stone hover:bg-stone/10 hover:text-charcoal transition-colors dark:text-muted-foreground dark:hover:text-foreground"
+                                aria-label="Increase quantity"
+                              >
+                                +
+                              </button>
+                            </div>
+
+                            <span className="text-xs text-muted dark:text-muted-foreground font-mono">
+                              units
+                            </span>
+
+                            {transferLines.length > 1 && (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleRemoveLine(idx)}
+                                className="size-8 p-0 text-stone hover:text-destructive hover:bg-red-50 dark:hover:bg-red-950/30"
+                                aria-label={`Remove line ${idx + 1}`}
+                              >
+                                <Trash2 className="size-4" aria-hidden="true" />
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* On hand feedback pill */}
+                        {currentItem && (
+                          <div className="flex items-center justify-between text-[11px] pt-1 text-muted dark:text-muted-foreground border-t border-border/50">
+                            <div className="flex items-center gap-1.5">
+                              <span className="inline-block size-1.5 rounded-full bg-emerald-500" />
+                              <span>Current system on-hand:</span>
+                              <span className="font-mono font-semibold text-charcoal dark:text-foreground">
+                                {currentItem.onHand ?? 0} units
+                              </span>
+                            </div>
+
+                            {line.quantity > (currentItem.onHand ?? 0) && (
+                              <span className="text-amber-600 dark:text-amber-400 font-medium">
+                                Exceeds current stock level
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Total summary row */}
+              {transferLines.length > 0 && (
+                <div className="flex items-center justify-between pt-2 border-t border-border text-xs">
+                  <span className="font-medium text-stone dark:text-muted-foreground">
+                    Transfer Summary
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-muted dark:text-muted-foreground">
+                      {transferLines.length} {transferLines.length === 1 ? "item" : "items"}
+                    </span>
+                    <span className="font-mono font-extrabold text-charcoal dark:text-foreground bg-white dark:bg-card px-2.5 py-1 rounded-[6px] border border-border">
+                      {totalTransferUnits} total units
+                    </span>
                   </div>
-                ))}
-              </div>
+                </div>
+              )}
             </div>
 
             <div>
@@ -626,7 +885,11 @@ export function StockTransfersView({
               >
                 Cancel
               </Button>
-              <Button type="submit" variant="forest" disabled={isSubmitting}>
+              <Button
+                type="submit"
+                variant="forest"
+                disabled={isSubmitting || locations.length < 2 || transferLines.length === 0}
+              >
                 {isSubmitting ? "Drafting..." : isInstant ? "Execute Transfer" : "Create Order"}
               </Button>
             </DialogFooter>

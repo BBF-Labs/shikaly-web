@@ -1,11 +1,13 @@
 "use client";
 
 import {
+  Calendar,
   CheckCircle2,
   Download,
+  Layers,
   RefreshCw,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -27,103 +29,183 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { cn, formatGHS } from "@/lib/utils";
 
 import type {
+  IBranch,
   ICashierPerformanceItem,
   IDailySalesReportItem,
+  IDailySalesReportResponse,
   IStockValuationReportItem,
+  TRangePreset,
+  TReportGroupBy,
   TReportType,
 } from "@/interface";
 
-export type TReportPeriod = "today" | "yesterday" | "week" | "month";
+export type TReportPeriod = TRangePreset;
 export type TReportBreakdown = "branch" | "product" | "method" | "staff";
 
 export interface ReportsViewProps {
-  dailySales?: IDailySalesReportItem[];
+  dailySales?: IDailySalesReportResponse | IDailySalesReportItem[];
   stockValuation?: IStockValuationReportItem[];
   cashierPerformance?: ICashierPerformanceItem[];
+  branches?: IBranch[];
   isLoading?: boolean;
   isExportingCsv?: boolean;
   isRebuilding?: boolean;
+  rangePreset?: TRangePreset;
+  startDate?: string;
+  endDate?: string;
+  groupBy?: TReportGroupBy;
   onExportCsv?: (reportType: TReportType) => Promise<void> | void;
   onRebuildReport?: () => Promise<void> | void;
+  onRangePresetChange?: (preset: TRangePreset) => void;
+  onStartDateChange?: (date: string) => void;
+  onEndDateChange?: (date: string) => void;
+  onGroupByChange?: (groupBy: TReportGroupBy) => void;
   onPeriodChange?: (period: TReportPeriod) => void;
 }
 
-const PERIOD_LABELS: Record<TReportPeriod, string> = {
-  today: "Today",
-  yesterday: "Yesterday",
+const PRESET_LABELS: Record<TRangePreset, string> = {
+  day: "Today",
   week: "This week",
   month: "This month",
+  year: "This year",
+  custom: "Custom",
 };
+
+const METHOD_LABELS: Record<string, string> = {
+  cash: "Cash",
+  mobile_money: "Mobile Money (MoMo)",
+  card: "Card",
+};
+
+const CHART_COLORS = [
+  "var(--mint, #10b981)",
+  "var(--electric-gold, #f59e0b)",
+  "var(--slate-teal, #0f766e)",
+  "var(--clay, #e06d53)",
+  "var(--lilac, #a855f7)",
+];
 
 export function ReportsView({
   dailySales,
   stockValuation,
   cashierPerformance,
+  branches = [],
   isLoading: _isLoading,
   isExportingCsv = false,
   isRebuilding = false,
+  rangePreset: controlledPreset,
+  startDate = "",
+  endDate = "",
+  groupBy = "daily",
   onExportCsv,
   onRebuildReport,
+  onRangePresetChange,
+  onStartDateChange,
+  onEndDateChange,
+  onGroupByChange,
   onPeriodChange,
 }: ReportsViewProps) {
-  const [period, setPeriod] = useState<TReportPeriod>("week");
+  const [internalPreset, setInternalPreset] = useState<TRangePreset>("week");
   const [breakdown, setBreakdown] = useState<TReportBreakdown>("branch");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(typeof window !== "undefined" && window.innerWidth < 640);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  const preset = controlledPreset ?? internalPreset;
+
+  const setPreset = (p: TRangePreset) => {
+    setInternalPreset(p);
+    onRangePresetChange?.(p);
+    onPeriodChange?.(p);
+  };
+
+  const reportResponse = useMemo(() => {
+    if (!dailySales) return null;
+    if ("total_sales_minor" in dailySales) {
+      return dailySales as IDailySalesReportResponse;
+    }
+    return null;
+  }, [dailySales]);
+
+  // True Store-Wide Totals directly pre-computed by the backend. No frontend reduce/summing.
+  const totalRevenue = reportResponse ? (reportResponse.total_sales_minor || 0) / 100 : 0;
+  const totalOrders = reportResponse ? (reportResponse.total_orders || 0) : 0;
+  const avgBasket = reportResponse ? (reportResponse.avg_basket_minor || 0) / 100 : 0;
 
   const activeData = useMemo(() => {
-    if (breakdown === "method" && dailySales && dailySales.length > 0) {
-      const momoTotal = dailySales.reduce((sum, d) => sum + (d.momo_minor || 0), 0) / 100;
-      const cashTotal = dailySales.reduce((sum, d) => sum + (d.cash_minor || 0), 0) / 100;
-      const cardTotal = dailySales.reduce((sum, d) => sum + (d.card_minor || 0), 0) / 100;
-      const total = momoTotal + cashTotal + cardTotal || 1;
-      return [
-        { name: "Mobile Money (MoMo)", amount: momoTotal, orders: Math.round(dailySales.reduce((sum, d) => sum + d.sales_count, 0) * 0.45), share: Math.round((momoTotal / total) * 100) },
-        { name: "Cash", amount: cashTotal, orders: Math.round(dailySales.reduce((sum, d) => sum + d.sales_count, 0) * 0.42), share: Math.round((cashTotal / total) * 100) },
-        { name: "Card", amount: cardTotal, orders: Math.round(dailySales.reduce((sum, d) => sum + d.sales_count, 0) * 0.13), share: Math.round((cardTotal / total) * 100) },
-      ].filter((x) => x.amount > 0);
+    if (breakdown === "method") {
+      if (reportResponse?.payment_methods && reportResponse.payment_methods.length > 0) {
+        return reportResponse.payment_methods.map((pm) => ({
+          name: METHOD_LABELS[pm.payment_method] || pm.payment_method,
+          amount: (pm.sales_minor || 0) / 100,
+          orders: pm.orders_count || 0,
+          share: pm.share || 0,
+        }));
+      }
     }
+
+    if (breakdown === "branch") {
+      if (reportResponse?.branch_sales && reportResponse.branch_sales.length > 0) {
+        return reportResponse.branch_sales.map((bs) => {
+          const matchedBranch = branches?.find((b) => b.id === bs.branch_id);
+          const rawName =
+            bs.branch_name && !bs.branch_name.startsWith("Branch #") && bs.branch_name !== "Main Branch"
+              ? bs.branch_name
+              : matchedBranch?.name || bs.branch_name || "Main Branch";
+
+          return {
+            name: rawName,
+            amount: (bs.sales_minor || 0) / 100,
+            orders: bs.orders_count || 0,
+            share: bs.share || 0,
+          };
+        });
+      }
+    }
+
     if (breakdown === "staff" && cashierPerformance && cashierPerformance.length > 0) {
-      const total = cashierPerformance.reduce((sum, cp) => sum + cp.total_sales_minor, 0) || 1;
+      const totalMinor = cashierPerformance.reduce((acc, c) => acc + (c.total_sales_minor || 0), 0) || 1;
       return cashierPerformance.map((cp) => ({
-        name: cp.cashier_name || "Cashier",
-        amount: cp.total_sales_minor / 100,
-        orders: cp.sales_count,
-        share: Math.round((cp.total_sales_minor / total) * 100),
+        name: cp.cashier_name || "Staff Member",
+        amount: (cp.total_sales_minor || 0) / 100,
+        orders: cp.sales_count || 0,
+        share: Math.round(((cp.total_sales_minor || 0) / totalMinor) * 100),
       }));
     }
+
     if (breakdown === "product" && stockValuation && stockValuation.length > 0) {
       const topProducts = [...stockValuation].slice(0, 5);
-      const totalVal = topProducts.reduce((sum, p) => sum + p.valuation_minor, 0) || 1;
-      return topProducts.map((p) => ({
-        name: p.name,
-        amount: p.valuation_minor / 100,
-        orders: p.quantity_on_hand,
-        share: Math.round((p.valuation_minor / totalVal) * 100),
-      }));
+      const totalVal = topProducts.reduce((sum, p) => sum + (p.valuation_minor ?? p.total_cost_minor ?? 0), 0) || 1;
+      return topProducts.map((p) => {
+        const val = p.valuation_minor ?? p.total_cost_minor ?? 0;
+        return {
+          name: p.name,
+          amount: val / 100,
+          orders: p.quantity_on_hand || 0,
+          share: Math.round((val / totalVal) * 100),
+        };
+      });
     }
-    if (breakdown === "branch" && dailySales && dailySales.length > 0) {
-      const total = dailySales.reduce((sum, d) => sum + (d.gross_sales_minor || 0), 0) || 1;
-      return dailySales.map((d) => ({
-        name: d.branch_id || "Main Branch",
-        amount: (d.gross_sales_minor || 0) / 100,
-        orders: d.sales_count || 0,
-        share: Math.round(((d.gross_sales_minor || 0) / total) * 100),
-      }));
-    }
+
     return [];
-  }, [breakdown, dailySales, cashierPerformance, stockValuation]);
-  const totalRevenue = useMemo(
-    () => activeData.reduce((acc, curr) => acc + curr.amount, 0),
-    [activeData],
-  );
-  const totalOrders = useMemo(
-    () => activeData.reduce((acc, curr) => acc + curr.orders, 0),
-    [activeData],
-  );
-  const avgBasket = totalOrders > 0 ? totalRevenue / totalOrders : 0;
+  }, [breakdown, reportResponse, cashierPerformance, stockValuation, branches]);
 
   const handleExport = async () => {
     const reportTypeMap: Record<TReportBreakdown, TReportType> = {
@@ -139,7 +221,7 @@ export function ReportsView({
         await onExportCsv(reportType);
         return;
       } catch {
-        // Fall back to client-side CSV export if server endpoint fails
+        // Fall back to direct CSV trigger if needed
       }
     }
 
@@ -151,7 +233,7 @@ export function ReportsView({
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `shikaly-report-${breakdown}-${period}.csv`);
+    link.setAttribute("download", `shikaly-report-${breakdown}-${preset}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -222,24 +304,64 @@ export function ReportsView({
         </div>
       </div>
 
-      {/* Period Selector Pills */}
-      <div className="seg">
-        {(["today", "yesterday", "week", "month"] as TReportPeriod[]).map((p) => {
-          const active = period === p;
-          return (
-            <button
-              key={p}
-              type="button"
-              onClick={() => {
-                setPeriod(p);
-                onPeriodChange?.(p);
-              }}
-              className={cn(active && "on")}
-            >
-              {PERIOD_LABELS[p]}
-            </button>
-          );
-        })}
+      {/* Period Controls: Preset Pills & Custom Date Range Inputs */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        {/* Preset Selector Pills */}
+        <div className="seg">
+          {(["day", "week", "month", "year", "custom"] as TRangePreset[]).map((p) => {
+            const active = preset === p;
+            return (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setPreset(p)}
+                className={cn(active && "on")}
+              >
+                {PRESET_LABELS[p]}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Custom Range Date Pickers & Group By */}
+        {preset === "custom" && (
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border-[1.5px] border-border bg-card p-2 shadow-[2px_2px_0_var(--ink)]">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+              <Calendar className="size-3.5 text-ink" />
+              <span>From:</span>
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => onStartDateChange?.(e.target.value)}
+                className="rounded-lg border-[1.5px] border-border bg-white px-2 py-1 text-xs font-semibold text-ink shadow-[1px_1px_0_var(--ink)] focus:outline-none focus:ring-1 focus:ring-ink"
+              />
+            </div>
+
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+              <span>To:</span>
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => onEndDateChange?.(e.target.value)}
+                className="rounded-lg border-[1.5px] border-border bg-white px-2 py-1 text-xs font-semibold text-ink shadow-[1px_1px_0_var(--ink)] focus:outline-none focus:ring-1 focus:ring-ink"
+              />
+            </div>
+
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+              <Layers className="size-3.5 text-ink" />
+              <span>Group:</span>
+              <select
+                value={groupBy}
+                onChange={(e) => onGroupByChange?.(e.target.value as TReportGroupBy)}
+                className="rounded-lg border-[1.5px] border-border bg-white px-2 py-1 text-xs font-semibold text-ink shadow-[1px_1px_0_var(--ink)] focus:outline-none focus:ring-1 focus:ring-ink"
+              >
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Key Metric Summary Cards */}
@@ -247,12 +369,12 @@ export function ReportsView({
         <KpiCard
           title="Total Gross Sales"
           value={formatGHS(totalRevenue * 100)}
-          subtext={`Gross takings for ${PERIOD_LABELS[period].toLowerCase()}`}
+          subtext={`Gross takings for ${PRESET_LABELS[preset].toLowerCase()}`}
         />
         <KpiCard
           title="Total Orders"
           value={totalOrders.toLocaleString()}
-          subtext={`Completed orders for ${PERIOD_LABELS[period].toLowerCase()}`}
+          subtext={`Completed orders for ${PRESET_LABELS[preset].toLowerCase()}`}
         />
         <KpiCard
           title="Average Basket"
@@ -266,14 +388,14 @@ export function ReportsView({
         />
       </div>
 
-      {/* Main Chart Section: Horizontal Bar Chart matching prototype */}
-      <Card className="p-6">
+      {/* Main Chart Section: Horizontal Bar Chart */}
+      <Card className="p-4 sm:p-6">
         <div className="flex items-center justify-between pb-4">
           <h2 className="font-heading text-base font-bold text-ink">
             Sales by {breakdown === "branch" ? "branch" : breakdown === "product" ? "product" : breakdown === "method" ? "payment method" : "staff member"}
           </h2>
           <span className="text-xs font-semibold text-muted">
-            {PERIOD_LABELS[period]}
+            {PRESET_LABELS[preset]}
           </span>
         </div>
 
@@ -283,85 +405,126 @@ export function ReportsView({
               No sales data recorded for this breakdown in the selected period.
             </div>
           ) : (
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                layout="vertical"
-                data={activeData}
-                margin={{ top: 10, right: 30, left: 20, bottom: 5 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f0eee9" />
-                <XAxis
-                  type="number"
-                  tickLine={false}
-                  axisLine={false}
-                  tick={{ fontSize: 11, fill: "#8b8f96" }}
-                  tickFormatter={(v) => `₵${(v / 1000).toFixed(0)}k`}
-                />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  tickLine={false}
-                  axisLine={false}
-                  tick={{ fontSize: 12, fill: "#10251b" }}
-                  width={140}
-                />
-                <Tooltip
-                  formatter={(value: unknown) => [`GHS ${Number(value).toLocaleString()}`, "Revenue"]}
-                  contentStyle={{
-                    borderRadius: "1rem",
-                    border: "1.5px solid #d9d5ce",
-                    boxShadow: "3px 3px 0 #10251b",
-                    fontFamily: "var(--font-sans)",
-                  }}
-                />
-                <Bar dataKey="amount" radius={[0, 8, 8, 0]}>
-                  {activeData.map((_, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={index === 0 ? "#0b3e26" : "#c9d6cf"}
+            (() => {
+              const maxRevenue = Math.max(...activeData.map((d) => d.amount), 0);
+              const formatXAxisTick = (v: number) => {
+                if (v === 0) return "₵0";
+                if (maxRevenue < 1000) return `₵${v}`;
+                if (v >= 1000000) return `₵${(v / 1000000).toFixed(1)}M`;
+                if (v >= 1000) return `₵${(v / 1000).toFixed(0)}k`;
+                return `₵${v}`;
+              };
+              const formatYAxisTick = (name: string) => {
+                if (!name) return "";
+                const limit = isMobile ? 12 : 22;
+                return name.length > limit ? `${name.slice(0, limit - 1)}…` : name;
+              };
+
+              return (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    layout="vertical"
+                    data={activeData}
+                    margin={{
+                      top: 10,
+                      right: isMobile ? 12 : 30,
+                      left: isMobile ? 0 : 15,
+                      bottom: 5,
+                    }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f0eee9" />
+                    <XAxis
+                      type="number"
+                      tickLine={false}
+                      axisLine={false}
+                      tick={{ fontSize: isMobile ? 10 : 11, fill: "#8b8f96" }}
+                      tickFormatter={formatXAxisTick}
+                      domain={[0, (dataMax: number) => Math.max(dataMax, 10)]}
+                      tickCount={isMobile ? 3 : 5}
                     />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+                    <YAxis
+                      type="category"
+                      dataKey="name"
+                      tickLine={false}
+                      axisLine={false}
+                      tick={{ fontSize: isMobile ? 11 : 12, fill: "#10251b" }}
+                      width={isMobile ? 85 : 140}
+                      tickFormatter={formatYAxisTick}
+                    />
+                    <Tooltip
+                      formatter={(value: unknown) => [`GHS ${Number(value).toLocaleString()}`, "Revenue"]}
+                      contentStyle={{
+                        borderRadius: "1rem",
+                        border: "1.5px solid #d9d5ce",
+                        boxShadow: "3px 3px 0 #10251b",
+                        fontFamily: "var(--font-sans)",
+                      }}
+                    />
+                    <Bar dataKey="amount" radius={[0, 8, 8, 0]}>
+                      {activeData.map((_, index) => (
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={CHART_COLORS[index % CHART_COLORS.length]}
+                        />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              );
+            })()
           )}
         </div>
       </Card>
 
       {/* Breakdown Detailed Table */}
-      <Card className="overflow-x-auto p-0 shadow-sm">
-        <table className="tbl w-full">
-          <thead>
-            <tr>
-              <th scope="col" className="text-left px-6 py-4">Name</th>
-              <th scope="col" className="text-right px-6 py-4">Orders</th>
-              <th scope="col" className="text-right px-6 py-4">Gross Revenue</th>
-              <th scope="col" className="text-right px-6 py-4">Share of Total</th>
-            </tr>
-          </thead>
-          <tbody>
+      <Card className="overflow-hidden p-0">
+        <div className="border-b-[1.5px] border-border bg-subtle px-6 py-4">
+          <h3 className="font-heading text-sm font-bold text-ink">
+            Breakdown Details
+          </h3>
+        </div>
+        <Table>
+          <TableHeader>
+            <TableRow className="border-b-[1.5px] border-border bg-subtle/50 hover:bg-subtle/50">
+              <TableHead className="px-6 py-3 font-bold text-muted">Group Name</TableHead>
+              <TableHead className="px-6 py-3 text-right font-bold text-muted">Orders / Units</TableHead>
+              <TableHead className="px-6 py-3 text-right font-bold text-muted">Revenue</TableHead>
+              <TableHead className="px-6 py-3 text-right font-bold text-muted">Volume Share</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {activeData.length === 0 ? (
-              <tr>
-                <td colSpan={4} className="px-6 py-12 text-center text-sm text-muted">
-                  No records found for this report breakdown.
-                </td>
-              </tr>
+              <TableRow>
+                <TableCell colSpan={4} className="px-6 py-8 text-center text-xs text-muted">
+                  No breakdown entries found.
+                </TableCell>
+              </TableRow>
             ) : (
-              activeData.map((row) => (
-                <tr key={row.name} className="transition-colors">
-                  <td className="font-semibold text-ink px-6 py-4">{row.name}</td>
-                  <td className="text-right font-medium text-muted px-6 py-4">{row.orders.toLocaleString()}</td>
-                  <td className="text-right font-heading font-extrabold text-ink px-6 py-4">{formatGHS(row.amount * 100)}</td>
-                  <td className="text-right px-6 py-4">
-                    <span className="chip chip-neutral font-bold inline-flex justify-center min-w-12">
-                      {row.share}%
-                    </span>
-                  </td>
-                </tr>
+              activeData.map((item, idx) => (
+                <TableRow key={idx} className="transition-colors hover:bg-subtle/30">
+                  <TableCell className="px-6 py-3.5 font-bold text-ink">{item.name}</TableCell>
+                  <TableCell className="px-6 py-3.5 text-right font-medium text-muted">
+                    {item.orders.toLocaleString()}
+                  </TableCell>
+                  <TableCell className="px-6 py-3.5 text-right font-bold text-ink">
+                    {formatGHS(item.amount * 100)}
+                  </TableCell>
+                  <TableCell className="px-6 py-3.5 text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-subtle">
+                        <div
+                          className="h-full rounded-full bg-mint"
+                          style={{ width: `${Math.min(100, item.share)}%` }}
+                        />
+                      </div>
+                      <span className="w-8 text-xs font-bold text-muted">{item.share}%</span>
+                    </div>
+                  </TableCell>
+                </TableRow>
               ))
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </Card>
     </div>
   );

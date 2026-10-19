@@ -576,7 +576,13 @@
     border-radius: 999px;
     padding: 4px;
     border: 1px solid var(--bg-3);
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ptabs::-webkit-scrollbar {
+    display: none;
   }
   .ptabs button {
     display: flex;
@@ -639,6 +645,14 @@
     padding: 4px;
     border: 1px solid var(--bg-3);
     gap: 4px;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .seg::-webkit-scrollbar {
+    display: none;
   }
   .seg button {
     padding: 0.38rem 0.8rem;
@@ -650,6 +664,7 @@
     border: none;
     transition: all 0.15s ease;
     cursor: pointer;
+    white-space: nowrap;
   }
   .seg button:hover {
     color: var(--ink);

@@ -11,10 +11,21 @@ import {
   getErrorStatus,
   getOrCreateBrowserTerminalId,
   SHIFT_ENDPOINTS,
+  unwrapArray,
 } from "@/lib";
 import Axios from "@/utils/axios";
 
 const IDEMPOTENCY_HEADER = "Idempotency-Key";
+
+export async function listShiftsRequest(params?: {
+  branch_id?: string;
+  device_id?: string;
+  cashier_user_id?: string;
+  status?: string;
+}): Promise<IShift[]> {
+  const res = await Axios.get<IApiEnvelope<IShift[]>>(SHIFT_ENDPOINTS.list, { params });
+  return unwrapArray<IShift>(res.data);
+}
 
 /** `GET /v1/shifts/current` — the signed-in cashier's open shift, or null when there isn't one. */
 export async function getCurrentShiftRequest(deviceId?: string | null): Promise<IShift | null> {

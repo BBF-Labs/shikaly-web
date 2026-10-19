@@ -9,6 +9,7 @@ import {
   useCreateLedgerAccountMutation,
   useLedgerAccountsQuery,
   useLedgerEntriesQuery,
+  useLedgerSummaryQuery,
   usePostJournalMutation,
   useTrialBalanceQuery,
 } from "@/hooks/use-ledger";
@@ -30,6 +31,7 @@ export default function LedgerPage() {
   const [currency, setCurrency] = useState(businessCurrency);
   const [asOfDate, setAsOfDate] = useState<string>(() => new Date().toISOString().split("T")[0]);
 
+  const summaryQuery = useLedgerSummaryQuery({ currency, as_of_date: asOfDate });
   const accountsQuery = useLedgerAccountsQuery(currency);
   const trialBalanceQuery = useTrialBalanceQuery({ as_of_date: asOfDate, currency });
   const entriesQuery = useLedgerEntriesQuery();
@@ -40,6 +42,7 @@ export default function LedgerPage() {
 
   const isLoading =
     businesses.isLoading ||
+    summaryQuery.isLoading ||
     accountsQuery.isLoading ||
     trialBalanceQuery.isLoading ||
     entriesQuery.isLoading;
@@ -84,6 +87,7 @@ export default function LedgerPage() {
       accounts={accountsQuery.data ?? []}
       trialBalance={trialBalanceQuery.data}
       entries={entriesQuery.data ?? []}
+      summary={summaryQuery.data}
       isLoading={isLoading}
       asOfDate={asOfDate}
       currency={currency}

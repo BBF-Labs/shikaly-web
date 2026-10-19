@@ -5,6 +5,7 @@ import type {
   ICashierPinRequest,
   IInviteStaffRequest,
   IStaffActivityItem,
+  TStaffActivityData,
   IStaffListResponse,
   IStaffMember,
   IUpdateStaffRequest,
@@ -55,9 +56,9 @@ export async function setStaffPinRequest({
 }
 
 /** `GET /v1/staff/{staff}/activity` — recent cashier activities (sales, voids, refunds). */
-export async function getStaffActivityRequest(staffId: string): Promise<IStaffActivityItem[]> {
-  const res = await Axios.get<IApiEnvelope<IStaffActivityItem[]>>(STAFF_ENDPOINTS.activity(staffId));
-  return res.data.data ?? [];
+export async function getStaffActivityRequest(staffId: string): Promise<TStaffActivityData> {
+  const res = await Axios.get<IApiEnvelope<TStaffActivityData>>(STAFF_ENDPOINTS.activity(staffId));
+  return res.data.data;
 }
 
 export async function acceptInvitationRequest(body: IAcceptInvitationRequest): Promise<IAcceptInvitationResponse> {

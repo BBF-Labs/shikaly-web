@@ -19,12 +19,13 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   useAdminPermissionsQuery,
   useAdminRolesQuery,
@@ -51,126 +52,171 @@ export interface PermissionDefinition {
 }
 
 export const PERMISSION_CATALOG: PermissionDefinition[] = [
-  // POS
+  // Point of Sale
   {
-    id: "perm-pos-sell",
-    key: "pos.sell",
+    id: "perm-pos-checkout",
+    key: "pos.checkout",
     name: "Process Checkout & Till Sales",
-    description: "Scan product barcodes, accept cash, Ghana QR and MoMo payments, and issue receipts.",
+    description: "Scan product barcodes, accept cash, Ghana QR and MoMo payments, and complete register transactions.",
     module: "pos",
     riskLevel: "standard",
     roles: { owner: true, admin: true, manager: true, cashier: true, stockClerk: false },
   },
   {
-    id: "perm-pos-discounts",
-    key: "pos.discounts",
+    id: "perm-pos-sales-create",
+    key: "pos.sales.create",
+    name: "Create Counter Sales & Hold Carts",
+    description: "Create counter orders, hold active customer baskets, and resume held carts.",
+    module: "pos",
+    riskLevel: "standard",
+    roles: { owner: true, admin: true, manager: true, cashier: true, stockClerk: false },
+  },
+  {
+    id: "perm-pos-discounts-apply",
+    key: "pos.discounts.apply",
     name: "Apply Transaction Discounts",
-    description: "Apply discretionary percentage or flat Ghana Cedi price discounts at the till.",
+    description: "Apply line-item or transaction-level discounts during checkout.",
     module: "pos",
     riskLevel: "sensitive",
     roles: { owner: true, admin: true, manager: true, cashier: false, stockClerk: false },
   },
   {
-    id: "perm-pos-refunds",
-    key: "pos.refunds",
-    name: "Issue Customer Refunds",
-    description: "Process product returns, dispense cash refunds from the drawer, and restock returned items.",
+    id: "perm-pos-refunds-process",
+    key: "pos.refunds.process",
+    name: "Process Customer Refunds",
+    description: "Authorize and issue customer returns and refund disbursements from register.",
     module: "pos",
     riskLevel: "critical",
     roles: { owner: true, admin: true, manager: true, cashier: false, stockClerk: false },
   },
   {
-    id: "perm-pos-override",
-    key: "pos.price_override",
-    name: "Direct Price Overrides",
-    description: "Override locked item retail pricing during checkout without back-office approval.",
+    id: "perm-pos-shifts-open",
+    key: "pos.shifts.open",
+    name: "Open Cashier Shift",
+    description: "Open a cashier shift and register opening cash float in the till drawer.",
     module: "pos",
-    riskLevel: "critical",
-    roles: { owner: true, admin: true, manager: true, cashier: false, stockClerk: false },
+    riskLevel: "standard",
+    roles: { owner: true, admin: true, manager: true, cashier: true, stockClerk: false },
   },
   {
-    id: "perm-pos-shift",
-    key: "pos.shift_open_close",
-    name: "Open & Blind Cash-Up Shifts",
-    description: "Count opening drawer float, submit blind end-of-day cash tallies, and hand over register.",
+    id: "perm-pos-shifts-close",
+    key: "pos.shifts.close",
+    name: "Close & Reconcile Shift",
+    description: "Close shift and submit end-of-shift blind cash-up reconciliation.",
+    module: "pos",
+    riskLevel: "standard",
+    roles: { owner: true, admin: true, manager: true, cashier: true, stockClerk: false },
+  },
+  {
+    id: "perm-pos-shifts-view",
+    key: "pos.shifts.view",
+    name: "View Shift Activity & History",
+    description: "Review drawer float activity, cash variance, and historical cashier logs.",
+    module: "pos",
+    riskLevel: "standard",
+    roles: { owner: true, admin: true, manager: true, cashier: true, stockClerk: false },
+  },
+  {
+    id: "perm-pos-receipts-issue",
+    key: "pos.receipts.issue",
+    name: "Issue Receipts",
+    description: "Print thermal register slips or transmit digital receipts to customers.",
     module: "pos",
     riskLevel: "standard",
     roles: { owner: true, admin: true, manager: true, cashier: true, stockClerk: false },
   },
 
-  // Inventory
+  // Inventory & Catalog
   {
     id: "perm-inv-view",
     key: "inventory.view",
-    name: "View Catalog & Stock Levels",
-    description: "Lookup product names, check batch expiry dates, and inspect branch stock quantities.",
+    name: "View Inventory & Stock Balances",
+    description: "Inspect current stock balances, batch lots, and expiry alerts across branches.",
     module: "inventory",
     riskLevel: "standard",
     roles: { owner: true, admin: true, manager: true, cashier: true, stockClerk: true },
   },
   {
-    id: "perm-inv-manage",
-    key: "inventory.manage",
-    name: "Receive Stock & Adjust Batches",
-    description: "Add new product SKUs, log purchase order deliveries, and perform stock count reconciliations.",
+    id: "perm-inv-adjust",
+    key: "inventory.adjust",
+    name: "Adjust Stock & Shrinkage",
+    description: "Perform manual inventory adjustments, shrinkage write-offs, and damage logs.",
     module: "inventory",
     riskLevel: "sensitive",
     roles: { owner: true, admin: true, manager: true, cashier: false, stockClerk: true },
   },
   {
-    id: "perm-inv-labels",
-    key: "inventory.labels",
-    name: "Generate Barcodes & Print Labels",
-    description: "Design shelf-edge tags, generate EAN/Code128 barcodes, and print thermal adhesive rolls.",
+    id: "perm-inv-transfer",
+    key: "inventory.transfer",
+    name: "Inter-Branch Stock Transfers",
+    description: "Initiate, dispatch, and receive inter-branch inventory transfers.",
+    module: "inventory",
+    riskLevel: "sensitive",
+    roles: { owner: true, admin: true, manager: true, cashier: false, stockClerk: true },
+  },
+  {
+    id: "perm-inv-stock-takes",
+    key: "inventory.stock-takes.create",
+    name: "Execute Stock-Takes",
+    description: "Execute periodic cycle counts and full physical stock-take audits.",
     module: "inventory",
     riskLevel: "standard",
     roles: { owner: true, admin: true, manager: true, cashier: false, stockClerk: true },
   },
   {
-    id: "perm-inv-cost",
-    key: "inventory.cost_price",
-    name: "View Landed Costs & Margins",
-    description: "Inspect supplier purchase prices, landed customs duties, and wholesale profit margins.",
+    id: "perm-catalog-view",
+    key: "catalog.products.view",
+    name: "View Product Catalog",
+    description: "Browse product listings, variants, categories, barcodes, and units.",
     module: "inventory",
-    riskLevel: "sensitive",
-    roles: { owner: true, admin: true, manager: false, cashier: false, stockClerk: false },
+    riskLevel: "standard",
+    roles: { owner: true, admin: true, manager: true, cashier: true, stockClerk: true },
   },
   {
-    id: "perm-inv-transfers",
-    key: "inventory.transfers",
-    name: "Inter-Branch Stock Transfers",
-    description: "Dispatch and acknowledge receipt of inventory transfer manifests between store locations.",
+    id: "perm-catalog-manage",
+    key: "catalog.products.manage",
+    name: "Manage Products & Categories",
+    description: "Create, edit, archive, and categorize products, SKUs, and variant definitions.",
     module: "inventory",
     riskLevel: "sensitive",
     roles: { owner: true, admin: true, manager: true, cashier: false, stockClerk: true },
   },
+  {
+    id: "perm-catalog-prices",
+    key: "catalog.prices.manage",
+    name: "Manage Retail & Wholesale Prices",
+    description: "Configure base retail prices, wholesale tiers, and promotional pricing.",
+    module: "inventory",
+    riskLevel: "sensitive",
+    roles: { owner: true, admin: true, manager: true, cashier: false, stockClerk: false },
+  },
 
-  // Staff & Shifts
+  // Staff & Security
   {
     id: "perm-staff-view",
     key: "staff.view",
-    name: "View Personnel Directory",
-    description: "Browse store staff roster, branch allocations, active shift schedules, and phone numbers.",
+    name: "View Staff Directory",
+    description: "Browse store staff roster, branch allocations, and shift schedules.",
     module: "staff",
     riskLevel: "standard",
     roles: { owner: true, admin: true, manager: true, cashier: false, stockClerk: false },
   },
   {
-    id: "perm-staff-pins",
-    key: "staff.pins",
-    name: "Reset Till Unlock PINs",
-    description: "Generate and securely reset 4–6 digit cashier POS login and drawer unlock PINs.",
+    id: "perm-staff-manage",
+    key: "staff.manage",
+    name: "Invite & Manage Staff",
+    description: "Invite new team members, edit branch assignments, and revoke access.",
     module: "staff",
-    riskLevel: "sensitive",
+    riskLevel: "critical",
     roles: { owner: true, admin: true, manager: true, cashier: false, stockClerk: false },
   },
   {
-    id: "perm-shifts-review",
-    key: "shifts.review",
-    name: "Audit Shift Float Variances",
-    description: "Investigate drawer shortages or overages, sign off on reconciliations, and lock shift logs.",
+    id: "perm-roles-view",
+    key: "roles.view",
+    name: "View Role Definitions",
+    description: "View assigned and custom permission roles across the business.",
     module: "staff",
-    riskLevel: "critical",
+    riskLevel: "standard",
     roles: { owner: true, admin: true, manager: true, cashier: false, stockClerk: false },
   },
   {
@@ -183,24 +229,69 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
     roles: { owner: true, admin: true, manager: false, cashier: false, stockClerk: false },
   },
 
-  // Financials
+  // Financials & Governance
   {
-    id: "perm-rep-sales",
-    key: "reports.sales",
-    name: "Access Revenue & Margin Analytics",
-    description: "Export daily sales reports, GRA VAT tax reports, branch performance, and payment breakdown.",
+    id: "perm-sales-orders-view",
+    key: "sales.orders.view",
+    name: "View Sales Orders",
+    description: "Access order histories, transaction status, and customer invoices.",
+    module: "financials",
+    riskLevel: "standard",
+    roles: { owner: true, admin: true, manager: true, cashier: true, stockClerk: false },
+  },
+  {
+    id: "perm-sales-invoices-view",
+    key: "sales.invoices.view",
+    name: "View Invoices & Billing",
+    description: "Inspect GRA fiscalized tax invoices and accounting billings.",
     module: "financials",
     riskLevel: "sensitive",
     roles: { owner: true, admin: true, manager: true, cashier: false, stockClerk: false },
   },
   {
-    id: "perm-payouts-manage",
-    key: "payouts.manage",
-    name: "Manage Settlements & Bank Accounts",
-    description: "Initiate instant MoMo/bank payouts, view settlement ledger, and update beneficiary accounts.",
+    id: "perm-ledger-view",
+    key: "ledger.view",
+    name: "View General Ledger",
+    description: "Review double-entry journal postings, trial balance, and chart of accounts.",
+    module: "financials",
+    riskLevel: "sensitive",
+    roles: { owner: true, admin: true, manager: false, cashier: false, stockClerk: false },
+  },
+  {
+    id: "perm-ledger-post",
+    key: "ledger.post",
+    name: "Post Ledger Entries",
+    description: "Post manual journal vouchers and end-of-period financial adjustments.",
     module: "financials",
     riskLevel: "critical",
-    roles: { owner: true, admin: false, manager: false, cashier: false, stockClerk: false },
+    roles: { owner: true, admin: true, manager: false, cashier: false, stockClerk: false },
+  },
+  {
+    id: "perm-reports-view",
+    key: "reports.view",
+    name: "View Analytics & Reports",
+    description: "Access revenue dashboards, inventory valuation, and sales metrics.",
+    module: "financials",
+    riskLevel: "sensitive",
+    roles: { owner: true, admin: true, manager: true, cashier: true, stockClerk: false },
+  },
+  {
+    id: "perm-reports-export",
+    key: "reports.export",
+    name: "Export Financial Reports",
+    description: "Export financial statements, audit trails, and tax logs as PDF/Excel.",
+    module: "financials",
+    riskLevel: "critical",
+    roles: { owner: true, admin: true, manager: true, cashier: false, stockClerk: false },
+  },
+  {
+    id: "perm-compliance-view",
+    key: "compliance.view",
+    name: "View Statutory Compliance",
+    description: "View Ghana Revenue Authority (GRA) E-VAT tax standing and KYC filings.",
+    module: "financials",
+    riskLevel: "standard",
+    roles: { owner: true, admin: true, manager: false, cashier: false, stockClerk: false },
   },
   {
     id: "perm-compliance-manage",
@@ -209,7 +300,52 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
     description: "Upload RGD certificates, manage GRA VAT standing, and update director Ghana Card KYC.",
     module: "financials",
     riskLevel: "critical",
-    roles: { owner: true, admin: false, manager: false, cashier: false, stockClerk: false },
+    roles: { owner: true, admin: true, manager: false, cashier: false, stockClerk: false },
+  },
+  {
+    id: "perm-settings-view",
+    key: "settings.view",
+    name: "View Business Settings",
+    description: "View business profile, branch registry, and tax configuration.",
+    module: "financials",
+    riskLevel: "standard",
+    roles: { owner: true, admin: true, manager: true, cashier: false, stockClerk: false },
+  },
+  {
+    id: "perm-settings-manage",
+    key: "settings.manage",
+    name: "Manage Settings & Store Policies",
+    description: "Configure tax rates, operating hours, payment providers, and store policies.",
+    module: "financials",
+    riskLevel: "critical",
+    roles: { owner: true, admin: true, manager: false, cashier: false, stockClerk: false },
+  },
+  {
+    id: "perm-approvals-view",
+    key: "approvals.view",
+    name: "View Governance Approvals",
+    description: "View pending approval requests and maker-checker history.",
+    module: "financials",
+    riskLevel: "standard",
+    roles: { owner: true, admin: true, manager: true, cashier: false, stockClerk: false },
+  },
+  {
+    id: "perm-approvals-decide",
+    key: "approvals.decide",
+    name: "Decide Pending Approvals",
+    description: "Approve or reject maker requests for discounts, refunds, or write-offs.",
+    module: "financials",
+    riskLevel: "critical",
+    roles: { owner: true, admin: true, manager: true, cashier: false, stockClerk: false },
+  },
+  {
+    id: "perm-sync-push",
+    key: "sync.push",
+    name: "Push Sync Data",
+    description: "Push offline register operation batches to the cloud backend.",
+    module: "pos",
+    riskLevel: "standard",
+    roles: { owner: true, admin: true, manager: true, cashier: true, stockClerk: false },
   },
 ];
 
@@ -236,69 +372,105 @@ function PermissionsContent() {
   });
 
   const [rolePermissions, setRolePermissions] = useState<Record<string, string[]>>({});
+  const [dirtyRoleIds, setDirtyRoleIds] = useState<Set<string>>(new Set());
   const [isSaving, setIsSaving] = useState(false);
-  const [simulatorOpen, setSimulatorOpen] = useState(false);
-  const [simRole, setSimRole] = useState<"owner" | "admin" | "manager" | "cashier" | "stockClerk">("cashier");
 
   const searchInputId = useId();
 
-  const activeBackendRole = useMemo(() => {
-    if (!rolesQuery.data || !Array.isArray(rolesQuery.data)) return null;
+  const roleMap = useMemo(() => {
+    if (!rolesQuery.data || !Array.isArray(rolesQuery.data)) return {};
     const list = rolesQuery.data as any[];
-    if (selectedRole === "owner") return list.find((r) => r.name?.toLowerCase() === "owner");
-    if (selectedRole === "admin") return list.find((r) => r.name?.toLowerCase().includes("admin"));
-    if (selectedRole === "manager") return list.find((r) => r.name?.toLowerCase().includes("manager"));
-    if (selectedRole === "cashier") return list.find((r) => r.name?.toLowerCase().includes("cashier"));
-    if (selectedRole === "stockClerk") return list.find((r) => r.name?.toLowerCase().includes("stock"));
-    return null;
-  }, [rolesQuery.data, selectedRole]);
+    return {
+      owner: list.find((r) => r.name?.toLowerCase() === "owner"),
+      admin: list.find(
+        (r) =>
+          r.name?.toLowerCase() === "business administrator" ||
+          (r.name?.toLowerCase().includes("admin") &&
+            r.scope !== "platform" &&
+            r.name?.toLowerCase() !== "platform administrator" &&
+            r.business_id !== null)
+      ),
+      manager: list.find((r) => r.name?.toLowerCase().includes("manager")),
+      cashier: list.find((r) => r.name?.toLowerCase().includes("cashier")),
+      stockClerk: list.find((r) => r.name?.toLowerCase().includes("stock")),
+    };
+  }, [rolesQuery.data]);
 
-  const currentRolePerms = useMemo(() => {
-    if (!activeBackendRole) return [];
-    if (rolePermissions[activeBackendRole.id]) return rolePermissions[activeBackendRole.id];
-    if (Array.isArray(activeBackendRole.permissions)) {
-      return activeBackendRole.permissions.map((p: any) =>
+  const activeBackendRole = selectedRole !== "all" ? roleMap[selectedRole] : null;
+
+  const getRolePerms = (roleKey: "admin" | "manager" | "cashier" | "stockClerk"): string[] => {
+    const role = roleMap[roleKey];
+    if (role && rolePermissions[role.id]) {
+      return rolePermissions[role.id];
+    }
+    if (role && Array.isArray(role.permissions)) {
+      return role.permissions.map((p: any) =>
         typeof p === "string" ? p : p.permission ?? p.key ?? ""
       );
     }
-    return [];
-  }, [activeBackendRole, rolePermissions]);
+    return PERMISSION_CATALOG.filter((p) => p.roles[roleKey]).map((p) => p.key);
+  };
 
-  const handleTogglePermission = (permKey: string) => {
-    if (!activeBackendRole || activeBackendRole.name?.toLowerCase() === "owner") {
-      if (activeBackendRole?.name?.toLowerCase() === "owner") {
-        toast.info("The Owner role retains wildcard capabilities and cannot be restricted.");
-      }
+  const isRolePermitted = (roleKey: "owner" | "admin" | "manager" | "cashier" | "stockClerk", permKey: string): boolean => {
+    if (roleKey === "owner") return true;
+    const perms = getRolePerms(roleKey);
+    return perms.includes("*") || perms.includes(permKey);
+  };
+
+  const handleToggleRolePermission = (
+    roleKey: "owner" | "admin" | "manager" | "cashier" | "stockClerk",
+    permKey: string
+  ) => {
+    if (roleKey === "owner") {
+      toast.info("The Owner role retains wildcard capabilities (*) and cannot be restricted.");
       return;
     }
-
-    const current = currentRolePerms.includes(permKey)
-      ? currentRolePerms.filter((k: string) => k !== permKey)
-      : [...currentRolePerms, permKey];
+    const role = roleMap[roleKey];
+    if (!role) {
+      toast.error(`System role configuration for ${roleKey} is still synchronizing.`);
+      return;
+    }
+    const current = getRolePerms(roleKey);
+    const effectiveCurrent = current.includes("*")
+      ? PERMISSION_CATALOG.map((p) => p.key)
+      : current;
+    const updated = effectiveCurrent.includes(permKey)
+      ? effectiveCurrent.filter((k) => k !== permKey)
+      : [...effectiveCurrent, permKey];
 
     setRolePermissions((prev) => ({
       ...prev,
-      [activeBackendRole.id]: current,
+      [role.id]: updated,
     }));
+    setDirtyRoleIds((prev) => new Set(prev).add(role.id));
   };
 
-  const handleSavePermissions = async () => {
-    if (!activeBackendRole) return;
+  const handleSaveAll = async () => {
+    if (dirtyRoleIds.size === 0) return;
     setIsSaving(true);
     try {
-      await syncMutation.mutateAsync({
-        roleId: activeBackendRole.id,
-        data: {
-          permissions: currentRolePerms,
-        },
+      const promises = Array.from(dirtyRoleIds).map((roleId) => {
+        const perms = rolePermissions[roleId] ?? [];
+        return syncMutation.mutateAsync({
+          roleId,
+          data: { permissions: perms },
+        });
       });
-      toast.success(`Updated capabilities for ${activeBackendRole.name}`);
+      await Promise.all(promises);
+      setDirtyRoleIds(new Set());
+      toast.success("Role permissions updated successfully");
     } catch (error) {
       const msg = describeRequestError(error);
       toast.error(msg || "Failed to update role permissions");
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const handleDiscardAll = () => {
+    setRolePermissions({});
+    setDirtyRoleIds(new Set());
+    toast.info("Unsaved permission changes discarded");
   };
 
   const filteredPermissions = useMemo(() => {
@@ -313,20 +485,17 @@ function PermissionsContent() {
       const matchesModule = selectedModule === "all" || perm.module === selectedModule;
 
       const matchesRole =
-        selectedRole === "all" ||
-        (activeBackendRole && rolePermissions[activeBackendRole.id]
-          ? currentRolePerms.includes(perm.key)
-          : perm.roles[selectedRole as keyof typeof perm.roles]);
+        selectedRole === "all" || isRolePermitted(selectedRole, perm.key);
 
       return matchesSearch && matchesModule && matchesRole;
     });
-  }, [searchQuery, selectedModule, selectedRole, activeBackendRole, rolePermissions, currentRolePerms]);
+  }, [searchQuery, selectedModule, selectedRole, roleMap, rolePermissions]);
 
   const criticalCount = PERMISSION_CATALOG.filter((p) => p.riskLevel === "critical").length;
   const sensitiveCount = PERMISSION_CATALOG.filter((p) => p.riskLevel === "sensitive").length;
 
   return (
-    <div className="flex flex-col gap-6 w-full">
+    <div className="flex flex-col gap-6 w-full pb-16">
       {/* Header */}
       <div className="flex flex-col gap-1">
         <Eyebrow className="text-ember">Staff &amp; Roles</Eyebrow>
@@ -334,14 +503,17 @@ function PermissionsContent() {
           Permissions Matrix
         </h1>
         <p className="max-w-xl text-sm leading-relaxed text-stone dark:text-muted-foreground sm:text-[0.9375rem]">
-          Inspect granular capabilities across Point of Sale, inventory management, shift reconciliations, and financials.
+          Inspect and configure granular capabilities across Point of Sale, inventory, shifts, and financials. Click any role cell to toggle access.
         </p>
       </div>
 
-      {/* KPI Cards: Following barcode & label / reports page card design */}
+      {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* 1. Total Capabilities (Dark hero card with accent ring) */}
-        <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-forest p-5 text-white shadow-[3px_3px_0_var(--color-charcoal,#10251b)] sm:p-6 flex flex-col justify-between">
+        {/* 1. Total Capabilities */}
+        <Card
+          variant="forest"
+          className="relative isolate overflow-hidden p-5 text-white shadow-xs sm:p-6 flex flex-col justify-between"
+        >
           <span
             aria-hidden="true"
             className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
@@ -360,10 +532,13 @@ function PermissionsContent() {
               4 Core modules
             </span>
           </div>
-        </div>
+        </Card>
 
-        {/* 2. High-Security Controls */}
-        <div className="rounded-[1.75rem] border border-stone/15 bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
+        {/* 2. Critical Controls */}
+        <Card
+          variant="interactive"
+          className="p-5 shadow-xs sm:p-6 flex flex-col justify-between"
+        >
           <div>
             <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
               Critical Controls
@@ -378,10 +553,13 @@ function PermissionsContent() {
               Requires manager/owner
             </span>
           </div>
-        </div>
+        </Card>
 
         {/* 3. Sensitive Actions */}
-        <div className="rounded-[1.75rem] border border-stone/15 bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
+        <Card
+          variant="interactive"
+          className="p-5 shadow-xs sm:p-6 flex flex-col justify-between"
+        >
           <div>
             <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
               Sensitive Actions
@@ -396,33 +574,32 @@ function PermissionsContent() {
               Discounts, costs &amp; PINs
             </span>
           </div>
-        </div>
+        </Card>
 
-        {/* 4. Role Matrix Simulation */}
-        <div className="rounded-[1.75rem] border border-stone/15 bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
+        {/* 4. Active Roles */}
+        <Card
+          variant="interactive"
+          className="p-5 shadow-xs sm:p-6 flex flex-col justify-between"
+        >
           <div>
             <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
-              Role Simulator
+              Configured Roles
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
               5 System Roles
             </div>
           </div>
           <div className="mt-4 flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setSimulatorOpen(true)}
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-mint text-mint-ink hover:opacity-90 transition-opacity"
-            >
-              <span>Test permissions</span> &rarr;
-            </button>
+            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-mint text-mint-ink">
+              <Shield className="size-3.5" aria-hidden="true" />
+              Granular Matrix
+            </span>
           </div>
-        </div>
+        </Card>
       </div>
 
-      {/* Toolbar: Sits directly on page background outside of any cards */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        {/* Search Input - fills remaining space */}
+      {/* Toolbar */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="relative min-w-60 flex-1">
           <Input
             id={searchInputId}
@@ -434,9 +611,8 @@ function PermissionsContent() {
           />
         </div>
 
-        {/* Module Filter Segmented Pills */}
-        <div className="flex flex-wrap items-center gap-2 sm:ml-auto shrink-0 justify-end">
-          <div className="seg">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="seg max-w-full overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => setSelectedModule("all")}
@@ -509,121 +685,106 @@ function PermissionsContent() {
             { key: "stockClerk", label: "Stock Clerk" },
           ] as const
         ).map((role) => (
-          <button
+          <Button
             key={role.key}
             type="button"
+            variant={selectedRole === role.key ? "forest" : "outline"}
+            size="xs"
             onClick={() => setSelectedRole(role.key)}
-            className={cn(
-              "px-3 py-1.5 rounded-full font-bold transition-all shrink-0",
-              selectedRole === role.key
-                ? "bg-forest text-white shadow-xs"
-                : "bg-white dark:bg-card border border-stone/15 text-stone dark:text-muted-foreground hover:text-charcoal dark:hover:text-foreground"
-            )}
+            className="rounded-full px-3 shrink-0"
           >
             {role.label}
-          </button>
+          </Button>
         ))}
       </div>
 
-      {/* Role Customization Banner */}
-      {selectedRole !== "all" && activeBackendRole && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border-[1.5px] border-border bg-white dark:bg-card shadow-[2px_2px_0_var(--ink)]">
+      {/* Role Banner */}
+      {selectedRole !== "all" && (
+        <Card className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4">
           <div className="flex items-center gap-3">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-forest/10 text-forest border border-forest/20 shrink-0">
+            <div className="flex size-9 items-center justify-center rounded-[12px] bg-forest/10 text-forest border border-forest/20 shrink-0">
               <Shield className="size-4" />
             </div>
             <div>
               <div className="text-xs font-bold text-foreground">
-                Role: {activeBackendRole.name}
+                Role View: {selectedRole.toUpperCase()}
               </div>
               <div className="text-[11px] text-muted-foreground">
-                {activeBackendRole.name?.toLowerCase() === "owner"
+                {selectedRole === "owner"
                   ? "Owner holds non-restrictable wildcard capabilities (*)."
-                  : "Click permissions in the table below to toggle access, then save changes."}
+                  : "Click any cell to toggle capabilities, then save changes."}
               </div>
             </div>
           </div>
-
-          {activeBackendRole.name?.toLowerCase() !== "owner" && (
-            <Button
-              type="button"
-              size="sm"
-              disabled={isSaving || syncMutation.isPending}
-              onClick={handleSavePermissions}
-              className="h-8 px-4 text-xs font-bold border-[1.5px] border-border shadow-[2px_2px_0_var(--ink)] hover:-translate-y-0.5"
-            >
-              {isSaving || syncMutation.isPending ? "Saving Changes..." : "Save Role Permissions"}
-            </Button>
-          )}
-        </div>
+        </Card>
       )}
 
-      {/* ONLY thing in a card is the table: Scrollable container for View All */}
+      {/* Table */}
       <Card className="overflow-hidden p-0" id="permissions-matrix">
         <div className="max-h-135 overflow-y-auto overflow-x-auto">
-          <table className="tbl w-full text-left text-sm">
-            <thead className="sticky top-0 z-10 bg-sand/30 dark:bg-muted/80 backdrop-blur-xs">
-              <tr>
-                <th scope="col" className="w-[38%] min-w-70">
+          <Table className="w-full text-left text-sm">
+            <TableHeader className="sticky top-0 z-10 bg-sand/30 dark:bg-muted/80 backdrop-blur-xs">
+              <TableRow>
+                <TableHead scope="col" className="w-[38%] min-w-70 pl-6 pr-4">
                   Capability &amp; Description
-                </th>
-                <th scope="col" className="text-center w-[12%] min-w-22.5">
+                </TableHead>
+                <TableHead scope="col" className="text-center w-[12%] min-w-22.5 px-3">
                   Module
-                </th>
-                <th scope="col" className="text-center w-[10%] min-w-22.5">
+                </TableHead>
+                <TableHead scope="col" className="text-center w-[10%] min-w-22.5 px-3">
                   Risk
-                </th>
-                <th
+                </TableHead>
+                <TableHead
                   scope="col"
                   className={cn(
-                    "text-center min-w-17.5",
+                    "text-center min-w-17.5 px-3",
                     selectedRole === "owner" && "bg-forest/10 font-bold"
                   )}
                 >
                   Owner
-                </th>
-                <th
+                </TableHead>
+                <TableHead
                   scope="col"
                   className={cn(
-                    "text-center min-w-17.5",
+                    "text-center min-w-17.5 px-3",
                     selectedRole === "admin" && "bg-forest/10 font-bold"
                   )}
                 >
                   Admin
-                </th>
-                <th
+                </TableHead>
+                <TableHead
                   scope="col"
                   className={cn(
-                    "text-center min-w-17.5",
+                    "text-center min-w-17.5 px-3",
                     selectedRole === "manager" && "bg-forest/10 font-bold"
                   )}
                 >
                   Manager
-                </th>
-                <th
+                </TableHead>
+                <TableHead
                   scope="col"
                   className={cn(
-                    "text-center min-w-17.5",
+                    "text-center min-w-17.5 px-3",
                     selectedRole === "cashier" && "bg-forest/10 font-bold"
                   )}
                 >
                   Cashier
-                </th>
-                <th
+                </TableHead>
+                <TableHead
                   scope="col"
                   className={cn(
-                    "text-center min-w-17.5",
+                    "text-center min-w-17.5 pl-3 pr-6",
                     selectedRole === "stockClerk" && "bg-forest/10 font-bold"
                   )}
                 >
                   Stock Clerk
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {filteredPermissions.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="py-12 text-center">
+                <TableRow>
+                  <TableCell colSpan={8} className="py-12 px-6 text-center">
                     <div className="empty border-0 p-0">
                       <div className="tile-dark mb-3">
                         <ShieldAlert className="size-7" />
@@ -633,27 +794,27 @@ function PermissionsContent() {
                         No permissions matching &ldquo;{searchQuery}&rdquo;. Try another filter or search term.
                       </p>
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : (
                 filteredPermissions.map((perm) => (
-                  <tr key={perm.id} className="hover:bg-sand/15 dark:hover:bg-muted/30 transition-colors">
-                    <td className="py-3.5">
+                  <TableRow key={perm.id} className="hover:bg-sand/15 dark:hover:bg-muted/30 transition-colors">
+                    <TableCell className="pl-6 pr-4 py-3.5 whitespace-normal">
                       <div className="font-bold text-charcoal dark:text-foreground text-sm flex items-center gap-1.5">
                         <span>{perm.name}</span>
                       </div>
                       <p className="text-xs text-stone dark:text-muted-foreground mt-0.5 leading-snug">
                         {perm.description}
                       </p>
-                    </td>
+                    </TableCell>
 
-                    <td className="text-center py-3.5">
+                    <TableCell className="text-center px-3 py-3.5">
                       <span className="chip chip-neutral text-[11px] font-semibold uppercase tracking-wider">
                         {perm.module}
                       </span>
-                    </td>
+                    </TableCell>
 
-                    <td className="text-center py-3.5">
+                    <TableCell className="text-center px-3 py-3.5">
                       {perm.riskLevel === "critical" ? (
                         <span className="chip chip-warn text-[11px] font-bold">Critical</span>
                       ) : perm.riskLevel === "sensitive" ? (
@@ -663,201 +824,142 @@ function PermissionsContent() {
                       ) : (
                         <span className="chip chip-ok text-[11px] font-medium">Standard</span>
                       )}
-                    </td>
+                    </TableCell>
 
-                    <td
+                    {/* Owner */}
+                    <TableCell
                       className={cn(
-                        "text-center py-3.5",
+                        "text-center px-3 py-3.5 cursor-not-allowed opacity-90",
                         selectedRole === "owner" && "bg-forest/5"
                       )}
+                      onClick={() => handleToggleRolePermission("owner", perm.key)}
+                      title="Owner holds non-restrictable wildcard capabilities (*)"
                     >
-                      {perm.roles.owner ? (
-                        <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
-                          <Check className="size-3.5 stroke-3" />
-                        </span>
-                      ) : (
-                        <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40">
-                          <X className="size-3" />
-                        </span>
-                      )}
-                    </td>
+                      <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
+                        <Check className="size-3.5 stroke-3" />
+                      </span>
+                    </TableCell>
 
-                    <td
+                    {/* Admin */}
+                    <TableCell
                       className={cn(
-                        "text-center py-3.5 transition-colors",
-                        selectedRole === "admin" && "bg-forest/5 hover:bg-forest/10 cursor-pointer"
+                        "text-center px-3 py-3.5 transition-colors cursor-pointer group",
+                        selectedRole === "admin" && "bg-forest/5"
                       )}
-                      onClick={() => selectedRole === "admin" && handleTogglePermission(perm.key)}
-                      title={selectedRole === "admin" ? "Click to toggle this capability" : undefined}
+                      onClick={() => handleToggleRolePermission("admin", perm.key)}
+                      title="Click to toggle Business Admin capability"
                     >
-                      {(activeBackendRole?.name?.toLowerCase().includes("admin") && rolePermissions[activeBackendRole.id]
-                        ? currentRolePerms.includes(perm.key)
-                        : perm.roles.admin) ? (
-                        <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
-                          <Check className="size-3.5 stroke-3" />
-                        </span>
-                      ) : (
-                        <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40">
-                          <X className="size-3" />
-                        </span>
-                      )}
-                    </td>
+                      <span className="inline-grid place-items-center size-6 rounded-full transition-transform group-hover:scale-110">
+                        {isRolePermitted("admin", perm.key) ? (
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
+                            <Check className="size-3.5 stroke-3" />
+                          </span>
+                        ) : (
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40 group-hover:bg-stone/20">
+                            <X className="size-3" />
+                          </span>
+                        )}
+                      </span>
+                    </TableCell>
 
-                    <td
+                    {/* Manager */}
+                    <TableCell
                       className={cn(
-                        "text-center py-3.5 transition-colors",
-                        selectedRole === "manager" && "bg-forest/5 hover:bg-forest/10 cursor-pointer"
+                        "text-center px-3 py-3.5 transition-colors cursor-pointer group",
+                        selectedRole === "manager" && "bg-forest/5"
                       )}
-                      onClick={() => selectedRole === "manager" && handleTogglePermission(perm.key)}
-                      title={selectedRole === "manager" ? "Click to toggle this capability" : undefined}
+                      onClick={() => handleToggleRolePermission("manager", perm.key)}
+                      title="Click to toggle Manager capability"
                     >
-                      {(activeBackendRole?.name?.toLowerCase().includes("manager") && rolePermissions[activeBackendRole.id]
-                        ? currentRolePerms.includes(perm.key)
-                        : perm.roles.manager) ? (
-                        <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
-                          <Check className="size-3.5 stroke-3" />
-                        </span>
-                      ) : (
-                        <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40">
-                          <X className="size-3" />
-                        </span>
-                      )}
-                    </td>
+                      <span className="inline-grid place-items-center size-6 rounded-full transition-transform group-hover:scale-110">
+                        {isRolePermitted("manager", perm.key) ? (
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
+                            <Check className="size-3.5 stroke-3" />
+                          </span>
+                        ) : (
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40 group-hover:bg-stone/20">
+                            <X className="size-3" />
+                          </span>
+                        )}
+                      </span>
+                    </TableCell>
 
-                    <td
+                    {/* Cashier */}
+                    <TableCell
                       className={cn(
-                        "text-center py-3.5 transition-colors",
-                        selectedRole === "cashier" && "bg-forest/5 hover:bg-forest/10 cursor-pointer"
+                        "text-center px-3 py-3.5 transition-colors cursor-pointer group",
+                        selectedRole === "cashier" && "bg-forest/5"
                       )}
-                      onClick={() => selectedRole === "cashier" && handleTogglePermission(perm.key)}
-                      title={selectedRole === "cashier" ? "Click to toggle this capability" : undefined}
+                      onClick={() => handleToggleRolePermission("cashier", perm.key)}
+                      title="Click to toggle Cashier capability"
                     >
-                      {(activeBackendRole?.name?.toLowerCase().includes("cashier") && rolePermissions[activeBackendRole.id]
-                        ? currentRolePerms.includes(perm.key)
-                        : perm.roles.cashier) ? (
-                        <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
-                          <Check className="size-3.5 stroke-3" />
-                        </span>
-                      ) : (
-                        <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40">
-                          <X className="size-3" />
-                        </span>
-                      )}
-                    </td>
+                      <span className="inline-grid place-items-center size-6 rounded-full transition-transform group-hover:scale-110">
+                        {isRolePermitted("cashier", perm.key) ? (
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
+                            <Check className="size-3.5 stroke-3" />
+                          </span>
+                        ) : (
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40 group-hover:bg-stone/20">
+                            <X className="size-3" />
+                          </span>
+                        )}
+                      </span>
+                    </TableCell>
 
-                    <td
+                    {/* Stock Clerk */}
+                    <TableCell
                       className={cn(
-                        "text-center py-3.5 transition-colors",
-                        selectedRole === "stockClerk" && "bg-forest/5 hover:bg-forest/10 cursor-pointer"
+                        "text-center pl-3 pr-6 py-3.5 transition-colors cursor-pointer group",
+                        selectedRole === "stockClerk" && "bg-forest/5"
                       )}
-                      onClick={() => selectedRole === "stockClerk" && handleTogglePermission(perm.key)}
-                      title={selectedRole === "stockClerk" ? "Click to toggle this capability" : undefined}
+                      onClick={() => handleToggleRolePermission("stockClerk", perm.key)}
+                      title="Click to toggle Stock Clerk capability"
                     >
-                      {(activeBackendRole?.name?.toLowerCase().includes("stock") && rolePermissions[activeBackendRole.id]
-                        ? currentRolePerms.includes(perm.key)
-                        : perm.roles.stockClerk) ? (
-                        <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
-                          <Check className="size-3.5 stroke-3" />
-                        </span>
-                      ) : (
-                        <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40">
-                          <X className="size-3" />
-                        </span>
-                      )}
-                    </td>
-                  </tr>
+                      <span className="inline-grid place-items-center size-6 rounded-full transition-transform group-hover:scale-110">
+                        {isRolePermitted("stockClerk", perm.key) ? (
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
+                            <Check className="size-3.5 stroke-3" />
+                          </span>
+                        ) : (
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40 group-hover:bg-stone/20">
+                            <X className="size-3" />
+                          </span>
+                        )}
+                      </span>
+                    </TableCell>
+                  </TableRow>
                 ))
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </Card>
 
-      {/* Interactive Simulator Modal */}
-      {simulatorOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-card border border-stone/20 dark:border-border p-6 shadow-2xl animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-4 border-b border-stone/15 dark:border-border">
-              <div>
-                <h3 className="font-heading text-lg font-bold text-charcoal dark:text-foreground">
-                  Role Capability Simulator
-                </h3>
-                <p className="text-xs text-stone dark:text-muted-foreground mt-0.5">
-                  Verify exactly what actions a role is authorized to perform.
-                </p>
-              </div>
-              <button
+      {/* Floating Batch Save Bar */}
+      {dirtyRoleIds.size > 0 && (
+        <div className="fixed bottom-6 inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
+          <Card className="pointer-events-auto flex items-center gap-4 rounded-[12px] border-[1.5px] border-border bg-card px-5 py-3 shadow-[4px_4px_0_var(--ink)] dark:border-foreground/30 dark:shadow-[4px_4px_0_var(--foreground)] animate-in fade-in slide-in-from-bottom-3 duration-200">
+            <div className="flex items-center gap-2">
+              <span className="size-2 rounded-full bg-ember animate-pulse" />
+              <span className="text-xs font-bold text-foreground">
+                Unsaved changes ({dirtyRoleIds.size} {dirtyRoleIds.size === 1 ? "role" : "roles"})
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button type="button" variant="outline" size="xs" onClick={handleDiscardAll}>
+                Discard
+              </Button>
+              <Button
                 type="button"
-                onClick={() => setSimulatorOpen(false)}
-                className="size-8 rounded-lg grid place-items-center text-stone hover:bg-stone/10 dark:hover:bg-muted"
+                variant="forest"
+                size="xs"
+                pending={isSaving || syncMutation.isPending}
+                onClick={handleSaveAll}
               >
-                <X className="size-4" />
-              </button>
+                Save All Changes
+              </Button>
             </div>
-
-            <div className="mt-4 flex flex-col gap-4">
-              <div>
-                <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1.5">
-                  Select Role to Test
-                </label>
-                <Select
-                  value={simRole}
-                  onValueChange={(val) => val && setSimRole(val as typeof simRole)}
-                >
-                  <SelectTrigger className="font-semibold">
-                    <SelectValue placeholder="Select role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="owner">Owner (Full Authority)</SelectItem>
-                    <SelectItem value="admin">Business Administrator</SelectItem>
-                    <SelectItem value="manager">Manager</SelectItem>
-                    <SelectItem value="cashier">Cashier</SelectItem>
-                    <SelectItem value="stockClerk">Stock Clerk</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="rounded-xl bg-sand/30 dark:bg-muted/40 p-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground block mb-2">
-                  Authorization Summary for {simRole.toUpperCase()}
-                </span>
-                <div className="max-h-56 overflow-y-auto divide-y divide-stone/10 dark:divide-border/50 text-xs">
-                  {PERMISSION_CATALOG.map((p) => {
-                    const allowed = p.roles[simRole];
-                    return (
-                      <div key={p.id} className="py-2 flex items-center justify-between gap-3">
-                        <div>
-                          <div className="font-bold text-charcoal dark:text-foreground">{p.name}</div>
-                        </div>
-                        {allowed ? (
-                          <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold bg-mint text-mint-ink shrink-0">
-                            <Check className="size-3" />
-                            <span>Allowed</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold bg-stone/15 text-stone dark:bg-muted dark:text-muted-foreground shrink-0">
-                            <X className="size-3" />
-                            <span>Denied</span>
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="flex justify-end">
-                <Button
-                  type="button"
-                  variant="forest"
-                  size="sm"
-                  onClick={() => setSimulatorOpen(false)}
-                >
-                  Done
-                </Button>
-              </div>
-            </div>
-          </div>
+          </Card>
         </div>
       )}
     </div>

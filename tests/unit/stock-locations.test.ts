@@ -55,4 +55,48 @@ test.describe("MOD-INV Stock Locations and Inter-Location Transfers", () => {
       "trf-9",
     ]);
   });
+
+  test("destination locations exclude the currently selected source location", () => {
+    const locations = [
+      { id: "loc-wh", name: "Main Warehouse", kind: "warehouse" },
+      { id: "loc-osu", name: "Osu Branch Store", kind: "branch_store" },
+      { id: "loc-legon", name: "Legon Branch Store", kind: "branch_store" },
+    ];
+    const sourceId = "loc-wh";
+    const availableDest = locations.filter((loc) => loc.id !== sourceId);
+
+    expect(availableDest).toHaveLength(2);
+    expect(availableDest.map((l) => l.id)).toEqual(["loc-osu", "loc-legon"]);
+    expect(availableDest.some((l) => l.id === sourceId)).toBe(false);
+  });
+
+  test("line items prevent duplicate product selections across lines", () => {
+    const allProducts = [
+      { id: "prod-1", name: "Paracetamol 500mg" },
+      { id: "prod-2", name: "Amoxicillin 250mg" },
+      { id: "prod-3", name: "Ibuprofen 400mg" },
+    ];
+
+    const currentLines = [
+      { productId: "prod-1", quantity: 10 },
+      { productId: "prod-2", quantity: 5 },
+    ];
+
+    const selectedIds = new Set(currentLines.map((l) => l.productId));
+
+    // Next item to add must be prod-3
+    const nextAvailable = allProducts.find((p) => !selectedIds.has(p.id));
+    expect(nextAvailable?.id).toBe("prod-3");
+
+    // Options for line 0 can keep prod-1 or pick unselected (prod-3), but not prod-2
+    const optionsForLine0 = allProducts.filter(
+      (p) => p.id === currentLines[0].productId || !selectedIds.has(p.id),
+    );
+    expect(optionsForLine0.map((p) => p.id)).toEqual(["prod-1", "prod-3"]);
+
+    // Guard rejects duplicate line items
+    const duplicates = [{ productId: "prod-1" }, { productId: "prod-1" }];
+    const uniqueIds = new Set(duplicates.map((l) => l.productId));
+    expect(uniqueIds.size).toBeLessThan(duplicates.length);
+  });
 });

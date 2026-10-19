@@ -232,6 +232,8 @@ export default function ShiftClosePage() {
         confirmLabel={canManage ? "End shift & go to dashboard" : "End shift & sign out"}
         cancelLabel="Back to summary"
         isPending={endShift.isPending}
+        pendingLabel="Ending shift…"
+        variant="destructive"
         onConfirm={handleEndShift}
       />
     </>

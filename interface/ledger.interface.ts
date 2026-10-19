@@ -78,6 +78,7 @@ export interface ITrialBalance {
   currency: string;
   total_debits_minor: number;
   total_credits_minor: number;
+  difference_minor?: number;
   is_balanced: boolean;
   accounts: ITrialBalanceAccount[];
 }
@@ -85,6 +86,34 @@ export interface ITrialBalance {
 export interface ITrialBalanceParams {
   as_of_date?: string;
   currency?: string;
+}
+
+export interface ILedgerSummaryParams {
+  as_of_date?: string;
+  currency?: string;
+}
+
+export interface ILedgerSummary {
+  total_accounts: number;
+  accounts_by_type: {
+    asset: number;
+    liability: number;
+    equity: number;
+    income: number;
+    expense: number;
+  };
+  total_entries: number;
+  total_journal_lines: number;
+  entry_breakdown: {
+    manual: number;
+    automated: number;
+  };
+  trial_balance: {
+    total_debits_minor: number;
+    total_credits_minor: number;
+    difference_minor: number;
+    is_balanced: boolean;
+  };
 }
 
 export interface IJournalEntryLine {
@@ -106,6 +135,10 @@ export interface IJournalEntry {
   memo?: string | null;
   posted_at: string;
   created_at?: string;
+  total_debit_minor?: number;
+  total_credit_minor?: number;
+  is_balanced?: boolean;
+  lines_count?: number;
   entries: IJournalEntryLine[];
 }
 

@@ -12,6 +12,7 @@ import {
   useStockLocationsQuery,
   useStockQuery,
   useStockTransfersQuery,
+  useBatchesQuery,
 } from "@/hooks/use-inventory";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import type {
@@ -32,10 +33,10 @@ export default function StockTransfersPage() {
   const transfersQuery = useStockTransfersQuery({
     branch_id: activeBranchId,
   });
-  const locationsQuery = useStockLocationsQuery({
-    branch_id: activeBranchId,
-  });
+  // Inter-location transfers require visibility over all business stock locations (warehouses & branches)
+  const locationsQuery = useStockLocationsQuery();
   const stockQuery = useStockQuery(activeBranchId);
+  const batchesQuery = useBatchesQuery(activeBranchId);
 
   const createTransferMutation = useCreateStockTransferOrderMutation();
   const dispatchTransferMutation = useDispatchStockTransferMutation();
@@ -43,19 +44,35 @@ export default function StockTransfersPage() {
   const cancelTransferMutation = useCancelStockTransferMutation();
 
   const items = useMemo(() => {
+    if (batchesQuery.data && batchesQuery.data.length > 0) {
+      return batchesQuery.data.map((b) => ({
+        id: b.id,
+        productId: b.product_id,
+        name: b.product_name ?? "Product",
+        barcode: b.batch_no ? `Batch: ${b.batch_no}` : "",
+        onHand: (b as { quantity?: number; quantity_on_hand?: number }).quantity ?? (b as { quantity_on_hand?: number }).quantity_on_hand ?? 0,
+        batchId: b.id,
+      }));
+    }
+
     if (!stockQuery.data || stockQuery.data.length === 0) return [];
-    return stockQuery.data.map((item) => ({
-      id: item.id || item.product_id || "",
-      name: item.name || item.product_name || "Unnamed Product",
-      barcode: item.barcode || "",
-      onHand: item.current_stock ?? item.on_hand ?? 0,
-    }));
-  }, [stockQuery.data]);
+    return stockQuery.data.map((item) => {
+      const id = item.product_id || item.id || "";
+      return {
+        id,
+        productId: id,
+        name: item.name || item.product_name || "Unnamed Product",
+        barcode: item.barcode || "",
+        onHand: item.current_stock ?? item.on_hand ?? 0,
+        batchId: "",
+      };
+    });
+  }, [stockQuery.data, batchesQuery.data]);
 
   const handleCreateTransfer = async (data: ICreateStockTransferOrderRequest) => {
     try {
       await createTransferMutation.mutateAsync(data);
-      toast.success(data.instant ? "Instant stock transfer completed" : "Stock transfer order drafted");
+      toast.success(data.auto_dispatch ? "Instant stock transfer completed" : "Stock transfer order drafted");
     } catch (error) {
       toast.error(describeRequestError(error) || "Failed to create transfer order");
       throw error;

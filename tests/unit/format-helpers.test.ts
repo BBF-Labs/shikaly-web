@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { formatCedi, formatCompactNumber, formatDate, formatDateTime, formatGHS, humanize, optionsFrom, parseCediAmount, ALL_FILTER_VALUE } from "@/lib/utils";
+import { formatCedi, formatCompactNumber, formatDate, formatDateTime, formatGHS, formatVariance, humanize, optionsFrom, parseCediAmount, parseVariance, ALL_FILTER_VALUE } from "@/lib/utils";
 
 const SCOPE_ALL_VALUE = ALL_FILTER_VALUE;
 
@@ -109,5 +109,65 @@ test.describe("parseCediAmount", () => {
     for (const value of ["", "0", "0.00", "-5", "1.234", "abc", "1,000", "1e3"]) {
       expect(parseCediAmount(value)).toBeNull();
     }
+  });
+});
+
+test.describe("formatVariance and parseVariance", () => {
+  test("formatVariance formats negative variance with minus before currency without double signs", () => {
+    expect(formatVariance(-40000)).toBe("-GHS 400.00");
+    expect(formatVariance(-100)).toBe("-GHS 1.00");
+    expect(formatVariance(-50)).toBe("-GHS 0.50");
+  });
+
+  test("formatVariance formats positive variance with plus sign and exact zero without signs", () => {
+    expect(formatVariance(5000)).toBe("+GHS 50.00");
+    expect(formatVariance(0)).toBe("GHS 0.00");
+    expect(formatVariance(null)).toBeNull();
+    expect(formatVariance(undefined)).toBeNull();
+  });
+
+  test("parseVariance parses negative variances and prevents +GHS -400.00 anomaly", () => {
+    const fromNegativeMinor = parseVariance("-GHS 400.00");
+    expect(fromNegativeMinor).toEqual({
+      text: "-GHS 400.00",
+      isNegative: true,
+      isZero: false,
+      isPositive: false,
+    });
+
+    const fromAnomaly = parseVariance("+GHS -400.00");
+    expect(fromAnomaly).toEqual({
+      text: "-GHS 400.00",
+      isNegative: true,
+      isZero: false,
+      isPositive: false,
+    });
+
+    const fromLegacy = parseVariance("GHS -400.00");
+    expect(fromLegacy).toEqual({
+      text: "-GHS 400.00",
+      isNegative: true,
+      isZero: false,
+      isPositive: false,
+    });
+  });
+
+  test("parseVariance parses exact and positive variances correctly", () => {
+    expect(parseVariance("GHS 0.00")).toEqual({
+      text: "Exact",
+      isNegative: false,
+      isZero: true,
+      isPositive: false,
+    });
+
+    expect(parseVariance("+GHS 50.00")).toEqual({
+      text: "+GHS 50.00",
+      isNegative: false,
+      isZero: false,
+      isPositive: true,
+    });
+
+    expect(parseVariance(null)).toBeNull();
+    expect(parseVariance("")).toBeNull();
   });
 });

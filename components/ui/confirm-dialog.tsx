@@ -24,18 +24,15 @@ export interface ConfirmDialogProps {
   /** Disables both buttons and swaps the confirm button's label while the action is in flight. */
   isPending?: boolean;
   pendingLabel?: string;
-  /** `destructive` for an irreversible/high-consequence action (delete, revoke); `default` otherwise (approve). */
-  variant?: "default" | "destructive";
+  /** Primary button visual style: "forest", "accent", "destructive", "default", etc. */
+  variant?: "default" | "forest" | "accent" | "destructive" | "outline";
   confirmIcon?: ReactNode;
+  className?: string;
 }
 
 /**
- * Generic "are you sure?" prompt for a single-target admin action (delete a
- * role/permission, approve/revoke/confirm a role binding) — the same shape
- * `components/layout/logout-confirm-dialog.tsx` hand-rolled for logout,
- * pulled out once a second and third caller needed the identical
- * open/cancel/confirm/pending wiring. Pure/controlled: the caller owns
- * `open` and the mutation `onConfirm` triggers.
+ * Generic confirmation prompt modal for high-consequence or confirmation actions (end shift,
+ * submit cash count, delete item, revoke permission). Standardized on Component UI Dialog.
  */
 export function ConfirmDialog({
   open,
@@ -49,6 +46,7 @@ export function ConfirmDialog({
   pendingLabel = "Working…",
   variant = "default",
   confirmIcon,
+  className,
 }: ConfirmDialogProps) {
   return (
     <Dialog
@@ -57,22 +55,31 @@ export function ConfirmDialog({
         if (!isPending) onOpenChange(next);
       }}
     >
-      <DialogContent>
+      <DialogContent className={className}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" disabled={isPending} />}>
-            {cancelLabel}
-          </DialogClose>
           <Button
-            variant={variant === "destructive" ? "destructive" : "default"}
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
+            {cancelLabel}
+          </Button>
+          <Button
+            type="button"
+            variant={variant}
+            size="sm"
             onClick={onConfirm}
             disabled={isPending}
+            pending={isPending}
           >
             {confirmIcon}
-            {isPending ? pendingLabel : confirmLabel}
+            <span>{isPending ? pendingLabel : confirmLabel}</span>
           </Button>
         </DialogFooter>
       </DialogContent>

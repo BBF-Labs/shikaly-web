@@ -64,6 +64,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { PlanCard } from "@/components/landing";
 import { FALLBACK_SUBSCRIPTION_PLANS, formatPlanPrice, ROUTES } from "@/lib";
 import { cn, formatDate, formatMinorCurrency } from "@/lib/utils";
@@ -993,7 +1001,7 @@ export function SettingsView({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {displayPlans.map((plan) => {
                 const isCurrent = currentSubscription?.plan_code === plan.code;
                 return (
@@ -1171,11 +1179,11 @@ export function SettingsView({
       {activeTab === "notif" && (
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
           <div>
-            <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
+            <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal dark:text-foreground">
               <Bell className="size-4 text-forest" />
               <span>Notifications</span>
             </h2>
-            <p className="mt-1 text-xs text-charcoal-muted leading-relaxed">
+            <p className="mt-1 text-xs text-stone dark:text-muted-foreground leading-relaxed">
               Configure which communication channels receive transaction alerts, low stock warnings, and compliance notifications.
             </p>
             <Button
@@ -1184,56 +1192,57 @@ export function SettingsView({
               size="sm"
               onClick={handleSaveNotifications}
               disabled={isSavingNotifs}
-              className="mt-4 border-[1.5px] border-border shadow-[2px_2px_0_var(--ink)] hover:-translate-y-0.5"
+              className="mt-4"
             >
               <Check className="size-3.5 mr-1" />
               <span>{isSavingNotifs ? "Saving..." : "Save Preferences"}</span>
             </Button>
           </div>
 
-          <div className="overflow-hidden rounded-[1.75rem] border border-charcoal/10 bg-white shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
+          <div className="overflow-hidden rounded-[12px] border-[1.5px] border-border bg-white shadow-xs dark:bg-card dark:border-border">
             <div className="overflow-x-auto">
-              <table className="tbl w-full text-left text-sm">
-                <thead>
-                  <tr>
-                    <th className="px-5 py-4">Notification Event</th>
-                    <th className="px-4 py-4 text-center">In-App</th>
-                    <th className="px-4 py-4 text-center">SMS</th>
-                    <th className="px-4 py-4 text-center">Email</th>
-                    <th className="px-4 py-4 text-center">WhatsApp</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-charcoal/5">
+              <Table className="w-full text-left text-sm">
+                <TableHeader>
+                  <TableRow className="border-b border-border bg-stone/5 dark:bg-muted/30 text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
+                    <TableHead className="px-5 py-3.5">Notification Event</TableHead>
+                    <TableHead className="px-4 py-3.5 text-center">In-App</TableHead>
+                    <TableHead className="px-4 py-3.5 text-center">SMS</TableHead>
+                    <TableHead className="px-4 py-3.5 text-center">Email</TableHead>
+                    <TableHead className="px-4 py-3.5 text-center">WhatsApp</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y divide-border">
                   {notifRows.map((row) => (
-                    <tr key={row.type} className="hover:bg-sand/20">
-                      <td className="px-5 py-4">
-                        <div className="font-semibold text-charcoal">{row.label}</div>
-                        <div className="text-xs text-charcoal-muted">{row.description}</div>
-                      </td>
+                    <TableRow key={row.type} className="hover:bg-sand/15 dark:hover:bg-muted/20 transition-colors">
+                      <TableCell className="px-5 py-3.5 whitespace-normal">
+                        <div className="font-semibold text-charcoal dark:text-foreground">{row.label}</div>
+                        <div className="text-xs text-stone dark:text-muted-foreground mt-0.5">{row.description}</div>
+                      </TableCell>
                       {(["in_app", "sms", "email", "whatsapp"] as const).map((channel) => {
                         const enabled = row.channels.includes(channel);
                         return (
-                          <td key={channel} className="px-4 py-4 text-center">
-                            <button
+                          <TableCell key={channel} className="px-4 py-3.5 text-center">
+                            <Button
                               type="button"
+                              size="icon-xs"
+                              variant={enabled ? "forest" : "outline"}
                               onClick={() => handleToggleChannel(row.type, channel)}
                               className={cn(
-                                "size-6 inline-flex items-center justify-center rounded-md border-[1.5px] transition-transform hover:-translate-y-0.5",
-                                enabled
-                                  ? "bg-forest text-white border-forest shadow-[1px_1px_0_var(--ink)]"
-                                  : "bg-sand/30 border-charcoal/20 text-transparent hover:border-charcoal/50",
+                                "size-7 rounded-[8px]",
+                                !enabled && "text-transparent hover:text-stone-300 dark:hover:text-stone-600"
                               )}
                               title={`Toggle ${channel} for ${row.label}`}
+                              aria-label={`Toggle ${channel} for ${row.label}`}
                             >
                               <Check className="size-3.5" />
-                            </button>
-                          </td>
+                            </Button>
+                          </TableCell>
                         );
                       })}
-                    </tr>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </div>
         </section>

@@ -45,14 +45,21 @@ function SalesPageContent() {
               : "Cash";
 
       const totalMinor = Number(snap.total_minor ?? snap.amount_minor ?? doc.total_minor ?? 0);
-      const rawItems = Array.isArray(snap.items) ? snap.items : [];
+      const rawItems = Array.isArray(snap.items) ? snap.items : Array.isArray(snap.lines) ? snap.lines : [];
       const items = rawItems.map((it: Record<string, unknown>) => ({
         name: String(it.name ?? it.item_name ?? "Item"),
         qty: Number(it.quantity ?? it.qty ?? 1),
         priceMinor: Number(it.unit_price_minor ?? it.price_minor ?? 0),
       }));
 
-      const rawDate = typeof doc.created_at === "string" ? doc.created_at : undefined;
+      const rawDate =
+        typeof doc.issued_at === "string"
+          ? doc.issued_at
+          : typeof snap.placed_at === "string"
+            ? snap.placed_at
+            : typeof doc.created_at === "string"
+              ? doc.created_at
+              : undefined;
       const formattedTime = rawDate
         ? new Date(rawDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         : new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -66,7 +73,7 @@ function SalesPageContent() {
         receiptNumber: formattedNum || (num ? `REC-${num.padStart(5, "0")}` : docId.slice(0, 8)),
         time: formattedTime,
         cashier: String(snap.cashier_name ?? snap.cashier ?? "Cashier"),
-        itemsCount: items.length || Number(snap.item_count ?? 1),
+        itemsCount: items.length || Number(snap.lines_count ?? snap.item_count ?? 1),
         method,
         totalMinor,
         items,

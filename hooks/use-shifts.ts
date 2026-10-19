@@ -7,6 +7,7 @@ import {
   cashUpShiftRequest,
   endShiftRequest,
   getCurrentShiftRequest,
+  listShiftsRequest,
   startShiftRequest,
 } from "@/services/shift.service";
 
@@ -16,6 +17,13 @@ export function useCurrentShiftQuery(enabled = true, deviceId?: string | null) {
     queryFn: () => getCurrentShiftRequest(deviceId),
     enabled,
     staleTime: 0,
+  });
+}
+
+export function useShiftsQuery(params: { branch_id?: string; device_id?: string; cashier_user_id?: string; status?: string } = {}) {
+  return useQuery({
+    queryKey: queryKeys.shifts.list(params as Record<string, unknown>),
+    queryFn: () => listShiftsRequest(params),
   });
 }
 
@@ -59,8 +67,9 @@ export function useEndShiftMutation() {
   return useMutation({
     mutationFn: endShiftRequest,
     onSuccess: () => {
-      queryClient.removeQueries({ queryKey: queryKeys.shifts.all });
-      queryClient.removeQueries({ queryKey: queryKeys.sell.all });
+      queryClient.setQueryData(queryKeys.shifts.current(), null);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sell.all });
     },
   });
 }

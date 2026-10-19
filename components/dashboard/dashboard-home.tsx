@@ -14,6 +14,7 @@ import {
   Wallet,
 } from "lucide-react";
 
+import { Skeleton } from "@/components/loader";
 import { Button } from "@/components/ui/button";
 import type { TMembershipRole } from "@/interface";
 import { FADE_UP, STAGGER_CONTAINER } from "@/lib";
@@ -32,6 +33,7 @@ import { SyncOfflineCard } from "./sync-offline-card";
 import { type ITodaySummary } from "./today-summary";
 
 export interface DashboardHomeProps {
+  isLoading?: boolean;
   firstName: string;
   /** "Good morning", from the page's clock. */
   greeting: string;
@@ -69,7 +71,95 @@ const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
  * Dashboard suite home: matching the reference UI prototype with live stats, charts,
  * low stock alerts, sync/offline device status, activity feed, and cashier mode.
  */
+export function DashboardHomeSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading dashboard analytics"
+      className="flex flex-col gap-6 w-full max-w-full min-w-0"
+    >
+      {/* 1. Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <Skeleton className="h-9 w-64 rounded-xl" />
+          <Skeleton className="mt-2 h-4 w-48 rounded-lg" />
+        </div>
+        <Skeleton className="h-9 w-44 rounded-full" />
+      </div>
+
+      {/* 2. Quick action buttons */}
+      <div className="flex flex-wrap gap-2">
+        <Skeleton className="h-8 w-24 rounded-lg" />
+        <Skeleton className="h-8 w-28 rounded-lg" />
+        <Skeleton className="h-8 w-28 rounded-lg" />
+        <Skeleton className="h-8 w-20 rounded-lg" />
+        <Skeleton className="h-8 w-24 rounded-lg" />
+      </div>
+
+      {/* 3. KPI Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div
+            key={i}
+            className="flex flex-col justify-between rounded-2xl border-[1.5px] border-border bg-card p-5 shadow-[3px_3px_0_var(--ink)]"
+          >
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-3.5 w-24 rounded" />
+              <Skeleton className="size-4 rounded-full" />
+            </div>
+            <div className="mt-4">
+              <Skeleton className="h-8 w-32 rounded-lg" />
+              <Skeleton className="mt-2 h-3 w-20 rounded" />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* 4. Charts */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2 rounded-2xl border-[1.5px] border-border bg-card p-5 shadow-[3px_3px_0_var(--ink)] flex flex-col justify-between h-72">
+          <div>
+            <Skeleton className="h-4 w-36 rounded" />
+            <Skeleton className="mt-1 h-3 w-48 rounded" />
+          </div>
+          <Skeleton className="h-44 w-full rounded-xl" />
+        </div>
+        <div className="rounded-2xl border-[1.5px] border-border bg-card p-5 shadow-[3px_3px_0_var(--ink)] flex flex-col justify-between h-72">
+          <div>
+            <Skeleton className="h-4 w-32 rounded" />
+            <Skeleton className="mt-1 h-3 w-40 rounded" />
+          </div>
+          <div className="flex items-center justify-center py-4">
+            <Skeleton className="size-32 rounded-full" />
+          </div>
+          <Skeleton className="h-4 w-full rounded" />
+        </div>
+      </div>
+
+      {/* 5. Bottom row */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2 rounded-2xl border-[1.5px] border-border bg-card p-5 shadow-[3px_3px_0_var(--ink)] h-56">
+          <Skeleton className="h-4 w-32 rounded" />
+          <div className="mt-4 space-y-3">
+            <Skeleton className="h-10 w-full rounded-xl" />
+            <Skeleton className="h-10 w-full rounded-xl" />
+          </div>
+        </div>
+        <div className="rounded-2xl border-[1.5px] border-border bg-card p-5 shadow-[3px_3px_0_var(--ink)] h-56">
+          <Skeleton className="h-4 w-28 rounded" />
+          <div className="mt-4 space-y-3">
+            <Skeleton className="h-10 w-full rounded-xl" />
+            <Skeleton className="h-10 w-full rounded-xl" />
+          </div>
+        </div>
+      </div>
+      <span className="sr-only">Loading dashboard analytics</span>
+    </div>
+  );
+}
+
 export function DashboardHome({
+  isLoading = false,
   firstName,
   greeting,
   businessName,
@@ -93,10 +183,6 @@ export function DashboardHome({
 
   const [range, setRange] = useState<TRangeFilter>("today");
   const [customDate, setCustomDate] = useState<string>("");
-
-  const isCashier = role === "cashier";
-  const isManager = role === "manager";
-  const isOwner = role === "owner" || role === "business_administrator";
 
   // Compute active range data from live props
   const revenueMinor = today?.salesMinor ?? 0;
@@ -127,6 +213,14 @@ export function DashboardHome({
       color: "#8b8f96",
     },
   ], [today]);
+
+  if (isLoading) {
+    return <DashboardHomeSkeleton />;
+  }
+
+  const isCashier = role === "cashier";
+  const isManager = role === "manager";
+  const isOwner = role === "owner" || role === "business_administrator";
 
   // Cashier role: shift-focused view
   if (isCashier) {

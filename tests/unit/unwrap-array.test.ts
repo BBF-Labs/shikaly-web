@@ -1,6 +1,30 @@
 import { expect, test } from "@playwright/test";
 
-import { fetchAllPages, unwrapPage } from "@/lib/unwrap-array";
+import { fetchAllPages, unwrapArray, unwrapPage } from "@/lib/unwrap-array";
+
+test.describe("unwrapArray", () => {
+  test("unwraps nested locations array from Laravel response envelope", () => {
+    const res = {
+      status: true,
+      code: "LOCATIONS_RETRIEVED",
+      message: "Stock locations retrieved successfully.",
+      data: {
+        locations: [
+          { id: "loc-1", name: "Osu Branch", code: "LOC-OSU" },
+          { id: "loc-2", name: "Central Warehouse", code: "LOC-WH" },
+        ],
+      },
+    };
+    expect(unwrapArray(res, "locations")).toEqual([
+      { id: "loc-1", name: "Osu Branch", code: "LOC-OSU" },
+      { id: "loc-2", name: "Central Warehouse", code: "LOC-WH" },
+    ]);
+    expect(unwrapArray(res)).toEqual([
+      { id: "loc-1", name: "Osu Branch", code: "LOC-OSU" },
+      { id: "loc-2", name: "Central Warehouse", code: "LOC-WH" },
+    ]);
+  });
+});
 
 test.describe("unwrapPage", () => {
   test("reads a Laravel paginator inside the API envelope", () => {

@@ -537,6 +537,7 @@ function SidebarPanel({
           if (!href) return false;
           const base = href.split("#")[0];
           if (base === ROUTES.DASHBOARD) return pathname === ROUTES.DASHBOARD;
+          if (base === ROUTES.INVENTORY) return pathname === ROUTES.INVENTORY;
           return pathname === base || pathname.startsWith(base + "/");
         };
 

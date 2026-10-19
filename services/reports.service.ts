@@ -2,6 +2,7 @@ import type {
   IApiEnvelope,
   ICashierPerformanceItem,
   IDailySalesReportItem,
+  IDailySalesReportResponse,
   IExportCsvRequest,
   IExportJobDetail,
   IExportJobSummary,
@@ -21,11 +22,11 @@ export async function listReportCatalogueRequest(): Promise<unknown[]> {
 /** `GET /v1/reports/daily-sales` — aggregates gross, net, taxes, discounts, and payment methods. */
 export async function getDailySalesReportRequest(
   params: IReportFilterParams = {},
-): Promise<IDailySalesReportItem[]> {
-  const res = await Axios.get<IApiEnvelope<IDailySalesReportItem[]>>(REPORTS_ENDPOINTS.dailySales, {
+): Promise<IDailySalesReportResponse> {
+  const res = await Axios.get<IApiEnvelope<IDailySalesReportResponse>>(REPORTS_ENDPOINTS.dailySales, {
     params,
   });
-  return unwrapArray<IDailySalesReportItem>(res.data);
+  return res.data.data;
 }
 
 /** `GET /v1/reports/stock-valuation` — total cost vs retail value of inventory. */

@@ -69,6 +69,7 @@ export default function StockLocationsPage() {
   return (
     <StockLocationsView
       role={role}
+      countryCode={membership?.country_code ?? undefined}
       locations={locationsQuery.data}
       isLoading={locationsQuery.isLoading}
       maxWarehouses={maxWarehouses}

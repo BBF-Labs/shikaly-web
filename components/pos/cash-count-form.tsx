@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Eyebrow, NoticeBanner } from "@/components/auth";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import {
@@ -72,14 +73,14 @@ function CountRow({
       <div className="flex items-center gap-1.5 justify-self-end sm:justify-self-start">
         <Button
           type="button"
-          variant="secondary"
-          size="icon"
-          className="size-12 rounded-xl bg-sand text-charcoal hover:bg-ember-soft"
+          variant="outline"
+          size="icon-sm"
+          className="size-11 rounded-[10px]"
           disabled={disabled || quantity <= 0}
           aria-label={`One fewer ${name}`}
           onClick={() => onChange(quantity - 1)}
         >
-          <Minus className="size-5" aria-hidden="true" />
+          <Minus className="size-4" aria-hidden="true" />
         </Button>
         <Input
           id={inputId}
@@ -93,24 +94,24 @@ function CountRow({
           maxLength={String(MAX_DENOMINATION_QUANTITY).length}
           onChange={(event) => onChange(Number(event.target.value.replace(/\D/g, "") || "0"))}
           onFocus={(event) => event.target.select()}
-          className="h-12 w-16 rounded-xl bg-white text-center font-display text-xl font-extrabold tabular-nums sm:w-20"
+          className="h-11 w-16 rounded-[10px] bg-white text-center font-display text-xl font-extrabold tabular-nums sm:w-20 border-[1.5px] border-border focus:border-ink dark:bg-card dark:text-foreground"
         />
         <Button
           type="button"
-          variant="secondary"
-          size="icon"
-          className="size-12 rounded-xl bg-sand text-charcoal hover:bg-ember-soft"
+          variant="outline"
+          size="icon-sm"
+          className="size-11 rounded-[10px]"
           disabled={disabled || quantity >= MAX_DENOMINATION_QUANTITY}
           aria-label={`One more ${name}`}
           onClick={() => onChange(quantity + 1)}
         >
-          <Plus className="size-5" aria-hidden="true" />
+          <Plus className="size-4" aria-hidden="true" />
         </Button>
       </div>
       <p
         className={cn(
           "col-span-2 text-right text-sm tabular-nums sm:col-span-1",
-          lineTotal > 0 ? "font-semibold text-charcoal" : "text-stone/70",
+          lineTotal > 0 ? "font-semibold text-charcoal dark:text-foreground" : "text-stone/70 dark:text-muted-foreground",
         )}
       >
         {formatGHS(lineTotal)}
@@ -135,14 +136,14 @@ function CountGroup({
   const denominations = GHS_DENOMINATIONS.filter((denomination) => denomination.kind === kind);
   const subtotal = denominations.reduce((sum, d) => sum + lineTotalMinor(d, count[d.id] ?? 0), 0);
   return (
-    <section aria-labelledby={`count-${kind}-title`} className="rounded-[1.75rem] bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6">
-      <div className="flex items-baseline justify-between gap-3 border-b border-charcoal/5 pb-3">
-        <h2 id={`count-${kind}-title`} className="font-display text-xl font-extrabold tracking-tight">
+    <Card className="rounded-[16px] border-[1.5px] border-border bg-card p-5 shadow-xs dark:bg-card sm:p-6">
+      <div className="flex items-baseline justify-between gap-3 border-b border-border pb-3">
+        <h2 id={`count-${kind}-title`} className="font-display text-xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
           {title}
         </h2>
-        <p className="text-sm font-semibold tabular-nums text-stone">{formatGHS(subtotal)}</p>
+        <p className="text-sm font-semibold tabular-nums text-stone dark:text-muted-foreground">{formatGHS(subtotal)}</p>
       </div>
-      <ul className="divide-y divide-charcoal/5">
+      <ul className="divide-y divide-border">
         {denominations.map((denomination) => (
           <CountRow
             key={denomination.id}
@@ -153,7 +154,7 @@ function CountGroup({
           />
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }
 
@@ -183,7 +184,7 @@ export function CashCountForm({
         <h1 className="font-display text-[2rem] leading-[1.05] font-extrabold tracking-tight sm:text-[2.5rem]">
           Count your cash drawer
         </h1>
-        <p className="flex max-w-2xl items-start gap-2 text-[0.9375rem] text-stone">
+        <p className="flex max-w-2xl items-start gap-2 text-[0.9375rem] text-stone dark:text-muted-foreground">
           <EyeOff className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           Count every note and coin in the drawer, float included. This is a blind count: you&apos;ll see what
           the till expected once you submit.
@@ -194,9 +195,9 @@ export function CashCountForm({
         <CountGroup title="Notes" kind="note" count={count} disabled={locked} onQuantityChange={onQuantityChange} />
         <div className="flex flex-col gap-4 lg:gap-6">
           <CountGroup title="Coins" kind="coin" count={count} disabled={locked} onQuantityChange={onQuantityChange} />
-          <section className="rounded-[1.75rem] bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6">
-            <label htmlFor="cash-up-note" className="font-display text-xl font-extrabold tracking-tight">
-              Note <span className="font-body text-sm font-semibold text-stone">(optional)</span>
+          <Card className="rounded-[16px] border-[1.5px] border-border bg-card p-5 shadow-xs dark:bg-card sm:p-6">
+            <label htmlFor="cash-up-note" className="font-display text-xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
+              Note <span className="font-body text-sm font-semibold text-stone dark:text-muted-foreground">(optional)</span>
             </label>
             <textarea
               id="cash-up-note"
@@ -206,22 +207,22 @@ export function CashCountForm({
               onChange={(event) => onNoteChange(event.target.value)}
               rows={3}
               placeholder="Anything your manager should know, e.g. a torn GH₵ 20 note set aside."
-              className="mt-3 w-full resize-none rounded-xl bg-sand px-3.5 py-3 text-base text-charcoal outline-none placeholder:text-stone/80 focus-visible:ring-2 focus-visible:ring-ember disabled:opacity-60"
+              className="mt-3 w-full resize-none rounded-[12px] border-[1.5px] border-border bg-paper p-3 text-sm text-charcoal dark:text-foreground outline-none placeholder:text-stone/70 focus:border-ink dark:bg-card dark:focus:border-foreground disabled:opacity-60"
             />
-          </section>
+          </Card>
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-charcoal/5 bg-white/95 backdrop-blur-md">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-white/95 dark:bg-card/95 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
           <div aria-live="polite">
-            <p className="text-xs font-semibold tracking-wide text-stone uppercase">Counted so far</p>
-            <p className="font-display text-[1.875rem] leading-tight font-extrabold tracking-tight tabular-nums">
+            <p className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">Counted so far</p>
+            <p className="font-display text-[1.875rem] leading-tight font-extrabold tracking-tight tabular-nums text-charcoal dark:text-foreground">
               {formatGHS(totalMinor)}
             </p>
           </div>
           <Button
-            variant="accent"
+            variant="forest"
             size="default"
             className="sm:w-auto sm:min-w-56"
             onClick={() => setConfirming(true)}
@@ -240,6 +241,8 @@ export function CashCountForm({
           confirmLabel="Submit count"
           cancelLabel="Keep counting"
           isPending={pending}
+          pendingLabel="Submitting count…"
+          variant="forest"
           onConfirm={() => {
             setConfirming(false);
             onSubmit();

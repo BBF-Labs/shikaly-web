@@ -23,6 +23,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -39,9 +40,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type {
   IDocument,
   IDocumentSnapshot,
+  IDocumentSummary,
   IGenerateDocumentRequest,
   ISendDocumentRequest,
   TDocumentKind,
@@ -53,6 +63,7 @@ import { formatMinorCurrency } from "@/lib/utils";
 export interface DocumentsViewProps {
   role?: TMembershipRole;
   documents?: IDocument[];
+  summary?: IDocumentSummary;
   isLoading?: boolean;
   onDownloadPdf?: (documentId: string, formattedNumber: string) => Promise<unknown>;
   onSendDocument?: (documentId: string, channel: "email" | "sms" | "whatsapp", recipient: string) => Promise<unknown>;
@@ -89,6 +100,7 @@ function formatDocumentKind(kind: string): string {
 export function DocumentsView({
   role = "owner",
   documents = [],
+  summary,
   isLoading = false,
   onDownloadPdf,
   onSendDocument,
@@ -123,13 +135,13 @@ export function DocumentsView({
   const customerPhoneId = useId();
   const orderNumberId = useId();
 
-  // Metrics
-  const invoiceCount = useMemo(() => documents.filter((d) => d.kind === "invoice").length, [documents]);
-  const receiptCount = useMemo(() => documents.filter((d) => d.kind === "receipt").length, [documents]);
-  const otherCount = useMemo(
-    () => documents.filter((d) => d.kind !== "invoice" && d.kind !== "receipt").length,
-    [documents]
-  );
+  // Metrics: offloaded strictly to backend aggregate summary
+  const totalCount = summary?.total_count ?? (summary ? summary.invoice_count + summary.receipt_count + summary.other_count : documents.length);
+  const invoiceCount = summary?.invoice_count ?? 0;
+  const receiptCount = summary?.receipt_count ?? 0;
+  const otherCount = summary?.other_count ?? 0;
+  const totalInvoicedMinor = summary?.total_invoiced_minor ?? 0;
+  const totalReceiptsMinor = summary?.total_receipts_minor ?? 0;
 
   const filteredDocuments = useMemo(() => {
     return documents.filter((doc) => {
@@ -232,9 +244,9 @@ export function DocumentsView({
 
       await onGenerateDocument({
         kind: genKind,
-        snapshot: [JSON.stringify(snapshot)],
+        snapshot: snapshot,
       });
-      toast.success(`${formatDocumentKind(genKind)} generated with gapless sequential number.`);
+      toast.success(`${formatDocumentKind(genKind)} issued successfully.`);
       setIsGenerateOpen(false);
       setGenCustomerName("");
       setGenCustomerPhone("");
@@ -259,7 +271,7 @@ export function DocumentsView({
             Official Documents Register
           </h1>
           <p className="mt-1 text-sm text-stone dark:text-muted-foreground">
-            Audit-grade sequential tax invoices, waybills, receipts, and multi-channel document dispatch.
+            Official tax invoices, waybills, receipts, and customer document dispatch.
           </p>
         </div>
 
@@ -269,7 +281,6 @@ export function DocumentsView({
               variant="forest"
               size="sm"
               onClick={() => setIsGenerateOpen(true)}
-              className="shadow-[3px_3px_0_var(--ink)] hover:-translate-y-0.5 transition-transform"
             >
               <Plus className="size-4" aria-hidden="true" />
               <span>Issue Document</span>
@@ -280,66 +291,74 @@ export function DocumentsView({
 
       {/* 2. Metric Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border-[1.5px] border-border bg-paper p-5 shadow-[3px_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 dark:bg-card">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
-              Total Documents
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-forest/10 px-2 py-0.5 text-xs font-bold text-forest dark:bg-mint/10 dark:text-mint">
-              <FileCheck className="size-3" aria-hidden="true" />
-              <span>Sequential</span>
-            </span>
+        <Card variant="interactive" className="p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
+                Total Documents
+              </span>
+              <div className="flex size-7 items-center justify-center rounded-lg bg-forest/10 text-forest dark:bg-mint/10 dark:text-mint">
+                <FileText className="size-4" aria-hidden="true" />
+              </div>
+            </div>
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
+                {totalCount}
+              </span>
+              <span className="text-xs text-stone dark:text-muted-foreground">Records</span>
+            </div>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-              {documents.length}
-            </span>
-            <span className="text-xs text-stone dark:text-muted-foreground">Issued</span>
-          </div>
-          <p className="mt-2 text-xs text-stone border-t border-border/60 pt-2 dark:text-muted-foreground">
-            Gapless sequential numbering verified per device & branch.
-          </p>
-        </div>
+        </Card>
 
-        <div className="rounded-2xl border-[1.5px] border-border bg-paper p-5 shadow-[3px_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 dark:bg-card">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
-              Tax Invoices
-            </span>
-            <span className="rounded bg-stone/10 px-2 py-0.5 text-xs font-bold text-stone dark:bg-muted dark:text-muted-foreground">
-              INV Series
-            </span>
+        <Card variant="interactive" className="p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
+                Tax Invoices
+              </span>
+              {totalInvoicedMinor > 0 ? (
+                <span className="font-mono text-xs font-bold text-forest dark:text-mint">
+                  {formatMinorCurrency(totalInvoicedMinor, "GHS")}
+                </span>
+              ) : (
+                <div className="flex size-7 items-center justify-center rounded-lg bg-stone/10 text-stone dark:bg-muted dark:text-muted-foreground">
+                  <FileSpreadsheet className="size-4" aria-hidden="true" />
+                </div>
+              )}
+            </div>
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
+                {invoiceCount}
+              </span>
+              <span className="text-xs text-stone dark:text-muted-foreground">Issued</span>
+            </div>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-              {invoiceCount}
-            </span>
-            <span className="text-xs text-stone dark:text-muted-foreground">Invoices</span>
-          </div>
-          <p className="mt-2 text-xs text-stone border-t border-border/60 pt-2 dark:text-muted-foreground">
-            GRA compliant VAT/NHIL tax invoices for business clients.
-          </p>
-        </div>
+        </Card>
 
-        <div className="rounded-2xl border-[1.5px] border-border bg-paper p-5 shadow-[3px_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 dark:bg-card">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
-              Receipts & Waybills
-            </span>
-            <span className="rounded bg-stone/10 px-2 py-0.5 text-xs font-bold text-stone dark:bg-muted dark:text-muted-foreground">
-              REC & WAY
-            </span>
+        <Card variant="interactive" className="p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
+                Receipts & Waybills
+              </span>
+              {totalReceiptsMinor > 0 ? (
+                <span className="font-mono text-xs font-bold text-charcoal dark:text-foreground">
+                  {formatMinorCurrency(totalReceiptsMinor, "GHS")}
+                </span>
+              ) : (
+                <div className="flex size-7 items-center justify-center rounded-lg bg-stone/10 text-stone dark:bg-muted dark:text-muted-foreground">
+                  <Receipt className="size-4" aria-hidden="true" />
+                </div>
+              )}
+            </div>
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
+                {receiptCount + otherCount}
+              </span>
+              <span className="text-xs text-stone dark:text-muted-foreground">Issued</span>
+            </div>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-              {receiptCount + otherCount}
-            </span>
-            <span className="text-xs text-stone dark:text-muted-foreground">Dispatched</span>
-          </div>
-          <p className="mt-2 text-xs text-stone border-t border-border/60 pt-2 dark:text-muted-foreground">
-            Customer sales receipts, delivery waybills, and credit notes.
-          </p>
-        </div>
+        </Card>
       </div>
 
       {/* 3. Toolbar */}
@@ -376,112 +395,108 @@ export function DocumentsView({
       </div>
 
       {/* 4. Table */}
-      <div className="overflow-hidden rounded-2xl border-[1.5px] border-border bg-paper shadow-[3px_3px_0_var(--ink)] dark:bg-card">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-border bg-stone/5 text-xs font-bold uppercase tracking-wider text-stone dark:bg-muted/30 dark:text-muted-foreground">
-                <th className="py-3 px-4">Document #</th>
-                <th className="py-3 px-4">Kind</th>
-                <th className="py-3 px-4">Customer / Details</th>
-                <th className="py-3 px-4 text-right">Total Amount</th>
-                <th className="py-3 px-4">Issued At</th>
-                <th className="py-3 px-4 text-center">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border text-sm">
-              {isLoading ? (
-                <tr>
-                  <td colSpan={6} className="py-12 text-center text-stone dark:text-muted-foreground">
-                    <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-forest" />
-                    <span>Loading official documents...</span>
-                  </td>
-                </tr>
-              ) : filteredDocuments.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="py-12 text-center text-stone dark:text-muted-foreground">
-                    <FileText className="size-8 mx-auto mb-2 text-stone/50" />
-                    <p className="font-semibold text-charcoal dark:text-foreground">No documents found</p>
-                    <p className="text-xs mt-1">Issue a formal invoice or complete a POS order to generate documents.</p>
-                  </td>
-                </tr>
-              ) : (
-                filteredDocuments.map((doc) => {
-                  const snap = doc.snapshot as IDocumentSnapshot | undefined;
-                  const totalMinor = snap?.total_minor ?? 0;
-                  const customerName = snap?.customer_name || snap?.order_number || "Direct Customer";
-                  const createdTime = doc.created_at
-                    ? new Date(doc.created_at).toLocaleDateString()
-                    : "—";
+      <Card className="overflow-hidden p-0">
+        <Table>
+          <TableHeader>
+            <TableRow className="border-b border-border bg-stone/5 text-xs font-bold uppercase tracking-wider text-stone dark:bg-muted/30 dark:text-muted-foreground">
+              <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Document #</TableHead>
+              <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Kind</TableHead>
+              <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Customer / Details</TableHead>
+              <TableHead className="py-3 px-4 text-right font-bold text-stone dark:text-muted-foreground">Total Amount</TableHead>
+              <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Issued At</TableHead>
+              <TableHead className="py-3 px-4 text-center font-bold text-stone dark:text-muted-foreground">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {isLoading ? (
+              <TableRow>
+                <TableCell colSpan={6} className="py-12 text-center text-stone dark:text-muted-foreground">
+                  <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-forest" />
+                  <span>Loading official documents...</span>
+                </TableCell>
+              </TableRow>
+            ) : filteredDocuments.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="py-12 text-center text-stone dark:text-muted-foreground">
+                  <FileText className="size-8 mx-auto mb-2 text-stone/50" />
+                  <p className="font-semibold text-charcoal dark:text-foreground">No documents found</p>
+                  <p className="text-xs mt-1">Issue a formal invoice or complete a POS order to generate documents.</p>
+                </TableCell>
+              </TableRow>
+            ) : (
+              filteredDocuments.map((doc) => {
+                const snap = doc.snapshot as IDocumentSnapshot | undefined;
+                const totalMinor = snap?.total_minor ?? 0;
+                const customerName = snap?.customer_name || snap?.order_number || "Direct Customer";
+                const createdTime = doc.created_at
+                  ? new Date(doc.created_at).toLocaleDateString()
+                  : "—";
 
-                  const badgeVariant =
-                    doc.kind === "invoice"
-                      ? "forest"
-                      : doc.kind === "receipt"
-                        ? "info"
-                        : doc.kind === "waybill"
-                          ? "warning"
-                          : "violet";
+                const badgeVariant =
+                  doc.kind === "invoice"
+                    ? "forest"
+                    : doc.kind === "receipt"
+                      ? "info"
+                      : doc.kind === "waybill"
+                        ? "warning"
+                        : "violet";
 
-                  return (
-                    <tr key={doc.id} className="hover:bg-stone/5 dark:hover:bg-muted/20 transition-colors">
-                      <td className="py-3.5 px-4 font-mono font-bold text-charcoal dark:text-foreground">
-                        <span className="rounded border border-border bg-stone/10 px-2 py-0.5 dark:bg-muted">
-                          {doc.formatted_number || `#DOC-${doc.number}`}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <Badge variant={badgeVariant} className="text-xs font-bold">
-                          {formatDocumentKind(doc.kind)}
-                        </Badge>
-                      </td>
-                      <td className="py-3.5 px-4 text-charcoal font-medium dark:text-foreground">
-                        {customerName}
-                      </td>
-                      <td className="py-3.5 px-4 text-right font-mono font-bold text-charcoal dark:text-foreground">
-                        {totalMinor > 0 ? formatMinorCurrency(totalMinor, snap?.currency || "GHS") : "—"}
-                      </td>
-                      <td className="py-3.5 px-4 text-xs text-stone dark:text-muted-foreground">
-                        {createdTime}
-                      </td>
-                      <td className="py-3.5 px-4 text-center">
-                        <div className="flex items-center justify-center gap-1">
-                          {onDownloadPdf && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              disabled={isDownloadingPdf}
-                              onClick={() => onDownloadPdf(doc.id, doc.formatted_number)}
-                              className="h-8 text-xs font-bold hover:text-forest"
-                              aria-label={`Download PDF ${doc.formatted_number}`}
-                            >
-                              <Download className="size-3.5 mr-1" aria-hidden="true" />
-                              <span>PDF</span>
-                            </Button>
-                          )}
+                return (
+                  <TableRow key={doc.id}>
+                    <TableCell className="py-3.5 px-4 font-mono font-bold text-charcoal dark:text-foreground">
+                      <span className="rounded border border-border bg-stone/10 px-2 py-0.5 dark:bg-muted">
+                        {doc.formatted_number || `#DOC-${doc.number}`}
+                      </span>
+                    </TableCell>
+                    <TableCell className="py-3.5 px-4">
+                      <Badge variant={badgeVariant} className="text-xs font-bold">
+                        {formatDocumentKind(doc.kind)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="py-3.5 px-4 text-charcoal font-medium dark:text-foreground">
+                      {customerName}
+                    </TableCell>
+                    <TableCell className="py-3.5 px-4 text-right font-mono font-bold text-charcoal dark:text-foreground">
+                      {totalMinor > 0 ? formatMinorCurrency(totalMinor, snap?.currency || "GHS") : "—"}
+                    </TableCell>
+                    <TableCell className="py-3.5 px-4 text-xs text-stone dark:text-muted-foreground">
+                      {createdTime}
+                    </TableCell>
+                    <TableCell className="py-3.5 px-4 text-center">
+                      <div className="flex items-center justify-center gap-1.5">
+                        {onDownloadPdf && (
+                          <Button
+                            variant="outline"
+                            size="xs"
+                            disabled={isDownloadingPdf}
+                            onClick={() => onDownloadPdf(doc.id, doc.formatted_number)}
+                            aria-label={`Download PDF ${doc.formatted_number}`}
+                          >
+                            <Download className="size-3.5 mr-1" aria-hidden="true" />
+                            <span>PDF</span>
+                          </Button>
+                        )}
 
-                          {onSendDocument && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleOpenSend(doc)}
-                              className="h-8 text-xs font-bold hover:text-forest"
-                              aria-label={`Send ${doc.formatted_number}`}
-                            >
-                              <Share2 className="size-3.5 mr-1" aria-hidden="true" />
-                              <span>Send</span>
-                            </Button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                        {onSendDocument && (
+                          <Button
+                            variant="outline"
+                            size="xs"
+                            onClick={() => handleOpenSend(doc)}
+                            aria-label={`Send ${doc.formatted_number}`}
+                          >
+                            <Share2 className="size-3.5 mr-1" aria-hidden="true" />
+                            <span>Send</span>
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            )}
+          </TableBody>
+        </Table>
+      </Card>
 
       {/* DIALOG 1: SEND DOCUMENT */}
       <Dialog open={!!sendingDocument} onOpenChange={(open) => !open && setSendingDocument(null)}>
@@ -542,7 +557,6 @@ export function DocumentsView({
                 type="submit"
                 variant="forest"
                 disabled={isSending}
-                className="shadow-[3px_3px_0_var(--ink)]"
               >
                 {isSending ? "Sending..." : "Dispatch Document"}
               </Button>
@@ -559,7 +573,7 @@ export function DocumentsView({
               Issue Official Document
             </DialogTitle>
             <DialogDescription>
-              Create an official gapless document with items snapshot and sequential numbering.
+              Create an official invoice, receipt, or waybill for a customer order.
             </DialogDescription>
           </DialogHeader>
 
@@ -631,9 +645,8 @@ export function DocumentsView({
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
+                  size="xs"
                   onClick={handleAddLine}
-                  className="h-7 text-xs font-bold"
                 >
                   <Plus className="size-3 mr-1" aria-hidden="true" />
                   <span>Add Line</span>
@@ -681,9 +694,9 @@ export function DocumentsView({
                       <Button
                         type="button"
                         variant="ghost"
-                        size="sm"
+                        size="xs"
                         onClick={() => handleRemoveLine(idx)}
-                        className="h-8 px-2 text-stone hover:text-destructive shrink-0"
+                        className="text-stone hover:text-destructive shrink-0"
                       >
                         <Trash2 className="size-3.5" aria-hidden="true" />
                       </Button>
@@ -713,7 +726,6 @@ export function DocumentsView({
                 type="submit"
                 variant="forest"
                 disabled={isGenerating}
-                className="shadow-[3px_3px_0_var(--ink)]"
               >
                 {isGenerating ? "Generating..." : "Generate Document"}
               </Button>

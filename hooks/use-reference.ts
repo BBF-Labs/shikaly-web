@@ -5,15 +5,16 @@ import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/lib";
 import {
   detectGeoRequest,
+  getCategoriesRequest,
   getCountriesRequest,
   getCurrenciesRequest,
+  getPaymentModesRequest,
+  getPaymentProvidersRequest,
   getRegionsRequest,
 } from "@/services/reference.service";
 
-/** Reference data only changes with a backend deploy. */
 const REFERENCE_STALE_TIME = 24 * 60 * 60 * 1000;
 
-/** Every country Shikaly supports. */
 export function useCountriesQuery() {
   return useQuery({
     queryKey: queryKeys.reference.countries(),
@@ -22,7 +23,6 @@ export function useCountriesQuery() {
   });
 }
 
-/** All ISO currencies supported by Shikaly. */
 export function useCurrenciesQuery() {
   return useQuery({
     queryKey: queryKeys.reference.currencies(),
@@ -31,7 +31,6 @@ export function useCurrenciesQuery() {
   });
 }
 
-/** The regions of one country; idle until a country is chosen. */
 export function useRegionsQuery(country: string) {
   return useQuery({
     queryKey: queryKeys.reference.regions(country),
@@ -41,7 +40,6 @@ export function useRegionsQuery(country: string) {
   });
 }
 
-/** The visitor's country, detected at the edge (Ghana when it can't tell). */
 export function useGeoDetectQuery() {
   return useQuery({
     queryKey: queryKeys.reference.geo(),
@@ -49,3 +47,28 @@ export function useGeoDetectQuery() {
     staleTime: REFERENCE_STALE_TIME,
   });
 }
+
+export function useCategoriesQuery() {
+  return useQuery({
+    queryKey: queryKeys.reference.categories(),
+    queryFn: getCategoriesRequest,
+    staleTime: REFERENCE_STALE_TIME,
+  });
+}
+
+export function usePaymentModesQuery() {
+  return useQuery({
+    queryKey: queryKeys.reference.paymentModes(),
+    queryFn: getPaymentModesRequest,
+    staleTime: REFERENCE_STALE_TIME,
+  });
+}
+
+export function usePaymentProvidersQuery(country?: string) {
+  return useQuery({
+    queryKey: queryKeys.reference.paymentProviders(country),
+    queryFn: () => getPaymentProvidersRequest(country),
+    staleTime: REFERENCE_STALE_TIME,
+  });
+}
+

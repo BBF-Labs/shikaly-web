@@ -1,6 +1,7 @@
 import type {
   IApiEnvelope,
   IDocument,
+  IDocumentSummary,
   IGenerateDocumentRequest,
   IListDocumentsParams,
   ISendDocumentRequest,
@@ -8,11 +9,25 @@ import type {
 import { DOCUMENTS_ENDPOINTS, RECEIPT_ENDPOINTS, unwrapArray } from "@/lib";
 import Axios from "@/utils/axios";
 
-export async function listDocumentsRequest(params: IListDocumentsParams = {}): Promise<IDocument[]> {
-  const res = await Axios.get<IApiEnvelope<IDocument[]>>(DOCUMENTS_ENDPOINTS.documents, {
-    params,
-  });
-  return unwrapArray<IDocument>(res.data);
+export async function listDocumentsRequest(
+  params: IListDocumentsParams = {},
+): Promise<IDocument[] & { summary?: IDocumentSummary }> {
+  const res = await Axios.get<IApiEnvelope<IDocument[]> & { summary?: IDocumentSummary }>(
+    DOCUMENTS_ENDPOINTS.documents,
+    {
+      params,
+    },
+  );
+  const docs = unwrapArray<IDocument>(res.data) as IDocument[] & { summary?: IDocumentSummary };
+  const rawSummary =
+    (typeof res.data?.data === "object" && res.data?.data !== null && "summary" in res.data.data
+      ? (res.data.data as { summary?: IDocumentSummary }).summary
+      : undefined) ??
+    (res.data && "summary" in res.data ? res.data.summary : undefined);
+  if (rawSummary) {
+    docs.summary = rawSummary;
+  }
+  return docs;
 }
 
 export async function generateDocumentRequest(data: IGenerateDocumentRequest): Promise<IDocument> {

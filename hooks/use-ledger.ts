@@ -11,17 +11,27 @@ import type {
   ITrialBalance,
   ITrialBalanceParams,
   ILedgerAccount,
+  ILedgerSummary,
+  ILedgerSummaryParams,
   IJournalEntry,
 } from "@/interface";
 import { queryKeys } from "@/lib";
 import {
   closePeriodRequest,
   createLedgerAccountRequest,
+  getLedgerSummaryRequest,
   getTrialBalanceRequest,
   listLedgerAccountsRequest,
   listLedgerEntriesRequest,
   postJournalRequest,
 } from "@/services/ledger.service";
+
+export function useLedgerSummaryQuery(params?: ILedgerSummaryParams) {
+  return useQuery<ILedgerSummary>({
+    queryKey: queryKeys.ledger.summary(params as Record<string, unknown> | undefined),
+    queryFn: () => getLedgerSummaryRequest(params),
+  });
+}
 
 export function useLedgerAccountsQuery(currency?: string) {
   return useQuery<ILedgerAccount[]>({
