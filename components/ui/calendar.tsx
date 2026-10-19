@@ -22,9 +22,9 @@ function Calendar({
       showOutsideDays={showOutsideDays}
       className={cn("p-2", className)}
       classNames={{
-        root: cn(defaultClassNames.root, "w-fit"),
-        months: cn(defaultClassNames.months, "relative flex flex-col gap-4 sm:flex-row"),
-        month: cn(defaultClassNames.month, "flex flex-col gap-3"),
+        root: cn(defaultClassNames.root, "w-full"),
+        months: cn(defaultClassNames.months, "relative flex w-full flex-col gap-4 sm:flex-row"),
+        month: cn(defaultClassNames.month, "flex w-full flex-col gap-3"),
         month_caption: cn(
           defaultClassNames.month_caption,
           "relative flex h-8 items-center justify-center font-heading text-sm font-bold text-foreground"
@@ -48,25 +48,25 @@ function Calendar({
         weekdays: cn(defaultClassNames.weekdays, "flex"),
         weekday: cn(
           defaultClassNames.weekday,
-          "text-stone dark:text-muted-foreground w-8 font-bold text-[0.8rem] text-center"
+          "text-stone dark:text-muted-foreground flex-1 font-bold text-[0.8rem] text-center"
         ),
         week: cn(defaultClassNames.week, "flex w-full mt-1"),
         day: cn(
           defaultClassNames.day,
-          "relative p-0 text-center text-sm focus-within:relative focus-within:z-20 first:[&:has([aria-selected])]:rounded-l-[8px] last:[&:has([aria-selected])]:rounded-r-[8px]"
+          "relative flex-1 p-0 text-center text-sm focus-within:relative focus-within:z-20 rounded-[8px]"
         ),
         day_button: cn(
           buttonVariants({ variant: "ghost" }),
           defaultClassNames.day_button,
-          "size-8 p-0 font-semibold aria-selected:opacity-100 rounded-[8px] hover:bg-stone/10 dark:hover:bg-muted"
+          "h-9 w-full p-0 font-semibold rounded-[8px] hover:bg-stone/10 dark:hover:bg-muted"
         ),
         range_start: cn(defaultClassNames.range_start, "rounded-l-[8px]"),
         range_end: cn(defaultClassNames.range_end, "rounded-r-[8px]"),
         selected: cn(
           defaultClassNames.selected,
-          "bg-forest text-white hover:bg-forest hover:text-white focus:bg-forest focus:text-white dark:bg-mint dark:text-mint-ink font-bold shadow-[2px_2px_0_var(--ink)]"
+          "bg-accent font-bold shadow-[2px_2px_0_var(--ink)] [&>button]:text-accent-foreground [&>button]:hover:bg-transparent [&>button]:hover:text-accent-foreground"
         ),
-        today: cn(defaultClassNames.today, "border border-accent text-accent font-bold"),
+        today: cn(defaultClassNames.today, "ring-1 ring-inset ring-accent [&>button]:font-extrabold"),
         outside: cn(
           defaultClassNames.outside,
           "text-stone/40 dark:text-muted-foreground/30 opacity-50"
@@ -77,7 +77,7 @@ function Calendar({
         ),
         range_middle: cn(
           defaultClassNames.range_middle,
-          "aria-selected:bg-mint/40 aria-selected:text-mint-ink rounded-none dark:aria-selected:bg-mint/20"
+          "!bg-accent/15 !shadow-none rounded-none [&&>button]:text-foreground"
         ),
         hidden: cn(defaultClassNames.hidden, "invisible"),
         ...classNames,

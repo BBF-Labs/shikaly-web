@@ -202,7 +202,7 @@ export function DatePicker({
   const calendarBody = (
     <div className="flex flex-col gap-3">
       {presets && (
-        <div className="flex flex-wrap items-center gap-1 border-b border-border pb-2.5 max-w-[280px]">
+        <div className="flex flex-wrap items-center gap-1 border-b border-border pb-2.5">
           {DATE_PRESET_OPTIONS.map((opt) => (
             <button
               key={opt.value}
@@ -266,7 +266,7 @@ export function DatePicker({
               onChange?.({ from: todayIso, to: todayIso });
             }
           }}
-          className="inline-flex items-center gap-1 text-xs font-bold text-forest hover:underline dark:text-mint"
+          className="inline-flex items-center gap-1 text-xs font-bold text-accent hover:underline"
         >
           <RotateCcw className="size-3" />
           <span>Today</span>
@@ -357,7 +357,7 @@ export function DatePicker({
       <PopoverTrigger render={triggerContent} />
       <PopoverContent
         align="start"
-        className="w-auto rounded-[12px] border-[1.5px] border-border bg-card p-4 shadow-[4px_4px_0_var(--ink)] dark:border-border"
+        className="w-[min(92vw,22rem)] rounded-[12px] border-[1.5px] border-border bg-card p-4 shadow-[4px_4px_0_var(--ink)] dark:border-border"
       >
         {calendarBody}
       </PopoverContent>
