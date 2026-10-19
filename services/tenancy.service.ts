@@ -8,6 +8,7 @@ import type {
   ICreateBusinessRequest,
   IStoreSetupRequest,
   IToggleChecklistPayload,
+  IUpdateBusinessRequest,
   IUpdateChecklistPayload,
 } from "@/interface";
 import { TENANCY_ENDPOINTS, unwrapArray } from "@/lib";
@@ -38,6 +39,21 @@ export async function saveStoreSetupRequest({
 }: {
   businessId: string;
   body: IStoreSetupRequest;
+}): Promise<IBusinessMembership> {
+  const res = await Axios.put<IApiEnvelope<IBusinessMembership>>(
+    TENANCY_ENDPOINTS.business(businessId),
+    body,
+  );
+  return res.data.data;
+}
+
+/** `PUT /v1/businesses/{business}` — updates business fields such as its business type code. */
+export async function updateBusinessRequest({
+  businessId,
+  body,
+}: {
+  businessId: string;
+  body: IUpdateBusinessRequest;
 }): Promise<IBusinessMembership> {
   const res = await Axios.put<IApiEnvelope<IBusinessMembership>>(
     TENANCY_ENDPOINTS.business(businessId),

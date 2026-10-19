@@ -1,3 +1,4 @@
+import { currencyExponent, majorToMinor } from "@/lib/money";
 import type { IProviderAuthorizationData } from "@/interface";
 import CONFIG from "@/utils/config";
 
@@ -92,7 +93,7 @@ export async function launchPaystackPopup(
       key,
       email: params.email,
       amount: params.amountMinor,
-      currency: params.currency || "GHS",
+      currency: params.currency,
       ref,
       channels: params.channels || ["card", "mobile_money"],
       callback: (response: PaystackPopupResponse) => {
@@ -142,14 +143,14 @@ export function launchProviderCheckout(
         typeof session.amount_minor === "number"
           ? session.amount_minor
           : typeof session.amount === "number"
-            ? Math.round(session.amount * 100)
+            ? majorToMinor(session.amount, currencyExponent(session.currency as string | undefined))
             : 0;
 
       const setupOptions: PaystackPopupSetupOptions = {
         key,
         email: (session.email as string) || "",
         amount,
-        currency: (session.currency as string) || "GHS",
+        currency: (session.currency as string | undefined) || undefined,
         ref,
         channels: session.channels as string[] | undefined,
         callback: handlers.onSuccess,

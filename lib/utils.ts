@@ -6,64 +6,11 @@ export function formatCountdown(totalSeconds: number) {
   return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }
 
-/**
- * The Ghana Cedi symbol and ISO code — every literal "₵" or "GHS" in the UI comes from
- * here, so the currency only ever needs to change in one spot.
- */
-export const CEDI_SYMBOL = "₵";
-export const CEDI_CODE = "GHS";
-
-/**
- * The one "en-GH", 2-decimal-place formatter for a bare Cedi amount with no unit attached — for a
- * table column whose header states the unit once ("Balance (₵)"), so every row shows just the
- * number. Use `formatGHS` where the amount stands alone (a stat card, a detail fact).
- */
-export const cediAmountFormatter = new Intl.NumberFormat("en-GH", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
 /** A short, stable, human-friendly reference derived from an id: `formatReferenceCode("3f9c…")` -> "#SH-0481". */
 export function formatReferenceCode(id: string): string {
   const seed = Number.parseInt(id.replace(/[^0-9a-f]/gi, "").slice(0, 8), 16);
   const code = Number.isNaN(seed) ? 0 : seed % 10000;
   return `#SH-${String(code).padStart(4, "0")}`;
-}
-
-/** An amount in minor units (pesewas), stated in full: `formatGHS(9175000)` -> "GHS 91,750.00". */
-export function formatGHS(amountMinor: number): string {
-  const safeMinor = typeof amountMinor === "number" && Number.isFinite(amountMinor) ? amountMinor : 0;
-  return `${CEDI_CODE} ${cediAmountFormatter.format(safeMinor / 100)}`;
-}
-
-/** A typed cedi amount to minor units: `parseCediAmount("12.5")` -> 1250; null unless it's a positive amount with at most 2 decimals. */
-export function parseCediAmount(value: string): number | null {
-  const trimmed = value.trim();
-  if (!/^\d+(\.\d{0,2})?$/.test(trimmed)) return null;
-  const minor = Math.round(Number(trimmed) * 100);
-  return minor > 0 ? minor : null;
-}
-
-/** A standalone amount using Ghana's currency symbol: `formatCedi(9175000)` -> "₵91,750.00". */
-export function formatCedi(amountMinor: number): string {
-  const safeMinor = typeof amountMinor === "number" && Number.isFinite(amountMinor) ? amountMinor : 0;
-  return `${CEDI_SYMBOL}${cediAmountFormatter.format(safeMinor / 100)}`;
-}
-
-export function formatMinorCurrency(minor: number, currency = "GHS"): string {
-  const symbols: Record<string, string> = {
-    GHS: "₵",
-    USD: "$",
-    EUR: "€",
-    GBP: "£",
-    NGN: "₦",
-    KES: "KSh ",
-    ZAR: "R ",
-  };
-  const symbol = symbols[currency] ?? `${currency} `;
-  const safeMinor = typeof minor === "number" && Number.isFinite(minor) ? minor : 0;
-  const major = safeMinor / 100;
-  return `${symbol}${major.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 const COMPACT_NUMBER_SUFFIXES = [
@@ -221,30 +168,17 @@ export function formatSuccessRate(rate: number | null): string {
   return rate === null ? "N/A" : `${rate.toFixed(1)}%`;
 }
 
-export function formatVariance(varianceMinor: number | null | undefined): string | null {
-  if (varianceMinor == null || !Number.isFinite(varianceMinor)) return null;
-  const num = varianceMinor / 100;
-  if (num === 0) return "GHS 0.00";
-  const absFormatted = Math.abs(num).toFixed(2);
-  if (num < 0) return `-GHS ${absFormatted}`;
-  return `+GHS ${absFormatted}`;
-}
-
-export function parseVariance(val: string | null | undefined): {
-  text: string;
+export function describeVariance(varianceMinor: number | null | undefined): {
+  minor: number;
   isNegative: boolean;
   isZero: boolean;
   isPositive: boolean;
 } | null {
-  if (!val) return null;
-  const num = parseFloat(val.replace(/[^0-9.-]/g, ""));
-  if (isNaN(num)) return null;
-  if (num === 0) {
-    return { text: "Exact", isNegative: false, isZero: true, isPositive: false };
-  }
-  const absFormatted = Math.abs(num).toFixed(2);
-  if (num < 0) {
-    return { text: `-GHS ${absFormatted}`, isNegative: true, isZero: false, isPositive: false };
-  }
-  return { text: `+GHS ${absFormatted}`, isNegative: false, isZero: false, isPositive: true };
+  if (varianceMinor == null || !Number.isFinite(varianceMinor)) return null;
+  return {
+    minor: varianceMinor,
+    isNegative: varianceMinor < 0,
+    isZero: varianceMinor === 0,
+    isPositive: varianceMinor > 0,
+  };
 }

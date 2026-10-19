@@ -1,32 +1,75 @@
 import { expect, test } from "@playwright/test";
 
-import { formatCedi, formatCompactNumber, formatDate, formatDateTime, formatGHS, formatVariance, humanize, optionsFrom, parseCediAmount, parseVariance, ALL_FILTER_VALUE } from "@/lib/utils";
+import {
+  currencyExponent,
+  currencySymbol,
+  formatMoney,
+  formatMoneyAmount,
+  formatSignedMoney,
+  parseMoney,
+} from "@/lib/money";
+import { formatCompactNumber, formatDate, formatDateTime, humanize, optionsFrom, describeVariance, ALL_FILTER_VALUE } from "@/lib/utils";
 
 const SCOPE_ALL_VALUE = ALL_FILTER_VALUE;
 
-test.describe("formatGHS", () => {
-  test("states minor units as whole cedis with two decimals", () => {
-    expect(formatGHS(9175000)).toBe("GHS 91,750.00");
-    expect(formatGHS(5)).toBe("GHS 0.05");
+const NBSP = /\u00a0/g;
+const plain = (text: string) => text.replace(NBSP, " ");
+
+test.describe("formatMoney", () => {
+  test("states minor units in the currency's own exponent and symbol", () => {
+    expect(plain(formatMoney(9175000, "GHS"))).toBe("GH₵91,750.00");
+    expect(formatMoney(5, "GHS")).toBe("GH₵0.05");
+    expect(formatMoney(12345, "USD")).toBe("$123.45");
   });
 
-  test("handles NaN, undefined, and null safely without returning GHS NaN", () => {
-    expect(formatGHS(NaN)).toBe("GHS 0.00");
-    expect(formatGHS(undefined as unknown as number)).toBe("GHS 0.00");
-    expect(formatGHS(null as unknown as number)).toBe("GHS 0.00");
+  test("a zero-decimal currency does not divide by 100", () => {
+    expect(currencyExponent("XOF")).toBe(0);
+    expect(plain(formatMoney(1500, "XOF"))).toContain("1,500");
+    expect(plain(formatMoney(1500, "XOF"))).not.toContain("15");
+  });
+
+  test("an explicit exponent from the reference data wins over Intl", () => {
+    expect(formatMoney(1500, "GHS", 0)).toBe("GH₵1,500");
+  });
+
+  test("handles NaN, undefined and null as zero", () => {
+    expect(formatMoney(NaN, "GHS")).toBe("GH₵0.00");
+    expect(formatMoney(undefined, "GHS")).toBe("GH₵0.00");
+    expect(formatMoney(null, "USD")).toBe("$0.00");
+  });
+
+  test("renders a neutral placeholder, never a guessed symbol, while the currency is unknown", () => {
+    expect(formatMoney(1000, null)).toBe("—");
+    expect(formatMoney(1000, undefined)).toBe("—");
+    expect(formatMoney(1000, "")).toBe("—");
+    expect(formatMoney(1000, "not-a-code")).toBe("—");
+  });
+
+  test("formatMoneyAmount is the bare number for a column whose header states the unit", () => {
+    expect(formatMoneyAmount(9175000, "GHS")).toBe("91,750.00");
+    expect(formatMoneyAmount(1500, "XOF")).toBe("1,500");
+  });
+
+  test("currencySymbol comes from Intl", () => {
+    expect(currencySymbol("GHS")).toBe("GH₵");
+    expect(currencySymbol("USD")).toBe("$");
+    expect(currencySymbol(null)).toBe("");
   });
 });
 
-test.describe("formatCedi", () => {
-  test("uses the Ghana cedi symbol for compact financial summaries", () => {
-    expect(formatCedi(9175000)).toBe("₵91,750.00");
-    expect(formatCedi(5)).toBe("₵0.05");
+test.describe("formatSignedMoney and describeVariance", () => {
+  test("puts the sign before the symbol and leaves zero unsigned", () => {
+    expect(formatSignedMoney(-40000, "GHS")).toBe("-GH₵400.00");
+    expect(formatSignedMoney(5000, "GHS")).toBe("+GH₵50.00");
+    expect(formatSignedMoney(0, "GHS")).toBe("GH₵0.00");
   });
 
-  test("handles NaN, undefined, and null safely", () => {
-    expect(formatCedi(NaN)).toBe("₵0.00");
-    expect(formatCedi(undefined as unknown as number)).toBe("₵0.00");
-    expect(formatCedi(null as unknown as number)).toBe("₵0.00");
+  test("describeVariance classifies a minor-unit variance", () => {
+    expect(describeVariance(-100)).toEqual({ minor: -100, isNegative: true, isZero: false, isPositive: false });
+    expect(describeVariance(0)).toEqual({ minor: 0, isNegative: false, isZero: true, isPositive: false });
+    expect(describeVariance(250)).toEqual({ minor: 250, isNegative: false, isZero: false, isPositive: true });
+    expect(describeVariance(null)).toBeNull();
+    expect(describeVariance(undefined)).toBeNull();
   });
 });
 
@@ -97,77 +140,23 @@ test.describe("humanize / optionsFrom / ALL_FILTER_VALUE", () => {
   });
 });
 
-test.describe("parseCediAmount", () => {
-  test("converts a typed cedi amount to pesewas", () => {
-    expect(parseCediAmount("100")).toBe(10000);
-    expect(parseCediAmount(" 12.5 ")).toBe(1250);
-    expect(parseCediAmount("0.29")).toBe(29);
-    expect(parseCediAmount("50.")).toBe(5000);
+test.describe("parseMoney", () => {
+  test("converts a typed amount to minor units using the currency exponent", () => {
+    expect(parseMoney("100", "GHS")).toBe(10000);
+    expect(parseMoney(" 12.5 ", "GHS")).toBe(1250);
+    expect(parseMoney("0.29", "GHS")).toBe(29);
+    expect(parseMoney("50.", "GHS")).toBe(5000);
+    expect(parseMoney("1500", "XOF")).toBe(1500);
   });
 
-  test("rejects anything that isn't a positive amount with at most 2 decimals", () => {
+  test("rejects anything that isn't a positive amount with at most the currency's decimals", () => {
     for (const value of ["", "0", "0.00", "-5", "1.234", "abc", "1,000", "1e3"]) {
-      expect(parseCediAmount(value)).toBeNull();
+      expect(parseMoney(value, "GHS")).toBeNull();
     }
-  });
-});
-
-test.describe("formatVariance and parseVariance", () => {
-  test("formatVariance formats negative variance with minus before currency without double signs", () => {
-    expect(formatVariance(-40000)).toBe("-GHS 400.00");
-    expect(formatVariance(-100)).toBe("-GHS 1.00");
-    expect(formatVariance(-50)).toBe("-GHS 0.50");
+    expect(parseMoney("12.5", "XOF")).toBeNull();
   });
 
-  test("formatVariance formats positive variance with plus sign and exact zero without signs", () => {
-    expect(formatVariance(5000)).toBe("+GHS 50.00");
-    expect(formatVariance(0)).toBe("GHS 0.00");
-    expect(formatVariance(null)).toBeNull();
-    expect(formatVariance(undefined)).toBeNull();
-  });
-
-  test("parseVariance parses negative variances and prevents +GHS -400.00 anomaly", () => {
-    const fromNegativeMinor = parseVariance("-GHS 400.00");
-    expect(fromNegativeMinor).toEqual({
-      text: "-GHS 400.00",
-      isNegative: true,
-      isZero: false,
-      isPositive: false,
-    });
-
-    const fromAnomaly = parseVariance("+GHS -400.00");
-    expect(fromAnomaly).toEqual({
-      text: "-GHS 400.00",
-      isNegative: true,
-      isZero: false,
-      isPositive: false,
-    });
-
-    const fromLegacy = parseVariance("GHS -400.00");
-    expect(fromLegacy).toEqual({
-      text: "-GHS 400.00",
-      isNegative: true,
-      isZero: false,
-      isPositive: false,
-    });
-  });
-
-  test("parseVariance parses exact and positive variances correctly", () => {
-    expect(parseVariance("GHS 0.00")).toEqual({
-      text: "Exact",
-      isNegative: false,
-      isZero: true,
-      isPositive: false,
-    });
-
-    expect(parseVariance("+GHS 50.00")).toEqual({
-      text: "+GHS 50.00",
-      isNegative: false,
-      isZero: false,
-      isPositive: true,
-    });
-
-    expect(parseVariance(null)).toBeNull();
-    expect(parseVariance("")).toBeNull();
+  test("an unknown currency parses nothing", () => {
+    expect(parseMoney("10", null)).toBeNull();
   });
 });

@@ -32,16 +32,44 @@ export interface IGeoDetection {
   is_edge_detected: boolean;
 }
 
-export interface IBusinessCategory {
+export interface IChecklistTaskDefinition {
+  id: string;
+  title: string;
+  description: string;
+}
+
+export interface IBusinessType {
   code: string;
   name: string;
-  desc: string;
-  defaults: string;
+  description: string;
   icon: string;
+  capabilities: string[];
+  checklist: IChecklistTaskDefinition[];
+  sort: number;
+}
+
+export interface IUnit {
+  code: string;
+  name: string;
+  symbol: string;
+  kind: string;
+}
+
+export interface ITaxCode {
+  code: string;
+  name: string;
+  rate_bp: number;
+  effective_from: string | null;
+  effective_to: string | null;
+}
+
+export interface IReferenceOption {
+  code: string;
+  name: string;
 }
 
 export interface IPaymentMode {
-  id: "manual" | "integrated";
+  id: string;
   title: string;
   badge: string;
   price: string;

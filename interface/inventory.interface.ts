@@ -78,8 +78,8 @@ export interface IAdjustStockRequest {
 export interface IReceiveBatchRequest {
   branch_id: string;
   product_id: string;
-  batch_no: string;
-  expires_on: string;
+  batch_no?: string | null;
+  expires_on?: string | null;
   quantity: number;
   cost_price?: number | null;
   note?: string | null;

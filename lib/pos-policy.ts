@@ -10,8 +10,8 @@ export const POS_POLICY_DEFAULTS: IPosPolicy = {
   cashierDiscountCapPercent: 10,
   offlineRefundCapMinor: 0,
   soloMode: false,
-  // VAT 15% + NHIL 2.5% + GETFund 2.5%, inside the shelf price. Replace with the business's own rate.
-  inclusiveTaxBps: 2000,
+  // Zero until the till loads the country's tax codes (`summed from reference/tax-codes`), then the page overrides it.
+  inclusiveTaxBps: 0,
 };
 
 /** Roles that may approve overrides (and so never need a second person's PIN for their own). */
@@ -42,9 +42,13 @@ export function isExpired(product: Pick<IPosProduct, "batch">, today: string): b
   return !!product.batch && product.batch.expires_on < today;
 }
 
-/** Selling this product needs a manager and a reason: an expired batch in a regulated category. */
-export function needsExpiredOverride(product: Pick<IPosProduct, "batch" | "is_regulated">, today: string): boolean {
-  return product.is_regulated && isExpired(product, today);
+/** Selling this product needs a manager and a reason: an expired batch in a regulated category, for a business with the `expiry_block` capability. */
+export function needsExpiredOverride(
+  product: Pick<IPosProduct, "batch" | "is_regulated">,
+  today: string,
+  expiryBlock: boolean,
+): boolean {
+  return expiryBlock && product.is_regulated && isExpired(product, today);
 }
 
 export type TRefundDecision =

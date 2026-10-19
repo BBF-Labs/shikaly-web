@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { queryKeys } from "@/lib";
+import { queryKeys, useScopeStore } from "@/lib";
 import {
   createBranchRequest,
   createBusinessRequest,
@@ -12,6 +12,7 @@ import {
   getChecklistRequest,
   saveStoreSetupRequest,
   toggleChecklistTaskRequest,
+  updateBusinessRequest,
   updateChecklistRequest,
 } from "@/services/tenancy.service";
 import type {
@@ -28,6 +29,17 @@ export function useBusinessesQuery(enabled = true) {
     queryFn: getBusinessesRequest,
     enabled,
   });
+}
+
+/** The membership for the business in scope (or the only one there is). */
+export function useCurrentMembership(enabled = true) {
+  const businessId = useScopeStore((state) => state.businessId);
+  const businesses = useBusinessesQuery(enabled);
+  const memberships = businesses.data;
+  const membership =
+    memberships?.find((candidate) => candidate.id === businessId) ??
+    (memberships?.length === 1 ? memberships[0] : undefined);
+  return { membership, isLoading: businesses.isLoading };
 }
 
 /** Reads a single business and its branches by ID. */
@@ -69,6 +81,15 @@ export function useCreateBranchMutation() {
       queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.branches(variables.businessId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.all });
     },
+  });
+}
+
+/** Updates business fields (for example its business type code). */
+export function useUpdateBusinessMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateBusinessRequest,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.all }),
   });
 }
 

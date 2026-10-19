@@ -300,18 +300,23 @@ export function changeDue(totalMinor: number, tenderedMinor: number): number {
   return Math.max(0, tenderedMinor - totalMinor);
 }
 
-/** Ghana cedi notes, in pesewas. */
-const CEDI_NOTES_MINOR = [100, 200, 500, 1000, 2000, 5000, 10000, 20000];
+/**
+ * Banknote sizes in whole units of the currency. No API publishes denominations yet, so the
+ * 1/2/5/10/20/50/100/200 ladder (the cedi set) is used for every currency.
+ */
+const NOTE_SIZES_MAJOR = [1, 2, 5, 10, 20, 50, 100, 200];
 const MAX_QUICK_AMOUNTS = 4;
+const DEFAULT_EXPONENT = 2;
 
 /**
  * One-tap tender amounts: the exact total, then the next amounts a customer is likely to hand over
  * (the total rounded up to each note size), smallest first.
  */
-export function quickTenderAmounts(totalMinor: number): number[] {
+export function quickTenderAmounts(totalMinor: number, exponent: number = DEFAULT_EXPONENT): number[] {
   if (totalMinor <= 0) return [];
   const amounts = new Set<number>([totalMinor]);
-  for (const note of CEDI_NOTES_MINOR) {
+  for (const size of NOTE_SIZES_MAJOR) {
+    const note = size * 10 ** exponent;
     const rounded = Math.ceil(totalMinor / note) * note;
     if (rounded > totalMinor) amounts.add(rounded);
   }
@@ -319,8 +324,8 @@ export function quickTenderAmounts(totalMinor: number): number[] {
 }
 
 /**
- * A keypad press on a pesewa amount, till-style: digits shift in from the right, so "5", "0", "0",
- * "0" reads GHS 50.00 and "00" adds two zeros at once. `backspace` drops the last digit.
+ * A keypad press on a minor-unit amount, till-style: digits shift in from the right, so "5", "0", "0",
+ * "0" reads 50.00 at two decimals and "00" adds two zeros at once. `backspace` drops the last digit.
  */
 export function pressAmountKey(currentMinor: number, key: string, maxMinor = 99_999_999): number {
   if (key === "backspace") return Math.floor(currentMinor / 10);
@@ -330,37 +335,40 @@ export function pressAmountKey(currentMinor: number, key: string, maxMinor = 99_
   return next > maxMinor ? currentMinor : next;
 }
 
-/** Parses a decimal cedi string (e.g. "100.4", "50", "0.5") into pesewas minor (e.g. 10040, 5000, 50). */
-export function parseCediStringToMinor(input: string): number {
+/** Parses a decimal string (e.g. "100.4", "50", "0.5") into minor units (10040, 5000, 50 at two decimals). */
+export function parseAmountToMinor(input: string, exponent: number = DEFAULT_EXPONENT): number {
   if (!input || input === ".") return 0;
-  const parts = input.split(".");
-  const cedis = parseInt(parts[0] || "0", 10) || 0;
-  if (parts.length < 2) {
-    return cedis * 100;
-  }
-  const fractionStr = parts[1].slice(0, 2).padEnd(2, "0");
-  const pesewas = parseInt(fractionStr, 10) || 0;
-  return cedis * 100 + pesewas;
+  const [whole, fraction = ""] = input.split(".");
+  const major = parseInt(whole || "0", 10) || 0;
+  if (exponent === 0) return major;
+  const minor = parseInt(fraction.slice(0, exponent).padEnd(exponent, "0"), 10) || 0;
+  return major * 10 ** exponent + minor;
 }
 
-/** Formats minor pesewas into a clean cedi input string without currency symbol, e.g. 10000 -> "100", 10040 -> "100.4". */
-export function minorToCediString(minor: number): string {
+/** Formats minor units into a clean input string without a currency symbol, e.g. 10000 -> "100", 10040 -> "100.4". */
+export function minorToAmountString(minor: number, exponent: number = DEFAULT_EXPONENT): string {
   if (minor <= 0) return "";
-  const cedis = Math.floor(minor / 100);
-  const pesewas = minor % 100;
-  if (pesewas === 0) return String(cedis);
-  if (pesewas % 10 === 0) return `${cedis}.${pesewas / 10}`;
-  return `${cedis}.${String(pesewas).padStart(2, "0")}`;
+  const unit = 10 ** exponent;
+  const major = Math.floor(minor / unit);
+  const fraction = minor % unit;
+  if (fraction === 0) return String(major);
+  return `${major}.${String(fraction).padStart(exponent, "0").replace(/0+$/, "")}`;
 }
 
 /**
- * Appends or edits a decimal cedi input string with direct digit/dot keypad presses.
+ * Appends or edits a decimal input string with direct digit/dot keypad presses.
  * Allows entering numbers like "100.4" directly without progressive shift.
  */
-export function appendCediKey(current: string, key: string, maxCedis = 999_999): string {
+export function appendAmountKey(
+  current: string,
+  key: string,
+  exponent: number = DEFAULT_EXPONENT,
+  maxMajor = 999_999,
+): string {
   if (key === "clear") return "";
   if (key === "backspace") return current.slice(0, -1);
   if (key === "." || key === ",") {
+    if (exponent === 0) return current;
     if (!current) return "0.";
     if (current.includes(".")) return current;
     return `${current}.`;
@@ -368,30 +376,19 @@ export function appendCediKey(current: string, key: string, maxCedis = 999_999):
   if (key === "00") {
     if (!current || current === "0") return "0";
     if (current.includes(".")) {
-      const [, dec] = current.split(".");
-      if (dec && dec.length >= 2) return current;
-      if (dec && dec.length === 1) return `${current}0`;
-      return `${current}00`;
+      const dec = current.split(".")[1] ?? "";
+      const room = exponent - dec.length;
+      return room <= 0 ? current : `${current}${"0".repeat(room)}`;
     }
-    const nextNum = Number(`${current}00`);
-    if (nextNum > maxCedis) return current;
-    return `${current}00`;
+    return Number(`${current}00`) > maxMajor ? current : `${current}00`;
   }
   if (/^\d$/.test(key)) {
-    if (current === "0" && key !== "0") {
-      return key;
-    }
-    if (current === "0" && key === "0") {
-      return "0";
-    }
+    if (current === "0") return key;
     if (current.includes(".")) {
-      const [, dec] = current.split(".");
-      if (dec && dec.length >= 2) return current;
-      return `${current}${key}`;
+      const dec = current.split(".")[1] ?? "";
+      return dec.length >= exponent ? current : `${current}${key}`;
     }
-    const nextNum = Number(`${current}${key}`);
-    if (nextNum > maxCedis) return current;
-    return `${current}${key}`;
+    return Number(`${current}${key}`) > maxMajor ? current : `${current}${key}`;
   }
   return current;
 }

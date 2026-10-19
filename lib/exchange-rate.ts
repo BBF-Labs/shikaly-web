@@ -1,19 +1,10 @@
+import { currencySymbol } from "@/lib/money";
+
 /**
- * Reference exchange rates and localization helpers for onboarding and pricing.
+ * Approximate mid-market benchmarks against USD for the onboarding estimate only. No API serves
+ * exchange rates yet, so this is the one reference table that stays in code; it never feeds a price,
+ * a payment or a ledger entry. Symbols come from Intl and statutory tax from the tax-codes endpoint.
  */
-
-export const CURRENCY_SYMBOLS: Record<string, string> = {
-  GHS: "GH₵",
-  USD: "$",
-  EUR: "€",
-  GBP: "£",
-  NGN: "₦",
-  KES: "KSh ",
-  XOF: "CFA ",
-  ZAR: "R ",
-};
-
-/** Approximate mid-market benchmarks against USD for onboarding estimations. */
 export const USD_EXCHANGE_BENCHMARKS: Record<string, number> = {
   USD: 1.0,
   GHS: 15.85,
@@ -24,25 +15,6 @@ export const USD_EXCHANGE_BENCHMARKS: Record<string, number> = {
   XOF: 605.0,
   ZAR: 18.2,
 };
-
-export const STATUTORY_TAX_BY_CURRENCY: Record<string, string> = {
-  GHS: "VAT 15% · NHIL 2.5% · GETFund 2.5%",
-  NGN: "VAT 7.5%",
-  KES: "VAT 16%",
-  USD: "Zero-rated / Exempt (0%)",
-  EUR: "Standard VAT 20%",
-  GBP: "Standard VAT 20%",
-  ZAR: "VAT 15%",
-  XOF: "TVA 18%",
-};
-
-export function getStatutoryTax(
-  currencyCode: string,
-  fallbackTax = "Standard 0% / Tax exempt",
-): string {
-  return STATUTORY_TAX_BY_CURRENCY[currencyCode] ?? fallbackTax;
-}
-
 
 export interface ExchangeRateSummary {
   isDomestic: boolean;
@@ -67,7 +39,7 @@ export function getExchangeRateSummary(
 
   if (isDomestic) {
     const usdToLocal = toRate / (USD_EXCHANGE_BENCHMARKS.USD ?? 1.0);
-    const localSymbol = CURRENCY_SYMBOLS[localCurrencyCode] ?? localCurrencyCode;
+    const localSymbol = currencySymbol(localCurrencyCode) || localCurrencyCode;
     const rateBadge =
       localCurrencyCode === "USD"
         ? "€1.00 EUR ≈ $1.09 USD"
@@ -83,8 +55,8 @@ export function getExchangeRateSummary(
 
   // Foreign currency chosen
   const directRate = toRate / fromRate;
-  const fromSymbol = CURRENCY_SYMBOLS[currencyCode] ?? currencyCode;
-  const toSymbol = CURRENCY_SYMBOLS[localCurrencyCode] ?? localCurrencyCode;
+  const fromSymbol = currencySymbol(currencyCode) || currencyCode;
+  const toSymbol = currencySymbol(localCurrencyCode) || localCurrencyCode;
 
   let rateBadge = "";
   if (directRate >= 100) {

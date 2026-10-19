@@ -204,7 +204,7 @@ export const TAX_PRICING_MODES = [
 
 export const PAYMENT_COLLECTION_MODES = [
   {
-    value: "manual",
+    value: "manual_only",
     label: "Manual collection",
     description: "Cash & external MoMo prompts with zero setup wait.",
   },
@@ -212,34 +212,6 @@ export const PAYMENT_COLLECTION_MODES = [
     value: "integrated",
     label: "Integrated payments",
     description: "Automated card & MoMo settlement linked to preferred payment provider.",
-  },
-] as const;
-
-export const PAYMENT_PROVIDERS = [
-  {
-    value: "paystack",
-    label: "Paystack",
-    hint: "Automated cards & MoMo settlement across West & East Africa",
-  },
-  {
-    value: "hubtel",
-    label: "Hubtel",
-    hint: "Direct Ghana Mobile Money & bank settlement rails",
-  },
-  {
-    value: "korba",
-    label: "Korba",
-    hint: "Ghana Mobile Money, GH-Link & bank collection rails",
-  },
-  {
-    value: "flutterwave",
-    label: "Flutterwave",
-    hint: "Pan-African card, MoMo & virtual accounts",
-  },
-  {
-    value: "stripe",
-    label: "Stripe",
-    hint: "Global credit cards & Apple Pay",
   },
 ] as const;
 
@@ -298,7 +270,7 @@ export function storeSetupSchema(options: {
     mainBranchName: z.string().optional().nullable().or(z.literal("")),
     staffSize: z.string().min(1, "Choose staff size"),
     taxPricingMode: z.enum(["exclusive", "inclusive"]),
-    paymentCollectionMode: z.enum(["manual", "integrated"]),
+    paymentCollectionMode: z.enum(["manual_only", "integrated"]),
     paymentProvider: z.string().optional().nullable(),
     vatRegistered: z.boolean().optional(),
   });
@@ -374,7 +346,6 @@ export function validateUploadFile(file: { type: string; size: number }): string
 
 const REGISTRATION_TYPE_VALUES = ["sole_proprietorship", "partnership", "company"] as const;
 const DIRECTOR_ROLE_VALUES = ["owner", "director", "partner", "shareholder"] as const;
-const MOMO_NETWORK_VALUES = ["mtn", "telecel", "airteltigo", "at"] as const;
 
 /** Verification step 1: the Registrar-General registration. */
 export const businessRegistrationSchema = z.object({
@@ -472,7 +443,7 @@ export const settlementAccountSchema = z
   .object({
     method: z.enum(["bank", "momo"]),
     bankCode: z.string(),
-    momoNetwork: z.union([z.enum(MOMO_NETWORK_VALUES), z.literal("")]),
+    momoNetwork: z.string(),
     accountNumber: z
       .string()
       .trim()

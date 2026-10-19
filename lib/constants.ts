@@ -146,26 +146,13 @@ export const PUBLIC_INFO = {
 /** The owner's three sign-up steps, shown on each step's brand panel. */
 export const ONBOARDING = {
   STEPS: ["Create your account", "Confirm your email or phone", "Set up your store"],
-  DEFAULT_COUNTRY: "GH",
-  DEFAULT_CURRENCY: "GHS",
   /** Seconds before "Send a new code" unlocks. */
   RESEND_COOLDOWN_SECONDS: 45,
-  /** What a business sells. `regulated` ones track batches and expiry from day one. */
-  CATEGORIES: [
-    { value: "pharmacy", label: "Pharmacy", hint: "Batches, expiry, controlled drugs", regulated: true },
-    { value: "supermarket", label: "Supermarket & mini-mart", hint: "Fast barcode checkout", regulated: false },
-    { value: "fashion", label: "Fashion & boutique", hint: "Sizes, colours, own labels", regulated: false },
-    { value: "electronics", label: "Phones & electronics", hint: "Serial numbers, warranties", regulated: false },
-    { value: "hardware", label: "Hardware & building", hint: "Loose items, bulk units", regulated: false },
-    { value: "beauty", label: "Beauty & cosmetics", hint: "Shades, expiry dates", regulated: false },
-    { value: "food", label: "Food & drinks", hint: "Quick counter sales", regulated: true },
-    { value: "general", label: "Something else", hint: "General retail", regulated: false },
-  ],
 } as const;
 
 /**
- * Journey 4, the payouts verification gate. Bank codes are our own slugs until the backend publishes
- * its settlement bank list (Paystack's `GET /bank?country=ghana` is the likely source).
+ * Journey 4, the payouts verification gate. Banks and mobile-money networks come from
+ * `reference/banks` and `reference/mobile-money-networks`.
  */
 export const PAYOUTS = {
   /** Roles that may verify the business and set where payouts land. */
@@ -186,34 +173,5 @@ export const PAYOUTS = {
     { value: "director", label: "Director" },
     { value: "partner", label: "Partner" },
     { value: "shareholder", label: "Shareholder" },
-  ],
-  BANKS: [
-    { value: "absa", label: "Absa Bank Ghana" },
-    { value: "access", label: "Access Bank Ghana" },
-    { value: "adb", label: "Agricultural Development Bank" },
-    { value: "boa", label: "Bank of Africa Ghana" },
-    { value: "calbank", label: "CalBank" },
-    { value: "cbg", label: "Consolidated Bank Ghana" },
-    { value: "ecobank", label: "Ecobank Ghana" },
-    { value: "fidelity", label: "Fidelity Bank Ghana" },
-    { value: "fab", label: "First Atlantic Bank" },
-    { value: "fnb", label: "First National Bank Ghana" },
-    { value: "gcb", label: "GCB Bank" },
-    { value: "gtbank", label: "Guaranty Trust Bank Ghana" },
-    { value: "nib", label: "National Investment Bank" },
-    { value: "omnibsic", label: "OmniBSIC Bank" },
-    { value: "prudential", label: "Prudential Bank" },
-    { value: "republic", label: "Republic Bank Ghana" },
-    { value: "societe_generale", label: "Societe Generale Ghana" },
-    { value: "stanbic", label: "Stanbic Bank Ghana" },
-    { value: "standard_chartered", label: "Standard Chartered Ghana" },
-    { value: "uba", label: "UBA Ghana" },
-    { value: "umb", label: "Universal Merchant Bank" },
-    { value: "zenith", label: "Zenith Bank Ghana" },
-  ],
-  MOMO_NETWORKS: [
-    { value: "mtn", label: "MTN MoMo" },
-    { value: "telecel", label: "Telecel Cash" },
-    { value: "airteltigo", label: "AT Money" },
   ],
 } as const;
