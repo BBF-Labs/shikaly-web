@@ -22,6 +22,7 @@ export * from "./cash-count";
 export * from "./pin-entry";
 export * from "./barcode-scanner";
 export * from "./pos-cart";
+export * from "./pos-checkout-payload";
 export * from "./pos-policy";
 export * from "./receipt-printer";
 export * from "./receipt-share";

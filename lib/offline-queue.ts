@@ -12,6 +12,7 @@ import type {
 } from "@/interface";
 
 import { getItem, removeItem, setItem } from "./local-storage";
+import { toCheckoutPayload } from "./pos-checkout-payload";
 import { STORAGE_KEYS } from "./storage-keys";
 
 export const OFFLINE_SYNC_INTERVAL_MS = 30_000;
@@ -107,7 +108,7 @@ export function toSyncOperation(entry: IOfflineSaleEntry): ISyncOperationPayload
     operation_id: entry.operationId,
     type: "sale",
     payload: {
-      ...entry.request,
+      ...toCheckoutPayload(entry.request, entry.operationId),
       receipt_number: entry.preview.receipt_number,
       total_minor: entry.preview.total_minor,
       total_amount: entry.preview.total_minor,

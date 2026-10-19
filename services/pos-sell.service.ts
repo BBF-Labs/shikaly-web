@@ -22,6 +22,7 @@ import {
   APPROVAL_ENDPOINTS,
   CATALOGUE_ENDPOINTS,
   createAttemptKeys,
+  toCheckoutPayload,
   getErrorCode,
   getErrorStatus,
   normalizePaymentMethod,
@@ -143,28 +144,10 @@ export async function checkoutRequest({
   body: IPosCheckoutRequest;
   idempotencyKey: string;
 }): Promise<IPosSale> {
-  const payload = {
-    ...body,
-    operation_id: body.operation_id ?? (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : idempotencyKey),
-    items:
-      body.items ??
-      body.lines?.map((line) => ({
-        product_id: line.product_id,
-        quantity: line.quantity,
-        unit_price_minor: line.unit_price_minor,
-        discount_minor: line.discount_minor,
-        tax_rate_bp: 0,
-        batch_id: null,
-      })),
-    payments: body.payments?.map((payment) => ({
-      method: normalizePaymentMethod(payment.method),
-      amount_minor:
-        payment.method === "cash" && payment.tendered_minor && payment.tendered_minor > payment.amount_minor
-          ? payment.tendered_minor
-          : payment.amount_minor,
-      reference: payment.reference ?? null,
-    })),
-  };
+  const payload = toCheckoutPayload(
+    body,
+    body.operation_id ?? (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : idempotencyKey),
+  );
   const res = await Axios.post<IApiEnvelope<IPosSale>>(POS_SELL_ENDPOINTS.checkout, payload, {
     headers: { "Idempotency-Key": idempotencyKey },
   });
