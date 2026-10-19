@@ -184,14 +184,6 @@ export function DashboardHome({
   const [range, setRange] = useState<TRangeFilter>("today");
   const [customDate, setCustomDate] = useState<string>("");
 
-  if (isLoading) {
-    return <DashboardHomeSkeleton />;
-  }
-
-  const isCashier = role === "cashier";
-  const isManager = role === "manager";
-  const isOwner = role === "owner" || role === "business_administrator";
-
   // Compute active range data from live props
   const revenueMinor = today?.salesMinor ?? 0;
   const transactions = today?.orders ?? 0;
@@ -221,6 +213,14 @@ export function DashboardHome({
       color: "#8b8f96",
     },
   ], [today]);
+
+  if (isLoading) {
+    return <DashboardHomeSkeleton />;
+  }
+
+  const isCashier = role === "cashier";
+  const isManager = role === "manager";
+  const isOwner = role === "owner" || role === "business_administrator";
 
   // Cashier role: shift-focused view
   if (isCashier) {
