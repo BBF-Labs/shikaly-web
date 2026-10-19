@@ -14,8 +14,11 @@ import {
 } from "@/components/dashboard";
 import { useLowStockQuery } from "@/hooks/use-inventory";
 import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useNetworkStatus } from "@/hooks/use-network-status";
+import { useOfflineSync } from "@/hooks/use-offline-sync";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useDailySalesReportQuery } from "@/hooks/use-reports";
+import { useSyncDevicesQuery, useSyncStatusQuery } from "@/hooks/use-sync";
 import {
   useBranchesQuery,
   useBusinessesQuery,
@@ -24,8 +27,15 @@ import {
   useUpdateChecklistMutation,
 } from "@/hooks/use-tenancy";
 import type { TMembershipRole } from "@/interface";
-import { getChecklistTaskRoute, ROUTES, SCOPE_ALL_VALUE, useScopeStore } from "@/lib";
-import { formatDate } from "@/lib/utils";
+import {
+  getChecklistTaskRoute,
+  latestSyncTime,
+  ROUTES,
+  SCOPE_ALL_VALUE,
+  toDeviceSyncStates,
+  useScopeStore,
+} from "@/lib";
+import { formatDate, formatDateTime } from "@/lib/utils";
 
 /** Roles that see the Card & MoMo payouts card (they're the ones who can verify the business). */
 const PAYOUT_ROLES: TMembershipRole[] = ["owner", "business_administrator"];
@@ -70,6 +80,7 @@ const SETUP_TASKS_CONFIG = [
 ] as const;
 
 const EMPTY_TODAY: ITodaySummary = { salesMinor: 0, orders: 0, cashMinor: 0, momoMinor: 0 };
+const EMPTY_TASK_IDS: string[] = [];
 
 const MORNING_ENDS_AT_HOUR = 12;
 const AFTERNOON_ENDS_AT_HOUR = 17;
@@ -106,6 +117,19 @@ function DashboardPageContent() {
   const businesses = useBusinessesQuery();
   const profile = useProfileQuery();
   const branches = useBranchesQuery(businessId);
+
+  const online = useNetworkStatus();
+  const offlineSync = useOfflineSync(false);
+  const syncStatus = useSyncStatusQuery();
+  const syncDevices = useSyncDevicesQuery();
+  const syncDeviceStates = useMemo(
+    () => toDeviceSyncStates(syncDevices.data ?? [], formatDateTime),
+    [syncDevices.data],
+  );
+  const lastSyncAt = latestSyncTime(
+    syncStatus.data?.last_sync_at,
+    ...(syncDevices.data ?? []).map((device) => device.last_sync_at),
+  );
 
   const dailySalesQuery = useDailySalesReportQuery(
     branchId && branchId !== SCOPE_ALL_VALUE ? { branch_id: branchId } : {},
@@ -183,11 +207,11 @@ function DashboardPageContent() {
   const businessChecklistStorageKey = `sk_checklist_${businessId ?? "default"}`;
   const [localCompletedTaskIds, setLocalCompletedTaskIds] = useLocalStorage<string[]>(
     checklistStorageKey,
-    [],
+    EMPTY_TASK_IDS,
   );
   const [businessCompletedTaskIds, setBusinessCompletedTaskIds] = useLocalStorage<string[]>(
     businessChecklistStorageKey,
-    [],
+    EMPTY_TASK_IDS,
   );
 
   const modeStorageKey = `sk_dash_mode_${businessId ?? "default"}_${branchId ?? "default"}`;
@@ -411,6 +435,16 @@ function DashboardPageContent() {
       onQuickAction={handleQuickAction}
       onStartVerification={() => router.push(ROUTES.PAYOUTS)}
       onViewInventory={() => router.push(ROUTES.INVENTORY)}
+      sync={{
+        online,
+        syncing: offlineSync.syncing,
+        pendingCount: offlineSync.counts.pending,
+        attentionCount: offlineSync.counts.failed + offlineSync.counts.conflict,
+        lastSyncLabel: lastSyncAt ? formatDateTime(lastSyncAt) : "Never",
+        devices: syncDeviceStates,
+        loading: syncDevices.isPending && syncDevices.fetchStatus !== "idle",
+        onSyncNow: () => void offlineSync.flush(),
+      }}
     />
   );
 }

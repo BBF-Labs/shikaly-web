@@ -50,6 +50,8 @@ export const ROUTES = {
   POS_SHIFT_OPEN: "/pos/shift/open",
   /** C4 and C5: the blind cash-up, then the shift summary. */
   POS_SHIFT_CLOSE: "/pos/shift/close",
+  /** Sales rung up offline that are waiting to sync, failed or in conflict. */
+  POS_PENDING_SALES: "/pos/pending-sales",
   /** Every receipt issued across tills and devices. */
   SALES: "/dashboard/sales",
   /** Inventory & stock catalogue with FEFO batches. */

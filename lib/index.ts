@@ -32,3 +32,5 @@ export * from "./subscription-plans";
 export * from "./user-agent";
 export * from "./categories";
 export * from "./paystack-checkout";
+export * from "./pos-gate";
+export * from "./offline-queue";

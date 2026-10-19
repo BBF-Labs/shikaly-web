@@ -84,3 +84,10 @@ export interface ISyncStatus {
   pending_conflicts_count: number;
   applied_operations_count: number;
 }
+
+export interface IDeviceSyncState {
+  id: string;
+  name: string;
+  status: "synced" | "queued" | "offline";
+  detail: string;
+}
