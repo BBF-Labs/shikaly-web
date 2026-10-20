@@ -22,7 +22,9 @@ export interface SellDeviceGateProps {
   branches: IBranch[];
   defaultBranchId: string;
   canPair: boolean;
-  onPair: (values: { branchId: string; name: string }) => void;
+  /** True when the signed-in person has no PIN yet: they must set one before pairing. */
+  requirePin?: boolean;
+  onPair: (values: { branchId: string; name: string; pin?: string }) => void;
   pending: boolean;
   error?: string | null;
 }
@@ -32,12 +34,14 @@ export function SellDeviceGate({
   branches,
   defaultBranchId,
   canPair,
+  requirePin = false,
   onPair,
   pending,
   error,
 }: SellDeviceGateProps) {
   const [branchId, setBranchId] = useState(defaultBranchId);
   const [name, setName] = useState("Till 1");
+  const [pin, setPin] = useState("");
   const [touched, setTouched] = useState(false);
 
   const effectiveBranchId = branchId || defaultBranchId || branches[0]?.id || "";
@@ -45,6 +49,14 @@ export function SellDeviceGate({
 
   const nameError = touched && name.trim() === "" ? "Give this till a name, like Till 1 or Counter Till" : undefined;
   const branchError = touched && !effectiveBranchId ? "Choose the branch this till is in" : undefined;
+  const pinMissing = requirePin && pin.trim().length === 0;
+  const pinBad = pin.trim().length > 0 && !/^\d{4,6}$/.test(pin.trim());
+  const pinError =
+    touched && pinMissing
+      ? "Set your PIN so you can sign in at this till."
+      : touched && pinBad
+        ? "Your PIN must be 4 to 6 numeric digits."
+        : undefined;
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-cream p-4 font-body text-charcoal dark:bg-background dark:text-foreground">
@@ -89,8 +101,8 @@ export function SellDeviceGate({
             onSubmit={(event) => {
               event.preventDefault();
               setTouched(true);
-              if (name.trim() && effectiveBranchId) {
-                onPair({ branchId: effectiveBranchId, name: name.trim() });
+              if (name.trim() && effectiveBranchId && !pinMissing && !pinBad) {
+                onPair({ branchId: effectiveBranchId, name: name.trim(), pin: pin.trim() || undefined });
               }
             }}
           >
@@ -127,6 +139,24 @@ export function SellDeviceGate({
                 className="h-11 rounded-[10px] border-[1.5px]"
               />
             </FormField>
+
+            {requirePin && (
+              <FormField label="Set your PIN (4–6 digits)" htmlFor="gate-pair-pin" error={pinError}>
+                <Input
+                  id="gate-pair-pin"
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={pin}
+                  aria-invalid={!!pinError}
+                  onChange={(event) => setPin(event.target.value.replace(/\D/g, ""))}
+                  autoComplete="off"
+                  placeholder="e.g. 1234"
+                  className="h-11 rounded-[10px] border-[1.5px] font-mono tracking-widest"
+                />
+                <p className="mt-1 text-xs text-stone">You haven&apos;t set a PIN yet. You use it to sign in at a till.</p>
+              </FormField>
+            )}
 
             <div className="mt-2 flex flex-col gap-2">
               <Button

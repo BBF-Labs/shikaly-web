@@ -159,3 +159,8 @@ store-branded by the link's `store_name`). Contract: `GET /v1/pay/links/{token}`
   link or a generic "isn't available" card. Only store name and order ref are shown; the token and the
   provider reference are never rendered. Lookup errors are generic for every non-429 failure so they
   don't reveal whether an order exists; 429 gets its own rate-limit message.
+
+- **Pairing a till needs a PIN.** Both pairing surfaces (`DevicePairForm` on Devices > Pair and `SellDeviceGate` on the till
+  page) take a `requirePin` flag. It is true when the signed-in person's staff record (`useStaffListQuery`) has no PIN, even if
+  other tills already exist. The PIN is then required, and is saved with `useSetStaffPinMutation` right after the till is claimed.
+  The desktop app follows the same rule when it registers a till.

@@ -7,7 +7,7 @@ import { DevicePairForm } from "@/components/pos";
 import { useClaimDeviceMutation } from "@/hooks/use-devices";
 import { usePairedDevice } from "@/hooks/use-paired-device";
 import { useProfileQuery } from "@/hooks/use-profile";
-import { useSetStaffPinMutation } from "@/hooks/use-staff";
+import { useSetStaffPinMutation, useStaffListQuery } from "@/hooks/use-staff";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { TMembershipRole } from "@/interface";
 import { describeRequestError, ROUTES, SCOPE_ALL_VALUE, useScopeStore } from "@/lib";
@@ -29,6 +29,9 @@ export default function DevicePairPage() {
   const claimDevice = useClaimDeviceMutation();
   const setStaffPin = useSetStaffPinMutation();
   const [pairedDevice, setPairedDevice] = usePairedDevice(businessId);
+  const staffList = useStaffListQuery(businessId);
+  const me = staffList.data?.staff.find((member) => member.user_id === profile.data?.id);
+  const requirePin = !!me && !(me.has_pin === true || me.has_pin === "true" || me.has_pin === "1");
 
   const membership = businesses.data?.find((business) => business.id === businessId);
   const branchList = branches.data ?? [];
@@ -106,6 +109,7 @@ export default function DevicePairPage() {
       defaultBranchId={defaultBranchId}
       pairedDevice={pairedDevice}
       canPair={!!membership && PAIRING_ROLES.includes(membership.role)}
+      requirePin={requirePin}
       onPair={handlePair}
       pending={claimDevice.isPending}
       error={claimDevice.error ? describeRequestError(claimDevice.error) : null}

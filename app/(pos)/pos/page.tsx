@@ -66,6 +66,7 @@ import { useClaimDeviceMutation } from "@/hooks/use-devices";
 import { usePairedDevice } from "@/hooks/use-paired-device";
 import { usePendingPaymentActions } from "@/hooks/use-pending-payment-actions";
 import { useProfileQuery } from "@/hooks/use-profile";
+import { useSetStaffPinMutation, useStaffListQuery } from "@/hooks/use-staff";
 import { useSellShortcuts } from "@/hooks/use-sell-shortcuts";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type {
@@ -204,6 +205,11 @@ function PosSellScreen() {
   const signedIn = hydrated && isAuthenticated;
   const businesses = useBusinessesQuery(signedIn);
   const profile = useProfileQuery(signedIn);
+  const setStaffPin = useSetStaffPinMutation();
+  const staffList = useStaffListQuery(businessId, signedIn && !!businessId);
+  const myStaffRecord = staffList.data?.staff.find((member) => member.user_id === profile.data?.id);
+  const requirePin =
+    !!myStaffRecord && !(myStaffRecord.has_pin === true || myStaffRecord.has_pin === "true" || myStaffRecord.has_pin === "1");
   const memberships = businesses.data;
   const membership =
     memberships?.find((candidate) => candidate.id === businessId) ??
@@ -951,9 +957,11 @@ function PosSellScreen() {
   const handlePairFromGate = ({
     branchId: pairBranchId,
     name,
+    pin,
   }: {
     branchId: string;
     name: string;
+    pin?: string;
   }) => {
     if (!businessId) return;
     claimDevice.mutate(
@@ -982,7 +990,14 @@ function PosSellScreen() {
             pin_length: result.pin_length,
             paired_at: result.device.paired_at,
           });
-          toast.success(`This browser is now paired as ${result.device.name}.`);
+          if (pin && profile.data?.id) {
+            setStaffPin
+              .mutateAsync({ staffId: profile.data.id, body: { pin, action: "set" } })
+              .then(() => toast.success(`This browser is now paired as ${result.device.name}. Your PIN is set.`))
+              .catch(() => toast.success(`This browser is now paired as ${result.device.name}.`));
+          } else {
+            toast.success(`This browser is now paired as ${result.device.name}.`);
+          }
         },
         onError: (err) => {
           toast.error(describeRequestError(err));
@@ -1002,6 +1017,7 @@ function PosSellScreen() {
         branches={branchList}
         defaultBranchId={branch?.id ?? branchList[0]?.id ?? ""}
         canPair={!!role && PAIRING_ROLES.includes(role)}
+        requirePin={requirePin}
         onPair={handlePairFromGate}
         pending={claimDevice.isPending}
         error={

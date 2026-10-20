@@ -37,6 +37,8 @@ export interface DevicePairFormProps {
   pairedDevice: IPairedDevice | null;
   /** Owners, admins and managers pair tills; everyone else sees why they can't. */
   canPair: boolean;
+  /** True when the signed-in person has no PIN yet: they must set one before this till is paired. */
+  requirePin?: boolean;
   onPair: (values: { branchId: string; name: string; pin?: string }) => void;
   pending: boolean;
   error?: string | null;
@@ -106,6 +108,7 @@ export function DevicePairForm({
   defaultBranchId,
   pairedDevice,
   canPair,
+  requirePin = false,
   onPair,
   pending,
   error,
@@ -124,15 +127,18 @@ export function DevicePairForm({
   const selectedBranch = branches.find((branch) => branch.id === effectiveBranchId);
   const nameError = touched && name.trim() === "" ? "Give this till a name, like Till 1 or Front counter" : undefined;
   const branchError = touched && !effectiveBranchId ? "Choose the branch this till is in" : undefined;
+  const pinMissing = requirePin && pin.trim().length === 0;
   const pinError =
-    touched && pin.trim().length > 0 && !/^\d{4,6}$/.test(pin.trim())
-      ? "Cashier PIN must be 4 to 6 numeric digits."
-      : undefined;
+    touched && pinMissing
+      ? "Set your PIN so you can sign in at this till."
+      : touched && pin.trim().length > 0 && !/^\d{4,6}$/.test(pin.trim())
+        ? "Cashier PIN must be 4 to 6 numeric digits."
+        : undefined;
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     setTouched(true);
-    if (name.trim() && effectiveBranchId && (!pin.trim() || /^\d{4,6}$/.test(pin.trim()))) {
+    if (name.trim() && effectiveBranchId && !pinMissing && (!pin.trim() || /^\d{4,6}$/.test(pin.trim()))) {
       onPair({
         branchId: effectiveBranchId,
         name: name.trim(),
@@ -238,7 +244,7 @@ export function DevicePairForm({
                 </FormField>
 
                 <FormField
-                  label="Your Personal Staff PIN (4–6 digits)"
+                  label={requirePin ? "Set your PIN (4–6 digits)" : "Your Personal Staff PIN (4–6 digits)"}
                   htmlFor="pair-pin"
                   error={pinError}
                 >
@@ -255,7 +261,7 @@ export function DevicePairForm({
                     className="h-12 rounded-[12px] font-mono tracking-widest"
                   />
                   <p className="text-xs text-stone mt-1">
-                    PINs are tied to individual staff profiles. Leave blank to keep your existing PIN, or enter 4–6 digits to set or update your personal PIN.
+                    {requirePin ? "You haven't set a PIN yet. Choose 4–6 digits now. You use it to sign in at a till." : "PINs are tied to individual staff profiles. Leave blank to keep your existing PIN, or enter 4–6 digits to set or update your personal PIN."}
                   </p>
                 </FormField>
 
