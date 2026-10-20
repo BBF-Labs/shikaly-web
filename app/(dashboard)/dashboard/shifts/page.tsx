@@ -4,6 +4,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Clock,
+  LoaderCircle,
   Plus,
   Search,
   Users,
@@ -25,6 +26,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { useCurrentShiftQuery, useEndShiftMutation, useShiftsQuery } from "@/hooks/use-shifts";
 import { ROUTES, useScopeStore } from "@/lib";
 import { cn, describeVariance, formatReferenceCode } from "@/lib/utils";
@@ -44,7 +46,7 @@ interface ShiftRecord {
   status: "open" | "reviewed" | "pending_review";
 }
 
-export default function ShiftsPage() {
+function ShiftsContent() {
   const { format: formatPrice, formatSigned } = useBusinessCurrency();
   const branchId = useScopeStore((state) => state.branchId);
   const currentShiftQuery = useCurrentShiftQuery();
@@ -600,4 +602,33 @@ export default function ShiftsPage() {
       </Dialog>
     </div>
   );
+}
+
+export default function ShiftsPage() {
+  const { resolved, hasDrawerShifts } = useBusinessCapabilities();
+
+  if (!resolved) {
+    return (
+      <div className="flex w-full justify-center py-24" role="status" aria-busy="true">
+        <LoaderCircle className="size-6 animate-spin text-stone" aria-label="Loading" />
+      </div>
+    );
+  }
+
+  if (!hasDrawerShifts) {
+    return (
+      <Card className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 p-8 text-center">
+        <Clock className="size-8 text-stone" aria-hidden="true" />
+        <h1 className="font-heading text-xl font-bold text-ink">Shifts are not used for this business type</h1>
+        <p className="text-sm text-stone">
+          Your sales are recorded without a cash drawer, so there are no shifts to open, count or review.
+        </p>
+        <ButtonLink href={ROUTES.DASHBOARD} variant="outline" size="sm">
+          Back to dashboard
+        </ButtonLink>
+      </Card>
+    );
+  }
+
+  return <ShiftsContent />;
 }

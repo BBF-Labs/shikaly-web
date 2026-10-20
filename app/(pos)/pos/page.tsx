@@ -51,7 +51,6 @@ import {
   useSellCatalogueQuery,
   useSendReceiptMutation,
 } from "@/hooks/use-pos-sell";
-import { useBusinessSettingsQuery } from "@/hooks/use-settings";
 import { useCurrentShiftQuery } from "@/hooks/use-shifts";
 import { useClaimDeviceMutation } from "@/hooks/use-devices";
 import { usePairedDevice } from "@/hooks/use-paired-device";
@@ -101,7 +100,7 @@ import {
   POS_POLICY_DEFAULTS,
   decidePosShiftGate,
   isTillGateOpen,
-  readSoloModeSetting,
+  DRAWER_SHIFTS_CAPABILITY,
   COUNTER_PRINTER_ID,
   describePrinterProblem,
   listPrinters,
@@ -182,7 +181,7 @@ function PosSellScreen() {
     memberships?.find((candidate) => candidate.id === businessId) ??
     (memberships?.length === 1 ? memberships[0] : undefined);
   const branches = useBranchesQuery(membership?.id ?? "");
-  const { has } = useBusinessCapabilities();
+  const { has, resolved: membershipCapabilitiesResolved } = useBusinessCapabilities();
   const expiryBlock = has("expiry_block");
   const taxCodes = useTaxCodesQuery(membership?.country_code ?? undefined);
   const statutoryTaxBps = useMemo(() => sumTaxBps(taxCodes.data ?? []), [taxCodes.data]);
@@ -193,17 +192,16 @@ function PosSellScreen() {
   const ready = signedIn && !!membership && businessId === membership.id;
   const [pairedDevice, setPairedDevice] = usePairedDevice();
   const claimDevice = useClaimDeviceMutation();
-  const settings = useBusinessSettingsQuery(ready ? businessId : undefined);
-  const settingsResolved = settings.isFetchedAfterMount || settings.fetchStatus === "paused";
-  const soloMode = settingsResolved && readSoloModeSetting(settings.data);
+  const capabilitiesResolved = ready && membershipCapabilitiesResolved;
+  const shiftsEnabled = capabilitiesResolved && has(DRAWER_SHIFTS_CAPABILITY);
   const policy = useMemo(
-    () => ({ ...POS_POLICY_DEFAULTS, soloMode, inclusiveTaxBps: statutoryTaxBps }),
-    [soloMode, statutoryTaxBps],
+    () => ({ ...POS_POLICY_DEFAULTS, shiftsEnabled, inclusiveTaxBps: statutoryTaxBps }),
+    [shiftsEnabled, statutoryTaxBps],
   );
-  const shift = useCurrentShiftQuery(ready && settingsResolved && !soloMode && !!pairedDevice, pairedDevice?.device_id);
+  const shift = useCurrentShiftQuery(capabilitiesResolved && shiftsEnabled && !!pairedDevice, pairedDevice?.device_id);
   const gate = decidePosShiftGate({
-    settingsResolved,
-    soloMode,
+    capabilitiesResolved,
+    shiftsEnabled,
     shiftFetchedThisMount: shift.isFetchedAfterMount,
     shiftError: shift.isError,
     shift: shift.data,
@@ -409,7 +407,7 @@ function PosSellScreen() {
       label: cleanReason || undefined,
       branch_id: effectiveBranchId,
       device_id: effectiveDeviceId,
-      shift_id: policy.soloMode ? null : (shift.data?.id ?? null),
+      shift_id: policy.shiftsEnabled ? (shift.data?.id ?? null) : null,
       operation_id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : undefined,
     };
     holdCart.mutate(holdPayload, {
@@ -485,7 +483,7 @@ function PosSellScreen() {
       operation_id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : undefined,
       branch_id: effectiveBranchId,
       device_id: effectiveDeviceId,
-      shift_id: policy.soloMode ? null : (shift.data?.id ?? null),
+      shift_id: policy.shiftsEnabled ? (shift.data?.id ?? null) : null,
       lines: toLinePayloads(cart),
       cart_discount_minor: totals.cartDiscountMinor,
       discount_override_ticket: cart.discountApproval?.ticket ?? null,
@@ -767,7 +765,7 @@ function PosSellScreen() {
     branch?.name ??
     "this branch";
 
-  if (gate.kind !== "solo") {
+  if (gate.kind !== "no-shifts") {
     if (gate.kind === "loading" || profile.isPending || branches.isPending || !membership || businessId !== membership.id) {
       return <PosGateLoader title={pairedDevice.name} message="Checking register shift status…" />;
     }
@@ -845,7 +843,7 @@ function PosSellScreen() {
             tillName={pairedDevice.name}
             cashierName={cashierName}
             shiftLabel={shift.data ? `Shift open since ${formatDateTime(shift.data.opened_at)}` : null}
-            soloMode={policy.soloMode}
+            shiftsEnabled={policy.shiftsEnabled}
             online={online}
             queuedCount={offlineQueue.counts.pending}
             attentionCount={offlineQueue.counts.failed + offlineQueue.counts.conflict}

@@ -19,6 +19,7 @@ import {
 import Link from "next/link";
 import React, { useId, useMemo, useState } from "react";
 
+import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import type { TMembershipRole } from "@/interface";
 import { ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
@@ -70,6 +71,7 @@ export function StaffMembersView({
   members: membersProp = [],
   className,
 }: StaffMembersViewProps) {
+  const { hasDrawerShifts } = useBusinessCapabilities();
   const [members, setMembers] = useState<StaffMember[]>(membersProp);
   const [searchQuery, setSearchQuery] = useState("");
   const [branchFilter, setBranchFilter] = useState("all");
@@ -424,10 +426,12 @@ export function StaffMembersView({
             <span>Permissions</span>
           </ButtonLink>
 
-          <ButtonLink href={ROUTES.SHIFTS} size="sm" variant="outline" className="gap-1.5">
-            <Calendar className="size-3.5 text-green" aria-hidden="true" />
-            <span>Shifts</span>
-          </ButtonLink>
+          {hasDrawerShifts && (
+            <ButtonLink href={ROUTES.SHIFTS} size="sm" variant="outline" className="gap-1.5">
+              <Calendar className="size-3.5 text-green" aria-hidden="true" />
+              <span>Shifts</span>
+            </ButtonLink>
+          )}
         </div>
       </div>
 

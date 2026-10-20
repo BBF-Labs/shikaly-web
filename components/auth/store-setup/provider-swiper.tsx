@@ -22,8 +22,8 @@ export function ProviderSwiper({ selectedProvider, onSelect, providers }: Provid
   const displayProviders = (providers ?? []).map((prov) => ({
     value: prov.code,
     label: prov.name,
-    badge: prov.badge || prov.name,
-    fee: prov.fee || "Standard gateway fees",
+    badge: prov.badge ?? null,
+    fee: prov.fee ?? null,
     pros: prov.pros || [],
     cons: prov.cons || [],
   }));
@@ -182,7 +182,7 @@ export function ProviderSwiper({ selectedProvider, onSelect, providers }: Provid
 
                 {/* Rate Callout */}
                 <div className="text-lg sm:text-xl font-extrabold font-display tracking-tight text-[#f15a24] mb-1">
-                  {prov.fee}
+                  {prov.fee ?? ""}
                 </div>
 
                 <p

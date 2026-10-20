@@ -9,7 +9,7 @@ import { discountBps, percentToBps } from "./pos-cart";
 export const POS_POLICY_DEFAULTS: IPosPolicy = {
   cashierDiscountCapPercent: 10,
   offlineRefundCapMinor: 0,
-  soloMode: false,
+  shiftsEnabled: true,
   // Zero until the till loads the country's tax codes (`summed from reference/tax-codes`), then the page overrides it.
   inclusiveTaxBps: 0,
 };

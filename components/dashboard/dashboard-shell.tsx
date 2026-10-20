@@ -37,7 +37,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAppearance } from "@/hooks/use-appearance";
 import type { TMembershipRole } from "@/interface";
-import { PUBLIC_INFO, ROUTES } from "@/lib";
+import { DRAWER_SHIFTS_CAPABILITY, PUBLIC_INFO, ROUTES } from "@/lib";
 import { cn, initialsFromName } from "@/lib/utils";
 
 import { type NotificationItem, NotificationsPopover } from "./notifications-popover";
@@ -133,6 +133,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         icon: Calendar,
         href: ROUTES.SHIFTS,
         allowedRoles: ["owner", "business_administrator", "manager"],
+        requiresCapability: DRAWER_SHIFTS_CAPABILITY,
       },
       {
         label: "Approvals Inbox",

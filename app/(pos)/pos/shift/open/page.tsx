@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { KioskHeaderButton, KioskStatus, PosKioskFrame, ShiftFloatForm } from "@/components/pos";
+import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useLazyRef } from "@/hooks/use-lazy-ref";
@@ -70,9 +71,10 @@ export default function ShiftOpenPage() {
   const [entry, setEntry] = useState("");
   const [openedAt] = useState(() => new Date().toISOString());
 
+  const { resolved: capabilitiesResolved, hasDrawerShifts } = useBusinessCapabilities();
   const gate = decidePosShiftGate({
-    settingsResolved: true,
-    soloMode: false,
+    capabilitiesResolved,
+    shiftsEnabled: hasDrawerShifts,
     shiftFetchedThisMount: shift.isFetchedAfterMount,
     shiftError: shift.isError,
     shift: shift.data,
@@ -81,7 +83,7 @@ export default function ShiftOpenPage() {
   let redirectTo: string | null = null;
   if (hydrated && !isAuthenticated) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
   else if (hydrated && (!device || device.business_id !== activeBusinessId)) redirectTo = ROUTES.POS;
-  else if (gate.kind === "open") redirectTo = ROUTES.POS;
+  else if (gate.kind === "open" || gate.kind === "no-shifts") redirectTo = ROUTES.POS;
   else if (gate.kind === "counted") redirectTo = ROUTES.POS_SHIFT_CLOSE;
 
   useEffect(() => {

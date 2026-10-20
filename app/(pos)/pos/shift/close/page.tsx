@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CashCountForm, KioskHeaderLink, KioskStatus, PosKioskFrame, ShiftSummary, type TSlipWidth } from "@/components/pos";
+import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useLazyRef } from "@/hooks/use-lazy-ref";
 import { usePairedDevice } from "@/hooks/use-paired-device";
@@ -79,11 +80,15 @@ export default function ShiftClosePage() {
     }
   };
 
+  const { resolved: capabilitiesResolved, hasDrawerShifts } = useBusinessCapabilities();
+
   let redirectTo: string | null = null;
   if (hydrated && !isAuthenticated) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
   else if (hydrated && (!device || device.business_id !== businessId)) redirectTo = ROUTES.POS;
+  else if (capabilitiesResolved && !hasDrawerShifts) redirectTo = ROUTES.POS;
   // No open shift to count (and not mid sign-out or cashing-up): open one first.
   else if (
+    capabilitiesResolved &&
     shift.isSuccess &&
     shift.data === null &&
     !cashUp.isPending &&
@@ -164,7 +169,7 @@ export default function ShiftClosePage() {
     content = <KioskStatus pending title="Shift ended" description={canManage ? "Redirecting to dashboard…" : "Signing you out…"} />;
   } else if (cashUp.isPending || endShift.isPending) {
     content = <KioskStatus pending title="Closing shift…" description="Reconciling counted cash drawer float…" />;
-  } else if (!signedIn || redirectTo || !shift.data) {
+  } else if (!signedIn || redirectTo || !capabilitiesResolved || !shift.data) {
     content = <KioskStatus pending title="Loading your shift…" />;
   } else if (shift.data.summary) {
     content = (

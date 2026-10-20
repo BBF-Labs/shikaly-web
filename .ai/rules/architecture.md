@@ -14,6 +14,7 @@ Governs: `app/**`, `components/**`, `hooks/**`, `interface/**`, `services/**`, `
 - **Offline Resilience**: Offline caching of products and carts in IndexedDB/localStorage, with queued synchronization upon reconnection (SRS-SYN-FR-007..010).
 - **Inventory & Batches**: Branch stock, FEFO batch and expiry tracking, and controlled-substance compliance for pharmacies (SRS-INV-FR-001..010).
 - **Shift & Cash Reconciliation**: Cash drawer open/close with expected vs. counted cash-up (SRS-POS-FR-006).
+  Shifts are gated on the `drawer_shifts` business capability (`useBusinessCapabilities`, `DRAWER_SHIFTS_CAPABILITY` in `lib/pos-gate.ts`), never a setting. Without it the till skips the shift gate and sends `shift_id: null`; with it the full gate applies. While capabilities are unresolved the gate shows the neutral loader (never the till, never a skipped gate).
 
 ---
 
