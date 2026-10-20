@@ -1,22 +1,34 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { IAuditLogsFilter } from "@/interface";
+import type { IAuditCategory, IAuditEntry, IAuditLogsFilter, IPage } from "@/interface";
 import { queryKeys } from "@/lib";
 import {
   exportAuditLogsRequest,
   getAuditLogRequest,
+  listAuditCategoriesRequest,
   listAuditLogsRequest,
   verifyAuditChainRequest,
 } from "@/services/audit.service";
 
 /** Reads paginated append-only audit trail logs with optional filters. */
 export function useAuditLogsQuery(params?: IAuditLogsFilter, enabled = true) {
-  return useQuery({
+  return useQuery<IPage<IAuditEntry>>({
     queryKey: queryKeys.audit.logs(params as Record<string, unknown>),
     queryFn: () => listAuditLogsRequest(params),
     enabled,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Reads the audit categories used by the log's category filter. */
+export function useAuditCategoriesQuery(enabled = true) {
+  return useQuery<IAuditCategory[]>({
+    queryKey: queryKeys.audit.categories(),
+    queryFn: () => listAuditCategoriesRequest(),
+    enabled,
+    staleTime: 10 * 60 * 1000,
   });
 }
 

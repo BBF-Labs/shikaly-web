@@ -130,6 +130,7 @@ export const queryKeys = {
     list: (params?: Record<string, unknown>) => [...queryKeys.notifications.all, "list", params ?? {}] as const,
     unreadCount: () => [...queryKeys.notifications.all, "unread-count"] as const,
     preferences: () => [...queryKeys.notifications.all, "preferences"] as const,
+    usage: () => [...queryKeys.notifications.all, "usage"] as const,
   },
   pay: {
     all: ["pay"] as const,
@@ -190,6 +191,7 @@ export const queryKeys = {
     all: ["audit"] as const,
     logs: (params?: Record<string, unknown>) => [...queryKeys.audit.all, "logs", params ?? {}] as const,
     log: (id: string) => [...queryKeys.audit.all, "log", id] as const,
+    categories: () => [...queryKeys.audit.all, "categories"] as const,
     verify: () => [...queryKeys.audit.all, "verify"] as const,
     export: (params?: Record<string, unknown>) => [...queryKeys.audit.all, "export", params ?? {}] as const,
   },

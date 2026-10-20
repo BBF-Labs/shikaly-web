@@ -82,6 +82,7 @@ import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import type { IBillingActions } from "@/hooks/use-billing-actions";
 import { ROUTES, summarizeTaxCodes } from "@/lib";
 
+import { AuditLogPanel, type AuditLogPanelProps } from "./audit-log-panel";
 import { BillingPanel, type BillingUsage } from "./billing-panel";
 import { cn, formatDate, formatReferenceCode } from "@/lib/utils";
 
@@ -109,6 +110,7 @@ export interface SettingsViewProps {
   onUpdateBusiness?: (body: IUpdateBusinessRequest) => Promise<unknown> | void;
   auditVerification?: IAuditChainVerification | null;
   auditLogs?: IAuditEntry[];
+  auditLog?: AuditLogPanelProps;
   isVerifyingAudit?: boolean;
   isExportingAudit?: boolean;
   onVerifyAudit?: () => void;
@@ -139,6 +141,7 @@ export function SettingsView({
   taxCodes = NO_TAX_CODES,
   auditVerification,
   auditLogs = [],
+  auditLog,
   isVerifyingAudit = false,
   isExportingAudit = false,
   onVerifyAudit,
@@ -724,7 +727,7 @@ export function SettingsView({
                 <span>Cryptographic Chain</span>
               </h2>
               <p className="mt-1 text-xs text-charcoal-muted leading-relaxed">
-                Immutable, append-only hash-chain (MOD-AUD). Guaranteed by PostgreSQL database triggers preventing retro-active alteration.
+                Every entry is sealed to the one before it, so any change to past records would be detected.
               </p>
             </div>
 
@@ -801,79 +804,14 @@ export function SettingsView({
                     <span>Integrity Engine</span>
                   </div>
                   <div className="mt-1 text-xs text-charcoal font-medium">
-                    PostgreSQL <code className="font-mono text-forest font-bold">trg_aud_entries_guard</code> trigger prevents DELETE/UPDATE mutations.
+                    The database trigger <code className="font-mono text-forest font-bold">trg_aud_entries_append_only</code> blocks any edit or deletion of past entries.
                   </div>
                 </div>
               </div>
             </Card>
           </section>
 
-          {/* Audit Trail Log Records Table */}
-          <section className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_1fr]">
-            <div>
-              <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-                <FileCheck2 className="size-4 text-forest" />
-                <span>Audit Trail Records</span>
-              </h2>
-              <p className="mt-1 text-xs text-charcoal-muted leading-relaxed">
-                Immutable chronological record of sales, catalog changes, shifts, and authorization events.
-              </p>
-            </div>
-
-            <Card className="overflow-hidden border-stone/20 shadow-sm">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-charcoal/10 bg-sand/50 text-[0.6875rem] font-bold text-charcoal-muted uppercase tracking-wider">
-                    <tr>
-                      <th className="px-5 py-3">Seq</th>
-                      <th className="px-5 py-3">Action</th>
-                      <th className="px-5 py-3">Actor</th>
-                      <th className="px-5 py-3">Target</th>
-                      <th className="px-5 py-3">Cryptographic Hash</th>
-                      <th className="px-5 py-3">Timestamp</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-charcoal/5">
-                    {auditLogs.length > 0 ? (
-                      auditLogs.map((entry) => (
-                        <tr key={entry.id || entry.seq} className="hover:bg-sand/20 transition-colors">
-                          <td className="px-5 py-3.5 font-mono text-xs font-bold text-charcoal">
-                            #{entry.seq}
-                          </td>
-                          <td className="px-5 py-3.5">
-                            <span className="inline-flex items-center rounded-md bg-forest/10 px-2 py-0.5 font-mono text-xs font-semibold text-forest">
-                              {entry.action}
-                            </span>
-                          </td>
-                          <td className="px-5 py-3.5 text-xs text-charcoal">
-                            <div className="font-semibold">{entry.actor_role ?? "User"}</div>
-                            <div className="font-mono text-[0.6875rem] text-charcoal-muted truncate max-w-[8rem]">
-                              {entry.actor_user_id}
-                            </div>
-                          </td>
-                          <td className="px-5 py-3.5 font-mono text-xs text-charcoal-muted">
-                            {entry.target_type ?? "—"}
-                          </td>
-                          <td className="px-5 py-3.5 font-mono text-[0.6875rem] text-charcoal-muted">
-                            {entry.hash ? `${entry.hash.slice(0, 12)}…` : "—"}
-                          </td>
-                          <td className="px-5 py-3.5 text-xs text-charcoal-muted whitespace-nowrap">
-                            {entry.server_time ? new Date(entry.server_time).toLocaleString() : "—"}
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td colSpan={6} className="px-5 py-8 text-center text-xs text-charcoal-muted">
-                          No audit trail events recorded yet. Run a checkout or update store settings to generate signed entries.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-          </section>
+          {auditLog && <AuditLogPanel {...auditLog} />}
         </div>
       )}
 

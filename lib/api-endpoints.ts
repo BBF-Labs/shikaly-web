@@ -260,6 +260,7 @@ export const NOTIFICATION_ENDPOINTS = {
   readAll: "/v1/notifications/read-all",
   read: (notificationId: string) => `/v1/notifications/${notificationId}/read`,
   preferences: "/v1/notifications/preferences",
+  usage: "/v1/notifications/usage",
   broadcastAuth: "/v1/broadcasting/auth",
 } as const;
 
@@ -316,6 +317,7 @@ export const SYNC_ENDPOINTS = {
 
 export const AUDIT_ENDPOINTS = {
   logs: "/v1/audit/logs",
+  categories: "/v1/audit/categories",
   log: (log: string) => `/v1/audit/logs/${encodeURIComponent(log)}`,
   verify: "/v1/audit/verify",
   export: "/v1/audit/export",
