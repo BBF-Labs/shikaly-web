@@ -1,41 +1,69 @@
-<svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="pBg" x1="110" y1="30" x2="290" y2="210" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0F172A" />
-      <stop offset="100%" stop-color="#020617" />
-    </linearGradient>
-    <linearGradient id="pBorder" x1="110" y1="30" x2="290" y2="210" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#10B981" stop-opacity="0.8" />
-      <stop offset="100%" stop-color="#059669" stop-opacity="0.2" />
-    </linearGradient>
-    <linearGradient id="pS" x1="150" y1="70" x2="250" y2="180" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="100%" stop-color="#E2E8F0" />
-    </linearGradient>
-    <linearGradient id="pDot" x1="250" y1="160" x2="280" y2="190" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#34D399" />
-      <stop offset="100%" stop-color="#059669" />
-    </linearGradient>
+<svg width="306" height="220" viewBox="0 0 306 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Shikaly">
+  <g transform="translate(102.80 0)"><defs>
+    <!-- Detailed Woven Ghanaian Kente Cloth Motif -->
+    <pattern id="cowrieKente" width="24" height="36" patternUnits="userSpaceOnUse">
+      <!-- Section 1: Kente Gold with Orange & Green Reeds -->
+      <rect x="0" y="0" width="24" height="12" fill="#F2B632" />
+      <rect x="3" y="2" width="3" height="8" fill="#F4511E" />
+      <rect x="8.5" y="2" width="3" height="8" fill="#0B3E26" />
+      <rect x="14" y="2" width="3" height="8" fill="#F4511E" />
+      <rect x="19.5" y="2" width="2.5" height="8" fill="#0B3E26" />
+
+      <!-- Section 2: Orange with Gold Diamond Weave -->
+      <rect x="0" y="12" width="24" height="12" fill="#F4511E" />
+      <path d="M 0 18 L 6 13 L 12 18 L 18 13 L 24 18 L 18 23 L 12 18 L 6 23 Z" fill="#F2B632" />
+      <circle cx="12" cy="18" r="2.2" fill="#0B3E26" />
+
+      <!-- Section 3: Forest Green with Gold & Orange Stepped Bars -->
+      <rect x="0" y="24" width="24" height="12" fill="#0B3E26" />
+      <rect x="2" y="26" width="4" height="8" fill="#F2B632" />
+      <rect x="8" y="27" width="3" height="6" fill="#F4511E" />
+      <rect x="13" y="26" width="4" height="8" fill="#F2B632" />
+      <rect x="19" y="27" width="3" height="6" fill="#F4511E" />
+    </pattern>
+
+    <clipPath id="cowrieApertureClip">
+      <path d="M 45 16 C 41 35, 40 55, 41 72 C 43 88, 46 100, 50 106 C 54 100, 57 88, 59 72 C 60 55, 59 35, 55 16 C 52 14, 48 14, 45 16 Z" />
+    </clipPath>
   </defs>
 
-  <!-- Dark Background Container -->
-  <rect x="0" y="0" width="400" height="400" rx="36" fill="#090D1A" stroke="#1E293B" stroke-width="2" />
+  <!-- Outer Cowrie Silhouette -->
+  <path
+    d="M 50 8 C 26 8, 13 32, 13 56 C 13 80, 25 112, 50 112 C 75 112, 87 80, 87 56 C 87 32, 74 8, 50 8 Z"
+    fill="#0B3E26"
+  />
 
-  <!-- Top Center Icon Emblem (170x170 at x=115, y=35) -->
-  <rect x="115" y="35" width="170" height="170" rx="46" fill="url(#pBg)" stroke="url(#pBorder)" stroke-width="3" />
-  <path d="M 224 94 C 224 80 213 72 198 72 C 181 72 170 83 170 100 C 170 120 194 127 207 133 C 224 140 234 151 234 168 C 234 185 217 197 198 197 C 177 197 165 183 165 166"
-        fill="none" stroke="url(#pS)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M 183 79 L 213 79" fill="none" stroke="#10B981" stroke-width="5" stroke-linecap="round" opacity="0.8" />
-  <circle cx="251" cy="172" r="14" fill="url(#pDot)" />
-  <circle cx="251" cy="172" r="6" fill="#FFFFFF" opacity="0.9" />
+  <!-- Inner Depth Lip -->
+  <path
+    d="M 50 13 C 30 13, 19 35, 19 56 C 19 77, 29 106, 50 106 C 71 106, 81 77, 81 56 C 81 35, 70 13, 50 13 Z"
+    fill="#0B3E26"
+    opacity="0.96"
+  />
 
-  <!-- Wordmark Text Centered -->
-  <text x="200" y="286" text-anchor="middle" font-family="system-ui, -apple-system, 'Inter', 'Geist', 'Plus Jakarta Sans', sans-serif" font-size="64" font-weight="800" letter-spacing="-1.5px">
-    <tspan fill="#FFFFFF">Shika</tspan><tspan fill="#10B981">.ly</tspan>
-  </text>
+  <!-- Central Aperture revealing Kente Weave -->
+  <g clip-path="url(#cowrieApertureClip)">
+    <rect x="36" y="10" width="28" height="100" fill="url(#cowrieKente)" />
+    <path d="M 50 12 L 50 108" stroke="#0B3E26" stroke-width="1.5" opacity="0.6" />
+  </g>
 
-  <!-- Subtitle Tagline -->
-  <text x="200" y="324" text-anchor="middle" font-family="system-ui, -apple-system, 'Inter', 'Geist', 'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#64748B" letter-spacing="5px">
-    COMMERCE OS
-  </text>
+  <!-- Left Serrated Denticles (Cowrie Teeth) -->
+  <g fill="#FAF7F2">
+    <path d="M 44 26 C 44 26, 49 28, 48.5 30.5 C 48 33, 43.5 34, 43.5 34 C 42 31, 42.5 28, 44 26 Z" />
+    <path d="M 42.5 37 C 42.5 37, 48.5 39, 48 42 C 47.5 44.5, 41.5 45.5, 41.5 45.5 C 40.5 42.5, 41 39.5, 42.5 37 Z" />
+    <path d="M 41 48 C 41 48, 48 50, 47.5 53.5 C 47 56.5, 40.5 57, 40.5 57 C 39.5 54, 39.8 51, 41 48 Z" />
+    <path d="M 41 60 C 41 60, 48 62, 47.5 65.5 C 47 68.5, 41 69.5, 41 69.5 C 40 66.5, 40 63, 41 60 Z" />
+    <path d="M 42.5 73 C 42.5 73, 48.5 75, 48 78 C 47.5 80.5, 42.5 81.5, 42.5 81.5 C 41.5 78.5, 41.8 75.5, 42.5 73 Z" />
+    <path d="M 44.5 85 C 44.5 85, 49.5 87, 49 89.5 C 48.5 92, 44 93, 44 93 C 43 90, 43.5 87.5, 44.5 85 Z" />
+  </g>
+
+  <!-- Right Serrated Denticles (Cowrie Teeth) -->
+  <g fill="#FAF7F2">
+    <path d="M 56 26 C 56 26, 51 28, 51.5 30.5 C 52 33, 56.5 34, 56.5 34 C 58 31, 57.5 28, 56 26 Z" />
+    <path d="M 57.5 37 C 57.5 37, 51.5 39, 52 42 C 52.5 44.5, 58.5 45.5, 58.5 45.5 C 59.5 42.5, 59 39.5, 57.5 37 Z" />
+    <path d="M 59 48 C 59 48, 52 50, 52.5 53.5 C 53 56.5, 59.5 57, 59.5 57 C 60.5 54, 60.2 51, 59 48 Z" />
+    <path d="M 59 60 C 59 60, 52 62, 52.5 65.5 C 53 68.5, 59 69.5, 59 69.5 C 60 66.5, 60 63, 59 60 Z" />
+    <path d="M 57.5 73 C 57.5 73, 51.5 75, 52 78 C 52.5 80.5, 57.5 81.5, 57.5 81.5 C 58.5 78.5, 58.2 75.5, 57.5 73 Z" />
+    <path d="M 55.5 85 C 55.5 85, 50.5 87, 51 89.5 C 51.5 92, 56 93, 56 93 C 57 90, 56.5 87.5, 55.5 85 Z" />
+  </g></g>
+  <g transform="translate(-4.00 106.50)"><path fill="#0B3E26" d="M26.5 95.3L26.5 95.3Q17.2 95.3 11.2 91.3Q5.3 87.3 4.0 79.8L4.0 79.8L15.2 76.9Q15.8 80.3 17.4 82.2Q19.0 84.1 21.4 84.9Q23.7 85.7 26.5 85.7L26.5 85.7Q30.7 85.7 32.7 84.3Q34.8 82.8 34.8 80.6L34.8 80.6Q34.8 78.4 32.8 77.2Q30.9 76.0 26.7 75.2L26.7 75.2L24 74.7Q19.0 73.7 14.9 72.1Q10.8 70.4 8.3 67.4Q5.8 64.4 5.8 59.7L5.8 59.7Q5.8 52.6 10.9 48.8Q16.1 45.0 24.6 45.0L24.6 45.0Q32.5 45.0 37.8 48.6Q43.1 52.1 44.7 57.9L44.7 57.9L33.5 61.4Q32.7 57.7 30.4 56.2Q28.0 54.6 24.6 54.6L24.6 54.6Q21.1 54.6 19.3 55.8Q17.5 57.0 17.5 59.2L17.5 59.2Q17.5 61.5 19.4 62.6Q21.3 63.7 24.6 64.2L24.6 64.2L27.3 64.7Q32.6 65.7 37.0 67.3Q41.4 68.8 43.9 71.8Q46.5 74.7 46.5 79.7L46.5 79.7Q46.5 87.2 41.0 91.3Q35.6 95.3 26.5 95.3ZM67.1 94L55.0 94L55.0 26.8L67.1 26.8L67.1 52.2L68.8 52.2Q69.6 50.7 71.2 49.2Q72.9 47.6 75.6 46.6Q78.4 45.6 82.6 45.6L82.6 45.6Q88.1 45.6 92.3 48.2Q96.5 50.7 98.8 55.2Q101.1 59.6 101.1 65.6L101.1 65.6L101.1 94L89.0 94L89.0 66.5Q89.0 61.2 86.4 58.5Q83.7 55.8 78.8 55.8L78.8 55.8Q73.3 55.8 70.2 59.5Q67.1 63.2 67.1 69.8L67.1 69.8L67.1 94ZM124.3 94L112.2 94L112.2 46.4L124.3 46.4L124.3 94ZM118.2 40.8L118.2 40.8Q114.9 40.8 112.7 38.7Q110.4 36.6 110.4 33.1L110.4 33.1Q110.4 29.7 112.7 27.6Q114.9 25.5 118.2 25.5L118.2 25.5Q121.6 25.5 123.8 27.6Q126.0 29.7 126.0 33.1L126.0 33.1Q126.0 36.6 123.8 38.7Q121.6 40.8 118.2 40.8ZM147.8 94L135.7 94L135.7 26.8L147.8 26.8L147.8 64.0L149.5 64.0L165.3 46.4L181.0 46.4L159.0 69.4L181.8 94L166.2 94L149.5 75.1L147.8 75.1L147.8 94ZM201.7 95.3L201.7 95.3Q196.6 95.3 192.5 93.6Q188.5 91.8 186.2 88.4Q183.8 85.0 183.8 80.1L183.8 80.1Q183.8 75.2 186.2 71.9Q188.5 68.6 192.7 66.9Q196.9 65.2 202.2 65.2L202.2 65.2L215.3 65.2L215.3 62.5Q215.3 59.2 213.2 57.0Q211.1 54.8 206.5 54.8L206.5 54.8Q202.0 54.8 199.7 56.9Q197.5 59.0 196.9 62.2L196.9 62.2L185.7 58.5Q186.9 54.8 189.4 51.8Q192.0 48.8 196.2 46.9Q200.5 45.0 206.7 45.0L206.7 45.0Q216.1 45.0 221.5 49.7Q227.0 54.4 227.0 63.4L227.0 63.4L227.0 81.1Q227.0 84.0 229.7 84.0L229.7 84.0L233.5 84.0L233.5 94L225.5 94Q221.9 94 219.6 92.3Q217.3 90.5 217.3 87.7L217.3 87.7L217.3 87.6L215.5 87.6Q215.1 88.7 213.8 90.6Q212.4 92.5 209.5 93.9Q206.7 95.3 201.7 95.3ZM203.8 85.6L203.8 85.6Q208.9 85.6 212.1 82.7Q215.3 79.9 215.3 75.2L215.3 75.2L215.3 74.2L203.1 74.2Q199.7 74.2 197.8 75.7Q195.9 77.1 195.9 79.7L195.9 79.7Q195.9 82.3 197.9 83.9Q199.9 85.6 203.8 85.6ZM252.5 94L240.4 94L240.4 26.8L252.5 26.8L252.5 94ZM299.0 113.2L269.1 113.2L269.1 102.6L295.0 102.6Q297.7 102.6 297.7 99.8L297.7 99.8L297.7 87.8L296.0 87.8Q295.2 89.4 293.6 91.0Q291.9 92.7 289.2 93.7Q286.4 94.8 282.0 94.8L282.0 94.8Q276.5 94.8 272.3 92.2Q268.1 89.7 265.8 85.2Q263.5 80.7 263.5 74.8L263.5 74.8L263.5 46.4L275.6 46.4L275.6 73.8Q275.6 79.2 278.3 81.9Q280.9 84.6 285.8 84.6L285.8 84.6Q291.4 84.6 294.4 80.9Q297.5 77.2 297.5 70.6L297.5 70.6L297.5 46.4L309.6 46.4L309.6 102.4Q309.6 107.3 306.7 110.3Q303.8 113.2 299.0 113.2L299.0 113.2Z "/></g>
 </svg>
