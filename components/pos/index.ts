@@ -16,6 +16,8 @@ export { StaffPicker } from "./staff-picker";
 export type { StaffPickerProps } from "./staff-picker";
 export { ManagerPinDialog } from "./manager-pin-dialog";
 export type { IManagerPinRequest, ManagerPinDialogProps } from "./manager-pin-dialog";
+export { PendingPaymentDialog } from "./pending-payment-dialog";
+export type { PendingPaymentDialogProps } from "./pending-payment-dialog";
 export { PendingSalesPanel } from "./pending-sales-panel";
 export type { PendingSalesPanelProps } from "./pending-sales-panel";
 export { PinKeypad } from "./pin-keypad";

@@ -11,6 +11,7 @@ import {
   CartMobileBar,
   CartPanel,
   ManagerPinDialog,
+  PendingPaymentDialog,
   PrinterAlert,
   ReceiptSharePanel,
   RefundDialog,
@@ -55,6 +56,7 @@ import {
 import { useCurrentShiftQuery } from "@/hooks/use-shifts";
 import { useClaimDeviceMutation } from "@/hooks/use-devices";
 import { usePairedDevice } from "@/hooks/use-paired-device";
+import { usePendingPaymentActions } from "@/hooks/use-pending-payment-actions";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useSellShortcuts } from "@/hooks/use-sell-shortcuts";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
@@ -83,6 +85,12 @@ import {
   useAuthStore,
   useScopeStore,
   buildOfflineSale,
+  canQueueOffline,
+  decideTenderOptions,
+  describePosError,
+  isIntegratedNotReady,
+  isPendingPaymentOpen,
+  PAYOUTS,
   createOfflineEntry,
   cartReducer,
   catalogueCategories,
@@ -266,6 +274,8 @@ function PosSellScreen() {
   const [approvalError, setApprovalError] = useState<string | null>(null);
   const [tenderKey, setTenderKey] = useState(0);
   const [tenderError, setTenderError] = useState<string | null>(null);
+  const [tenderErrorCode, setTenderErrorCode] = useState<string | null>(null);
+  const [providerWallet, setProviderWallet] = useState<string | null>(null);
   const [holdError, setHoldError] = useState<string | null>(null);
   const [showEndShiftConfirm, setShowEndShiftConfirm] = useState(false);
 
@@ -295,8 +305,26 @@ function PosSellScreen() {
   const receiptPdf = useReceiptPdfMutation();
   const processReturn = useReturnMutation();
 
+  const pendingPayments = usePendingPaymentActions({
+    deviceId: pairedDevice?.device_id,
+    onCompleted: (sale) => finishSale(sale, false),
+    onCancelled: () => toast.message("Payment cancelled. The cart is still here."),
+  });
+  const paymentPending = isPendingPaymentOpen(pendingPayments.state);
+  const tenderOptions = decideTenderOptions({
+    collectionMode: membership?.payment_collection_mode,
+    online,
+  });
+
   const anyDialogOpen =
-    !!discountTarget || holdOpen || heldOpen || tenderOpen || refundOpen || !!pendingApproval || mobileCartOpen;
+    !!discountTarget ||
+    holdOpen ||
+    heldOpen ||
+    tenderOpen ||
+    paymentPending ||
+    refundOpen ||
+    !!pendingApproval ||
+    mobileCartOpen;
 
   const focusSearch = () => {
     setMobileCartOpen(false);
@@ -449,6 +477,7 @@ function PosSellScreen() {
       return;
     }
     setTenderError(null);
+    setTenderErrorCode(null);
     setTenderKey((key) => key + 1);
     payStartedAt.current = performance.now();
     setTenderOpen(true);
@@ -493,27 +522,44 @@ function PosSellScreen() {
       payments: paymentList,
     };
     const idempotencyKey = attemptKeys.keyFor("checkout", request);
+    const queueable = canQueueOffline(paymentList);
     if (!online) {
+      if (!queueable) {
+        setTenderError("Card and MoMo prompts need a connection. Take cash or manual MoMo instead.");
+        return;
+      }
       attemptKeys.settle("checkout", request);
       queueOffline(request, idempotencyKey);
       return;
     }
     setTenderError(null);
+    setTenderErrorCode(null);
     checkout.mutate(
       { body: request, idempotencyKey },
       {
-        onSuccess: (sale) => {
+        onSuccess: (result) => {
           attemptKeys.settle("checkout", request);
-          finishSale(sale, false);
+          if (result.kind === "completed") {
+            finishSale(result.sale, false);
+            return;
+          }
+          setProviderWallet(paymentList.find((entry) => entry.wallet_number)?.wallet_number ?? null);
+          setTenderOpen(false);
+          pendingPayments.begin(result.order, result.payment);
         },
         onError: (error) => {
-          // No answer at all: keep the sale on the till rather than lose it.
           if (getErrorStatus(error) === undefined) {
+            if (!queueable) {
+              setTenderError("We couldn't confirm the payment with the server. Check your connection and try again.");
+              return;
+            }
+            // No answer at all: keep the sale on the till rather than lose it.
             attemptKeys.settle("checkout", request);
             queueOffline(request, idempotencyKey);
             return;
           }
-          setTenderError(describeRequestError(error));
+          setTenderError(describePosError(error));
+          setTenderErrorCode(getErrorCode(error) ?? null);
         },
       },
     );
@@ -985,11 +1031,32 @@ function PosSellScreen() {
           pending={checkout.isPending}
           error={tenderError}
           offline={!online}
-          cardEnabled={false}
+          providerBlock={tenderOptions.blockedBy}
+          readinessHint={
+            isIntegratedNotReady(tenderErrorCode ?? undefined)
+              ? { canManagePayouts: !!role && PAYOUTS.ROLES.includes(role) }
+              : null
+          }
           onCancel={() => setTenderOpen(false)}
           onConfirm={handleConfirmPayment}
         />
       )}
+
+      <PendingPaymentDialog
+        state={pendingPayments.state}
+        secondsLeft={pendingPayments.secondsLeft}
+        walletNumber={providerWallet}
+        socketConnected={pendingPayments.socketConnected}
+        refreshing={pendingPayments.refreshing}
+        cancelling={pendingPayments.cancelling}
+        cancelError={pendingPayments.cancelError}
+        onCancel={pendingPayments.cancel}
+        onTryAnotherTender={() => {
+          pendingPayments.dismiss();
+          openTender();
+        }}
+        onBackToCart={pendingPayments.dismiss}
+      />
 
       {refundOpen && (
         <RefundDialog

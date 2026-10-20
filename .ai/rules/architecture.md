@@ -68,3 +68,29 @@ and `/v1/businesses/**` returns 501. Their shapes in `interface/tenancy.interfac
 confirm them against real responses when MOD-TEN and the verify routes land, then drop this note.
 Regions are plain names (the reference API has no region ids yet). The active business travels as
 the `X-Business-ID` header, set once on the shared client from `useScopeStore`.
+
+### Card and MoMo-prompt tenders (pending payments)
+
+`POST /v1/pos/checkout` with a `paystack_card` or `paystack_mobile_money` tender answers HTTP 202
+`ORDER_AWAITING_PAYMENT`; cash and manual MoMo still answer 201. `checkoutRequest` returns a
+discriminated `TPosCheckoutResult` (`completed` | `awaiting`) built by `classifyCheckoutResponse`
+(`lib/pos-payments.ts`), so callers never inspect HTTP status themselves.
+
+- **The sale completes only when the order's status is `completed`** (the `finishSale` path). A socket
+  `.payment.updated` event is only a hint to re-read `GET /v1/pos/orders/{order}`; never complete a
+  sale from the event payload.
+- **State lives in `pendingPaymentReducer`** (`lib/pos-pending-payment.ts`), driven by
+  `usePendingPaymentActions` (the till page's action hook). `PendingPaymentDialog` is presentational.
+  The order is polled every few seconds only while a payment is pending and the realtime socket is
+  not connected.
+- **Cancel and expiry** both call `POST .../payment/cancel`, which is idempotent and may answer
+  `ORDER_COMPLETED` when the provider was in fact paid; the cart stays intact until a completed order
+  clears it. A failed or cancelled payment voids the whole order, so "try another tender" reopens a
+  fresh tender dialog (split cash parts are re-entered).
+- **Provider tenders are never queued offline.** `decideTenderOptions` disables card and MoMo prompt
+  offline and for `manual_only` businesses (`payment_collection_mode`); cash and manual MoMo stay.
+  A network error on a provider checkout shows an error and keeps the idempotency key; it never
+  falls into the offline queue.
+- **Error codes** (`PAYMENT_PENDING`, `INTEGRATED_PAYMENTS_NOT_READY`, ...) map to copy in
+  `describePaymentError` / `describePosError`; cash-up surfaces `PAYMENT_PENDING` that way.
+  `INTEGRATED_PAYMENTS_NOT_READY` also shows a link to the payout settings for owner roles.

@@ -1,0 +1,237 @@
+"use client";
+
+import { Check, Clock, CreditCard, ExternalLink, LoaderCircle, RotateCcw, Smartphone, TriangleAlert, Wallet } from "lucide-react";
+import { useEffect, useRef } from "react";
+
+import { RequestErrorBanner } from "@/components/auth";
+import { Button } from "@/components/ui/button";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
+import type { IPosPayment, IPosPendingPayment, IPosSale } from "@/interface";
+import {
+  describePaymentMethod,
+  describePendingInstruction,
+  formatCountdown,
+  openAuthorizationPage,
+  pendingPaymentLegs,
+  type TPendingPaymentState,
+} from "@/lib";
+import { cn } from "@/lib/utils";
+
+import { SellDialog } from "./sell-dialog";
+
+export interface PendingPaymentDialogProps {
+  state: TPendingPaymentState;
+  secondsLeft: number;
+  walletNumber: string | null;
+  socketConnected: boolean;
+  refreshing: boolean;
+  cancelling: boolean;
+  cancelError: string | null;
+  onCancel: () => void;
+  onTryAnotherTender: () => void;
+  onBackToCart: () => void;
+}
+
+const FAILED_FALLBACK = "The payment didn't go through. The cart is untouched, so you can try another way to pay.";
+
+function LegRow({ leg, label, amount }: { leg: IPosPayment; label: string; amount: string }) {
+  const settled = leg.status !== "pending";
+  return (
+    <li className="flex items-center justify-between gap-3 rounded-[10px] border-[1.5px] border-border bg-white px-3 py-2 text-sm dark:bg-card">
+      <span className="flex items-center gap-2 font-semibold text-charcoal dark:text-foreground">
+        {leg.method === "cash" ? (
+          <Wallet className="size-4 text-forest" aria-hidden="true" />
+        ) : leg.method === "paystack_mobile_money" || leg.method === "mobile_money_manual" || leg.method === "momo" ? (
+          <Smartphone className="size-4 text-amber-600" aria-hidden="true" />
+        ) : (
+          <CreditCard className="size-4 text-blue-600" aria-hidden="true" />
+        )}
+        {label}
+      </span>
+      <span className="flex items-center gap-2">
+        <span className="font-bold tabular-nums text-charcoal dark:text-foreground">{amount}</span>
+        <span
+          className={cn(
+            "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-bold",
+            settled
+              ? "border-forest/20 bg-forest/10 text-forest dark:border-mint/30 dark:text-mint"
+              : "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300",
+          )}
+        >
+          {settled ? <Check className="size-3" aria-hidden="true" /> : <Clock className="size-3" aria-hidden="true" />}
+          {settled ? "Received" : "Waiting"}
+        </span>
+      </span>
+    </li>
+  );
+}
+
+function PendingBody({
+  order,
+  payment,
+  secondsLeft,
+  walletNumber,
+  socketConnected,
+  refreshing,
+  expired,
+}: {
+  order: IPosSale;
+  payment: IPosPendingPayment;
+  secondsLeft: number;
+  walletNumber: string | null;
+  socketConnected: boolean;
+  refreshing: boolean;
+  expired: boolean;
+}) {
+  const { format } = useBusinessCurrency();
+  const openedFor = useRef<string | null>(null);
+  const url = payment.authorization_url;
+
+  useEffect(() => {
+    if (!url || openedFor.current === url) return;
+    openedFor.current = url;
+    openAuthorizationPage(url);
+  }, [url]);
+
+  const legs = order.payments;
+  const { recorded } = pendingPaymentLegs(order);
+
+  return (
+    <div className="flex flex-col gap-4" aria-live="polite">
+      <div className="rounded-[1.5rem] border-[1.5px] border-ink bg-charcoal px-5 py-4 text-white shadow-[3px_3px_0_var(--ink)]">
+        <p className="text-sm text-white/70">{recorded.length > 0 ? "Still to collect" : "Amount due"}</p>
+        <p className="font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">
+          {format(payment.amount_minor)}
+        </p>
+        <p className="mt-1 text-xs text-white/60">Sale #{order.order_number}</p>
+      </div>
+
+      {legs.length > 1 && (
+        <ul className="flex flex-col gap-1.5" aria-label="Payment parts">
+          {legs.map((leg, index) => (
+            <LegRow
+              key={`${leg.method}-${index}`}
+              leg={leg}
+              label={describePaymentMethod(leg.method)}
+              amount={format(leg.amount_minor)}
+            />
+          ))}
+        </ul>
+      )}
+
+      <div className="flex items-start gap-3 rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+        {expired ? (
+          <Clock className="mt-0.5 size-5 shrink-0 text-amber-600" aria-hidden="true" />
+        ) : (
+          <LoaderCircle className="mt-0.5 size-5 shrink-0 animate-spin text-ember motion-reduce:animate-none" aria-hidden="true" />
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-bold text-charcoal dark:text-foreground">
+            {expired ? "The payment window has closed" : describePendingInstruction(payment, walletNumber)}
+          </p>
+          {payment.momo_prompt && !expired && (
+            <p className="mt-1 text-sm text-stone">{payment.momo_prompt.message}</p>
+          )}
+          <p className="mt-1 text-xs text-stone">
+            {expired
+              ? "Checking with the provider to see if it was paid."
+              : socketConnected
+                ? "This screen updates the moment the payment lands."
+                : `Live updates are off, so we check every few seconds${refreshing ? " (checking now)" : ""}.`}
+          </p>
+        </div>
+        {!expired && (
+          <span
+            role="timer"
+            aria-label="Time left to pay"
+            className="shrink-0 rounded-md border-[1.5px] border-ink bg-sand px-2 py-1 font-mono text-sm font-bold tabular-nums text-charcoal"
+          >
+            {formatCountdown(secondsLeft)}
+          </span>
+        )}
+      </div>
+
+      {url && !expired && (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => openAuthorizationPage(url)}
+          className="h-12 w-full rounded-[12px]"
+        >
+          <ExternalLink className="size-4" aria-hidden="true" />
+          Open the payment page
+        </Button>
+      )}
+    </div>
+  );
+}
+
+export function PendingPaymentDialog({
+  state,
+  secondsLeft,
+  walletNumber,
+  socketConnected,
+  refreshing,
+  cancelling,
+  cancelError,
+  onCancel,
+  onTryAnotherTender,
+  onBackToCart,
+}: PendingPaymentDialogProps) {
+  const open = state.phase === "waiting" || state.phase === "expired" || state.phase === "failed";
+  const failed = state.phase === "failed";
+
+  return (
+    <SellDialog
+      open={open}
+      onOpenChange={() => undefined}
+      hideClose
+      title={failed ? "Payment didn't go through" : "Waiting for payment"}
+      description={failed ? "Nothing was charged to the sale. The cart is kept." : "Keep this open until the customer has paid."}
+      icon={failed ? <TriangleAlert className="text-ember" aria-hidden="true" /> : <Clock className="text-ember" aria-hidden="true" />}
+      size="md"
+      footer={
+        failed ? (
+          <>
+            <Button type="button" variant="outline" onClick={onBackToCart} className="h-12 rounded-[12px]">
+              Back to cart
+            </Button>
+            <Button type="button" variant="accent" onClick={onTryAnotherTender} className="h-12 rounded-[12px]">
+              <RotateCcw className="size-4" aria-hidden="true" />
+              Try another tender
+            </Button>
+          </>
+        ) : (
+          <Button
+            type="button"
+            variant={state.phase === "expired" ? "accent" : "outline"}
+            pending={cancelling}
+            onClick={onCancel}
+            className="h-12 rounded-[12px]"
+          >
+            {state.phase === "expired" ? "Check again" : "Cancel payment"}
+          </Button>
+        )
+      }
+    >
+      {state.phase === "failed" ? (
+        <p className="text-sm font-semibold text-charcoal dark:text-foreground">{state.reason ?? FAILED_FALLBACK}</p>
+      ) : state.phase === "waiting" || state.phase === "expired" ? (
+        <div className="flex flex-col gap-3">
+          <PendingBody
+            order={state.order}
+            payment={state.payment}
+            secondsLeft={secondsLeft}
+            walletNumber={walletNumber}
+            socketConnected={socketConnected}
+            refreshing={refreshing}
+            expired={state.phase === "expired"}
+          />
+          <RequestErrorBanner
+            error={cancelError ? { title: "We couldn't cancel the payment", messages: [cancelError] } : null}
+          />
+        </div>
+      ) : null}
+    </SellDialog>
+  );
+}
