@@ -111,25 +111,25 @@ export function LandingFooter() {
             </p>
             <a
               className="w-fit transition-colors hover:text-[#EA580C]"
-              href="/#pricing"
+              href="/pricing"
             >
               Pricing
             </a>
             <a
               className="w-fit transition-colors hover:text-[#EA580C]"
-              href="/#about"
+              href="/about"
             >
               Why Shikaly
             </a>
             <a
               className="w-fit transition-colors hover:text-[#EA580C]"
-              href="/#about"
+              href="/about"
             >
               About us
             </a>
             <a
               className="w-fit transition-colors hover:text-[#EA580C]"
-              href="/#about"
+              href="/about"
             >
               Promises
             </a>

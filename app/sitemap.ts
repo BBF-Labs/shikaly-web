@@ -10,6 +10,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: CONFIG.SITE_URL,
       lastModified: now,
     },
+    { url: `${CONFIG.SITE_URL}/pricing`, lastModified: now },
+    { url: `${CONFIG.SITE_URL}/about`, lastModified: now },
     { url: `${CONFIG.SITE_URL}/terms`, lastModified: now },
     { url: `${CONFIG.SITE_URL}/privacy`, lastModified: now },
     { url: `${CONFIG.SITE_URL}/legal`, lastModified: now },
