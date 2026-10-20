@@ -3,12 +3,15 @@
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import { BusinessPortal } from "@/components/auth";
+import { CreateBusinessDialog } from "@/components/dashboard";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useProfileQuery } from "@/hooks/use-profile";
-import { useBusinessesQuery } from "@/hooks/use-tenancy";
+import {
+  useBusinessesQuery,
+  useCreateBusinessMutation,
+} from "@/hooks/use-tenancy";
 import type { IBusinessMembership } from "@/interface";
 import {
   getErrorMessage,
@@ -40,7 +43,11 @@ export default function PortalPage() {
   const signedIn = hydrated && isAuthenticated;
   const businessesQuery = useBusinessesQuery(signedIn);
   const profileQuery = useProfileQuery(signedIn);
-  const [pendingBusinessId, setPendingBusinessId] = useState<string | null>(null);
+  const [pendingBusinessId, setPendingBusinessId] = useState<string | null>(
+    null,
+  );
+  const [createOpen, setCreateOpen] = useState(false);
+  const createBusiness = useCreateBusinessMutation();
 
   const businesses = businessesQuery.data ?? [];
 
@@ -49,8 +56,12 @@ export default function PortalPage() {
   // If the user has a single business with incomplete setup, or an active business with incomplete setup, route to setup wizard
   const activeMembership = businesses.find((b) => b.id === businessId);
   const incompleteTarget =
-    (activeMembership && !activeMembership.setup_complete ? activeMembership : null) ??
-    (businesses.length === 1 && !businesses[0].setup_complete ? businesses[0] : null);
+    (activeMembership && !activeMembership.setup_complete
+      ? activeMembership
+      : null) ??
+    (businesses.length === 1 && !businesses[0].setup_complete
+      ? businesses[0]
+      : null);
 
   useEffect(() => {
     if (hydrated && !isAuthenticated) handleAuthFailure();
@@ -71,12 +82,25 @@ export default function PortalPage() {
       }
       router.replace(ROUTES.SIGN_UP_STORE);
     }
-  }, [signedIn, businessesQuery.isLoading, incompleteTarget, businessId, setBusinessId, router]);
+  }, [
+    signedIn,
+    businessesQuery.isLoading,
+    incompleteTarget,
+    businessId,
+    setBusinessId,
+    router,
+  ]);
 
   // Prevent flash of portal UI while auth, businesses, platform admin, or setup checks are resolving
-  const isRedirectingToSetup = signedIn && !businessesQuery.isLoading && Boolean(incompleteTarget);
-  const isRedirectingToAdmin = signedIn && !profileQuery.isLoading && isPlatformAdmin;
-  const isResolving = !hydrated || !isAuthenticated || businessesQuery.isLoading || profileQuery.isLoading;
+  const isRedirectingToSetup =
+    signedIn && !businessesQuery.isLoading && Boolean(incompleteTarget);
+  const isRedirectingToAdmin =
+    signedIn && !profileQuery.isLoading && isPlatformAdmin;
+  const isResolving =
+    !hydrated ||
+    !isAuthenticated ||
+    businessesQuery.isLoading ||
+    profileQuery.isLoading;
 
   if (isResolving || isRedirectingToAdmin || isRedirectingToSetup) {
     return (
@@ -93,7 +117,8 @@ export default function PortalPage() {
   };
 
   const handleAddBusiness = () => {
-    toast.info("Adding another business is coming soon.");
+    createBusiness.reset();
+    setCreateOpen(true);
   };
 
   const handleSignOut = () => {
@@ -102,22 +127,48 @@ export default function PortalPage() {
     router.replace(ROUTES.SIGN_IN);
   };
 
+  const handleCreateBusiness = (name: string) => {
+    createBusiness.mutate(
+      { name },
+      {
+        onSuccess: (created) => {
+          setCreateOpen(false);
+          setBusinessId(created.id);
+          router.push(ROUTES.SIGN_UP_STORE);
+        },
+      },
+    );
+  };
+
   return (
-    <BusinessPortal
-      personName={profileQuery.data?.name}
-      businesses={businesses}
-      activeBusinessId={hydrated ? businessId : null}
-      onSelect={handleSelect}
-      pendingBusinessId={pendingBusinessId}
-      onAddBusiness={handleAddBusiness}
-      onSignOut={handleSignOut}
-      loading={!signedIn || businessesQuery.isPending}
-      error={
-        businessesQuery.isError
-          ? getErrorMessage(businessesQuery.error, "Check your connection and try again.")
-          : null
-      }
-      onRetry={() => void businessesQuery.refetch()}
-    />
+    <>
+      <BusinessPortal
+        personName={profileQuery.data?.name}
+        businesses={businesses}
+        activeBusinessId={hydrated ? businessId : null}
+        onSelect={handleSelect}
+        pendingBusinessId={pendingBusinessId}
+        onAddBusiness={handleAddBusiness}
+        onSignOut={handleSignOut}
+        loading={!signedIn || businessesQuery.isPending}
+        error={
+          businessesQuery.isError
+            ? getErrorMessage(
+                businessesQuery.error,
+                "Check your connection and try again.",
+              )
+            : null
+        }
+        onRetry={() => void businessesQuery.refetch()}
+      />
+      <CreateBusinessDialog
+        key={`create-business-${createOpen}`}
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        pending={createBusiness.isPending}
+        error={createBusiness.error}
+        onSubmit={handleCreateBusiness}
+      />
+    </>
   );
 }

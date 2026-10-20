@@ -12,15 +12,31 @@ import {
   BranchBusinessSwitcher,
   DashboardLoadError,
   DashboardShell,
+  AddBranchDialog,
+  CreateBusinessDialog,
   DashboardSkeleton,
   PlanLimitDialog,
 } from "@/components/dashboard";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useNotificationFeed } from "@/hooks/use-notifications";
-import { useAuthoritiesQuery, useProfileQuery, useRegisterPasskeyMutation } from "@/hooks/use-profile";
+import {
+  useAuthoritiesQuery,
+  useProfileQuery,
+  useRegisterPasskeyMutation,
+} from "@/hooks/use-profile";
 import { usePlanLimitGuard } from "@/hooks/use-plan-limits";
-import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
-import type { IBranch, IBusinessMembership, TMembershipRole } from "@/interface";
+import {
+  useBranchesQuery,
+  useBusinessesQuery,
+  useCreateBranchMutation,
+  useCreateBusinessMutation,
+} from "@/hooks/use-tenancy";
+import type {
+  IBranch,
+  IBusinessMembership,
+  ICreateBranchRequest,
+  TMembershipRole,
+} from "@/interface";
 import {
   browserSupportsWebAuthn,
   can,
@@ -41,7 +57,10 @@ import {
 /** Roles that work in one branch and see it as a fixed badge. */
 const BRANCH_BOUND_ROLES: TMembershipRole[] = ["cashier", "stock_clerk"];
 /** Roles that may look across every branch at once. */
-const ALL_BRANCHES_ROLES: TMembershipRole[] = ["owner", "business_administrator"];
+const ALL_BRANCHES_ROLES: TMembershipRole[] = [
+  "owner",
+  "business_administrator",
+];
 
 function isBranchBound(membership: IBusinessMembership): boolean {
   return BRANCH_BOUND_ROLES.includes(membership.role) || !!membership.branch_id;
@@ -51,7 +70,11 @@ function isBranchBound(membership: IBusinessMembership): boolean {
  * The branch the dashboard should show: a branch-bound person's own branch; otherwise the stored
  * choice when it's still valid, falling back to every branch (owners, admins) or the main branch.
  */
-function resolveBranchId(membership: IBusinessMembership, branches: IBranch[], stored: string): string {
+function resolveBranchId(
+  membership: IBusinessMembership,
+  branches: IBranch[],
+  stored: string,
+): string {
   const main = branches.find((branch) => branch.is_main) ?? branches[0];
   const allowAll = ALL_BRANCHES_ROLES.includes(membership.role);
   const fallback = allowAll ? SCOPE_ALL_VALUE : (main?.id ?? "");
@@ -66,7 +89,11 @@ function resolveBranchId(membership: IBusinessMembership, branches: IBranch[], s
  * The signed-in frame. Owns the session guard, which business and branch are in view, and the
  * redirects to the portal (more than one business, none chosen) or the store setup step.
  */
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
@@ -82,9 +109,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const planLimit = usePlanLimitStore((state) => state.limit);
   const dismissPlanLimit = usePlanLimitStore((state) => state.dismiss);
   const branchLimit = usePlanLimitGuard("branches");
-  const authorities = useAuthoritiesQuery(businessId || undefined, !!businessId);
+  const authorities = useAuthoritiesQuery(
+    businessId || undefined,
+    !!businessId,
+  );
 
   const [showPasskeyNudge, setShowPasskeyNudge] = useState(false);
+  const [addBranchOpen, setAddBranchOpen] = useState(false);
+  const [createBusinessOpen, setCreateBusinessOpen] = useState(false);
+  const createBranch = useCreateBranchMutation();
+  const createBusiness = useCreateBusinessMutation();
   const registerPasskey = useRegisterPasskeyMutation();
 
   const signedIn = hydrated && isAuthenticated;
@@ -97,7 +131,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     if (!profile.data || (profile.data.passkeys_count ?? 0) > 0) return;
     if (!browserSupportsWebAuthn()) return;
 
-    const snoozedUntil = getItem<number>(STORAGE_KEYS.PASSKEY_NUDGE_SNOOZED_UNTIL);
+    const snoozedUntil = getItem<number>(
+      STORAGE_KEYS.PASSKEY_NUDGE_SNOOZED_UNTIL,
+    );
     if (snoozedUntil && Date.now() < snoozedUntil) return;
 
     const timer = setTimeout(() => {
@@ -109,9 +145,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const handleEnrollPasskeyNudge = async () => {
     try {
-      const deviceName = userAgentLabel(typeof navigator !== "undefined" ? navigator.userAgent : null);
+      const deviceName = userAgentLabel(
+        typeof navigator !== "undefined" ? navigator.userAgent : null,
+      );
       await registerPasskey.mutateAsync(deviceName);
-      toast.success("Passkey saved! You can now sign in with one tap on this device.");
+      toast.success(
+        "Passkey saved! You can now sign in with one tap on this device.",
+      );
       setShowPasskeyNudge(false);
     } catch (caught) {
       if (caught instanceof PasskeyError) {
@@ -121,14 +161,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           toast.error(caught.message);
         }
       } else {
-        toast.error("Couldn't create the passkey. You can set it up anytime in profile settings.");
+        toast.error(
+          "Couldn't create the passkey. You can set it up anytime in profile settings.",
+        );
       }
     }
   };
 
   const handleDismissPasskeyNudge = () => {
     setShowPasskeyNudge(false);
-    setItem(STORAGE_KEYS.PASSKEY_NUDGE_SNOOZED_UNTIL, Date.now() + 30 * 24 * 60 * 60 * 1000);
+    setItem(
+      STORAGE_KEYS.PASSKEY_NUDGE_SNOOZED_UNTIL,
+      Date.now() + 30 * 24 * 60 * 60 * 1000,
+    );
   };
 
   const memberships = businesses.data;
@@ -140,7 +185,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   let redirectTo: string | null = null;
   if (hydrated && !isAuthenticated) redirectTo = ROUTES.SIGN_IN;
   else if (memberships && !membership) redirectTo = ROUTES.PORTAL;
-  else if (membership && membership.setup_complete === false) redirectTo = ROUTES.SIGN_UP_STORE;
+  else if (membership && membership.setup_complete === false)
+    redirectTo = ROUTES.SIGN_UP_STORE;
 
   useEffect(() => {
     if (redirectTo) router.replace(redirectTo);
@@ -148,15 +194,22 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   // Remember the business a single-business person landed in.
   useEffect(() => {
-    if (membership && !redirectTo && businessId !== membership.id) setBusinessId(membership.id);
+    if (membership && !redirectTo && businessId !== membership.id)
+      setBusinessId(membership.id);
   }, [membership, redirectTo, businessId, setBusinessId]);
 
   const businessInScope = !!membership && businessId === membership.id;
   const resolvedBranchId =
-    membership && branches.data ? resolveBranchId(membership, branches.data, branchId) : null;
+    membership && branches.data
+      ? resolveBranchId(membership, branches.data, branchId)
+      : null;
 
   useEffect(() => {
-    if (businessInScope && resolvedBranchId !== null && resolvedBranchId !== branchId) {
+    if (
+      businessInScope &&
+      resolvedBranchId !== null &&
+      resolvedBranchId !== branchId
+    ) {
       setBranchId(resolvedBranchId);
     }
   }, [businessInScope, resolvedBranchId, branchId, setBranchId]);
@@ -187,8 +240,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     );
   }
 
-  const branchesSettled = branches.isError || (resolvedBranchId !== null && branchId === resolvedBranchId);
-  if (!membership || !businessInScope || !branchesSettled || profile.isPending) {
+  const branchesSettled =
+    branches.isError ||
+    (resolvedBranchId !== null && branchId === resolvedBranchId);
+  if (
+    !membership ||
+    !businessInScope ||
+    !branchesSettled ||
+    profile.isPending
+  ) {
     return <DashboardSkeleton />;
   }
 
@@ -197,7 +257,38 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const handleAddBranch = () => {
     if (branchLimit.guard?.reached) branchLimit.showLimitDialog();
-    else router.push(ROUTES.SETTINGS);
+    else {
+      createBranch.reset();
+      setAddBranchOpen(true);
+    }
+  };
+
+  const handleCreateBranch = (data: ICreateBranchRequest) => {
+    createBranch.mutate(
+      { businessId, data },
+      {
+        onSuccess: (branch) => {
+          setAddBranchOpen(false);
+          setBranchId(branch.id);
+          toast.success(`${branch.name} added.`);
+        },
+      },
+    );
+  };
+
+  const handleCreateBusiness = (name: string) => {
+    createBusiness.mutate(
+      { name },
+      {
+        onSuccess: (created) => {
+          setCreateBusinessOpen(false);
+          setBusinessId(created.id);
+          setBranchId(SCOPE_ALL_VALUE);
+          queryClient.invalidateQueries();
+          router.push(ROUTES.SIGN_UP_STORE);
+        },
+      },
+    );
   };
 
   const handleSelectBusiness = (newBusinessId: string) => {
@@ -218,6 +309,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       allowAll={ALL_BRANCHES_ROLES.includes(membership.role)}
       isBranchBound={isBranchBound(membership)}
       onAddBranch={handleAddBranch}
+      onCreateBusiness={() => {
+        createBusiness.reset();
+        setCreateBusinessOpen(true);
+      }}
       branchLimitReached={branchLimit.guard?.reached ?? false}
       variant="header"
     />
@@ -234,6 +329,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       allowAll={ALL_BRANCHES_ROLES.includes(membership.role)}
       isBranchBound={isBranchBound(membership)}
       onAddBranch={handleAddBranch}
+      onCreateBusiness={() => {
+        createBusiness.reset();
+        setCreateBusinessOpen(true);
+      }}
       branchLimitReached={branchLimit.guard?.reached ?? false}
       variant="sidebar"
     />
@@ -260,9 +359,29 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       >
         {children}
       </DashboardShell>
+      <AddBranchDialog
+        key={`add-branch-${addBranchOpen}`}
+        open={addBranchOpen}
+        onOpenChange={setAddBranchOpen}
+        businessName={membership.name}
+        pending={createBranch.isPending}
+        error={createBranch.error}
+        onSubmit={handleCreateBranch}
+      />
+      <CreateBusinessDialog
+        key={`create-business-${createBusinessOpen}`}
+        open={createBusinessOpen}
+        onOpenChange={setCreateBusinessOpen}
+        pending={createBusiness.isPending}
+        error={createBusiness.error}
+        onSubmit={handleCreateBusiness}
+      />
       <PlanLimitDialog
         limit={planLimit}
-        canManageBilling={can(authorities.data, SUBSCRIPTIONS_MANAGE_PERMISSION)}
+        canManageBilling={can(
+          authorities.data,
+          SUBSCRIPTIONS_MANAGE_PERMISSION,
+        )}
         onDismiss={dismissPlanLimit}
       />
       <PasskeyEnrollModal
