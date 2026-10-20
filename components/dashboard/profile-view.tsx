@@ -1365,15 +1365,21 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   </div>
 
                   <div className="flex flex-wrap gap-1.5">
-                    {auth.permissions?.map((perm) => (
-                      <Badge
-                        key={perm}
-                        variant="outline"
-                        className="font-mono text-[11px]"
-                      >
-                        {perm}
+                    {auth.permissions?.includes("*") ? (
+                      <Badge variant="outline" className="text-[11px]">
+                        Full access
                       </Badge>
-                    ))}
+                    ) : (
+                      auth.permissions?.map((perm) => (
+                        <Badge
+                          key={perm}
+                          variant="outline"
+                          className="font-mono text-[11px]"
+                        >
+                          {perm}
+                        </Badge>
+                      ))
+                    )}
                   </div>
                 </div>
               ))}

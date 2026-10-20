@@ -316,7 +316,13 @@ export function StoreSetupForm({
       <main className="max-w-2xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
         <form
           noValidate
-          onSubmit={handleSubmit(onSubmit)}
+          onSubmit={(e) => {
+            if (step < 4) {
+              e.preventDefault();
+              return;
+            }
+            void handleSubmit(onSubmit)(e);
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter" && step < 4) {
               e.preventDefault();
@@ -425,6 +431,7 @@ export function StoreSetupForm({
 
             {step < 4 ? (
               <Button
+                key="continue"
                 type="button"
                 variant="accent"
                 size="default"
@@ -435,6 +442,7 @@ export function StoreSetupForm({
               </Button>
             ) : (
               <Button
+                key="submit"
                 type="submit"
                 variant="accent"
                 size="default"

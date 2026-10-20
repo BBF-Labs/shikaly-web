@@ -44,10 +44,10 @@ export function ColorThemeSelector({
         const displayColor = isCustom ? customHex : theme.primary;
 
         return (
-          <button
+          <div
             key={theme.id}
-            type="button"
             role="radio"
+            tabIndex={0}
             aria-checked={isSelected}
             onClick={() => {
               if (isCustom) {
@@ -55,6 +55,13 @@ export function ColorThemeSelector({
               } else {
                 onSelect(theme.id);
               }
+            }}
+            onKeyDown={(e) => {
+              if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) {
+                return;
+              }
+              e.preventDefault();
+              onSelect(isCustom ? customHex : theme.id);
             }}
             className={cn(
               "w-full text-left rounded-xl sm:rounded-2xl p-4 cursor-pointer transition-all flex items-center justify-between border-[1.5px] min-h-[76px]",
@@ -177,7 +184,7 @@ export function ColorThemeSelector({
                 <Check className="size-3.5 stroke-3" />
               </span>
             </div>
-          </button>
+          </div>
         );
       })}
     </div>
