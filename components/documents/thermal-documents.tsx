@@ -16,7 +16,14 @@ export function ThermalStyles() {
 }
 
 function Brand() {
-  return <span className="brand">Shikaly</span>;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/assets/logo/shikaly-landscape-mono.png"
+      alt="shikaly"
+      style={{ height: 9, width: "auto", verticalAlign: "middle" }}
+    />
+  );
 }
 
 function ThermalHeader({
