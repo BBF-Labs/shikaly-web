@@ -131,6 +131,11 @@ export const queryKeys = {
     unreadCount: () => [...queryKeys.notifications.all, "unread-count"] as const,
     preferences: () => [...queryKeys.notifications.all, "preferences"] as const,
   },
+  pay: {
+    all: ["pay"] as const,
+    link: (token: string) => [...queryKeys.pay.all, "link", token] as const,
+    status: (token: string) => [...queryKeys.pay.all, "status", token] as const,
+  },
   subscriptions: {
     all: ["subscriptions"] as const,
     plans: () => [...queryKeys.subscriptions.all, "plans"] as const,

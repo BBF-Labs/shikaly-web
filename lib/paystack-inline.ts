@@ -50,7 +50,13 @@ export async function openPaystackInline(
   authorizationUrl: string | null,
   handlers: { onSuccess: (reference: string | null) => void; onClose: () => void },
 ): Promise<boolean> {
-  const accessCode = getPaystackAccessCode(authorizationUrl);
+  return openPaystackAccessCode(getPaystackAccessCode(authorizationUrl), handlers);
+}
+
+export async function openPaystackAccessCode(
+  accessCode: string | null | undefined,
+  handlers: { onSuccess: (reference: string | null) => void; onClose: () => void },
+): Promise<boolean> {
   if (!accessCode || !(await loadInlineScript()) || !window.PaystackPop) return false;
 
   try {

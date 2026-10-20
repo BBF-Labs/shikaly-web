@@ -134,3 +134,28 @@ invoice; the plan only changes once the invoice is `paid`.
 - **Realtime waits for the business scope.** `useRealtime` reads the profile and businesses only once
   `shouldResolveRealtimeScope` holds (hydrated, a token, a business chosen by the dashboard layout), so
   public pages never fire those requests.
+
+### Public pay page (`/pay`, `/pay/[token]`)
+
+A customer-facing, unauthenticated route group `app/(public)` (no dashboard layout, mobile-first,
+store-branded by the link's `store_name`). Contract: `GET /v1/pay/links/{token}`, `POST .../checkout`
+(with `Idempotency-Key`), `GET .../status`, `POST /v1/pay/lookup` (`services/pay.service.ts`,
+`interface/pay-link.interface.ts`).
+
+- **Public requests carry no session.** `PAY_ENDPOINTS.base` is in `UNAUTHENTICATED_ENDPOINTS`, so
+  `utils/axios.ts` attaches no `Authorization`/`X-Business-ID`, and a 401 from a public endpoint never
+  triggers the refresh-and-redirect-to-sign-in path (the response interceptor skips unauthenticated
+  endpoints). Keep any new public endpoint in that list.
+- **Checkout mode drives the UI** (`classifyPayCheckout`, `lib/pay-link.ts`): `inline` opens the
+  Paystack popup from the access code (`openPaystackAccessCode`), falling back to the `https`
+  `authorization_url` if it cannot open; `momo_prompt` shows the prompt text; `redirect` navigates.
+  An unsafe or missing URL is `invalid`, never followed. `payFlowReducer` holds the flow;
+  `usePayActions` is the page's action hook.
+- **Status is polled, not trusted from the popup.** `GET .../status` polls every `PAY_STATUS_POLL_MS`
+  only while a payment awaits confirmation (or the link is `pending`) and stops at `paid`, `failed` or
+  `expired`. On `paid` the page runs the 60 second countdown (`PAYMENT_CALLBACK_REDIRECT_SECONDS`) to
+  `resolvePayReturnTarget` (`?return=`): a safe internal path that is never an authenticated area, else `/`.
+- **No gate flash, no ids.** The page shows a neutral skeleton until the link loads, then either the
+  link or a generic "isn't available" card. Only store name and order ref are shown; the token and the
+  provider reference are never rendered. Lookup errors are generic for every non-429 failure so they
+  don't reveal whether an order exists; 429 gets its own rate-limit message.

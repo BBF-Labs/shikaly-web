@@ -31,3 +31,4 @@ export * from "./subscription.interface";
 export * from "./sync.interface";
 export * from "./updates.interface";
 export type { TBillingCycle } from "./adminPlan.interface";
+export * from "./pay-link.interface";

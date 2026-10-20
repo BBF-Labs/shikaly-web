@@ -57,7 +57,7 @@ If a component exists under `@/components/ui/`, you **MUST** use it. Do not writ
    - Directly import each primitive: `import { Button } from "@/components/ui/button";`.
    - Never create `components/ui/index.ts` and never write `import { Button } from "@/components/ui";`. This is strictly enforced by architecture tests (`no component ui barrel file`).
 2. **Domain Barrels**:
-   - Domain directories (`components/auth`, `components/dashboard`, `components/pos`, `components/tables`, `components/compliance`, `components/layout`) **must** be imported via their domain barrel:
+   - Domain directories (`components/auth`, `components/dashboard`, `components/pos`, `components/tables`, `components/compliance`, `components/layout`, `components/pay`) **must** be imported via their domain barrel:
      `import { StaffShiftsView } from "@/components/dashboard";`
 3. **Class Name Merger**:
    - Always `import { cn } from "@/lib/utils";`. Never import from `"cn"` or `"clsx"` directly.

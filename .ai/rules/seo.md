@@ -31,6 +31,11 @@ in `NAV_ITEMS` (`lib/navigation.ts` — every dashboard route is private, so a n
 without touching `robots.ts`) plus the private routes that aren't nav items (`ROUTES.PROFILE`) so crawlers don't even request them — but the `robots` metadata on each page is what actually
 controls indexing; the disallow rule alone would not.
 
+**Recorded exception: the public pay pages (`app/(public)/**`, `/pay` and `/pay/[token]`) are
+reachable without auth but are not search content.** Their server `layout.tsx` sets noindex and
+`referrer: "no-referrer"` (the link token is a bearer secret in the URL), and `robots.ts` disallows
+`/pay/`. `tests/architecture/seo.tests.ts` checks the layout.
+
 ## Metadata
 
 - The root layout's `metadata` sets the site-wide default `title`/`description` and a `title`
