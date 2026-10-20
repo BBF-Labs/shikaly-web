@@ -9,6 +9,7 @@ import type {
   ISendDocumentRequest,
 } from "@/interface";
 import { queryKeys } from "@/lib";
+import { issueTransferDocumentRequest } from "@/services/inventory.service";
 import {
   generateDocumentRequest,
   getDocumentPdfRequest,
@@ -36,7 +37,8 @@ export function useDocumentQuery(documentId: string, enabled = true) {
 export function useGenerateDocumentMutation() {
   const queryClient = useQueryClient();
   return useMutation<IDocument, Error, IGenerateDocumentRequest>({
-    mutationFn: (data: IGenerateDocumentRequest) => generateDocumentRequest(data),
+    mutationFn: (data: IGenerateDocumentRequest) =>
+      generateDocumentRequest(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.documents.all });
     },
@@ -44,9 +46,18 @@ export function useGenerateDocumentMutation() {
 }
 
 export function useSendDocumentMutation() {
-  return useMutation<unknown, Error, { documentId: string; data: ISendDocumentRequest }>({
-    mutationFn: ({ documentId, data }: { documentId: string; data: ISendDocumentRequest }) =>
-      sendDocumentRequest(documentId, data),
+  return useMutation<
+    unknown,
+    Error,
+    { documentId: string; data: ISendDocumentRequest }
+  >({
+    mutationFn: ({
+      documentId,
+      data,
+    }: {
+      documentId: string;
+      data: ISendDocumentRequest;
+    }) => sendDocumentRequest(documentId, data),
   });
 }
 
@@ -62,3 +73,13 @@ export function useDocumentPdfMutation() {
   });
 }
 
+/** Has the backend issue a stock transfer's waybill and fetches its PDF. */
+export function useDownloadWaybillMutation() {
+  return useMutation({
+    mutationFn: async (transferId: string) => {
+      const document = await issueTransferDocumentRequest(transferId);
+      const blob = await getDocumentPdfRequest(document.id);
+      return { blob, number: document.formatted_number };
+    },
+  });
+}

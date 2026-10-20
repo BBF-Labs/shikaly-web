@@ -1,5 +1,6 @@
 import type {
   IApiEnvelope,
+  IDocument,
   IChangePlanRequest,
   ICheckEntitlementSubscriptionParams,
   ICurrentSubscription,
@@ -12,20 +13,34 @@ import type {
   TChangePlanResult,
   TInvoiceStatus,
 } from "@/interface";
-import { classifyChangePlanResponse, createAttemptKeys, SUBSCRIPTION_ENDPOINTS, unwrapArray } from "@/lib";
+import {
+  classifyChangePlanResponse,
+  createAttemptKeys,
+  SUBSCRIPTION_ENDPOINTS,
+  unwrapArray,
+} from "@/lib";
 import Axios from "@/utils/axios";
 
 /** `GET /v1/subscriptions/plans` — lists available billing plans (Flex, Starter, Growth, Scale, Enterprise). */
-export async function listSubscriptionPlansRequest(): Promise<ISubscriptionPlan[]> {
-  const res = await Axios.get<IApiEnvelope<{ plans: ISubscriptionPlan[] } | ISubscriptionPlan[]>>(SUBSCRIPTION_ENDPOINTS.plans);
+export async function listSubscriptionPlansRequest(): Promise<
+  ISubscriptionPlan[]
+> {
+  const res = await Axios.get<
+    IApiEnvelope<{ plans: ISubscriptionPlan[] } | ISubscriptionPlan[]>
+  >(SUBSCRIPTION_ENDPOINTS.plans);
   return unwrapArray(res.data, "plans");
 }
 
 /** `GET /v1/subscriptions/plan` — retrieves current active subscription plan and status. */
-export async function getCurrentSubscriptionPlanRequest(businessId?: string): Promise<ICurrentSubscription> {
-  const res = await Axios.get<IApiEnvelope<ICurrentSubscription>>(SUBSCRIPTION_ENDPOINTS.currentPlan, {
-    params: businessId ? { business_id: businessId } : undefined,
-  });
+export async function getCurrentSubscriptionPlanRequest(
+  businessId?: string,
+): Promise<ICurrentSubscription> {
+  const res = await Axios.get<IApiEnvelope<ICurrentSubscription>>(
+    SUBSCRIPTION_ENDPOINTS.currentPlan,
+    {
+      params: businessId ? { business_id: businessId } : undefined,
+    },
+  );
   return res.data.data;
 }
 
@@ -33,45 +48,66 @@ export async function getCurrentSubscriptionPlanRequest(businessId?: string): Pr
 export async function checkSubscriptionEntitlementRequest(
   params: ICheckEntitlementSubscriptionParams,
 ): Promise<{ allowed: boolean; reason?: string | null }> {
-  const res = await Axios.get<IApiEnvelope<{ allowed: boolean; reason?: string | null }>>(
-    SUBSCRIPTION_ENDPOINTS.checkEntitlement,
-    { params },
-  );
+  const res = await Axios.get<
+    IApiEnvelope<{ allowed: boolean; reason?: string | null }>
+  >(SUBSCRIPTION_ENDPOINTS.checkEntitlement, { params });
   return res.data.data;
 }
 
 const billingAttemptKeys = createAttemptKeys();
 
-async function postIdempotent<T>(action: string, url: string, body: object): Promise<{ status: number; code?: string; data: T }> {
+async function postIdempotent<T>(
+  action: string,
+  url: string,
+  body: object,
+): Promise<{ status: number; code?: string; data: T }> {
   const key = billingAttemptKeys.keyFor(action, { url, body });
-  const res = await Axios.post<IApiEnvelope<T>>(url, body, { headers: { "Idempotency-Key": key } });
+  const res = await Axios.post<IApiEnvelope<T>>(url, body, {
+    headers: { "Idempotency-Key": key },
+  });
   billingAttemptKeys.settle(action, { url, body });
   return { status: res.status, code: res.data.code, data: res.data.data };
 }
 
 /** `POST /v1/subscriptions/change-plan` — switches plan; a paid change answers 202 with the invoice to pay. A retry of the same change reuses its Idempotency-Key. */
-export async function changeSubscriptionPlanRequest(body: IChangePlanRequest): Promise<TChangePlanResult> {
-  const res = await postIdempotent<ISubscriptionChange | IPlanChangePaymentRequired>(
-    "subscriptions.change_plan",
-    SUBSCRIPTION_ENDPOINTS.changePlan,
-    body,
-  );
-  return classifyChangePlanResponse({ httpStatus: res.status, code: res.code, data: res.data });
+export async function changeSubscriptionPlanRequest(
+  body: IChangePlanRequest,
+): Promise<TChangePlanResult> {
+  const res = await postIdempotent<
+    ISubscriptionChange | IPlanChangePaymentRequired
+  >("subscriptions.change_plan", SUBSCRIPTION_ENDPOINTS.changePlan, body);
+  return classifyChangePlanResponse({
+    httpStatus: res.status,
+    code: res.code,
+    data: res.data,
+  });
 }
 
 /** `POST /v1/subscriptions/cancel` — cancels at period end, or immediately when the plan is past due. */
 export async function cancelSubscriptionRequest(): Promise<ISubscriptionChange> {
-  return (await postIdempotent<ISubscriptionChange>("subscriptions.cancel", SUBSCRIPTION_ENDPOINTS.cancel, {})).data;
+  return (
+    await postIdempotent<ISubscriptionChange>(
+      "subscriptions.cancel",
+      SUBSCRIPTION_ENDPOINTS.cancel,
+      {},
+    )
+  ).data;
 }
 
 /** `POST /v1/subscriptions/resume` — reverts a scheduled cancellation. */
 export async function resumeSubscriptionRequest(): Promise<ISubscriptionChange> {
-  const res = await Axios.post<IApiEnvelope<ISubscriptionChange>>(SUBSCRIPTION_ENDPOINTS.resume, {});
+  const res = await Axios.post<IApiEnvelope<ISubscriptionChange>>(
+    SUBSCRIPTION_ENDPOINTS.resume,
+    {},
+  );
   return res.data.data;
 }
 
 /** `POST /v1/subscriptions/invoices/{invoice}/pay` — starts a card or mobile money charge for an open invoice. */
-export async function payInvoiceRequest({ invoiceId, ...details }: IPayInvoiceRequest): Promise<ISubscriptionPaymentStart> {
+export async function payInvoiceRequest({
+  invoiceId,
+  ...details
+}: IPayInvoiceRequest): Promise<ISubscriptionPaymentStart> {
   return (
     await postIdempotent<ISubscriptionPaymentStart>(
       `subscriptions.pay_invoice.${invoiceId}`,
@@ -82,14 +118,31 @@ export async function payInvoiceRequest({ invoiceId, ...details }: IPayInvoiceRe
 }
 
 export async function cancelSubscriptionDowngradeRequest(): Promise<unknown> {
-  const res = await Axios.post<IApiEnvelope<unknown>>(SUBSCRIPTION_ENDPOINTS.cancelDowngrade, {});
+  const res = await Axios.post<IApiEnvelope<unknown>>(
+    SUBSCRIPTION_ENDPOINTS.cancelDowngrade,
+    {},
+  );
   return res.data.data;
 }
 
 /** `GET /v1/subscriptions/invoices` — billing invoices, optionally of one status. */
-export async function listSubscriptionInvoicesRequest(status?: TInvoiceStatus): Promise<ISubscriptionInvoice[]> {
-  const res = await Axios.get<IApiEnvelope<{ invoices: ISubscriptionInvoice[] } | ISubscriptionInvoice[]>>(SUBSCRIPTION_ENDPOINTS.invoices, {
+export async function listSubscriptionInvoicesRequest(
+  status?: TInvoiceStatus,
+): Promise<ISubscriptionInvoice[]> {
+  const res = await Axios.get<
+    IApiEnvelope<{ invoices: ISubscriptionInvoice[] } | ISubscriptionInvoice[]>
+  >(SUBSCRIPTION_ENDPOINTS.invoices, {
     params: status ? { status } : undefined,
   });
   return unwrapArray(res.data, "invoices");
+}
+
+/** `POST /v1/subscriptions/invoices/{invoice}/document` — issues (or reuses) the printable document for an invoice. */
+export async function issueInvoiceDocumentRequest(
+  invoiceId: string,
+): Promise<IDocument> {
+  const res = await Axios.post<IApiEnvelope<IDocument>>(
+    SUBSCRIPTION_ENDPOINTS.invoiceDocument(invoiceId),
+  );
+  return res.data.data;
 }

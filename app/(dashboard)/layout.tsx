@@ -346,6 +346,7 @@ export default function DashboardLayout({
         branchControl={branchControl}
         sidebarBranchControl={sidebarBranchControl}
         userName={profile.data?.name ?? "Your account"}
+        userSeed={profile.data?.id}
         userContact={profile.data?.email ?? profile.data?.phone}
         role={membership.role}
         pathname={pathname}
@@ -364,6 +365,7 @@ export default function DashboardLayout({
         open={addBranchOpen}
         onOpenChange={setAddBranchOpen}
         businessName={membership.name}
+        countryCode={membership.country_code}
         pending={createBranch.isPending}
         error={createBranch.error}
         onSubmit={handleCreateBranch}

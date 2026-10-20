@@ -1,7 +1,14 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import {
+  Suspense,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { toast } from "sonner";
 
 import {
@@ -46,6 +53,7 @@ import {
   useHoldCartMutation,
   useManagerApprovalMutation,
   useProductSearchQuery,
+  useReceiptChannelsQuery,
   useReceiptPdfMutation,
   useReceiptQuery,
   useResumeCartMutation,
@@ -118,7 +126,11 @@ import {
   type TPrinterStatus,
   sumTaxBps,
 } from "@/lib";
-import { ALL_FILTER_VALUE, formatDateTime } from "@/lib/utils";
+import {
+  ALL_FILTER_VALUE,
+  formatDateTime,
+  formatReferenceCode,
+} from "@/lib/utils";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 // Demo switch: `?printer=offline|paper-out` simulates a printer fault.
@@ -126,7 +138,11 @@ const DEMO_PARAMS = { PRINTER: "printer" } as const;
 /** How long a server search waits after the last keystroke. */
 const SEARCH_DEBOUNCE_MS = 200;
 
-const PAIRING_ROLES: TMembershipRole[] = ["owner", "business_administrator", "manager"];
+const PAIRING_ROLES: TMembershipRole[] = [
+  "owner",
+  "business_administrator",
+  "manager",
+];
 
 const EXPIRED_REASONS = [
   "Customer informed and insists",
@@ -159,7 +175,10 @@ function toStamp(approval: IManagerApproval): IPosApprovalStamp {
   };
 }
 
-function discountActionFor(target: TDiscountTargetRef, discount: TPosDiscount | null): TPosCartAction {
+function discountActionFor(
+  target: TDiscountTargetRef,
+  discount: TPosDiscount | null,
+): TPosCartAction {
   return target.kind === "cart"
     ? { type: "set_cart_discount", discount }
     : { type: "set_line_discount", lineId: target.lineId, discount };
@@ -190,13 +209,19 @@ function PosSellScreen() {
     memberships?.find((candidate) => candidate.id === businessId) ??
     (memberships?.length === 1 ? memberships[0] : undefined);
   const branches = useBranchesQuery(membership?.id ?? "");
-  const { has, resolved: membershipCapabilitiesResolved } = useBusinessCapabilities();
+  const { has, resolved: membershipCapabilitiesResolved } =
+    useBusinessCapabilities();
   const expiryBlock = has("expiry_block");
   const taxCodes = useTaxCodesQuery(membership?.country_code ?? undefined);
-  const statutoryTaxBps = useMemo(() => sumTaxBps(taxCodes.data ?? []), [taxCodes.data]);
+  const statutoryTaxBps = useMemo(
+    () => sumTaxBps(taxCodes.data ?? []),
+    [taxCodes.data],
+  );
   const role = membership?.role ?? null;
 
-  const counterStatus: TPrinterStatus = parsePrinterSimulation(params.get(DEMO_PARAMS.PRINTER));
+  const counterStatus: TPrinterStatus = parsePrinterSimulation(
+    params.get(DEMO_PARAMS.PRINTER),
+  );
 
   const ready = signedIn && !!membership && businessId === membership.id;
   const [pairedDevice, setPairedDevice] = usePairedDevice();
@@ -204,10 +229,17 @@ function PosSellScreen() {
   const capabilitiesResolved = ready && membershipCapabilitiesResolved;
   const shiftsEnabled = capabilitiesResolved && has(DRAWER_SHIFTS_CAPABILITY);
   const policy = useMemo(
-    () => ({ ...POS_POLICY_DEFAULTS, shiftsEnabled, inclusiveTaxBps: statutoryTaxBps }),
+    () => ({
+      ...POS_POLICY_DEFAULTS,
+      shiftsEnabled,
+      inclusiveTaxBps: statutoryTaxBps,
+    }),
     [shiftsEnabled, statutoryTaxBps],
   );
-  const shift = useCurrentShiftQuery(capabilitiesResolved && shiftsEnabled && !!pairedDevice, pairedDevice?.device_id);
+  const shift = useCurrentShiftQuery(
+    capabilitiesResolved && shiftsEnabled && !!pairedDevice,
+    pairedDevice?.device_id,
+  );
   const gate = decidePosShiftGate({
     capabilitiesResolved,
     shiftsEnabled,
@@ -229,12 +261,15 @@ function PosSellScreen() {
     if (redirectTo) router.replace(redirectTo);
   }, [redirectTo, router]);
   useEffect(() => {
-    if (membership && businessId !== membership.id) setBusinessId(membership.id);
+    if (membership && businessId !== membership.id)
+      setBusinessId(membership.id);
   }, [membership, businessId, setBusinessId]);
 
   const branchList = branches.data ?? [];
   const branch =
-    branchList.find((candidate) => candidate.id === (membership?.branch_id ?? scopeBranchId)) ??
+    branchList.find(
+      (candidate) => candidate.id === (membership?.branch_id ?? scopeBranchId),
+    ) ??
     branchList.find((candidate) => candidate.is_main) ??
     branchList[0];
   const cashierName = profile.data?.name ?? "Cashier";
@@ -242,7 +277,10 @@ function PosSellScreen() {
 
   // Cart.
   const [cart, dispatch] = useReducer(cartReducer, EMPTY_CART);
-  const totals = useMemo(() => computeCartTotals(cart, policy.inclusiveTaxBps), [cart, policy.inclusiveTaxBps]);
+  const totals = useMemo(
+    () => computeCartTotals(cart, policy.inclusiveTaxBps),
+    [cart, policy.inclusiveTaxBps],
+  );
   const [highlightLineId, setHighlightLineId] = useState<string | null>(null);
 
   // Search and catalogue.
@@ -250,7 +288,11 @@ function PosSellScreen() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string>(ALL_FILTER_VALUE);
   const debouncedSearch = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
-  const serverSearch = useProductSearchQuery(debouncedSearch, tillReady && online && debouncedSearch.length >= SEARCH.MIN_LENGTH, pairedDevice?.branch_id);
+  const serverSearch = useProductSearchQuery(
+    debouncedSearch,
+    tillReady && online && debouncedSearch.length >= SEARCH.MIN_LENGTH,
+    pairedDevice?.branch_id,
+  );
   const products = useMemo(() => catalogue.data ?? [], [catalogue.data]);
   const categories = useMemo(() => catalogueCategories(products), [products]);
   const results = useMemo(() => {
@@ -258,18 +300,22 @@ function PosSellScreen() {
     const local = searchCatalogue(products, search, activeCategory);
     if (!search.trim() || !serverSearch.data) return local;
     const seen = new Set(local.map((product) => product.id));
-    const extra = searchCatalogue(serverSearch.data, "", activeCategory).filter((product) => !seen.has(product.id));
+    const extra = searchCatalogue(serverSearch.data, "", activeCategory).filter(
+      (product) => !seen.has(product.id),
+    );
     return [...local, ...extra];
   }, [products, search, category, serverSearch.data]);
 
   // Dialogs.
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
-  const [discountTarget, setDiscountTarget] = useState<TDiscountTargetRef | null>(null);
+  const [discountTarget, setDiscountTarget] =
+    useState<TDiscountTargetRef | null>(null);
   const [holdOpen, setHoldOpen] = useState(false);
   const [heldOpen, setHeldOpen] = useState(false);
   const [tenderOpen, setTenderOpen] = useState(false);
   const [refundOpen, setRefundOpen] = useState(false);
-  const [pendingApproval, setPendingApproval] = useState<TPendingApproval | null>(null);
+  const [pendingApproval, setPendingApproval] =
+    useState<TPendingApproval | null>(null);
   const [approvalKey, setApprovalKey] = useState(0);
   const [approvalError, setApprovalError] = useState<string | null>(null);
   const [tenderKey, setTenderKey] = useState(0);
@@ -283,8 +329,12 @@ function PosSellScreen() {
   const [completed, setCompleted] = useState<ICompletedSale | null>(null);
   const [recentSales, setRecentSales] = useState<IPosSale[]>([]);
   const offlineQueue = useOfflineQueue();
-  const [selectedPrinterId, setSelectedPrinterId] = useState(COUNTER_PRINTER_ID);
-  const [printerFailure, setPrinterFailure] = useState<{ printerId: string; status: Exclude<TPrinterStatus, "ready"> } | null>(null);
+  const [selectedPrinterId, setSelectedPrinterId] =
+    useState(COUNTER_PRINTER_ID);
+  const [printerFailure, setPrinterFailure] = useState<{
+    printerId: string;
+    status: Exclude<TPrinterStatus, "ready">;
+  } | null>(null);
   const [sentMessage, setSentMessage] = useState<string | null>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
   const attemptKeys = useRef(createAttemptKeys()).current;
@@ -292,7 +342,11 @@ function PosSellScreen() {
 
   // Returns.
   const [lookupNumber, setLookupNumber] = useState("");
-  const [refundResult, setRefundResult] = useState<{ refundNumber: string; amountMinor: number; approvedBy: string | null } | null>(null);
+  const [refundResult, setRefundResult] = useState<{
+    refundNumber: string;
+    amountMinor: number;
+    approvedBy: string | null;
+  } | null>(null);
   const [refundError, setRefundError] = useState<string | null>(null);
   const receiptQuery = useReceiptQuery(online ? lookupNumber : "");
 
@@ -302,13 +356,15 @@ function PosSellScreen() {
   const checkout = useCheckoutMutation();
   const approval = useManagerApprovalMutation();
   const sendReceipt = useSendReceiptMutation();
+  const receiptChannels = useReceiptChannelsQuery();
   const receiptPdf = useReceiptPdfMutation();
   const processReturn = useReturnMutation();
 
   const pendingPayments = usePendingPaymentActions({
     deviceId: pairedDevice?.device_id,
     onCompleted: (sale) => finishSale(sale, false),
-    onCancelled: () => toast.message("Payment cancelled. The cart is still here."),
+    onCancelled: () =>
+      toast.message("Payment cancelled. The cart is still here."),
   });
   const paymentPending = isPendingPaymentOpen(pendingPayments.state);
   const tenderOptions = decideTenderOptions({
@@ -331,22 +387,41 @@ function PosSellScreen() {
     searchRef.current?.focus();
   };
 
-  const addToCart = (product: IPosProduct, override: IPosApprovalStamp | null = null) => {
+  const addToCart = (
+    product: IPosProduct,
+    override: IPosApprovalStamp | null = null,
+  ) => {
     const stock =
       typeof product.stock_qty === "number"
         ? product.stock_qty
-        : Number((product as any).stock ?? (product as any).quantity_on_hand ?? (product as any).quantity ?? 0);
+        : Number(
+            (product as any).stock ??
+              (product as any).quantity_on_hand ??
+              (product as any).quantity ??
+              0,
+          );
     if (Number.isNaN(stock) || stock <= 0) {
       toast.error(`${product.name} is out of stock.`);
       return;
     }
-    const existing = !override ? cart.lines.find((line) => line.product.id === product.id && !line.override) : undefined;
+    const existing = !override
+      ? cart.lines.find(
+          (line) => line.product.id === product.id && !line.override,
+        )
+      : undefined;
     if (existing && existing.quantity >= stock) {
-      toast.warning(`Cannot add more than ${stock} in stock for ${product.name}.`);
+      toast.warning(
+        `Cannot add more than ${stock} in stock for ${product.name}.`,
+      );
       return;
     }
     const lineId = newLineId();
-    dispatch({ type: "add", product: { ...product, stock_qty: stock }, lineId, override });
+    dispatch({
+      type: "add",
+      product: { ...product, stock_qty: stock },
+      lineId,
+      override,
+    });
     setHighlightLineId(existing?.lineId ?? lineId);
   };
 
@@ -371,7 +446,9 @@ function PosSellScreen() {
 
   const handleScan = (code: string, source: { fromField: boolean }) => {
     if (source.fromField) setSearch("");
-    const match = products.find((product) => product.barcode === code || product.sku === code);
+    const match = products.find(
+      (product) => product.barcode === code || product.sku === code,
+    );
     if (match) {
       handleAddProduct(match);
       return;
@@ -392,11 +469,21 @@ function PosSellScreen() {
   const discountTargetInfo: ICartDiscountTarget | null = useMemo(() => {
     if (!discountTarget) return null;
     if (discountTarget.kind === "cart") {
-      return { label: "Whole sale", baseMinor: totals.grossMinor - totals.lineDiscountMinor, current: cart.cartDiscount };
+      return {
+        label: "Whole sale",
+        baseMinor: totals.grossMinor - totals.lineDiscountMinor,
+        current: cart.cartDiscount,
+      };
     }
-    const line = cart.lines.find((candidate) => candidate.lineId === discountTarget.lineId);
+    const line = cart.lines.find(
+      (candidate) => candidate.lineId === discountTarget.lineId,
+    );
     return line
-      ? { label: line.product.name, baseMinor: line.product.price_minor * line.quantity, current: line.discount }
+      ? {
+          label: line.product.name,
+          baseMinor: line.product.price_minor * line.quantity,
+          current: line.discount,
+        }
       : null;
   }, [discountTarget, cart, totals]);
 
@@ -413,14 +500,20 @@ function PosSellScreen() {
     const nextTotals = computeCartTotals(next);
     setDiscountTarget(null);
     if (discount && needsDiscountApproval(next, nextTotals, policy, role)) {
-      openApproval({ kind: "discount", action, approvedBps: discountBps(nextTotals) });
+      openApproval({
+        kind: "discount",
+        action,
+        approvedBps: discountBps(nextTotals),
+      });
       return;
     }
     dispatch(action);
   };
 
   // Hold and resume.
-  const holdDisabledReason = online ? null : "Holding a sale needs a connection.";
+  const holdDisabledReason = online
+    ? null
+    : "Holding a sale needs a connection.";
   const openHold = () => {
     if (cart.lines.length === 0 || holdDisabledReason) return;
     setHoldError(null);
@@ -428,7 +521,8 @@ function PosSellScreen() {
     setHoldOpen(true);
   };
   const handleHold = (reason: string) => {
-    const effectiveDeviceId = pairedDevice?.device_id ?? getOrCreateBrowserTerminalId();
+    const effectiveDeviceId =
+      pairedDevice?.device_id ?? getOrCreateBrowserTerminalId();
     const effectiveBranchId = pairedDevice?.branch_id ?? branch?.id ?? "";
     const cleanReason = reason.trim();
     const holdPayload = {
@@ -438,13 +532,17 @@ function PosSellScreen() {
       branch_id: effectiveBranchId,
       device_id: effectiveDeviceId,
       shift_id: policy.shiftsEnabled ? (shift.data?.id ?? null) : null,
-      operation_id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : undefined,
+      operation_id:
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : undefined,
     };
     holdCart.mutate(holdPayload, {
       onSuccess: (held) => {
         dispatch({ type: "clear" });
         setHoldOpen(false);
-        const resolvedTitle = held?.reason || held?.label || held?.reference || "Held sale";
+        const resolvedTitle =
+          held?.reason || held?.label || held?.reference || "Held sale";
         toast.success(`Sale held: “${resolvedTitle}”.`);
         focusSearch();
       },
@@ -457,9 +555,17 @@ function PosSellScreen() {
         const resolved = {
           ...held,
           ...resumed,
-          label: resumed?.reason || resumed?.label || held?.reason || held?.label || "Held sale",
+          label:
+            resumed?.reason ||
+            resumed?.label ||
+            held?.reason ||
+            held?.label ||
+            "Held sale",
         };
-        dispatch({ type: "replace", state: fromHeldCart(resolved, products, newLineId) });
+        dispatch({
+          type: "replace",
+          state: fromHeldCart(resolved, products, newLineId),
+        });
         setHeldOpen(false);
         setCompleted(null);
         toast.success(`Resumed “${resolved.label}”.`);
@@ -473,7 +579,11 @@ function PosSellScreen() {
     if (cart.lines.length === 0) return;
     setMobileCartOpen(false);
     if (needsDiscountApproval(cart, totals, policy, role)) {
-      openApproval({ kind: "discount", action: null, approvedBps: discountBps(totals) });
+      openApproval({
+        kind: "discount",
+        action: null,
+        approvedBps: discountBps(totals),
+      });
       return;
     }
     setTenderError(null);
@@ -484,7 +594,11 @@ function PosSellScreen() {
   };
 
   const finishSale = (sale: IPosSale, pendingSync: boolean) => {
-    setCompleted({ sale, pendingSync, durationMs: pendingSync ? null : performance.now() - payStartedAt.current });
+    setCompleted({
+      sale,
+      pendingSync,
+      durationMs: pendingSync ? null : performance.now() - payStartedAt.current,
+    });
     setRecentSales((current) => [sale, ...current]);
     setTenderOpen(false);
     setPrinterFailure(null);
@@ -492,26 +606,44 @@ function PosSellScreen() {
     dispatch({ type: "clear" });
   };
 
-  const queueOffline = (request: IPosCheckoutRequest, idempotencyKey: string) => {
+  const queueOffline = (
+    request: IPosCheckoutRequest,
+    idempotencyKey: string,
+  ) => {
     const recordedAt = new Date().toISOString();
     const preview = buildOfflineSale({
       request,
       state: cart,
       totals,
       idempotencyKey,
-      meta: { business_name: membership?.name ?? "", branch_name: branch?.name ?? "", cashier_name: cashierName },
+      meta: {
+        business_name: membership?.name ?? "",
+        branch_name: branch?.name ?? "",
+        cashier_name: cashierName,
+      },
       recordedAt,
     });
-    offlineQueue.enqueue(createOfflineEntry({ operationId: idempotencyKey, request, preview, queuedAt: recordedAt }));
+    offlineQueue.enqueue(
+      createOfflineEntry({
+        operationId: idempotencyKey,
+        request,
+        preview,
+        queuedAt: recordedAt,
+      }),
+    );
     finishSale(preview, true);
   };
 
   const handleConfirmPayment = (payment: IPosPayment | IPosPayment[]) => {
     const paymentList = Array.isArray(payment) ? payment : [payment];
-    const effectiveDeviceId = pairedDevice?.device_id ?? getOrCreateBrowserTerminalId();
+    const effectiveDeviceId =
+      pairedDevice?.device_id ?? getOrCreateBrowserTerminalId();
     const effectiveBranchId = pairedDevice?.branch_id ?? branch?.id ?? "";
     const request: IPosCheckoutRequest = {
-      operation_id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : undefined,
+      operation_id:
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : undefined,
       branch_id: effectiveBranchId,
       device_id: effectiveDeviceId,
       shift_id: policy.shiftsEnabled ? (shift.data?.id ?? null) : null,
@@ -525,7 +657,9 @@ function PosSellScreen() {
     const queueable = canQueueOffline(paymentList);
     if (!online) {
       if (!queueable) {
-        setTenderError("Card and MoMo prompts need a connection. Take cash or manual MoMo instead.");
+        setTenderError(
+          "Card and MoMo prompts need a connection. Take cash or manual MoMo instead.",
+        );
         return;
       }
       attemptKeys.settle("checkout", request);
@@ -543,14 +677,19 @@ function PosSellScreen() {
             finishSale(result.sale, false);
             return;
           }
-          setProviderWallet(paymentList.find((entry) => entry.wallet_number)?.wallet_number ?? null);
+          setProviderWallet(
+            paymentList.find((entry) => entry.wallet_number)?.wallet_number ??
+              null,
+          );
           setTenderOpen(false);
           pendingPayments.begin(result.order, result.payment);
         },
         onError: (error) => {
           if (getErrorStatus(error) === undefined) {
             if (!queueable) {
-              setTenderError("We couldn't confirm the payment with the server. Check your connection and try again.");
+              setTenderError(
+                "We couldn't confirm the payment with the server. Check your connection and try again.",
+              );
               return;
             }
             // No answer at all: keep the sale on the till rather than lose it.
@@ -568,7 +707,8 @@ function PosSellScreen() {
   // Printing.
   const printers = listPrinters(counterStatus);
   const handlePrint = (printerId: string = selectedPrinterId) => {
-    const printer = printers.find((candidate) => candidate.id === printerId) ?? printers[0];
+    const printer =
+      printers.find((candidate) => candidate.id === printerId) ?? printers[0];
     const result = printReceipt(printer, () => window.print());
     if (result.ok) {
       setPrinterFailure(null);
@@ -588,9 +728,16 @@ function PosSellScreen() {
   const handleSendReceipt = (channel: TReceiptChannel, recipient: string) => {
     if (!completed) return;
     sendReceipt.mutate(
-      { receipt: completed.sale.receipt_number, channel, recipient },
       {
-        onSuccess: () => setSentMessage(`Receipt texted to ${recipient}.`),
+        receipt: completed.sale.receipt_number || completed.sale.id,
+        channel,
+        recipient,
+      },
+      {
+        onSuccess: () =>
+          setSentMessage(
+            `Receipt sent by ${channel === "sms" ? "SMS" : channel} to ${recipient}.`,
+          ),
         onError: (error) => toast.error(describeRequestError(error)),
       },
     );
@@ -598,9 +745,14 @@ function PosSellScreen() {
 
   const handleDownloadPdf = async () => {
     if (!completed) return;
-    const receiptNumber = completed.sale.receipt_number;
+    const receiptNumber =
+      completed.sale.receipt_number ||
+      completed.sale.order_number ||
+      formatReferenceCode(completed.sale.id);
     try {
-      const blob = await receiptPdf.mutateAsync(receiptNumber);
+      const blob = await receiptPdf.mutateAsync(
+        completed.sale.receipt_number || completed.sale.id,
+      );
       downloadReceiptBlob(blob, `receipt-${receiptNumber}.pdf`);
       toast.success(`Receipt ${receiptNumber} PDF downloaded`);
     } catch (error) {
@@ -611,7 +763,8 @@ function PosSellScreen() {
   // Returns.
   const refundReceipt = online
     ? (receiptQuery.data ?? null)
-    : (recentSales.find((sale) => sale.receipt_number === lookupNumber) ?? null);
+    : (recentSales.find((sale) => sale.receipt_number === lookupNumber) ??
+      null);
   const refundLookupError = online
     ? receiptQuery.isError
       ? describeRequestError(receiptQuery.error)
@@ -620,7 +773,13 @@ function PosSellScreen() {
       ? "Offline, only receipts from this till's current session can be found."
       : null;
   const assessRefund = (amountMinor: number) =>
-    checkRefund({ online, amountMinor, role, policy, formatAmount: formatPrice });
+    checkRefund({
+      online,
+      amountMinor,
+      role,
+      policy,
+      formatAmount: formatPrice,
+    });
 
   const openRefund = () => {
     setMobileCartOpen(false);
@@ -630,12 +789,19 @@ function PosSellScreen() {
     setRefundOpen(true);
   };
 
-  const submitReturn = (submission: IRefundSubmission, stamp: IPosApprovalStamp | null) => {
+  const submitReturn = (
+    submission: IRefundSubmission,
+    stamp: IPosApprovalStamp | null,
+  ) => {
     setRefundError(null);
     if (!refundReceipt) return;
     const items = submission.lines.flatMap((line) => {
-      const saleLine = refundReceipt.lines.find((candidate) => candidate.id === line.line_id);
-      return saleLine ? [{ product_id: saleLine.product_id, quantity: line.quantity }] : [];
+      const saleLine = refundReceipt.lines.find(
+        (candidate) => candidate.id === line.line_id,
+      );
+      return saleLine
+        ? [{ product_id: saleLine.product_id, quantity: line.quantity }]
+        : [];
     });
     processReturn.mutate(
       {
@@ -680,7 +846,9 @@ function PosSellScreen() {
       };
     }
     if (pendingApproval.kind === "discount") {
-      const percent = (pendingApproval.approvedBps / 100).toFixed(pendingApproval.approvedBps % 100 === 0 ? 0 : 1);
+      const percent = (pendingApproval.approvedBps / 100).toFixed(
+        pendingApproval.approvedBps % 100 === 0 ? 0 : 1,
+      );
       return {
         title: `Approve a ${percent}% discount`,
         summary: `Cashiers can discount up to ${policy.cashierDiscountCapPercent}% of a sale. A manager or owner must approve anything above that.`,
@@ -699,7 +867,13 @@ function PosSellScreen() {
     };
   })();
 
-  const handleApprovalSubmit = ({ pin, reason }: { pin: string; reason: string }) => {
+  const handleApprovalSubmit = ({
+    pin,
+    reason,
+  }: {
+    pin: string;
+    reason: string;
+  }) => {
     if (!pendingApproval) return;
     const current = pendingApproval;
     const actionType =
@@ -714,12 +888,23 @@ function PosSellScreen() {
       current.kind === "expired"
         ? { product_id: current.product.id, batch: current.product.batch }
         : current.kind === "discount"
-          ? { discount_bps: current.approvedBps, gross_minor: totals.grossMinor }
-          : { receipt_number: current.submission.receiptNumber, amount_minor: current.submission.amountMinor };
+          ? {
+              discount_bps: current.approvedBps,
+              gross_minor: totals.grossMinor,
+            }
+          : {
+              receipt_number: current.submission.receiptNumber,
+              amount_minor: current.submission.amountMinor,
+            };
 
     setApprovalError(null);
     approval.mutate(
-      { action_type: actionType, manager_pin: pin, reason: reason || null, details },
+      {
+        action_type: actionType,
+        manager_pin: pin,
+        reason: reason || null,
+        details,
+      },
       {
         onSuccess: (approved) => {
           const stamp = toStamp(approved);
@@ -730,7 +915,11 @@ function PosSellScreen() {
             setSearch("");
           } else if (current.kind === "discount") {
             if (current.action) dispatch(current.action);
-            dispatch({ type: "approve_discount", approval: stamp, approvedBps: current.approvedBps });
+            dispatch({
+              type: "approve_discount",
+              approval: stamp,
+              approvedBps: current.approvedBps,
+            });
           } else {
             submitReturn(current.submission, stamp);
           }
@@ -755,7 +944,13 @@ function PosSellScreen() {
     return <PosGateLoader message="Connecting till session…" />;
   }
 
-  const handlePairFromGate = ({ branchId: pairBranchId, name }: { branchId: string; name: string }) => {
+  const handlePairFromGate = ({
+    branchId: pairBranchId,
+    name,
+  }: {
+    branchId: string;
+    name: string;
+  }) => {
     if (!businessId) return;
     claimDevice.mutate(
       {
@@ -764,7 +959,8 @@ function PosSellScreen() {
         name,
         mode: "cloud",
         platform: "web",
-        user_agent: typeof navigator === "undefined" ? null : navigator.userAgent,
+        user_agent:
+          typeof navigator === "undefined" ? null : navigator.userAgent,
       },
       {
         onSuccess: (result) => {
@@ -776,7 +972,9 @@ function PosSellScreen() {
             business_name: membership?.name ?? "Your shop",
             business_code: membership?.business_code ?? null,
             branch_id: result.device.branch_id,
-            branch_name: branchList.find((b) => b.id === result.device.branch_id)?.name ?? "Your branch",
+            branch_name:
+              branchList.find((b) => b.id === result.device.branch_id)?.name ??
+              "Your branch",
             pin_length: result.pin_length,
             paired_at: result.device.paired_at,
           });
@@ -802,20 +1000,36 @@ function PosSellScreen() {
         canPair={!!role && PAIRING_ROLES.includes(role)}
         onPair={handlePairFromGate}
         pending={claimDevice.isPending}
-        error={claimDevice.error ? describeRequestError(claimDevice.error) : null}
+        error={
+          claimDevice.error ? describeRequestError(claimDevice.error) : null
+        }
       />
     );
   }
 
   const resolvedBranchName =
-    (pairedDevice.branch_name && !pairedDevice.branch_name.includes("-") ? pairedDevice.branch_name : null) ??
-    branchList.find((b) => b.id === (pairedDevice.branch_id || branch?.id))?.name ??
+    (pairedDevice.branch_name && !pairedDevice.branch_name.includes("-")
+      ? pairedDevice.branch_name
+      : null) ??
+    branchList.find((b) => b.id === (pairedDevice.branch_id || branch?.id))
+      ?.name ??
     branch?.name ??
     "this branch";
 
   if (gate.kind !== "no-shifts") {
-    if (gate.kind === "loading" || profile.isPending || branches.isPending || !membership || businessId !== membership.id) {
-      return <PosGateLoader title={pairedDevice.name} message="Checking register shift status…" />;
+    if (
+      gate.kind === "loading" ||
+      profile.isPending ||
+      branches.isPending ||
+      !membership ||
+      businessId !== membership.id
+    ) {
+      return (
+        <PosGateLoader
+          title={pairedDevice.name}
+          message="Checking register shift status…"
+        />
+      );
     }
     if (gate.kind === "error") {
       return (
@@ -854,11 +1068,19 @@ function PosSellScreen() {
       highlightLineId={highlightLineId}
       onIncrement={(lineId) => {
         const candidate = cart.lines.find((line) => line.lineId === lineId);
-        const stock = typeof candidate?.product.stock_qty === "number"
-          ? candidate.product.stock_qty
-          : Number((candidate?.product as any)?.stock ?? (candidate?.product as any)?.quantity_on_hand ?? (candidate?.product as any)?.quantity ?? 0);
+        const stock =
+          typeof candidate?.product.stock_qty === "number"
+            ? candidate.product.stock_qty
+            : Number(
+                (candidate?.product as any)?.stock ??
+                  (candidate?.product as any)?.quantity_on_hand ??
+                  (candidate?.product as any)?.quantity ??
+                  0,
+              );
         if (candidate && candidate.quantity >= stock) {
-          toast.warning(`Cannot add more than ${stock} in stock for ${candidate.product.name}.`);
+          toast.warning(
+            `Cannot add more than ${stock} in stock for ${candidate.product.name}.`,
+          );
           return;
         }
         dispatch({ type: "increment", lineId });
@@ -879,7 +1101,9 @@ function PosSellScreen() {
     setShowEndShiftConfirm(true);
   };
 
-  const failure = printerFailure ? describePrinterProblem(printerFailure.status) : null;
+  const failure = printerFailure
+    ? describePrinterProblem(printerFailure.status)
+    : null;
 
   return (
     <>
@@ -890,11 +1114,17 @@ function PosSellScreen() {
             branchName={resolvedBranchName}
             tillName={pairedDevice.name}
             cashierName={cashierName}
-            shiftLabel={shift.data ? `Shift open since ${formatDateTime(shift.data.opened_at)}` : null}
+            shiftLabel={
+              shift.data
+                ? `Shift open since ${formatDateTime(shift.data.opened_at)}`
+                : null
+            }
             shiftsEnabled={policy.shiftsEnabled}
             online={online}
             queuedCount={offlineQueue.counts.pending}
-            attentionCount={offlineQueue.counts.failed + offlineQueue.counts.conflict}
+            attentionCount={
+              offlineQueue.counts.failed + offlineQueue.counts.conflict
+            }
             syncing={offlineQueue.syncing}
             heldCount={heldCarts.data?.length ?? 0}
             notifications={notificationFeed.items}
@@ -911,8 +1141,12 @@ function PosSellScreen() {
         }
         banner={
           !online ? (
-            <p role="status" className="shrink-0 bg-alert-soft px-4 py-2 text-center text-sm font-medium text-alert-ink print:hidden">
-              Offline. Keep selling: sales are saved on this till and sync when the connection returns. Refunds are paused.
+            <p
+              role="status"
+              className="shrink-0 bg-alert-soft px-4 py-2 text-center text-sm font-medium text-alert-ink print:hidden"
+            >
+              Offline. Keep selling: sales are saved on this till and sync when
+              the connection returns. Refunds are paused.
             </p>
           ) : null
         }
@@ -926,21 +1160,34 @@ function PosSellScreen() {
             onSearchChange={setSearch}
             onSubmitCode={(code) => handleScan(code, { fromField: true })}
             onAdd={handleAddProduct}
-            isExpired={(product) => needsExpiredOverride(product, today, expiryBlock)}
+            isExpired={(product) =>
+              needsExpiredOverride(product, today, expiryBlock)
+            }
             searchRef={searchRef}
             loading={catalogue.isPending}
-            error={catalogue.isError ? describeRequestError(catalogue.error) : null}
+            error={
+              catalogue.isError ? describeRequestError(catalogue.error) : null
+            }
             onRetry={() => void catalogue.refetch()}
             searching={serverSearch.isFetching}
-            cartQuantities={cart.lines.reduce((acc, line) => {
-              acc[line.product.id] = (acc[line.product.id] ?? 0) + line.quantity;
-              return acc;
-            }, {} as Record<string, number>)}
+            cartQuantities={cart.lines.reduce(
+              (acc, line) => {
+                acc[line.product.id] =
+                  (acc[line.product.id] ?? 0) + line.quantity;
+                return acc;
+              },
+              {} as Record<string, number>,
+            )}
           />
         }
         cart={cartPanel}
         mobileCart={
-          <CartMobileBar totals={totals} open={mobileCartOpen} onOpenChange={setMobileCartOpen} onPay={openTender}>
+          <CartMobileBar
+            totals={totals}
+            open={mobileCartOpen}
+            onOpenChange={setMobileCartOpen}
+            onPay={openTender}
+          >
             {cartPanel}
           </CartMobileBar>
         }
@@ -973,13 +1220,14 @@ function PosSellScreen() {
               }
               sharePanel={
                 <ReceiptSharePanel
-                  key={completed.sale.receipt_number}
+                  key={completed.sale.receipt_number || completed.sale.id}
                   sale={completed.sale}
                   phoneRef={phoneRef}
                   onSend={handleSendReceipt}
                   sending={sendReceipt.isPending}
                   sentMessage={sentMessage}
                   canSendFromShikaly={online && !completed.pendingSync}
+                  channels={receiptChannels.data ?? []}
                 />
               }
             />
@@ -992,7 +1240,9 @@ function PosSellScreen() {
         <CartDiscountDialog
           key={`${discountTarget?.kind}-${discountTarget?.kind === "line" ? discountTarget.lineId : "cart"}`}
           target={discountTargetInfo}
-          capPercent={canApprove(role) ? null : policy.cashierDiscountCapPercent}
+          capPercent={
+            canApprove(role) ? null : policy.cashierDiscountCapPercent
+          }
           exceedsCap={discountWouldNeedApproval}
           onCancel={() => setDiscountTarget(null)}
           onApply={handleApplyDiscount}
@@ -1015,9 +1265,17 @@ function PosSellScreen() {
         open={heldOpen}
         heldCarts={heldCarts.data ?? []}
         loading={heldCarts.isPending && online}
-        error={!online ? "Held sales need a connection." : heldCarts.isError ? describeRequestError(heldCarts.error) : null}
+        error={
+          !online
+            ? "Held sales need a connection."
+            : heldCarts.isError
+              ? describeRequestError(heldCarts.error)
+              : null
+        }
         cartHasItems={cart.lines.length > 0}
-        resumingId={resumeCart.isPending ? (resumeCart.variables ?? null) : null}
+        resumingId={
+          resumeCart.isPending ? (resumeCart.variables ?? null) : null
+        }
         onClose={() => setHeldOpen(false)}
         onResume={handleResume}
       />

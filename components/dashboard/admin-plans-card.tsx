@@ -254,7 +254,7 @@ export function AdminPlansCard({
 
       {/* Table Card */}
       <div className="overflow-x-auto rounded-[1.25rem] border border-stone/20 bg-white dark:border-border dark:bg-card">
-        <Table>
+        <Table fill={false}>
           <TableHeader>
             <TableRow>
               <TableHead className="w-[180px]">Plan Tier</TableHead>

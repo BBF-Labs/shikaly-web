@@ -9,12 +9,14 @@ import {
   changeSubscriptionPlanRequest,
   checkSubscriptionEntitlementRequest,
   getCurrentSubscriptionPlanRequest,
+  issueInvoiceDocumentRequest,
   listSubscriptionInvoicesRequest,
   listSubscriptionPlansRequest,
   payInvoiceRequest,
   resumeSubscriptionRequest,
 } from "@/services/subscriptions.service";
 import type { TInvoiceStatus } from "@/interface";
+import { getDocumentPdfRequest } from "@/services/documents.service";
 
 export function useSubscriptionPlansQuery() {
   return useQuery({
@@ -98,5 +100,16 @@ export function useSubscriptionInvoicesQuery(
     queryFn: () => listSubscriptionInvoicesRequest(status),
     refetchInterval: pollMs || false,
     enabled,
+  });
+}
+
+/** Issues (or reuses) the document for a billing invoice and fetches its PDF. */
+export function useDownloadInvoiceMutation() {
+  return useMutation({
+    mutationFn: async (invoiceId: string) => {
+      const document = await issueInvoiceDocumentRequest(invoiceId);
+      const blob = await getDocumentPdfRequest(document.id);
+      return { blob, number: document.formatted_number };
+    },
   });
 }

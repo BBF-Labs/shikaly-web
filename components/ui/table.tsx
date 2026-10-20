@@ -1,11 +1,18 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+function Table({
+  className,
+  fill = true,
+  ...props
+}: React.ComponentProps<"table"> & { fill?: boolean }) {
   return (
     <div
       data-slot="table-container"
-      className="no-scrollbar relative w-full overflow-x-auto"
+      className={cn(
+        "no-scrollbar relative w-full overflow-x-auto",
+        fill && "min-h-[max(16rem,calc(100dvh-26rem))]",
+      )}
     >
       <table
         data-slot="table"

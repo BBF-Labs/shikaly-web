@@ -29,6 +29,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { UserAvatar } from "@/components/dashboard/user-avatar";
 import { CountryFlag } from "@/components/ui/country-flag";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { EASINGS, BUTTON_PRESS } from "@/lib";
 
 interface CountryOption {
@@ -95,10 +100,21 @@ export function LandingHeader({
   const activeCountry =
     COUNTRIES.find((c) => c.code === countryCode) ?? COUNTRIES[0];
 
+  const legalLinks = [
+    {
+      label: "Terms of Service",
+      href: "/terms",
+      hint: "The rules for using Shikaly",
+    },
+    {
+      label: "Privacy Policy",
+      href: "/privacy",
+      hint: "How we handle your data",
+    },
+  ];
+
   const navLinks = [
     { label: "Features", href: "/#features" },
-    { label: "Industries", href: "/#industry" },
-    { label: "Calculator", href: "/#calculator" },
     { label: "Pricing", href: "/#pricing" },
     { label: "About", href: "/#about" },
     { label: "Contact", href: "/#contact" },
@@ -121,6 +137,41 @@ export function LandingHeader({
               {link.label}
             </a>
           ))}
+          <Popover>
+            <PopoverTrigger
+              render={<Link href="/legal" />}
+              openOnHover
+              delay={80}
+              closeDelay={140}
+              className="rounded-full px-3 py-2 text-[15px] font-semibold text-[#141514] outline-none transition-colors hover:bg-[#F3EDE4] data-popup-open:bg-[#F3EDE4]"
+            >
+              Legal
+            </PopoverTrigger>
+            <PopoverContent
+              align="start"
+              sideOffset={8}
+              className="w-72 rounded-[1.25rem] border-[1.5px] border-ink bg-white p-2 shadow-[3px_3px_0_var(--ink)]"
+            >
+              {legalLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="flex flex-col rounded-xl px-3 py-2.5 transition-all hover:-translate-y-0.5 hover:bg-[#F3EDE4]"
+                >
+                  <span className="text-sm font-semibold text-[#141514]">
+                    {link.label}
+                  </span>
+                  <span className="text-xs text-[#6b7570]">{link.hint}</span>
+                </Link>
+              ))}
+              <Link
+                href="/legal"
+                className="mt-1 block rounded-xl px-3 py-2 text-xs font-bold text-[#EA580C] transition-colors hover:bg-[#F3EDE4]"
+              >
+                All legal information
+              </Link>
+            </PopoverContent>
+          </Popover>
         </nav>
 
         {/* Right Actions */}
@@ -489,6 +540,16 @@ export function LandingHeader({
                 >
                   {link.label}
                 </a>
+              ))}
+              {legalLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-2xl px-4 py-3 text-base font-semibold text-[#141514] transition-colors hover:bg-[#F3EDE4]"
+                >
+                  {link.label}
+                </Link>
               ))}
             </nav>
 

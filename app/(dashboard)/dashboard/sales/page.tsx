@@ -10,8 +10,10 @@ import {
   useOrdersQuery,
   useReceiptPdfMutation,
   useResumeCartMutation,
+  useReceiptChannelsQuery,
   useSendReceiptMutation,
 } from "@/hooks/use-pos-sell";
+import type { TReceiptChannel } from "@/interface";
 import { describeRequestError, downloadReceiptBlob, ROUTES } from "@/lib";
 import { formatReferenceCode } from "@/lib/utils";
 
@@ -28,6 +30,7 @@ function SalesPageContent() {
   const ordersQuery = useOrdersQuery({ status: "all" });
   const heldCartsQuery = useHeldCartsQuery();
   const sendReceiptMutation = useSendReceiptMutation();
+  const receiptChannels = useReceiptChannelsQuery();
   const resumeCartMutation = useResumeCartMutation();
   const receiptPdfMutation = useReceiptPdfMutation();
 
@@ -36,7 +39,8 @@ function SalesPageContent() {
     return ordersQuery.data.map((order) => {
       const primaryPayment = order.payments?.[0];
       const methodRaw = String(primaryPayment?.method ?? "cash").toLowerCase();
-      const isVoided = order.status === "voided" || order.status === "cancelled";
+      const isVoided =
+        order.status === "voided" || order.status === "cancelled";
       const method: "Cash" | "MoMo" | "Card" | "Voided" = isVoided
         ? "Voided"
         : methodRaw.includes("momo") || methodRaw.includes("mobile")
@@ -53,12 +57,21 @@ function SalesPageContent() {
 
       const rawDate = order.placed_at || order.created_at;
       const formattedTime = rawDate
-        ? new Date(rawDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        : new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        ? new Date(rawDate).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        : new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
 
       return {
         id: order.id,
-        receiptNumber: order.receipt_number || order.order_number || formatReferenceCode(order.id),
+        receiptNumber:
+          order.receipt_number ||
+          order.order_number ||
+          formatReferenceCode(order.id),
         time: formattedTime,
         cashier: order.cashier_name || "Cashier",
         itemsCount: order.lines_count || items.length || 1,
@@ -70,7 +83,8 @@ function SalesPageContent() {
   }, [ordersQuery.data]);
 
   const heldCarts = useMemo(() => {
-    if (!heldCartsQuery.data || heldCartsQuery.data.length === 0) return undefined;
+    if (!heldCartsQuery.data || heldCartsQuery.data.length === 0)
+      return undefined;
     return heldCartsQuery.data.map((c) => ({
       id: c.id,
       tillName: c.label || "Till 1",
@@ -80,23 +94,39 @@ function SalesPageContent() {
     }));
   }, [heldCartsQuery.data]);
 
-  const handleResendReceipt = async (receiptNumber: string, orderId?: string) => {
+  const handleSendReceipt = async (
+    sale: { id: string; receiptNumber: string },
+    channel: TReceiptChannel,
+    recipient: string,
+  ): Promise<boolean> => {
     try {
       await sendReceiptMutation.mutateAsync({
-        receipt: orderId || receiptNumber,
-        channel: "sms",
-        recipient: "customer",
+        receipt: sale.id,
+        channel,
+        recipient,
       });
-      toast.success(`Receipt link for ${receiptNumber} sent on WhatsApp & SMS`);
-    } catch {
-      toast.info(`Receipt ${receiptNumber} resend request sent`);
+      toast.success(
+        `Receipt ${sale.receiptNumber} sent by ${channel === "sms" ? "SMS" : channel}`,
+      );
+      return true;
+    } catch (error) {
+      toast.error(describeRequestError(error));
+      return false;
     }
   };
 
-  const handleDownloadReceiptPdf = async (receiptNumber: string, orderId?: string) => {
+  const handleDownloadReceiptPdf = async (
+    receiptNumber: string,
+    orderId?: string,
+  ) => {
     try {
-      const blob = await receiptPdfMutation.mutateAsync(orderId || receiptNumber);
-      downloadReceiptBlob(blob, `receipt-${receiptNumber}.pdf`);
+      const blob = await receiptPdfMutation.mutateAsync(
+        orderId || receiptNumber,
+      );
+      downloadReceiptBlob(
+        blob,
+        `receipt-${(receiptNumber || orderId || "download").replace(/[^a-zA-Z0-9_#-]/g, "_")}.pdf`,
+      );
       toast.success(`Receipt ${receiptNumber} PDF downloaded`);
     } catch (error) {
       toast.error(describeRequestError(error));
@@ -118,7 +148,9 @@ function SalesPageContent() {
       isLoading={ordersQuery.isLoading}
       heldCarts={heldCarts}
       onNewSale={() => router.push(ROUTES.POS)}
-      onResendReceipt={handleResendReceipt}
+      receiptChannels={receiptChannels.data ?? []}
+      onSendReceipt={handleSendReceipt}
+      isSendingReceipt={sendReceiptMutation.isPending}
       onDownloadReceiptPdf={handleDownloadReceiptPdf}
       isDownloadingReceiptPdf={receiptPdfMutation.isPending}
       onResumeHeldCart={handleResumeHeldCart}

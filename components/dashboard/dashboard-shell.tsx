@@ -34,7 +34,13 @@ import { useEffect, useState } from "react";
 
 import { BrandLockup } from "@/components/layout";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { useAppearance } from "@/hooks/use-appearance";
 import type { INotificationItem, TMembershipRole } from "@/interface";
 import { DRAWER_SHIFTS_CAPABILITY, PUBLIC_INFO, ROUTES } from "@/lib";
@@ -43,6 +49,7 @@ import { cn, initialsFromName } from "@/lib/utils";
 import { NotificationsPopover } from "./notifications-popover";
 import { SidebarAccount } from "./sidebar-account";
 import { ThemeToggle } from "./theme-toggle";
+import { UserAvatar } from "./user-avatar";
 import { UserMenu } from "./user-menu";
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 
@@ -85,25 +92,45 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         label: "Inventory",
         icon: Boxes,
         href: ROUTES.INVENTORY,
-        allowedRoles: ["owner", "business_administrator", "manager", "stock_clerk"],
+        allowedRoles: [
+          "owner",
+          "business_administrator",
+          "manager",
+          "stock_clerk",
+        ],
       },
       {
         label: "Stock Locations",
         icon: MapPin,
         href: ROUTES.INVENTORY_LOCATIONS,
-        allowedRoles: ["owner", "business_administrator", "manager", "stock_clerk"],
+        allowedRoles: [
+          "owner",
+          "business_administrator",
+          "manager",
+          "stock_clerk",
+        ],
       },
       {
         label: "Stock Transfers",
         icon: ArrowLeftRight,
         href: ROUTES.INVENTORY_TRANSFERS,
-        allowedRoles: ["owner", "business_administrator", "manager", "stock_clerk"],
+        allowedRoles: [
+          "owner",
+          "business_administrator",
+          "manager",
+          "stock_clerk",
+        ],
       },
       {
         label: "Barcode Labels",
         icon: Tag,
         href: ROUTES.LABELS,
-        allowedRoles: ["owner", "business_administrator", "manager", "stock_clerk"],
+        allowedRoles: [
+          "owner",
+          "business_administrator",
+          "manager",
+          "stock_clerk",
+        ],
       },
     ],
   },
@@ -216,6 +243,8 @@ export interface DashboardShellProps {
   /** The branch & business switcher trigger in the sidebar. */
   sidebarBranchControl?: React.ReactNode;
   userName: string;
+  /** What the avatar is drawn from; the same id everywhere keeps the avatar identical. */
+  userSeed?: string;
   userContact?: string | null;
   role: TMembershipRole;
   /** The current path, to mark the active nav item. */
@@ -237,6 +266,7 @@ export function DashboardShell({
   branchControl,
   sidebarBranchControl,
   userName,
+  userSeed,
   userContact,
   role,
   pathname,
@@ -249,7 +279,8 @@ export function DashboardShell({
   onSignOut,
   children,
 }: DashboardShellProps) {
-  const { sidebarShell, sidebarCollapsed, setSidebarCollapsed } = useAppearance();
+  const { sidebarShell, sidebarCollapsed, setSidebarCollapsed } =
+    useAppearance();
   const [menuOpen, setMenuOpen] = useState(false);
   const roleLabel = ROLE_LABELS[role];
 
@@ -305,6 +336,7 @@ export function DashboardShell({
           businessName={businessName}
           sidebarBranchControl={sidebarBranchControl}
           userName={userName}
+          userSeed={userSeed}
           userContact={userContact}
           roleLabel={roleLabel}
           onStartSelling={onStartSelling}
@@ -349,6 +381,7 @@ export function DashboardShell({
                   businessName={businessName}
                   sidebarBranchControl={sidebarBranchControl}
                   userName={userName}
+                  userSeed={userSeed}
                   userContact={userContact}
                   roleLabel={roleLabel}
                   onStartSelling={onStartSelling}
@@ -377,7 +410,10 @@ export function DashboardShell({
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             {/* Online / Offline status indicator chip */}
             <span className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#d9f2e3] px-2.5 py-1 text-[0.72rem] font-bold text-[#1d7a4c]">
-              <span className="size-2 rounded-full bg-[#1d7a4c]" aria-hidden="true" />
+              <span
+                className="size-2 rounded-full bg-[#1d7a4c]"
+                aria-hidden="true"
+              />
               Online
             </span>
 
@@ -407,6 +443,7 @@ export function DashboardShell({
             {/* User Menu: Header displays only the compact Dicebear avatar button */}
             <UserMenu
               name={userName}
+              seed={userSeed}
               roleLabel={roleLabel}
               contact={userContact}
               onSignOut={onSignOut}
@@ -415,7 +452,11 @@ export function DashboardShell({
           </div>
         </header>
 
-        <main id="main-content" tabIndex={-1} className="flex-1 w-full max-w-full min-w-0 px-3.5 py-5 outline-none sm:px-6 sm:py-6 lg:px-8 xl:px-10">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 w-full max-w-full min-w-0 px-3.5 py-5 outline-none sm:px-6 sm:py-6 lg:px-8 xl:px-10"
+        >
           {children}
         </main>
       </div>
@@ -429,6 +470,7 @@ function SidebarPanel({
   businessName,
   sidebarBranchControl,
   userName,
+  userSeed,
   userContact,
   roleLabel,
   onStartSelling,
@@ -442,6 +484,7 @@ function SidebarPanel({
   businessName?: string;
   sidebarBranchControl?: React.ReactNode;
   userName: string;
+  userSeed?: string;
   userContact?: string | null;
   roleLabel: string;
   onStartSelling: () => void;
@@ -451,7 +494,9 @@ function SidebarPanel({
   closeButton?: React.ReactNode;
 }) {
   const { sidebarShell, navItemsStyle, sidebarCollapsed } = useAppearance();
-  const [expandedCategory, setExpandedCategory] = useState<string | null>("Sell");
+  const [expandedCategory, setExpandedCategory] = useState<string | null>(
+    "Sell",
+  );
 
   const { has } = useBusinessCapabilities();
   const isVisible = (item: NavItem) =>
@@ -483,7 +528,12 @@ function SidebarPanel({
       )}
     >
       {/* Top Header: Business Switcher / Store Avatar */}
-      <div className={cn("flex shrink-0 items-center justify-between gap-2.5", sidebarCollapsed && "justify-center w-full")}>
+      <div
+        className={cn(
+          "flex shrink-0 items-center justify-between gap-2.5",
+          sidebarCollapsed && "justify-center w-full",
+        )}
+      >
         {sidebarCollapsed ? (
           <span
             className="ctx-av flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-accent font-display text-xs font-black text-white shadow-xs"
@@ -492,17 +542,21 @@ function SidebarPanel({
             {initialsFromName(businessName || "Shikaly")}
           </span>
         ) : (
-          sidebarBranchControl ?? (
+          (sidebarBranchControl ?? (
             <div className="ctx-btn flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border border-white/10 bg-white/5 p-2 transition-colors hover:bg-white/10">
               <span className="ctx-av flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-accent font-display text-xs font-black text-white shadow-xs">
                 {initialsFromName(businessName || "Shikaly")}
               </span>
               <div className="min-w-0 flex-1 text-left">
-                <p className="truncate text-sm font-bold leading-tight text-white">{businessName || "Shikaly Store"}</p>
-                <p className="truncate text-[0.6875rem] text-forest-muted">Active store</p>
+                <p className="truncate text-sm font-bold leading-tight text-white">
+                  {businessName || "Shikaly Store"}
+                </p>
+                <p className="truncate text-[0.6875rem] text-forest-muted">
+                  Active store
+                </p>
               </div>
             </div>
-          )
+          ))
         )}
         {closeButton}
       </div>
@@ -549,7 +603,10 @@ function SidebarPanel({
         };
 
         return sidebarCollapsed ? (
-          <nav aria-label="Main" className="no-scrollbar flex flex-1 flex-col items-center gap-1.5 overflow-y-auto py-3">
+          <nav
+            aria-label="Main"
+            className="no-scrollbar flex flex-1 flex-col items-center gap-1.5 overflow-y-auto py-3"
+          >
             {flatNavItems.map((item) => {
               const Icon = item.icon;
               const active = isRouteActive(item.href);
@@ -588,7 +645,10 @@ function SidebarPanel({
             })}
           </nav>
         ) : (
-          <nav aria-label="Main" className="no-scrollbar -mx-1 mt-4 flex flex-1 flex-col gap-2 overflow-y-auto px-1">
+          <nav
+            aria-label="Main"
+            className="no-scrollbar -mx-1 mt-4 flex flex-1 flex-col gap-2 overflow-y-auto px-1"
+          >
             {navItemsStyle === "flat" ? (
               /* Flat list: Direct links in single column */
               <div className="flex flex-col gap-1">
@@ -618,8 +678,8 @@ function SidebarPanel({
                 {/* Collapsible Categories: Sell (open by default), Stock, Business, App */}
                 {visibleGroups.map((group) => {
                   const isExpanded = expandedCategory === group.label;
-                  const hasActiveItem = group.items.some(
-                    (item) => isRouteActive(item.href),
+                  const hasActiveItem = group.items.some((item) =>
+                    isRouteActive(item.href),
                   );
 
                   return (
@@ -672,15 +732,26 @@ function SidebarPanel({
       })()}
 
       {/* Bottom cluster */}
-      <div className={cn("mt-auto shrink-0 pt-3 border-t border-white/10 flex flex-col gap-2", sidebarCollapsed && "items-center")}>
+      <div
+        className={cn(
+          "mt-auto shrink-0 pt-3 border-t border-white/10 flex flex-col gap-2",
+          sidebarCollapsed && "items-center",
+        )}
+      >
         {sidebarCollapsed ? (
           <button
             type="button"
             onClick={onSignOut}
             title={`Sign out (${userName})`}
-            className="size-9 rounded-full bg-forest-raised text-white grid place-items-center text-xs font-bold hover:bg-white/15 cursor-pointer"
+            aria-label={`Sign out (${userName})`}
+            className="cursor-pointer rounded-full transition-opacity hover:opacity-80"
           >
-            {initialsFromName(userName)}
+            <UserAvatar
+              name={userName}
+              seed={userSeed}
+              size={36}
+              className="ring-1 ring-white/20"
+            />
           </button>
         ) : (
           <>
@@ -692,13 +763,17 @@ function SidebarPanel({
                 className="side-link upsell pressable flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#f5c26b] transition-colors hover:bg-[#f5c26b]/10 focus-visible:ring-4 focus-visible:ring-[#f5c26b]/30"
                 title="Do more with Enterprise"
               >
-                <Crown className="size-4.5 shrink-0 text-[#f5c26b]" aria-hidden="true" />
+                <Crown
+                  className="size-4.5 shrink-0 text-[#f5c26b]"
+                  aria-hidden="true"
+                />
                 <span className="flex-1 truncate">Do more with Enterprise</span>
               </Link>
             )}
 
             <SidebarAccount
               name={userName}
+              seed={userSeed}
               roleLabel={roleLabel}
               contact={userContact}
               currentRole={currentRole}
@@ -748,7 +823,13 @@ function NavRow({
             : "text-[#cfe0d6] hover:bg-white/10",
         )}
       >
-        <Icon className={cn("size-4.5 shrink-0", active ? "text-white" : "text-side-muted")} aria-hidden="true" />
+        <Icon
+          className={cn(
+            "size-4.5 shrink-0",
+            active ? "text-white" : "text-side-muted",
+          )}
+          aria-hidden="true"
+        />
         {item.label}
       </Link>
     );
@@ -760,7 +841,10 @@ function NavRow({
       onClick={() => onComingSoon(item.label)}
       className={cn(NAV_ROW_CLASS, "text-white/75 hover:bg-forest-raised")}
     >
-      <Icon className="size-4.5 shrink-0 text-forest-muted" aria-hidden="true" />
+      <Icon
+        className="size-4.5 shrink-0 text-forest-muted"
+        aria-hidden="true"
+      />
       <span className="flex-1">{item.label}</span>
       <span className="rounded-full bg-white/10 px-2 py-0.5 text-[0.6875rem] font-semibold text-forest-muted">
         Soon
