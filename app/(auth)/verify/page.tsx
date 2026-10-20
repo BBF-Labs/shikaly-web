@@ -131,8 +131,9 @@ function MfaContent() {
   };
 
   const handleResend = (channel: TVerificationChannel) => {
+    if (!mfaTicket) return;
     sendVerification.mutate(
-      { channel },
+      { mfa_ticket: mfaTicket, channel },
       {
         onSuccess: () => {
           cooldown.start(ONBOARDING.RESEND_COOLDOWN_SECONDS);

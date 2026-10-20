@@ -5,7 +5,7 @@ export const AUTH_ENDPOINTS = {
   logout: "/v1/auth/logout",
   register: "/v1/auth/register",
   /** Planned, not on the backend yet: sends the sign-up confirmation code by email or SMS. */
-  verifySend: "/v1/auth/verify/send",
+  verifySend: "/v1/auth/mfa/resend",
   /** Planned, not on the backend yet: checks the sign-up confirmation code. */
   verifyConfirm: "/v1/auth/verify",
   /** Planned, not on the backend yet: a browser redirect to Google's consent screen, not an XHR. */
@@ -193,6 +193,7 @@ export const UNAUTHENTICATED_ENDPOINTS: string[] = [
   AUTH_ENDPOINTS.passwordReset,
   AUTH_ENDPOINTS.tokenRefresh,
   AUTH_ENDPOINTS.mfaChallenge,
+  AUTH_ENDPOINTS.verifySend,
   AUTH_ENDPOINTS.mfaPasskeyOptions,
   AUTH_ENDPOINTS.passkeyOptions,
   AUTH_ENDPOINTS.passkeyLogin,
