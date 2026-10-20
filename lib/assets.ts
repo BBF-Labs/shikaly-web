@@ -1,7 +1,7 @@
 /**
  * Shikaly Asset Catalog
  * Centralized parallel exports for all brand, image, and graphic assets.
- * 
+ *
  * Usage examples:
  *   import { IMAGES, LOGOS, ASSETS } from "@/lib/assets";
  *   <img src={IMAGES.LOGO} alt="Shikaly" />
@@ -13,6 +13,8 @@ export const LOGOS = {
   PRIMARY: "/assets/logo/shikaly-landscape.svg",
   LANDSCAPE: "/assets/logo/shikaly-landscape.svg",
   PORTRAIT: "/assets/logo/shikaly-portrait.svg",
+  COWRIE: "/assets/logo/shikaly-cowrie.svg",
+  COWRIE_WHITE: "/assets/logo/shikaly-cowrie-white.svg",
   ICON: "/assets/logo/shikaly-icon.svg",
   PNG: {
     LANDSCAPE: "/assets/logo/shikaly-landscape.png",
@@ -32,7 +34,8 @@ export const PAYMENT_METHODS = {
 export const HERO_GRAPHICS = {
   RETAIL_AUTH_HERO: "/retail_auth_hero.png",
   MODERN_POS: "/Modern POS Retail Checkout Mockup.png",
-  MODERN_RETAIL_DASHBOARD: "/Modern Retail Dashboard with Confident Entrepreneur.png",
+  MODERN_RETAIL_DASHBOARD:
+    "/Modern Retail Dashboard with Confident Entrepreneur.png",
   RITEMART_DASHBOARD: "/RiteMart Smart Inventory Dashboard.png",
   LOGIN_HERO: "/login_hero.jpg",
 } as const;

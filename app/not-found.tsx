@@ -9,7 +9,7 @@ const NotFoundPage = () => {
 
         {/* Centered & Enlarged Image */}
         <div className="flex justify-center w-full" aria-label="Shikaly home">
-          <BrandLockup size="lg" priority />
+          <BrandLockup size="lg" />
         </div>
 
         {/* 404 & Text Stacked & Centered */}

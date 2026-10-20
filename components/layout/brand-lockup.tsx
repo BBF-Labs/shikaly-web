@@ -21,7 +21,7 @@ export function BrandLockup({
         href={href}
         className={cn(
           "inline-flex items-center transition-opacity hover:opacity-90 active:scale-[0.98]",
-          wrapperClassName
+          wrapperClassName,
         )}
       >
         {logo}
