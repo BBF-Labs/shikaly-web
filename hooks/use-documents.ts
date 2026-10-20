@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type {
   IDocument,
+  IStockTransfer,
   IGenerateDocumentRequest,
   IListDocumentsParams,
   ISendDocumentRequest,
@@ -36,7 +37,8 @@ export function useDocumentQuery(documentId: string, enabled = true) {
 export function useGenerateDocumentMutation() {
   const queryClient = useQueryClient();
   return useMutation<IDocument, Error, IGenerateDocumentRequest>({
-    mutationFn: (data: IGenerateDocumentRequest) => generateDocumentRequest(data),
+    mutationFn: (data: IGenerateDocumentRequest) =>
+      generateDocumentRequest(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.documents.all });
     },
@@ -44,9 +46,18 @@ export function useGenerateDocumentMutation() {
 }
 
 export function useSendDocumentMutation() {
-  return useMutation<unknown, Error, { documentId: string; data: ISendDocumentRequest }>({
-    mutationFn: ({ documentId, data }: { documentId: string; data: ISendDocumentRequest }) =>
-      sendDocumentRequest(documentId, data),
+  return useMutation<
+    unknown,
+    Error,
+    { documentId: string; data: ISendDocumentRequest }
+  >({
+    mutationFn: ({
+      documentId,
+      data,
+    }: {
+      documentId: string;
+      data: ISendDocumentRequest;
+    }) => sendDocumentRequest(documentId, data),
   });
 }
 
@@ -62,3 +73,21 @@ export function useDocumentPdfMutation() {
   });
 }
 
+/** Issues a waybill for a stock transfer and fetches its PDF. */
+export function useDownloadWaybillMutation() {
+  return useMutation({
+    mutationFn: async (input: {
+      transfer: IStockTransfer;
+      snapshot: Record<string, unknown>;
+    }) => {
+      const document = await generateDocumentRequest({
+        kind: "waybill",
+        source_type: "stock_transfer",
+        source_id: input.transfer.id,
+        snapshot: input.snapshot,
+      });
+      const blob = await getDocumentPdfRequest(document.id);
+      return { blob, number: document.formatted_number };
+    },
+  });
+}

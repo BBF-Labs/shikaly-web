@@ -299,6 +299,8 @@ export const SUBSCRIPTION_ENDPOINTS = {
   resume: "/v1/subscriptions/resume",
   payInvoice: (invoiceId: string) =>
     `/v1/subscriptions/invoices/${invoiceId}/pay`,
+  invoiceDocument: (invoiceId: string) =>
+    `/v1/subscriptions/invoices/${invoiceId}/document`,
 } as const;
 
 export const LEDGER_ENDPOINTS = {

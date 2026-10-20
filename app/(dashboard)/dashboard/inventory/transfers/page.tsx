@@ -18,14 +18,22 @@ import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import type {
   ICreateStockTransferOrderRequest,
   IReceiveStockTransferRequest,
+  IStockTransfer,
 } from "@/interface";
-import { describeRequestError, useScopeStore } from "@/lib";
+import { useDownloadWaybillMutation } from "@/hooks/use-documents";
+import {
+  describeRequestError,
+  downloadReceiptBlob,
+  useScopeStore,
+} from "@/lib";
 
 export default function StockTransfersPage() {
   const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
   const businesses = useBusinessesQuery();
-  const membership = businesses.data?.find((candidate) => candidate.id === businessId);
+  const membership = businesses.data?.find(
+    (candidate) => candidate.id === businessId,
+  );
   const role = membership?.role ?? "owner";
 
   const activeBranchId = branchId && branchId !== "all" ? branchId : undefined;
@@ -35,6 +43,7 @@ export default function StockTransfersPage() {
   });
   // Inter-location transfers require visibility over all business stock locations (warehouses & branches)
   const locationsQuery = useStockLocationsQuery();
+  const waybillMutation = useDownloadWaybillMutation();
   const stockQuery = useStockQuery(activeBranchId);
   const batchesQuery = useBatchesQuery(activeBranchId);
 
@@ -50,7 +59,10 @@ export default function StockTransfersPage() {
         productId: b.product_id,
         name: b.product_name ?? "Product",
         barcode: b.batch_no ? `Batch: ${b.batch_no}` : "",
-        onHand: (b as { quantity?: number; quantity_on_hand?: number }).quantity ?? (b as { quantity_on_hand?: number }).quantity_on_hand ?? 0,
+        onHand:
+          (b as { quantity?: number; quantity_on_hand?: number }).quantity ??
+          (b as { quantity_on_hand?: number }).quantity_on_hand ??
+          0,
         batchId: b.id,
       }));
     }
@@ -69,12 +81,20 @@ export default function StockTransfersPage() {
     });
   }, [stockQuery.data, batchesQuery.data]);
 
-  const handleCreateTransfer = async (data: ICreateStockTransferOrderRequest) => {
+  const handleCreateTransfer = async (
+    data: ICreateStockTransferOrderRequest,
+  ) => {
     try {
       await createTransferMutation.mutateAsync(data);
-      toast.success(data.auto_dispatch ? "Instant stock transfer completed" : "Stock transfer order drafted");
+      toast.success(
+        data.auto_dispatch
+          ? "Instant stock transfer completed"
+          : "Stock transfer order drafted",
+      );
     } catch (error) {
-      toast.error(describeRequestError(error) || "Failed to create transfer order");
+      toast.error(
+        describeRequestError(error) || "Failed to create transfer order",
+      );
       throw error;
     }
   };
@@ -88,12 +108,47 @@ export default function StockTransfersPage() {
     }
   };
 
-  const handleReceiveTransfer = async (transferId: string, body?: IReceiveStockTransferRequest) => {
+  const handleReceiveTransfer = async (
+    transferId: string,
+    body?: IReceiveStockTransferRequest,
+  ) => {
     try {
       await receiveTransferMutation.mutateAsync({ transferId, body });
       toast.success("Stock transfer received at destination");
     } catch (error) {
       toast.error(describeRequestError(error) || "Failed to receive transfer");
+    }
+  };
+
+  const handleDownloadWaybill = async (transfer: IStockTransfer) => {
+    const locationName = (id: string) =>
+      locationsQuery.data?.find((location) => location.id === id)?.name ??
+      "Location";
+    const productName = (id: string) =>
+      items.find((item) => item.productId === id || item.id === id)?.name ??
+      "Item";
+    try {
+      const { blob, number } = await waybillMutation.mutateAsync({
+        transfer,
+        snapshot: {
+          reference: transfer.reference_no,
+          from: locationName(transfer.source_location_id),
+          to: locationName(transfer.destination_location_id),
+          status: transfer.status,
+          note: transfer.note ?? "",
+          dispatched_at: transfer.dispatched_at ?? "",
+          lines: (transfer.lines ?? []).map((line) => ({
+            name: productName(line.product_id),
+            quantity: line.quantity_dispatched,
+          })),
+        },
+      });
+      downloadReceiptBlob(
+        blob,
+        `waybill-${(number || transfer.reference_no).replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`,
+      );
+    } catch (error) {
+      toast.error(describeRequestError(error) || "Failed to download waybill");
     }
   };
 
@@ -117,6 +172,8 @@ export default function StockTransfersPage() {
       onDispatchTransfer={handleDispatchTransfer}
       onReceiveTransfer={handleReceiveTransfer}
       onCancelTransfer={handleCancelTransfer}
+      onDownloadWaybill={handleDownloadWaybill}
+      isDownloadingWaybill={waybillMutation.isPending}
     />
   );
 }
