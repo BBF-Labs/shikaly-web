@@ -4,17 +4,16 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { EASINGS, BUTTON_PRESS } from "@/lib";
+import { usePublicPricingQuery } from "@/hooks/use-subscriptions";
+import { EASINGS, BUTTON_PRESS, formatPercent } from "@/lib";
 
 export function PricingCalculator() {
   const [monthlyTurnover, setMonthlyTurnover] = useState(25000);
   const shouldReduceMotion = useReducedMotion();
 
-  // Calculations
-  const momoProcessingRate = 0.0195; // 1.95% standard MoMo processing
-  const estimatedProcessingFee = Math.round(
-    monthlyTurnover * momoProcessingRate
-  );
+  // Calculations: the fee comes from the backend (payment provider processing plus the platform fee).
+  const feeBp = usePublicPricingQuery().data?.fees.total_bp ?? 0;
+  const estimatedProcessingFee = Math.round((monthlyTurnover * feeBp) / 10000);
   const netEarnings = monthlyTurnover - estimatedProcessingFee;
 
   return (
@@ -85,7 +84,9 @@ export function PricingCalculator() {
           <motion.div
             initial={{
               opacity: 0,
-              transform: shouldReduceMotion ? "translateY(0)" : "translateY(16px)",
+              transform: shouldReduceMotion
+                ? "translateY(0)"
+                : "translateY(16px)",
             }}
             whileInView={{ opacity: 1, transform: "translateY(0)" }}
             viewport={{ once: true, margin: "-40px" }}
@@ -105,7 +106,10 @@ export function PricingCalculator() {
                   </span>
                 </div>
                 <div className="flex justify-between text-[#FAF7F2]/70">
-                  <span>Estimated MoMo &amp; card processing (~1.95%)</span>
+                  <span>
+                    Estimated MoMo &amp; card payment fees (~
+                    {formatPercent(feeBp / 100)})
+                  </span>
                   <span className="font-bold text-[#FAF7F2]/50 tabular-nums">
                     − GH₵ {estimatedProcessingFee.toLocaleString()}
                   </span>

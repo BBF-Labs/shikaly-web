@@ -24,10 +24,12 @@ export function SocialCommerceSection() {
 
       <div className="mx-auto max-w-7xl px-6 lg:px-12 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          
           {/* Left Column: Authentic Campus Student Entrepreneur Photography */}
           <motion.div
-            initial={{ opacity: 0, transform: shouldReduceMotion ? "scale(1)" : "scale(0.96)" }}
+            initial={{
+              opacity: 0,
+              transform: shouldReduceMotion ? "scale(1)" : "scale(0.96)",
+            }}
             whileInView={{ opacity: 1, transform: "scale(1)" }}
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.55, ease: EASINGS.easeOut }}
@@ -58,10 +60,13 @@ export function SocialCommerceSection() {
                     <ShieldCheck className="w-4 h-4" />
                     <span>MoMo Verified · Abena&apos;s Campus Collections</span>
                   </span>
-                  <span className="bg-[#DDF5EB] px-2.5 py-0.5 rounded-full text-[11px]">Rider Waybill Ready</span>
+                  <span className="bg-[#DDF5EB] px-2.5 py-0.5 rounded-full text-[11px]">
+                    Rider Waybill Ready
+                  </span>
                 </div>
                 <div className="text-xs text-[#555655] font-medium">
-                  Delivery to: Volta Hall Room 214, Legon. Customer paid without sharing phone numbers.
+                  Delivery to: Volta Hall Room 214, Legon. Customer paid without
+                  sharing phone numbers.
                 </div>
               </div>
             </div>
@@ -69,7 +74,12 @@ export function SocialCommerceSection() {
 
           {/* Right Column: Copy & Value Proposition */}
           <motion.div
-            initial={{ opacity: 0, transform: shouldReduceMotion ? "translateY(0)" : "translateY(18px)" }}
+            initial={{
+              opacity: 0,
+              transform: shouldReduceMotion
+                ? "translateY(0)"
+                : "translateY(18px)",
+            }}
             whileInView={{ opacity: 1, transform: "translateY(0)" }}
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.5, ease: EASINGS.easeOut }}
@@ -87,12 +97,14 @@ export function SocialCommerceSection() {
             </h2>
 
             <p className="text-base sm:text-lg text-white/85 leading-relaxed font-normal">
-              Every &ldquo;Please send your MoMo number and wait for me to confirm SMS&rdquo; is a
-              buyer who might get distracted or drop off.
+              Every &ldquo;Please send your MoMo number and wait for me to
+              confirm SMS&rdquo; is a buyer who might get distracted or drop
+              off.
               <br className="hidden sm:inline" />
-              With Shikaly, drop one simple payment link into your WhatsApp status, Snapchat story,
-              or TikTok bio. Buyers approve MoMo on their screen, your money lands safely, and
-              instant receipts go directly to your dispatch rider.
+              With Shikaly, drop one simple payment link into your WhatsApp
+              status, Snapchat story, or TikTok bio. Buyers approve MoMo on
+              their screen, your money lands safely, and instant receipts go
+              directly to your dispatch rider.
             </p>
 
             {/* Checklist */}
@@ -102,7 +114,8 @@ export function SocialCommerceSection() {
                   ✓
                 </span>
                 <span className="text-sm sm:text-base text-white/90 font-semibold">
-                  Zero shop rent or expensive till machines — manage sales right from your phone
+                  Zero shop rent or expensive till machines — manage sales right
+                  from your phone
                 </span>
               </div>
 
@@ -111,7 +124,8 @@ export function SocialCommerceSection() {
                   ✓
                 </span>
                 <span className="text-sm sm:text-base text-white/90 font-semibold">
-                  Privacy first: buyers pay securely without you handing out your personal phone number
+                  Privacy first: buyers pay securely without you handing out
+                  your personal phone number
                 </span>
               </div>
 
@@ -120,7 +134,8 @@ export function SocialCommerceSection() {
                   ✓
                 </span>
                 <span className="text-sm sm:text-base text-white/90 font-semibold">
-                  Automated delivery waybills with hostel rooms or house directions for dispatch riders
+                  Automated delivery waybills with hostel rooms or house
+                  directions for dispatch riders
                 </span>
               </div>
             </div>
@@ -137,7 +152,6 @@ export function SocialCommerceSection() {
               </motion.div>
             </div>
           </motion.div>
-
         </div>
       </div>
     </section>

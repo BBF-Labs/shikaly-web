@@ -1,11 +1,6 @@
-"use client";
-
 import Link from "next/link";
 
-import { LandingFooter, LandingHeader } from "@/components/landing";
-import { useIsHydrated } from "@/hooks/use-is-hydrated";
-import { useProfileQuery } from "@/hooks/use-profile";
-import { useAuthStore } from "@/lib";
+import { PublicPageShell } from "@/components/layout";
 
 export interface LegalSection {
   title: string;
@@ -23,23 +18,8 @@ export interface LegalPageProps {
 }
 
 export function LegalPage({ title, updated, intro, sections }: LegalPageProps) {
-  const hydrated = useIsHydrated();
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const clearAuth = useAuthStore((state) => state.clearAuth);
-  const signedIn = hydrated && isAuthenticated;
-  const profileQuery = useProfileQuery(signedIn);
-  const user = profileQuery.data
-    ? { name: profileQuery.data.name, email: profileQuery.data.email }
-    : null;
-
   return (
-    <div className="relative min-h-screen bg-[#FAF7F2] font-sans text-[#141514] antialiased selection:bg-[#EA580C]/20 selection:text-[#EA580C]">
-      <LandingHeader
-        isAuthenticated={signedIn}
-        user={user}
-        onSignOut={clearAuth}
-      />
-
+    <PublicPageShell>
       <main className="bg-[#FAF7F2] py-20 sm:py-28">
         <div className="mx-auto max-w-7xl px-6 lg:px-12">
           <div className="mb-14 grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-14">
@@ -120,8 +100,6 @@ export function LegalPage({ title, updated, intro, sections }: LegalPageProps) {
           </div>
         </div>
       </main>
-
-      <LandingFooter />
-    </div>
+    </PublicPageShell>
   );
 }

@@ -1,81 +1,60 @@
 import React from "react";
+
+import { LOGOS } from "@/lib/assets";
 import { cn } from "@/lib/utils";
 
 export interface ShikalyLogoProps {
   size?: "sm" | "md" | "lg" | "xl";
+  /** Overrides the wordmark colour. */
   textColor?: string;
-  diamondColor?: string;
-  variant?: "default" | "inverse" | "monochrome-white" | "monochrome-dark";
   inverse?: boolean;
-  priority?: boolean;
-  showDiamond?: boolean;
+  /** Hide the cowrie mark and show the wordmark alone. */
+  showMark?: boolean;
   className?: string;
 }
 
+const SIZES = {
+  sm: { text: "text-xl", mark: "h-6" },
+  md: { text: "text-2xl", mark: "h-8" },
+  lg: { text: "text-3xl", mark: "h-10" },
+  xl: { text: "text-4xl", mark: "h-12" },
+} as const;
+
+const FOREST = "#0B3E26";
+const CREAM = "#FAF7F2";
+
+/** The Shikaly logo: the cowrie-and-kente mark with the lowercase wordmark in the web's display font. */
 export function ShikalyLogo({
   size = "md",
   textColor,
-  diamondColor,
-  variant = "default",
   inverse = false,
-  showDiamond = true,
+  showMark = true,
   className,
 }: ShikalyLogoProps) {
-  const sizeMap = {
-    sm: { text: "text-lg", diamond: "w-3 h-3" },
-    md: { text: "text-2xl", diamond: "w-4 h-4" },
-    lg: { text: "text-3xl", diamond: "w-5 h-5" },
-    xl: { text: "text-4xl", diamond: "w-6 h-6" },
-  }[size];
-
-  const isInverse = Boolean(inverse || variant === "inverse" || variant === "monochrome-white");
-
-  // Resolve colors based on variant/inverse or explicit props
-  let resolvedTextColor = textColor;
-  let resolvedDiamondColor = diamondColor;
-
-  if (!resolvedTextColor) {
-    if (isInverse) {
-      resolvedTextColor = "#FFFFFF";
-    } else {
-      resolvedTextColor = "#141514";
-    }
-  }
-
-  if (!resolvedDiamondColor) {
-    if (isInverse) {
-      resolvedDiamondColor = "#FFFFFF";
-    } else if (variant === "monochrome-dark") {
-      resolvedDiamondColor = "#141514";
-    } else {
-      resolvedDiamondColor = "#EA580C";
-    }
-  }
+  const sizes = SIZES[size];
 
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 font-extrabold select-none tracking-tight font-sans",
-        sizeMap.text,
-        className
+        "inline-flex select-none items-center gap-1.5 font-extrabold tracking-tight",
+        sizes.text,
+        className,
       )}
-      style={{ color: resolvedTextColor }}
+      style={{
+        color: textColor ?? (inverse ? CREAM : FOREST),
+        fontFamily: "var(--font-bricolage), 'Bricolage Grotesque', sans-serif",
+      }}
     >
-      <span>Shikaly</span>
-      {showDiamond && (
-        <svg
-          className={cn(sizeMap.diamond, "shrink-0")}
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
+      {showMark && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={inverse ? LOGOS.COWRIE_WHITE : LOGOS.COWRIE}
+          alt=""
           aria-hidden="true"
-        >
-          <path
-            d="M12 0L15.2 8.8L24 12L15.2 15.2L12 24L8.8 15.2L0 12L8.8 8.8L12 0Z"
-            fill={resolvedDiamondColor}
-          />
-        </svg>
+          className={cn(sizes.mark, "w-auto shrink-0")}
+        />
       )}
+      <span className="leading-none">shikaly</span>
     </span>
   );
 }

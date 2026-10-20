@@ -9,7 +9,7 @@ export function LandingFooter() {
         {/* Brand Column */}
         <div className="flex flex-col gap-4">
           <Link aria-label="Shikaly home" className="w-fit" href="/">
-            <ShikalyLogo size="lg" inverse={true} diamondColor="#EA580C" />
+            <ShikalyLogo size="lg" inverse />
           </Link>
           <p className="max-w-72.5 text-sm leading-relaxed text-balance text-[#FAF7F2]/80">
             The retail till and inventory engine built for Ghana. Keep selling
@@ -111,25 +111,25 @@ export function LandingFooter() {
             </p>
             <a
               className="w-fit transition-colors hover:text-[#EA580C]"
-              href="/#pricing"
+              href="/pricing"
             >
               Pricing
             </a>
             <a
               className="w-fit transition-colors hover:text-[#EA580C]"
-              href="/#about"
+              href="/about"
             >
               Why Shikaly
             </a>
             <a
               className="w-fit transition-colors hover:text-[#EA580C]"
-              href="/#about"
+              href="/about"
             >
               About us
             </a>
             <a
               className="w-fit transition-colors hover:text-[#EA580C]"
-              href="/#about"
+              href="/about"
             >
               Promises
             </a>

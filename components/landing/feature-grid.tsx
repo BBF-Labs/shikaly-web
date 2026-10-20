@@ -82,7 +82,9 @@ export function FeatureGrid() {
             Engineered to endure the realities of African retail.
           </h2>
           <p className="mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed">
-            Generic cloud POS systems break down when the internet drops. Shikaly was designed from day one with an offline-first architecture, local mobile money rails, and compliant fiscalization.
+            Generic cloud POS systems break down when the internet drops.
+            Shikaly was designed from day one with an offline-first
+            architecture, local mobile money rails, and compliant fiscalization.
           </p>
         </div>
 

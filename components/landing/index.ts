@@ -13,3 +13,4 @@ export * from "./heroic-cta";
 export * from "./whatsapp-pill";
 export * from "./landing-footer";
 export * from "./plan-card";
+export * from "./page-hero";

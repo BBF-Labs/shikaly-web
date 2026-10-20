@@ -54,10 +54,14 @@ export function AboutSection() {
   return (
     <section id="about" className="scroll-mt-24 py-20 sm:py-28 bg-[#FAF7F2]">
       <div className="mx-auto max-w-7xl px-6 lg:px-12">
-        
         {/* Top Story Grid */}
         <motion.div
-          initial={{ opacity: 0, transform: shouldReduceMotion ? "translateY(0)" : "translateY(14px)" }}
+          initial={{
+            opacity: 0,
+            transform: shouldReduceMotion
+              ? "translateY(0)"
+              : "translateY(14px)",
+          }}
           whileInView={{ opacity: 1, transform: "translateY(0)" }}
           viewport={{ once: true, margin: "-40px" }}
           transition={{ duration: 0.5, ease: EASINGS.easeOut }}
@@ -80,8 +84,8 @@ export function AboutSection() {
             <p className="text-base sm:text-lg text-[#555655] leading-relaxed">
               Shikaly is made by BetaForge Labs, the team behind Qz. We started
               with one pharmacy and a simple test: a full week of real sales,
-              including times with no internet, ending with cash that matched and
-              not a single order lost or counted twice.
+              including times with no internet, ending with cash that matched
+              and not a single order lost or counted twice.
             </p>
           </div>
         </motion.div>
@@ -106,14 +110,20 @@ export function AboutSection() {
             <motion.div
               key={stat.label}
               variants={cardVariants}
-              whileHover={shouldReduceMotion ? {} : { transform: "translateY(-3px)" }}
+              whileHover={
+                shouldReduceMotion ? {} : { transform: "translateY(-3px)" }
+              }
               transition={{ duration: 0.2, ease: EASINGS.easeOut }}
               className={`rounded-3xl p-8 flex flex-col justify-between shadow-sm min-h-42.5 cursor-default ${stat.bgClass}`}
             >
-              <div className={`text-4xl sm:text-5xl font-extrabold mb-4 ${stat.valueColor}`}>
+              <div
+                className={`text-4xl sm:text-5xl font-extrabold mb-4 ${stat.valueColor}`}
+              >
                 {stat.value}
               </div>
-              <p className={`text-sm font-semibold leading-snug ${stat.labelColor}`}>
+              <p
+                className={`text-sm font-semibold leading-snug ${stat.labelColor}`}
+              >
                 {stat.label}
               </p>
             </motion.div>
@@ -150,7 +160,9 @@ export function AboutSection() {
             {/* Promise 01 */}
             <motion.div
               variants={cardVariants}
-              whileHover={shouldReduceMotion ? {} : { transform: "translateY(-2px)" }}
+              whileHover={
+                shouldReduceMotion ? {} : { transform: "translateY(-2px)" }
+              }
               transition={{ duration: 0.2, ease: EASINGS.easeOut }}
               className="rounded-3xl bg-white p-8 sm:p-9 shadow-sm border border-black/5 flex flex-col justify-between min-h-55 cursor-default"
             >
@@ -163,9 +175,9 @@ export function AboutSection() {
                   Your data stays yours
                 </h4>
                 <p className="text-sm text-[#555655] leading-relaxed">
-                  Our staff can&apos;t see your sales, stock, workers or customers.
-                  If support needs to look, you say yes first, they can only look,
-                  and only for a short time.
+                  Our staff can&apos;t see your sales, stock, workers or
+                  customers. If support needs to look, you say yes first, they
+                  can only look, and only for a short time.
                 </p>
               </div>
             </motion.div>
@@ -173,7 +185,9 @@ export function AboutSection() {
             {/* Promise 02 */}
             <motion.div
               variants={cardVariants}
-              whileHover={shouldReduceMotion ? {} : { transform: "translateY(-2px)" }}
+              whileHover={
+                shouldReduceMotion ? {} : { transform: "translateY(-2px)" }
+              }
               transition={{ duration: 0.2, ease: EASINGS.easeOut }}
               className="rounded-3xl bg-white p-8 sm:p-9 shadow-sm border border-black/5 flex flex-col justify-between min-h-55 cursor-default"
             >
@@ -196,7 +210,9 @@ export function AboutSection() {
             {/* Promise 03 */}
             <motion.div
               variants={cardVariants}
-              whileHover={shouldReduceMotion ? {} : { transform: "translateY(-2px)" }}
+              whileHover={
+                shouldReduceMotion ? {} : { transform: "translateY(-2px)" }
+              }
               transition={{ duration: 0.2, ease: EASINGS.easeOut }}
               className="rounded-3xl bg-white p-8 sm:p-9 shadow-sm border border-black/5 flex flex-col justify-between min-h-55 cursor-default"
             >
@@ -209,9 +225,9 @@ export function AboutSection() {
                   We follow the rules
                 </h4>
                 <p className="text-sm text-[#555655] leading-relaxed">
-                  Your information is locked and protected, we&apos;re registered
-                  with the Data Protection Commission, and records are kept as
-                  Ghana&apos;s law (Act 915) requires.
+                  Your information is locked and protected, we&apos;re
+                  registered with the Data Protection Commission, and records
+                  are kept as Ghana&apos;s law (Act 915) requires.
                 </p>
               </div>
             </motion.div>

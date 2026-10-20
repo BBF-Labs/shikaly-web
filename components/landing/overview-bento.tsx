@@ -9,7 +9,7 @@ import {
   Handshake,
   FileSpreadsheet,
   Lock,
-  BarChart3
+  BarChart3,
 } from "lucide-react";
 import { EASINGS } from "@/lib";
 
@@ -68,7 +68,9 @@ export function OverviewBento() {
           <motion.div
             initial={{
               opacity: 0,
-              transform: shouldReduceMotion ? "translateY(0)" : "translateY(16px)",
+              transform: shouldReduceMotion
+                ? "translateY(0)"
+                : "translateY(16px)",
             }}
             whileInView={{ opacity: 1, transform: "translateY(0)" }}
             viewport={{ once: true, margin: "-60px" }}
@@ -80,8 +82,8 @@ export function OverviewBento() {
             </div>
             <h2 className="text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.05] text-[#141514]">
               Selling in notebook chats is{" "}
-              <span className="text-[#EA580C]">costing you money</span>{" "}
-              every day.
+              <span className="text-[#EA580C]">costing you money</span> every
+              day.
             </h2>
           </motion.div>
 
@@ -134,7 +136,9 @@ export function OverviewBento() {
           <motion.div
             initial={{
               opacity: 0,
-              transform: shouldReduceMotion ? "translateY(0)" : "translateY(16px)",
+              transform: shouldReduceMotion
+                ? "translateY(0)"
+                : "translateY(16px)",
             }}
             whileInView={{ opacity: 1, transform: "translateY(0)" }}
             viewport={{ once: true, margin: "-40px" }}
@@ -176,7 +180,9 @@ export function OverviewBento() {
                 <div className="size-11 rounded-2xl bg-[#EA580C] text-white flex items-center justify-center">
                   <Wifi className="w-5 h-5" />
                 </div>
-                <span className="text-sm font-extrabold text-[#EA580C]">01</span>
+                <span className="text-sm font-extrabold text-[#EA580C]">
+                  01
+                </span>
               </div>
               <div>
                 <h4 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">
@@ -184,8 +190,8 @@ export function OverviewBento() {
                 </h4>
                 <p className="text-base text-[#FAF7F2]/70 leading-relaxed max-w-xl">
                   Your till keeps working with no network. Once you&apos;re back
-                  online, every sale is saved exactly once. Nothing lost, nothing
-                  counted twice.
+                  online, every sale is saved exactly once. Nothing lost,
+                  nothing counted twice.
                 </p>
               </div>
             </motion.div>
@@ -201,14 +207,17 @@ export function OverviewBento() {
                 <div className="size-11 rounded-2xl bg-[#EA580C] text-white flex items-center justify-center">
                   <Smartphone className="w-5 h-5" />
                 </div>
-                <span className="text-sm font-extrabold text-[#EA580C]">02</span>
+                <span className="text-sm font-extrabold text-[#EA580C]">
+                  02
+                </span>
               </div>
               <div>
                 <h4 className="text-xl sm:text-2xl font-extrabold text-[#141514] tracking-tight mb-3">
                   Get paid by MoMo, cards &amp; chat links.
                 </h4>
                 <p className="text-sm sm:text-base text-[#444544] leading-relaxed">
-                  Ring sales at the till or drop instant payment links in WhatsApp DMs and Snapchat stories.
+                  Ring sales at the till or drop instant payment links in
+                  WhatsApp DMs and Snapchat stories.
                 </p>
               </div>
             </motion.div>
@@ -224,7 +233,9 @@ export function OverviewBento() {
                 <div className="size-11 rounded-2xl bg-[#EA580C] text-white flex items-center justify-center">
                   <Package className="w-5 h-5" />
                 </div>
-                <span className="text-sm font-extrabold text-[#EA580C]">03</span>
+                <span className="text-sm font-extrabold text-[#EA580C]">
+                  03
+                </span>
               </div>
               <div>
                 <h4 className="text-xl sm:text-2xl font-extrabold text-[#141514] tracking-tight mb-3">
@@ -247,14 +258,17 @@ export function OverviewBento() {
                 <div className="size-11 rounded-2xl bg-[#0F5132] text-white flex items-center justify-center">
                   <Handshake className="w-5 h-5" />
                 </div>
-                <span className="text-sm font-extrabold text-[#EA580C]">04</span>
+                <span className="text-sm font-extrabold text-[#EA580C]">
+                  04
+                </span>
               </div>
               <div>
                 <h4 className="text-xl sm:text-2xl font-extrabold text-[#141514] tracking-tight mb-3">
                   Big changes need a second okay.
                 </h4>
                 <p className="text-sm sm:text-base text-[#444544] leading-relaxed">
-                  Refunds and price changes wait for a manager to approve, so no surprises.
+                  Refunds and price changes wait for a manager to approve, so no
+                  surprises.
                 </p>
               </div>
             </motion.div>
@@ -270,14 +284,17 @@ export function OverviewBento() {
                 <div className="size-11 rounded-2xl bg-[#EA580C] text-white flex items-center justify-center">
                   <FileSpreadsheet className="w-5 h-5" />
                 </div>
-                <span className="text-sm font-extrabold text-[#EA580C]">05</span>
+                <span className="text-sm font-extrabold text-[#EA580C]">
+                  05
+                </span>
               </div>
               <div>
                 <h4 className="text-xl sm:text-2xl font-extrabold text-[#141514] tracking-tight mb-3">
                   A money record nobody can erase.
                 </h4>
                 <p className="text-sm sm:text-base text-[#444544] leading-relaxed">
-                  Every cedi in and out is written down for good. Easy to check at day&apos;s end.
+                  Every cedi in and out is written down for good. Easy to check
+                  at day&apos;s end.
                 </p>
               </div>
             </motion.div>
@@ -293,14 +310,17 @@ export function OverviewBento() {
                 <div className="size-11 rounded-2xl bg-[#0F5132] text-white flex items-center justify-center">
                   <Lock className="w-5 h-5" />
                 </div>
-                <span className="text-sm font-extrabold text-[#EA580C]">06</span>
+                <span className="text-sm font-extrabold text-[#EA580C]">
+                  06
+                </span>
               </div>
               <div>
                 <h4 className="text-xl sm:text-2xl font-extrabold text-[#141514] tracking-tight mb-3">
                   Safe sign-in for your staff.
                 </h4>
                 <p className="text-sm sm:text-base text-[#444544] leading-relaxed">
-                  Each cashier gets their own PIN, and you choose who can see what.
+                  Each cashier gets their own PIN, and you choose who can see
+                  what.
                 </p>
               </div>
             </motion.div>
@@ -316,7 +336,9 @@ export function OverviewBento() {
                 <div className="size-11 rounded-2xl bg-[#EA580C] text-white flex items-center justify-center">
                   <BarChart3 className="w-5 h-5" />
                 </div>
-                <span className="text-sm font-extrabold text-[#EA580C]">07</span>
+                <span className="text-sm font-extrabold text-[#EA580C]">
+                  07
+                </span>
               </div>
               <div>
                 <h4 className="text-xl sm:text-2xl font-extrabold text-[#141514] tracking-tight mb-3">

@@ -1,5 +1,6 @@
 import type {
   IApiEnvelope,
+  IPublicPricing,
   IDocument,
   IChangePlanRequest,
   ICheckEntitlementSubscriptionParams,
@@ -143,6 +144,14 @@ export async function issueInvoiceDocumentRequest(
 ): Promise<IDocument> {
   const res = await Axios.post<IApiEnvelope<IDocument>>(
     SUBSCRIPTION_ENDPOINTS.invoiceDocument(invoiceId),
+  );
+  return res.data.data;
+}
+
+/** `GET /v1/subscriptions/pricing` — add-on prices, the annual discount and the payment fees. */
+export async function getPublicPricingRequest(): Promise<IPublicPricing> {
+  const res = await Axios.get<IApiEnvelope<IPublicPricing>>(
+    SUBSCRIPTION_ENDPOINTS.pricing,
   );
   return res.data.data;
 }

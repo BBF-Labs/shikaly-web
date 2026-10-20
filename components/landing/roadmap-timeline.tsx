@@ -76,7 +76,9 @@ export function RoadmapTimeline() {
             From pilot validation to national scale.
           </h2>
           <p className="mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed">
-            We are rolling out thoughtfully with real merchants on the ground in Greater Accra and Ashanti region to guarantee rock-solid reliability before public launch.
+            We are rolling out thoughtfully with real merchants on the ground in
+            Greater Accra and Ashanti region to guarantee rock-solid reliability
+            before public launch.
           </p>
         </div>
 
@@ -91,19 +93,31 @@ export function RoadmapTimeline() {
                   <span className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
                     {p.phase}
                   </span>
-                  <Badge variant="outline" className={`text-[10px] font-semibold px-2 py-0.5 ${p.statusColor}`}>
+                  <Badge
+                    variant="outline"
+                    className={`text-[10px] font-semibold px-2 py-0.5 ${p.statusColor}`}
+                  >
                     {p.status}
                   </Badge>
                 </div>
-                <h3 className="text-base font-bold text-white mb-2">{p.title}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed mb-4">{p.description}</p>
+                <h3 className="text-base font-bold text-white mb-2">
+                  {p.title}
+                </h3>
+                <p className="text-xs text-muted-foreground leading-relaxed mb-4">
+                  {p.description}
+                </p>
               </div>
 
               <div className="pt-4 border-t border-white/8 space-y-2">
-                <span className="text-[11px] font-semibold text-white/80 block">Key Milestones:</span>
+                <span className="text-[11px] font-semibold text-white/80 block">
+                  Key Milestones:
+                </span>
                 <ul className="space-y-1.5 text-xs text-muted-foreground">
                   {p.deliverables.map((item, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-[11px]">
+                    <li
+                      key={idx}
+                      className="flex items-start gap-2 text-[11px]"
+                    >
                       <CheckCircle2 className="h-3 w-3 mt-0.5 shrink-0 text-emerald-400" />
                       <span>{item}</span>
                     </li>

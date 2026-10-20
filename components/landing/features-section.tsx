@@ -342,7 +342,9 @@ export function FeaturesSection() {
         <motion.div
           initial={{
             opacity: 0,
-            transform: shouldReduceMotion ? "translateY(0)" : "translateY(16px)",
+            transform: shouldReduceMotion
+              ? "translateY(0)"
+              : "translateY(16px)",
           }}
           whileInView={{ opacity: 1, transform: "translateY(0)" }}
           viewport={{ once: true, margin: "-40px" }}
@@ -404,7 +406,8 @@ export function FeaturesSection() {
                 transition={{ duration: 0.4 }}
                 className="px-3 py-1 rounded-full text-white text-xs font-mono font-bold shadow-sm"
               >
-                {currentSection.number} / {sections.length.toString().padStart(2, "0")}
+                {currentSection.number} /{" "}
+                {sections.length.toString().padStart(2, "0")}
               </motion.span>
               <AnimatePresence mode="wait">
                 <motion.span
@@ -443,16 +446,11 @@ export function FeaturesSection() {
 
           {/* 3-Column Layout: Left Rail + Center Grid + Right Rail */}
           <div className="flex items-stretch gap-4 sm:gap-6">
-            
             {/* ─── Left Side Rail (Rotated 90° in white) ─── */}
             <div className="hidden md:flex w-16 lg:w-20 shrink-0">
               <motion.button
                 whileTap={canGoPrev ? BUTTON_PRESS : {}}
-                whileHover={
-                  canGoPrev && !shouldReduceMotion
-                    ? { x: -3 }
-                    : {}
-                }
+                whileHover={canGoPrev && !shouldReduceMotion ? { x: -3 } : {}}
                 transition={{ duration: 0.16, ease: EASINGS.easeOut }}
                 type="button"
                 onClick={handlePrev}
@@ -462,7 +460,11 @@ export function FeaturesSection() {
                     ? "bg-white/4 ring-1 ring-white/15 hover:bg-white/8 hover:ring-white/30 cursor-pointer text-white shadow-sm"
                     : "bg-white/1.5 ring-1 ring-white/5 opacity-20 cursor-not-allowed text-white/30"
                 }`}
-                aria-label={canGoPrev ? `Previous: ${prevSection?.title}` : "At first section"}
+                aria-label={
+                  canGoPrev
+                    ? `Previous: ${prevSection?.title}`
+                    : "At first section"
+                }
               >
                 {/* Arrow Top */}
                 <div className="shrink-0 pt-1">
@@ -557,7 +559,8 @@ export function FeaturesSection() {
                     ))
                   ) : (
                     <div className="col-span-full py-16 text-center text-[#FAF7F2]/60 bg-white/2 rounded-3xl ring-1 ring-white/5">
-                      No features in this category for the selected filter. Switch to &quot;Available now&quot; to see all tools.
+                      No features in this category for the selected filter.
+                      Switch to &quot;Available now&quot; to see all tools.
                     </div>
                   )}
                 </motion.div>
@@ -603,11 +606,7 @@ export function FeaturesSection() {
             <div className="hidden md:flex w-16 lg:w-20 shrink-0">
               <motion.button
                 whileTap={canGoNext ? BUTTON_PRESS : {}}
-                whileHover={
-                  canGoNext && !shouldReduceMotion
-                    ? { x: 3 }
-                    : {}
-                }
+                whileHover={canGoNext && !shouldReduceMotion ? { x: 3 } : {}}
                 transition={{ duration: 0.16, ease: EASINGS.easeOut }}
                 type="button"
                 onClick={handleNext}
@@ -617,7 +616,9 @@ export function FeaturesSection() {
                     ? "bg-white/4 ring-1 ring-white/15 hover:bg-white/8 hover:ring-white/30 cursor-pointer text-white shadow-sm"
                     : "bg-white/1.5 ring-1 ring-white/5 opacity-20 cursor-not-allowed text-white/30"
                 }`}
-                aria-label={canGoNext ? `Next: ${nextSection?.title}` : "At last section"}
+                aria-label={
+                  canGoNext ? `Next: ${nextSection?.title}` : "At last section"
+                }
               >
                 {/* Top hint */}
                 <div className="shrink-0 pt-1 text-[10px] font-mono font-medium text-white/40 uppercase tracking-widest">
