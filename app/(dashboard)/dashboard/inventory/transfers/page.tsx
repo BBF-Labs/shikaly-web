@@ -121,28 +121,8 @@ export default function StockTransfersPage() {
   };
 
   const handleDownloadWaybill = async (transfer: IStockTransfer) => {
-    const locationName = (id: string) =>
-      locationsQuery.data?.find((location) => location.id === id)?.name ??
-      "Location";
-    const productName = (id: string) =>
-      items.find((item) => item.productId === id || item.id === id)?.name ??
-      "Item";
     try {
-      const { blob, number } = await waybillMutation.mutateAsync({
-        transfer,
-        snapshot: {
-          reference: transfer.reference_no,
-          from: locationName(transfer.source_location_id),
-          to: locationName(transfer.destination_location_id),
-          status: transfer.status,
-          note: transfer.note ?? "",
-          dispatched_at: transfer.dispatched_at ?? "",
-          lines: (transfer.lines ?? []).map((line) => ({
-            name: productName(line.product_id),
-            quantity: line.quantity_dispatched,
-          })),
-        },
-      });
+      const { blob, number } = await waybillMutation.mutateAsync(transfer.id);
       downloadReceiptBlob(
         blob,
         `waybill-${(number || transfer.reference_no).replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`,

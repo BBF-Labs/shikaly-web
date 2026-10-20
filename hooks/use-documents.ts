@@ -4,12 +4,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type {
   IDocument,
-  IStockTransfer,
   IGenerateDocumentRequest,
   IListDocumentsParams,
   ISendDocumentRequest,
 } from "@/interface";
 import { queryKeys } from "@/lib";
+import { issueTransferDocumentRequest } from "@/services/inventory.service";
 import {
   generateDocumentRequest,
   getDocumentPdfRequest,
@@ -73,19 +73,11 @@ export function useDocumentPdfMutation() {
   });
 }
 
-/** Issues a waybill for a stock transfer and fetches its PDF. */
+/** Has the backend issue a stock transfer's waybill and fetches its PDF. */
 export function useDownloadWaybillMutation() {
   return useMutation({
-    mutationFn: async (input: {
-      transfer: IStockTransfer;
-      snapshot: Record<string, unknown>;
-    }) => {
-      const document = await generateDocumentRequest({
-        kind: "waybill",
-        source_type: "stock_transfer",
-        source_id: input.transfer.id,
-        snapshot: input.snapshot,
-      });
+    mutationFn: async (transferId: string) => {
+      const document = await issueTransferDocumentRequest(transferId);
       const blob = await getDocumentPdfRequest(document.id);
       return { blob, number: document.formatted_number };
     },

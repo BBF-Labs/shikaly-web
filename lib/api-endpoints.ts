@@ -143,6 +143,8 @@ export const INVENTORY_ENDPOINTS = {
     `/v1/inventory/transfers/${encodeURIComponent(id)}/receive`,
   cancelTransfer: (id: string) =>
     `/v1/inventory/transfers/${encodeURIComponent(id)}/cancel`,
+  transferDocument: (id: string) =>
+    `/v1/inventory/transfers/${encodeURIComponent(id)}/document`,
 } as const;
 
 /** Stock locations and transfers alias endpoints. */

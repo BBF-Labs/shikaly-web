@@ -1,4 +1,5 @@
 import type {
+  IDocument,
   IAdjustStockRequest,
   IApiEnvelope,
   IBatchItem,
@@ -12,54 +13,91 @@ import type {
   IStockTransfer,
   ITransferStockRequest,
 } from "@/interface";
-import { createAttemptKeys, INVENTORY_ENDPOINTS, PAGINATION, STOCK_ENDPOINTS, unwrapArray } from "@/lib";
+import {
+  createAttemptKeys,
+  INVENTORY_ENDPOINTS,
+  PAGINATION,
+  STOCK_ENDPOINTS,
+  unwrapArray,
+} from "@/lib";
 import Axios from "@/utils/axios";
 
 /** `GET /v1/inventory/stock` — stock levels for products across branches. */
-export async function getStockLevelsRequest(query: { branch_id?: string } = {}): Promise<IStockItem[]> {
-  const res = await Axios.get<IApiEnvelope<IStockItem[]>>(INVENTORY_ENDPOINTS.stock, {
-    params: { ...query, per_page: PAGINATION.MAX_PER_PAGE },
-  });
+export async function getStockLevelsRequest(
+  query: { branch_id?: string } = {},
+): Promise<IStockItem[]> {
+  const res = await Axios.get<IApiEnvelope<IStockItem[]>>(
+    INVENTORY_ENDPOINTS.stock,
+    {
+      params: { ...query, per_page: PAGINATION.MAX_PER_PAGE },
+    },
+  );
   return unwrapArray<IStockItem>(res.data);
 }
 
 /** `GET /v1/inventory/low-stock` — products at or below the reorder threshold. */
-export async function getLowStockRequest(query: { branch_id?: string } = {}): Promise<ILowStockAlert[]> {
-  const res = await Axios.get<IApiEnvelope<ILowStockAlert[]>>(INVENTORY_ENDPOINTS.lowStock, {
-    params: query,
-  });
+export async function getLowStockRequest(
+  query: { branch_id?: string } = {},
+): Promise<ILowStockAlert[]> {
+  const res = await Axios.get<IApiEnvelope<ILowStockAlert[]>>(
+    INVENTORY_ENDPOINTS.lowStock,
+    {
+      params: query,
+    },
+  );
   return unwrapArray<ILowStockAlert>(res.data);
 }
 
 /** `GET /v1/inventory/batches` — FEFO batches with expiration dates and quantities. */
-export async function getBatchesRequest(query: { branch_id?: string } = {}): Promise<IBatchItem[]> {
-  const res = await Axios.get<IApiEnvelope<IBatchItem[]>>(INVENTORY_ENDPOINTS.batches, {
-    params: query,
-  });
+export async function getBatchesRequest(
+  query: { branch_id?: string } = {},
+): Promise<IBatchItem[]> {
+  const res = await Axios.get<IApiEnvelope<IBatchItem[]>>(
+    INVENTORY_ENDPOINTS.batches,
+    {
+      params: query,
+    },
+  );
   return unwrapArray<IBatchItem>(res.data);
 }
 
 const adjustmentAttemptKeys = createAttemptKeys();
 
 /** `POST /v1/inventory/adjustments` — records stock counts, damages, or manual corrections. A retry of the same adjustment reuses its Idempotency-Key. */
-export async function adjustStockRequest(body: IAdjustStockRequest): Promise<unknown> {
+export async function adjustStockRequest(
+  body: IAdjustStockRequest,
+): Promise<unknown> {
   const key = adjustmentAttemptKeys.keyFor("inv.adjust", body);
-  const res = await Axios.post<IApiEnvelope<unknown>>(INVENTORY_ENDPOINTS.adjustments, body, {
-    headers: { "Idempotency-Key": key },
-  });
+  const res = await Axios.post<IApiEnvelope<unknown>>(
+    INVENTORY_ENDPOINTS.adjustments,
+    body,
+    {
+      headers: { "Idempotency-Key": key },
+    },
+  );
   adjustmentAttemptKeys.settle("inv.adjust", body);
   return res.data.data;
 }
 
 /** `POST /v1/inventory/batches` — receives a new batch into branch inventory. */
-export async function receiveBatchRequest(body: IReceiveBatchRequest): Promise<unknown> {
-  const res = await Axios.post<IApiEnvelope<unknown>>(INVENTORY_ENDPOINTS.batches, body);
+export async function receiveBatchRequest(
+  body: IReceiveBatchRequest,
+): Promise<unknown> {
+  const res = await Axios.post<IApiEnvelope<unknown>>(
+    INVENTORY_ENDPOINTS.batches,
+    body,
+  );
   return res.data.data;
 }
 
 /** `POST /v1/inventory/transfers` — transfers inventory items between branches. */
-export async function transferStockRequest(body: ITransferStockRequest): Promise<unknown> {
-  const res = await Axios.post<IApiEnvelope<unknown>>(INVENTORY_ENDPOINTS.transfers, body);
+export async function transferStockRequest(
+  body: ITransferStockRequest,
+): Promise<unknown> {
+  const res = await Axios.post<IApiEnvelope<unknown>>(
+    INVENTORY_ENDPOINTS.transfers,
+    body,
+  );
   return res.data.data;
 }
 
@@ -67,7 +105,10 @@ export async function transferStockRequest(body: ITransferStockRequest): Promise
 export async function getStockLocationsRequest(
   params: { branch_id?: string; active_only?: boolean } = {},
 ): Promise<IStockLocation[]> {
-  const res = await Axios.get<IApiEnvelope<IStockLocation[]>>(STOCK_ENDPOINTS.locations, { params });
+  const res = await Axios.get<IApiEnvelope<IStockLocation[]>>(
+    STOCK_ENDPOINTS.locations,
+    { params },
+  );
   return unwrapArray<IStockLocation>(res.data, "locations");
 }
 
@@ -75,13 +116,20 @@ export async function getStockLocationsRequest(
 export async function createStockLocationRequest(
   body: ICreateStockLocationRequest,
 ): Promise<IStockLocation> {
-  const res = await Axios.post<IApiEnvelope<IStockLocation>>(STOCK_ENDPOINTS.createLocation, body);
+  const res = await Axios.post<IApiEnvelope<IStockLocation>>(
+    STOCK_ENDPOINTS.createLocation,
+    body,
+  );
   return res.data.data;
 }
 
 /** `POST /v1/stock/locations/{id}/archive` — archives an empty stock location. */
-export async function archiveStockLocationRequest(locationId: string): Promise<unknown> {
-  const res = await Axios.post<IApiEnvelope<unknown>>(STOCK_ENDPOINTS.archiveLocation(locationId));
+export async function archiveStockLocationRequest(
+  locationId: string,
+): Promise<unknown> {
+  const res = await Axios.post<IApiEnvelope<unknown>>(
+    STOCK_ENDPOINTS.archiveLocation(locationId),
+  );
   return res.data.data;
 }
 
@@ -89,13 +137,20 @@ export async function archiveStockLocationRequest(locationId: string): Promise<u
 export async function getStockTransfersRequest(
   params: { status?: string; branch_id?: string } = {},
 ): Promise<IStockTransfer[]> {
-  const res = await Axios.get<IApiEnvelope<IStockTransfer[]>>(STOCK_ENDPOINTS.transfers, { params });
+  const res = await Axios.get<IApiEnvelope<IStockTransfer[]>>(
+    STOCK_ENDPOINTS.transfers,
+    { params },
+  );
   return unwrapArray<IStockTransfer>(res.data);
 }
 
 /** `GET /v1/stock/transfers/{id}` — retrieves an individual transfer order with line items. */
-export async function getStockTransferRequest(transferId: string): Promise<IStockTransfer> {
-  const res = await Axios.get<IApiEnvelope<IStockTransfer>>(STOCK_ENDPOINTS.transfer(transferId));
+export async function getStockTransferRequest(
+  transferId: string,
+): Promise<IStockTransfer> {
+  const res = await Axios.get<IApiEnvelope<IStockTransfer>>(
+    STOCK_ENDPOINTS.transfer(transferId),
+  );
   return res.data.data;
 }
 
@@ -103,13 +158,20 @@ export async function getStockTransferRequest(transferId: string): Promise<IStoc
 export async function createStockTransferOrderRequest(
   body: ICreateStockTransferOrderRequest,
 ): Promise<IStockTransfer> {
-  const res = await Axios.post<IApiEnvelope<IStockTransfer>>(STOCK_ENDPOINTS.createTransfer, body);
+  const res = await Axios.post<IApiEnvelope<IStockTransfer>>(
+    STOCK_ENDPOINTS.createTransfer,
+    body,
+  );
   return res.data.data;
 }
 
 /** `POST /v1/stock/transfers/{id}/dispatch` — dispatches stock items into transit. */
-export async function dispatchStockTransferRequest(transferId: string): Promise<IStockTransfer> {
-  const res = await Axios.post<IApiEnvelope<IStockTransfer>>(STOCK_ENDPOINTS.dispatchTransfer(transferId));
+export async function dispatchStockTransferRequest(
+  transferId: string,
+): Promise<IStockTransfer> {
+  const res = await Axios.post<IApiEnvelope<IStockTransfer>>(
+    STOCK_ENDPOINTS.dispatchTransfer(transferId),
+  );
   return res.data.data;
 }
 
@@ -118,7 +180,10 @@ export async function receiveStockTransferRequest(
   transferId: string,
   body: IReceiveStockTransferRequest = {},
 ): Promise<IStockTransfer> {
-  const res = await Axios.post<IApiEnvelope<IStockTransfer>>(STOCK_ENDPOINTS.receiveTransfer(transferId), body);
+  const res = await Axios.post<IApiEnvelope<IStockTransfer>>(
+    STOCK_ENDPOINTS.receiveTransfer(transferId),
+    body,
+  );
   return res.data.data;
 }
 
@@ -127,7 +192,19 @@ export async function cancelStockTransferRequest(
   transferId: string,
   body: { reason?: string } = {},
 ): Promise<IStockTransfer> {
-  const res = await Axios.post<IApiEnvelope<IStockTransfer>>(STOCK_ENDPOINTS.cancelTransfer(transferId), body);
+  const res = await Axios.post<IApiEnvelope<IStockTransfer>>(
+    STOCK_ENDPOINTS.cancelTransfer(transferId),
+    body,
+  );
   return res.data.data;
 }
 
+/** `POST /v1/inventory/transfers/{id}/document` — the backend issues (or reuses) the transfer's waybill. */
+export async function issueTransferDocumentRequest(
+  transferId: string,
+): Promise<IDocument> {
+  const res = await Axios.post<IApiEnvelope<IDocument>>(
+    INVENTORY_ENDPOINTS.transferDocument(transferId),
+  );
+  return res.data.data;
+}
