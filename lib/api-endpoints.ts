@@ -72,6 +72,8 @@ export const POS_SELL_ENDPOINTS = {
   resumeCart: "/v1/pos/cart/resume",
   checkout: "/v1/pos/checkout",
   orders: "/v1/pos/orders",
+  order: (orderId: string) => `/v1/pos/orders/${encodeURIComponent(orderId)}`,
+  cancelPayment: (orderId: string) => `/v1/pos/orders/${encodeURIComponent(orderId)}/payment/cancel`,
   returns: "/v1/pos/returns",
   currentShift: "/v1/shifts/current",
 } as const;

@@ -67,6 +67,7 @@ export const queryKeys = {
     search: (term: string) => [...queryKeys.sell.all, "search", term] as const,
     heldCarts: () => [...queryKeys.sell.all, "held-carts"] as const,
     orders: (filters?: Record<string, unknown>) => [...queryKeys.sell.all, "orders", filters ?? {}] as const,
+    order: (orderId: string) => [...queryKeys.sell.all, "order", orderId] as const,
     receipt: (receipt: string) => [...queryKeys.sell.all, "receipt", receipt] as const,
   },
   inventory: {

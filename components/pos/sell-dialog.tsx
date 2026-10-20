@@ -18,6 +18,8 @@ export interface SellDialogProps {
   footer?: React.ReactNode;
   size?: "sm" | "md" | "lg";
   className?: string;
+  /** Hides the close button for a step that must be finished or cancelled explicitly. */
+  hideClose?: boolean;
   /** Where focus lands on open; defaults to the first focusable control. */
   initialFocus?: React.RefObject<HTMLElement | null>;
 }
@@ -39,6 +41,7 @@ export function SellDialog({
   footer,
   size = "sm",
   className,
+  hideClose = false,
   initialFocus,
 }: SellDialogProps) {
   return (
@@ -67,6 +70,7 @@ export function SellDialog({
               <DialogDescription className="text-sm leading-relaxed text-stone">{description}</DialogDescription>
             )}
           </div>
+          {!hideClose && (
           <DialogClose
             render={
               <Button
@@ -79,6 +83,7 @@ export function SellDialog({
           >
             <X className="size-5" aria-hidden="true" />
           </DialogClose>
+          )}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 sm:px-6">{children}</div>
         {footer && (

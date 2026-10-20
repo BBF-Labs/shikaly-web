@@ -114,7 +114,7 @@ export interface IPosOrder {
   id: string;
   order_number: string;
   receipt_number: string;
-  status: "completed" | "open" | "voided" | "cancelled";
+  status: "completed" | "open" | "voided" | "cancelled" | "awaiting_payment";
   placed_at: string;
   created_at?: string;
   device_time?: string | null;
@@ -137,7 +137,7 @@ export interface IListOrdersParams {
   branch_id?: string;
   device_id?: string;
   cashier_user_id?: string;
-  status?: "all" | "completed" | "open" | "voided" | "cancelled";
+  status?: "all" | "completed" | "open" | "voided" | "cancelled" | "awaiting_payment";
   start_date?: string;
   end_date?: string;
   limit?: number;

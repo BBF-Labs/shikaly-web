@@ -15,12 +15,16 @@ import type {
   IPosReturnResult,
   IPosSale,
   IPosShiftSummary,
+  TPosCancelPaymentResult,
+  TPosCheckoutResult,
   IReceiptSendRequest,
 } from "@/interface";
 import {
   API_ERROR_CODES,
   APPROVAL_ENDPOINTS,
   CATALOGUE_ENDPOINTS,
+  classifyCancelResponse,
+  classifyCheckoutResponse,
   createAttemptKeys,
   toCheckoutPayload,
   getErrorCode,
@@ -143,7 +147,7 @@ export async function checkoutRequest({
 }: {
   body: IPosCheckoutRequest;
   idempotencyKey: string;
-}): Promise<IPosSale> {
+}): Promise<TPosCheckoutResult> {
   const payload = toCheckoutPayload(
     body,
     body.operation_id ?? (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : idempotencyKey),
@@ -151,7 +155,17 @@ export async function checkoutRequest({
   const res = await Axios.post<IApiEnvelope<IPosSale>>(POS_SELL_ENDPOINTS.checkout, payload, {
     headers: { "Idempotency-Key": idempotencyKey },
   });
+  return classifyCheckoutResponse({ httpStatus: res.status, code: res.data.code, data: res.data.data });
+}
+
+export async function getOrderRequest(orderId: string): Promise<IPosSale> {
+  const res = await Axios.get<IApiEnvelope<IPosSale>>(POS_SELL_ENDPOINTS.order(orderId));
   return res.data.data;
+}
+
+export async function cancelPaymentRequest(orderId: string): Promise<TPosCancelPaymentResult> {
+  const res = await Axios.post<IApiEnvelope<IPosSale>>(POS_SELL_ENDPOINTS.cancelPayment(orderId));
+  return classifyCancelResponse({ code: res.data.code, data: res.data.data });
 }
 
 /** `POST /v1/approvals/requests` — a manager's PIN approves an override on the spot. */

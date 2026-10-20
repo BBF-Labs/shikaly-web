@@ -19,6 +19,7 @@ import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { ICashUpRequest, TMembershipRole } from "@/interface";
 import {
   clearSessionQueries,
+  describePosError,
   describeRequestError,
   queryKeys,
   ROUTES,
@@ -130,7 +131,7 @@ export default function ShiftClosePage() {
           routeAfterShiftEnd();
         },
         onError: (err) => {
-          toast.error(describeRequestError(err));
+          toast.error(describePosError(err));
         },
       },
     );
@@ -146,7 +147,7 @@ export default function ShiftClosePage() {
           routeAfterShiftEnd();
         },
         onError: (err) => {
-          toast.error(describeRequestError(err));
+          toast.error(describePosError(err));
         },
       },
     );
@@ -185,7 +186,7 @@ export default function ShiftClosePage() {
         onPrint={() => window.print()}
         onEndShift={() => setShowCloseConfirm(true)}
         ending={endShift.isPending}
-        error={endShift.error ? describeRequestError(endShift.error) : null}
+        error={endShift.error ? describePosError(endShift.error) : null}
       />
     );
   } else {
@@ -200,7 +201,7 @@ export default function ShiftClosePage() {
         onNoteChange={setNote}
         onSubmit={handleCashUp}
         pending={cashUp.isPending}
-        error={cashUp.error ? describeRequestError(cashUp.error) : null}
+        error={cashUp.error ? describePosError(cashUp.error) : null}
         shiftLabel={`${cashierName} · opened ${formatTime(shift.data.opened_at)}`}
       />
     );

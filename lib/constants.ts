@@ -136,6 +136,20 @@ export const API_ERROR_CODES = {
   SHIFT_ALREADY_OPEN: "SHIFT_ALREADY_OPEN",
   /** When no active shift exists for the cashier/device on `GET /v1/shifts/current`. */
   NO_ACTIVE_SHIFT: "NO_ACTIVE_SHIFT",
+  /** `POST /v1/pos/checkout` (HTTP 202): the order waits on a card or mobile money payment. */
+  ORDER_AWAITING_PAYMENT: "ORDER_AWAITING_PAYMENT",
+  ORDER_COMPLETED: "ORDER_COMPLETED",
+  PAYMENT_CANCELLED: "PAYMENT_CANCELLED",
+  /** A card or mobile money tender on a business that collects payments manually (HTTP 422). */
+  PAYMENT_METHOD_NOT_ALLOWED: "PAYMENT_METHOD_NOT_ALLOWED",
+  /** Integrated payments are on but payout verification or the settlement account is incomplete (HTTP 422). */
+  INTEGRATED_PAYMENTS_NOT_READY: "INTEGRATED_PAYMENTS_NOT_READY",
+  PAYMENT_MISMATCH: "PAYMENT_MISMATCH",
+  PAYMENT_AMOUNT_MISMATCH: "PAYMENT_AMOUNT_MISMATCH",
+  INSUFFICIENT_STOCK: "INSUFFICIENT_STOCK",
+  /** Cash-up while a card or mobile money payment is still waiting (HTTP 409). */
+  PAYMENT_PENDING: "PAYMENT_PENDING",
+  IDEMPOTENCY_KEY_REUSED: "IDEMPOTENCY_KEY_REUSED",
 } as const;
 
 /** Public contact & support info. */

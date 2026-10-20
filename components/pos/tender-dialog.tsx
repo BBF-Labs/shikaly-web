@@ -1,6 +1,7 @@
 "use client";
 
-import { Banknote, Check, CreditCard, Layers, Plus, RotateCcw, Smartphone, Trash2, Wallet } from "lucide-react";
+import { Banknote, Check, CreditCard, Layers, MessageSquareText, Plus, RotateCcw, Smartphone, Trash2, Wallet } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { RequestErrorBanner } from "@/components/auth";
@@ -11,9 +12,18 @@ import {
   appendAmountKey,
   calculateSplitTenderTotals,
   changeDue,
+  describePaymentMethod,
+  describeTenderBlock,
+  hasProviderTender,
+  isProviderMethod,
+  isValidWalletNumber,
   minorToAmountString,
   parseAmountToMinor,
+  normalizeWalletNumber,
   quickTenderAmounts,
+  ROUTES,
+  toProviderNetwork,
+  type TProviderTenderBlock,
 } from "@/lib";
 import { cn } from "@/lib/utils";
 
@@ -36,7 +46,8 @@ export interface TenderDialogProps {
   pending?: boolean;
   error?: string | null;
   offline: boolean;
-  cardEnabled: boolean;
+  providerBlock: TProviderTenderBlock;
+  readinessHint: { canManagePayouts: boolean } | null;
   onCancel: () => void;
   onConfirm: (payment: IPosPayment | IPosPayment[]) => void;
 }
@@ -45,6 +56,7 @@ const METHODS: { value: TPosPaymentMethod; label: string; icon: React.ReactNode 
   { value: "cash", label: "Cash", icon: <Banknote aria-hidden="true" /> },
   { value: "momo", label: "MoMo", icon: <Smartphone aria-hidden="true" /> },
   { value: "card", label: "Card", icon: <CreditCard aria-hidden="true" /> },
+  { value: "paystack_mobile_money", label: "MoMo prompt", icon: <MessageSquareText aria-hidden="true" /> },
 ];
 
 export function TenderDialog({
@@ -54,12 +66,15 @@ export function TenderDialog({
   pending,
   error,
   offline,
-  cardEnabled,
+  providerBlock,
+  readinessHint,
   onCancel,
   onConfirm,
 }: TenderDialogProps) {
   const { currency, exponent, format: formatPrice, formatAmount } = useBusinessCurrency();
   const referenceId = useId();
+  const walletId = useId();
+  const emailId = useId();
   const bodyRef = useRef<HTMLDivElement>(null);
 
   const [mode, setMode] = useState<"single" | "split">("single");
@@ -67,6 +82,8 @@ export function TenderDialog({
   const [tenderedInput, setTenderedInput] = useState("");
   const [network, setNetwork] = useState<TMomoNetwork>("mtn");
   const [reference, setReference] = useState("");
+  const [walletNumber, setWalletNumber] = useState("");
+  const [email, setEmail] = useState("");
   const [splitPayments, setSplitPayments] = useState<IPosPayment[]>([]);
 
   useEffect(() => {
@@ -74,10 +91,17 @@ export function TenderDialog({
       setMode("single");
       setTenderedInput("");
       setReference("");
+      setWalletNumber("");
+      setEmail("");
       setMethod("cash");
       setSplitPayments([]);
     }
   }, [open]);
+
+  const providerEnabled = providerBlock === null;
+  useEffect(() => {
+    if (!providerEnabled && isProviderMethod(method)) setMethod("cash");
+  }, [providerEnabled, method]);
 
   const splitTotals = calculateSplitTenderTotals(splitPayments, totalMinor);
   const activeRemainingMinor = mode === "split" ? splitTotals.remainingMinor : totalMinor;
@@ -88,9 +112,19 @@ export function TenderDialog({
   const cashCoversDue = currentTenderedMinor >= targetDueMinor && currentTenderedMinor > 0;
   const singleCashReady = currentTenderedMinor >= totalMinor;
   const momoReady = reference.trim().length >= MIN_MOMO_REFERENCE_LENGTH;
+  const promptReady = isValidWalletNumber(walletNumber);
   const singleReady =
     !pending &&
-    (method === "cash" ? singleCashReady : method === "momo" ? momoReady : method === "card" ? true : false);
+    (method === "cash"
+      ? singleCashReady
+      : method === "momo"
+        ? momoReady
+        : method === "card"
+          ? providerEnabled
+          : method === "paystack_mobile_money"
+            ? providerEnabled && promptReady
+            : false);
+  const providerAlreadyAdded = hasProviderTender(splitPayments);
 
   const canAddSplitTender =
     !pending &&
@@ -100,8 +134,19 @@ export function TenderDialog({
       : method === "momo"
         ? (currentTenderedMinor > 0 || activeRemainingMinor > 0) && momoReady
         : method === "card"
-          ? true
-          : false);
+          ? providerEnabled && !providerAlreadyAdded
+          : method === "paystack_mobile_money"
+            ? providerEnabled && !providerAlreadyAdded && promptReady
+            : false);
+
+  const buildPromptPayment = (amountMinor: number): IPosPayment => ({
+    method: "paystack_mobile_money",
+    amount_minor: amountMinor,
+    network: toProviderNetwork(network),
+    momo_network: network,
+    wallet_number: normalizeWalletNumber(walletNumber),
+    ...(email.trim() ? { email: email.trim() } : {}),
+  });
 
   const handleAddSplitTender = () => {
     if (!canAddSplitTender) return;
@@ -139,10 +184,15 @@ export function TenderDialog({
           amount_minor: appliedMinor,
         },
       ]);
+    } else if (method === "paystack_mobile_money") {
+      const appliedMinor = Math.min(amountToApply, activeRemainingMinor);
+      setSplitPayments((current) => [...current, buildPromptPayment(appliedMinor)]);
     }
 
     setTenderedInput("");
     setReference("");
+    setWalletNumber("");
+    setEmail("");
   };
 
   const handleRemoveSplitPayment = (index: number) => {
@@ -164,6 +214,8 @@ export function TenderDialog({
       onConfirm({ method: "momo", amount_minor: totalMinor, momo_network: network, reference: reference.trim() });
     } else if (method === "card") {
       onConfirm({ method: "card", amount_minor: totalMinor });
+    } else if (method === "paystack_mobile_money") {
+      onConfirm(buildPromptPayment(totalMinor));
     }
   };
 
@@ -344,7 +396,9 @@ export function TenderDialog({
                     >
                       <div className="flex items-center gap-2">
                         {p.method === "cash" && <Banknote className="size-4 text-forest" aria-hidden="true" />}
-                        {p.method === "momo" && <Smartphone className="size-4 text-amber-600" aria-hidden="true" />}
+                        {(p.method === "momo" || p.method === "paystack_mobile_money") && (
+                          <Smartphone className="size-4 text-amber-600" aria-hidden="true" />
+                        )}
                         {p.method === "card" && <CreditCard className="size-4 text-blue-600" aria-hidden="true" />}
                         <div>
                           <p className="font-bold text-charcoal dark:text-foreground">
@@ -352,7 +406,7 @@ export function TenderDialog({
                               ? "Cash"
                               : p.method === "momo"
                                 ? (p.momo_network ? MOMO_NETWORKS.find((n) => n.value === p.momo_network)?.label ?? "MoMo" : "MoMo")
-                                : "Card"}
+                                : describePaymentMethod(p.method)}
                           </p>
                           {p.reference && (
                             <p className="text-[11px] font-mono text-stone truncate max-w-[120px]">
@@ -389,9 +443,11 @@ export function TenderDialog({
 
             {(mode === "single" || activeRemainingMinor > 0) && (
               <>
-                <div role="radiogroup" aria-label="Payment method" className="grid grid-cols-3 gap-2.5">
+                <div role="radiogroup" aria-label="Payment method" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                   {METHODS.map((option) => {
-                    const disabled = option.value === "card" && !cardEnabled;
+                    const disabled =
+                      isProviderMethod(option.value) &&
+                      (!providerEnabled || (mode === "split" && providerAlreadyAdded));
                     const active = method === option.value;
                     return (
                       <Button
@@ -400,12 +456,12 @@ export function TenderDialog({
                         role="radio"
                         aria-checked={active}
                         aria-disabled={disabled || undefined}
-                        aria-describedby={disabled ? "tender-card-hint" : undefined}
+                        aria-describedby={disabled ? "tender-provider-hint" : undefined}
                         variant={
                           active
                             ? option.value === "cash"
                               ? "forest"
-                              : option.value === "momo"
+                              : option.value === "momo" || option.value === "paystack_mobile_money"
                                 ? "accent"
                                 : "outline"
                             : "outline"
@@ -424,9 +480,9 @@ export function TenderDialog({
                     );
                   })}
                 </div>
-                {!cardEnabled && (
-                  <p id="tender-card-hint" className="-mt-2 text-xs text-stone">
-                    Card needs payout verification. Ask the owner to verify the business.
+                {(providerBlock !== null || (mode === "split" && providerAlreadyAdded)) && (
+                  <p id="tender-provider-hint" className="-mt-2 text-xs text-stone">
+                    {describeTenderBlock(providerBlock) ?? "Only one card or MoMo prompt can be part of a sale."}
                   </p>
                 )}
 
@@ -529,6 +585,59 @@ export function TenderDialog({
                     </p>
                   </div>
                 )}
+
+                {method === "paystack_mobile_money" && (
+                  <div className="flex flex-col gap-3">
+                    <div role="radiogroup" aria-label="MoMo network" className="flex items-center gap-1 rounded-[12px] border-[1.5px] border-border bg-white p-1 dark:border-border dark:bg-card">
+                      {MOMO_NETWORKS.map((option) => (
+                        <Button
+                          key={option.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={network === option.value}
+                          variant={network === option.value ? "forest" : "ghost"}
+                          size="sm"
+                          onClick={() => setNetwork(option.value)}
+                          className="h-8 flex-1 rounded-[8px] px-3 text-xs font-semibold"
+                        >
+                          {option.label}
+                        </Button>
+                      ))}
+                    </div>
+                    <label htmlFor={walletId} className="text-sm font-semibold">
+                      Customer&apos;s MoMo number
+                    </label>
+                    <Input
+                      id={walletId}
+                      type="tel"
+                      inputMode="tel"
+                      value={walletNumber}
+                      onChange={(event) => setWalletNumber(event.target.value)}
+                      autoComplete="off"
+                      placeholder="e.g. 024 123 4567"
+                      className="h-12 rounded-[12px] font-mono text-base tracking-wide"
+                    />
+                    <label htmlFor={emailId} className="text-sm font-semibold">
+                      Customer&apos;s email <span className="font-normal text-stone">(optional)</span>
+                    </label>
+                    <Input
+                      id={emailId}
+                      type="email"
+                      inputMode="email"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      autoComplete="off"
+                      className="h-12 rounded-[12px]"
+                    />
+                    <p className="text-xs text-stone">
+                      The customer gets a prompt on their phone to approve{" "}
+                      {formatPrice(
+                        currentTenderedMinor > 0 ? Math.min(currentTenderedMinor, activeRemainingMinor) : activeRemainingMinor,
+                      )}
+                      .
+                    </p>
+                  </div>
+                )}
               </>
             )}
 
@@ -612,6 +721,20 @@ export function TenderDialog({
             )}
 
             <RequestErrorBanner error={error ? { title: "The sale didn't go through", messages: [error] } : null} />
+            {readinessHint && (
+              <p className="rounded-[12px] border-[1.5px] border-border bg-white p-3 text-sm text-charcoal dark:bg-card dark:text-foreground">
+                {readinessHint.canManagePayouts ? (
+                  <>
+                    Finish payout verification to take card and MoMo prompts.{" "}
+                    <Link href={ROUTES.PAYOUTS} className="font-bold text-ember underline underline-offset-2">
+                      Open payout settings
+                    </Link>
+                  </>
+                ) : (
+                  "Ask the owner to finish payout verification before taking card or MoMo prompts."
+                )}
+              </p>
+            )}
 
             {mode === "single" ? (
               <Button
@@ -625,8 +748,10 @@ export function TenderDialog({
                 {method === "momo"
                   ? "Confirm MoMo received"
                   : method === "card"
-                    ? "Complete card sale"
-                    : singleCashReady
+                    ? "Charge card"
+                    : method === "paystack_mobile_money"
+                      ? "Send MoMo prompt"
+                      : singleCashReady
                       ? "Complete sale"
                       : `Enter at least ${formatPrice(totalMinor)}`}
               </Button>
@@ -651,6 +776,14 @@ export function TenderDialog({
                   ) : (
                     <>Add {formatPrice(currentTenderedMinor > 0 ? currentTenderedMinor : activeRemainingMinor)} Cash</>
                   )
+                ) : method === "paystack_mobile_money" ? (
+                  <>
+                    Add{" "}
+                    {formatPrice(
+                      currentTenderedMinor > 0 ? Math.min(currentTenderedMinor, activeRemainingMinor) : activeRemainingMinor,
+                    )}{" "}
+                    MoMo prompt
+                  </>
                 ) : method === "momo" ? (
                   <>
                     Add{" "}
