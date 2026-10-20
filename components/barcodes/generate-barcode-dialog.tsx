@@ -10,22 +10,16 @@ import { cn } from "@/lib/utils";
 import { BarcodeSvg } from "./barcode-svg";
 import { LabelDialog } from "./label-dialog";
 
-const SYMBOLOGY_OPTIONS: {
-  value: TBarcodeSymbology;
-  label: string;
-  detail: string;
-}[] = [
+const SYMBOLOGY_OPTIONS: { value: TBarcodeSymbology; label: string; detail: string }[] = [
   {
     value: "ean13",
     label: "In-store EAN-13",
-    detail:
-      "13 digits starting 20, like a supermarket code. Every till and scanner reads it.",
+    detail: "13 digits starting 20, like a supermarket code. Every till and scanner reads it.",
   },
   {
     value: "code128",
     label: "Code-128",
-    detail:
-      "A shorter store code. Good for clothes, fabric and made-to-order items.",
+    detail: "A shorter store code. Good for clothes, fabric and made-to-order items.",
   },
 ];
 
@@ -73,14 +67,8 @@ export function GenerateBarcodeDialog({
       }
     >
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-semibold text-foreground">
-          Barcode type
-        </legend>
-        <div
-          role="radiogroup"
-          aria-label="Barcode symbology"
-          className="flex flex-col gap-2"
-        >
+        <legend className="mb-2 text-sm font-semibold text-foreground">Barcode type</legend>
+        <div role="radiogroup" aria-label="Barcode symbology" className="flex flex-col gap-2">
           {SYMBOLOGY_OPTIONS.map((option) => (
             <OptionCard
               key={option.value}
@@ -95,31 +83,19 @@ export function GenerateBarcodeDialog({
 
       {first && (
         <div className="mt-4 rounded-[12px] border-[1.5px] border-border bg-stone-50 p-4 dark:border-border dark:bg-muted/30">
-          <p className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
-            Preview
-          </p>
+          <p className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">Preview</p>
           <div className="mx-auto mt-2 max-w-60 rounded-[8px] border border-border bg-white p-2">
             <BarcodeSvg value={first} symbology={symbology} barHeight={34} />
           </div>
-          <ul
-            className="mt-3 flex flex-col gap-1.5 text-sm"
-            aria-label="Codes to be saved"
-          >
+          <ul className="mt-3 flex flex-col gap-1.5 text-sm" aria-label="Codes to be saved">
             {products.slice(0, LISTED_TARGETS).map((product, index) => (
-              <li
-                key={product.id}
-                className="flex items-center justify-between gap-3"
-              >
+              <li key={product.id} className="flex items-center justify-between gap-3">
                 <span className="min-w-0 truncate">{product.name}</span>
-                <span className="shrink-0 font-mono text-xs font-semibold text-charcoal">
-                  {previewCodes[index]}
-                </span>
+                <span className="shrink-0 font-mono text-xs font-semibold text-charcoal">{previewCodes[index]}</span>
               </li>
             ))}
             {count > LISTED_TARGETS && (
-              <li className="text-xs text-stone">
-                and {count - LISTED_TARGETS} more
-              </li>
+              <li className="text-xs text-stone">and {count - LISTED_TARGETS} more</li>
             )}
           </ul>
         </div>
@@ -132,12 +108,7 @@ export function GenerateBarcodeDialog({
       )}
 
       <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={onClose}
-          disabled={pending}
-        >
+        <Button variant="outline" size="sm" onClick={onClose} disabled={pending}>
           Cancel
         </Button>
         <Button

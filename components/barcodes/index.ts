@@ -13,7 +13,4 @@ export type { LabelSheetProps } from "./label-sheet";
 export { LabelsWorkspace } from "./labels-workspace";
 export type { LabelsWorkspaceProps, TLabelFilter } from "./labels-workspace";
 export { ScanResultDialog } from "./scan-result-dialog";
-export type {
-  ScanResultDialogProps,
-  TScanLookupState,
-} from "./scan-result-dialog";
+export type { ScanResultDialogProps, TScanLookupState } from "./scan-result-dialog";

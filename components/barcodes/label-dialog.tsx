@@ -1,12 +1,6 @@
 import { X } from "lucide-react";
 
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 export interface LabelDialogProps {
@@ -22,14 +16,7 @@ export interface LabelDialogProps {
  * The account screens' light dialog surface (white card, cream-free, Bricolage title) over the
  * shadcn dialog, whose own surface follows the app's dark theme.
  */
-export function LabelDialog({
-  open,
-  onClose,
-  title,
-  description,
-  children,
-  className,
-}: LabelDialogProps) {
+export function LabelDialog({ open, onClose, title, description, children, className }: LabelDialogProps) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent
@@ -45,9 +32,7 @@ export function LabelDialog({
               {title}
             </DialogTitle>
             {description && (
-              <DialogDescription className="text-sm leading-relaxed text-stone">
-                {description}
-              </DialogDescription>
+              <DialogDescription className="text-sm leading-relaxed text-stone">{description}</DialogDescription>
             )}
           </div>
           <DialogClose
