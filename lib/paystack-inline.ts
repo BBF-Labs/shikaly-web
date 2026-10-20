@@ -31,12 +31,12 @@ export function getPaystackAccessCode(authorizationUrl: string | null): string |
 
 function loadInlineScript(): Promise<boolean> {
   if (typeof window === "undefined") return Promise.resolve(false);
-  if (window.PaystackPop) return Promise.resolve(true);
+  if (window.PaystackPop?.prototype?.resumeTransaction) return Promise.resolve(true);
 
   return new Promise((resolve) => {
     const existing = document.querySelector<HTMLScriptElement>(`script[src="${INLINE_SCRIPT_URL}"]`);
     const script = existing ?? document.createElement("script");
-    script.addEventListener("load", () => resolve(!!window.PaystackPop));
+    script.addEventListener("load", () => resolve(!!window.PaystackPop?.prototype?.resumeTransaction));
     script.addEventListener("error", () => resolve(false));
     if (!existing) {
       script.src = INLINE_SCRIPT_URL;
