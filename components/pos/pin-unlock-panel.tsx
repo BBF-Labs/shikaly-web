@@ -4,7 +4,7 @@ import { Lock, LockOpen } from "lucide-react";
 import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn, formatCountdown } from "@/lib/utils";
 
 import { PinKeypad } from "./pin-keypad";
 
@@ -128,7 +128,7 @@ export function PinUnlockPanel({
       <div className="mt-2 min-h-7 text-center" aria-live="assertive">
         {locked ? (
           <p className="rounded-xl bg-alert-soft px-3 py-1.5 text-xs font-semibold text-alert-ink">
-            Too many wrong PINs. Try again in {lockedSeconds} s, or ask your manager.
+            Too many wrong PINs. Try again in {formatCountdown(lockedSeconds)}, or ask your manager.
           </p>
         ) : error ? (
           <p className="rounded-xl bg-alert-soft px-3 py-1.5 text-xs font-semibold text-alert-ink">{error}</p>

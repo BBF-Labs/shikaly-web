@@ -21,7 +21,7 @@ export const STORAGE_KEYS = {
   POS_DEVICE: "pos.device",
   /** Stable terminal UUID generated for unpaired browser till sessions. */
   BROWSER_TERMINAL_ID: "pos.browser_terminal_id",
-  /** When the PIN keypad unlocks again after too many wrong PINs (epoch ms), so a reload can't skip the wait. */
+  /** When each locked staff member's PIN unlocks again, `{ [userId]: epoch ms }`: display only, the server owns the lockout. */
   POS_PIN_LOCKED_UNTIL: "pos.pin_locked_until",
   /** Sales rung up while the till was offline, waiting to sync (`IOfflineSaleEntry[]`). */
   POS_OFFLINE_QUEUE: "pos.offline_queue",

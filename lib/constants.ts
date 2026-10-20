@@ -122,6 +122,10 @@ export const API_ERROR_CODES = {
   VALIDATION_ERROR: "VALIDATION_ERROR",
   NOT_IMPLEMENTED: "NOT_IMPLEMENTED",
   RATE_LIMITED: "RATE_LIMITED",
+  /** A wrong staff PIN on `POST /v1/auth/pin-login` (HTTP 401, with `attempts_remaining`). */
+  INVALID_PIN: "INVALID_PIN",
+  /** Too many wrong PINs for this person on this till (HTTP 423, with `retry_after_seconds`). */
+  PIN_LOCKED: "PIN_LOCKED",
   /** A wrong authenticator or backup code on `POST /v1/auth/step-up` (HTTP 401). */
   MFA_CHALLENGE_FAILED: "MFA_CHALLENGE_FAILED",
   /** A wrong password on `POST /v1/auth/step-up` (HTTP 422). */

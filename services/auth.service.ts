@@ -2,6 +2,8 @@ import type {
   IApiEnvelope,
   IAuthTokens,
   ICashierPinLoginRequest,
+  IPinLoginStaff,
+  IPinLoginStaffParams,
   IForgotPasswordRequest,
   ILoginRequest,
   IMfaChallengeRequest,
@@ -16,7 +18,7 @@ import type {
   IVerificationSendRequest,
   TLoginResult,
 } from "@/interface";
-import { AUTH_ENDPOINTS, IDENTITY_ENDPOINTS } from "@/lib";
+import { AUTH_ENDPOINTS, IDENTITY_ENDPOINTS, unwrapArray } from "@/lib";
 import Axios from "@/utils/axios";
 
 /** `POST /v1/auth/login` — tokens, or an MFA ticket when a second step is needed. */
@@ -25,7 +27,13 @@ export async function loginRequest(body: ILoginRequest): Promise<TLoginResult> {
   return res.data.data;
 }
 
-/** `POST /v1/auth/pin-login` — cashier PIN sign-in on a paired till. */
+/** `GET /v1/auth/pin-login/staff` — the active staff with a PIN in a paired till's branch. */
+export async function getPinLoginStaffRequest(params: IPinLoginStaffParams): Promise<IPinLoginStaff[]> {
+  const res = await Axios.get<IApiEnvelope<IPinLoginStaff[]>>(AUTH_ENDPOINTS.pinLoginStaff, { params });
+  return unwrapArray<IPinLoginStaff>(res.data);
+}
+
+/** `POST /v1/auth/pin-login` — the chosen staff member's PIN sign-in on a paired till. */
 export async function cashierPinLoginRequest(body: ICashierPinLoginRequest): Promise<IAuthTokens> {
   const res = await Axios.post<IApiEnvelope<IAuthTokens>>(AUTH_ENDPOINTS.pinLogin, body);
   return res.data.data;

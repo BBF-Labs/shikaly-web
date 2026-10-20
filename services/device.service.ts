@@ -1,6 +1,5 @@
 import type {
   IApiEnvelope,
-  IBusinessLookup,
   IDeviceClaimRequest,
   IDeviceClaimResult,
 } from "@/interface";
@@ -31,12 +30,4 @@ export async function claimDeviceRequest(body: IDeviceClaimRequest): Promise<IDe
     device_token: data?.device_token ?? rawDevice.id,
     pin_length: data?.pin_length ?? null,
   };
-}
-
-/** `GET /v1/businesses/lookup?code=` (planned) — finds a shop by its business code, before anyone signs in. */
-export async function lookupBusinessRequest(code: string): Promise<IBusinessLookup> {
-  const res = await Axios.get<IApiEnvelope<IBusinessLookup>>(DEVICE_ENDPOINTS.businessLookup, {
-    params: { code },
-  });
-  return res.data.data;
 }
