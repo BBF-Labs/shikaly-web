@@ -39,7 +39,8 @@ export interface IPosProductQuery {
 }
 
 /** A discount on a line or the whole sale: a percentage (0-100) or a fixed amount in pesewas. */
-export type TPosDiscount = { type: "percent"; value: number } | { type: "amount"; value: number };
+export type TPosDiscount =
+  { type: "percent"; value: number } | { type: "amount"; value: number };
 
 /** What a manager approved, kept on the line or the cart so the receipt and audit can show it. */
 export interface IPosApprovalStamp {
@@ -313,7 +314,8 @@ export type TPosCancelPaymentResult =
   | { kind: "completed"; sale: IPosSale };
 
 /** What a manager PIN unlocks. */
-export type TPosApprovalAction = "pos.discount" | "pos.expired_item" | "pos.refund" | "pos.offline_refund";
+export type TPosApprovalAction =
+  "pos.discount" | "pos.expired_item" | "pos.refund" | "pos.offline_refund";
 
 /** `POST /v1/approvals/requests` with the manager's PIN: decided on the spot, in person. */
 export interface IManagerApprovalRequest {
@@ -351,6 +353,9 @@ export interface IPosReturnResult {
   approved_by: string | null;
   returned_at: string;
   created_at: string;
+  /** The refund receipt's number and document id; null if it could not be issued. */
+  receipt_number?: string | null;
+  document_id?: string | null;
 }
 
 export type TReceiptChannel = "sms" | "email";

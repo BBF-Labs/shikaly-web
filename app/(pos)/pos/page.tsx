@@ -344,6 +344,7 @@ function PosSellScreen() {
   const [lookupNumber, setLookupNumber] = useState("");
   const [refundResult, setRefundResult] = useState<{
     refundNumber: string;
+    documentId: string | null;
     amountMinor: number;
     approvedBy: string | null;
   } | null>(null);
@@ -813,7 +814,10 @@ function PosSellScreen() {
       {
         onSuccess: (result) =>
           setRefundResult({
-            refundNumber: `Refund for ${refundReceipt.receipt_number}`,
+            refundNumber:
+              result.receipt_number ??
+              `Refund for ${refundReceipt.receipt_number}`,
+            documentId: result.document_id ?? null,
             amountMinor: result.total_minor,
             approvedBy: stamp?.approvedBy ?? null,
           }),

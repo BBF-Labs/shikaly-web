@@ -1,4 +1,5 @@
 import type {
+  IThermalRefundReceipt,
   IThermalSalesReceipt,
   IApiEnvelope,
   TReceiptChannel,
@@ -302,5 +303,15 @@ export async function getReceiptThermalRequest(
   const res = await Axios.get<IApiEnvelope<{ thermal?: IThermalSalesReceipt }>>(
     RECEIPT_ENDPOINTS.receipt(receipt),
   );
+  return res.data.data?.thermal ?? null;
+}
+
+/** `GET /v1/documents/receipts/{id}` for a refund receipt — the backend's thermal refund template data. */
+export async function getRefundThermalRequest(
+  documentId: string,
+): Promise<IThermalRefundReceipt | null> {
+  const res = await Axios.get<
+    IApiEnvelope<{ thermal?: IThermalRefundReceipt }>
+  >(RECEIPT_ENDPOINTS.receipt(documentId));
   return res.data.data?.thermal ?? null;
 }

@@ -17,6 +17,7 @@ import {
   getProductByBarcodeRequest,
   getReceiptChannelsRequest,
   getReceiptThermalRequest,
+  getRefundThermalRequest,
   getReceiptPdfRequest,
   getReceiptRequest,
   holdCartRequest,
@@ -189,6 +190,17 @@ export function useReceiptThermalQuery(receipt: string | null | undefined) {
     queryKey: [...queryKeys.sell.all, "receipt-thermal", receipt],
     queryFn: () => getReceiptThermalRequest(receipt as string),
     enabled: !!receipt,
+    staleTime: 60 * 1000,
+    retry: false,
+  });
+}
+
+/** The backend's thermal refund receipt data, so the refund slip matches its PDF. */
+export function useRefundThermalQuery(documentId: string | null | undefined) {
+  return useQuery({
+    queryKey: [...queryKeys.sell.all, "refund-thermal", documentId],
+    queryFn: () => getRefundThermalRequest(documentId as string),
+    enabled: !!documentId,
     staleTime: 60 * 1000,
     retry: false,
   });
