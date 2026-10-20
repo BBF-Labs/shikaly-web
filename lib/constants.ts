@@ -194,7 +194,6 @@ export const PAYOUTS = {
   ROLES: ["owner", "business_administrator"] as readonly TMembershipRole[],
   /** How often the status is re-read while a submission waits for review. */
   REVIEW_POLL_MS: 5000,
-  MAX_DIRECTORS: 10,
   /** Largest document the upload takes, and the file types it accepts. */
   MAX_UPLOAD_BYTES: 5 * 1024 * 1024,
   UPLOAD_MIME_TYPES: ["image/jpeg", "image/png", "application/pdf"],
@@ -202,11 +201,5 @@ export const PAYOUTS = {
     { value: "sole_proprietorship", label: "Sole proprietorship", hint: "A registered business name" },
     { value: "partnership", label: "Partnership", hint: "Two or more partners" },
     { value: "company", label: "Limited company", hint: "Limited by shares or guarantee" },
-  ],
-  DIRECTOR_ROLES: [
-    { value: "owner", label: "Owner" },
-    { value: "director", label: "Director" },
-    { value: "partner", label: "Partner" },
-    { value: "shareholder", label: "Shareholder" },
   ],
 } as const;

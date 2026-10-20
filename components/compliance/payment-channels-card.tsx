@@ -17,7 +17,7 @@ const CHANNELS: { id: TPaymentChannel; label: string; description: string; icon:
   {
     id: "card",
     label: "Card payments",
-    description: "Visa and Mastercard through Paystack.",
+    description: "Visa and Mastercard.",
     icon: CreditCard,
   },
   {

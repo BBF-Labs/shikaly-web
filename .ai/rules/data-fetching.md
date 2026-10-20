@@ -827,6 +827,23 @@ unit-tested logic (channel names, payload parsing, toast and cache mapping, the 
 - **Bell on the till:** `SellTopBar` receives the feed as props from the POS page, which enables
   `useNotificationFeed` only once the till gates have opened, so nothing renders or fetches before them.
 
+## Audit log, compliance status and notification preferences
+
+- **The audit log is a page, not a list.** `listAuditLogsRequest` returns `unwrapPage` (rows plus `total` and
+  `pageCount`); dropping `meta` the way `unwrapArray` does breaks pagination. Filters (`category`, `from_date`,
+  `to_date`, `page`, `per_page`) are built by `buildAuditFilterParams` (`lib/audit.ts`). The log shows the backend's
+  readable fields (`summary`, `actor_name`, `target_label`); the helpers fall back to humanised action and role,
+  never to ids, and `buildAuditDiff` hides id-like keys and uuid values.
+- **The compliance API keeps its own status enum.** `normalizeComplianceStatus` (`lib/compliance-status.ts`) maps
+  `verified`/`in_review`/`rejected` to `approved`/`under_review`/`needs_changes`, for the record's `status` and every
+  `timeline` event. Add new backend statuses there, not in components. There are no directors anywhere (web or
+  backend); components show human wording only, never enum values or ids.
+- **Notification preference rows come from the API** (`label`, `description`, `allowed_channels`, `default_channels`,
+  `channels`, optional `options`). `buildPreferenceRows` shows only allowed channels, marks SMS and email as opt-in
+  when they are not a default, and falls back to all channels against a backend that doesn't send the new fields.
+  A minimum-amount control appears only for rows whose `options` carries `min_amount_minor`. The SMS meter reads
+  `GET /v1/notifications/usage` through `summarizeSmsUsage`; saves go through the existing update mutation.
+
 ## Related
 
 - `architecture.md` — directory layout, why `hooks`/`lib`/`services` stay flat.

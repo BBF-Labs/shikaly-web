@@ -1,17 +1,25 @@
 import type {
   IApiEnvelope,
+  IAuditCategory,
   IAuditChainVerification,
   IAuditEntry,
   IAuditExportResponse,
   IAuditLogsFilter,
+  IPage,
 } from "@/interface";
-import { AUDIT_ENDPOINTS, unwrapArray } from "@/lib";
+import { AUDIT_ENDPOINTS, unwrapArray, unwrapPage } from "@/lib";
 import Axios from "@/utils/axios";
 
 /** `GET /v1/audit/logs` — retrieves paginated append-only audit trail logs. */
-export async function listAuditLogsRequest(params?: IAuditLogsFilter): Promise<IAuditEntry[]> {
+export async function listAuditLogsRequest(params?: IAuditLogsFilter): Promise<IPage<IAuditEntry>> {
   const res = await Axios.get<IApiEnvelope<IAuditEntry[]>>(AUDIT_ENDPOINTS.logs, { params });
-  return unwrapArray(res.data);
+  return unwrapPage<IAuditEntry>(res.data);
+}
+
+/** `GET /v1/audit/categories` — the filterable audit categories with display labels. */
+export async function listAuditCategoriesRequest(): Promise<IAuditCategory[]> {
+  const res = await Axios.get<IApiEnvelope<IAuditCategory[]>>(AUDIT_ENDPOINTS.categories);
+  return unwrapArray<IAuditCategory>(res.data);
 }
 
 /** `GET /v1/audit/logs/{id}` — retrieves an individual audit entry with state snapshots and hash. */

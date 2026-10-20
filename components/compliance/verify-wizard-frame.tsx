@@ -87,7 +87,7 @@ export function VerifyWizardFrame({
           {children}
           <p className="flex items-center justify-center gap-2 text-xs text-stone lg:justify-start">
             <ShieldCheck className="size-4 text-mint-ink" aria-hidden="true" />
-            Encrypted and seen only by Shikaly&apos;s compliance team and Paystack.
+            Kept private. Only you and the Shikaly team reviewing your business can see these details.
           </p>
         </div>
       </div>

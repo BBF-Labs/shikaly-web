@@ -5,7 +5,6 @@ import {
   Check,
   Clock,
   FileText,
-  IdCard,
   Landmark,
   PencilLine,
   Save,
@@ -20,16 +19,15 @@ import { EASINGS, FADE_UP, STAGGER_CONTAINER } from "@/lib";
 import { cn, formatDate } from "@/lib/utils";
 
 import { COMPLIANCE_STYLES } from "./compliance-styles";
-import { COMPLIANCE_SECTIONS, VERIFY_STEP_COPY } from "./compliance-steps";
+import { COMPLIANCE_SECTIONS, reviewNoteSectionLabel, VERIFY_STEP_COPY } from "./compliance-steps";
 import { PaymentChannelsCard } from "./payment-channels-card";
 import { SettlementAccountSummary } from "./settlement-account-summary";
 import { VerificationStatusBadge } from "./verification-status-badge";
 import { VerificationTimeline } from "./verification-timeline";
 
 const REQUIREMENTS: { label: string; icon: LucideIcon }[] = [
-  { label: "Registrar-General (RGD) registration number and certificate", icon: FileText },
-  { label: "GRA Taxpayer Identification Number (TIN)", icon: Landmark },
-  { label: "Ghana Card (front and back) for each director or owner", icon: IdCard },
+  { label: "Your business registration number and certificate", icon: FileText },
+  { label: "Your tax ID (TIN)", icon: Landmark },
   { label: "The bank account or MoMo wallet to be paid into", icon: Users },
 ];
 
@@ -67,7 +65,7 @@ export function PayoutsOverview({ compliance, onVerify, onChangeAccount }: Payou
         </div>
         <p className="max-w-2xl text-sm leading-relaxed text-stone sm:text-base">
           Selling never waits on this. Cash and manual MoMo work from day one; verifying your business
-          switches on Paystack card and MoMo collections with automatic settlement.
+          switches on card and MoMo payments, paid straight into your account.
         </p>
       </motion.div>
 
@@ -90,7 +88,7 @@ export function PayoutsOverview({ compliance, onVerify, onChangeAccount }: Payou
             {approved ? (
               <p className="mt-2 text-sm leading-relaxed text-stone">
                 {compliance.decided_at ? `Approved on ${formatDate(compliance.decided_at)}. ` : ""}
-                We&apos;ll ask you to check your details again if the registries tell us something changed.
+                We&apos;ll ask you to check your details again if something changes.
               </p>
             ) : (
               <ul className="mt-4 flex flex-col gap-2">
@@ -108,9 +106,8 @@ export function PayoutsOverview({ compliance, onVerify, onChangeAccount }: Payou
                 Why we ask
               </p>
               <p className="mt-1 text-xs leading-relaxed text-stone">
-                Paystack and the Bank of Ghana need to know who receives card and MoMo settlements. We use
-                these details only to verify your business, and only the owner and business admins can see
-                them.
+                We need to know who receives your card and MoMo takings. We use these details only to
+                verify your business, and only the owner and business admins can see them.
               </p>
             </div>
           </section>
@@ -183,7 +180,7 @@ function StatusHero({ compliance, onVerify, onChangeAccount }: PayoutsOverviewPr
               >
                 <PencilLine className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <span>
-                  <span className="font-semibold">{VERIFY_STEP_COPY[note.step]?.label ?? note.step}: </span>
+                  <span className="font-semibold">{reviewNoteSectionLabel(note) ? `${reviewNoteSectionLabel(note)}: ` : ""}</span>
                   {note.message}
                 </span>
               </li>

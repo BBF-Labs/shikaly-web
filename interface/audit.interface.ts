@@ -21,9 +21,30 @@ export interface IAuditEntry {
   hash: string;
   server_time: string;
   device_time: string | null;
+  summary?: string | null;
+  category?: string | null;
+  actor_name?: string | null;
+  target_label?: string | null;
+  action_label?: string | null;
+  branch_name?: string | null;
+  device_name?: string | null;
+  request_id?: string | null;
+}
+
+export interface IAuditCategory {
+  code: string;
+  label: string;
+}
+
+export interface IAuditDiffRow {
+  key: string;
+  label: string;
+  before: string;
+  after: string;
 }
 
 export interface IAuditLogsFilter {
+  category?: string;
   actor_user_id?: string;
   action?: string;
   target_type?: string;

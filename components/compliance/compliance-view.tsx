@@ -5,26 +5,23 @@ import {
   ArrowRight,
   Building2,
   Check,
-  CheckCircle2,
   Clock,
   FileCheck,
   FileText,
-  IdCard,
   Landmark,
   PencilLine,
   ShieldAlert,
   ShieldCheck,
-  Users,
 } from "lucide-react";
 
 import { Eyebrow } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import type { IComplianceStatus, IDirector } from "@/interface";
+import type { IComplianceStatus } from "@/interface";
 import { EASINGS, FADE_UP, STAGGER_CONTAINER } from "@/lib";
 import { cn, formatDate } from "@/lib/utils";
 
-import { COMPLIANCE_SECTIONS, VERIFY_STEP_COPY } from "./compliance-steps";
+import { COMPLIANCE_SECTIONS, reviewNoteSectionLabel } from "./compliance-steps";
 import { VerificationTimeline } from "./verification-timeline";
 
 export interface ComplianceViewProps {
@@ -97,8 +94,8 @@ export function ComplianceView({ compliance, onVerify }: ComplianceViewProps) {
           </div>
         </div>
         <p className="max-w-2xl text-sm leading-relaxed text-stone dark:text-muted-foreground sm:text-base">
-          Official statutory registration with the Registrar-General&apos;s Department (ORC), Ghana
-          Revenue Authority (GRA) tax identification, and director Ghana Card verification.
+          Confirm your business registration and tax details so we can switch on card and mobile money
+          payments for you.
         </p>
       </motion.div>
 
@@ -107,84 +104,40 @@ export function ComplianceView({ compliance, onVerify }: ComplianceViewProps) {
         <ComplianceHero compliance={compliance} onVerify={onVerify} />
       </motion.div>
 
-      {/* Main 3 Pillars Grid: Entity Registration, Tax, and Directors */}
+      {/* Registration and tax details */}
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Pillar 1: Registrar-General (ORC) */}
         <motion.div variants={item}>
           <EntityRegistrationCard compliance={compliance} onVerify={onVerify} />
         </motion.div>
 
-        {/* Pillar 2: Ghana Revenue Authority (GRA) */}
         <motion.div variants={item}>
           <TaxIdentityCard compliance={compliance} onVerify={onVerify} />
         </motion.div>
       </div>
 
-      {/* Pillar 3: Directors & Beneficial Owners */}
+      {/* Verification history */}
       <motion.div variants={item}>
-        <DirectorsKycCard directors={compliance.directors} onVerify={onVerify} />
-      </motion.div>
-
-      {/* Bottom Section: Audit Trail & Legal Note */}
-      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <motion.div variants={item}>
-          <Card variant="interactive" className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <Eyebrow className="text-stone dark:text-muted-foreground">Audit Trail</Eyebrow>
-                <h2 className="font-heading text-lg font-bold text-charcoal dark:text-foreground mt-1">
-                  Verification History
-                </h2>
-              </div>
-              {compliance.decided_at && (
-                <span className="text-xs text-stone dark:text-muted-foreground">
-                  Last verified: {formatDate(compliance.decided_at)}
-                </span>
-              )}
-            </div>
-            <VerificationTimeline
-              status={compliance.status}
-              events={compliance.timeline ?? []}
-              className="mt-2"
-            />
-          </Card>
-        </motion.div>
-
-        <motion.div variants={item}>
-          <Card variant="interactive" className="bg-sand/40 p-6 dark:bg-muted/20 flex flex-col justify-between h-full">
+        <Card variant="interactive" className="p-6">
+          <div className="flex items-center justify-between mb-4">
             <div>
-              <div className="flex items-center gap-2 text-charcoal dark:text-foreground font-bold text-sm">
-                <ShieldCheck className="size-4 text-emerald-700 dark:text-emerald-400" />
-                Statutory Compliance
-              </div>
-              <p className="mt-2 text-xs leading-relaxed text-stone dark:text-muted-foreground">
-                In compliance with the Companies Act, 2019 (Act 992) and the Bank of Ghana Payment Systems
-                and Services Act, 2019 (Act 987), Shikaly maintains verified records for all commercial
-                merchants.
-              </p>
-              <div className="mt-4 space-y-2 border-t border-stone/15 pt-3 dark:border-border">
-                <div className="flex items-center justify-between text-xs text-stone dark:text-muted-foreground">
-                  <span>Data Protection</span>
-                  <span className="font-semibold text-charcoal dark:text-foreground">Encrypted (AES-256)</span>
-                </div>
-                <div className="flex items-center justify-between text-xs text-stone dark:text-muted-foreground">
-                  <span>Registry Checks</span>
-                  <span className="font-semibold text-charcoal dark:text-foreground">ORC &amp; GRA Validated</span>
-                </div>
-                <div className="flex items-center justify-between text-xs text-stone dark:text-muted-foreground">
-                  <span>Authorized Access</span>
-                  <span className="font-semibold text-charcoal dark:text-foreground">Owners &amp; Admins Only</span>
-                </div>
-              </div>
+              <Eyebrow className="text-stone dark:text-muted-foreground">Verification history</Eyebrow>
+              <h2 className="font-heading text-lg font-bold text-charcoal dark:text-foreground mt-1">
+                Where things stand
+              </h2>
             </div>
-
-            <div className="mt-5 pt-3 border-t border-stone/15 dark:border-border flex items-center justify-between text-[11px] text-stone dark:text-muted-foreground">
-              <span>Republic of Ghana</span>
-              <span className="font-mono">GRA &amp; ORC Standard</span>
-            </div>
-          </Card>
-        </motion.div>
-      </div>
+            {compliance.decided_at && (
+              <span className="text-xs text-stone dark:text-muted-foreground">
+                Last verified: {formatDate(compliance.decided_at)}
+              </span>
+            )}
+          </div>
+          <VerificationTimeline
+            status={compliance.status}
+            events={compliance.timeline ?? []}
+            className="mt-2"
+          />
+        </Card>
+      </motion.div>
     </motion.div>
   );
 }
@@ -204,17 +157,16 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
             <div className="space-y-1.5">
               <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 border border-emerald-400/30 px-3 py-1 text-xs font-semibold text-emerald-300">
                 <ShieldCheck className="size-3.5" />
-                Verified Entity
+                Verified
               </div>
               <h2
                 id="compliance-hero-title"
                 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-white"
               >
-                Business Legal Entity Verified &amp; In Good Standing
+                Your business is verified
               </h2>
               <p className="max-w-2xl text-sm leading-relaxed text-emerald-100/85">
-                All statutory requirements with the Registrar-General&apos;s Department and Ghana Revenue
-                Authority are certified.
+                We have checked your registration and tax details.
                 {compliance.decided_at ? ` Verified on ${formatDate(compliance.decided_at)}.` : ""}
               </p>
             </div>
@@ -246,16 +198,15 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
               <ShieldAlert className="size-5 text-red-600 dark:text-red-400" />
             </div>
             <div className="flex-1 min-w-0">
-              <Eyebrow className="text-red-600 dark:text-red-400">Action Required</Eyebrow>
+              <Eyebrow className="text-red-600 dark:text-red-400">Action needed</Eyebrow>
               <h2
                 id="compliance-hero-title"
                 className="font-heading text-xl font-bold text-charcoal dark:text-foreground mt-1"
               >
-                Updates required on your compliance submission
+                A few details need your attention
               </h2>
               <p className="mt-1 text-sm text-stone dark:text-muted-foreground">
-                Our compliance desk identified items requiring your review. Correct these details and
-                resubmit for validation.
+                We reviewed your details and need a few things fixed. Update them and send them back to us.
               </p>
 
               <ul className="mt-4 space-y-2">
@@ -267,8 +218,8 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
                     <PencilLine className="size-4 shrink-0 text-red-600 dark:text-red-400 mt-0.5" />
                     <div>
                       <span className="font-bold">
-                        {VERIFY_STEP_COPY[note.step]?.label ?? note.step}
-                        {note.field ? ` (${note.field})` : ""}:
+                        {reviewNoteSectionLabel(note)}
+                        {reviewNoteSectionLabel(note) ? ":" : ""}
                       </span>{" "}
                       {note.message}
                     </div>
@@ -305,17 +256,16 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
               <Clock className="size-5 text-amber-700 dark:text-amber-400" />
             </div>
             <div className="flex-1 min-w-0">
-              <Eyebrow className="text-amber-700 dark:text-amber-400">Compliance Audit In Progress</Eyebrow>
+              <Eyebrow className="text-amber-700 dark:text-amber-400">Review in progress</Eyebrow>
               <h2
                 id="compliance-hero-title"
                 className="font-heading text-xl font-bold text-charcoal dark:text-foreground mt-1"
               >
-                Verification details under review
+                We are checking your details
               </h2>
               <p className="mt-1 text-sm text-stone dark:text-muted-foreground leading-relaxed">
-                Your legal entity documents, GRA TIN, and director Ghana Cards have been submitted and are
-                being validated with the national registries. Reviews typically conclude in 1-2 business
-                days.
+                Your registration certificate and tax details have been sent to us. Reviews usually take
+                1-2 business days.
               </p>
               {compliance.submitted_at && (
                 <p className="mt-2 text-xs font-semibold text-charcoal dark:text-foreground">
@@ -339,12 +289,12 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
         >
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <div>
-              <Eyebrow className="text-ember">Filing In Progress</Eyebrow>
+              <Eyebrow className="text-ember">In progress</Eyebrow>
               <h2
                 id="compliance-hero-title"
                 className="font-heading text-xl font-bold text-charcoal dark:text-foreground mt-1"
               >
-                Complete your statutory verification
+                Finish verifying your business
               </h2>
             </div>
             <p className="text-sm font-semibold text-stone dark:text-muted-foreground">
@@ -354,7 +304,7 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
 
           <div
             role="progressbar"
-            aria-label="Filing progress"
+            aria-label="Verification progress"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent}
@@ -393,16 +343,16 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
           aria-labelledby="compliance-hero-title"
           className="rounded-[1.75rem] p-6 sm:p-7"
         >
-          <Eyebrow className="text-ember">Statutory Identity</Eyebrow>
+          <Eyebrow className="text-ember">Get verified</Eyebrow>
           <h2
             id="compliance-hero-title"
             className="font-heading text-xl sm:text-2xl font-bold text-charcoal dark:text-foreground mt-1"
           >
-            Verify your business with national registries
+            Verify your business to take card and mobile money payments
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-stone dark:text-muted-foreground">
-            Complete your statutory filing by uploading your Registrar-General registration certificate,
-            GRA Taxpayer Identification Number (TIN), and director Ghana Cards.
+            Upload your business registration certificate and enter your tax ID (TIN). We use these
+            details to switch on card and mobile money payments.
           </p>
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -415,7 +365,7 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </button>
             <span className="text-xs text-stone dark:text-muted-foreground">
-              Takes approx. 8-10 minutes
+              Takes about 10 minutes
             </span>
           </div>
         </Card>
@@ -435,11 +385,11 @@ function EntityRegistrationCard({
 
   const typeLabel =
     reg?.registration_type === "company"
-      ? "Limited Liability Company (LLC)"
+      ? "Company"
       : reg?.registration_type === "sole_proprietorship"
         ? "Sole Proprietorship"
         : reg?.registration_type === "partnership"
-          ? "General Partnership"
+          ? "Partnership"
           : "Not specified";
 
   return (
@@ -452,10 +402,10 @@ function EntityRegistrationCard({
             </div>
             <div>
               <h2 className="font-heading text-base font-bold text-charcoal dark:text-foreground">
-                Registrar-General (ORC)
+                Business registration
               </h2>
               <span className="text-xs text-stone dark:text-muted-foreground">
-                Corporate Registration &amp; Incorporation
+                How your business is registered
               </span>
             </div>
           </div>
@@ -470,7 +420,7 @@ function EntityRegistrationCard({
             {isComplete ? (
               <>
                 <Check className="size-3" strokeWidth={3} />
-                Filing on record
+                Received
               </>
             ) : (
               "Pending"
@@ -481,7 +431,7 @@ function EntityRegistrationCard({
         <div className="space-y-3.5 pt-2 border-t border-stone/10 dark:border-border">
           <div>
             <label className="text-[11px] font-bold uppercase tracking-wider text-stone dark:text-muted-foreground block">
-              Registration Number
+              Registration number
             </label>
             <div className="mt-1 font-mono text-sm font-bold text-charcoal dark:text-foreground">
               {reg?.registration_number ? (
@@ -496,7 +446,7 @@ function EntityRegistrationCard({
 
           <div>
             <label className="text-[11px] font-bold uppercase tracking-wider text-stone dark:text-muted-foreground block">
-              Entity Legal Structure
+              Type of business
             </label>
             <div className="mt-1 text-sm font-medium text-charcoal dark:text-foreground">
               {typeLabel}
@@ -505,18 +455,18 @@ function EntityRegistrationCard({
 
           <div>
             <label className="text-[11px] font-bold uppercase tracking-wider text-stone dark:text-muted-foreground block">
-              Registration Certificate
+              Registration certificate
             </label>
             <div className="mt-1">
               {reg?.certificate_document_id ? (
                 <div className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
                   <FileCheck className="size-3.5" />
-                  Certificate Document Uploaded
+                  Certificate uploaded
                 </div>
               ) : (
                 <div className="inline-flex items-center gap-1.5 rounded-lg bg-sand/60 px-2.5 py-1 text-xs font-medium text-stone dark:bg-muted/40 dark:text-muted-foreground">
                   <FileText className="size-3.5" />
-                  Certificate Document Required
+                  Certificate needed
                 </div>
               )}
             </div>
@@ -530,7 +480,7 @@ function EntityRegistrationCard({
           onClick={onVerify}
           className="text-xs font-bold text-forest dark:text-emerald-400 hover:underline flex items-center gap-1"
         >
-          {isComplete ? "Edit registration details" : "Provide RGD details"} &rarr;
+          {isComplete ? "Edit registration details" : "Add registration details"} &rarr;
         </button>
       </div>
     </Card>
@@ -557,10 +507,10 @@ function TaxIdentityCard({
             </div>
             <div>
               <h2 className="font-heading text-base font-bold text-charcoal dark:text-foreground">
-                Ghana Revenue Authority
+                Tax details
               </h2>
               <span className="text-xs text-stone dark:text-muted-foreground">
-                Tax Identification &amp; Standing
+                Your tax ID and VAT
               </span>
             </div>
           </div>
@@ -575,7 +525,7 @@ function TaxIdentityCard({
             {isComplete ? (
               <>
                 <Check className="size-3" strokeWidth={3} />
-                Tax Record Validated
+                Received
               </>
             ) : (
               "Pending"
@@ -586,7 +536,7 @@ function TaxIdentityCard({
         <div className="space-y-3.5 pt-2 border-t border-stone/10 dark:border-border">
           <div>
             <label className="text-[11px] font-bold uppercase tracking-wider text-stone dark:text-muted-foreground block">
-              Taxpayer Identification Number (TIN)
+              Tax ID (TIN)
             </label>
             <div className="mt-1 font-mono text-sm font-bold text-charcoal dark:text-foreground">
               {tax?.tin ? (
@@ -601,13 +551,13 @@ function TaxIdentityCard({
 
           <div>
             <label className="text-[11px] font-bold uppercase tracking-wider text-stone dark:text-muted-foreground block">
-              Value Added Tax (VAT) Status
+              VAT
             </label>
             <div className="mt-1 text-sm font-medium text-charcoal dark:text-foreground">
               {tax?.vat_registered ? (
                 <div className="flex items-center gap-2">
                   <span className="inline-block size-2 rounded-full bg-emerald-500" />
-                  <span>VAT Registered</span>
+                  <span>Registered for VAT</span>
                   {tax.vat_number && (
                     <span className="font-mono text-xs text-stone dark:text-muted-foreground">
                       ({tax.vat_number})
@@ -616,20 +566,12 @@ function TaxIdentityCard({
                 </div>
               ) : (
                 <span className="text-stone dark:text-muted-foreground text-xs">
-                  Not registered for VAT (Standard statutory exemption)
+                  Not registered for VAT
                 </span>
               )}
             </div>
           </div>
 
-          <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-stone dark:text-muted-foreground block">
-              Statutory Tax Compliance
-            </label>
-            <div className="mt-1 text-xs text-stone dark:text-muted-foreground leading-relaxed">
-              Standard GRA withholding tax &amp; levy reporting active for Ghanaian retail operations.
-            </div>
-          </div>
         </div>
       </div>
 
@@ -641,123 +583,10 @@ function TaxIdentityCard({
           onClick={onVerify}
           className="gap-1.5"
         >
-          <span>{isComplete ? "Update tax information" : "Provide GRA TIN"}</span>
+          <span>{isComplete ? "Update tax details" : "Add tax details"}</span>
           <ArrowRight className="size-3.5" aria-hidden="true" />
         </Button>
       </div>
-    </Card>
-  );
-}
-
-function DirectorsKycCard({
-  directors,
-  onVerify,
-}: {
-  directors: IDirector[];
-  onVerify: () => void;
-}) {
-  return (
-    <Card variant="interactive" className="p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <div className="flex items-center gap-2.5">
-          <div className="size-9 rounded-xl bg-forest/10 text-forest flex items-center justify-center dark:bg-emerald-950/60 dark:text-emerald-400">
-            <IdCard className="size-5" />
-          </div>
-          <div>
-            <h2 className="font-heading text-lg font-bold text-charcoal dark:text-foreground">
-              Directors &amp; Beneficial Owners
-            </h2>
-            <span className="text-xs text-stone dark:text-muted-foreground">
-              National Identification Authority (Ghana Card KYC)
-            </span>
-          </div>
-        </div>
-
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onVerify}
-          className="gap-1.5"
-        >
-          <span>Manage directors</span>
-          <ArrowRight className="size-3.5" aria-hidden="true" />
-        </Button>
-      </div>
-
-      {directors.length === 0 ? (
-        <div className="rounded-xl border-2 border-dashed border-stone/20 p-8 text-center flex flex-col items-center">
-          <Users className="size-8 text-stone/60 dark:text-muted-foreground mb-2" />
-          <p className="text-sm font-semibold text-charcoal dark:text-foreground">
-            No director or owner records uploaded
-          </p>
-          <p className="text-xs text-stone dark:text-muted-foreground max-w-md mt-1 mb-4">
-            Ghanaian banking regulation requires the verified Ghana Card (front and back) of at least one
-            registered business director or sole proprietor.
-          </p>
-          <Button
-            type="button"
-            variant="forest"
-            size="sm"
-            onClick={onVerify}
-            className="gap-1.5"
-          >
-            <span>Add director Ghana Card</span>
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </Button>
-        </div>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {directors.map((director) => (
-            <Card
-              key={director.id}
-              variant="interactive"
-              className="bg-sand/20 p-4 dark:bg-muted/30 flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="font-bold text-sm text-charcoal dark:text-foreground truncate">
-                      {director.full_name}
-                    </p>
-                    <p className="text-xs text-stone dark:text-muted-foreground capitalize">
-                      {director.role} • {director.ownership_percent}% equity
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 p-1">
-                    <CheckCircle2 className="size-3.5" />
-                  </span>
-                </div>
-
-                <div className="mt-3.5 space-y-1.5 text-xs">
-                  <div className="flex items-center justify-between text-stone dark:text-muted-foreground">
-                    <span>Ghana Card</span>
-                    <span className="font-mono font-semibold text-charcoal dark:text-foreground">
-                      {director.ghana_card_number}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between text-stone dark:text-muted-foreground">
-                    <span>Phone</span>
-                    <span className="font-mono text-charcoal dark:text-foreground">
-                      {director.phone}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-stone/10 dark:border-border flex items-center justify-between text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
-                <span className="inline-flex items-center gap-1">
-                  <Check className="size-3" strokeWidth={3} /> Front ID
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <Check className="size-3" strokeWidth={3} /> Back ID
-                </span>
-              </div>
-            </Card>
-          ))}
-        </div>
-      )}
     </Card>
   );
 }

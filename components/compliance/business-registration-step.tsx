@@ -52,7 +52,7 @@ export interface BusinessRegistrationStepProps {
   focusHeading?: boolean;
 }
 
-/** Step 1: how the business is registered with the Registrar-General, and the certificate. */
+/** Step 1: how the business is registered, and the certificate. */
 export function BusinessRegistrationStep({
   initial,
   documents,
@@ -105,9 +105,9 @@ export function BusinessRegistrationStep({
 
   return (
     <VerifyStepCard
-      eyebrow="Step 1 of 5"
+      eyebrow="Step 1 of 4"
       title="Business registration"
-      description="As it appears on your Registrar-General (ORC) certificate."
+      description="As it appears on your business registration certificate."
       notes={notes.filter((note) => note.step === "business_registration")}
       focusHeading={focusHeading}
     >

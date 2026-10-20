@@ -3,7 +3,8 @@ import type {
   IListNotificationsParams,
   INotification,
   INotificationPreference,
-  IUpdatePreferencesRequest,
+  INotificationUsage,
+  IUpdateNotificationPreferencesRequest,
 } from "@/interface";
 import { NOTIFICATION_ENDPOINTS, unwrapArray } from "@/lib";
 import Axios from "@/utils/axios";
@@ -35,7 +36,12 @@ export async function getNotificationPreferencesRequest(): Promise<INotification
   return unwrapArray<INotificationPreference>(res.data, "preferences");
 }
 
-export async function updateNotificationPreferencesRequest(data: IUpdatePreferencesRequest): Promise<unknown> {
+export async function updateNotificationPreferencesRequest(data: IUpdateNotificationPreferencesRequest): Promise<unknown> {
   const res = await Axios.put<IApiEnvelope<unknown>>(NOTIFICATION_ENDPOINTS.preferences, data);
+  return res.data.data;
+}
+
+export async function getNotificationUsageRequest(): Promise<INotificationUsage> {
+  const res = await Axios.get<IApiEnvelope<INotificationUsage>>(NOTIFICATION_ENDPOINTS.usage);
   return res.data.data;
 }

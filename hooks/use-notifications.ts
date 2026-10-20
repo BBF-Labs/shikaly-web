@@ -8,12 +8,14 @@ import type {
   IListNotificationsParams,
   INotification,
   INotificationItem,
-  IUpdatePreferencesRequest,
+  INotificationUsage,
+  IUpdateNotificationPreferencesRequest,
 } from "@/interface";
 import { notificationPollInterval, queryKeys, toNotificationItem } from "@/lib";
 import { formatTime } from "@/lib/utils";
 import {
   getNotificationPreferencesRequest,
+  getNotificationUsageRequest,
   getUnreadNotificationsCountRequest,
   listNotificationsRequest,
   readAllNotificationsRequest,
@@ -66,10 +68,18 @@ export function useNotificationPreferencesQuery() {
   });
 }
 
+export function useNotificationUsageQuery(enabled = true) {
+  return useQuery<INotificationUsage>({
+    queryKey: queryKeys.notifications.usage(),
+    queryFn: () => getNotificationUsageRequest(),
+    enabled,
+  });
+}
+
 export function useUpdateNotificationPreferencesMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: IUpdatePreferencesRequest) => updateNotificationPreferencesRequest(data),
+    mutationFn: (data: IUpdateNotificationPreferencesRequest) => updateNotificationPreferencesRequest(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.notifications.preferences() });
     },

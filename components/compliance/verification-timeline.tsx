@@ -40,8 +40,8 @@ function buildStages(status: TVerificationStatus, events: IVerificationEvent[]):
         }
       : {
           key: "outcome",
-          title: "Payouts switched on",
-          description: approved?.note ?? "Card and automated MoMo go live, settled to your account.",
+          title: "Payments switched on",
+          description: approved?.note ?? "Card and MoMo payments go live, paid into your account.",
           state: status === "approved" ? "done" : "upcoming",
           at: approved?.at ?? null,
         };
@@ -50,14 +50,14 @@ function buildStages(status: TVerificationStatus, events: IVerificationEvent[]):
     {
       key: "submitted",
       title: "Details sent",
-      description: submitted?.note ?? "Your registration, tax, directors and account details.",
+      description: submitted?.note ?? "Your registration, tax and account details.",
       state: submitted ? "done" : "current",
       at: submitted?.at ?? null,
     },
     {
       key: "review",
-      title: "Reviewed by our compliance team",
-      description: review?.note ?? "We check your documents with the registries. Usually 1-2 business days.",
+      title: "We check your details",
+      description: review?.note ?? "We look over your documents. Usually 1-2 business days.",
       state: review
         ? status === "under_review"
           ? "current"

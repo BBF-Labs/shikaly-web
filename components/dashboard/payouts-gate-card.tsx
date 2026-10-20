@@ -1,14 +1,12 @@
-import { CreditCard, FileText, IdCard, Landmark, ShieldCheck, Users, type LucideIcon } from "lucide-react";
+import { CreditCard, FileText, Landmark, ShieldCheck, type LucideIcon } from "lucide-react";
 
 import { Eyebrow } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const REQUIREMENTS: { label: string; icon: LucideIcon }[] = [
-  { label: "Registrar-General (RGD) business registration number", icon: FileText },
-  { label: "GRA Taxpayer Identification Number (TIN)", icon: Landmark },
-  { label: "Ghana Card for each director", icon: IdCard },
-  { label: "Directors' names and phone numbers", icon: Users },
+  { label: "Your business registration number", icon: FileText },
+  { label: "Your tax ID (TIN)", icon: Landmark },
 ];
 
 export interface PayoutsGateCardProps {
@@ -42,7 +40,7 @@ export function PayoutsGateCard({ onStartVerification, className }: PayoutsGateC
       </div>
 
       <p className="mt-2 text-sm leading-relaxed text-charcoal/80">
-        Verify your business once to take card and MoMo payments automatically through Paystack, with
+        Verify your business once to take card and MoMo payments automatically, with
         your money settled straight into your bank account. You don&apos;t need this to start selling.
       </p>
 

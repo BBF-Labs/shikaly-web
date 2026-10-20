@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { SettingsView, type TSettingsTab } from "@/components/dashboard";
 import {
+  useAuditCategoriesQuery,
   useAuditExportMutation,
   useAuditLogsQuery,
   useAuditVerifyMutation,
@@ -14,6 +15,7 @@ import { useBillingActions } from "@/hooks/use-billing-actions";
 import { useStockLocationsQuery } from "@/hooks/use-inventory";
 import {
   useNotificationPreferencesQuery,
+  useNotificationUsageQuery,
   useUpdateNotificationPreferencesMutation,
 } from "@/hooks/use-notifications";
 import {
@@ -24,8 +26,17 @@ import { useStaffListQuery } from "@/hooks/use-staff";
 import { useRevokeSyncDeviceMutation, useSyncDevicesQuery } from "@/hooks/use-sync";
 import { useBusinessTypesQuery, useTaxCodesQuery } from "@/hooks/use-reference";
 import { useBranchesQuery, useBusinessesQuery, useUpdateBusinessMutation } from "@/hooks/use-tenancy";
-import type { IBusinessSettings, IUpdatePreferencesRequest } from "@/interface";
-import { describeRequestError, formatDayISO, useScopeStore } from "@/lib";
+import type { IBusinessSettings, INotificationPreferenceUpdate } from "@/interface";
+import type { DateRangeValue } from "@/components/ui/date-picker";
+import {
+  AUDIT_ALL_CATEGORIES,
+  buildAuditFilterParams,
+  buildPreferenceRows,
+  describeRequestError,
+  formatDayISO,
+  summarizeSmsUsage,
+  useScopeStore,
+} from "@/lib";
 
 export default function SettingsPage() {
   const businessId = useScopeStore((state) => state.businessId);
@@ -40,7 +51,15 @@ export default function SettingsPage() {
   const taxCodes = useTaxCodesQuery(membership?.country_code ?? undefined);
 
   const auditVerifyQuery = useAuditVerifyQuery(!!businessId);
-  const auditLogsQuery = useAuditLogsQuery({ per_page: 25 }, !!businessId);
+  const [auditCategory, setAuditCategory] = useState(AUDIT_ALL_CATEGORIES);
+  const [auditRange, setAuditRange] = useState<DateRangeValue | undefined>(undefined);
+  const [auditPage, setAuditPage] = useState(1);
+  const auditParams = useMemo(
+    () => buildAuditFilterParams({ category: auditCategory, range: auditRange, page: auditPage }),
+    [auditCategory, auditRange, auditPage],
+  );
+  const auditLogsQuery = useAuditLogsQuery(auditParams, !!businessId);
+  const auditCategoriesQuery = useAuditCategoriesQuery(!!businessId);
   const auditVerifyMutation = useAuditVerifyMutation();
   const auditExportMutation = useAuditExportMutation();
 
@@ -52,7 +71,10 @@ export default function SettingsPage() {
   const revokeDeviceMutation = useRevokeSyncDeviceMutation();
 
   const notifPrefsQuery = useNotificationPreferencesQuery();
+  const notifUsageQuery = useNotificationUsageQuery();
   const updateNotifPrefsMutation = useUpdateNotificationPreferencesMutation();
+  const notificationRows = useMemo(() => buildPreferenceRows(notifPrefsQuery.data), [notifPrefsQuery.data]);
+  const smsUsage = useMemo(() => summarizeSmsUsage(notifUsageQuery.data), [notifUsageQuery.data]);
 
   const branchCount = branchesQuery.data?.length ?? membership?.branch_count ?? 1;
   const warehouseCount = locationsQuery.data?.filter((l) => l.kind === "warehouse").length ?? 0;
@@ -146,7 +168,26 @@ export default function SettingsPage() {
       taxCodes={taxCodes.data ?? []}
       onUpdateBusiness={(body) => updateBusinessMutation.mutateAsync({ businessId, body })}
       auditVerification={auditVerifyQuery.data ?? null}
-      auditLogs={auditLogsQuery.data ?? []}
+      auditLogs={auditLogsQuery.data?.items ?? []}
+      auditLog={{
+        entries: auditLogsQuery.data?.items ?? [],
+        categories: auditCategoriesQuery.data ?? [],
+        category: auditCategory,
+        range: auditRange,
+        page: auditPage,
+        pageCount: auditLogsQuery.data?.pageCount ?? 1,
+        total: auditLogsQuery.data?.total ?? 0,
+        isLoading: auditLogsQuery.isLoading,
+        onCategoryChange: (value) => {
+          setAuditCategory(value);
+          setAuditPage(1);
+        },
+        onRangeChange: (value) => {
+          setAuditRange(value);
+          setAuditPage(1);
+        },
+        onPageChange: setAuditPage,
+      }}
       isVerifyingAudit={auditVerifyMutation.isPending}
       isExportingAudit={auditExportMutation.isPending}
       onVerifyAudit={handleVerifyAudit}
@@ -161,14 +202,17 @@ export default function SettingsPage() {
         devices: { current: deviceCount, max: maxDevices },
         staff: { current: staffCount, max: maxStaff },
       }}
-      notificationPreferences={notifPrefsQuery.data}
-      onUpdateNotificationPreferences={async (data: IUpdatePreferencesRequest) => {
-        try {
-          await updateNotifPrefsMutation.mutateAsync(data);
-        } catch (error) {
-          toast.error(describeRequestError(error));
-          throw error;
-        }
+      notifications={{
+        rows: notificationRows,
+        smsUsage,
+        onSave: async (preferences: INotificationPreferenceUpdate[]) => {
+          try {
+            await updateNotifPrefsMutation.mutateAsync({ preferences });
+          } catch (error) {
+            toast.error(describeRequestError(error));
+            throw error;
+          }
+        },
       }}
     />
   );

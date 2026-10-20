@@ -34,7 +34,7 @@ export interface TaxStepProps {
   focusHeading?: boolean;
 }
 
-/** Step 2: the GRA TIN, and the VAT number when the business is VAT-registered. */
+/** Step 2: the TIN, and the VAT number when the business is VAT-registered. */
 export function TaxStep({ initial, notes = NO_NOTES, serverErrors, onBack, onSubmit, pending, focusHeading }: TaxStepProps) {
   const reduceMotion = useReducedMotion();
   const [intent, setIntent] = useState<TStepIntent>("next");
@@ -77,9 +77,9 @@ export function TaxStep({ initial, notes = NO_NOTES, serverErrors, onBack, onSub
 
   return (
     <VerifyStepCard
-      eyebrow="Step 2 of 5"
+      eyebrow="Step 2 of 4"
       title="Tax details"
-      description="Your Ghana Revenue Authority numbers. Sole proprietors can use their Ghana Card number as their TIN."
+      description="Your tax ID (TIN) and VAT number. Sole proprietors can use their Ghana Card number as their TIN."
       notes={notes.filter((note) => note.step === "tax")}
       focusHeading={focusHeading}
     >
@@ -121,7 +121,7 @@ export function TaxStep({ initial, notes = NO_NOTES, serverErrors, onBack, onSub
             })}
           </div>
           <p className="text-xs text-stone">
-            Businesses with yearly sales above the GRA threshold must register. You can add it later.
+            Businesses with yearly sales above the tax authority threshold must register. You can add it later.
           </p>
         </fieldset>
 
