@@ -48,7 +48,7 @@ export function useComplianceDocumentsQuery(businessId: string, enabled = true) 
   });
 }
 
-/** Saves the registration, tax or directors section of the draft. */
+/** Saves the registration or tax section of the draft. */
 export function useSaveComplianceProfileMutation(businessId: string) {
   const queryClient = useQueryClient();
   return useMutation({

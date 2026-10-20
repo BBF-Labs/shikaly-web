@@ -9,77 +9,9 @@ import type {
   ISettlementAccountRequest,
   ISubmitVerificationResponse,
   IUploadComplianceDocumentRequest,
-  TComplianceStep,
-  TPaymentChannel,
-  TVerificationStatus,
 } from "@/interface";
-import { COMPLIANCE_ENDPOINTS, PAYMENTS_ENDPOINTS, unwrapArray } from "@/lib";
+import { COMPLIANCE_ENDPOINTS, normalizeComplianceStatus, PAYMENTS_ENDPOINTS, unwrapArray } from "@/lib";
 import Axios from "@/utils/axios";
-
-const DEFAULT_CHANNELS: Record<TPaymentChannel, boolean> = {
-  cash: true,
-  manual_momo: true,
-  card: false,
-  automated_momo: false,
-  bank_settlement: false,
-};
-
-const DEFAULT_STEPS: Record<TComplianceStep, boolean> = {
-  business_registration: false,
-  tax: false,
-  directors: false,
-  settlement_account: false,
-};
-
-function normalizeComplianceStatus(
-  raw: (Partial<IComplianceStatus> & { can_accept_live_payments?: boolean }) | undefined,
-): IComplianceStatus {
-  if (!raw) {
-    return {
-      status: "not_started",
-      steps: DEFAULT_STEPS,
-      business_registration: null,
-      tax: null,
-      directors: [],
-      settlement_account: null,
-      channels: DEFAULT_CHANNELS,
-      review_notes: [],
-      timeline: [],
-      submitted_at: null,
-      decided_at: null,
-    };
-  }
-
-  const isApproved = raw.status === "approved" || (raw.status as string) === "verified";
-  const status: TVerificationStatus =
-    (raw.status as string) === "verified"
-      ? "approved"
-      : (raw.status ?? "not_started");
-
-  return {
-    status,
-    steps: {
-      ...DEFAULT_STEPS,
-      ...(raw.steps ?? {}),
-    },
-    business_registration: raw.business_registration ?? null,
-    tax: raw.tax ?? null,
-    directors: raw.directors ?? [],
-    settlement_account: raw.settlement_account ?? null,
-    channels: {
-      cash: true,
-      manual_momo: true,
-      card: isApproved || Boolean(raw.can_accept_live_payments || raw.channels?.card),
-      automated_momo: isApproved || Boolean(raw.can_accept_live_payments || raw.channels?.automated_momo),
-      bank_settlement: isApproved || Boolean(raw.can_accept_live_payments || raw.channels?.bank_settlement),
-      ...(raw.channels ?? {}),
-    },
-    review_notes: raw.review_notes ?? [],
-    timeline: raw.timeline ?? [],
-    submitted_at: raw.submitted_at ?? null,
-    decided_at: raw.decided_at ?? null,
-  };
-}
 
 /** `GET /v1/compliance/status` — the verification record of the business in scope. */
 export async function getComplianceStatusRequest(): Promise<IComplianceStatus> {
@@ -87,7 +19,7 @@ export async function getComplianceStatusRequest(): Promise<IComplianceStatus> {
   return normalizeComplianceStatus(res.data?.data);
 }
 
-/** `PUT /v1/compliance/profile` (planned) — saves registration, tax or directors to the draft. */
+/** `PUT /v1/compliance/profile` (planned) — saves registration or tax details to the draft. */
 export async function saveComplianceProfileRequest(
   body: IComplianceProfileRequest,
 ): Promise<IComplianceStatus> {
@@ -127,12 +59,10 @@ export async function getComplianceDocumentsRequest(): Promise<IComplianceDocume
 export async function uploadComplianceDocumentRequest({
   type,
   file,
-  director_id,
 }: IUploadComplianceDocumentRequest): Promise<IComplianceDocument> {
   const form = new FormData();
   form.append("type", type);
   form.append("file", file);
-  if (director_id) form.append("director_id", director_id);
   const res = await Axios.post<IApiEnvelope<IComplianceDocument>>(COMPLIANCE_ENDPOINTS.documents, form);
   return res.data.data;
 }
@@ -142,7 +72,7 @@ export async function submitComplianceReviewRequest(businessId?: string): Promis
   const res = await Axios.post<IApiEnvelope<IComplianceStatus>>(COMPLIANCE_ENDPOINTS.submit, {
     business_id: businessId ?? "",
   });
-  return res.data.data;
+  return normalizeComplianceStatus(res.data?.data);
 }
 
 /** `POST /v1/compliance/submit` — submits verification for a business. */

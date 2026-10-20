@@ -12,10 +12,6 @@ import { useComplianceStatusQuery } from "@/hooks/use-compliance";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import { describeRequestError, isForbiddenError, PAYOUTS, ROUTES, useScopeStore } from "@/lib";
 
-/**
- * Compliance & KYC Verification (§21.8, Journey 4).
- * Shows where business verification stands, uploaded documents, review notes, and registry filings.
- */
 export default function CompliancePage() {
   const router = useRouter();
   const businessId = useScopeStore((state) => state.businessId);

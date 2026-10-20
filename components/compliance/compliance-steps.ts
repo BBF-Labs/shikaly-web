@@ -7,9 +7,9 @@ export const NO_NOTES: IReviewNote[] = [];
 export type TStepIntent = "next" | "exit";
 
 /**
- * Field messages for one step from a 422's `field_errors` (keys like `tax.tin` or
- * `directors.0.phone`) and a reviewer's notes (`field: "tin"`), keyed by the backend's field path
- * within the step. The step maps them onto its own form fields.
+ * Field messages for one step from a 422's `field_errors` (keys like `tax.tin`) and a reviewer's
+ * notes (`field: "tin"`), keyed by the backend's field path within the step. The step maps them
+ * onto its own form fields.
  */
 export function stepFieldMessages(
   step: TComplianceStep,
@@ -28,25 +28,28 @@ export function stepFieldMessages(
   return messages;
 }
 
+/** The section a reviewer's note belongs to, in words, or "" when it isn't tied to one. */
+export function reviewNoteSectionLabel(note: IReviewNote): string {
+  return note.step ? VERIFY_STEP_COPY[note.step].label : "";
+}
+
 /** The wizard's steps in order: the four sections, then the review. Also the `?step=` values. */
 export const VERIFY_STEP_IDS = [
   "business_registration",
   "tax",
-  "directors",
   "settlement_account",
   "review",
 ] as const satisfies readonly (TComplianceStep | "review")[];
 
 export type TVerifyStep = (typeof VERIFY_STEP_IDS)[number];
 
-/** The four sections the owner fills in, in order. */
-export const COMPLIANCE_SECTIONS: TComplianceStep[] = ["business_registration", "tax", "directors", "settlement_account"];
+/** The three sections the owner fills in, in order. */
+export const COMPLIANCE_SECTIONS: TComplianceStep[] = ["business_registration", "tax", "settlement_account"];
 
 /** What each step is called on screen. */
 export const VERIFY_STEP_COPY: Record<TVerifyStep, { label: string; description: string }> = {
-  business_registration: { label: "Business registration", description: "RGD number and certificate" },
-  tax: { label: "Tax", description: "GRA TIN and VAT" },
-  directors: { label: "Directors & owners", description: "Names and Ghana Cards" },
+  business_registration: { label: "Business registration", description: "Registration number and certificate" },
+  tax: { label: "Tax", description: "Tax ID (TIN) and VAT" },
   settlement_account: { label: "Settlement account", description: "Where payouts land" },
   review: { label: "Review & submit", description: "Check and send" },
 };

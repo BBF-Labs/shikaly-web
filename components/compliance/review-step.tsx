@@ -48,15 +48,10 @@ function sectionRows(
       const tax = compliance.tax;
       if (!tax) return [];
       return [
-        { term: "TIN", detail: tax.tin },
+        { term: "Tax ID (TIN)", detail: tax.tin },
         { term: "VAT", detail: tax.vat_registered ? (tax.vat_number ?? "Registered") : "Not registered" },
       ];
     }
-    case "directors":
-      return compliance.directors.map((director) => ({
-        term: `${PAYOUTS.DIRECTOR_ROLES.find((role) => role.value === director.role)?.label ?? director.role} · ${director.ownership_percent}%`,
-        detail: `${director.full_name} · ${director.ghana_card_number}`,
-      }));
     case "settlement_account": {
       const account = compliance.settlement_account;
       if (!account) return [];
@@ -79,7 +74,7 @@ export interface ReviewStepProps {
   focusHeading?: boolean;
 }
 
-/** Step 5: everything on one page, an attestation, then send it for review. */
+/** Step 4: everything on one page, an attestation, then send it for review. */
 export function ReviewStep({
   compliance,
   documents,
@@ -97,7 +92,7 @@ export function ReviewStep({
 
   return (
     <VerifyStepCard
-      eyebrow="Step 5 of 5"
+      eyebrow="Step 4 of 4"
       title="Review and submit"
       description="Check everything once more. We'll review it within 1-2 business days; you can keep selling meanwhile."
       focusHeading={focusHeading}
@@ -171,8 +166,8 @@ export function ReviewStep({
             className="mt-0.5 size-5 shrink-0 cursor-pointer accent-ember"
           />
           <span>
-            I confirm these details are true and that I&apos;m allowed to act for this business. Shikaly may share
-            them with Paystack and the registries to verify the business.
+            I confirm these details are true and that I&apos;m allowed to act for this business. Shikaly may use
+            them to verify the business and switch on card and mobile money payments.
           </span>
         </label>
 

@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import {
   BusinessRegistrationStep,
   COMPLIANCE_SECTIONS,
-  DirectorsStep,
   PayoutsAccessDenied,
   PayoutsLoadError,
   PayoutsSkeleton,
@@ -100,7 +99,7 @@ export default function PayoutsVerifyPage() {
 
   const data = compliance.data;
   const notes = data?.status === "needs_changes" ? data.review_notes : NO_REVIEW_NOTES;
-  const flagged = useMemo(() => [...new Set(notes.map((note) => note.step))], [notes]);
+  const flagged = useMemo(() => [...new Set(notes.flatMap((note) => (note.step ? [note.step] : [])))], [notes]);
 
   const defaultStep: TVerifyStep =
     flagged[0] ?? COMPLIANCE_SECTIONS.find((section) => data && !data.steps[section]) ?? "review";
@@ -208,21 +207,6 @@ export default function PayoutsVerifyPage() {
           serverErrors={profileFieldErrors}
           onBack={() => back("tax")}
           onSubmit={(body, intent) => saveSection("tax", { tax: body }, intent)}
-          pending={saveProfile.isPending}
-          focusHeading={navigated}
-        />
-      );
-      break;
-    case "directors":
-      content = (
-        <DirectorsStep
-          initial={data.directors}
-          documents={documentList}
-          notes={notes}
-          serverErrors={profileFieldErrors}
-          onUpload={uploadDocument}
-          onBack={() => back("directors")}
-          onSubmit={(directors, intent) => saveSection("directors", { directors }, intent)}
           pending={saveProfile.isPending}
           focusHeading={navigated}
         />

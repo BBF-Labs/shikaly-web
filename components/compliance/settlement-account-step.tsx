@@ -53,7 +53,7 @@ export interface SettlementAccountStepProps {
   focusHeading?: boolean;
 }
 
-/** Step 4: the bank account or MoMo wallet payouts settle into. Saving one needs a step-up. */
+/** Step 3: the bank account or MoMo wallet payouts settle into. Saving one needs a security check. */
 export function SettlementAccountStep({
   current,
   mode = "wizard",
@@ -125,9 +125,9 @@ export function SettlementAccountStep({
 
   return (
     <VerifyStepCard
-      eyebrow={changing ? "Payouts" : "Step 4 of 5"}
+      eyebrow={changing ? "Payouts" : "Step 3 of 4"}
       title={changing ? "Change settlement account" : "Settlement account"}
-      description="Where your card and MoMo takings are paid. It should be in the business's name or a director's."
+      description="Where your card and MoMo takings are paid. It should be in the business's name or the owner's."
       notes={stepNotes}
       focusHeading={focusHeading}
     >
