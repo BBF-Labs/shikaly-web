@@ -24,6 +24,9 @@ export function toCheckoutPayload(body: IPosCheckoutRequest, operationId: string
           ? payment.tendered_minor
           : payment.amount_minor,
       reference: payment.reference ?? null,
+      ...(payment.wallet_number ? { wallet_number: payment.wallet_number } : {}),
+      ...(payment.network ? { network: payment.network } : {}),
+      ...(payment.email ? { email: payment.email } : {}),
     })),
   };
 }

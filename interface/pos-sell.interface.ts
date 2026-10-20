@@ -149,6 +149,10 @@ export type TPosPaymentMethod =
   | "paystack_card"
   | "paystack_mobile_money";
 
+export type TPosProviderNetwork = "MTN" | "VOD" | "AIR";
+
+export type TPosPaymentLegStatus = "succeeded" | "pending" | "failed";
+
 export interface IPosPayment {
   method: TPosPaymentMethod;
   amount_minor: number;
@@ -157,6 +161,37 @@ export interface IPosPayment {
   momo_network?: TMomoNetwork;
   /** The MoMo transaction ID the cashier read off the customer's confirmation. */
   reference?: string | null;
+  /** The customer's mobile money wallet; required for `paystack_mobile_money`. */
+  wallet_number?: string;
+  /** The provider's network code for `paystack_mobile_money`. */
+  network?: TPosProviderNetwork;
+  email?: string;
+  /** Set by the server on a checkout response: whether this part has been collected. */
+  status?: TPosPaymentLegStatus;
+}
+
+export type TPosOrderStatus = "awaiting_payment" | "completed" | "voided";
+
+export type TPosPaymentState = "pending" | "succeeded" | "failed" | "abandoned";
+
+export interface IPosMomoPrompt {
+  provider: string;
+  network: string;
+  message: string;
+}
+
+/** The provider charge behind an order that is waiting for a card or mobile money payment. */
+export interface IPosPendingPayment {
+  transaction_id: string;
+  reference: string;
+  status: TPosPaymentState;
+  authorization_url: string | null;
+  momo_prompt: IPosMomoPrompt | null;
+  amount_minor: number;
+  currency: string;
+  failure_reason: string | null;
+  /** ISO timestamp after which the charge can no longer be completed. */
+  expires_at: string | null;
 }
 
 /** One item in a cart calculation request (`POST /v1/pos/cart`). */
@@ -261,7 +296,21 @@ export interface IPosSale {
   payments: IPosPayment[];
   overrides?: { type: string; approved_by: string; product_id?: string }[];
   created_at: string;
+  /** The order's id; absent on a sale rung up offline that has not synced yet. */
+  order_id?: string;
+  /** The provider charge, when the sale has a card or mobile money part; null otherwise. */
+  payment?: IPosPendingPayment | null;
 }
+
+/** `POST /v1/pos/checkout` outcome: a finished sale, or an order waiting on a provider payment. */
+export type TPosCheckoutResult =
+  | { kind: "completed"; sale: IPosSale }
+  | { kind: "awaiting"; order: IPosSale; payment: IPosPendingPayment };
+
+/** `POST /v1/pos/orders/{order}/payment/cancel`: the order is voided, or it turned out the provider had been paid. */
+export type TPosCancelPaymentResult =
+  | { kind: "cancelled"; order: IPosSale }
+  | { kind: "completed"; sale: IPosSale };
 
 /** What a manager PIN unlocks. */
 export type TPosApprovalAction = "pos.discount" | "pos.expired_item" | "pos.refund" | "pos.offline_refund";

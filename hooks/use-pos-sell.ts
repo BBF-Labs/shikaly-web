@@ -6,7 +6,9 @@ import type { IListOrdersParams } from "@/interface";
 import { queryKeys } from "@/lib";
 import {
   calculateCartRequest,
+  cancelPaymentRequest,
   checkoutRequest,
+  getOrderRequest,
   getProductByBarcodeRequest,
   getReceiptPdfRequest,
   getReceiptRequest,
@@ -88,11 +90,38 @@ export function useCheckoutMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: checkoutRequest,
-    onSuccess: () => {
+    onSuccess: (result) => {
+      if (result.kind !== "completed") return;
       void queryClient.invalidateQueries({ queryKey: queryKeys.sell.catalogue() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.sell.orders() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.all });
+    },
+  });
+}
+
+const ORDER_POLL_MS = 3000;
+
+/** One order, re-read on a short poll only while its payment is pending and the live channel is down. */
+export function useOrderQuery(orderId: string | null, poll: boolean) {
+  return useQuery({
+    queryKey: queryKeys.sell.order(orderId ?? ""),
+    queryFn: () => getOrderRequest(orderId ?? ""),
+    enabled: !!orderId,
+    staleTime: 0,
+    refetchInterval: poll ? ORDER_POLL_MS : false,
+  });
+}
+
+/** Cancels the card or mobile money charge behind an awaiting order; the server settles whether it was paid. */
+export function useCancelPaymentMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: cancelPaymentRequest,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sell.catalogue() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sell.orders() });
     },
   });
 }
