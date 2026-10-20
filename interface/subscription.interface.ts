@@ -51,7 +51,24 @@ export interface ISubscriptionPlan {
   prices: IPlanPrice[];
 }
 
-export type TSubscriptionStatus = "active" | "past_due" | "canceled" | "trialing" | (string & {});
+/** `GET /v1/subscriptions/pricing`: what the pricing page reads from the backend instead of hard-coding. */
+export interface IPublicPricing {
+  annual_discount_percent: number;
+  fees: {
+    provider: string | null;
+    processing_fee_bp: number;
+    platform_fee_bp: number;
+    total_bp: number;
+  };
+  addons: {
+    code: string;
+    name: string;
+    prices: { currency: string; country_code: string; price_minor: number }[];
+  }[];
+}
+
+export type TSubscriptionStatus =
+  "active" | "past_due" | "canceled" | "trialing" | (string & {});
 
 export interface ICurrentSubscription {
   id: string;
@@ -125,10 +142,19 @@ export interface IPayInvoiceRequest extends IBillingPaymentDetails {
   invoiceId: string;
 }
 
-export type TPlanChangeType = "upgraded" | "downgraded" | "unchanged" | "downgrade_scheduled" | (string & {});
+export type TPlanChangeType =
+  | "upgraded"
+  | "downgraded"
+  | "unchanged"
+  | "downgrade_scheduled"
+  | (string & {});
 
 export interface ISubscriptionChange extends ICurrentSubscription {
-  change_type: TPlanChangeType | "payment_required" | "canceled" | "cancellation_scheduled";
+  change_type:
+    | TPlanChangeType
+    | "payment_required"
+    | "canceled"
+    | "cancellation_scheduled";
   message: string;
 }
 
@@ -137,13 +163,25 @@ export interface ISubscriptionPaymentStart {
   payment: IPosPendingPayment;
 }
 
-export interface IPlanChangePaymentRequired extends ISubscriptionChange, ISubscriptionPaymentStart {
+export interface IPlanChangePaymentRequired
+  extends ISubscriptionChange, ISubscriptionPaymentStart {
   change_type: "payment_required";
 }
 
 export type TChangePlanResult =
-  | { kind: "payment_required"; message: string; subscription: ICurrentSubscription; invoice: ISubscriptionInvoice; payment: IPosPendingPayment }
-  | { kind: "changed"; code: string; message: string; subscription: ICurrentSubscription };
+  | {
+      kind: "payment_required";
+      message: string;
+      subscription: ICurrentSubscription;
+      invoice: ISubscriptionInvoice;
+      payment: IPosPendingPayment;
+    }
+  | {
+      kind: "changed";
+      code: string;
+      message: string;
+      subscription: ICurrentSubscription;
+    };
 
 export interface IPlanLimitError {
   limit_key: string;

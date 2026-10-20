@@ -1,7 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, ArrowRight, Store, Building2, Phone, Mail, User, MapPin } from "lucide-react";
+import {
+  CheckCircle2,
+  ArrowRight,
+  Store,
+  Building2,
+  Phone,
+  Mail,
+  User,
+  MapPin,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -50,7 +59,12 @@ export function WaitlistForm() {
     e.preventDefault();
     setError(null);
 
-    if (!fullName.trim() || !businessName.trim() || !email.trim() || !phone.trim()) {
+    if (
+      !fullName.trim() ||
+      !businessName.trim() ||
+      !email.trim() ||
+      !phone.trim()
+    ) {
       setError("Please fill in all required fields to secure your invite.");
       return;
     }
@@ -86,9 +100,13 @@ export function WaitlistForm() {
         </h3>
 
         <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground leading-relaxed">
-          Thank you, <span className="font-semibold text-foreground">{fullName}</span>! We’ve reserved VIP access for{" "}
-          <span className="font-semibold text-foreground">{businessName}</span> ({city}). Our launch onboarding team will reach out to{" "}
-          <span className="font-mono text-emerald-300">{phone}</span> as soon as your device onboarding slot opens.
+          Thank you,{" "}
+          <span className="font-semibold text-foreground">{fullName}</span>!
+          We’ve reserved VIP access for{" "}
+          <span className="font-semibold text-foreground">{businessName}</span>{" "}
+          ({city}). Our launch onboarding team will reach out to{" "}
+          <span className="font-mono text-emerald-300">{phone}</span> as soon as
+          your device onboarding slot opens.
         </p>
 
         <div className="mt-6 rounded-2xl border border-white/10 bg-white/2 p-4 text-left max-w-sm mx-auto">
@@ -97,7 +115,9 @@ export function WaitlistForm() {
           </div>
           <div className="flex justify-between text-xs py-1 border-b border-white/5">
             <span className="text-muted-foreground">Queue Position:</span>
-            <span className="font-mono font-bold text-emerald-400">#{queueNumber}</span>
+            <span className="font-mono font-bold text-emerald-400">
+              #{queueNumber}
+            </span>
           </div>
           <div className="flex justify-between text-xs py-1 border-b border-white/5">
             <span className="text-muted-foreground">Business:</span>
@@ -105,7 +125,9 @@ export function WaitlistForm() {
           </div>
           <div className="flex justify-between text-xs py-1">
             <span className="text-muted-foreground">Branch Allocation:</span>
-            <span className="text-white">{branches} {branches === "1" ? "Branch" : "Branches"}</span>
+            <span className="text-white">
+              {branches} {branches === "1" ? "Branch" : "Branches"}
+            </span>
           </div>
         </div>
 
@@ -142,7 +164,10 @@ export function WaitlistForm() {
               Request Your Early Access
             </h3>
           </div>
-          <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/5 text-emerald-400 text-xs px-2.5 py-1">
+          <Badge
+            variant="outline"
+            className="border-emerald-500/30 bg-emerald-500/5 text-emerald-400 text-xs px-2.5 py-1"
+          >
             Limited to 250 Pilot Merchants
           </Badge>
         </div>
@@ -169,7 +194,7 @@ export function WaitlistForm() {
                     "rounded-xl px-3.5 py-1.5 text-xs font-medium transition-all duration-200 border",
                     category === cat.id
                       ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-300 shadow-sm shadow-emerald-500/10"
-                      : "border-white/10 bg-white/2 text-muted-foreground hover:border-white/20 hover:text-white"
+                      : "border-white/10 bg-white/2 text-muted-foreground hover:border-white/20 hover:text-white",
                   )}
                 >
                   {cat.label}
@@ -181,7 +206,10 @@ export function WaitlistForm() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Business Name */}
             <div>
-              <Label htmlFor="business-name" className="text-xs font-medium text-foreground">
+              <Label
+                htmlFor="business-name"
+                className="text-xs font-medium text-foreground"
+              >
                 Business / Store Name *
               </Label>
               <div className="relative mt-1.5">
@@ -199,7 +227,10 @@ export function WaitlistForm() {
 
             {/* Contact Person */}
             <div>
-              <Label htmlFor="full-name" className="text-xs font-medium text-foreground">
+              <Label
+                htmlFor="full-name"
+                className="text-xs font-medium text-foreground"
+              >
                 Owner / Manager Name *
               </Label>
               <div className="relative mt-1.5">
@@ -217,7 +248,10 @@ export function WaitlistForm() {
 
             {/* Phone */}
             <div>
-              <Label htmlFor="phone" className="text-xs font-medium text-foreground">
+              <Label
+                htmlFor="phone"
+                className="text-xs font-medium text-foreground"
+              >
                 Phone Number (WhatsApp) *
               </Label>
               <div className="relative mt-1.5">
@@ -235,7 +269,10 @@ export function WaitlistForm() {
 
             {/* Email */}
             <div>
-              <Label htmlFor="email" className="text-xs font-medium text-foreground">
+              <Label
+                htmlFor="email"
+                className="text-xs font-medium text-foreground"
+              >
                 Work Email *
               </Label>
               <div className="relative mt-1.5">
@@ -256,7 +293,10 @@ export function WaitlistForm() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* City */}
             <div>
-              <Label htmlFor="city" className="text-xs font-medium text-foreground">
+              <Label
+                htmlFor="city"
+                className="text-xs font-medium text-foreground"
+              >
                 Primary Location
               </Label>
               <div className="mt-1.5">
@@ -272,7 +312,11 @@ export function WaitlistForm() {
                   </SelectTrigger>
                   <SelectContent className="bg-[#121217] border-white/10 text-white">
                     {CITIES.map((c) => (
-                      <SelectItem key={c} value={c} className="text-white hover:bg-white/10 focus:bg-white/10">
+                      <SelectItem
+                        key={c}
+                        value={c}
+                        className="text-white hover:bg-white/10 focus:bg-white/10"
+                      >
                         {c}
                       </SelectItem>
                     ))}
@@ -283,7 +327,10 @@ export function WaitlistForm() {
 
             {/* Branches count */}
             <div>
-              <Label htmlFor="branches" className="text-xs font-medium text-foreground">
+              <Label
+                htmlFor="branches"
+                className="text-xs font-medium text-foreground"
+              >
                 Number of Branches / Outlets
               </Label>
               <div className="mt-1.5">
@@ -298,16 +345,28 @@ export function WaitlistForm() {
                     <SelectValue placeholder="Select branches" />
                   </SelectTrigger>
                   <SelectContent className="bg-[#121217] border-white/10 text-white">
-                    <SelectItem value="1" className="text-white hover:bg-white/10 focus:bg-white/10">
+                    <SelectItem
+                      value="1"
+                      className="text-white hover:bg-white/10 focus:bg-white/10"
+                    >
                       1 Location (Single Store)
                     </SelectItem>
-                    <SelectItem value="2-3" className="text-white hover:bg-white/10 focus:bg-white/10">
+                    <SelectItem
+                      value="2-3"
+                      className="text-white hover:bg-white/10 focus:bg-white/10"
+                    >
                       2 - 3 Locations
                     </SelectItem>
-                    <SelectItem value="4-10" className="text-white hover:bg-white/10 focus:bg-white/10">
+                    <SelectItem
+                      value="4-10"
+                      className="text-white hover:bg-white/10 focus:bg-white/10"
+                    >
                       4 - 10 Locations
                     </SelectItem>
-                    <SelectItem value="10+" className="text-white hover:bg-white/10 focus:bg-white/10">
+                    <SelectItem
+                      value="10+"
+                      className="text-white hover:bg-white/10 focus:bg-white/10"
+                    >
                       10+ Multi-Branch Chain
                     </SelectItem>
                   </SelectContent>
@@ -337,7 +396,8 @@ export function WaitlistForm() {
           </div>
 
           <p className="text-center text-[11px] text-muted-foreground">
-            🔒 Strictly no commitment. Free 30-day hardware calibration & staff training included for cohort members.
+            🔒 Strictly no commitment. Free 30-day hardware calibration & staff
+            training included for cohort members.
           </p>
         </form>
       </div>

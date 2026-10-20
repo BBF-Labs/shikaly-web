@@ -16,7 +16,9 @@ export function HeroicCTA() {
         <motion.div
           initial={{
             opacity: 0,
-            transform: shouldReduceMotion ? "translateY(0)" : "translateY(16px)",
+            transform: shouldReduceMotion
+              ? "translateY(0)"
+              : "translateY(16px)",
           }}
           whileInView={{ opacity: 1, transform: "translateY(0)" }}
           viewport={{ once: true, margin: "-50px" }}

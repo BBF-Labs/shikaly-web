@@ -4,11 +4,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import {
-  Check,
-  ArrowRight,
-  BarChart3,
-} from "lucide-react";
+import { Check, ArrowRight, BarChart3 } from "lucide-react";
 import { EASINGS, SPRINGS, BUTTON_PRESS, IMAGES } from "@/lib";
 
 export function HeroSection() {
@@ -50,9 +46,7 @@ export function HeroSection() {
     visible: {
       opacity: 1,
       transform: "scale(1) translateY(0px)",
-      transition: shouldReduceMotion
-        ? { duration: 0.3 }
-        : SPRINGS.card,
+      transition: shouldReduceMotion ? { duration: 0.3 } : SPRINGS.card,
     },
   };
 
@@ -60,7 +54,6 @@ export function HeroSection() {
     <section className="relative overflow-hidden pt-12 pb-20 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28 bg-[#FAF7F2]">
       <div className="mx-auto max-w-7xl px-6 lg:px-12">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
-
           {/* Left Column: Headline, Sub-copy & CTAs */}
           <motion.div
             variants={containerVariants}
@@ -94,9 +87,9 @@ export function HeroSection() {
               variants={itemFadeUp}
               className="max-w-xl text-lg text-[#444544] leading-relaxed"
             >
-              One simple app for your sales, stock and money. It keeps
-              working when the internet goes off, and tells you what&apos;s
-              happening in every shop.
+              One simple app for your sales, stock and money. It keeps working
+              when the internet goes off, and tells you what&apos;s happening in
+              every shop.
             </motion.p>
 
             {/* CTA Buttons */}
@@ -249,10 +242,8 @@ export function HeroSection() {
                   Sent to MTN MoMo ·· 4421
                 </div>
               </motion.div>
-
             </motion.div>
           </div>
-
         </div>
       </div>
     </section>

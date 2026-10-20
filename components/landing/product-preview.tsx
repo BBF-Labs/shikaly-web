@@ -48,7 +48,12 @@ export function ProductPreview() {
                   : "text-muted-foreground hover:bg-white/5 hover:text-white border border-transparent",
               )}
             >
-              <Icon className={cn("h-4 w-4", isActive ? "text-emerald-400" : "text-muted-foreground")} />
+              <Icon
+                className={cn(
+                  "h-4 w-4",
+                  isActive ? "text-emerald-400" : "text-muted-foreground",
+                )}
+              />
               {tab.label}
             </button>
           );
@@ -67,7 +72,10 @@ export function ProductPreview() {
                   Terminal #01 · Osu Main Store
                 </span>
               </div>
-              <Badge variant="outline" className="text-[11px] border-emerald-500/40 text-emerald-400 bg-emerald-500/10 gap-1.5">
+              <Badge
+                variant="outline"
+                className="text-[11px] border-emerald-500/40 text-emerald-400 bg-emerald-500/10 gap-1.5"
+              >
                 <Wifi className="h-3 w-3" />
                 Offline Ready (0 pending)
               </Badge>
@@ -76,9 +84,24 @@ export function ProductPreview() {
             {/* Cart Items */}
             <div className="mt-4 space-y-3">
               {[
-                { name: "Ideal Evaporated Milk (160g)", qty: 2, unitPrice: 14.5, total: 29.0 },
-                { name: "Royal Aroma Fragrant Rice (5kg)", qty: 1, unitPrice: 135.0, total: 135.0 },
-                { name: "Voltic Natural Mineral Water (1.5L × 6)", qty: 1, unitPrice: 38.0, total: 38.0 },
+                {
+                  name: "Ideal Evaporated Milk (160g)",
+                  qty: 2,
+                  unitPrice: 14.5,
+                  total: 29.0,
+                },
+                {
+                  name: "Royal Aroma Fragrant Rice (5kg)",
+                  qty: 1,
+                  unitPrice: 135.0,
+                  total: 135.0,
+                },
+                {
+                  name: "Voltic Natural Mineral Water (1.5L × 6)",
+                  qty: 1,
+                  unitPrice: 38.0,
+                  total: 38.0,
+                },
               ].map((item, i) => (
                 <div
                   key={i}
@@ -89,8 +112,12 @@ export function ProductPreview() {
                       {item.qty}×
                     </span>
                     <div>
-                      <p className="text-sm font-medium text-white">{item.name}</p>
-                      <p className="text-xs text-muted-foreground font-mono">GH₵ {item.unitPrice.toFixed(2)} each</p>
+                      <p className="text-sm font-medium text-white">
+                        {item.name}
+                      </p>
+                      <p className="text-xs text-muted-foreground font-mono">
+                        GH₵ {item.unitPrice.toFixed(2)} each
+                      </p>
                     </div>
                   </div>
                   <span className="text-sm font-semibold font-mono text-white">
@@ -122,7 +149,10 @@ export function ProductPreview() {
                 <Smartphone className="h-4 w-4 mr-2" />
                 Prompt MoMo (GH₵ 232.30)
               </Button>
-              <Button variant="outline" className="w-full border-white/20 text-white hover:bg-white/10 font-semibold text-xs py-5 rounded-xl">
+              <Button
+                variant="outline"
+                className="w-full border-white/20 text-white hover:bg-white/10 font-semibold text-xs py-5 rounded-xl"
+              >
                 Cash Tender
               </Button>
             </div>
@@ -136,22 +166,40 @@ export function ProductPreview() {
                   <Receipt className="h-3.5 w-3.5 text-teal-400" />
                   GRA Compliant Fiscal Receipt
                 </span>
-                <Badge variant="outline" className="text-[10px] border-white/20 text-muted-foreground">
+                <Badge
+                  variant="outline"
+                  className="text-[10px] border-white/20 text-muted-foreground"
+                >
                   ESC/POS 80mm
                 </Badge>
               </div>
 
               <div className="mt-4 p-4 rounded-xl bg-black/60 border border-white/5 font-mono text-xs space-y-3">
                 <div className="text-center pb-2 border-b border-dashed border-white/20">
-                  <p className="font-bold text-sm text-white">SHIKALY SUPERMARKET</p>
-                  <p className="text-[11px] text-muted-foreground">TIN: C0004918274 · Osu Branch</p>
-                  <p className="text-[10px] text-muted-foreground">Accra, Greater Accra</p>
+                  <p className="font-bold text-sm text-white">
+                    SHIKALY SUPERMARKET
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    TIN: C0004918274 · Osu Branch
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">
+                    Accra, Greater Accra
+                  </p>
                 </div>
 
                 <div className="space-y-1 text-[11px]">
-                  <p className="text-muted-foreground">Receipt #: <span className="text-white font-bold">REC-2026-00491</span></p>
-                  <p className="text-muted-foreground">Cashier: <span className="text-white">Kofi Mensah (PIN ****)</span></p>
-                  <p className="text-muted-foreground">Tender: <span className="text-emerald-400">MTN Mobile Money</span></p>
+                  <p className="text-muted-foreground">
+                    Receipt #:{" "}
+                    <span className="text-white font-bold">REC-2026-00491</span>
+                  </p>
+                  <p className="text-muted-foreground">
+                    Cashier:{" "}
+                    <span className="text-white">Kofi Mensah (PIN ****)</span>
+                  </p>
+                  <p className="text-muted-foreground">
+                    Tender:{" "}
+                    <span className="text-emerald-400">MTN Mobile Money</span>
+                  </p>
                 </div>
 
                 <div className="pt-2 border-t border-dashed border-white/20 flex justify-between font-bold text-white">
@@ -160,15 +208,22 @@ export function ProductPreview() {
                 </div>
 
                 <div className="pt-2 border-t border-dashed border-white/20 text-center text-[10px] text-muted-foreground">
-                  <p className="text-emerald-400 font-semibold">GRA SDC Fiscal Sign Approved</p>
-                  <p className="truncate mt-1 text-[9px] text-white/40">SHA-256: 8fbc4e29a997...39e8d</p>
+                  <p className="text-emerald-400 font-semibold">
+                    GRA SDC Fiscal Sign Approved
+                  </p>
+                  <p className="truncate mt-1 text-[9px] text-white/40">
+                    SHA-256: 8fbc4e29a997...39e8d
+                  </p>
                 </div>
               </div>
             </div>
 
             <div className="mt-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300 flex items-center gap-2.5">
               <CheckCircle className="h-4 w-4 shrink-0 text-emerald-400" />
-              <span>Thermal printer auto-cuts in 450ms. Synced with local SQLite queue.</span>
+              <span>
+                Thermal printer auto-cuts in 450ms. Synced with local SQLite
+                queue.
+              </span>
             </div>
           </div>
         </div>
@@ -179,34 +234,64 @@ export function ProductPreview() {
         <div className="mt-8 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
-              { branch: "Accra Central Store", stockUnits: "14,890", lowStock: 2, value: "GH₵ 412,800" },
-              { branch: "Osu Flagship Mart", stockUnits: "8,420", lowStock: 0, value: "GH₵ 289,450" },
-              { branch: "Kumasi Adum Depot", stockUnits: "22,110", lowStock: 5, value: "GH₵ 780,200" },
+              {
+                branch: "Accra Central Store",
+                stockUnits: "14,890",
+                lowStock: 2,
+                value: "GH₵ 412,800",
+              },
+              {
+                branch: "Osu Flagship Mart",
+                stockUnits: "8,420",
+                lowStock: 0,
+                value: "GH₵ 289,450",
+              },
+              {
+                branch: "Kumasi Adum Depot",
+                stockUnits: "22,110",
+                lowStock: 5,
+                value: "GH₵ 780,200",
+              },
             ].map((b, i) => (
-              <div key={i} className="p-4 rounded-2xl border border-white/8 bg-black/40 backdrop-blur-xl">
+              <div
+                key={i}
+                className="p-4 rounded-2xl border border-white/8 bg-black/40 backdrop-blur-xl"
+              >
                 <div className="flex items-center justify-between pb-3 border-b border-white/8">
                   <span className="text-xs font-semibold text-white flex items-center gap-1.5">
                     <Building className="h-3.5 w-3.5 text-emerald-400" />
                     {b.branch}
                   </span>
                   {b.lowStock > 0 ? (
-                    <Badge variant="outline" className="border-amber-500/30 bg-amber-500/10 text-amber-400 text-[10px]">
+                    <Badge
+                      variant="outline"
+                      className="border-amber-500/30 bg-amber-500/10 text-amber-400 text-[10px]"
+                    >
                       {b.lowStock} Low Stock
                     </Badge>
                   ) : (
-                    <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-[10px]">
+                    <Badge
+                      variant="outline"
+                      className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-[10px]"
+                    >
                       Healthy
                     </Badge>
                   )}
                 </div>
                 <div className="mt-3 space-y-2">
                   <div className="flex justify-between text-xs">
-                    <span className="text-muted-foreground">Inventory Units</span>
-                    <span className="text-white font-mono font-semibold">{b.stockUnits}</span>
+                    <span className="text-muted-foreground">
+                      Inventory Units
+                    </span>
+                    <span className="text-white font-mono font-semibold">
+                      {b.stockUnits}
+                    </span>
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-muted-foreground">Valuation</span>
-                    <span className="text-emerald-400 font-mono font-semibold">{b.value}</span>
+                    <span className="text-emerald-400 font-mono font-semibold">
+                      {b.value}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -218,9 +303,13 @@ export function ProductPreview() {
               Stock Transfer & Inter-Branch Rebalancing
             </h4>
             <div className="flex items-center justify-between p-3 rounded-xl bg-white/2 border border-white/5 text-xs">
-              <span className="text-white font-medium">Transfer 50 cartons Gino Tomato Paste (70g)</span>
+              <span className="text-white font-medium">
+                Transfer 50 cartons Gino Tomato Paste (70g)
+              </span>
               <div className="flex items-center gap-3">
-                <span className="text-muted-foreground">From Kumasi Adum → Osu Flagship</span>
+                <span className="text-muted-foreground">
+                  From Kumasi Adum → Osu Flagship
+                </span>
                 <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/30 text-[10px]">
                   In Transit
                 </Badge>
@@ -239,18 +328,42 @@ export function ProductPreview() {
               Automated MoMo Prompt Dispatch
             </h4>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              When cashiers tap Mobile Money, Shikaly requests a USSD prompt directly onto the customer&apos;s phone via Paystack. As soon as the customer authorizes with their 4-digit PIN, the register confirms in under 3 seconds.
+              When cashiers tap Mobile Money, Shikaly requests a USSD prompt
+              directly onto the customer&apos;s phone via Paystack. As soon as
+              the customer authorizes with their 4-digit PIN, the register
+              confirms in under 3 seconds.
             </p>
             <div className="space-y-2.5 pt-2">
               {[
-                { network: "MTN Mobile Money", status: "Active (Prompt in ~2.1s)", color: "text-amber-400" },
-                { network: "Telecel Cash", status: "Active (Prompt in ~2.8s)", color: "text-red-400" },
-                { network: "AT Money", status: "Active (Prompt in ~3.2s)", color: "text-blue-400" },
-                { network: "Ghana GH-Link & Visa / MC", status: "Paystack Terminal POS Ready", color: "text-emerald-400" },
+                {
+                  network: "MTN Mobile Money",
+                  status: "Active (Prompt in ~2.1s)",
+                  color: "text-amber-400",
+                },
+                {
+                  network: "Telecel Cash",
+                  status: "Active (Prompt in ~2.8s)",
+                  color: "text-red-400",
+                },
+                {
+                  network: "AT Money",
+                  status: "Active (Prompt in ~3.2s)",
+                  color: "text-blue-400",
+                },
+                {
+                  network: "Ghana GH-Link & Visa / MC",
+                  status: "Paystack Terminal POS Ready",
+                  color: "text-emerald-400",
+                },
               ].map((net, i) => (
-                <div key={i} className="flex items-center justify-between p-2.5 rounded-xl bg-white/2 border border-white/5 text-xs">
+                <div
+                  key={i}
+                  className="flex items-center justify-between p-2.5 rounded-xl bg-white/2 border border-white/5 text-xs"
+                >
                   <span className="font-medium text-white">{net.network}</span>
-                  <span className={cn("text-[11px] font-mono", net.color)}>{net.status}</span>
+                  <span className={cn("text-[11px] font-mono", net.color)}>
+                    {net.status}
+                  </span>
                 </div>
               ))}
             </div>
@@ -262,7 +375,10 @@ export function ProductPreview() {
               Next-Morning Settlement Ledger
             </h4>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Every cedi collected through MoMo and cards is automatically consolidated at 11:59 PM and swept directly into your designated Ghanaian bank account (Stanbic, Ecobank, GCB, CalBank, etc.) with zero reconciliation discrepancies.
+              Every cedi collected through MoMo and cards is automatically
+              consolidated at 11:59 PM and swept directly into your designated
+              Ghanaian bank account (Stanbic, Ecobank, GCB, CalBank, etc.) with
+              zero reconciliation discrepancies.
             </p>
             <div className="p-4 rounded-xl bg-white/2 border border-white/5 font-mono text-xs space-y-2">
               <div className="flex justify-between text-muted-foreground">
@@ -288,8 +404,13 @@ export function ProductPreview() {
           <div className="p-5 rounded-2xl border border-white/8 bg-black/40 backdrop-blur-xl">
             <div className="flex items-center justify-between pb-3 border-b border-white/8">
               <div>
-                <h4 className="text-sm font-semibold text-white">Double-Entry Append-Only Journal</h4>
-                <p className="text-xs text-muted-foreground">64-bit integer pesewas precision with SHA-256 cryptographic chaining (SRS-LED-FR-001).</p>
+                <h4 className="text-sm font-semibold text-white">
+                  Double-Entry Append-Only Journal
+                </h4>
+                <p className="text-xs text-muted-foreground">
+                  64-bit integer pesewas precision with SHA-256 cryptographic
+                  chaining (SRS-LED-FR-001).
+                </p>
               </div>
               <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/30 text-xs">
                 Zero Drift Verified
@@ -311,7 +432,9 @@ export function ProductPreview() {
                   <tr>
                     <td className="py-2 text-muted-foreground">#JRNL-89101</td>
                     <td className="py-2">1010 Cash & MoMo Clearing</td>
-                    <td className="py-2 text-emerald-400">GH₵ 232.30 (23,230 p)</td>
+                    <td className="py-2 text-emerald-400">
+                      GH₵ 232.30 (23,230 p)
+                    </td>
                     <td className="py-2">-</td>
                     <td className="py-2">GH₵ 232.30</td>
                   </tr>
@@ -319,7 +442,9 @@ export function ProductPreview() {
                     <td className="py-2 text-muted-foreground">#JRNL-89102</td>
                     <td className="py-2">4010 Retail Merchandise Sales</td>
                     <td className="py-2">-</td>
-                    <td className="py-2 text-teal-400">GH₵ 202.00 (20,200 p)</td>
+                    <td className="py-2 text-teal-400">
+                      GH₵ 202.00 (20,200 p)
+                    </td>
                     <td className="py-2">GH₵ 0.00</td>
                   </tr>
                   <tr>

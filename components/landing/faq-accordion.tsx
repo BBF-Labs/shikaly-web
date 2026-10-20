@@ -7,27 +7,32 @@ import { cn } from "@/lib/utils";
 
 const FAQS = [
   {
-    question: "Does Shikaly genuinely work when the internet is completely down?",
+    question:
+      "Does Shikaly genuinely work when the internet is completely down?",
     answer:
       "Yes. The point of sale engine runs locally inside your terminal using an embedded offline cache and IndexedDB storage. Cashiers can scan barcodes, calculate change, apply discounts, and print physical thermal receipts with zero internet or during power cuts. Once your internet or Wi-Fi reconnects, all pending transactions sync automatically with your cloud dashboard in the background.",
   },
   {
-    question: "How do Mobile Money and card payments get paid into my business account?",
+    question:
+      "How do Mobile Money and card payments get paid into my business account?",
     answer:
       "Every cedi collected through MTN MoMo, Telecel Cash, AT Money, and GH-Link/Visa/Mastercard is processed through our Paystack-powered gateway. Every morning, settled funds are automatically swept directly into your verified Ghanaian bank account (Stanbic, Ecobank, GCB, CalBank, Zenith, etc.) or merchant MoMo SIM, complete with automated transaction fee deductions and reconciliation summaries.",
   },
   {
-    question: "What hardware does Shikaly support? Do I need to buy expensive equipment?",
+    question:
+      "What hardware does Shikaly support? Do I need to buy expensive equipment?",
     answer:
       "Shikaly runs on any standard Windows PC, Mac, Android tablet, or iPad. It integrates seamlessly with standard plug-and-play USB, Bluetooth, and Ethernet ESC/POS thermal printers (58mm & 80mm), 1D/2D laser barcode scanners, and RJ11 automated cash drawers. You can use your existing hardware or opt for our pre-configured Shikaly All-in-One hardware kits.",
   },
   {
-    question: "How does multi-branch inventory and inter-branch transfers work?",
+    question:
+      "How does multi-branch inventory and inter-branch transfers work?",
     answer:
       "You have a unified view of all branches (e.g., Accra Central, Spintex, Kumasi Adum). You can assign individual branch price overrides while keeping your product catalog centralized. When rebalancing stock, inter-branch transfer orders require a maker-checker confirmation (dispatched from Branch A, scanned and accepted at Branch B) to eliminate inventory leakage.",
   },
   {
-    question: "Are receipts compliant with the Ghana Revenue Authority (GRA) E-VAT?",
+    question:
+      "Are receipts compliant with the Ghana Revenue Authority (GRA) E-VAT?",
     answer:
       "Yes. Shikaly automatically calculates 15% VAT, 2.5% NHIL, and 2.5% GETFund based on official basis-point tax schedules. It generates compliant fiscal signatures and verification QR codes printed directly on customer receipts, keeping your business fully audit-ready without manual bookkeeping.",
   },
@@ -60,7 +65,8 @@ export function FaqAccordion() {
             Everything you need to know.
           </h2>
           <p className="mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed">
-            Have questions about offline compatibility, hardware, or payments? Here are the facts.
+            Have questions about offline compatibility, hardware, or payments?
+            Here are the facts.
           </p>
         </div>
 

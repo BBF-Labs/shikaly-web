@@ -292,6 +292,7 @@ export const NOTIFICATION_ENDPOINTS = {
 
 export const SUBSCRIPTION_ENDPOINTS = {
   plans: "/v1/subscriptions/plans",
+  pricing: "/v1/subscriptions/pricing",
   currentPlan: "/v1/subscriptions/plan",
   checkEntitlement: "/v1/subscriptions/entitlements/check",
   changePlan: "/v1/subscriptions/change-plan",

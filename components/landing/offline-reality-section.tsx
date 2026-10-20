@@ -4,7 +4,13 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { WifiOff, ShieldCheck, Printer, RefreshCw, ArrowRight } from "lucide-react";
+import {
+  WifiOff,
+  ShieldCheck,
+  Printer,
+  RefreshCw,
+  ArrowRight,
+} from "lucide-react";
 import { EASINGS, BUTTON_PRESS, IMAGES } from "@/lib";
 
 export function OfflineRealitySection() {
@@ -24,10 +30,14 @@ export function OfflineRealitySection() {
 
       <div className="mx-auto max-w-7xl px-6 lg:px-12 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          
           {/* Left Column: Narrative & Problem Statement */}
           <motion.div
-            initial={{ opacity: 0, transform: shouldReduceMotion ? "translateY(0)" : "translateY(18px)" }}
+            initial={{
+              opacity: 0,
+              transform: shouldReduceMotion
+                ? "translateY(0)"
+                : "translateY(18px)",
+            }}
             whileInView={{ opacity: 1, transform: "translateY(0)" }}
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.5, ease: EASINGS.easeOut }}
@@ -47,9 +57,10 @@ export function OfflineRealitySection() {
             </h2>
 
             <p className="text-base sm:text-lg text-gray-300 leading-relaxed font-normal">
-              Every shopkeeper in Accra, Kumasi and Takoradi knows the sinking feeling:
-              network cuts out at 5:30 PM peak rush, customers start leaving, and cashiers
-              scramble for pen and scrap paper that gets lost by morning.
+              Every shopkeeper in Accra, Kumasi and Takoradi knows the sinking
+              feeling: network cuts out at 5:30 PM peak rush, customers start
+              leaving, and cashiers scramble for pen and scrap paper that gets
+              lost by morning.
             </p>
 
             {/* 3 Pillars */}
@@ -59,9 +70,13 @@ export function OfflineRealitySection() {
                   <WifiOff className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-base font-bold text-white">Genuine Offline Engine</h4>
+                  <h4 className="text-base font-bold text-white">
+                    Genuine Offline Engine
+                  </h4>
                   <p className="text-sm text-gray-400 leading-relaxed">
-                    Scans barcodes, looks up product prices, and calculates change locally inside your browser cache. Zero internet required.
+                    Scans barcodes, looks up product prices, and calculates
+                    change locally inside your browser cache. Zero internet
+                    required.
                   </p>
                 </div>
               </div>
@@ -71,9 +86,13 @@ export function OfflineRealitySection() {
                   <Printer className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-base font-bold text-white">Instant Thermal Receipts</h4>
+                  <h4 className="text-base font-bold text-white">
+                    Instant Thermal Receipts
+                  </h4>
                   <p className="text-sm text-gray-400 leading-relaxed">
-                    Direct ESC/POS Bluetooth and USB printing kicks your cash drawer and prints paper slips without waiting on cloud servers.
+                    Direct ESC/POS Bluetooth and USB printing kicks your cash
+                    drawer and prints paper slips without waiting on cloud
+                    servers.
                   </p>
                 </div>
               </div>
@@ -83,9 +102,12 @@ export function OfflineRealitySection() {
                   <RefreshCw className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-base font-bold text-white">Cryptographic Auto-Reconciliation</h4>
+                  <h4 className="text-base font-bold text-white">
+                    Cryptographic Auto-Reconciliation
+                  </h4>
                   <p className="text-sm text-gray-400 leading-relaxed">
-                    When cellular data or Wi-Fi reconnects, all pending orders sync to your cloud ledger sequentially. Never counted twice.
+                    When cellular data or Wi-Fi reconnects, all pending orders
+                    sync to your cloud ledger sequentially. Never counted twice.
                   </p>
                 </div>
               </div>
@@ -106,7 +128,10 @@ export function OfflineRealitySection() {
 
           {/* Right Column: High-Res Store Photography with Floating Interactive Badges */}
           <motion.div
-            initial={{ opacity: 0, transform: shouldReduceMotion ? "scale(1)" : "scale(0.96)" }}
+            initial={{
+              opacity: 0,
+              transform: shouldReduceMotion ? "scale(1)" : "scale(0.96)",
+            }}
             whileInView={{ opacity: 1, transform: "scale(1)" }}
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.55, ease: EASINGS.easeOut }}
@@ -138,15 +163,17 @@ export function OfflineRealitySection() {
                     <ShieldCheck className="w-4 h-4" />
                     <span>Airport Residential Mart · Register #5</span>
                   </span>
-                  <span className="text-white/80 tabular-nums">GH₵ 3,420.00 Saved</span>
+                  <span className="text-white/80 tabular-nums">
+                    GH₵ 3,420.00 Saved
+                  </span>
                 </div>
                 <div className="text-xs text-gray-300">
-                  12 offline transactions recorded during network blackout. Queued for background cloud sweep.
+                  12 offline transactions recorded during network blackout.
+                  Queued for background cloud sweep.
                 </div>
               </div>
             </div>
           </motion.div>
-
         </div>
       </div>
     </section>

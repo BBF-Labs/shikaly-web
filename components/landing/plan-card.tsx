@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  Building2,
-  Check,
-  Layers,
-  Rocket,
-  Sprout,
-  Store,
-} from "lucide-react";
+import { Building2, Check, Layers, Rocket, Sprout, Store } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 
 import type { ISubscriptionPlan } from "@/interface";
@@ -23,6 +16,10 @@ import {
 import { cn } from "@/lib/utils";
 
 export interface PlanCardProps {
+  /** The backend's annual discount; annual pricing is shown only when it is above zero. */
+  annualDiscountPercent?: number;
+  /** The backend's total payment fee, shown on the free plan. */
+  feePercent?: number;
   plan: ISubscriptionPlan;
   currency?: string;
   billingCycle?: BillingCycle;
@@ -35,7 +32,10 @@ export interface PlanCardProps {
   className?: string;
 }
 
-const PLAN_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+const PLAN_ICONS: Record<
+  string,
+  React.ComponentType<{ className?: string }>
+> = {
   flex: Sprout,
   starter: Store,
   growth: Rocket,
@@ -61,24 +61,33 @@ export function PlanCard({
   ctaText,
   ctaHref,
   disabled = false,
+  annualDiscountPercent = 0,
+  feePercent,
   className,
 }: PlanCardProps) {
   const shouldReduceMotion = useReducedMotion();
   const Icon = PLAN_ICONS[plan.code] ?? Store;
-  const description = PLAN_DESCRIPTIONS[plan.code] ?? `${plan.name} retail tier.`;
-  const pricing = calculatePlanPricing(plan, currency, billingCycle);
+  const description =
+    PLAN_DESCRIPTIONS[plan.code] ?? `${plan.name} retail tier.`;
+  const pricing = calculatePlanPricing(
+    plan,
+    currency,
+    billingCycle,
+    annualDiscountPercent,
+    feePercent,
+  );
 
   const defaultCta = isCurrentPlan
     ? "Active Plan"
     : onSelectPlan
-    ? `Switch to ${plan.name}`
-    : plan.code === "enterprise"
-    ? "Talk to sales"
-    : plan.code === "flex"
-    ? "Start free"
-    : isPopular
-    ? "Start 14-day trial"
-    : `Choose ${plan.name}`;
+      ? `Switch to ${plan.name}`
+      : plan.code === "enterprise"
+        ? "Talk to sales"
+        : plan.code === "flex"
+          ? "Start free"
+          : isPopular
+            ? "Start 14-day trial"
+            : `Choose ${plan.name}`;
 
   const resolvedCtaText = ctaText ?? defaultCta;
 
@@ -102,7 +111,9 @@ export function PlanCard({
           variant="outline"
           className={cn(
             "w-full mb-6 opacity-75 cursor-default",
-            isPopular ? "border-white/30 bg-white/10 text-white hover:bg-white/10" : "border-forest/40 text-forest dark:border-mint/40 dark:text-mint",
+            isPopular
+              ? "border-white/30 bg-white/10 text-white hover:bg-white/10"
+              : "border-forest/40 text-forest dark:border-mint/40 dark:text-mint",
           )}
         >
           {resolvedCtaText}
@@ -150,8 +161,8 @@ export function PlanCard({
           isPopular
             ? "bg-[#092E1E] text-white shadow-[6px_6px_0_#f15a24]"
             : isCurrentPlan
-            ? "border-[2px] border-forest dark:border-mint shadow-md"
-            : "border-[1.5px] border-border hover:border-charcoal/40 shadow-sm hover:shadow-md",
+              ? "border-[2px] border-forest dark:border-mint shadow-md"
+              : "border-[1.5px] border-border hover:border-charcoal/40 shadow-sm hover:shadow-md",
           className,
         )}
       >
@@ -173,11 +184,17 @@ export function PlanCard({
                 Active Tier
               </Badge>
             ) : isPopular ? (
-              <Badge variant="secondary" className="bg-[#f15a24] text-white border-transparent">
+              <Badge
+                variant="secondary"
+                className="bg-[#f15a24] text-white border-transparent"
+              >
                 Most Popular
               </Badge>
             ) : (
-              <Badge variant="outline" className="text-muted-foreground uppercase text-[10px] font-bold">
+              <Badge
+                variant="outline"
+                className="text-muted-foreground uppercase text-[10px] font-bold"
+              >
                 {billingCycle === "annual" ? "Annual" : "Monthly"}
               </Badge>
             )}
@@ -204,7 +221,7 @@ export function PlanCard({
                       : "bg-[#0F5132]/10 text-[#0F5132] border-[#0F5132]/20 dark:bg-mint/15 dark:text-mint",
                   )}
                 >
-                  Save 20%
+                  Save {pricing.discountPercent ?? annualDiscountPercent}%
                 </Badge>
               </div>
             )}
@@ -213,7 +230,9 @@ export function PlanCard({
               <span
                 className={cn(
                   "text-3xl sm:text-4xl font-extrabold tracking-tight font-heading",
-                  isPopular ? "text-white" : "text-charcoal dark:text-foreground",
+                  isPopular
+                    ? "text-white"
+                    : "text-charcoal dark:text-foreground",
                 )}
               >
                 {pricing.display}
@@ -222,7 +241,9 @@ export function PlanCard({
                 <span
                   className={cn(
                     "text-xs ml-1 font-medium",
-                    isPopular ? "text-white/60" : "text-charcoal-muted dark:text-muted-foreground",
+                    isPopular
+                      ? "text-white/60"
+                      : "text-charcoal-muted dark:text-muted-foreground",
                   )}
                 >
                   {pricing.suffix}
@@ -234,7 +255,9 @@ export function PlanCard({
               <div
                 className={cn(
                   "text-[11px] font-medium mt-1 leading-tight",
-                  isPopular ? "text-white/70" : "text-charcoal-muted dark:text-muted-foreground",
+                  isPopular
+                    ? "text-white/70"
+                    : "text-charcoal-muted dark:text-muted-foreground",
                 )}
               >
                 {pricing.billingSubtext}
@@ -245,7 +268,9 @@ export function PlanCard({
           <p
             className={cn(
               "text-xs mb-6 leading-relaxed",
-              isPopular ? "text-white/70" : "text-charcoal-muted dark:text-muted-foreground",
+              isPopular
+                ? "text-white/70"
+                : "text-charcoal-muted dark:text-muted-foreground",
             )}
           >
             {description}
@@ -258,7 +283,9 @@ export function PlanCard({
           <ul
             className={cn(
               "space-y-3 text-xs",
-              isPopular ? "text-white/80" : "text-charcoal-muted dark:text-muted-foreground",
+              isPopular
+                ? "text-white/80"
+                : "text-charcoal-muted dark:text-muted-foreground",
             )}
           >
             {plan.features.slice(0, 6).map((feat, idx) => (
@@ -269,7 +296,13 @@ export function PlanCard({
                     isPopular ? "text-[#f15a24]" : "text-forest dark:text-mint",
                   )}
                 />
-                <span className={cn(isPopular ? "text-white/90" : "text-charcoal dark:text-foreground")}>
+                <span
+                  className={cn(
+                    isPopular
+                      ? "text-white/90"
+                      : "text-charcoal dark:text-foreground",
+                  )}
+                >
                   {humanizePlanFeature(feat)}
                 </span>
               </li>

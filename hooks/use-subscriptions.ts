@@ -9,6 +9,7 @@ import {
   changeSubscriptionPlanRequest,
   checkSubscriptionEntitlementRequest,
   getCurrentSubscriptionPlanRequest,
+  getPublicPricingRequest,
   issueInvoiceDocumentRequest,
   listSubscriptionInvoicesRequest,
   listSubscriptionPlansRequest,
@@ -111,5 +112,14 @@ export function useDownloadInvoiceMutation() {
       const blob = await getDocumentPdfRequest(document.id);
       return { blob, number: document.formatted_number };
     },
+  });
+}
+
+/** Add-on prices, the annual discount and the payment fees for the pricing page. */
+export function usePublicPricingQuery() {
+  return useQuery({
+    queryKey: ["subscriptions", "public-pricing"],
+    queryFn: getPublicPricingRequest,
+    staleTime: 5 * 60 * 1000,
   });
 }

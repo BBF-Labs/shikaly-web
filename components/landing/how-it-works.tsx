@@ -49,7 +49,9 @@ export function HowItWorks() {
         <motion.div
           initial={{
             opacity: 0,
-            transform: shouldReduceMotion ? "translateY(0)" : "translateY(14px)",
+            transform: shouldReduceMotion
+              ? "translateY(0)"
+              : "translateY(14px)",
           }}
           whileInView={{ opacity: 1, transform: "translateY(0)" }}
           viewport={{ once: true, margin: "-40px" }}
@@ -84,7 +86,9 @@ export function HowItWorks() {
             <motion.div
               key={step.num}
               variants={stepCardVariants}
-              whileHover={shouldReduceMotion ? {} : { transform: "translateY(-2px)" }}
+              whileHover={
+                shouldReduceMotion ? {} : { transform: "translateY(-2px)" }
+              }
               transition={{ duration: 0.16, ease: EASINGS.easeOut }}
               className="rounded-[28px] bg-[#F3EDE4] p-7 flex flex-col gap-5 cursor-default"
             >

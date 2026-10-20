@@ -23,7 +23,7 @@ export function ContactSection() {
   const [shopsCount, setShopsCount] = useState("2–5");
   const [preferWhatsApp, setPreferWhatsApp] = useState(true);
   const [notes, setNotes] = useState(
-    "Selling without internet and tracking expiry dates"
+    "Selling without internet and tracking expiry dates",
   );
   const [submitted, setSubmitted] = useState(false);
 
@@ -39,12 +39,13 @@ export function ContactSection() {
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-12 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          
           {/* Left Column: Narrative & Direct Contacts */}
           <motion.div
             initial={{
               opacity: 0,
-              transform: shouldReduceMotion ? "translateY(0)" : "translateY(16px)",
+              transform: shouldReduceMotion
+                ? "translateY(0)"
+                : "translateY(16px)",
             }}
             whileInView={{ opacity: 1, transform: "translateY(0)" }}
             viewport={{ once: true, margin: "-40px" }}
@@ -77,19 +78,25 @@ export function ContactSection() {
                 <div className="size-8 rounded-xl bg-[#0F5132] text-white flex items-center justify-center shrink-0">
                   <Check className="size-4 text-white" />
                 </div>
-                <span className="font-medium">Personal walkthrough tailored to your inventory</span>
+                <span className="font-medium">
+                  Personal walkthrough tailored to your inventory
+                </span>
               </div>
               <div className="flex items-center gap-3">
                 <div className="size-8 rounded-xl bg-[#0F5132] text-white flex items-center justify-center shrink-0">
                   <Check className="size-4 text-white" />
                 </div>
-                <span className="font-medium">Full offline checkout &amp; MoMo settlement test</span>
+                <span className="font-medium">
+                  Full offline checkout &amp; MoMo settlement test
+                </span>
               </div>
               <div className="flex items-center gap-3">
                 <div className="size-8 rounded-xl bg-[#0F5132] text-white flex items-center justify-center shrink-0">
                   <Check className="size-4 text-white" />
                 </div>
-                <span className="font-medium">Accra-based local engineering · Zero pressure</span>
+                <span className="font-medium">
+                  Accra-based local engineering · Zero pressure
+                </span>
               </div>
             </div>
 
@@ -150,7 +157,8 @@ export function ContactSection() {
                 Book a demo
               </h3>
               <p className="text-xs sm:text-sm text-gray-300 mb-6">
-                Tell us about your business and we&apos;ll set up a tailored walkthrough.
+                Tell us about your business and we&apos;ll set up a tailored
+                walkthrough.
               </p>
 
               <AnimatePresence mode="wait">
@@ -182,7 +190,8 @@ export function ContactSection() {
                     <p className="text-sm text-gray-300 max-w-sm mx-auto">
                       Thank you, {name}. Our team in Accra will reach out to{" "}
                       <strong className="text-white">{phone}</strong>{" "}
-                      {preferWhatsApp ? "via WhatsApp" : "by phone"} within one working day.
+                      {preferWhatsApp ? "via WhatsApp" : "by phone"} within one
+                      working day.
                     </p>
                     <button
                       type="button"
@@ -268,7 +277,11 @@ export function ContactSection() {
                               "Wholesale Distributor",
                               "Restaurant / Cafe",
                             ].map((type) => (
-                              <SelectItem key={type} value={type} className="text-white hover:bg-white/10 focus:bg-white/10">
+                              <SelectItem
+                                key={type}
+                                value={type}
+                                className="text-white hover:bg-white/10 focus:bg-white/10"
+                              >
                                 {type}
                               </SelectItem>
                             ))}
@@ -289,13 +302,20 @@ export function ContactSection() {
                           </SelectTrigger>
                           <SelectContent className="bg-[#141514] border-white/10 text-white">
                             {[
-                              { val: "0 (Online / Social selling only)", lbl: "0 (Online / Social only)" },
+                              {
+                                val: "0 (Online / Social selling only)",
+                                lbl: "0 (Online / Social only)",
+                              },
                               { val: "1", lbl: "1 shop" },
                               { val: "2–5", lbl: "2–5" },
                               { val: "6–10", lbl: "6–10" },
                               { val: "10+", lbl: "10+" },
                             ].map((opt) => (
-                              <SelectItem key={opt.val} value={opt.val} className="text-white hover:bg-white/10 focus:bg-white/10">
+                              <SelectItem
+                                key={opt.val}
+                                value={opt.val}
+                                className="text-white hover:bg-white/10 focus:bg-white/10"
+                              >
                                 {opt.lbl}
                               </SelectItem>
                             ))}
@@ -326,7 +346,10 @@ export function ContactSection() {
                           onChange={(e) => setPreferWhatsApp(e.target.checked)}
                           className="h-4 w-4 rounded border-gray-600 bg-[#141514] text-[#EA580C] focus:ring-[#EA580C] cursor-pointer accent-[#EA580C]"
                         />
-                        <span>Prefer to connect with our team on WhatsApp instead of a direct phone call</span>
+                        <span>
+                          Prefer to connect with our team on WhatsApp instead of
+                          a direct phone call
+                        </span>
                       </label>
                     </div>
 

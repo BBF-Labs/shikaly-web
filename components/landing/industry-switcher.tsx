@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 import { EASINGS, SPRINGS, IMAGES } from "@/lib";
 
-type IndustryKey = "pharmacy" | "boutique" | "supermarket" | "hardware" | "social";
+type IndustryKey =
+  "pharmacy" | "boutique" | "supermarket" | "hardware" | "social";
 
 interface IndustryData {
   key: IndustryKey;
@@ -260,9 +261,9 @@ export function IndustrySwitcher() {
             <span className="text-[#EA580C]">No setup headaches.</span>
           </h2>
           <p className="mt-5 text-base sm:text-lg text-[#444544] leading-relaxed">
-            Whether you run a physical retail counter, a pharmacy, or sell online
-            from your phone on WhatsApp and Snapchat, Shikaly gives you the
-            exact tools you need.
+            Whether you run a physical retail counter, a pharmacy, or sell
+            online from your phone on WhatsApp and Snapchat, Shikaly gives you
+            the exact tools you need.
           </p>
         </motion.div>
 
@@ -349,9 +350,7 @@ export function IndustrySwitcher() {
                     </span>
                   </div>
                   <span className="text-[10px] sm:text-[11px] font-bold text-white bg-black/45 backdrop-blur-md px-2.5 py-1 rounded-full ring-1 ring-white/20 whitespace-nowrap shrink-0">
-                    {current.key === "social"
-                      ? "Phone Ready"
-                      : "Offline Ready"}
+                    {current.key === "social" ? "Phone Ready" : "Offline Ready"}
                   </span>
                 </div>
               </div>
