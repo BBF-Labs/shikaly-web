@@ -176,7 +176,16 @@ export const SETTINGS_ENDPOINTS = {
   settings: (businessId: string) => `/v1/businesses/${businessId}/settings`,
 } as const;
 
+export const PAY_ENDPOINTS = {
+  base: "/v1/pay/",
+  lookup: "/v1/pay/lookup",
+  link: (token: string) => `/v1/pay/links/${encodeURIComponent(token)}`,
+  checkout: (token: string) => `/v1/pay/links/${encodeURIComponent(token)}/checkout`,
+  status: (token: string) => `/v1/pay/links/${encodeURIComponent(token)}/status`,
+} as const;
+
 export const UNAUTHENTICATED_ENDPOINTS: string[] = [
+  PAY_ENDPOINTS.base,
   AUTH_ENDPOINTS.login,
   AUTH_ENDPOINTS.pinLogin,
   AUTH_ENDPOINTS.pinLoginStaff,

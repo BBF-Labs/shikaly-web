@@ -1,0 +1,48 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import type { TPayLinkStatus } from "@/interface";
+import { PAY_STATUS_POLL_MS, isSettledPayStatus, queryKeys } from "@/lib";
+import {
+  checkoutPayLinkRequest,
+  getPayLinkRequest,
+  getPayLinkStatusRequest,
+  lookupPayLinkRequest,
+} from "@/services/pay.service";
+
+export function usePayLinkQuery(token: string) {
+  return useQuery({
+    queryKey: queryKeys.pay.link(token),
+    queryFn: () => getPayLinkRequest(token),
+    enabled: !!token,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function usePayLinkStatusQuery(token: string, enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.pay.status(token),
+    queryFn: () => getPayLinkStatusRequest(token),
+    enabled: enabled && !!token,
+    refetchInterval: (query) => {
+      const status: TPayLinkStatus | undefined = query.state.data?.status;
+      return status && isSettledPayStatus(status) ? false : PAY_STATUS_POLL_MS;
+    },
+  });
+}
+
+export function usePayCheckoutMutation(token: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: checkoutPayLinkRequest,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.pay.link(token) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.pay.status(token) });
+    },
+  });
+}
+
+export function usePayLookupMutation() {
+  return useMutation({ mutationFn: lookupPayLinkRequest });
+}

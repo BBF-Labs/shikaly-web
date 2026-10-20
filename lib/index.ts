@@ -13,6 +13,7 @@ export * from "./daily-sales";
 export * from "./dates";
 export * from "./paystack-inline";
 export * from "./payment-callback";
+export * from "./pay-link";
 export * from "./tones";
 export * from "./constants";
 export * from "./navigation";
