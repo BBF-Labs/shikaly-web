@@ -116,6 +116,7 @@ export function LandingHeader({
   const navLinks = [
     { label: "Features", href: "/#features" },
     { label: "Pricing", href: "/#pricing" },
+    { label: "Blog", href: "/blog" },
     { label: "About", href: "/#about" },
     { label: "Contact", href: "/#contact" },
   ];
@@ -140,6 +141,7 @@ export function LandingHeader({
           <Popover>
             <PopoverTrigger
               render={<Link href="/legal" />}
+              nativeButton={false}
               openOnHover
               delay={80}
               closeDelay={140}
