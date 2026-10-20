@@ -62,6 +62,17 @@ export function toServerRangePreset(pickerPreset: string): TRangePreset {
   return SERVER_RANGE_PRESETS[pickerPreset] ?? "custom";
 }
 
+export function toRangeQueryParams(
+  preset: TRangePreset,
+  range: { from?: string; to?: string },
+): { range_preset: TRangePreset; start_date?: string; end_date?: string } {
+  if (preset !== "custom") return { range_preset: preset };
+  const from = range.from ?? range.to;
+  const to = range.to ?? range.from;
+  if (!from || !to) return { range_preset: "day" };
+  return { range_preset: "custom", start_date: from, end_date: to };
+}
+
 export function toPickerPresetKey(serverPreset: TRangePreset): string | null {
   return PICKER_KEYS_BY_SERVER_PRESET[serverPreset];
 }

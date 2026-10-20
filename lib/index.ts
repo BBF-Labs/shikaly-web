@@ -9,6 +9,7 @@ export * from "./auth-store";
 export * from "./scope-store";
 export * from "./authorization";
 export * from "./unwrap-array";
+export * from "./daily-sales";
 export * from "./dates";
 export * from "./paystack-inline";
 export * from "./payment-callback";

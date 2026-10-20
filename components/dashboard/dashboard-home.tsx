@@ -18,7 +18,7 @@ import { Skeleton } from "@/components/loader";
 import { Button } from "@/components/ui/button";
 import { DatePicker, type DateRangeValue } from "@/components/ui/date-picker";
 import type { TMembershipRole } from "@/interface";
-import { classifyDayRange, FADE_UP, formatDayISO, STAGGER_CONTAINER, todayRange } from "@/lib";
+import { classifyDayRange, FADE_UP, formatDayISO, STAGGER_CONTAINER } from "@/lib";
 import { cn } from "@/lib/utils";
 
 import { ActivityFeedCard } from "./activity-feed-card";
@@ -45,6 +45,9 @@ export interface DashboardHomeProps {
   scopeLabel: string;
   role?: TMembershipRole;
   today: ITodaySummary;
+  dateRange: DateRangeValue;
+  onDateRangeChange: (range: DateRangeValue | undefined) => void;
+  onRangePresetSelect: (presetKey: string) => void;
   lowStockItems?: ILowStockItem[];
   tasks: ISetupTask[];
   /** Show the setup checklist (people who run the business, not branch-bound staff). */
@@ -169,6 +172,9 @@ export function DashboardHome({
   scopeLabel,
   role = "owner",
   today,
+  dateRange,
+  onDateRangeChange,
+  onRangePresetSelect,
   lowStockItems = DEFAULT_LOW_STOCK_ITEMS,
   tasks,
   showSetup,
@@ -185,7 +191,6 @@ export function DashboardHome({
   const reduceMotion = useReducedMotion();
   const item = reduceMotion ? undefined : FADE_UP;
 
-  const [dateRange, setDateRange] = useState<DateRangeValue>(() => todayRange());
   const range = useMemo(() => classifyDayRange(dateRange), [dateRange]);
 
   // Compute active range data from live props
@@ -354,10 +359,8 @@ export function DashboardHome({
               value={dateRange}
               maxDate={formatDayISO(new Date())}
               placeholder="Pick a date range"
-              onChange={(value) => {
-                if (typeof value === "object") setDateRange(value);
-                else setDateRange(todayRange());
-              }}
+              onChange={(value) => onDateRangeChange(typeof value === "object" ? value : undefined)}
+              onPresetSelect={onRangePresetSelect}
             />
           </div>
         </div>
