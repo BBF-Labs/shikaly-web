@@ -23,6 +23,7 @@ import {
   parseNotificationBroadcast,
   queryKeys,
   realtimeChannelNames,
+  shouldResolveRealtimeScope,
   realtimeToastDuration,
   toRealtimeToast,
   useAuthStore,
@@ -48,8 +49,9 @@ export function useRealtime(): TRealtimeStatus {
   const seen = useRef(createSeenTracker()).current;
 
   const signedIn = hydrated && !!accessToken;
-  const profile = useProfileQuery(signedIn);
-  const businesses = useBusinessesQuery(signedIn);
+  const scopeResolved = shouldResolveRealtimeScope(hydrated, accessToken, businessId);
+  const profile = useProfileQuery(scopeResolved);
+  const businesses = useBusinessesQuery(scopeResolved);
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const userId = profile.data?.id ?? null;
   const branchId = membership?.branch_id ?? scopeBranchId;
