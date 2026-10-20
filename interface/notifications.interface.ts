@@ -63,9 +63,56 @@ export interface IPaymentUpdateBroadcast {
   currency: string;
 }
 
+export interface INotificationPreferenceOptions {
+  min_amount_minor?: number | null;
+}
+
 export interface INotificationPreference {
   notification_type: string;
   channels: TNotificationChannel[];
+  label?: string;
+  description?: string;
+  allowed_channels?: TNotificationChannel[];
+  default_channels?: TNotificationChannel[];
+  options?: INotificationPreferenceOptions | null;
+}
+
+export interface INotificationPreferenceUpdate {
+  notification_type: string;
+  channels: TNotificationChannel[];
+  options?: INotificationPreferenceOptions;
+}
+
+export interface IUpdateNotificationPreferencesRequest {
+  preferences: INotificationPreferenceUpdate[];
+}
+
+export interface INotificationUsage {
+  used: number;
+  cap: number | null;
+  percent: number | null;
+  period_start: string | null;
+  period_end: string | null;
+}
+
+export interface INotificationPreferenceRow {
+  type: string;
+  label: string;
+  description: string;
+  allowedChannels: TNotificationChannel[];
+  optInChannels: TNotificationChannel[];
+  channels: TNotificationChannel[];
+  hasMinAmount: boolean;
+  minAmountMinor: number | null;
+}
+
+export type TSmsUsageTone = "ok" | "warning" | "full";
+
+export interface ISmsUsageSummary {
+  label: string;
+  percent: number;
+  tone: TSmsUsageTone;
+  period: string;
 }
 
 /** One row of the bell's popover. */

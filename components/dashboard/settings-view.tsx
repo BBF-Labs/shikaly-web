@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Bell,
   Building2,
-  Check,
   CheckCircle2,
   Clock,
   Crown,
@@ -45,9 +44,6 @@ import type {
   ISubscriptionInvoice,
   ISubscriptionPlan,
   ISyncStatus,
-  INotificationPreference,
-  IUpdatePreferencesRequest,
-  TNotificationChannel,
   TMembershipRole,
 } from "@/interface";
 import { Badge } from "@/components/ui/badge";
@@ -70,30 +66,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import type { IBillingActions } from "@/hooks/use-billing-actions";
 import { ROUTES, summarizeTaxCodes } from "@/lib";
 
 import { AuditLogPanel, type AuditLogPanelProps } from "./audit-log-panel";
+import { NotificationPreferencesPanel, type NotificationPreferencesPanelProps } from "./notification-preferences-panel";
 import { BillingPanel, type BillingUsage } from "./billing-panel";
 import { cn, formatDate, formatReferenceCode } from "@/lib/utils";
-
-const NOTIFICATION_CHANNELS = ["in_app", "sms", "email", "push"] as const satisfies readonly TNotificationChannel[];
-
-const NOTIFICATION_CHANNEL_LABELS: Record<TNotificationChannel, string> = {
-  in_app: "in-app",
-  sms: "SMS",
-  email: "email",
-  push: "push",
-};
 
 export type TSettingsTab = "biz" | "dev" | "audit" | "plans" | "notif";
 
@@ -122,8 +102,7 @@ export interface SettingsViewProps {
   // Subscriptions & Entitlements
   billing?: IBillingActions;
   billingUsage?: BillingUsage;
-  notificationPreferences?: INotificationPreference[];
-  onUpdateNotificationPreferences?: (data: IUpdatePreferencesRequest) => Promise<unknown> | void;
+  notifications?: NotificationPreferencesPanelProps;
 }
 
 const NO_BUSINESS_TYPES: IBusinessType[] = [];
@@ -151,90 +130,12 @@ export function SettingsView({
   isRevokingDevice = false,
   billing,
   billingUsage,
-  notificationPreferences,
-  onUpdateNotificationPreferences,
+  notifications = { rows: [], smsUsage: null },
 }: SettingsViewProps) {
   const { has } = useBusinessCapabilities();
   const taxSummary = summarizeTaxCodes(taxCodes);
   const [activeTab, setActiveTab] = useState<TSettingsTab>(initialTab);
   const [deviceToRevoke, setDeviceToRevoke] = useState<string | null>(null);
-
-  const [notifRows, setNotifRows] = useState<{
-    type: string;
-    label: string;
-    description: string;
-    channels: TNotificationChannel[];
-  }[]>([
-    {
-      type: "pos.sale",
-      label: "Sales & POS Transactions",
-      description: "Alerts for new sales, large customer orders, and returns.",
-      channels: ["in_app", "sms"],
-    },
-    {
-      type: "inventory.low_stock",
-      label: "Stock Warnings",
-      description: "Alerts when items hit reorder threshold.",
-      channels: ["in_app", "email", "sms"],
-    },
-    {
-      type: "shifts.closed",
-      label: "Cashier Shift Reconciliation",
-      description: "End-of-shift cash drawer summaries, over/short variances.",
-      channels: ["in_app", "email"],
-    },
-    {
-      type: "approvals.requested",
-      label: "Maker-Checker Approvals",
-      description: "Notifications when manager overrides or high-value actions are submitted.",
-      channels: ["in_app", "email"],
-    },
-    {
-      type: "iam.security",
-      label: "Security & Device Pairings",
-      description: "New POS device authorizations, passkey enrollments, and logins.",
-      channels: ["in_app", "email", "sms"],
-    },
-  ]);
-  const [isSavingNotifs, setIsSavingNotifs] = useState(false);
-
-  useEffect(() => {
-    if (!notificationPreferences || notificationPreferences.length === 0) return;
-    setNotifRows((prev) =>
-      prev.map((row) => {
-        const saved = notificationPreferences.find((preference) => preference.notification_type === row.type);
-        return saved ? { ...row, channels: saved.channels } : row;
-      }),
-    );
-  }, [notificationPreferences]);
-
-  const handleToggleChannel = (type: string, channel: TNotificationChannel) => {
-    setNotifRows((prev) =>
-      prev.map((r) => {
-        if (r.type !== type) return r;
-        const exists = r.channels.includes(channel);
-        const updated = exists ? r.channels.filter((c) => c !== channel) : [...r.channels, channel];
-        return { ...r, channels: updated };
-      }),
-    );
-  };
-
-  const handleSaveNotifications = async () => {
-    setIsSavingNotifs(true);
-    try {
-      await onUpdateNotificationPreferences?.({
-        preferences: notifRows.map((r) => ({
-          notification_type: r.type,
-          channels: r.channels,
-        })),
-      });
-      toast.success("Notification preferences saved successfully");
-    } catch {
-      toast.error("Failed to save notification preferences");
-    } finally {
-      setIsSavingNotifs(false);
-    }
-  };
 
   // Business General Form State
   const [businessName, setBusinessName] = useState(business?.name ?? "");
@@ -819,83 +720,7 @@ export function SettingsView({
       {activeTab === "plans" && billing && billingUsage && <BillingPanel billing={billing} usage={billingUsage} />}
 
       {/* TAB 5: NOTIFICATION CHANNELS & PREFERENCES */}
-      {activeTab === "notif" && (
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
-          <div>
-            <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal dark:text-foreground">
-              <Bell className="size-4 text-forest" />
-              <span>Notifications</span>
-            </h2>
-            <p className="mt-1 text-xs text-stone dark:text-muted-foreground leading-relaxed">
-              Configure which communication channels receive transaction alerts, low stock warnings, and compliance notifications.
-            </p>
-            <Button
-              type="button"
-              variant="forest"
-              size="sm"
-              onClick={handleSaveNotifications}
-              disabled={isSavingNotifs}
-              className="mt-4"
-            >
-              <Check className="size-3.5 mr-1" />
-              <span>{isSavingNotifs ? "Saving..." : "Save Preferences"}</span>
-            </Button>
-          </div>
-
-          <div className="overflow-hidden rounded-[12px] border-[1.5px] border-border bg-white shadow-xs dark:bg-card dark:border-border">
-            <div className="overflow-x-auto">
-              <Table className="w-full text-left text-sm">
-                <TableHeader>
-                  <TableRow className="border-b border-border bg-stone/5 dark:bg-muted/30 text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
-                    <TableHead className="px-5 py-3.5">Notification Event</TableHead>
-                    <TableHead className="px-4 py-3.5 text-center">In-App</TableHead>
-                    <TableHead className="px-4 py-3.5 text-center">SMS</TableHead>
-                    <TableHead className="px-4 py-3.5 text-center">Email</TableHead>
-                    <TableHead className="px-4 py-3.5 text-center">Push</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="divide-y divide-border">
-                  {notifRows.map((row) => (
-                    <TableRow key={row.type} className="hover:bg-sand/15 dark:hover:bg-muted/20 transition-colors">
-                      <TableCell className="px-5 py-3.5 whitespace-normal">
-                        <div className="font-semibold text-charcoal dark:text-foreground">
-                          {row.type === "inventory.low_stock" && has("batch_expiry") ? "Stock & Expiry Warnings" : row.label}
-                        </div>
-                        <div className="text-xs text-stone dark:text-muted-foreground mt-0.5">
-                          {row.type === "inventory.low_stock" && has("batch_expiry")
-                            ? "Alerts when items hit reorder threshold or approach expiry date."
-                            : row.description}
-                        </div>
-                      </TableCell>
-                      {NOTIFICATION_CHANNELS.map((channel) => {
-                        const enabled = row.channels.includes(channel);
-                        return (
-                          <TableCell key={channel} className="px-4 py-3.5 text-center">
-                            <Button
-                              type="button"
-                              size="icon-xs"
-                              variant={enabled ? "forest" : "outline"}
-                              onClick={() => handleToggleChannel(row.type, channel)}
-                              className={cn(
-                                "size-7 rounded-[8px]",
-                                !enabled && "text-transparent hover:text-stone-300 dark:hover:text-stone-600"
-                              )}
-                              title={`Toggle ${NOTIFICATION_CHANNEL_LABELS[channel]} for ${row.label}`}
-                              aria-label={`Toggle ${NOTIFICATION_CHANNEL_LABELS[channel]} for ${row.label}`}
-                            >
-                              <Check className="size-3.5" />
-                            </Button>
-                          </TableCell>
-                        );
-                      })}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </div>
-        </section>
-      )}
+      {activeTab === "notif" && <NotificationPreferencesPanel {...notifications} />}
 
       {/* REVOKE DEVICE CONFIRMATION MODAL */}
       <Dialog open={!!deviceToRevoke} onOpenChange={(open) => !open && setDeviceToRevoke(null)}>

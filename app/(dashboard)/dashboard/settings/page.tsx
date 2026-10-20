@@ -15,6 +15,7 @@ import { useBillingActions } from "@/hooks/use-billing-actions";
 import { useStockLocationsQuery } from "@/hooks/use-inventory";
 import {
   useNotificationPreferencesQuery,
+  useNotificationUsageQuery,
   useUpdateNotificationPreferencesMutation,
 } from "@/hooks/use-notifications";
 import {
@@ -25,13 +26,15 @@ import { useStaffListQuery } from "@/hooks/use-staff";
 import { useRevokeSyncDeviceMutation, useSyncDevicesQuery } from "@/hooks/use-sync";
 import { useBusinessTypesQuery, useTaxCodesQuery } from "@/hooks/use-reference";
 import { useBranchesQuery, useBusinessesQuery, useUpdateBusinessMutation } from "@/hooks/use-tenancy";
-import type { IBusinessSettings, IUpdatePreferencesRequest } from "@/interface";
+import type { IBusinessSettings, INotificationPreferenceUpdate } from "@/interface";
 import type { DateRangeValue } from "@/components/ui/date-picker";
 import {
   AUDIT_ALL_CATEGORIES,
   buildAuditFilterParams,
+  buildPreferenceRows,
   describeRequestError,
   formatDayISO,
+  summarizeSmsUsage,
   useScopeStore,
 } from "@/lib";
 
@@ -68,7 +71,10 @@ export default function SettingsPage() {
   const revokeDeviceMutation = useRevokeSyncDeviceMutation();
 
   const notifPrefsQuery = useNotificationPreferencesQuery();
+  const notifUsageQuery = useNotificationUsageQuery();
   const updateNotifPrefsMutation = useUpdateNotificationPreferencesMutation();
+  const notificationRows = useMemo(() => buildPreferenceRows(notifPrefsQuery.data), [notifPrefsQuery.data]);
+  const smsUsage = useMemo(() => summarizeSmsUsage(notifUsageQuery.data), [notifUsageQuery.data]);
 
   const branchCount = branchesQuery.data?.length ?? membership?.branch_count ?? 1;
   const warehouseCount = locationsQuery.data?.filter((l) => l.kind === "warehouse").length ?? 0;
@@ -196,14 +202,17 @@ export default function SettingsPage() {
         devices: { current: deviceCount, max: maxDevices },
         staff: { current: staffCount, max: maxStaff },
       }}
-      notificationPreferences={notifPrefsQuery.data}
-      onUpdateNotificationPreferences={async (data: IUpdatePreferencesRequest) => {
-        try {
-          await updateNotifPrefsMutation.mutateAsync(data);
-        } catch (error) {
-          toast.error(describeRequestError(error));
-          throw error;
-        }
+      notifications={{
+        rows: notificationRows,
+        smsUsage,
+        onSave: async (preferences: INotificationPreferenceUpdate[]) => {
+          try {
+            await updateNotifPrefsMutation.mutateAsync({ preferences });
+          } catch (error) {
+            toast.error(describeRequestError(error));
+            throw error;
+          }
+        },
       }}
     />
   );
