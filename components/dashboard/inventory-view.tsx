@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { v4 as uuidv4 } from "uuid";
 
 import type {
   IAdjustStockRequest,
@@ -369,10 +370,6 @@ export function InventoryView({
       toast.error("Please select a product");
       return;
     }
-    if (tracksBatchExpiry && !receiveBatchNo.trim()) {
-      toast.error("Please enter a batch number");
-      return;
-    }
     if (tracksBatchExpiry && !receiveExpiresOn) {
       toast.error("Please select an expiry date");
       return;
@@ -384,10 +381,11 @@ export function InventoryView({
     }
     const costNum = receiveCostPriceGhs ? parseFloat(receiveCostPriceGhs) : null;
     const noteText = [receiveSupplier.trim(), receiveInvoiceNo.trim()].filter(Boolean).join(" - ") || undefined;
+    const batchNo = receiveBatchNo.trim() || uuidv4();
     const payload: IReceiveBatchRequest = {
       branch_id: "",
       product_id: pid,
-      batch_no: tracksBatchExpiry ? receiveBatchNo.trim() : null,
+      batch_no: batchNo,
       expires_on: tracksBatchExpiry ? receiveExpiresOn : null,
       quantity: qty,
       cost_price: costNum,
@@ -1205,22 +1203,22 @@ export function InventoryView({
                 })()}
               </div>
 
-              {tracksBatchExpiry && (
-                <>
-                <div>
-                  <label htmlFor="inv-recv-batch" className="text-foreground">Batch Number *</label>
-                  <Input
-                    id="inv-recv-batch"
-                    size="sm"
-                    type="text"
-                    required
-                    placeholder="e.g. BAT-2026-001"
-                    className="mt-1 font-mono uppercase"
-                    value={receiveBatchNo}
-                    onChange={(e) => setReceiveBatchNo(e.target.value)}
-                  />
-                </div>
+              <div>
+                <label htmlFor="inv-recv-batch" className="text-foreground">
+                  Batch Number <span className="text-xs font-normal text-muted-foreground">(optional)</span>
+                </label>
+                <Input
+                  id="inv-recv-batch"
+                  size="sm"
+                  type="text"
+                  placeholder="e.g. BAT-2026-001"
+                  className="mt-1 font-mono uppercase"
+                  value={receiveBatchNo}
+                  onChange={(e) => setReceiveBatchNo(e.target.value)}
+                />
+              </div>
 
+              {tracksBatchExpiry && (
                 <div>
                   <label htmlFor="inv-recv-expiry" className="text-foreground">Expiry Date *</label>
                   <DatePicker
@@ -1235,7 +1233,6 @@ export function InventoryView({
                     onChange={(value) => setReceiveExpiresOn(typeof value === "string" ? value : "")}
                   />
                 </div>
-                </>
               )}
 
               <div>
