@@ -297,15 +297,3 @@ export function formatPlanPrice(
     suffix: summary.suffix,
   };
 }
-
-/**
- * Add-on list prices. The plan catalogue API doesn't serve add-ons yet, so these stay in cedis until it
- * does; they are shown in their own currency rather than the business currency.
- */
-export const ADD_ON_PRICE_CURRENCY = "GHS";
-export const ADD_ON_PRICES_MINOR = {
-  extraBranch: 25000,
-  extraTill: 10000,
-  warehouse: 12000,
-  whatsappBot: 45000,
-} as const;

@@ -94,3 +94,21 @@ discriminated `TPosCheckoutResult` (`completed` | `awaiting`) built by `classify
 - **Error codes** (`PAYMENT_PENDING`, `INTEGRATED_PAYMENTS_NOT_READY`, ...) map to copy in
   `describePaymentError` / `describePosError`; cash-up surfaces `PAYMENT_PENDING` that way.
   `INTEGRATED_PAYMENTS_NOT_READY` also shows a link to the payout settings for owner roles.
+
+### Subscription billing
+
+`POST /v1/subscriptions/change-plan` and `.../invoices/{invoice}/pay` start a provider charge for an
+invoice; the plan only changes once the invoice is `paid`.
+
+- **Invoice status is the source of truth.** `useBillingActions` (the settings page's action hook)
+  polls `GET /v1/subscriptions/invoices` every `BILLING_POLL_MS` while a payment is waiting and
+  settles `billingPaymentReducer` (`lib/subscription-payment.ts`) from it. The backend broadcasts
+  `payment.updated` only on a till's device channel, so a dashboard session has no realtime hint for
+  these charges; add one when the backend publishes it on the business channel.
+- **Every write sends an `Idempotency-Key`** from `createAttemptKeys`; a retry of the same attempt
+  reuses it, success settles it.
+- **Errors** map through `describeSubscriptionError` (`lib/subscription-billing.ts`). An HTTP 402
+  `PLAN_LIMIT_REACHED` from any mutation opens the shared `PlanLimitDialog` (the query client's
+  `MutationCache.onError` writes `usePlanLimitStore`); callers don't handle it themselves.
+- **Manage actions** need `subscriptions.manage` (`can(authorities, ...)`); without it the billing
+  panel is read-only.
