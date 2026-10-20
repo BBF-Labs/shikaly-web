@@ -10,9 +10,17 @@ import {
   useOrdersQuery,
   useReceiptPdfMutation,
   useResumeCartMutation,
+  useReceiptChannelsQuery,
   useSendReceiptMutation,
 } from "@/hooks/use-pos-sell";
-import { describeRequestError, downloadReceiptBlob, ROUTES } from "@/lib";
+import type { TReceiptChannel } from "@/interface";
+import {
+  describeRequestError,
+  downloadReceiptBlob,
+  normalizePhone,
+  ROUTES,
+  whatsAppLink,
+} from "@/lib";
 import { formatReferenceCode } from "@/lib/utils";
 
 export default function SalesPage() {
@@ -28,6 +36,7 @@ function SalesPageContent() {
   const ordersQuery = useOrdersQuery({ status: "all" });
   const heldCartsQuery = useHeldCartsQuery();
   const sendReceiptMutation = useSendReceiptMutation();
+  const receiptChannels = useReceiptChannelsQuery();
   const resumeCartMutation = useResumeCartMutation();
   const receiptPdfMutation = useReceiptPdfMutation();
 
@@ -91,19 +100,34 @@ function SalesPageContent() {
     }));
   }, [heldCartsQuery.data]);
 
-  const handleResendReceipt = async (
-    receiptNumber: string,
-    orderId?: string,
-  ) => {
+  const handleSendReceipt = async (
+    sale: { id: string; receiptNumber: string },
+    channel: TReceiptChannel,
+    recipient: string,
+  ): Promise<boolean> => {
     try {
-      await sendReceiptMutation.mutateAsync({
-        receipt: orderId || receiptNumber,
-        channel: "sms",
-        recipient: "customer",
+      const result = await sendReceiptMutation.mutateAsync({
+        receipt: sale.id,
+        channel,
+        recipient,
       });
-      toast.success(`Receipt link for ${receiptNumber} sent on WhatsApp & SMS`);
-    } catch {
-      toast.info(`Receipt ${receiptNumber} resend request sent`);
+      if (channel === "whatsapp" && result.download_url) {
+        window.open(
+          whatsAppLink(
+            normalizePhone(recipient),
+            `Your receipt ${sale.receiptNumber}: ${result.download_url}`,
+          ),
+          "_blank",
+          "noopener,noreferrer",
+        );
+      }
+      toast.success(
+        `Receipt ${sale.receiptNumber} sent by ${channel === "sms" ? "SMS" : channel}`,
+      );
+      return true;
+    } catch (error) {
+      toast.error(describeRequestError(error));
+      return false;
     }
   };
 
@@ -140,7 +164,9 @@ function SalesPageContent() {
       isLoading={ordersQuery.isLoading}
       heldCarts={heldCarts}
       onNewSale={() => router.push(ROUTES.POS)}
-      onResendReceipt={handleResendReceipt}
+      receiptChannels={receiptChannels.data ?? []}
+      onSendReceipt={handleSendReceipt}
+      isSendingReceipt={sendReceiptMutation.isPending}
       onDownloadReceiptPdf={handleDownloadReceiptPdf}
       isDownloadingReceiptPdf={receiptPdfMutation.isPending}
       onResumeHeldCart={handleResumeHeldCart}

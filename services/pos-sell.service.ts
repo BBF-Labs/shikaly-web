@@ -242,8 +242,12 @@ export async function getReceiptRequest(receipt: string): Promise<IPosSale> {
 export async function sendReceiptRequest({
   receipt,
   ...body
-}: IReceiptSendRequest): Promise<void> {
-  await Axios.post(RECEIPT_ENDPOINTS.send(receipt), body);
+}: IReceiptSendRequest): Promise<{ download_url?: string }> {
+  const res = await Axios.post<IApiEnvelope<{ download_url?: string }>>(
+    RECEIPT_ENDPOINTS.send(receipt),
+    body,
+  );
+  return res.data.data ?? {};
 }
 
 /** `GET /v1/documents/channels` — the channels the backend allows for sharing a receipt. */
