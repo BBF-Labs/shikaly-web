@@ -1,8 +1,10 @@
 "use client";
 
-import { isServer, QueryClient } from "@tanstack/react-query";
+import { isServer, MutationCache, QueryClient } from "@tanstack/react-query";
 
 import { getErrorStatus } from "./errors";
+import { usePlanLimitStore } from "./plan-limit-store";
+import { parsePlanLimitError } from "./subscription-billing";
 
 /** Retries after the first failure, so a persistently failing read makes at most 1 + 2 requests. */
 const MAX_QUERY_RETRIES = 2;
@@ -28,8 +30,15 @@ export function shouldRetryQuery(failureCount: number, error: unknown): boolean 
   return RETRYABLE_CLIENT_STATUSES.includes(status);
 }
 
+/** Any write the plan refuses (HTTP 402 `PLAN_LIMIT_REACHED`) opens the one shared upgrade prompt. */
+function showPlanLimitPrompt(error: unknown): void {
+  const limit = parsePlanLimitError(error);
+  if (limit) usePlanLimitStore.getState().show(limit);
+}
+
 function makeQueryClient() {
   return new QueryClient({
+    mutationCache: new MutationCache({ onError: showPlanLimitPrompt }),
     defaultOptions: {
       queries: {
         staleTime: 60 * 1000,

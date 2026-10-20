@@ -10,6 +10,7 @@ import {
   useAuditVerifyMutation,
   useAuditVerifyQuery,
 } from "@/hooks/use-audit";
+import { useBillingActions } from "@/hooks/use-billing-actions";
 import { useStockLocationsQuery } from "@/hooks/use-inventory";
 import {
   useNotificationPreferencesQuery,
@@ -19,19 +20,12 @@ import {
   useBusinessSettingsQuery,
   useUpdateBusinessSettingsMutation,
 } from "@/hooks/use-settings";
-import { useProfileQuery } from "@/hooks/use-profile";
-import {
-  useCancelSubscriptionDowngradeMutation,
-  useChangeSubscriptionPlanMutation,
-  useCurrentSubscriptionPlanQuery,
-  useSubscriptionInvoicesQuery,
-  useSubscriptionPlansQuery,
-} from "@/hooks/use-subscriptions";
+import { useStaffListQuery } from "@/hooks/use-staff";
 import { useRevokeSyncDeviceMutation, useSyncDevicesQuery } from "@/hooks/use-sync";
 import { useBusinessTypesQuery, useTaxCodesQuery } from "@/hooks/use-reference";
 import { useBranchesQuery, useBusinessesQuery, useUpdateBusinessMutation } from "@/hooks/use-tenancy";
-import type { IBusinessSettings, ISubscriptionPlan, IUpdatePreferencesRequest } from "@/interface";
-import { describeRequestError, formatDayISO, getPlanPrice, launchPaystackPopup, useScopeStore } from "@/lib";
+import type { IBusinessSettings, IUpdatePreferencesRequest } from "@/interface";
+import { describeRequestError, formatDayISO, useScopeStore } from "@/lib";
 
 export default function SettingsPage() {
   const businessId = useScopeStore((state) => state.businessId);
@@ -50,11 +44,8 @@ export default function SettingsPage() {
   const auditVerifyMutation = useAuditVerifyMutation();
   const auditExportMutation = useAuditExportMutation();
 
-  const subscriptionPlans = useSubscriptionPlansQuery();
-  const currentSubscription = useCurrentSubscriptionPlanQuery(businessId || undefined);
-  const invoicesQuery = useSubscriptionInvoicesQuery(businessId || undefined);
-  const changePlanMutation = useChangeSubscriptionPlanMutation();
-  const cancelDowngradeMutation = useCancelSubscriptionDowngradeMutation();
+  const billing = useBillingActions();
+  const staffQuery = useStaffListQuery(businessId || undefined);
   const branchesQuery = useBranchesQuery(businessId || "");
   const locationsQuery = useStockLocationsQuery({ active_only: true });
   const devicesQuery = useSyncDevicesQuery();
@@ -124,116 +115,14 @@ export default function SettingsPage() {
     }
   };
 
-  const handleCancelDowngrade = async () => {
-    try {
-      await cancelDowngradeMutation.mutateAsync(businessId || undefined);
-      toast.success("Scheduled plan downgrade has been cancelled.");
-    } catch (error) {
-      toast.error(describeRequestError(error));
-    }
-  };
-
-  const profileQuery = useProfileQuery(true);
-
-  const handleChangePlan = async (planCode: string, targetPlan?: ISubscriptionPlan) => {
-    const plan = targetPlan || subscriptionPlans.data?.find((p) => p.code === planCode);
-    const planCurrency = membership?.currency ?? "";
-    const price = plan ? getPlanPrice(plan, planCurrency) : null;
-    const isPaid = (price?.price_minor ?? 0) > 0;
-
-    const currentPlan = subscriptionPlans.data?.find(
-      (p) => p.code === currentSubscription.data?.plan_code,
-    );
-    const currentRank = currentPlan?.tier_rank ?? 0;
-    const targetRank = plan?.tier_rank ?? 0;
-    const isDowngrade = targetRank < currentRank;
-
-    if (isDowngrade) {
-      try {
-        const res = (await changePlanMutation.mutateAsync({
-          business_id: businessId || undefined,
-          plan_code: planCode,
-        })) as { message?: string } | undefined;
-        toast.success(
-          res?.message ||
-            `Your plan will be downgraded to ${plan?.name ?? planCode.toUpperCase()} at the end of your billing cycle.`,
-        );
-      } catch (error) {
-        toast.error(describeRequestError(error));
-      }
-      return;
-    }
-
-    if (!isPaid) {
-      try {
-        await changePlanMutation.mutateAsync({
-          business_id: businessId || undefined,
-          plan_code: planCode,
-        });
-        toast.success(`Successfully switched to ${plan?.name ?? planCode.toUpperCase()} plan.`);
-      } catch (error) {
-        toast.error(describeRequestError(error));
-      }
-      return;
-    }
-
-    const userEmail =
-      profileQuery.data?.email ||
-      (typeof membership?.email === "string" ? membership.email : "billing@shikaly.app");
-
-    const launchResult = await launchPaystackPopup({
-      email: userEmail,
-      amountMinor: price!.price_minor,
-      currency: price!.currency || planCurrency,
-      reference: `sub_${businessId || "biz"}_${planCode}_${Date.now()}`,
-      planCode,
-      channels: ["card", "mobile_money"],
-      metadata: {
-        business_id: businessId,
-        plan_code: planCode,
-        plan_name: plan?.name,
-      },
-      onSuccess: async (reference) => {
-        try {
-          await changePlanMutation.mutateAsync({
-            business_id: businessId || undefined,
-            plan_code: planCode,
-          });
-          toast.success(
-            `Payment verified (${reference}). Upgraded to ${plan?.name ?? planCode.toUpperCase()} plan!`,
-          );
-        } catch (error) {
-          toast.error(describeRequestError(error));
-        }
-      },
-      onClose: () => {
-        toast.info("Subscription payment was cancelled.");
-      },
-    });
-
-    if (launchResult === "not_ready") {
-      toast.error(
-        "Paystack checkout is not configured. Set NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY to enable live card & MoMo popup.",
-      );
-    }
-  };
-
-  const activePlan = subscriptionPlans.data?.find(
-    (p) => p.code === currentSubscription.data?.plan_code,
+  const activePlan = billing.plans.find(
+    (plan) => plan.code === (billing.subscription?.effective_plan_code ?? billing.subscription?.plan_code),
   );
-  const maxBranches =
-    activePlan?.entitlements?.max_branches ??
-    currentSubscription.data?.branches_limit ??
-    1;
+  const maxBranches = activePlan?.entitlements?.max_branches ?? billing.subscription?.branches_limit ?? 1;
   const maxWarehouses = activePlan?.entitlements?.max_non_branch_locations ?? 1;
-  const maxDevices =
-    (activePlan?.entitlements?.max_cloud_devices ?? 0) +
-      (activePlan?.entitlements?.max_dual_devices ?? 0) ||
-    currentSubscription.data?.devices_limit ||
-    2;
-  const offlineLeaseDays =
-    activePlan?.entitlements?.offline_lease_days ??
-    (currentSubscription.data?.grace_period_days ? 14 : 7);
+  const maxDevices = billing.subscription?.devices_limit ?? activePlan?.devices_limit ?? 2;
+  const maxStaff = billing.subscription?.staff_limit ?? activePlan?.entitlements?.max_staff ?? 3;
+  const staffCount = staffQuery.data?.staff.length ?? 0;
 
   const handleRevokeDevice = async (deviceId: string) => {
     try {
@@ -265,30 +154,13 @@ export default function SettingsPage() {
       devices={devicesQuery.data ?? []}
       onRevokeDevice={handleRevokeDevice}
       isRevokingDevice={revokeDeviceMutation.isPending}
-      plans={subscriptionPlans.data ?? []}
-      currentSubscription={currentSubscription.data ?? null}
-      isLoadingPlans={subscriptionPlans.isLoading || currentSubscription.isLoading}
-      invoices={invoicesQuery.data ?? []}
-      isLoadingInvoices={invoicesQuery.isLoading}
-      resourceUsage={{
-        branches: {
-          current: branchCount,
-          max: maxBranches,
-        },
-        warehouses: {
-          current: warehouseCount,
-          max: maxWarehouses,
-        },
-        devices: {
-          current: deviceCount,
-          max: maxDevices,
-        },
-        offlineLeaseDays,
+      billing={billing}
+      billingUsage={{
+        branches: { current: branchCount, max: maxBranches },
+        warehouses: { current: warehouseCount, max: maxWarehouses },
+        devices: { current: deviceCount, max: maxDevices },
+        staff: { current: staffCount, max: maxStaff },
       }}
-      onChangePlan={handleChangePlan}
-      isChangingPlan={changePlanMutation.isPending}
-      onCancelDowngrade={handleCancelDowngrade}
-      isCancellingDowngrade={cancelDowngradeMutation.isPending}
       notificationPreferences={notifPrefsQuery.data}
       onUpdateNotificationPreferences={async (data: IUpdatePreferencesRequest) => {
         try {

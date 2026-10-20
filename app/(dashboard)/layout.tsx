@@ -13,19 +13,23 @@ import {
   DashboardLoadError,
   DashboardShell,
   DashboardSkeleton,
+  PlanLimitDialog,
 } from "@/components/dashboard";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useNotificationFeed } from "@/hooks/use-notifications";
-import { useProfileQuery, useRegisterPasskeyMutation } from "@/hooks/use-profile";
+import { useAuthoritiesQuery, useProfileQuery, useRegisterPasskeyMutation } from "@/hooks/use-profile";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { IBranch, IBusinessMembership, TMembershipRole } from "@/interface";
 import {
   browserSupportsWebAuthn,
+  can,
   describeRequestError,
   getItem,
   PasskeyError,
+  usePlanLimitStore,
   ROUTES,
   SCOPE_ALL_VALUE,
+  SUBSCRIPTIONS_MANAGE_PERMISSION,
   setItem,
   STORAGE_KEYS,
   useAuthStore,
@@ -73,6 +77,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const setBusinessId = useScopeStore((state) => state.setBusinessId);
   const setBranchId = useScopeStore((state) => state.setBranchId);
   const resetScope = useScopeStore((state) => state.resetScope);
+
+  const planLimit = usePlanLimitStore((state) => state.limit);
+  const dismissPlanLimit = usePlanLimitStore((state) => state.dismiss);
+  const authorities = useAuthoritiesQuery(businessId || undefined, !!businessId);
 
   const [showPasskeyNudge, setShowPasskeyNudge] = useState(false);
   const registerPasskey = useRegisterPasskeyMutation();
@@ -243,6 +251,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       >
         {children}
       </DashboardShell>
+      <PlanLimitDialog
+        limit={planLimit}
+        canManageBilling={can(authorities.data, SUBSCRIPTIONS_MANAGE_PERMISSION)}
+        onDismiss={dismissPlanLimit}
+      />
       <PasskeyEnrollModal
         open={showPasskeyNudge}
         onOpenChange={(open) => {

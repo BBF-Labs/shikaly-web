@@ -78,9 +78,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { PlanCard } from "@/components/landing";
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
-import { ADD_ON_PRICES_MINOR, ADD_ON_PRICE_CURRENCY, FALLBACK_SUBSCRIPTION_PLANS, formatPlanPrice, getPlanPrice, ROUTES, summarizeTaxCodes, formatMoney } from "@/lib";
+import type { IBillingActions } from "@/hooks/use-billing-actions";
+import { ROUTES, summarizeTaxCodes } from "@/lib";
+
+import { BillingPanel, type BillingUsage } from "./billing-panel";
 import { cn, formatDate, formatReferenceCode } from "@/lib/utils";
 
 const NOTIFICATION_CHANNELS = ["in_app", "sms", "email", "push"] as const satisfies readonly TNotificationChannel[];
@@ -93,13 +95,6 @@ const NOTIFICATION_CHANNEL_LABELS: Record<TNotificationChannel, string> = {
 };
 
 export type TSettingsTab = "biz" | "dev" | "audit" | "plans" | "notif";
-
-export interface SettingsResourceUsage {
-  branches: { current: number; max: number };
-  warehouses: { current: number; max: number };
-  devices: { current: number; max: number };
-  offlineLeaseDays: number;
-}
 
 export interface SettingsViewProps {
   role?: TMembershipRole;
@@ -123,16 +118,8 @@ export interface SettingsViewProps {
   onRevokeDevice?: (deviceId: string) => Promise<unknown> | void;
   isRevokingDevice?: boolean;
   // Subscriptions & Entitlements
-  plans?: ISubscriptionPlan[];
-  currentSubscription?: ICurrentSubscription | null;
-  isLoadingPlans?: boolean;
-  invoices?: ISubscriptionInvoice[];
-  isLoadingInvoices?: boolean;
-  resourceUsage?: SettingsResourceUsage;
-  onChangePlan?: (planCode: string, plan?: ISubscriptionPlan) => Promise<void> | void;
-  isChangingPlan?: boolean;
-  onCancelDowngrade?: () => Promise<void> | void;
-  isCancellingDowngrade?: boolean;
+  billing?: IBillingActions;
+  billingUsage?: BillingUsage;
   notificationPreferences?: INotificationPreference[];
   onUpdateNotificationPreferences?: (data: IUpdatePreferencesRequest) => Promise<unknown> | void;
 }
@@ -159,23 +146,14 @@ export function SettingsView({
   devices = [],
   onRevokeDevice,
   isRevokingDevice = false,
-  plans = [],
-  currentSubscription,
-  isLoadingPlans: _isLoadingPlans = false,
-  invoices = [],
-  isLoadingInvoices = false,
-  resourceUsage,
-  onChangePlan,
-  isChangingPlan = false,
-  onCancelDowngrade,
-  isCancellingDowngrade = false,
+  billing,
+  billingUsage,
   notificationPreferences,
   onUpdateNotificationPreferences,
 }: SettingsViewProps) {
   const { has } = useBusinessCapabilities();
   const taxSummary = summarizeTaxCodes(taxCodes);
   const [activeTab, setActiveTab] = useState<TSettingsTab>(initialTab);
-  const [invoicesModalOpen, setInvoicesModalOpen] = useState(false);
   const [deviceToRevoke, setDeviceToRevoke] = useState<string | null>(null);
 
   const [notifRows, setNotifRows] = useState<{
@@ -278,11 +256,6 @@ export function SettingsView({
   const [offlineRefundCap, setOfflineRefundCap] = useState("0.00");
   const [discountCap, setDiscountCap] = useState("10%");
 
-  // Plan Management State
-  const currency = business?.currency ?? "";
-  const [targetPlan, setTargetPlan] = useState<ISubscriptionPlan | null>(null);
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-  const displayPlans = plans && plans.length > 0 ? plans : FALLBACK_SUBSCRIPTION_PLANS;
 
   const handleSave = () => {
     if (business && category && category !== business.category) {
@@ -297,16 +270,6 @@ export function SettingsView({
     });
     toast.success("Store settings saved successfully");
     onSave?.();
-  };
-
-  const handleConfirmPlanSwitch = async () => {
-    if (!targetPlan) return;
-    try {
-      await onChangePlan?.(targetPlan.code, targetPlan);
-      setIsConfirmOpen(false);
-    } catch {
-      // Handled via toast in page container
-    }
   };
 
   const tabs: { id: TSettingsTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -423,7 +386,7 @@ export function SettingsView({
                 <div>
                   <label className="text-xs font-bold text-charcoal">Subscription plan</label>
                   <div className="mt-1.5 flex items-center justify-between rounded-xl border border-charcoal/15 bg-sand/30 px-3.5 py-2.5 text-sm font-semibold text-charcoal">
-                    <span className="capitalize">{currentSubscription?.plan_code ?? "Starter"} · {resourceUsage?.branches.current ?? 1} of {resourceUsage?.branches.max && resourceUsage.branches.max < 9999 ? resourceUsage.branches.max : "∞"} branches</span>
+                    <span className="capitalize">{billing?.plans.find((plan) => plan.code === (billing.subscription?.effective_plan_code ?? billing.subscription?.plan_code))?.name ?? "Your plan"}{billingUsage ? ` · ${billingUsage.branches.current} of ${billingUsage.branches.max < 9999 ? billingUsage.branches.max : "∞"} branches` : ""}</span>
                     <Button
                       type="button"
                       variant="link"
@@ -914,384 +877,8 @@ export function SettingsView({
         </div>
       )}
 
-      {/* TAB 4: PLANS & ENTITLEMENTS */}
-      {activeTab === "plans" && (
-        <div className="space-y-8 py-2">
-          {/* Active Subscription Summary Card */}
-          <Card className="p-6 rounded-[20px] border-[1.5px] border-border bg-white dark:bg-card">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-border">
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <h3 className="text-xl font-heading font-extrabold text-charcoal dark:text-foreground">
-                    Current Subscription
-                  </h3>
-                  <Badge variant="forest" className="uppercase font-bold text-[10px]">
-                    {currentSubscription?.plan_code ?? "Growth"} Tier
-                  </Badge>
-                  {currentSubscription?.is_grace_period_active ? (
-                    <Badge variant="destructive" className="font-bold text-[10px]">
-                      Grace Period Active
-                    </Badge>
-                  ) : (
-                    <Badge variant="secondary" className="bg-[#0F5132]/10 text-[#0F5132] border-[#0F5132]/20 font-bold text-[10px]">
-                      {currentSubscription?.status ?? "Active"}
-                    </Badge>
-                  )}
-                </div>
-                <p className="text-xs text-charcoal-muted dark:text-muted-foreground mt-1">
-                  {currentSubscription?.current_period_end
-                    ? `Next billing cycle renews on ${formatDate(currentSubscription.current_period_end)}`
-                    : "Flexible billing cycle with continuous offline sync guarantees."}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setInvoicesModalOpen(true)}
-                >
-                  <Receipt className="size-3.5 mr-1.5" />
-                  <span>Invoices</span>
-                </Button>
-              </div>
-            </div>
-
-            {/* Resource Quota Gauges */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-6">
-              {/* Branches Quota */}
-              <div className="p-4 rounded-xl bg-sand/30 dark:bg-muted/30 border border-border/60">
-                <div className="flex items-center justify-between text-xs mb-2">
-                  <span className="font-semibold text-charcoal dark:text-foreground flex items-center gap-1.5">
-                    <Store className="size-3.5 text-forest dark:text-mint" />
-                    <span>Retail Branches</span>
-                  </span>
-                  <span className="font-mono font-bold text-forest dark:text-mint">
-                    {resourceUsage?.branches.current ?? 1} / {resourceUsage?.branches.max ?? 1}
-                  </span>
-                </div>
-                <Progress
-                  value={
-                    ((resourceUsage?.branches.current ?? 1) /
-                      Math.max(resourceUsage?.branches.max ?? 1, 1)) *
-                    100
-                  }
-                  className="h-1.5"
-                />
-              </div>
-
-              {/* Warehouses Quota */}
-              <div className="p-4 rounded-xl bg-sand/30 dark:bg-muted/30 border border-border/60">
-                <div className="flex items-center justify-between text-xs mb-2">
-                  <span className="font-semibold text-charcoal dark:text-foreground flex items-center gap-1.5">
-                    <Warehouse className="size-3.5 text-forest dark:text-mint" />
-                    <span>Warehouses</span>
-                  </span>
-                  <span className="font-mono font-bold text-forest dark:text-mint">
-                    {resourceUsage?.warehouses.current ?? 1} / {resourceUsage?.warehouses.max ?? 3}
-                  </span>
-                </div>
-                <Progress
-                  value={
-                    ((resourceUsage?.warehouses.current ?? 1) /
-                      Math.max(resourceUsage?.warehouses.max ?? 3, 1)) *
-                    100
-                  }
-                  className="h-1.5"
-                />
-              </div>
-
-              {/* POS Devices Quota */}
-              <div className="p-4 rounded-xl bg-sand/30 dark:bg-muted/30 border border-border/60">
-                <div className="flex items-center justify-between text-xs mb-2">
-                  <span className="font-semibold text-charcoal dark:text-foreground flex items-center gap-1.5">
-                    <Laptop className="size-3.5 text-forest dark:text-mint" />
-                    <span>Active Tills</span>
-                  </span>
-                  <span className="font-mono font-bold text-forest dark:text-mint">
-                    {resourceUsage?.devices.current ?? 1} / {resourceUsage?.devices.max ?? 2}
-                  </span>
-                </div>
-                <Progress
-                  value={
-                    ((resourceUsage?.devices.current ?? 1) /
-                      Math.max(resourceUsage?.devices.max ?? 2, 1)) *
-                    100
-                  }
-                  className="h-1.5"
-                />
-              </div>
-
-              {/* Offline Lease Quota */}
-              <div className="p-4 rounded-xl bg-sand/30 dark:bg-muted/30 border border-border/60">
-                <div className="flex items-center justify-between text-xs mb-2">
-                  <span className="font-semibold text-charcoal dark:text-foreground flex items-center gap-1.5">
-                    <WifiOff className="size-3.5 text-forest dark:text-mint" />
-                    <span>Offline Lease</span>
-                  </span>
-                  <span className="font-mono font-bold text-forest dark:text-mint">
-                    {resourceUsage?.offlineLeaseDays ?? 7} Days
-                  </span>
-                </div>
-                <Progress value={100} className="h-1.5" />
-              </div>
-            </div>
-          </Card>
-
-          {/* Scheduled Downgrade Notice Banner */}
-          {currentSubscription?.is_downgrade_pending && (
-            <div className="p-4 rounded-2xl border-[1.5px] border-amber-300 dark:border-amber-700/60 bg-amber-50/90 dark:bg-amber-950/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-[2px_2px_0_var(--ink)]">
-              <div className="flex items-start gap-3">
-                <Clock className="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                <div>
-                  <div className="text-xs font-bold text-amber-950 dark:text-amber-100 flex items-center gap-2">
-                    <span>Plan Downgrade Scheduled</span>
-                    <Badge variant="outline" className="text-[10px] uppercase font-bold border-amber-400 text-amber-800 dark:text-amber-300">
-                      End of Billing Cycle
-                    </Badge>
-                  </div>
-                  <div className="text-[11px] text-amber-900/90 dark:text-amber-200/90 mt-0.5 leading-relaxed">
-                    Your store will switch to the{" "}
-                    <strong>
-                      {displayPlans.find((p) => p.code === currentSubscription.pending_downgrade_plan_code)?.name ??
-                        currentSubscription.pending_downgrade_plan_code?.toUpperCase()}
-                    </strong>{" "}
-                    tier on{" "}
-                    <strong>
-                      {currentSubscription.current_period_end
-                        ? formatDate(currentSubscription.current_period_end)
-                        : "the end of your current cycle"}
-                    </strong>
-                    . You retain all active features and limits until then.
-                  </div>
-                </div>
-              </div>
-              {onCancelDowngrade && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="xs"
-                  onClick={onCancelDowngrade}
-                  disabled={isCancellingDowngrade}
-                  className="shrink-0 border-amber-400 dark:border-amber-700 text-amber-950 dark:text-amber-100 hover:bg-amber-100 dark:hover:bg-amber-900/50"
-                >
-                  {isCancellingDowngrade ? "Cancelling..." : "Cancel Downgrade"}
-                </Button>
-              )}
-            </div>
-          )}
-
-          {/* Available Tiers Grid */}
-          <div>
-            <div className="mb-6">
-              <h3 className="text-xl font-heading font-extrabold text-charcoal dark:text-foreground">
-                Upgrade or Change Plan
-              </h3>
-              <p className="text-xs text-charcoal-muted dark:text-muted-foreground mt-0.5">
-                Scale your retail footprint with transparent entitlement boundaries and instant billing adjustment.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {displayPlans.map((plan) => {
-                const isCurrent = currentSubscription?.plan_code === plan.code;
-                const isPendingDowngrade = currentSubscription?.pending_downgrade_plan_code === plan.code;
-                return (
-                  <PlanCard
-                    key={plan.id}
-                    plan={plan}
-                    currency={currency}
-                    isCurrentPlan={isCurrent}
-                    isPopular={plan.code === "growth"}
-                    ctaText={
-                      isCurrent
-                        ? "Current Plan"
-                        : isPendingDowngrade
-                        ? "Downgrade Scheduled"
-                        : undefined
-                    }
-                    onSelectPlan={(selected) => {
-                      setTargetPlan(selected);
-                      setIsConfirmOpen(true);
-                    }}
-                    disabled={isChangingPlan || isCurrent || isPendingDowngrade}
-                  />
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Elastic Capacity Add-ons */}
-          <div className="pt-6 border-t border-border">
-            <div className="mb-4">
-              <h3 className="text-lg font-heading font-bold text-charcoal dark:text-foreground">
-                Elastic Add-Ons
-              </h3>
-              <p className="text-xs text-charcoal-muted dark:text-muted-foreground mt-0.5">
-                Expand specific resources without changing your subscription tier.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <Card className="p-4 rounded-xl border border-border bg-white dark:bg-card flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <Store className="size-4 text-forest dark:text-mint" />
-                    <Badge variant="outline" className="text-[9px] uppercase font-bold">Add-on</Badge>
-                  </div>
-                  <h4 className="text-xs font-bold text-charcoal dark:text-foreground">Extra Branch</h4>
-                  <p className="text-[11px] text-charcoal-muted dark:text-muted-foreground mt-0.5">
-                    Dedicated till series &amp; separate branch inventory.
-                  </p>
-                </div>
-                <div className="mt-3 pt-2 border-t border-border flex items-baseline justify-between text-xs">
-                  <span className="font-extrabold text-forest dark:text-mint">{formatMoney(ADD_ON_PRICES_MINOR.extraBranch, ADD_ON_PRICE_CURRENCY)}</span>
-                  <span className="text-[10px] text-charcoal-muted">/ month</span>
-                </div>
-              </Card>
-
-              <Card className="p-4 rounded-xl border border-border bg-white dark:bg-card flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <Laptop className="size-4 text-forest dark:text-mint" />
-                    <Badge variant="outline" className="text-[9px] uppercase font-bold">Add-on</Badge>
-                  </div>
-                  <h4 className="text-xs font-bold text-charcoal dark:text-foreground">Extra POS Till</h4>
-                  <p className="text-[11px] text-charcoal-muted dark:text-muted-foreground mt-0.5">
-                    Additional counter till or floor tablet with offline lease.
-                  </p>
-                </div>
-                <div className="mt-3 pt-2 border-t border-border flex items-baseline justify-between text-xs">
-                  <span className="font-extrabold text-forest dark:text-mint">{formatMoney(ADD_ON_PRICES_MINOR.extraTill, ADD_ON_PRICE_CURRENCY)}</span>
-                  <span className="text-[10px] text-charcoal-muted">/ month</span>
-                </div>
-              </Card>
-
-              <Card className="p-4 rounded-xl border border-border bg-white dark:bg-card flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <Warehouse className="size-4 text-forest dark:text-mint" />
-                    <Badge variant="outline" className="text-[9px] uppercase font-bold">Add-on</Badge>
-                  </div>
-                  <h4 className="text-xs font-bold text-charcoal dark:text-foreground">Storage Warehouse</h4>
-                  <p className="text-[11px] text-charcoal-muted dark:text-muted-foreground mt-0.5">
-                    Depot or stockroom with internal transfer receipts.
-                  </p>
-                </div>
-                <div className="mt-3 pt-2 border-t border-border flex items-baseline justify-between text-xs">
-                  <span className="font-extrabold text-forest dark:text-mint">{formatMoney(ADD_ON_PRICES_MINOR.warehouse, ADD_ON_PRICE_CURRENCY)}</span>
-                  <span className="text-[10px] text-charcoal-muted">/ month</span>
-                </div>
-              </Card>
-
-              <Card className="p-4 rounded-xl border border-border bg-white dark:bg-card flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <MessageSquare className="size-4 text-forest dark:text-mint" />
-                    <Badge variant="outline" className="text-[9px] uppercase font-bold">Add-on</Badge>
-                  </div>
-                  <h4 className="text-xs font-bold text-charcoal dark:text-foreground">WhatsApp Bot</h4>
-                  <p className="text-[11px] text-charcoal-muted dark:text-muted-foreground mt-0.5">
-                    Order receipts &amp; automated stock queries via chat.
-                  </p>
-                </div>
-                <div className="mt-3 pt-2 border-t border-border flex items-baseline justify-between text-xs">
-                  <span className="font-extrabold text-forest dark:text-mint">{formatMoney(ADD_ON_PRICES_MINOR.whatsappBot, ADD_ON_PRICE_CURRENCY)}</span>
-                  <span className="text-[10px] text-charcoal-muted">/ month</span>
-                </div>
-              </Card>
-            </div>
-          </div>
-
-          {/* Plan Switch Confirmation Dialog */}
-          <Dialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle className="text-xl font-heading font-extrabold">
-                  Confirm Plan Switch
-                </DialogTitle>
-                <DialogDescription>
-                  You are switching your store subscription to{" "}
-                  <strong className="text-charcoal dark:text-foreground font-bold">
-                    {targetPlan?.name}
-                  </strong>
-                  .
-                </DialogDescription>
-              </DialogHeader>
-
-              {targetPlan && (() => {
-                const currentPlanObj = displayPlans.find((p) => p.code === currentSubscription?.plan_code);
-                const isDowngrade = (targetPlan.tier_rank ?? 0) < (currentPlanObj?.tier_rank ?? 0);
-                const isPaid = (getPlanPrice(targetPlan, currency)?.price_minor ?? 0) > 0;
-
-                return (
-                  <div className="space-y-4 my-2 text-xs">
-                    <div className="p-4 rounded-xl bg-sand/40 dark:bg-muted/30 border border-border space-y-2">
-                      <div className="flex justify-between font-medium">
-                        <span className="text-charcoal-muted">New Price:</span>
-                        <span className="font-extrabold font-heading text-sm text-forest dark:text-mint">
-                          {formatPlanPrice(targetPlan, currency).display}{" "}
-                          {formatPlanPrice(targetPlan, currency).suffix}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-charcoal-muted">Branches Limit:</span>
-                        <span className="font-bold">{targetPlan.branches_limit}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-charcoal-muted">POS Tills Limit:</span>
-                        <span className="font-bold">{targetPlan.devices_limit}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-charcoal-muted">Offline Lease:</span>
-                        <span className="font-bold">
-                          {targetPlan.entitlements.offline_lease_days ?? 7} Days
-                        </span>
-                      </div>
-                    </div>
-
-                    <p className="text-[11px] text-charcoal-muted leading-relaxed">
-                      {isDowngrade
-                        ? `You are scheduling a downgrade to ${targetPlan.name}. No payment is required today. You retain full access to all your current ${currentPlanObj?.name ?? "active"} tier features until your current billing cycle concludes on ${currentSubscription?.current_period_end ? formatDate(currentSubscription.current_period_end) : "your next renewal"}.`
-                        : isPaid
-                        ? "You will complete this subscription upgrade via Paystack popup (cards & Mobile Money accepted). New entitlements activate immediately upon verification."
-                        : "Charges will be adjusted at your next billing cycle. If upgrading, new entitlements activate immediately."}
-                    </p>
-                  </div>
-                );
-              })()}
-
-              <DialogFooter className="gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsConfirmOpen(false)}
-                  disabled={isChangingPlan}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="button"
-                  variant="accent"
-                  onClick={handleConfirmPlanSwitch}
-                  disabled={isChangingPlan}
-                >
-                  {isChangingPlan
-                    ? "Updating Plan..."
-                    : targetPlan &&
-                      (targetPlan.tier_rank ?? 0) <
-                        (displayPlans.find((p) => p.code === currentSubscription?.plan_code)?.tier_rank ?? 0)
-                    ? "Confirm Scheduled Downgrade"
-                    : targetPlan && (getPlanPrice(targetPlan, currency)?.price_minor ?? 0) > 0
-                    ? "Pay with Paystack & Switch"
-                    : "Confirm Tier Switch"}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
-      )}
+      {/* TAB 4: PLANS & BILLING */}
+      {activeTab === "plans" && billing && billingUsage && <BillingPanel billing={billing} usage={billingUsage} />}
 
       {/* TAB 5: NOTIFICATION CHANNELS & PREFERENCES */}
       {activeTab === "notif" && (
@@ -1371,64 +958,6 @@ export function SettingsView({
           </div>
         </section>
       )}
-
-      {/* INVOICES MODAL */}
-      <Dialog open={invoicesModalOpen} onOpenChange={setInvoicesModalOpen}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Receipt className="size-5 text-forest" />
-              <span>Billing Invoices &amp; Receipts</span>
-            </DialogTitle>
-            <DialogDescription>
-              Billing history, statutory tax invoices, and renewal receipts for {business?.name || "your business"}.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="mt-4 max-h-96 overflow-y-auto">
-            {isLoadingInvoices ? (
-              <div className="py-8 text-center text-sm text-charcoal-muted">Loading invoices...</div>
-            ) : !invoices || invoices.length === 0 ? (
-              <div className="py-8 text-center text-sm text-charcoal-muted">
-                No billing invoices issued yet. Invoices appear automatically at the close of each billing cycle.
-              </div>
-            ) : (
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-border bg-sand/30 font-semibold uppercase text-charcoal-muted">
-                  <tr>
-                    <th className="px-3 py-2">Invoice #</th>
-                    <th className="px-3 py-2">Billing Period</th>
-                    <th className="px-3 py-2">Amount</th>
-                    <th className="px-3 py-2">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {invoices.map((inv) => (
-                    <tr key={inv.id} className="hover:bg-sand/20">
-                      <td className="px-3 py-2.5 font-mono font-semibold">{formatReferenceCode(inv.id)}</td>
-                      <td className="px-3 py-2.5 text-charcoal-muted">
-                        {inv.period_start ? formatDate(inv.period_start) : "—"} &ndash; {inv.period_end ? formatDate(inv.period_end) : "—"}
-                      </td>
-                      <td className="px-3 py-2.5 font-bold font-mono">
-                        {formatMoney(inv.amount_minor, inv.currency || currency)}
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <Badge variant={inv.status === "paid" ? "success" : "secondary"} className="text-[10px] uppercase">
-                          {inv.status}
-                        </Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-          <DialogFooter className="mt-4">
-            <Button variant="outline" size="sm" onClick={() => setInvoicesModalOpen(false)}>
-              Close
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       {/* REVOKE DEVICE CONFIRMATION MODAL */}
       <Dialog open={!!deviceToRevoke} onOpenChange={(open) => !open && setDeviceToRevoke(null)}>

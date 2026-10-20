@@ -94,3 +94,28 @@ discriminated `TPosCheckoutResult` (`completed` | `awaiting`) built by `classify
 - **Error codes** (`PAYMENT_PENDING`, `INTEGRATED_PAYMENTS_NOT_READY`, ...) map to copy in
   `describePaymentError` / `describePosError`; cash-up surfaces `PAYMENT_PENDING` that way.
   `INTEGRATED_PAYMENTS_NOT_READY` also shows a link to the payout settings for owner roles.
+
+### Subscription billing
+
+`POST /v1/subscriptions/change-plan` and `.../invoices/{invoice}/pay` start a provider charge for an
+invoice; the plan only changes once the invoice is `paid`.
+
+- **Card checkout uses the Paystack inline popup** (`lib/paystack-inline.ts`): the access code is the
+  last path segment of the charge's `authorization_url`, resumed with `resumeTransaction` (no public
+  key needed); if the popup can't open it falls back to the hosted page in a new tab. The popup's
+  success hands off to `/dashboard/payment/callback` (`lib/payment-callback.ts`), which shows the
+  invoice status and redirects after `PAYMENT_CALLBACK_REDIRECT_SECONDS` (60) or on the button. The
+  provider webhook, not the popup, settles the invoice. `redirect` is validated with `getSafeRedirectUrl`.
+
+- **Invoice status is the source of truth.** `useBillingActions` (the settings page's action hook)
+  polls `GET /v1/subscriptions/invoices` every `BILLING_POLL_MS` while a payment is waiting and
+  settles `billingPaymentReducer` (`lib/subscription-payment.ts`) from it. The backend broadcasts
+  `payment.updated` only on a till's device channel, so a dashboard session has no realtime hint for
+  these charges; add one when the backend publishes it on the business channel.
+- **Every write sends an `Idempotency-Key`** from `createAttemptKeys`; a retry of the same attempt
+  reuses it, success settles it.
+- **Errors** map through `describeSubscriptionError` (`lib/subscription-billing.ts`). An HTTP 402
+  `PLAN_LIMIT_REACHED` from any mutation opens the shared `PlanLimitDialog` (the query client's
+  `MutationCache.onError` writes `usePlanLimitStore`); callers don't handle it themselves.
+- **Manage actions** need `subscriptions.manage` (`can(authorities, ...)`); without it the billing
+  panel is read-only.

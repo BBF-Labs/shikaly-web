@@ -27,6 +27,12 @@ const PROVIDER_NETWORKS: Record<string, TPosProviderNetwork> = {
   airteltigo: "AIR",
 };
 
+export const MOMO_NETWORK_OPTIONS = [
+  { value: "mtn", label: "MTN MoMo" },
+  { value: "telecel", label: "Telecel Cash" },
+  { value: "at", label: "AT Money" },
+] as const;
+
 const MIN_WALLET_DIGITS = 9;
 const MAX_WALLET_DIGITS = 13;
 

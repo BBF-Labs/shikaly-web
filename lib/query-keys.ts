@@ -137,7 +137,7 @@ export const queryKeys = {
     currentPlan: (businessId?: string) => [...queryKeys.subscriptions.all, "current-plan", businessId ?? "current"] as const,
     entitlement: (feature: string, businessId?: string) =>
       [...queryKeys.subscriptions.all, "entitlement", feature, businessId ?? "current"] as const,
-    invoices: (businessId?: string) => [...queryKeys.subscriptions.all, "invoices", businessId ?? "current"] as const,
+    invoices: (status?: string) => [...queryKeys.subscriptions.all, "invoices", status ?? "all"] as const,
   },
   approvals: {
     all: ["approvals"] as const,

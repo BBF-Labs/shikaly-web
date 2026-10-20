@@ -33,7 +33,7 @@ export default function StockLocationsPage() {
   const currentSubscription = useCurrentSubscriptionPlanQuery(businessId || undefined);
 
   const activePlan = subscriptionPlans.data?.find(
-    (p) => p.code === currentSubscription.data?.plan_code,
+    (p) => p.code === (currentSubscription.data?.effective_plan_code ?? currentSubscription.data?.plan_code),
   );
   const maxWarehouses = activePlan?.entitlements?.max_non_branch_locations ?? 1;
   const currentWarehouses =
