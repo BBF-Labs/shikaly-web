@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
@@ -27,15 +27,20 @@ import {
   useToggleChecklistTaskMutation,
   useUpdateChecklistMutation,
 } from "@/hooks/use-tenancy";
-import type { TMembershipRole } from "@/interface";
+import type { IReportFilterParams, TMembershipRole, TRangePreset } from "@/interface";
 import {
   getChecklistTaskRoute,
   latestSyncTime,
   ROUTES,
   SCOPE_ALL_VALUE,
+  summarizeDailySales,
   toDeviceSyncStates,
+  toRangeQueryParams,
+  toServerRangePreset,
+  todayRange,
   useScopeStore,
 } from "@/lib";
+import type { DateRangeValue } from "@/components/ui/date-picker";
 import { formatDate, formatDateTime } from "@/lib/utils";
 
 /** Roles that see the Card & MoMo payouts card (they're the ones who can verify the business). */
@@ -98,9 +103,16 @@ function DashboardPageContent() {
     ...(syncDevices.data ?? []).map((device) => device.last_sync_at),
   );
 
-  const dailySalesQuery = useDailySalesReportQuery(
-    branchId && branchId !== SCOPE_ALL_VALUE ? { branch_id: branchId } : {},
+  const [dateRange, setDateRange] = useState<DateRangeValue>(() => todayRange());
+  const [rangePreset, setRangePreset] = useState<TRangePreset>("day");
+  const dailySalesParams = useMemo<IReportFilterParams>(
+    () => ({
+      ...toRangeQueryParams(rangePreset, dateRange),
+      ...(branchId && branchId !== SCOPE_ALL_VALUE ? { branch_id: branchId } : {}),
+    }),
+    [rangePreset, dateRange, branchId],
   );
+  const dailySalesQuery = useDailySalesReportQuery(dailySalesParams);
 
   const lowStockQuery = useLowStockQuery(
     branchId && branchId !== SCOPE_ALL_VALUE ? branchId : undefined,
@@ -117,44 +129,12 @@ function DashboardPageContent() {
     }));
   }, [lowStockQuery.data]);
 
-  const todaySummary: ITodaySummary = useMemo(() => {
-    const response = dailySalesQuery.data;
-    if (!response) return EMPTY_TODAY;
-    const items = Array.isArray(response) ? response : response.data || [];
-    if (items.length === 0) {
-      if ("total_sales_minor" in response) {
-        return {
-          salesMinor: response.total_sales_minor || 0,
-          orders: response.total_orders || 0,
-          cashMinor: response.cash_minor || 0,
-          momoMinor: response.momo_minor || 0,
-        };
-      }
-      return EMPTY_TODAY;
-    }
-    const latest = items[items.length - 1];
-    return {
-      salesMinor: (latest as any).total_minor ?? latest.gross_sales_minor ?? 0,
-      orders: (latest as any).orders ?? latest.sales_count ?? 0,
-      cashMinor: (latest as any).cash_minor ?? 0,
-      momoMinor: (latest as any).momo_minor ?? 0,
-    };
-  }, [dailySalesQuery.data]);
+  const todaySummary: ITodaySummary = useMemo(
+    () => summarizeDailySales(dailySalesQuery.data),
+    [dailySalesQuery.data],
+  );
 
-  const hasSalesActivity = useMemo(() => {
-    if (todaySummary.salesMinor > 0 || todaySummary.orders > 0) return true;
-    const response = dailySalesQuery.data;
-    if (!response) return false;
-    if ("total_sales_minor" in response && (response.total_sales_minor > 0 || response.total_orders > 0)) {
-      return true;
-    }
-    const items = Array.isArray(response) ? response : response.data || [];
-    return items.some(
-      (r) =>
-        ((r as any).total_minor ?? r.gross_sales_minor ?? 0) > 0 ||
-        ((r as any).orders ?? r.sales_count ?? 0) > 0
-    );
-  }, [todaySummary, dailySalesQuery.data]);
+  const hasSalesActivity = todaySummary.salesMinor > 0 || todaySummary.orders > 0;
 
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const firstName = profile.data?.name.trim().split(/\s+/)[0] || "there";
@@ -387,6 +367,12 @@ function DashboardPageContent() {
       scopeLabel={scopeLabel}
       role={membership?.role ?? "owner"}
       today={todaySummary}
+      dateRange={dateRange}
+      onDateRangeChange={(range) => {
+        setDateRange(range ?? todayRange());
+        setRangePreset(range ? "custom" : "day");
+      }}
+      onRangePresetSelect={(key) => setRangePreset(toServerRangePreset(key))}
       lowStockItems={lowStockItems}
       tasks={tasks}
       showSetup={!!membership && SETUP_ROLES.includes(membership.role)}

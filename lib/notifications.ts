@@ -44,6 +44,10 @@ export function realtimeChannelNames({ userId, businessId, branchId }: IRealtime
   return names;
 }
 
+export function shouldResolveRealtimeScope(hydrated: boolean, accessToken: string | null, businessId: string): boolean {
+  return hydrated && !!accessToken && businessId !== "";
+}
+
 export function deviceChannelName(deviceId: string): string {
   return `device.${deviceId}`;
 }

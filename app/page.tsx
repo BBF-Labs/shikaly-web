@@ -19,7 +19,7 @@ import {
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useSubscriptionPlansQuery } from "@/hooks/use-subscriptions";
-import { FALLBACK_SUBSCRIPTION_PLANS, useAuthStore } from "@/lib";
+import { useAuthStore } from "@/lib";
 
 export default function LandingPage() {
   const hydrated = useIsHydrated();
@@ -31,11 +31,6 @@ export default function LandingPage() {
   const user = profileQuery.data
     ? { name: profileQuery.data.name, email: profileQuery.data.email }
     : null;
-
-  const plans =
-    subscriptionPlans.data && subscriptionPlans.data.length >= 3
-      ? subscriptionPlans.data
-      : FALLBACK_SUBSCRIPTION_PLANS;
 
   return (
     <div className="relative min-h-screen bg-[#FAF7F2] text-[#141514] selection:bg-[#EA580C]/20 selection:text-[#EA580C] font-sans antialiased">
@@ -69,7 +64,12 @@ export default function LandingPage() {
         <PricingCalculator />
 
         {/* 8. Commercial Plans (Flex, Starter, Growth, Scale, Enterprise) */}
-        <PricingSection plans={plans} />
+        <PricingSection
+          plans={subscriptionPlans.data}
+          isLoading={subscriptionPlans.isPending}
+          isError={subscriptionPlans.isError}
+          onRetry={() => void subscriptionPlans.refetch()}
+        />
 
         {/* 9. Ghanaian Compliance Guarantees & Promises */}
         <AboutSection />

@@ -4,6 +4,7 @@ import {
   daysAgoISO,
   DATE_PRESET_OPTIONS,
   toPickerPresetKey,
+  toRangeQueryParams,
   toServerRangePreset,
   todayRange,
   compareDatesAsc,
@@ -188,5 +189,28 @@ test.describe("day helpers", () => {
     expect(classifyDayRange({ from: "2026-09-17", to: "2026-09-23" }, now)).toBe("week");
     expect(classifyDayRange({ from: "2026-08-25", to: "2026-09-23" }, now)).toBe("custom");
     expect(classifyDayRange({}, now)).toBe("today");
+  });
+});
+
+test.describe("toRangeQueryParams", () => {
+  test("sends a server preset without dates", () => {
+    expect(toRangeQueryParams("week", { from: "2026-09-21", to: "2026-09-23" })).toEqual({ range_preset: "week" });
+  });
+
+  test("sends custom ranges with explicit dates", () => {
+    expect(toRangeQueryParams("custom", { from: "2026-09-01", to: "2026-09-10" })).toEqual({
+      range_preset: "custom",
+      start_date: "2026-09-01",
+      end_date: "2026-09-10",
+    });
+    expect(toRangeQueryParams("custom", { from: "2026-09-01" })).toEqual({
+      range_preset: "custom",
+      start_date: "2026-09-01",
+      end_date: "2026-09-01",
+    });
+  });
+
+  test("falls back to the day preset when a custom range is empty", () => {
+    expect(toRangeQueryParams("custom", {})).toEqual({ range_preset: "day" });
   });
 });

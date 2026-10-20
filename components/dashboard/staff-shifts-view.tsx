@@ -33,8 +33,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
-import { formatMoney } from "@/lib";
+import { formatMoney, type IPlanLimitGuard } from "@/lib";
 import { cn } from "@/lib/utils";
+
+import { PlanLimitNote } from "./plan-limit-note";
 
 export type TStaffTab = "staff" | "shifts";
 
@@ -45,6 +47,8 @@ export interface StaffShiftsViewProps {
   invitations?: IStaffInvitation[];
   branches?: Array<{ id: string; name: string }>;
   isLoading?: boolean;
+  planLimit?: IPlanLimitGuard | null;
+  onPlanLimitReached?: () => void;
   onInviteStaff?: (data: { name: string; role: string; phone: string; email?: string; branch_id?: string }) => Promise<unknown> | void;
   onUpdateStaff?: (staffId: string, data: IUpdateStaffRequest) => Promise<unknown> | void;
   onSetPin?: (staffId: string, pin: string) => Promise<unknown> | void;
@@ -59,6 +63,8 @@ export function StaffShiftsView({
   staff: staffProp,
   invitations: invitationsProp,
   branches = [],
+  planLimit,
+  onPlanLimitReached,
   onInviteStaff,
   onUpdateStaff,
   onSetPin,
@@ -69,6 +75,14 @@ export function StaffShiftsView({
 }: StaffShiftsViewProps) {
   const [activeTab, setActiveTab] = useState<TStaffTab>(initialTab);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  const handleOpenInvite = () => {
+    if (planLimit?.reached && onPlanLimitReached) {
+      onPlanLimitReached();
+      return;
+    }
+    setInviteModalOpen(true);
+  };
 
   const staffList = staffProp ?? [];
   const pendingInvitesCount = invitationsProp?.length ?? 0;
@@ -173,12 +187,13 @@ export function StaffShiftsView({
             Manage your store roster, branch roles, cashier PINs, and shift reviews.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <PlanLimitNote guard={planLimit} />
           <Button
             type="button"
             variant="forest"
             size="sm"
-            onClick={() => setInviteModalOpen(true)}
+            onClick={handleOpenInvite}
           >
             <UserPlus className="size-3.5" aria-hidden="true" />
             <span>Invite staff</span>
@@ -226,7 +241,7 @@ export function StaffShiftsView({
               type="button"
               variant="forest"
               size="sm"
-              onClick={() => setInviteModalOpen(true)}
+              onClick={handleOpenInvite}
               className="mt-4"
             >
               <UserPlus className="size-3.5" aria-hidden="true" />

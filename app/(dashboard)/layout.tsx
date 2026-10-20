@@ -18,6 +18,7 @@ import {
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useNotificationFeed } from "@/hooks/use-notifications";
 import { useAuthoritiesQuery, useProfileQuery, useRegisterPasskeyMutation } from "@/hooks/use-profile";
+import { usePlanLimitGuard } from "@/hooks/use-plan-limits";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { IBranch, IBusinessMembership, TMembershipRole } from "@/interface";
 import {
@@ -80,6 +81,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const planLimit = usePlanLimitStore((state) => state.limit);
   const dismissPlanLimit = usePlanLimitStore((state) => state.dismiss);
+  const branchLimit = usePlanLimitGuard("branches");
   const authorities = useAuthoritiesQuery(businessId || undefined, !!businessId);
 
   const [showPasskeyNudge, setShowPasskeyNudge] = useState(false);
@@ -193,6 +195,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const branchList = branches.data ?? [];
   const membershipList = memberships ?? [];
 
+  const handleAddBranch = () => {
+    if (branchLimit.guard?.reached) branchLimit.showLimitDialog();
+    else router.push(ROUTES.SETTINGS);
+  };
+
   const handleSelectBusiness = (newBusinessId: string) => {
     if (newBusinessId === businessId) return;
     setBusinessId(newBusinessId);
@@ -210,7 +217,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       onSelectBusiness={handleSelectBusiness}
       allowAll={ALL_BRANCHES_ROLES.includes(membership.role)}
       isBranchBound={isBranchBound(membership)}
-      onAddBranch={() => router.push(ROUTES.SETTINGS)}
+      onAddBranch={handleAddBranch}
+      branchLimitReached={branchLimit.guard?.reached ?? false}
       variant="header"
     />
   );
@@ -225,7 +233,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       onSelectBusiness={handleSelectBusiness}
       allowAll={ALL_BRANCHES_ROLES.includes(membership.role)}
       isBranchBound={isBranchBound(membership)}
-      onAddBranch={() => router.push(ROUTES.SETTINGS)}
+      onAddBranch={handleAddBranch}
+      branchLimitReached={branchLimit.guard?.reached ?? false}
       variant="sidebar"
     />
   );

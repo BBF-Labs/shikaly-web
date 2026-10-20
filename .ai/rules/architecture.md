@@ -119,3 +119,18 @@ invoice; the plan only changes once the invoice is `paid`.
   `MutationCache.onError` writes `usePlanLimitStore`); callers don't handle it themselves.
 - **Manage actions** need `subscriptions.manage` (`can(authorities, ...)`); without it the billing
   panel is read-only.
+- **Pre-emptive plan limits.** Where a person adds a branch, till, staff seat or storage location, the
+  page calls `usePlanLimitGuard(limitKey)` (`hooks/use-plan-limits.ts`: usage from the existing lists,
+  allowance from the current subscription, or the plan's `max_non_branch_locations` for locations) and
+  passes `planLimit` / `onPlanLimitReached` to the view. At the limit the add button stays visible,
+  a `PlanLimitNote` explains why and the click opens the shared `PlanLimitDialog` instead of the form.
+  Counts mirror the backend (`EnforceEntitlement`): all branches, un-revoked devices, active staff plus
+  pending invitations, live branchless locations. A guard is `null` until usage and allowance load, so
+  nothing is blocked early. This is a hint only; the backend 402 stays the authority.
+- **The landing pricing comes from the plans API only.** `selectLandingPlans` picks flex, growth and
+  enterprise (else the three lowest active tiers); `PricingSection` shows skeletons while loading and an
+  empty/retry state otherwise. There is no hardcoded plan list: plan limits and prices change in the
+  backend seeder, so a copy here drifts.
+- **Realtime waits for the business scope.** `useRealtime` reads the profile and businesses only once
+  `shouldResolveRealtimeScope` holds (hydrated, a token, a business chosen by the dashboard layout), so
+  public pages never fire those requests.

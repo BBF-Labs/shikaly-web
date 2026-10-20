@@ -13,6 +13,7 @@ import {
   queryKeys,
   realtimeChannelNames,
   realtimeToastDuration,
+  shouldResolveRealtimeScope,
   toNotificationItem,
   toRealtimeToast,
 } from "@/lib";
@@ -140,5 +141,14 @@ test.describe("notification list rows", () => {
       () => "",
     );
     expect(item).toMatchObject({ category: "inventory", badgeTone: "warn", read: true });
+  });
+});
+
+test.describe("realtime scope gate", () => {
+  test("waits for hydration, a token and a resolved business", () => {
+    expect(shouldResolveRealtimeScope(false, "t", "b-1")).toBe(false);
+    expect(shouldResolveRealtimeScope(true, null, "b-1")).toBe(false);
+    expect(shouldResolveRealtimeScope(true, "t", "")).toBe(false);
+    expect(shouldResolveRealtimeScope(true, "t", "b-1")).toBe(true);
   });
 });

@@ -53,6 +53,12 @@ import type {
 } from "@/interface";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
+const GROUP_BY_OPTIONS: { value: TReportGroupBy; label: string }[] = [
+  { value: "daily", label: "Daily" },
+  { value: "weekly", label: "Weekly" },
+  { value: "monthly", label: "Monthly" },
+];
+
 export type TReportPeriod = TRangePreset;
 export type TReportBreakdown = "branch" | "product" | "method" | "staff";
 
@@ -331,15 +337,22 @@ export function ReportsView({
           <div className="flex items-center gap-1.5 text-xs font-semibold text-muted">
             <Layers className="size-3.5 text-muted" aria-hidden="true" />
             <span>Group:</span>
-            <select
+            <Select
               value={groupBy}
-              onChange={(e) => onGroupByChange?.(e.target.value as TReportGroupBy)}
-              className="rounded-lg border-[1.5px] border-border bg-white px-2 py-1 text-xs font-semibold text-ink shadow-[1px_1px_0_var(--ink)] focus:outline-none focus:ring-1 focus:ring-ink"
+              items={GROUP_BY_OPTIONS}
+              onValueChange={(val) => val && onGroupByChange?.(val as TReportGroupBy)}
             >
-              <option value="daily">Daily</option>
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
-            </select>
+              <SelectTrigger size="sm" className="w-auto font-bold" aria-label="Group by">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {GROUP_BY_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         )}
       </div>
