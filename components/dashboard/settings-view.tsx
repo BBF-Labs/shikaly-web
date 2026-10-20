@@ -447,7 +447,7 @@ export function SettingsView({
                 <span>Tax &amp; receipts</span>
               </h2>
               <p className="mt-1 text-xs text-charcoal-muted">
-                Statutory taxes print as separate lines on every receipt according to your country's tax rules.
+                Statutory taxes print as separate lines on every receipt according to your country&apos;s tax rules.
               </p>
             </div>
             <Card className="flex flex-col divide-y divide-charcoal/10 p-6">

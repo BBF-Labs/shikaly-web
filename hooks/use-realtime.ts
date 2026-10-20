@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
@@ -45,7 +45,7 @@ export function useRealtime(): TRealtimeStatus {
   const businessId = useScopeStore((state) => state.businessId);
   const scopeBranchId = useScopeStore((state) => state.branchId);
   const { client, status } = useRealtimeSnapshot();
-  const seen = useRef(createSeenTracker()).current;
+  const [seen] = useState(createSeenTracker);
 
   const signedIn = hydrated && !!accessToken;
   const profile = useProfileQuery(signedIn);

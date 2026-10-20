@@ -44,7 +44,10 @@ export function useOfflineSync(autoFlush = true) {
   const [pairedDevice] = usePairedDevice();
   const { entries, counts, syncing, update } = useOfflineQueue();
   const latest = useRef({ online, isAuthenticated, businessId, deviceId: pairedDevice?.device_id ?? null });
-  latest.current = { online, isAuthenticated, businessId, deviceId: pairedDevice?.device_id ?? null };
+  const pairedDeviceId = pairedDevice?.device_id ?? null;
+  useEffect(() => {
+    latest.current = { online, isAuthenticated, businessId, deviceId: pairedDeviceId };
+  }, [online, isAuthenticated, businessId, pairedDeviceId]);
 
   const flush = useCallback(async () => {
     const { online: isOnline, isAuthenticated: signedIn, businessId: activeBusinessId, deviceId } = latest.current;
