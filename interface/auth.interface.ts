@@ -106,7 +106,7 @@ export type TLoginResult = IAuthTokens | IMfaPending;
 export interface IRegisterRequest {
   name: string;
   business_name: string;
-  identifier: string;
+  email: string;
   phone: string;
   password: string;
   password_confirmation: string;

@@ -69,7 +69,7 @@ export default function RegisterPage() {
       {
         name: values.name,
         business_name: values.businessName?.trim() || values.name,
-        identifier: values.email,
+        email: values.email,
         phone: `${dialCode}${values.phone.replace(/\D/g, "").replace(/^0/, "")}`,
         password: values.password,
         password_confirmation: values.passwordConfirmation,
