@@ -104,3 +104,7 @@ export type { ApprovalsViewProps } from "./approvals-view";
 export { DocumentsView } from "./documents-view";
 export type { DocumentsViewProps } from "./documents-view";
 
+export { BillingPanel } from "./billing-panel";
+export type { BillingPanelProps, BillingUsage } from "./billing-panel";
+export { PlanLimitDialog } from "./plan-limit-dialog";
+export type { PlanLimitDialogProps } from "./plan-limit-dialog";

@@ -25,6 +25,7 @@ export interface IPlanPrice {
 
 export interface IPlanEntitlements {
   max_branches?: number;
+  max_staff?: number;
   max_non_branch_locations?: number;
   max_cloud_devices?: number;
   max_dual_devices?: number;
