@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
 
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
@@ -27,7 +28,6 @@ function printCss(widthMm: number): string {
 }
 @media print {
   @page {
-    size: ${widthMm}mm auto;
     margin: 0;
   }
   html, body {
@@ -81,9 +81,13 @@ function paymentLabel(payment: IPosPayment): string {
     payment.method === "mobile_money_manual" ||
     payment.method === "paystack_mobile_money"
   ) {
-    return payment.momo_network ? MOMO_LABELS[payment.momo_network] : "Mobile money";
+    return payment.momo_network
+      ? MOMO_LABELS[payment.momo_network]
+      : "Mobile money";
   }
-  return payment.method === "card" || payment.method === "paystack_card" ? "Card" : "Cash";
+  return payment.method === "card" || payment.method === "paystack_card"
+    ? "Card"
+    : "Cash";
 }
 
 export interface ReceiptPreviewProps {
@@ -104,7 +108,12 @@ function Row({
   strong?: boolean;
 }) {
   return (
-    <div className={cn("flex justify-between gap-3", strong && "text-[0.9375rem] font-bold")}>
+    <div
+      className={cn(
+        "flex justify-between gap-3",
+        strong && "text-[0.9375rem] font-bold",
+      )}
+    >
       <span>{label}</span>
       <span className="tabular-nums">{value}</span>
     </div>
@@ -120,7 +129,7 @@ function ReceiptSlipContent({
   pendingSync?: boolean;
   forPrint?: boolean;
 }) {
-  const { format: formatPrice } = useBusinessCurrency();
+  const { format: formatPrice, currency: currencySymbol } = useBusinessCurrency();
   const dividerClass = forPrint
     ? "my-2 border-t border-dashed border-black"
     : "my-3 border-t border-dashed border-charcoal/40";
@@ -128,14 +137,20 @@ function ReceiptSlipContent({
   return (
     <>
       <header className="text-center">
-        <p className="font-body text-base font-extrabold tracking-tight">{sale.business_name}</p>
-        <p>{sale.branch_name}</p>
-        <p className="mt-1.5">{formatDateTime(sale.created_at)}</p>
-        <p>
-          Receipt <span className="font-bold">{sale.receipt_number}</span>
+        <p className="font-body text-base font-extrabold tracking-tight">
+          {sale.business_name}
         </p>
-        <p>Served by {sale.cashier_name}</p>
-        {pendingSync && <p className="mt-1 font-bold">OFFLINE SALE · SYNCS LATER</p>}
+        <p>{sale.branch_name}</p>
+        <div className={dividerClass} />
+        <p className="font-extrabold tracking-wide">SALES RECEIPT</p>
+        <p className="mt-1.5">
+          No: <span className="font-bold">{sale.receipt_number}</span>
+        </p>
+        <p>{formatDateTime(sale.created_at)}</p>
+        <p>Cashier: {sale.cashier_name}</p>
+        {pendingSync && (
+          <p className="mt-1 font-bold">OFFLINE SALE · SYNCS LATER</p>
+        )}
       </header>
 
       <div className={dividerClass} />
@@ -149,7 +164,10 @@ function ReceiptSlipContent({
               value={formatPrice(line.total_minor)}
             />
             {line.discount_minor > 0 && (
-              <Row label="  Discount" value={`−${formatPrice(line.discount_minor)}`} />
+              <Row
+                label="  Discount"
+                value={`−${formatPrice(line.discount_minor)}`}
+              />
             )}
           </li>
         ))}
@@ -160,9 +178,16 @@ function ReceiptSlipContent({
       <div className="flex flex-col gap-0.5">
         <Row label="Subtotal" value={formatPrice(sale.subtotal_minor)} />
         {sale.discount_minor > 0 && (
-          <Row label="Discounts" value={`−${formatPrice(sale.discount_minor)}`} />
+          <Row
+            label="Discounts"
+            value={`−${formatPrice(sale.discount_minor)}`}
+          />
         )}
-        <Row label="TOTAL" value={formatPrice(sale.total_minor)} strong />
+        <Row
+          label={`TOTAL ${currencySymbol}`}
+          value={formatPrice(sale.total_minor)}
+          strong
+        />
         {sale.tax_minor > 0 && (
           <Row label="Incl. VAT & levies" value={formatPrice(sale.tax_minor)} />
         )}
@@ -175,12 +200,18 @@ function ReceiptSlipContent({
           <div key={`${payment.method}-${index}`}>
             <Row
               label={paymentLabel(payment)}
-              value={formatPrice(payment.tendered_minor ?? payment.amount_minor)}
+              value={formatPrice(
+                payment.tendered_minor ?? payment.amount_minor,
+              )}
             />
-            {payment.reference && <Row label="  Ref" value={payment.reference} />}
+            {payment.reference && (
+              <Row label="  Ref" value={payment.reference} />
+            )}
           </div>
         ))}
-        {sale.change_minor > 0 && <Row label="Change" value={formatPrice(sale.change_minor)} strong />}
+        {sale.change_minor > 0 && (
+          <Row label="Change" value={formatPrice(sale.change_minor)} strong />
+        )}
       </div>
 
       {!!sale.overrides?.length && (
@@ -189,8 +220,8 @@ function ReceiptSlipContent({
           <ul className="flex flex-col gap-0.5">
             {sale.overrides.map((override, index) => (
               <li key={index}>
-                {override.type === "pos.discount" ? "Discount" : "Expired item"} approved by{" "}
-                {override.approved_by}
+                {override.type === "pos.discount" ? "Discount" : "Expired item"}{" "}
+                approved by {override.approved_by}
               </li>
             ))}
           </ul>
@@ -199,11 +230,51 @@ function ReceiptSlipContent({
 
       <footer className="mt-4 text-center">
         <p className="font-semibold">Thank you. Come again!</p>
-        {sale.receipt_url && <p className="mt-1 break-all">{sale.receipt_url}</p>}
+        {sale.receipt_url && (
+          <p className="mt-1 break-all">{sale.receipt_url}</p>
+        )}
         <p className="mt-2 text-[0.625rem] text-stone">Powered by Shikaly</p>
       </footer>
     </>
   );
+}
+
+const PX_PER_MM = 96 / 25.4;
+const PAGE_STYLE_ID = "shk-receipt-page-size";
+
+/** Sizes the printed page to the receipt itself so thermal rolls are not fed a full-height page. */
+function useReceiptPageHeight(widthMm: number, enabled: boolean): void {
+  useEffect(() => {
+    if (!enabled) return;
+
+    const apply = () => {
+      const slip = document.querySelector<HTMLElement>(
+        `.${RECEIPT_SLIP_CLASS}`,
+      );
+      const root = slip?.parentElement;
+      if (!slip || !root) return;
+      const previous = root.getAttribute("style");
+      root.style.cssText = `display:block;visibility:hidden;position:absolute;left:-9999px;width:${widthMm}mm`;
+      const heightMm =
+        Math.ceil(slip.getBoundingClientRect().height / PX_PER_MM) + 4;
+      if (previous === null) root.removeAttribute("style");
+      else root.setAttribute("style", previous);
+      const style =
+        document.getElementById(PAGE_STYLE_ID) ??
+        document.head.appendChild(document.createElement("style"));
+      style.id = PAGE_STYLE_ID;
+      style.textContent = `@media print { @page { size: ${widthMm}mm ${heightMm}mm; margin: 0; } html, body { height: ${heightMm}mm !important; } }`;
+    };
+    const clear = () => document.getElementById(PAGE_STYLE_ID)?.remove();
+
+    window.addEventListener("beforeprint", apply);
+    window.addEventListener("afterprint", clear);
+    return () => {
+      window.removeEventListener("beforeprint", apply);
+      window.removeEventListener("afterprint", clear);
+      clear();
+    };
+  }, [widthMm, enabled]);
 }
 
 export function ReceiptPreview({
@@ -214,6 +285,7 @@ export function ReceiptPreview({
   className,
 }: ReceiptPreviewProps) {
   const hydrated = useIsHydrated();
+  useReceiptPageHeight(paperWidth, hydrated && showPrintPortal);
 
   return (
     <>
@@ -225,7 +297,11 @@ export function ReceiptPreview({
           className,
         )}
       >
-        <ReceiptSlipContent sale={sale} pendingSync={pendingSync} forPrint={false} />
+        <ReceiptSlipContent
+          sale={sale}
+          pendingSync={pendingSync}
+          forPrint={false}
+        />
       </article>
 
       {hydrated &&
@@ -234,7 +310,11 @@ export function ReceiptPreview({
           <div className={RECEIPT_PRINT_ROOT_CLASS} aria-hidden="true">
             <style>{printCss(paperWidth)}</style>
             <div className={RECEIPT_SLIP_CLASS}>
-              <ReceiptSlipContent sale={sale} pendingSync={pendingSync} forPrint={true} />
+              <ReceiptSlipContent
+                sale={sale}
+                pendingSync={pendingSync}
+                forPrint={true}
+              />
             </div>
           </div>,
           document.body,
