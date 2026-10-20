@@ -3,8 +3,10 @@
 import { ArrowLeft, Clock3, CloudOff, CloudUpload, LoaderCircle, LogOut, PauseCircle, RotateCcw, Store, Wifi } from "lucide-react";
 import Link from "next/link";
 
+import { NotificationsPopover } from "@/components/dashboard";
 import { BrandLockup } from "@/components/layout";
 import { Button, ButtonLink } from "@/components/ui/button";
+import type { INotificationItem } from "@/interface";
 import { ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +25,10 @@ export interface SellTopBarProps {
   attentionCount: number;
   syncing: boolean;
   heldCount: number;
+  notifications: INotificationItem[];
+  unreadNotificationsCount?: number;
+  onNotificationClick: (item: INotificationItem) => void;
+  onMarkAllNotificationsRead: () => void;
   onOpenHeld: () => void;
   onOpenRefund: () => void;
   onEndShift?: () => void;
@@ -44,6 +50,10 @@ export function SellTopBar({
   attentionCount,
   syncing,
   heldCount,
+  notifications,
+  unreadNotificationsCount,
+  onNotificationClick,
+  onMarkAllNotificationsRead,
   onOpenHeld,
   onOpenRefund,
   onEndShift,
@@ -127,6 +137,13 @@ export function SellTopBar({
             </span>
           </ButtonLink>
         )}
+        <NotificationsPopover
+          items={notifications}
+          unreadCount={unreadNotificationsCount}
+          onNotificationClick={onNotificationClick}
+          onMarkAllRead={onMarkAllNotificationsRead}
+          className="size-11 rounded-[12px] border-transparent bg-forest-raised text-white hover:border-transparent hover:bg-white/15"
+        />
         <Button
           type="button"
           variant="ghost"

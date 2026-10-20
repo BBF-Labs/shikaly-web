@@ -13,31 +13,19 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import type { INotificationItem } from "@/interface";
 import { ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 
-export interface NotificationItem {
-  id: string;
-  title: string;
-  description: string;
-  category: "payments" | "inventory" | "sales";
-  badge: string;
-  badgeTone: "ok" | "warn" | "neutral";
-  actionHref?: string;
-  actionLabel?: string;
-  timestamp: string;
-  read?: boolean;
-}
-
 export interface NotificationsPopoverProps {
   className?: string;
-  items?: NotificationItem[];
+  items?: INotificationItem[];
   unreadCount?: number;
-  onNotificationClick?: (item: NotificationItem) => void;
+  onNotificationClick?: (item: INotificationItem) => void;
   onMarkAllRead?: () => void;
 }
 
-const DEFAULT_NOTIFICATIONS: NotificationItem[] = [];
+const DEFAULT_NOTIFICATIONS: INotificationItem[] = [];
 
 export function NotificationsPopover({
   className,
@@ -47,7 +35,7 @@ export function NotificationsPopover({
   onMarkAllRead,
 }: NotificationsPopoverProps) {
   const [open, setOpen] = useState(false);
-  const [items, setItems] = useState<NotificationItem[]>(initialItems);
+  const [items, setItems] = useState<INotificationItem[]>(initialItems);
 
   useEffect(() => {
     setItems((prev) => {
@@ -76,7 +64,7 @@ export function NotificationsPopover({
     onMarkAllRead?.();
   };
 
-  const handleItemClick = (item: NotificationItem) => {
+  const handleItemClick = (item: INotificationItem) => {
     setItems((prev) =>
       prev.map((i) => (i.id === item.id ? { ...i, read: true } : i)),
     );

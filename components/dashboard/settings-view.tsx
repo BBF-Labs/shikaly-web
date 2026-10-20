@@ -45,7 +45,9 @@ import type {
   ISubscriptionInvoice,
   ISubscriptionPlan,
   ISyncStatus,
+  INotificationPreference,
   IUpdatePreferencesRequest,
+  TNotificationChannel,
   TMembershipRole,
 } from "@/interface";
 import { Badge } from "@/components/ui/badge";
@@ -80,6 +82,15 @@ import { PlanCard } from "@/components/landing";
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { ADD_ON_PRICES_MINOR, ADD_ON_PRICE_CURRENCY, FALLBACK_SUBSCRIPTION_PLANS, formatPlanPrice, getPlanPrice, ROUTES, summarizeTaxCodes, formatMoney } from "@/lib";
 import { cn, formatDate, formatReferenceCode } from "@/lib/utils";
+
+const NOTIFICATION_CHANNELS = ["in_app", "sms", "email", "push"] as const satisfies readonly TNotificationChannel[];
+
+const NOTIFICATION_CHANNEL_LABELS: Record<TNotificationChannel, string> = {
+  in_app: "in-app",
+  sms: "SMS",
+  email: "email",
+  push: "push",
+};
 
 export type TSettingsTab = "biz" | "dev" | "audit" | "plans" | "notif";
 
@@ -122,7 +133,7 @@ export interface SettingsViewProps {
   isChangingPlan?: boolean;
   onCancelDowngrade?: () => Promise<void> | void;
   isCancellingDowngrade?: boolean;
-  notificationPreferences?: unknown;
+  notificationPreferences?: INotificationPreference[];
   onUpdateNotificationPreferences?: (data: IUpdatePreferencesRequest) => Promise<unknown> | void;
 }
 
@@ -167,18 +178,17 @@ export function SettingsView({
   const [invoicesModalOpen, setInvoicesModalOpen] = useState(false);
   const [deviceToRevoke, setDeviceToRevoke] = useState<string | null>(null);
 
-  type TNotifChannel = "in_app" | "sms" | "email" | "whatsapp" | "push";
   const [notifRows, setNotifRows] = useState<{
     type: string;
     label: string;
     description: string;
-    channels: TNotifChannel[];
+    channels: TNotificationChannel[];
   }[]>([
     {
       type: "pos.sale",
       label: "Sales & POS Transactions",
       description: "Alerts for new sales, large customer orders, and returns.",
-      channels: ["in_app", "sms", "whatsapp"],
+      channels: ["in_app", "sms"],
     },
     {
       type: "inventory.low_stock",
@@ -207,7 +217,17 @@ export function SettingsView({
   ]);
   const [isSavingNotifs, setIsSavingNotifs] = useState(false);
 
-  const handleToggleChannel = (type: string, channel: TNotifChannel) => {
+  useEffect(() => {
+    if (!notificationPreferences || notificationPreferences.length === 0) return;
+    setNotifRows((prev) =>
+      prev.map((row) => {
+        const saved = notificationPreferences.find((preference) => preference.notification_type === row.type);
+        return saved ? { ...row, channels: saved.channels } : row;
+      }),
+    );
+  }, [notificationPreferences]);
+
+  const handleToggleChannel = (type: string, channel: TNotificationChannel) => {
     setNotifRows((prev) =>
       prev.map((r) => {
         if (r.type !== type) return r;
@@ -1306,7 +1326,7 @@ export function SettingsView({
                     <TableHead className="px-4 py-3.5 text-center">In-App</TableHead>
                     <TableHead className="px-4 py-3.5 text-center">SMS</TableHead>
                     <TableHead className="px-4 py-3.5 text-center">Email</TableHead>
-                    <TableHead className="px-4 py-3.5 text-center">WhatsApp</TableHead>
+                    <TableHead className="px-4 py-3.5 text-center">Push</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody className="divide-y divide-border">
@@ -1322,7 +1342,7 @@ export function SettingsView({
                             : row.description}
                         </div>
                       </TableCell>
-                      {(["in_app", "sms", "email", "whatsapp"] as const).map((channel) => {
+                      {NOTIFICATION_CHANNELS.map((channel) => {
                         const enabled = row.channels.includes(channel);
                         return (
                           <TableCell key={channel} className="px-4 py-3.5 text-center">
@@ -1335,8 +1355,8 @@ export function SettingsView({
                                 "size-7 rounded-[8px]",
                                 !enabled && "text-transparent hover:text-stone-300 dark:hover:text-stone-600"
                               )}
-                              title={`Toggle ${channel} for ${row.label}`}
-                              aria-label={`Toggle ${channel} for ${row.label}`}
+                              title={`Toggle ${NOTIFICATION_CHANNEL_LABELS[channel]} for ${row.label}`}
+                              aria-label={`Toggle ${NOTIFICATION_CHANNEL_LABELS[channel]} for ${row.label}`}
                             >
                               <Check className="size-3.5" />
                             </Button>

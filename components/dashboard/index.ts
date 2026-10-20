@@ -58,7 +58,7 @@ export type { TStaffTab, StaffShiftsViewProps } from "./staff-shifts-view";
 export { ReportsView } from "./reports-view";
 export type { TReportPeriod, TReportBreakdown, ReportsViewProps } from "./reports-view";
 export { NotificationsPopover } from "./notifications-popover";
-export type { NotificationsPopoverProps, NotificationItem } from "./notifications-popover";
+export type { NotificationsPopoverProps } from "./notifications-popover";
 export { ThemeToggle } from "./theme-toggle";
 export type { ThemeToggleProps } from "./theme-toggle";
 export { PayoutsView } from "./payouts-view";

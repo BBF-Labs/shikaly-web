@@ -38,3 +38,4 @@ export * from "./categories";
 export * from "./paystack-checkout";
 export * from "./pos-gate";
 export * from "./offline-queue";
+export * from "./notifications";

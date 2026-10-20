@@ -3,6 +3,7 @@ import { SIDEBAR_PREFERENCE_SCRIPT } from "@/lib";
 import { fontVariables } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { OfflineSyncProvider } from "@/providers/offline-sync-provider";
+import { RealtimeProvider } from "@/providers/realtime-provider";
 import { QueryProvider } from "@/providers/query-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { CONFIG } from "@/utils/config";
@@ -108,7 +109,9 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <QueryProvider>
-              <OfflineSyncProvider>{children}</OfflineSyncProvider>
+              <RealtimeProvider>
+                <OfflineSyncProvider>{children}</OfflineSyncProvider>
+              </RealtimeProvider>
             </QueryProvider>
             <Toaster
               position="top-right"

@@ -14,19 +14,27 @@ export interface IListNotificationsParams {
 /** `UpdatePreferencesRequest` */
 export interface IUpdatePreferencesRequest {
   preferences: {
-    channels: ("in_app" | "sms" | "email" | "whatsapp" | "push")[];
+    channels: ("in_app" | "sms" | "email" | "push")[];
     notification_type: string;
   }[];
 }
 
 // </api:types>
 
+export type TNotificationSeverity = "info" | "success" | "warning" | "critical";
+
+export type TNotificationChannel = "in_app" | "sms" | "email" | "push";
+
+export type TRealtimeStatus = "disabled" | "connecting" | "connected" | "disconnected";
+
+export type TPaymentUpdateStatus = "pending" | "succeeded" | "failed";
+
 export interface INotification {
   id: string;
   business_id: string;
   branch_id?: string | null;
   type: string;
-  severity: "info" | "success" | "warning" | "critical";
+  severity: TNotificationSeverity;
   title: string;
   body: string;
   action_url?: string | null;
@@ -35,12 +43,47 @@ export interface INotification {
   created_at: string;
 }
 
-export interface IBroadcastAuthRequest {
-  channel_name: string;
-  socket_id: string;
+/** The `.notification.created` broadcast payload. */
+export interface INotificationBroadcast {
+  id: string;
+  type: string;
+  title: string;
+  body: string;
+  severity: TNotificationSeverity;
+  data: Record<string, unknown> | null;
+  created_at: string;
 }
 
-export interface IBroadcastAuthResponse {
-  auth: string;
-  channel_data?: string;
+/** The `.payment.updated` broadcast payload on `private-device.{id}`. */
+export interface IPaymentUpdateBroadcast {
+  transaction_id: string;
+  order_id: string;
+  status: TPaymentUpdateStatus;
+  amount_minor: number;
+  currency: string;
+}
+
+export interface INotificationPreference {
+  notification_type: string;
+  channels: TNotificationChannel[];
+}
+
+/** One row of the bell's popover. */
+export interface INotificationItem {
+  id: string;
+  title: string;
+  description: string;
+  category: "payments" | "inventory" | "sales";
+  badge: string;
+  badgeTone: "ok" | "warn" | "neutral";
+  actionHref?: string;
+  actionLabel?: string;
+  timestamp: string;
+  read?: boolean;
+}
+
+export interface IRealtimeToast {
+  kind: "info" | "success" | "warning" | "error";
+  title: string;
+  description: string;
 }

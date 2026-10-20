@@ -91,7 +91,8 @@ first, never destructuring `process.env` inline wherever it happens to be needed
 Next.js inlines `NEXT_PUBLIC_*` variables at **build time** into client bundles. When containerizing
 the production image, Docker's runtime `env_file` is not enough — any `NEXT_PUBLIC_*` variables
 must be forwarded via `args` in `docker-compose.yml` and declared as `ARG` / `ENV` in the `builder`
-stage of `Dockerfile`.
+stage of `Dockerfile`. The Reverb vars (`NEXT_PUBLIC_REVERB_APP_KEY`, `_HOST`, `_PORT`, `_SCHEME`, exposed as
+`CONFIG.REVERB`) follow this; an empty key turns realtime off, so they have no missing-variable warning.
 
 ## Static assets (images, fonts)
 
