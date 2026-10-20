@@ -15,7 +15,7 @@ export const LOGOS = {
   PORTRAIT: "/assets/logo/shikaly-portrait.svg",
   COWRIE: "/assets/logo/shikaly-cowrie.svg",
   COWRIE_WHITE: "/assets/logo/shikaly-cowrie-white.svg",
-  ICON: "/assets/logo/shikaly-icon.svg",
+  ICON: "/assets/logo/shikaly-app-icon-large.svg",
   PNG: {
     LANDSCAPE: "/assets/logo/shikaly-landscape.png",
     PORTRAIT: "/assets/logo/shikaly-portrait.png",
