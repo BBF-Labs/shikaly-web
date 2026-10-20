@@ -1,0 +1,150 @@
+import { CircleAlert, CircleCheck, Clock, ExternalLink, LoaderCircle } from "lucide-react";
+
+import { Button, ButtonLink } from "@/components/ui/button";
+import type { IPayCheckoutRequest, IPayLink, TPayChannel, TPayLinkStatus } from "@/interface";
+import { formatCountdown, PAY_ROUTE, type IPayAmountLines, type IPayStatusCopy, type TPayFlowState } from "@/lib";
+
+import { PayChannelForm } from "./pay-channel-form";
+import { PayCard } from "./pay-shell";
+
+export interface PayLinkViewProps {
+  link: IPayLink;
+  lines: IPayAmountLines;
+  status: TPayLinkStatus;
+  statusCopy: IPayStatusCopy;
+  flow: TPayFlowState;
+  channels: TPayChannel[];
+  error: string | null;
+  secondsLeft: number;
+  returnLabel: string;
+  onSubmit: (request: IPayCheckoutRequest) => void;
+  onReopenPopup: () => void;
+  onChangeMethod: () => void;
+  onLeave: () => void;
+}
+
+function StatusIcon({ tone }: { tone: IPayStatusCopy["tone"] }) {
+  const Icon = tone === "success" ? CircleCheck : tone === "pending" ? LoaderCircle : tone === "warning" ? Clock : CircleAlert;
+  return (
+    <span className="grid size-14 place-items-center rounded-[12px] border-[1.5px] border-ink bg-white shadow-[3px_3px_0_var(--ink)] dark:bg-card">
+      <Icon
+        className={tone === "pending" ? "size-7 animate-spin text-ember motion-reduce:animate-none" : "size-7 text-ember"}
+        aria-hidden="true"
+      />
+    </span>
+  );
+}
+
+function Summary({ link, lines }: Pick<PayLinkViewProps, "link" | "lines">) {
+  return (
+    <div className="flex flex-col gap-3">
+      <div>
+        <p className="text-sm text-stone">Paying</p>
+        <h1 className="text-xl font-extrabold">{link.store_name}</h1>
+        <p className="text-sm text-stone">Order {link.order_ref}</p>
+      </div>
+      <div className="rounded-[1.5rem] border-[1.5px] border-ink bg-charcoal px-5 py-4 text-white shadow-[3px_3px_0_var(--ink)]">
+        <dl className="flex flex-col gap-1 text-sm text-white/70">
+          {lines.fee && (
+            <>
+              <div className="flex justify-between">
+                <dt>Order amount</dt>
+                <dd className="tabular-nums">{lines.amount}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt>Payment fee</dt>
+                <dd className="tabular-nums">{lines.fee}</dd>
+              </div>
+            </>
+          )}
+        </dl>
+        <p className="mt-1 text-sm text-white/70">{lines.fee ? "Total to pay" : "Amount due"}</p>
+        <p className="font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">{lines.total}</p>
+      </div>
+    </div>
+  );
+}
+
+function StatusBody({ copy, children }: { copy: IPayStatusCopy; children?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-4 text-center">
+      <StatusIcon tone={copy.tone} />
+      <div className="space-y-1.5" aria-live="polite">
+        <h2 className="text-lg font-extrabold">{copy.heading}</h2>
+        <p className="text-sm text-stone">{copy.message}</p>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export function PayLinkView(props: PayLinkViewProps) {
+  const { link, lines, status, statusCopy, flow, channels, error, secondsLeft, returnLabel } = props;
+  const settled = status === "paid" || status === "failed" || status === "expired";
+  const awaiting = flow.phase === "popup" || flow.phase === "momo" || flow.phase === "confirming" || status === "pending";
+
+  return (
+    <PayCard>
+      <Summary link={link} lines={lines} />
+
+      {status === "paid" && (
+        <StatusBody copy={statusCopy}>
+          <p role="timer" className="text-sm font-bold tabular-nums">
+            Redirecting to {returnLabel} in {formatCountdown(secondsLeft)}
+          </p>
+          <Button type="button" variant="forest" onClick={props.onLeave} className="h-12 w-full rounded-[12px]">
+            Go to {returnLabel} now
+          </Button>
+        </StatusBody>
+      )}
+
+      {(status === "failed" || status === "expired") && (
+        <StatusBody copy={statusCopy}>
+          <ButtonLink href={PAY_ROUTE} variant="outline" className="h-12 w-full rounded-[12px]">
+            Look up another order
+          </ButtonLink>
+        </StatusBody>
+      )}
+
+      {!settled && flow.phase === "redirecting" && (
+        <StatusBody copy={{ heading: "Taking you to your payment page", message: "Hold on a moment.", tone: "pending" }} />
+      )}
+
+      {!settled && flow.phase === "momo" && (
+        <StatusBody copy={{ heading: "Approve the payment on your phone", message: flow.prompt.message, tone: "pending" }}>
+          <p className="text-xs text-stone">This page updates when the payment lands. Please keep it open.</p>
+          <Button type="button" variant="ghost" onClick={props.onChangeMethod} className="h-11 w-full rounded-[12px]">
+            Use a different way to pay
+          </Button>
+        </StatusBody>
+      )}
+
+      {!settled && flow.phase === "popup" && (
+        <StatusBody copy={{ heading: "Complete your payment", message: "Finish paying in the secure payment window.", tone: "pending" }}>
+          {error && <p className="text-sm font-medium text-alert-ink">{error}</p>}
+          <Button type="button" variant="outline" onClick={props.onReopenPopup} className="h-12 w-full rounded-[12px]">
+            <ExternalLink className="size-4" aria-hidden="true" />
+            Open the payment window
+          </Button>
+          <Button type="button" variant="ghost" onClick={props.onChangeMethod} className="h-11 w-full rounded-[12px]">
+            Use a different way to pay
+          </Button>
+        </StatusBody>
+      )}
+
+      {!settled && (flow.phase === "confirming" || (status === "pending" && flow.phase === "idle")) && (
+        <StatusBody copy={statusCopy} />
+      )}
+
+      {!settled && !awaiting && flow.phase !== "redirecting" && (
+        <PayChannelForm
+          channels={channels}
+          submitting={flow.phase === "submitting"}
+          error={error}
+          payLabel={`Pay ${lines.total}`}
+          onSubmit={props.onSubmit}
+        />
+      )}
+    </PayCard>
+  );
+}

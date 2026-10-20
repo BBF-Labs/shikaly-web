@@ -39,6 +39,12 @@ test("every app/(dashboard) route declares noindex in its page or its own layout
   expect(missing.map(rel)).toEqual([]);
 });
 
+test("the public pay routes declare noindex in their layout", () => {
+  const layout = join(ROOT, "app", "(public)", "layout.tsx");
+  if (!existsSync(layout)) return;
+  expect(NOINDEX_PATTERN.test(read(layout))).toBe(true);
+});
+
 test("root layout exports discoverable SEO metadata", () => {
   const layout = read(join(ROOT, "app", "layout.tsx"));
   expect(layout).toContain("title");
