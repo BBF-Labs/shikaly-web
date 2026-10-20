@@ -23,7 +23,7 @@ const SIZES = {
 const FOREST = "#0B3E26";
 const CREAM = "#FAF7F2";
 
-/** The Shikaly logo: the cowrie-and-kente mark with the lowercase wordmark in Space Grotesk. */
+/** The Shikaly logo: the app icon (cowrie and kente) with the lowercase wordmark in Space Grotesk. */
 export function ShikalyLogo({
   size = "md",
   textColor,
@@ -36,7 +36,7 @@ export function ShikalyLogo({
   return (
     <span
       className={cn(
-        "inline-flex select-none items-center gap-2 font-bold tracking-tight",
+        "inline-flex select-none items-center gap-1.5 font-bold tracking-tight",
         sizes.text,
         className,
       )}
@@ -48,10 +48,10 @@ export function ShikalyLogo({
       {showMark && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={inverse ? LOGOS.COWRIE_WHITE : LOGOS.COWRIE}
+          src={LOGOS.PNG.ICON}
           alt=""
           aria-hidden="true"
-          className={cn(sizes.mark, "w-auto shrink-0")}
+          className={cn(sizes.mark, "w-auto shrink-0 rounded-[22%]")}
         />
       )}
       <span className="leading-none">shikaly</span>
