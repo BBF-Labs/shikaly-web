@@ -54,7 +54,16 @@ function useThermalPageHeight(
       const root = document.querySelector<HTMLElement>(`.${rootClass}`);
       if (!slip || !root) return;
       const previous = root.getAttribute("style");
-      root.style.cssText = `display:block;visibility:hidden;position:absolute;left:-9999px;width:${widthMm}mm`;
+      // The screen stylesheet hides the root with !important, so the measuring styles must be important too.
+      for (const [property, value] of [
+        ["display", "block"],
+        ["visibility", "hidden"],
+        ["position", "absolute"],
+        ["left", "-9999px"],
+        ["width", `${widthMm}mm`],
+      ]) {
+        root.style.setProperty(property, value, "important");
+      }
       const heightMm =
         Math.ceil(slip.getBoundingClientRect().height / PX_PER_MM) + 2;
       if (previous === null) root.removeAttribute("style");
