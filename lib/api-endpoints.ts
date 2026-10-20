@@ -261,6 +261,9 @@ export const SUBSCRIPTION_ENDPOINTS = {
   changePlan: "/v1/subscriptions/change-plan",
   cancelDowngrade: "/v1/subscriptions/cancel-downgrade",
   invoices: "/v1/subscriptions/invoices",
+  cancel: "/v1/subscriptions/cancel",
+  resume: "/v1/subscriptions/resume",
+  payInvoice: (invoiceId: string) => `/v1/subscriptions/invoices/${invoiceId}/pay`,
 } as const;
 
 export const LEDGER_ENDPOINTS = {

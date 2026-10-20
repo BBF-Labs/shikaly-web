@@ -17,6 +17,7 @@ import {
   hasProviderTender,
   isProviderMethod,
   isValidWalletNumber,
+  MOMO_NETWORK_OPTIONS,
   minorToAmountString,
   parseAmountToMinor,
   normalizeWalletNumber,
@@ -31,11 +32,7 @@ import { SellDialog } from "./sell-dialog";
 import { SellKeypad, type TSellKeypadKey } from "./sell-keypad";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
-const MOMO_NETWORKS: { value: TMomoNetwork; label: string }[] = [
-  { value: "mtn", label: "MTN MoMo" },
-  { value: "telecel", label: "Telecel Cash" },
-  { value: "at", label: "AT Money" },
-];
+const MOMO_NETWORKS: readonly { value: TMomoNetwork; label: string }[] = MOMO_NETWORK_OPTIONS;
 
 const MIN_MOMO_REFERENCE_LENGTH = 4;
 
