@@ -34,6 +34,7 @@ import {
   isValidWalletNumber,
   MOMO_NETWORK_OPTIONS,
   openAuthorizationPage,
+  openPaystackInline,
   toPaymentDetails,
   type TBillingPaymentState,
 } from "@/lib";
@@ -51,6 +52,7 @@ export interface BillingPaymentDialogProps {
   onSubmitInvoice: (invoice: ISubscriptionInvoice, details: IBillingPaymentDetails) => void;
   onRetry: () => void;
   onClose: () => void;
+  onCheckoutComplete: (invoice: ISubscriptionInvoice, reference: string) => void;
 }
 
 const CHANNELS: { value: TBillingChannel; label: string; hint: string }[] = [
@@ -172,6 +174,7 @@ function WaitingBody({
   secondsLeft,
   checking,
   expired,
+  onCheckoutComplete,
 }: {
   invoice: ISubscriptionInvoice;
   payment: IPosPendingPayment;
@@ -179,14 +182,25 @@ function WaitingBody({
   secondsLeft: number;
   checking: boolean;
   expired: boolean;
+  onCheckoutComplete: (invoice: ISubscriptionInvoice, reference: string) => void;
 }) {
   const openedFor = useRef<string | null>(null);
   const url = payment.authorization_url;
 
+  const openCheckout = (checkoutUrl: string) => {
+    void openPaystackInline(checkoutUrl, {
+      onSuccess: (reference) => onCheckoutComplete(invoice, reference ?? payment.reference),
+      onClose: () => undefined,
+    }).then((opened) => {
+      if (!opened) openAuthorizationPage(checkoutUrl);
+    });
+  };
+
   useEffect(() => {
     if (!url || openedFor.current === url) return;
     openedFor.current = url;
-    openAuthorizationPage(url);
+    openCheckout(url);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url]);
 
   return (
@@ -224,7 +238,7 @@ function WaitingBody({
         )}
       </div>
       {url && !expired && (
-        <Button type="button" variant="outline" onClick={() => openAuthorizationPage(url)} className="h-12 w-full rounded-[12px]">
+        <Button type="button" variant="outline" onClick={() => openCheckout(url)} className="h-12 w-full rounded-[12px]">
           <ExternalLink className="size-4" aria-hidden="true" />
           Open the payment page
         </Button>
@@ -245,6 +259,7 @@ export function BillingPaymentDialog({
   onSubmitInvoice,
   onRetry,
   onClose,
+  onCheckoutComplete,
 }: BillingPaymentDialogProps) {
   const open = state.phase !== "idle";
 
@@ -344,6 +359,7 @@ export function BillingPaymentDialog({
         secondsLeft={secondsLeft}
         checking={checking}
         expired={state.phase === "expired"}
+        onCheckoutComplete={onCheckoutComplete}
       />
     );
     footer = (

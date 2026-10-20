@@ -404,6 +404,7 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
         onSubmitInvoice={billing.submitInvoice}
         onRetry={billing.retryPayment}
         onClose={billing.closePayment}
+        onCheckoutComplete={billing.completeCheckout}
       />
     </div>
   );

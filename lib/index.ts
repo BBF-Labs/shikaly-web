@@ -10,6 +10,8 @@ export * from "./scope-store";
 export * from "./authorization";
 export * from "./unwrap-array";
 export * from "./dates";
+export * from "./paystack-inline";
+export * from "./payment-callback";
 export * from "./tones";
 export * from "./constants";
 export * from "./navigation";

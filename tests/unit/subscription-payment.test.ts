@@ -3,11 +3,15 @@ import { expect, test } from "@playwright/test";
 import type { IPosPendingPayment, ISubscriptionInvoice, ISubscriptionPlan } from "@/interface";
 import {
   billingPaymentReducer,
+  buildPaymentCallbackUrl,
   findInvoice,
+  getPaystackAccessCode,
   IDLE_BILLING_PAYMENT,
   isAwaitingBillingPayment,
   isPaidUpgrade,
   isPlanDowngrade,
+  paymentDestinationLabel,
+  resolvePaymentDestination,
   type TBillingPaymentState,
 } from "@/lib";
 
@@ -68,4 +72,21 @@ test("tells a paid upgrade from a downgrade", () => {
   expect(isPaidUpgrade({ target: growth, current: undefined, priceMinor: 9500 })).toBe(true);
   expect(isPlanDowngrade(starter as ISubscriptionPlan, growth as ISubscriptionPlan)).toBe(true);
   expect(isPlanDowngrade(growth as ISubscriptionPlan, starter as ISubscriptionPlan)).toBe(false);
+});
+
+test.describe("payment callback", () => {
+  test("derives the Paystack access code and ignores simulated or foreign urls", () => {
+    expect(getPaystackAccessCode("https://checkout.paystack.com/abc123")).toBe("abc123");
+    expect(getPaystackAccessCode("https://checkout.paystack.com/simulated-x1")).toBeNull();
+    expect(getPaystackAccessCode("https://evil.example/abc123")).toBeNull();
+    expect(getPaystackAccessCode(null)).toBeNull();
+  });
+
+  test("only redirects to safe internal paths", () => {
+    expect(resolvePaymentDestination("/pos")).toBe("/pos");
+    expect(resolvePaymentDestination("//evil.example")).toBe("/dashboard/settings#plans");
+    expect(resolvePaymentDestination(null)).toBe("/dashboard/settings#plans");
+    expect(paymentDestinationLabel("/dashboard/settings#plans")).toBe("Billing");
+    expect(buildPaymentCallbackUrl({ invoiceId: "i1", reference: "r1" })).toBe("/dashboard/payment/callback?invoice=i1&reference=r1");
+  });
 });

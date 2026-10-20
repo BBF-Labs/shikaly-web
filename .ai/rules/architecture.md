@@ -100,6 +100,13 @@ discriminated `TPosCheckoutResult` (`completed` | `awaiting`) built by `classify
 `POST /v1/subscriptions/change-plan` and `.../invoices/{invoice}/pay` start a provider charge for an
 invoice; the plan only changes once the invoice is `paid`.
 
+- **Card checkout uses the Paystack inline popup** (`lib/paystack-inline.ts`): the access code is the
+  last path segment of the charge's `authorization_url`, resumed with `resumeTransaction` (no public
+  key needed); if the popup can't open it falls back to the hosted page in a new tab. The popup's
+  success hands off to `/dashboard/payment/callback` (`lib/payment-callback.ts`), which shows the
+  invoice status and redirects after `PAYMENT_CALLBACK_REDIRECT_SECONDS` (60) or on the button. The
+  provider webhook, not the popup, settles the invoice. `redirect` is validated with `getSafeRedirectUrl`.
+
 - **Invoice status is the source of truth.** `useBillingActions` (the settings page's action hook)
   polls `GET /v1/subscriptions/invoices` every `BILLING_POLL_MS` while a payment is waiting and
   settles `billingPaymentReducer` (`lib/subscription-payment.ts`) from it. The backend broadcasts

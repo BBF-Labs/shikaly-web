@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { useAuthoritiesQuery } from "@/hooks/use-profile";
@@ -30,6 +31,7 @@ import {
   billingPaymentReducer,
   can,
   describeChangeOutcome,
+  buildPaymentCallbackUrl,
   describeSubscriptionError,
   findInvoice,
   hasExpired,
@@ -47,6 +49,7 @@ import {
 const TICK_MS = 1000;
 
 export interface IBillingActions {
+  completeCheckout: (invoice: ISubscriptionInvoice, reference: string) => void;
   currency: string | null;
   canManage: boolean;
   subscription: ICurrentSubscription | null;
@@ -78,6 +81,7 @@ export interface IBillingActions {
 
 export function useBillingActions(): IBillingActions {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const businessId = useScopeStore((state) => state.businessId);
   const { membership } = useCurrentMembership();
   const authorities = useAuthoritiesQuery(businessId || undefined, !!businessId);
@@ -183,7 +187,15 @@ export function useBillingActions(): IBillingActions {
 
   const plans = useMemo(() => plansQuery.data ?? [], [plansQuery.data]);
 
+  const completeCheckout = useCallback(
+    (invoice: ISubscriptionInvoice, reference: string) => {
+      router.push(buildPaymentCallbackUrl({ invoiceId: invoice.id, reference }));
+    },
+    [router],
+  );
+
   return {
+    completeCheckout,
     currency: membership?.currency ?? null,
     canManage,
     subscription: subscriptionQuery.data ?? null,
