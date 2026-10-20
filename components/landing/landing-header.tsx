@@ -138,19 +138,25 @@ export function LandingHeader({
             </a>
           ))}
           <Popover>
-            <PopoverTrigger className="rounded-full px-3 py-2 text-[15px] font-semibold text-[#141514] outline-none transition-colors hover:bg-[#F3EDE4] data-popup-open:bg-[#F3EDE4]">
+            <PopoverTrigger
+              render={<Link href="/legal" />}
+              openOnHover
+              delay={80}
+              closeDelay={140}
+              className="rounded-full px-3 py-2 text-[15px] font-semibold text-[#141514] outline-none transition-colors hover:bg-[#F3EDE4] data-popup-open:bg-[#F3EDE4]"
+            >
               Legal
             </PopoverTrigger>
             <PopoverContent
               align="start"
               sideOffset={8}
-              className="w-64 rounded-2xl border border-[#E5DFD3] bg-white p-1.5 shadow-[0_12px_32px_rgb(29_30_27/0.12)]"
+              className="w-72 rounded-[1.25rem] border-[1.5px] border-ink bg-white p-2 shadow-[3px_3px_0_var(--ink)]"
             >
               {legalLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="flex flex-col rounded-xl px-3 py-2.5 transition-colors hover:bg-[#F3EDE4]"
+                  className="flex flex-col rounded-xl px-3 py-2.5 transition-all hover:-translate-y-0.5 hover:bg-[#F3EDE4]"
                 >
                   <span className="text-sm font-semibold text-[#141514]">
                     {link.label}
