@@ -1,15 +1,17 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Laptop, MessageSquare, Store, Warehouse } from "lucide-react";
+import { Laptop, MessageSquare, Store, Tag, Warehouse } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 
 import type { ISubscriptionPlan } from "@/interface";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 import {
   EASINGS,
-  FALLBACK_SUBSCRIPTION_PLANS,
+  selectLandingPlans,
   type BillingCycle,
 } from "@/lib";
 import { cn } from "@/lib/utils";
@@ -17,6 +19,9 @@ import { PlanCard } from "./plan-card";
 
 export interface PricingSectionProps {
   plans?: ISubscriptionPlan[];
+  isLoading?: boolean;
+  isError?: boolean;
+  onRetry?: () => void;
   currency?: string;
 }
 
@@ -67,7 +72,7 @@ const CURRENCY_EXAMPLES: Record<string, { sale: string; keep: string }> = {
   ZAR: { sale: "R 100", keep: "R 98" },
 };
 
-export function PricingSection({ plans, currency = "GHS" }: PricingSectionProps) {
+export function PricingSection({ plans, isLoading = false, isError = false, onRetry, currency = "GHS" }: PricingSectionProps) {
   const shouldReduceMotion = useReducedMotion();
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
   const [detectedCurrency, setDetectedCurrency] = useState<string>(currency);
@@ -91,13 +96,7 @@ export function PricingSection({ plans, currency = "GHS" }: PricingSectionProps)
     return () => window.removeEventListener("shikaly:country-change", handleCountryChange);
   }, []);
 
-  const availablePlans = plans && plans.length >= 3 ? plans : FALLBACK_SUBSCRIPTION_PLANS;
-
-  const top3Codes = ["flex", "growth", "enterprise"];
-  const selectedTop3 = top3Codes
-    .map((code) => availablePlans.find((p) => p.code === code))
-    .filter((p): p is ISubscriptionPlan => Boolean(p));
-  const displayPlans = selectedTop3.length === 3 ? selectedTop3 : availablePlans.slice(0, 3);
+  const displayPlans = selectLandingPlans(plans);
   const feeExample = CURRENCY_EXAMPLES[detectedCurrency] ?? CURRENCY_EXAMPLES.GHS;
 
   return (
@@ -217,14 +216,39 @@ export function PricingSection({ plans, currency = "GHS" }: PricingSectionProps)
 
         {/* Top 3 Pricing Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16 items-stretch">
-          {displayPlans.map((plan) => (
-            <PlanCard
-              key={plan.id || plan.code}
-              plan={plan}
-              currency={detectedCurrency}
-              billingCycle={billingCycle}
-            />
-          ))}
+          {isLoading &&
+            [0, 1, 2].map((index) => (
+              <Skeleton key={index} className="h-[420px] rounded-[20px]" />
+            ))}
+          {!isLoading && displayPlans.length === 0 && (
+            <div className="md:col-span-3 flex flex-col items-center gap-3 rounded-[20px] border-[1.5px] border-border bg-white p-10 text-center shadow-[3px_3px_0_var(--ink)] dark:bg-card">
+              <div className="flex size-11 items-center justify-center rounded-xl bg-forest/10 text-forest dark:bg-mint/15 dark:text-mint">
+                <Tag className="size-5" aria-hidden="true" />
+              </div>
+              <h3 className="font-heading text-lg font-extrabold">
+                {isError ? "We couldn't load the plans" : "Plans are being updated"}
+              </h3>
+              <p className="max-w-md text-sm text-[#6B726C]">
+                {isError
+                  ? "Check your connection and try again."
+                  : "Pricing isn't available right now. Please check back shortly or contact us."}
+              </p>
+              {isError && onRetry && (
+                <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+                  Try again
+                </Button>
+              )}
+            </div>
+          )}
+          {!isLoading &&
+            displayPlans.map((plan) => (
+              <PlanCard
+                key={plan.id || plan.code}
+                plan={plan}
+                currency={detectedCurrency}
+                billingCycle={billingCycle}
+              />
+            ))}
         </div>
 
         {/* Add-ons & Elastic Capacity Section */}

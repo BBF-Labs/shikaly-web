@@ -37,177 +37,18 @@ export function humanizePlanFeature(key: string): string {
   return FEATURE_LABELS[key] ?? key.replace(/[._]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-export const FALLBACK_SUBSCRIPTION_PLANS: ISubscriptionPlan[] = [
-  {
-    id: "plan-flex",
-    code: "flex",
-    name: "Flex",
-    billing_cycle: "monthly",
-    active: true,
-    branches_limit: 1,
-    devices_limit: 1,
-    grace_period_days: 7,
-    features: [
-      "1 branch · 1 phone or till",
-      "catalogue",
-      "qr_pay_links",
-      "digital_receipts",
-      "pos.checkout",
-      "inventory.basic",
-      "reporting.daily_sales",
-    ],
-    entitlements: {
-      max_branches: 1,
-      max_devices: 1,
-      offline_lease_days: 0,
-      platform_fee_bp: 200,
-      platform_fee_cap_minor: 2500,
-    },
-    prices: [
-      { id: "pr-flex-ghs", currency: "GHS", price_minor: 0 },
-      { id: "pr-flex-usd", currency: "USD", price_minor: 0 },
-      { id: "pr-flex-ngn", currency: "NGN", price_minor: 0 },
-      { id: "pr-flex-kes", currency: "KES", price_minor: 0 },
-      { id: "pr-flex-zar", currency: "ZAR", price_minor: 0 },
-    ],
-  },
-  {
-    id: "plan-starter",
-    code: "starter",
-    name: "Starter",
-    billing_cycle: "monthly",
-    active: true,
-    branches_limit: 1,
-    devices_limit: 2,
-    grace_period_days: 7,
-    features: [
-      "1 branch · up to 2 tills",
-      "1 storage warehouse location",
-      "pos.offline",
-      "thermal_printing",
-      "barcode_studio",
-      "inv.batches",
-      "shifts",
-      "pos.checkout",
-      "inventory.basic",
-      "reporting.daily_sales",
-    ],
-    entitlements: {
-      max_branches: 1,
-      max_devices: 2,
-      max_non_branch_locations: 1,
-      offline_lease_days: 7,
-    },
-    prices: [
-      { id: "pr-starter-ghs", currency: "GHS", price_minor: 45000 },
-      { id: "pr-starter-usd", currency: "USD", price_minor: 3500 },
-      { id: "pr-starter-ngn", currency: "NGN", price_minor: 4500000 },
-      { id: "pr-starter-kes", currency: "KES", price_minor: 400000 },
-      { id: "pr-starter-zar", currency: "ZAR", price_minor: 55000 },
-    ],
-  },
-  {
-    id: "plan-growth",
-    code: "growth",
-    name: "Growth",
-    billing_cycle: "monthly",
-    active: true,
-    branches_limit: 3,
-    devices_limit: 5,
-    grace_period_days: 14,
-    features: [
-      "Up to 3 branches · up to 5 tills",
-      "Up to 3 storage warehouses",
-      "14 days offline continuous lease",
-      "inv.transfers",
-      "stocktakes",
-      "custom_roles",
-      "accountant_ledger",
-      "maker_checker",
-      "reporting.advanced",
-      "sync.dual_mode",
-    ],
-    entitlements: {
-      max_branches: 3,
-      max_devices: 5,
-      max_non_branch_locations: 3,
-      offline_lease_days: 14,
-    },
-    prices: [
-      { id: "pr-growth-ghs", currency: "GHS", price_minor: 95000 },
-      { id: "pr-growth-usd", currency: "USD", price_minor: 7900 },
-      { id: "pr-growth-ngn", currency: "NGN", price_minor: 9500000 },
-      { id: "pr-growth-kes", currency: "KES", price_minor: 850000 },
-      { id: "pr-growth-zar", currency: "ZAR", price_minor: 115000 },
-    ],
-  },
-  {
-    id: "plan-scale",
-    code: "scale",
-    name: "Scale",
-    billing_cycle: "monthly",
-    active: true,
-    branches_limit: 5,
-    devices_limit: 15,
-    grace_period_days: 21,
-    features: [
-      "Up to 5 branches · up to 15 tills",
-      "Up to 6 storage warehouses",
-      "21 days offline continuous lease",
-      "whatsapp_bot",
-      "storefront",
-      "crm",
-      "gra_evat",
-      "pos.split_tender",
-      "reporting.advanced",
-    ],
-    entitlements: {
-      max_branches: 5,
-      max_devices: 15,
-      max_non_branch_locations: 6,
-      offline_lease_days: 21,
-    },
-    prices: [
-      { id: "pr-scale-ghs", currency: "GHS", price_minor: 150000 },
-      { id: "pr-scale-usd", currency: "USD", price_minor: 12900 },
-      { id: "pr-scale-ngn", currency: "NGN", price_minor: 15000000 },
-      { id: "pr-scale-kes", currency: "KES", price_minor: 1350000 },
-      { id: "pr-scale-zar", currency: "ZAR", price_minor: 185000 },
-    ],
-  },
-  {
-    id: "plan-enterprise",
-    code: "enterprise",
-    name: "Enterprise",
-    billing_cycle: "monthly",
-    active: true,
-    branches_limit: 9999,
-    devices_limit: 9999,
-    grace_period_days: 30,
-    features: [
-      "Unlimited branches & unlimited tills",
-      "Unlimited storage & fulfillment warehouses",
-      "30 days continuous offline resilience",
-      "dedicated_support",
-      "custom_erp_integrations",
-      "sla_99_99",
-      "unlimited_everything",
-    ],
-    entitlements: {
-      max_branches: 9999,
-      max_devices: 9999,
-      max_non_branch_locations: 9999,
-      offline_lease_days: 30,
-    },
-    prices: [
-      { id: "pr-ent-ghs", currency: "GHS", price_minor: 350000 },
-      { id: "pr-ent-usd", currency: "USD", price_minor: 29900 },
-      { id: "pr-ent-ngn", currency: "NGN", price_minor: 35000000 },
-      { id: "pr-ent-kes", currency: "KES", price_minor: 3200000 },
-      { id: "pr-ent-zar", currency: "ZAR", price_minor: 450000 },
-    ],
-  },
-];
+const LANDING_PLAN_CODES = ["flex", "growth", "enterprise"];
+const LANDING_PLAN_COUNT = 3;
+
+export function selectLandingPlans(plans: ISubscriptionPlan[] | undefined): ISubscriptionPlan[] {
+  const active = (plans ?? [])
+    .filter((plan) => plan.active)
+    .sort((a, b) => (a.tier_rank ?? 0) - (b.tier_rank ?? 0));
+  const featured = LANDING_PLAN_CODES.map((code) => active.find((plan) => plan.code === code)).filter(
+    (plan): plan is ISubscriptionPlan => plan !== undefined,
+  );
+  return featured.length === LANDING_PLAN_COUNT ? featured : active.slice(0, LANDING_PLAN_COUNT);
+}
 
 export type BillingCycle = "monthly" | "annual";
 
