@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check } from "lucide-react";
+import { Check, Store } from "lucide-react";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
@@ -17,7 +17,6 @@ import { GoogleButton } from "./google-button";
 import { RequestErrorBanner } from "./notice-banner";
 import { PasswordStrengthMeter } from "./password-strength-meter";
 import { PhoneInput } from "./phone-input";
-import { SparkleIcon } from "./sparkle-icon";
 import { TextDivider } from "./text-divider";
 import { PromptLine, TextLink } from "./text-link";
 import { cn } from "@/lib/utils";
@@ -87,7 +86,7 @@ export function RegisterForm({
         title={
           <span className="inline-flex items-center gap-2.5 sm:gap-3">
             Create your account
-            <SparkleIcon className="size-6 sm:size-7 lg:size-6 xl:size-7" />
+            <Store aria-hidden="true" className="size-6 sm:size-7 lg:size-6 xl:size-7" />
           </span>
         }
         description="Free to start. Sell for cash today, add card & MoMo anytime."

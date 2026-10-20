@@ -13,19 +13,15 @@ import {
 } from "@/hooks/use-reports";
 import { useBranchesQuery } from "@/hooks/use-tenancy";
 import type { IReportFilterParams, TRangePreset, TReportGroupBy, TReportType } from "@/interface";
-import { describeRequestError, useScopeStore } from "@/lib";
+import { daysAgoISO, describeRequestError, formatDayISO, useScopeStore } from "@/lib";
 
 export default function ReportsPage() {
   const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
   const branchesQuery = useBranchesQuery(businessId || "");
   const [rangePreset, setRangePreset] = useState<TRangePreset>("week");
-  const [startDate, setStartDate] = useState<string>(() =>
-    new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10),
-  );
-  const [endDate, setEndDate] = useState<string>(() =>
-    new Date().toISOString().slice(0, 10),
-  );
+  const [startDate, setStartDate] = useState<string>(() => daysAgoISO(30));
+  const [endDate, setEndDate] = useState<string>(() => formatDayISO(new Date()));
   const [groupBy, setGroupBy] = useState<TReportGroupBy>("daily");
 
   const queryParams = useMemo<IReportFilterParams>(() => {
@@ -68,7 +64,7 @@ export default function ReportsPage() {
       link.href = url;
       link.setAttribute(
         "download",
-        `shikaly-report-${reportType}-${rangePreset}-${new Date().toISOString().slice(0, 10)}.csv`,
+        `shikaly-report-${reportType}-${rangePreset}-${formatDayISO(new Date())}.csv`,
       );
       document.body.appendChild(link);
       link.click();
@@ -108,8 +104,11 @@ export default function ReportsPage() {
       endDate={endDate}
       groupBy={groupBy}
       onRangePresetChange={(p) => setRangePreset(p)}
-      onStartDateChange={(d) => setStartDate(d)}
-      onEndDateChange={(d) => setEndDate(d)}
+      onDateRangeChange={(range) => {
+        setStartDate(range?.from ?? "");
+        setEndDate(range?.to ?? "");
+        setRangePreset("custom");
+      }}
       onGroupByChange={(g) => setGroupBy(g)}
       onExportCsv={handleExportCsv}
       onRebuildReport={handleRebuildReport}

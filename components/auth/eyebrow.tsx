@@ -1,8 +1,8 @@
+import { Tag } from "lucide-react";
+
 import { cn } from "@/lib/utils";
 
-import { SparkleIcon } from "./sparkle-icon";
-
-/** A small uppercase kicker led by the sparkle ("✦ STEP 1 OF 3"). Colour comes from `className`. */
+/** A small uppercase kicker led by a tag icon ("STEP 1 OF 3"). Colour comes from `className`. */
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <p
@@ -11,7 +11,7 @@ export function Eyebrow({ children, className }: { children: React.ReactNode; cl
         className,
       )}
     >
-      <SparkleIcon className="size-3" />
+      <Tag className="size-3 shrink-0" aria-hidden="true" />
       {children}
     </p>
   );

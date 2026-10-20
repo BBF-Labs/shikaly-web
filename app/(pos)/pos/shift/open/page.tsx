@@ -30,6 +30,7 @@ import {
   applyAmountKey,
   type TAmountKey,
   createAttemptKeys,
+  decidePosShiftGate,
 } from "@/lib";
 import { formatDate, formatTime } from "@/lib/utils";
 
@@ -67,10 +68,19 @@ export default function ShiftOpenPage() {
   const [entry, setEntry] = useState("");
   const [openedAt] = useState(() => new Date().toISOString());
 
+  const gate = decidePosShiftGate({
+    settingsResolved: true,
+    soloMode: false,
+    shiftFetchedThisMount: shift.isFetchedAfterMount,
+    shiftError: shift.isError,
+    shift: shift.data,
+  });
+
   let redirectTo: string | null = null;
   if (hydrated && !isAuthenticated) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
   else if (hydrated && (!device || device.business_id !== activeBusinessId)) redirectTo = ROUTES.POS;
-  else if (shift.data && shift.data.status === "open") redirectTo = ROUTES.POS;
+  else if (gate.kind === "open") redirectTo = ROUTES.POS;
+  else if (gate.kind === "counted") redirectTo = ROUTES.POS_SHIFT_CLOSE;
 
   useEffect(() => {
     if (redirectTo) router.replace(redirectTo);
@@ -114,8 +124,6 @@ export default function ShiftOpenPage() {
       {
         onSuccess: () => {
           attemptKeys.current.settle(START_ACTION, body);
-          void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
-          void queryClient.invalidateQueries({ queryKey: queryKeys.sell.all });
           router.replace(ROUTES.POS);
         },
         onError: (error) => {
@@ -131,7 +139,7 @@ export default function ShiftOpenPage() {
   };
 
   let content: React.ReactNode;
-  if (shift.isError) {
+  if (gate.kind === "error") {
     content = (
       <KioskStatus
         title="We couldn't check your shift"
@@ -143,7 +151,7 @@ export default function ShiftOpenPage() {
         }
       />
     );
-  } else if (!signedIn || redirectTo || shift.isPending) {
+  } else if (!signedIn || redirectTo || gate.kind === "loading") {
     content = <KioskStatus pending title="Checking your shift…" />;
   } else {
     content = (

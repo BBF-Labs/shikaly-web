@@ -37,9 +37,11 @@ export interface NotificationsPopoverProps {
   onMarkAllRead?: () => void;
 }
 
+const DEFAULT_NOTIFICATIONS: NotificationItem[] = [];
+
 export function NotificationsPopover({
   className,
-  items: initialItems = [],
+  items: initialItems = DEFAULT_NOTIFICATIONS,
   unreadCount: unreadCountProp,
   onNotificationClick,
   onMarkAllRead,
@@ -48,7 +50,21 @@ export function NotificationsPopover({
   const [items, setItems] = useState<NotificationItem[]>(initialItems);
 
   useEffect(() => {
-    setItems(initialItems);
+    setItems((prev) => {
+      if (prev === initialItems) return prev;
+      if (
+        prev.length === initialItems.length &&
+        prev.every(
+          (item, idx) =>
+            item.id === initialItems[idx]?.id &&
+            item.read === initialItems[idx]?.read &&
+            item.title === initialItems[idx]?.title,
+        )
+      ) {
+        return prev;
+      }
+      return initialItems;
+    });
   }, [initialItems]);
 
   const unreadCount = unreadCountProp !== undefined

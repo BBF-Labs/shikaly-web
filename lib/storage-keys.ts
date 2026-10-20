@@ -23,7 +23,7 @@ export const STORAGE_KEYS = {
   BROWSER_TERMINAL_ID: "pos.browser_terminal_id",
   /** When the PIN keypad unlocks again after too many wrong PINs (epoch ms), so a reload can't skip the wait. */
   POS_PIN_LOCKED_UNTIL: "pos.pin_locked_until",
-  /** Sales rung up while the till was offline, waiting to sync (`IPosQueuedSale[]`). */
+  /** Sales rung up while the till was offline, waiting to sync (`IOfflineSaleEntry[]`). */
   POS_OFFLINE_QUEUE: "pos.offline_queue",
   PASSKEY_NUDGE_SNOOZED_UNTIL: "auth.passkey_nudge_snoozed_until",
 } as const;

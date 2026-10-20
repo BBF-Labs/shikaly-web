@@ -62,7 +62,7 @@ import type {
   IUpdateProfileRequest,
 } from "@/interface";
 import { getItem, ROUTES, setItem } from "@/lib";
-import { cn } from "@/lib/utils";
+import { cn, formatReferenceCode } from "@/lib/utils";
 
 export type TProfileTab = "profile" | "security" | "passkeys" | "sessions" | "authorities";
 
@@ -525,7 +525,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   <span>Joined {formatDate(profile.created_at)}</span>
                 </span>
                 <span className="inline-flex items-center gap-1 font-mono text-[11px] text-stone/80 dark:text-muted-foreground/80 shrink-0">
-                  <span>Ref: #{profile.id.slice(0, 8).toUpperCase()}</span>
+                  <span>Ref: {formatReferenceCode(profile.id)}</span>
                   <Button
                     type="button"
                     variant="ghost"

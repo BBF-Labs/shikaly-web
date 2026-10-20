@@ -171,7 +171,7 @@ export function SellSuccessView({
         {/* Mobile receipt preview inline under share panel */}
         <div className="flex md:hidden flex-col items-center gap-2 pt-2">
           <p className="text-xs font-semibold tracking-wide text-stone uppercase print:hidden">Receipt preview · 80 mm</p>
-          <ReceiptPreview sale={sale} pendingSync={pendingSync} />
+          <ReceiptPreview sale={sale} pendingSync={pendingSync} showPrintPortal={false} />
         </div>
       </div>
 
@@ -189,7 +189,7 @@ export function SellSuccessView({
           </span>
         </div>
         <div className="flex-1 w-full overflow-y-auto py-3 flex justify-center">
-          <ReceiptPreview sale={sale} pendingSync={pendingSync} />
+          <ReceiptPreview sale={sale} pendingSync={pendingSync} showPrintPortal={true} />
         </div>
       </section>
     </div>

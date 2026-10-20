@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Clock3, CloudOff, LoaderCircle, LogOut, PauseCircle, RotateCcw, Store, Wifi } from "lucide-react";
+import { ArrowLeft, Clock3, CloudOff, CloudUpload, LoaderCircle, LogOut, PauseCircle, RotateCcw, Store, Wifi } from "lucide-react";
 import Link from "next/link";
 
 import { BrandLockup } from "@/components/layout";
@@ -19,6 +19,8 @@ export interface SellTopBarProps {
   online: boolean;
   /** Sales rung up offline, still waiting to sync. */
   queuedCount: number;
+  /** Offline sales the server refused or that clash with the shift; they need a person's decision. */
+  attentionCount: number;
   syncing: boolean;
   heldCount: number;
   onOpenHeld: () => void;
@@ -39,6 +41,7 @@ export function SellTopBar({
   soloMode,
   online,
   queuedCount,
+  attentionCount,
   syncing,
   heldCount,
   onOpenHeld,
@@ -105,6 +108,25 @@ export function SellTopBar({
           )}
         </span>
 
+        {(queuedCount > 0 || attentionCount > 0) && (
+          <ButtonLink
+            href={ROUTES.POS_PENDING_SALES}
+            variant="ghost"
+            size="default"
+            className={cn(
+              "h-11 rounded-[12px] font-semibold text-sm hover:text-white",
+              attentionCount > 0
+                ? "bg-alert-soft text-alert-ink hover:bg-alert-soft/80 hover:text-alert-ink"
+                : "bg-forest-raised text-white hover:bg-white/15",
+            )}
+            icon={<CloudUpload className="size-4" aria-hidden="true" />}
+          >
+            <span className="hidden sm:inline">{attentionCount > 0 ? "Needs review" : "Pending sales"}</span>
+            <span className="inline-flex min-w-5 items-center justify-center rounded-[6px] bg-black/10 px-1.5 text-xs font-bold">
+              {attentionCount > 0 ? attentionCount : queuedCount}
+            </span>
+          </ButtonLink>
+        )}
         <Button
           type="button"
           variant="ghost"

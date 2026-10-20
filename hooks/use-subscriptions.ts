@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { queryKeys } from "@/lib";
 import {
+  cancelSubscriptionDowngradeRequest,
   changeSubscriptionPlanRequest,
   checkSubscriptionEntitlementRequest,
   getCurrentSubscriptionPlanRequest,
@@ -12,7 +13,6 @@ import {
 } from "@/services/subscriptions.service";
 import type { IChangePlanRequest } from "@/interface";
 
-/** Reads available subscription plans and their feature limits. */
 export function useSubscriptionPlansQuery() {
   return useQuery({
     queryKey: queryKeys.subscriptions.plans(),
@@ -20,7 +20,6 @@ export function useSubscriptionPlansQuery() {
   });
 }
 
-/** Reads the current active plan, renewal date, and billing cycle for the business. */
 export function useCurrentSubscriptionPlanQuery(businessId?: string) {
   return useQuery({
     queryKey: queryKeys.subscriptions.currentPlan(businessId),
@@ -28,7 +27,6 @@ export function useCurrentSubscriptionPlanQuery(businessId?: string) {
   });
 }
 
-/** Verifies whether a specific capability or quota is accessible under current plan. */
 export function useSubscriptionEntitlementQuery(feature: string, businessId?: string) {
   return useQuery({
     queryKey: queryKeys.subscriptions.entitlement(feature, businessId),
@@ -37,11 +35,20 @@ export function useSubscriptionEntitlementQuery(feature: string, businessId?: st
   });
 }
 
-/** Changes the active subscription plan tier for the business. */
 export function useChangeSubscriptionPlanMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: IChangePlanRequest) => changeSubscriptionPlanRequest(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions.all });
+    },
+  });
+}
+
+export function useCancelSubscriptionDowngradeMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (businessId?: string) => cancelSubscriptionDowngradeRequest(businessId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions.all });
     },

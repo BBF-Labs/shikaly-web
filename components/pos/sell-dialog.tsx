@@ -44,6 +44,7 @@ export function SellDialog({
   return (
     <Dialog open={open} onOpenChange={(next) => onOpenChange(next)}>
       <DialogContent
+        showClose={false}
         initialFocus={initialFocus}
         className={cn(
           "top-auto bottom-0 left-0 flex max-h-[92dvh] w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-[1.75rem] rounded-b-none border-none bg-cream p-0 font-body text-charcoal shadow-[0_24px_60px_rgb(29_30_27/0.25)] ring-1 ring-charcoal/5",

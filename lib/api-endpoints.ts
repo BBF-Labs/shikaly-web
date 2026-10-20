@@ -67,6 +67,7 @@ export const POS_SELL_ENDPOINTS = {
   heldCarts: "/v1/pos/cart/held",
   resumeCart: "/v1/pos/cart/resume",
   checkout: "/v1/pos/checkout",
+  orders: "/v1/pos/orders",
   returns: "/v1/pos/returns",
   currentShift: "/v1/shifts/current",
 } as const;
@@ -248,6 +249,7 @@ export const SUBSCRIPTION_ENDPOINTS = {
   currentPlan: "/v1/subscriptions/plan",
   checkEntitlement: "/v1/subscriptions/entitlements/check",
   changePlan: "/v1/subscriptions/change-plan",
+  cancelDowngrade: "/v1/subscriptions/cancel-downgrade",
   invoices: "/v1/subscriptions/invoices",
 } as const;
 

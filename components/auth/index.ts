@@ -28,7 +28,6 @@ export type { PillButtonLinkProps, PillButtonProps } from "./pill-button";
 export { RegisterForm } from "./register-form";
 export type { RegisterFormProps } from "./register-form";
 export { SelectInput } from "./select-input";
-export { SparkleIcon } from "./sparkle-icon";
 export { StepList } from "./step-list";
 export type { StepListProps } from "./step-list";
 export { StoreSetupForm } from "./store-setup-form";

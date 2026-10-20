@@ -45,6 +45,7 @@ export type TPosDiscount = { type: "percent"; value: number } | { type: "amount"
 export interface IPosApprovalStamp {
   ticket: string;
   approvedBy: string;
+  approvedById: string;
   approverRole: string;
   reason: string | null;
 }
@@ -220,6 +221,7 @@ export interface IPosCheckoutRequest {
   cart_discount_minor?: number;
   currency?: string | null;
   discount_override_ticket?: string | null;
+  discount_approved_by?: string | null;
   payments: IPosPayment[];
   /** Set when the sale was rung up offline and is being synced later. */
   offline_recorded_at?: string | null;
@@ -286,19 +288,19 @@ export interface IManagerApproval {
 
 /** `POST /v1/pos/returns`. */
 export interface IPosReturnRequest {
-  receipt_number: string;
-  lines: { line_id: string; quantity: number }[];
+  order_id: string;
+  items: { product_id: string; quantity: number }[];
   reason: string;
-  refund_method: TPosPaymentMethod;
-  override_ticket: string | null;
+  approved_by: string | null;
 }
 
 export interface IPosReturnResult {
   id: string;
-  refund_number: string;
-  receipt_number: string;
-  amount_minor: number;
-  refund_method: TPosPaymentMethod;
+  order_id: string;
+  total_minor: number;
+  currency: string;
+  approved_by: string | null;
+  returned_at: string;
   created_at: string;
 }
 
@@ -311,7 +313,21 @@ export interface IReceiptSendRequest {
   recipient: string;
 }
 
-/** A sale rung up offline, waiting in the till's queue to be replayed with the same key. */
+export type TOfflineSaleStatus = "pending" | "syncing" | "failed" | "conflict";
+
+export interface IOfflineSaleEntry {
+  operationId: string;
+  request: IPosCheckoutRequest;
+  preview: IPosSale;
+  status: TOfflineSaleStatus;
+  attempts: number;
+  lastError: string | null;
+  shiftId: string | null;
+  queuedAt: string;
+  lastAttemptAt: string | null;
+}
+
+/** The first queue shape (a sale and its key only); read once and migrated to `IOfflineSaleEntry`. */
 export interface IPosQueuedSale {
   idempotencyKey: string;
   request: IPosCheckoutRequest;

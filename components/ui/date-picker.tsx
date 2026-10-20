@@ -43,6 +43,7 @@ export interface DatePickerProps {
   value?: string | DateRangeValue;
   onChange?: (val: string | DateRangeValue | undefined) => void;
   presets?: boolean;
+  onPresetSelect?: (preset: string) => void;
   minDate?: string;
   maxDate?: string;
   placeholder?: string;
@@ -59,6 +60,7 @@ export function DatePicker({
   value,
   onChange,
   presets = true,
+  onPresetSelect,
   minDate,
   maxDate,
   placeholder,
@@ -137,6 +139,8 @@ export function DatePicker({
     }
 
     const resolved = presetDateRange(presetKey);
+    // Fired after `onChange` so a caller's "custom range" handler is overridden by the preset it names.
+    const notifyPreset = () => onPresetSelect?.(presetKey);
     if (mode === "single") {
       onChange?.(resolved.date_from);
       if (resolved.date_from) {
@@ -156,6 +160,7 @@ export function DatePicker({
         }
       }
     }
+    notifyPreset();
     setOpen(false);
   };
 
@@ -197,7 +202,7 @@ export function DatePicker({
   const calendarBody = (
     <div className="flex flex-col gap-3">
       {presets && (
-        <div className="flex flex-wrap items-center gap-1 border-b border-border pb-2.5 max-w-[280px]">
+        <div className="flex flex-wrap items-center gap-1 border-b border-border pb-2.5">
           {DATE_PRESET_OPTIONS.map((opt) => (
             <button
               key={opt.value}
@@ -261,7 +266,7 @@ export function DatePicker({
               onChange?.({ from: todayIso, to: todayIso });
             }
           }}
-          className="inline-flex items-center gap-1 text-xs font-bold text-forest hover:underline dark:text-mint"
+          className="inline-flex items-center gap-1 text-xs font-bold text-accent hover:underline"
         >
           <RotateCcw className="size-3" />
           <span>Today</span>
@@ -352,7 +357,7 @@ export function DatePicker({
       <PopoverTrigger render={triggerContent} />
       <PopoverContent
         align="start"
-        className="w-auto rounded-[12px] border-[1.5px] border-border bg-card p-4 shadow-[4px_4px_0_var(--ink)] dark:border-border"
+        className="w-[min(92vw,22rem)] rounded-[12px] border-[1.5px] border-border bg-card p-4 shadow-[4px_4px_0_var(--ink)] dark:border-border"
       >
         {calendarBody}
       </PopoverContent>

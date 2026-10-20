@@ -1,7 +1,8 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 
+import type { IShift } from "@/interface";
 import { queryKeys } from "@/lib";
 import {
   cashUpShiftRequest,
@@ -13,7 +14,7 @@ import {
 
 export function useCurrentShiftQuery(enabled = true, deviceId?: string | null) {
   return useQuery({
-    queryKey: deviceId ? [...queryKeys.shifts.current(), deviceId] : queryKeys.shifts.current(),
+    queryKey: queryKeys.shifts.current(deviceId),
     queryFn: () => getCurrentShiftRequest(deviceId),
     enabled,
     staleTime: 0,
@@ -27,46 +28,38 @@ export function useShiftsQuery(params: { branch_id?: string; device_id?: string;
   });
 }
 
-/** Opens a shift with the counted opening float. */
+function seedCurrentShift(queryClient: QueryClient, shift: IShift | null, deviceId: string | null | undefined) {
+  queryClient.setQueryData(queryKeys.shifts.current(deviceId), shift);
+  if (shift?.device_id && shift.device_id !== deviceId) {
+    queryClient.setQueryData(queryKeys.shifts.current(shift.device_id), shift);
+  }
+  void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
+  void queryClient.invalidateQueries({ queryKey: queryKeys.sell.all });
+}
+
 export function useStartShiftMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: startShiftRequest,
-    onSuccess: (shift) => {
-      queryClient.setQueryData(queryKeys.shifts.current(), shift);
-      if (shift.device_id) {
-        queryClient.setQueryData([...queryKeys.shifts.current(), shift.device_id], shift);
-        queryClient.setQueryData([...queryKeys.sell.currentShift(), shift.device_id], shift);
-      }
-      void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.sell.all });
-    },
+    onSuccess: (shift, variables) => seedCurrentShift(queryClient, shift, variables.body.device_id ?? shift.device_id),
   });
 }
 
-/** Submits the blind cash count and gets the shift's reconciliation back. */
 export function useCashUpShiftMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: cashUpShiftRequest,
-    onSuccess: (shift) => {
-      queryClient.setQueryData(queryKeys.shifts.current(), shift);
-      if (shift?.device_id) {
-        queryClient.setQueryData([...queryKeys.shifts.current(), shift.device_id], shift);
-        queryClient.setQueryData([...queryKeys.sell.currentShift(), shift.device_id], shift);
-      }
-      void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.sell.all });
-    },
+    onSuccess: (shift, variables) => seedCurrentShift(queryClient, shift, variables.body.device_id ?? shift?.device_id),
   });
 }
 
-/** Closes the counted shift. */
 export function useEndShiftMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: endShiftRequest,
-    onSuccess: () => {
+    onSuccess: (shift, variables) => {
+      const deviceId = variables.device_id ?? shift?.device_id;
+      queryClient.setQueryData(queryKeys.shifts.current(deviceId), null);
       queryClient.setQueryData(queryKeys.shifts.current(), null);
       void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.sell.all });

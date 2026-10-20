@@ -12,7 +12,7 @@ import type {
   IStockTransfer,
   ITransferStockRequest,
 } from "@/interface";
-import { INVENTORY_ENDPOINTS, PAGINATION, STOCK_ENDPOINTS, unwrapArray } from "@/lib";
+import { createAttemptKeys, INVENTORY_ENDPOINTS, PAGINATION, STOCK_ENDPOINTS, unwrapArray } from "@/lib";
 import Axios from "@/utils/axios";
 
 /** `GET /v1/inventory/stock` — stock levels for products across branches. */
@@ -39,9 +39,15 @@ export async function getBatchesRequest(query: { branch_id?: string } = {}): Pro
   return unwrapArray<IBatchItem>(res.data);
 }
 
-/** `POST /v1/inventory/adjustments` — records stock counts, damages, or manual corrections. */
+const adjustmentAttemptKeys = createAttemptKeys();
+
+/** `POST /v1/inventory/adjustments` — records stock counts, damages, or manual corrections. A retry of the same adjustment reuses its Idempotency-Key. */
 export async function adjustStockRequest(body: IAdjustStockRequest): Promise<unknown> {
-  const res = await Axios.post<IApiEnvelope<unknown>>(INVENTORY_ENDPOINTS.adjustments, body);
+  const key = adjustmentAttemptKeys.keyFor("inv.adjust", body);
+  const res = await Axios.post<IApiEnvelope<unknown>>(INVENTORY_ENDPOINTS.adjustments, body, {
+    headers: { "Idempotency-Key": key },
+  });
+  adjustmentAttemptKeys.settle("inv.adjust", body);
   return res.data.data;
 }
 

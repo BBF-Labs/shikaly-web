@@ -19,7 +19,9 @@ import {
   useBusinessSettingsQuery,
   useUpdateBusinessSettingsMutation,
 } from "@/hooks/use-settings";
+import { useProfileQuery } from "@/hooks/use-profile";
 import {
+  useCancelSubscriptionDowngradeMutation,
   useChangeSubscriptionPlanMutation,
   useCurrentSubscriptionPlanQuery,
   useSubscriptionInvoicesQuery,
@@ -27,8 +29,8 @@ import {
 } from "@/hooks/use-subscriptions";
 import { useRevokeSyncDeviceMutation, useSyncDevicesQuery } from "@/hooks/use-sync";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
-import type { IBusinessSettings, IUpdatePreferencesRequest } from "@/interface";
-import { describeRequestError, useScopeStore } from "@/lib";
+import type { IBusinessSettings, ISubscriptionPlan, IUpdatePreferencesRequest } from "@/interface";
+import { describeRequestError, formatDayISO, getPlanPrice, launchPaystackPopup, useScopeStore } from "@/lib";
 
 export default function SettingsPage() {
   const businessId = useScopeStore((state) => state.businessId);
@@ -48,6 +50,7 @@ export default function SettingsPage() {
   const currentSubscription = useCurrentSubscriptionPlanQuery(businessId || undefined);
   const invoicesQuery = useSubscriptionInvoicesQuery(businessId || undefined);
   const changePlanMutation = useChangeSubscriptionPlanMutation();
+  const cancelDowngradeMutation = useCancelSubscriptionDowngradeMutation();
   const branchesQuery = useBranchesQuery(businessId || "");
   const locationsQuery = useStockLocationsQuery({ active_only: true });
   const devicesQuery = useSyncDevicesQuery();
@@ -106,7 +109,7 @@ export default function SettingsPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `shikaly-audit-trail-${businessId || "store"}-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `shikaly-audit-trail-${businessId || "store"}-${formatDayISO(new Date())}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -117,15 +120,97 @@ export default function SettingsPage() {
     }
   };
 
-  const handleChangePlan = async (planCode: string) => {
+  const handleCancelDowngrade = async () => {
     try {
-      await changePlanMutation.mutateAsync({
-        business_id: businessId || undefined,
-        plan_code: planCode,
-      });
-      toast.success(`Successfully switched to ${planCode.toUpperCase()} plan.`);
+      await cancelDowngradeMutation.mutateAsync(businessId || undefined);
+      toast.success("Scheduled plan downgrade has been cancelled.");
     } catch (error) {
       toast.error(describeRequestError(error));
+    }
+  };
+
+  const profileQuery = useProfileQuery(true);
+
+  const handleChangePlan = async (planCode: string, targetPlan?: ISubscriptionPlan) => {
+    const plan = targetPlan || subscriptionPlans.data?.find((p) => p.code === planCode);
+    const planCurrency = membership?.currency || "GHS";
+    const price = plan ? getPlanPrice(plan, planCurrency) : null;
+    const isPaid = (price?.price_minor ?? 0) > 0;
+
+    const currentPlan = subscriptionPlans.data?.find(
+      (p) => p.code === currentSubscription.data?.plan_code,
+    );
+    const currentRank = currentPlan?.tier_rank ?? 0;
+    const targetRank = plan?.tier_rank ?? 0;
+    const isDowngrade = targetRank < currentRank;
+
+    if (isDowngrade) {
+      try {
+        const res = (await changePlanMutation.mutateAsync({
+          business_id: businessId || undefined,
+          plan_code: planCode,
+        })) as { message?: string } | undefined;
+        toast.success(
+          res?.message ||
+            `Your plan will be downgraded to ${plan?.name ?? planCode.toUpperCase()} at the end of your billing cycle.`,
+        );
+      } catch (error) {
+        toast.error(describeRequestError(error));
+      }
+      return;
+    }
+
+    if (!isPaid) {
+      try {
+        await changePlanMutation.mutateAsync({
+          business_id: businessId || undefined,
+          plan_code: planCode,
+        });
+        toast.success(`Successfully switched to ${plan?.name ?? planCode.toUpperCase()} plan.`);
+      } catch (error) {
+        toast.error(describeRequestError(error));
+      }
+      return;
+    }
+
+    const userEmail =
+      profileQuery.data?.email ||
+      (typeof membership?.email === "string" ? membership.email : "billing@shikaly.app");
+
+    const launchResult = await launchPaystackPopup({
+      email: userEmail,
+      amountMinor: price!.price_minor,
+      currency: price!.currency || planCurrency,
+      reference: `sub_${businessId || "biz"}_${planCode}_${Date.now()}`,
+      planCode,
+      channels: ["card", "mobile_money"],
+      metadata: {
+        business_id: businessId,
+        plan_code: planCode,
+        plan_name: plan?.name,
+      },
+      onSuccess: async (reference) => {
+        try {
+          await changePlanMutation.mutateAsync({
+            business_id: businessId || undefined,
+            plan_code: planCode,
+          });
+          toast.success(
+            `Payment verified (${reference}). Upgraded to ${plan?.name ?? planCode.toUpperCase()} plan!`,
+          );
+        } catch (error) {
+          toast.error(describeRequestError(error));
+        }
+      },
+      onClose: () => {
+        toast.info("Subscription payment was cancelled.");
+      },
+    });
+
+    if (launchResult === "not_ready") {
+      toast.error(
+        "Paystack checkout is not configured. Set NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY to enable live card & MoMo popup.",
+      );
     }
   };
 
@@ -195,6 +280,8 @@ export default function SettingsPage() {
       }}
       onChangePlan={handleChangePlan}
       isChangingPlan={changePlanMutation.isPending}
+      onCancelDowngrade={handleCancelDowngrade}
+      isCancellingDowngrade={cancelDowngradeMutation.isPending}
       notificationPreferences={notifPrefsQuery.data}
       onUpdateNotificationPreferences={async (data: IUpdatePreferencesRequest) => {
         try {

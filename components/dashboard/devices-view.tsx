@@ -1,18 +1,15 @@
 "use client";
 
 import {
-  AlertCircle,
   Bluetooth,
   CheckCircle2,
   FileText,
-  HelpCircle,
   Laptop,
   LockKeyhole,
   MonitorSmartphone,
   Plus,
   Printer,
   RefreshCw,
-  Scissors,
   Settings2,
   ShieldCheck,
   Trash2,
@@ -21,7 +18,10 @@ import {
   Wifi,
 } from "lucide-react";
 import { useEffect, useId, useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
+
+import { useIsHydrated } from "@/hooks/use-is-hydrated";
 
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -48,12 +48,10 @@ import {
   BROWSER_PRINTER_ID,
   COUNTER_PRINTER_ID,
   getItem,
-  listPrinters,
   printReceipt,
   ROUTES,
   setItem,
   type IReceiptPrinter,
-  type TPrinterStatus,
 } from "@/lib";
 import { cn, formatDateTime } from "@/lib/utils";
 
@@ -94,8 +92,6 @@ const DEFAULT_PRINTERS: IConfiguredPrinter[] = [
     drawerKick: false,
   },
 ];
-
-const RECEIPT_TEST_PRINT_ID = "sell-receipt";
 
 export function DevicesView({
   businessName,
@@ -143,6 +139,7 @@ export function DevicesView({
   const [isTestPrinting, setIsTestPrinting] = useState<string | null>(null);
 
   const headingId = useId();
+  const hydrated = useIsHydrated();
 
   const handleExecuteTestPrint = (printer: IConfiguredPrinter) => {
     setIsTestPrinting(printer.id);
@@ -285,58 +282,90 @@ export function DevicesView({
 
   return (
     <main aria-labelledby={headingId} className="flex flex-col gap-8 pb-16">
-      {/* Print CSS & Hidden Test Receipt Template */}
-      <style>{`
-        @media print {
-          @page { size: ${defaultPaperWidth === "80mm" ? "80mm" : "58mm"} auto; margin: 2mm; }
-          body * { visibility: hidden !important; }
-          #${RECEIPT_TEST_PRINT_ID}, #${RECEIPT_TEST_PRINT_ID} * { visibility: visible !important; }
-          #${RECEIPT_TEST_PRINT_ID} {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: ${defaultPaperWidth === "80mm" ? "74mm" : "50mm"};
-            margin: 0;
-            padding: 4mm;
-            box-shadow: none;
-            border-radius: 0;
-            font-family: monospace;
-            font-size: 11px;
-            color: #000;
-            background: #fff;
-          }
-        }
-      `}</style>
-
-      <div id={RECEIPT_TEST_PRINT_ID} className="hidden print:block" aria-hidden="true">
-        <div className="text-center font-bold text-base mb-2">{businessName}</div>
-        <div className="text-center text-xs mb-3">HARDWARE TEST RECEIPT</div>
-        <div className="border-t border-b border-dashed border-black py-1 my-2 text-[10px]">
-          <div>DATE: {new Date().toLocaleDateString()} {new Date().toLocaleTimeString()}</div>
-          <div>TERMINAL: {pairedDevice ? pairedDevice.name : "TEST TILL"}</div>
-          <div>PAPER: {defaultPaperWidth.toUpperCase()} THERMAL ESC/POS</div>
-        </div>
-        <div className="py-2 space-y-1">
-          <div className="flex justify-between font-bold">
-            <span>1x Thermal Head Alignment</span>
-            <span>OK</span>
-          </div>
-          <div className="flex justify-between font-bold">
-            <span>1x Code Page / ESC/POS Font</span>
-            <span>OK</span>
-          </div>
-          <div className="flex justify-between font-bold">
-            <span>1x Auto-Cutter Function</span>
-            <span>OK</span>
-          </div>
-        </div>
-        <div className="border-t border-black pt-2 mt-2 text-center text-[10px]">
-          PRINTER IS CONFIGURED &amp; READY
-        </div>
-        <div className="text-center text-[9px] mt-2 font-mono">
-          - - - - - - - - - - - - - - - - - - - -
-        </div>
-      </div>
+      {/* Calibrated Test Receipt Print Portal */}
+      {hydrated &&
+        createPortal(
+          <div className="shk-test-receipt-print" aria-hidden="true">
+            <style>{`
+              @media screen {
+                .shk-test-receipt-print { display: none !important; }
+              }
+              @media print {
+                @page { size: ${defaultPaperWidth === "80mm" ? 80 : 58}mm auto; margin: 0; }
+                html, body {
+                  margin: 0 !important;
+                  padding: 0 !important;
+                  background: #ffffff !important;
+                  min-height: 0 !important;
+                  height: auto !important;
+                  overflow: visible !important;
+                  width: ${defaultPaperWidth === "80mm" ? 80 : 58}mm !important;
+                }
+                body > *:not(.shk-test-receipt-print) {
+                  display: none !important;
+                }
+                .shk-test-receipt-print {
+                  display: block !important;
+                  width: ${defaultPaperWidth === "80mm" ? 80 : 58}mm !important;
+                  max-width: ${defaultPaperWidth === "80mm" ? 80 : 58}mm !important;
+                  margin: 0 auto !important;
+                  padding: 0 !important;
+                  background: #ffffff !important;
+                }
+                .shk-test-receipt-slip {
+                  width: ${defaultPaperWidth === "80mm" ? 80 : 58}mm !important;
+                  max-width: ${defaultPaperWidth === "80mm" ? 80 : 58}mm !important;
+                  box-sizing: border-box !important;
+                  margin: 0 auto !important;
+                  padding: 2.5mm 3.5mm !important;
+                  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+                  font-size: ${defaultPaperWidth === "80mm" ? "9.5pt" : "8.5pt"} !important;
+                  line-height: 1.35 !important;
+                  color: #000000 !important;
+                  background: #ffffff !important;
+                  box-shadow: none !important;
+                  border-radius: 0 !important;
+                  break-inside: avoid;
+                  page-break-inside: avoid;
+                }
+                .shk-test-receipt-print * {
+                  -webkit-print-color-adjust: exact;
+                  print-color-adjust: exact;
+                }
+              }
+            `}</style>
+            <div className="shk-test-receipt-slip">
+              <div className="text-center font-bold text-base mb-2">{businessName}</div>
+              <div className="text-center text-xs mb-3">HARDWARE TEST RECEIPT</div>
+              <div className="border-t border-b border-dashed border-black py-1 my-2 text-[10px]">
+                <div>DATE: {new Date().toLocaleDateString()} {new Date().toLocaleTimeString()}</div>
+                <div>TERMINAL: {pairedDevice ? pairedDevice.name : "TEST TILL"}</div>
+                <div>PAPER: {defaultPaperWidth.toUpperCase()} THERMAL ESC/POS</div>
+              </div>
+              <div className="py-2 space-y-1">
+                <div className="flex justify-between font-bold">
+                  <span>1x Thermal Head Alignment</span>
+                  <span>OK</span>
+                </div>
+                <div className="flex justify-between font-bold">
+                  <span>1x Code Page / ESC/POS Font</span>
+                  <span>OK</span>
+                </div>
+                <div className="flex justify-between font-bold">
+                  <span>1x Auto-Cutter Function</span>
+                  <span>OK</span>
+                </div>
+              </div>
+              <div className="border-t border-black pt-2 mt-2 text-center text-[10px]">
+                PRINTER IS CONFIGURED &amp; READY
+              </div>
+              <div className="text-center text-[9px] mt-2 font-mono">
+                - - - - - - - - - - - - - - - - - - - -
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
 
       {/* Header Banner */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-stone/15 pb-6">

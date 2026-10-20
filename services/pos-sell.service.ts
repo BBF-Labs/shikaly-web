@@ -7,6 +7,8 @@ import type {
   IPosCheckoutRequest,
   IPosHeldCart,
   IPosHoldCartRequest,
+  IPosOrder,
+  IListOrdersParams,
   IPosProduct,
   IPosProductQuery,
   IPosReturnRequest,
@@ -19,6 +21,8 @@ import {
   API_ERROR_CODES,
   APPROVAL_ENDPOINTS,
   CATALOGUE_ENDPOINTS,
+  createAttemptKeys,
+  toCheckoutPayload,
   getErrorCode,
   getErrorStatus,
   normalizePaymentMethod,
@@ -140,28 +144,10 @@ export async function checkoutRequest({
   body: IPosCheckoutRequest;
   idempotencyKey: string;
 }): Promise<IPosSale> {
-  const payload = {
-    ...body,
-    operation_id: body.operation_id ?? (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : idempotencyKey),
-    items:
-      body.items ??
-      body.lines?.map((line) => ({
-        product_id: line.product_id,
-        quantity: line.quantity,
-        unit_price_minor: line.unit_price_minor,
-        discount_minor: line.discount_minor,
-        tax_rate_bp: 0,
-        batch_id: null,
-      })),
-    payments: body.payments?.map((payment) => ({
-      method: normalizePaymentMethod(payment.method),
-      amount_minor:
-        payment.method === "cash" && payment.tendered_minor && payment.tendered_minor > payment.amount_minor
-          ? payment.tendered_minor
-          : payment.amount_minor,
-      reference: payment.reference ?? null,
-    })),
-  };
+  const payload = toCheckoutPayload(
+    body,
+    body.operation_id ?? (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : idempotencyKey),
+  );
   const res = await Axios.post<IApiEnvelope<IPosSale>>(POS_SELL_ENDPOINTS.checkout, payload, {
     headers: { "Idempotency-Key": idempotencyKey },
   });
@@ -193,8 +179,24 @@ export async function getReceiptPdfRequest(receipt: string): Promise<Blob> {
   return res.data;
 }
 
-/** `POST /v1/pos/returns` — refunds lines from a past sale. */
+const returnAttemptKeys = createAttemptKeys();
+
+/** `POST /v1/pos/returns` — refunds lines from a past sale. A retry of the same return reuses its Idempotency-Key. */
 export async function processReturnRequest(body: IPosReturnRequest): Promise<IPosReturnResult> {
-  const res = await Axios.post<IApiEnvelope<IPosReturnResult>>(POS_SELL_ENDPOINTS.returns, body);
+  const key = returnAttemptKeys.keyFor("pos.return", body);
+  const res = await Axios.post<IApiEnvelope<IPosReturnResult>>(
+    POS_SELL_ENDPOINTS.returns,
+    { ...body, operation_id: key },
+    { headers: { "Idempotency-Key": key } },
+  );
+  returnAttemptKeys.settle("pos.return", body);
   return res.data.data;
 }
+
+export async function listOrdersRequest(params: IListOrdersParams = {}): Promise<IPosOrder[]> {
+  const res = await Axios.get<IApiEnvelope<IPosOrder[]>>(POS_SELL_ENDPOINTS.orders, {
+    params,
+  });
+  return unwrapArray<IPosOrder>(res.data);
+}
+

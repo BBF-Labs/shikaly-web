@@ -7,6 +7,7 @@ import {
   Building2,
   Check,
   CheckCircle2,
+  Clock,
   Crown,
   Download,
   Eye,
@@ -73,8 +74,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PlanCard } from "@/components/landing";
-import { FALLBACK_SUBSCRIPTION_PLANS, formatPlanPrice, ROUTES } from "@/lib";
-import { cn, formatDate, formatMinorCurrency } from "@/lib/utils";
+import { FALLBACK_SUBSCRIPTION_PLANS, formatPlanPrice, getPlanPrice, ROUTES } from "@/lib";
+import { cn, formatDate, formatMinorCurrency, formatReferenceCode } from "@/lib/utils";
 
 export type TSettingsTab = "biz" | "dev" | "audit" | "plans" | "notif";
 
@@ -110,8 +111,10 @@ export interface SettingsViewProps {
   invoices?: ISubscriptionInvoice[];
   isLoadingInvoices?: boolean;
   resourceUsage?: SettingsResourceUsage;
-  onChangePlan?: (planCode: string) => Promise<void> | void;
+  onChangePlan?: (planCode: string, plan?: ISubscriptionPlan) => Promise<void> | void;
   isChangingPlan?: boolean;
+  onCancelDowngrade?: () => Promise<void> | void;
+  isCancellingDowngrade?: boolean;
   notificationPreferences?: unknown;
   onUpdateNotificationPreferences?: (data: IUpdatePreferencesRequest) => Promise<unknown> | void;
 }
@@ -140,6 +143,8 @@ export function SettingsView({
   resourceUsage,
   onChangePlan,
   isChangingPlan = false,
+  onCancelDowngrade,
+  isCancellingDowngrade = false,
   notificationPreferences,
   onUpdateNotificationPreferences,
 }: SettingsViewProps) {
@@ -259,7 +264,7 @@ export function SettingsView({
   const handleConfirmPlanSwitch = async () => {
     if (!targetPlan) return;
     try {
-      await onChangePlan?.(targetPlan.code);
+      await onChangePlan?.(targetPlan.code, targetPlan);
       setIsConfirmOpen(false);
     } catch {
       // Handled via toast in page container
@@ -990,6 +995,49 @@ export function SettingsView({
             </div>
           </Card>
 
+          {/* Scheduled Downgrade Notice Banner */}
+          {currentSubscription?.is_downgrade_pending && (
+            <div className="p-4 rounded-2xl border-[1.5px] border-amber-300 dark:border-amber-700/60 bg-amber-50/90 dark:bg-amber-950/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-[2px_2px_0_var(--ink)]">
+              <div className="flex items-start gap-3">
+                <Clock className="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <div>
+                  <div className="text-xs font-bold text-amber-950 dark:text-amber-100 flex items-center gap-2">
+                    <span>Plan Downgrade Scheduled</span>
+                    <Badge variant="outline" className="text-[10px] uppercase font-bold border-amber-400 text-amber-800 dark:text-amber-300">
+                      End of Billing Cycle
+                    </Badge>
+                  </div>
+                  <div className="text-[11px] text-amber-900/90 dark:text-amber-200/90 mt-0.5 leading-relaxed">
+                    Your store will switch to the{" "}
+                    <strong>
+                      {displayPlans.find((p) => p.code === currentSubscription.pending_downgrade_plan_code)?.name ??
+                        currentSubscription.pending_downgrade_plan_code?.toUpperCase()}
+                    </strong>{" "}
+                    tier on{" "}
+                    <strong>
+                      {currentSubscription.current_period_end
+                        ? formatDate(currentSubscription.current_period_end)
+                        : "the end of your current cycle"}
+                    </strong>
+                    . You retain all active features and limits until then.
+                  </div>
+                </div>
+              </div>
+              {onCancelDowngrade && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  onClick={onCancelDowngrade}
+                  disabled={isCancellingDowngrade}
+                  className="shrink-0 border-amber-400 dark:border-amber-700 text-amber-950 dark:text-amber-100 hover:bg-amber-100 dark:hover:bg-amber-900/50"
+                >
+                  {isCancellingDowngrade ? "Cancelling..." : "Cancel Downgrade"}
+                </Button>
+              )}
+            </div>
+          )}
+
           {/* Available Tiers Grid */}
           <div>
             <div className="mb-6">
@@ -1004,6 +1052,7 @@ export function SettingsView({
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {displayPlans.map((plan) => {
                 const isCurrent = currentSubscription?.plan_code === plan.code;
+                const isPendingDowngrade = currentSubscription?.pending_downgrade_plan_code === plan.code;
                 return (
                   <PlanCard
                     key={plan.id}
@@ -1011,11 +1060,18 @@ export function SettingsView({
                     currency={currency}
                     isCurrentPlan={isCurrent}
                     isPopular={plan.code === "growth"}
+                    ctaText={
+                      isCurrent
+                        ? "Current Plan"
+                        : isPendingDowngrade
+                        ? "Downgrade Scheduled"
+                        : undefined
+                    }
                     onSelectPlan={(selected) => {
                       setTargetPlan(selected);
                       setIsConfirmOpen(true);
                     }}
-                    disabled={isChangingPlan || isCurrent}
+                    disabled={isChangingPlan || isCurrent || isPendingDowngrade}
                   />
                 );
               })}
@@ -1120,37 +1176,47 @@ export function SettingsView({
                 </DialogDescription>
               </DialogHeader>
 
-              {targetPlan && (
-                <div className="space-y-4 my-2 text-xs">
-                  <div className="p-4 rounded-xl bg-sand/40 dark:bg-muted/30 border border-border space-y-2">
-                    <div className="flex justify-between font-medium">
-                      <span className="text-charcoal-muted">New Price:</span>
-                      <span className="font-extrabold font-heading text-sm text-forest dark:text-mint">
-                        {formatPlanPrice(targetPlan, currency).display}{" "}
-                        {formatPlanPrice(targetPlan, currency).suffix}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-charcoal-muted">Branches Limit:</span>
-                      <span className="font-bold">{targetPlan.branches_limit}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-charcoal-muted">POS Tills Limit:</span>
-                      <span className="font-bold">{targetPlan.devices_limit}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-charcoal-muted">Offline Lease:</span>
-                      <span className="font-bold">
-                        {targetPlan.entitlements.offline_lease_days ?? 7} Days
-                      </span>
-                    </div>
-                  </div>
+              {targetPlan && (() => {
+                const currentPlanObj = displayPlans.find((p) => p.code === currentSubscription?.plan_code);
+                const isDowngrade = (targetPlan.tier_rank ?? 0) < (currentPlanObj?.tier_rank ?? 0);
+                const isPaid = (getPlanPrice(targetPlan, currency)?.price_minor ?? 0) > 0;
 
-                  <p className="text-[11px] text-charcoal-muted leading-relaxed">
-                    Charges will be adjusted at your next billing cycle. If upgrading, new entitlements activate immediately.
-                  </p>
-                </div>
-              )}
+                return (
+                  <div className="space-y-4 my-2 text-xs">
+                    <div className="p-4 rounded-xl bg-sand/40 dark:bg-muted/30 border border-border space-y-2">
+                      <div className="flex justify-between font-medium">
+                        <span className="text-charcoal-muted">New Price:</span>
+                        <span className="font-extrabold font-heading text-sm text-forest dark:text-mint">
+                          {formatPlanPrice(targetPlan, currency).display}{" "}
+                          {formatPlanPrice(targetPlan, currency).suffix}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-charcoal-muted">Branches Limit:</span>
+                        <span className="font-bold">{targetPlan.branches_limit}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-charcoal-muted">POS Tills Limit:</span>
+                        <span className="font-bold">{targetPlan.devices_limit}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-charcoal-muted">Offline Lease:</span>
+                        <span className="font-bold">
+                          {targetPlan.entitlements.offline_lease_days ?? 7} Days
+                        </span>
+                      </div>
+                    </div>
+
+                    <p className="text-[11px] text-charcoal-muted leading-relaxed">
+                      {isDowngrade
+                        ? `You are scheduling a downgrade to ${targetPlan.name}. No payment is required today. You retain full access to all your current ${currentPlanObj?.name ?? "active"} tier features until your current billing cycle concludes on ${currentSubscription?.current_period_end ? formatDate(currentSubscription.current_period_end) : "your next renewal"}.`
+                        : isPaid
+                        ? "You will complete this subscription upgrade via Paystack popup (cards & Mobile Money accepted). New entitlements activate immediately upon verification."
+                        : "Charges will be adjusted at your next billing cycle. If upgrading, new entitlements activate immediately."}
+                    </p>
+                  </div>
+                );
+              })()}
 
               <DialogFooter className="gap-2">
                 <Button
@@ -1167,7 +1233,15 @@ export function SettingsView({
                   onClick={handleConfirmPlanSwitch}
                   disabled={isChangingPlan}
                 >
-                  {isChangingPlan ? "Updating Plan..." : "Confirm Tier Switch"}
+                  {isChangingPlan
+                    ? "Updating Plan..."
+                    : targetPlan &&
+                      (targetPlan.tier_rank ?? 0) <
+                        (displayPlans.find((p) => p.code === currentSubscription?.plan_code)?.tier_rank ?? 0)
+                    ? "Confirm Scheduled Downgrade"
+                    : targetPlan && (getPlanPrice(targetPlan, currency)?.price_minor ?? 0) > 0
+                    ? "Pay with Paystack & Switch"
+                    : "Confirm Tier Switch"}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -1280,7 +1354,7 @@ export function SettingsView({
                 <tbody className="divide-y divide-border">
                   {invoices.map((inv) => (
                     <tr key={inv.id} className="hover:bg-sand/20">
-                      <td className="px-3 py-2.5 font-mono font-semibold">{inv.id.slice(0, 10).toUpperCase()}</td>
+                      <td className="px-3 py-2.5 font-mono font-semibold">{formatReferenceCode(inv.id)}</td>
                       <td className="px-3 py-2.5 text-charcoal-muted">
                         {inv.period_start ? formatDate(inv.period_start) : "—"} &ndash; {inv.period_end ? formatDate(inv.period_end) : "—"}
                       </td>

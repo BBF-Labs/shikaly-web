@@ -33,12 +33,11 @@ import { LoaderCircle } from "lucide-react";
 import { useBarcodeScanner } from "@/hooks/use-barcode-scanner";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
-import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useNetworkStatus } from "@/hooks/use-network-status";
+import { useOfflineQueue } from "@/hooks/use-offline-queue";
 import {
   useBarcodeLookupMutation,
   useCheckoutMutation,
-  useCurrentShiftQuery,
   useHeldCartsQuery,
   useHoldCartMutation,
   useManagerApprovalMutation,
@@ -50,11 +49,12 @@ import {
   useSellCatalogueQuery,
   useSendReceiptMutation,
 } from "@/hooks/use-pos-sell";
+import { useBusinessSettingsQuery } from "@/hooks/use-settings";
+import { useCurrentShiftQuery } from "@/hooks/use-shifts";
 import { useClaimDeviceMutation } from "@/hooks/use-devices";
 import { usePairedDevice } from "@/hooks/use-paired-device";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useSellShortcuts } from "@/hooks/use-sell-shortcuts";
-import { useSyncOperationsMutation } from "@/hooks/use-sync";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type {
   IManagerApproval,
@@ -63,7 +63,6 @@ import type {
   IPosHeldCart,
   IPosPayment,
   IPosProduct,
-  IPosQueuedSale,
   IPosSale,
   TMembershipRole,
   TPosDiscount,
@@ -77,13 +76,12 @@ import {
   getErrorCode,
   getOrCreateBrowserTerminalId,
   getErrorStatus,
-  getItem,
   ROUTES,
   SEARCH,
-  STORAGE_KEYS,
   useAuthStore,
   useScopeStore,
   buildOfflineSale,
+  createOfflineEntry,
   cartReducer,
   catalogueCategories,
   computeCartTotals,
@@ -99,6 +97,9 @@ import {
   needsDiscountApproval,
   needsExpiredOverride,
   POS_POLICY_DEFAULTS,
+  decidePosShiftGate,
+  isTillGateOpen,
+  readSoloModeSetting,
   COUNTER_PRINTER_ID,
   describePrinterProblem,
   listPrinters,
@@ -108,11 +109,10 @@ import {
 } from "@/lib";
 import { ALL_FILTER_VALUE, formatDateTime, formatGHS } from "@/lib/utils";
 
-/** Demo switches: `?printer=offline|paper-out` simulates a printer fault, `?solo=1` sells without a shift. */
-const DEMO_PARAMS = { PRINTER: "printer", SOLO: "solo" } as const;
+// Demo switch: `?printer=offline|paper-out` simulates a printer fault.
+const DEMO_PARAMS = { PRINTER: "printer" } as const;
 /** How long a server search waits after the last keystroke. */
 const SEARCH_DEBOUNCE_MS = 200;
-const EMPTY_QUEUE: IPosQueuedSale[] = [];
 
 const PAIRING_ROLES: TMembershipRole[] = ["owner", "business_administrator", "manager"];
 
@@ -141,6 +141,7 @@ function toStamp(approval: IManagerApproval): IPosApprovalStamp {
   return {
     ticket: approval.ticket,
     approvedBy: approval.approved_by.name,
+    approvedById: approval.approved_by.id,
     approverRole: approval.approved_by.role,
     reason: approval.reason,
   };
@@ -178,23 +179,32 @@ function PosSellScreen() {
   const branches = useBranchesQuery(membership?.id ?? "");
   const role = membership?.role ?? null;
 
-  const policy = useMemo(
-    () => ({ ...POS_POLICY_DEFAULTS, soloMode: POS_POLICY_DEFAULTS.soloMode || params.get(DEMO_PARAMS.SOLO) === "1" }),
-    [params],
-  );
   const counterStatus: TPrinterStatus = parsePrinterSimulation(params.get(DEMO_PARAMS.PRINTER));
 
   const ready = signedIn && !!membership && businessId === membership.id;
   const [pairedDevice, setPairedDevice] = usePairedDevice();
   const claimDevice = useClaimDeviceMutation();
-  const shift = useCurrentShiftQuery(ready && !policy.soloMode && !!pairedDevice, pairedDevice?.device_id);
-  const catalogue = useSellCatalogueQuery(ready, pairedDevice?.branch_id);
-  const heldCarts = useHeldCartsQuery(ready && online);
+  const settings = useBusinessSettingsQuery(ready ? businessId : undefined);
+  const settingsResolved = settings.isFetchedAfterMount || settings.fetchStatus === "paused";
+  const soloMode = settingsResolved && readSoloModeSetting(settings.data);
+  const policy = useMemo(() => ({ ...POS_POLICY_DEFAULTS, soloMode }), [soloMode]);
+  const shift = useCurrentShiftQuery(ready && settingsResolved && !soloMode && !!pairedDevice, pairedDevice?.device_id);
+  const gate = decidePosShiftGate({
+    settingsResolved,
+    soloMode,
+    shiftFetchedThisMount: shift.isFetchedAfterMount,
+    shiftError: shift.isError,
+    shift: shift.data,
+  });
+  const tillReady = ready && !!pairedDevice && isTillGateOpen(gate);
+  const catalogue = useSellCatalogueQuery(tillReady, pairedDevice?.branch_id);
+  const heldCarts = useHeldCartsQuery(tillReady && online);
 
   // Session guard and business scope.
   let redirectTo: string | null = null;
   if (hydrated && !isAuthenticated) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
   else if (memberships && !membership) redirectTo = ROUTES.PORTAL;
+  else if (gate.kind === "counted") redirectTo = ROUTES.POS_SHIFT_CLOSE;
   useEffect(() => {
     if (redirectTo) router.replace(redirectTo);
   }, [redirectTo, router]);
@@ -220,7 +230,7 @@ function PosSellScreen() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string>(ALL_FILTER_VALUE);
   const debouncedSearch = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
-  const serverSearch = useProductSearchQuery(debouncedSearch, ready && online && debouncedSearch.length >= SEARCH.MIN_LENGTH, pairedDevice?.branch_id);
+  const serverSearch = useProductSearchQuery(debouncedSearch, tillReady && online && debouncedSearch.length >= SEARCH.MIN_LENGTH, pairedDevice?.branch_id);
   const products = useMemo(() => catalogue.data ?? [], [catalogue.data]);
   const categories = useMemo(() => catalogueCategories(products), [products]);
   const results = useMemo(() => {
@@ -250,8 +260,7 @@ function PosSellScreen() {
   // Checkout, receipts, offline queue.
   const [completed, setCompleted] = useState<ICompletedSale | null>(null);
   const [recentSales, setRecentSales] = useState<IPosSale[]>([]);
-  const [queue, setQueue] = useLocalStorage<IPosQueuedSale[]>(STORAGE_KEYS.POS_OFFLINE_QUEUE, EMPTY_QUEUE);
-  const [syncing, setSyncing] = useState(false);
+  const offlineQueue = useOfflineQueue();
   const [selectedPrinterId, setSelectedPrinterId] = useState(COUNTER_PRINTER_ID);
   const [printerFailure, setPrinterFailure] = useState<{ printerId: string; status: Exclude<TPrinterStatus, "ready"> } | null>(null);
   const [sentMessage, setSentMessage] = useState<string | null>(null);
@@ -269,12 +278,10 @@ function PosSellScreen() {
   const holdCart = useHoldCartMutation();
   const resumeCart = useResumeCartMutation();
   const checkout = useCheckoutMutation();
-  const syncCheckout = useCheckoutMutation();
   const approval = useManagerApprovalMutation();
   const sendReceipt = useSendReceiptMutation();
   const receiptPdf = useReceiptPdfMutation();
   const processReturn = useReturnMutation();
-  const syncOperations = useSyncOperationsMutation();
 
   const anyDialogOpen =
     !!discountTarget || holdOpen || heldOpen || tenderOpen || refundOpen || !!pendingApproval || mobileCartOpen;
@@ -339,7 +346,7 @@ function PosSellScreen() {
     });
   };
 
-  useBarcodeScanner(handleScan, { enabled: ready && !anyDialogOpen });
+  useBarcodeScanner(handleScan, { enabled: tillReady && !anyDialogOpen });
 
   // Discounts.
   const discountTargetInfo: ICartDiscountTarget | null = useMemo(() => {
@@ -454,8 +461,7 @@ function PosSellScreen() {
       meta: { business_name: membership?.name ?? "", branch_name: branch?.name ?? "", cashier_name: cashierName },
       recordedAt,
     });
-    const current = getItem<IPosQueuedSale[]>(STORAGE_KEYS.POS_OFFLINE_QUEUE) ?? [];
-    setQueue([...current, { idempotencyKey, request: { ...request, offline_recorded_at: recordedAt }, preview }]);
+    offlineQueue.enqueue(createOfflineEntry({ operationId: idempotencyKey, request, preview, queuedAt: recordedAt }));
     finishSale(preview, true);
   };
 
@@ -471,6 +477,7 @@ function PosSellScreen() {
       lines: toLinePayloads(cart),
       cart_discount_minor: totals.cartDiscountMinor,
       discount_override_ticket: cart.discountApproval?.ticket ?? null,
+      discount_approved_by: cart.discountApproval?.approvedById ?? null,
       payments: paymentList,
     };
     const idempotencyKey = attemptKeys.keyFor("checkout", request);
@@ -499,67 +506,6 @@ function PosSellScreen() {
       },
     );
   };
-
-  // Replays offline sales once the connection is back, oldest first, with their original keys.
-  useEffect(() => {
-    if (!online || queue.length === 0 || syncing) return;
-    let cancelled = false;
-    const replay = async () => {
-      setSyncing(true);
-      let synced = 0;
-      const queuedSales = getItem<IPosQueuedSale[]>(STORAGE_KEYS.POS_OFFLINE_QUEUE) ?? [];
-
-      // Attempt atomic batch sync upload via /v1/sync/operations if terminal device ID is available
-      const terminalDeviceId = pairedDevice?.device_id ?? getItem<string>(STORAGE_KEYS.BROWSER_TERMINAL_ID);
-      if (terminalDeviceId && queuedSales.length > 0) {
-        try {
-          await syncOperations.mutateAsync({
-            device_id: terminalDeviceId,
-            business_id: businessId || undefined,
-            operations: queuedSales.map((entry) => ({
-              operation_id: entry.idempotencyKey,
-              type: "sale",
-              payload: {
-                ...entry.request,
-                receipt_number: entry.preview.receipt_number,
-                total_minor: entry.preview.total_minor,
-              },
-            })),
-          });
-        } catch {
-          // Fall back gracefully to individual checkout replay
-        }
-      }
-
-      for (const entry of queuedSales) {
-        if (cancelled) break;
-        try {
-          await syncCheckout.mutateAsync({ body: entry.request, idempotencyKey: entry.idempotencyKey });
-          const remaining = (getItem<IPosQueuedSale[]>(STORAGE_KEYS.POS_OFFLINE_QUEUE) ?? []).filter(
-            (queued) => queued.idempotencyKey !== entry.idempotencyKey,
-          );
-          setQueue(remaining.length ? remaining : null);
-          synced += 1;
-        } catch (error) {
-          const errMessage = describeRequestError(error);
-          if (errMessage.toLowerCase().includes("stock") || errMessage.toLowerCase().includes("negative")) {
-            toast.warning(`Conflict in offline sale ${entry.preview.receipt_number}: ${errMessage}`);
-          } else {
-            toast.error(`Couldn't sync offline sale ${entry.preview.receipt_number}: ${errMessage}`);
-          }
-          break;
-        }
-      }
-      if (synced > 0) toast.success(`${synced} offline ${synced === 1 ? "sale" : "sales"} synced.`);
-      setSyncing(false);
-    };
-    void replay();
-    return () => {
-      cancelled = true;
-    };
-    // Re-run only when the connection or queue size changes, not on every mutation state change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [online, queue.length]);
 
   // Printing.
   const printers = listPrinters(counterStatus);
@@ -628,17 +574,25 @@ function PosSellScreen() {
 
   const submitReturn = (submission: IRefundSubmission, stamp: IPosApprovalStamp | null) => {
     setRefundError(null);
+    if (!refundReceipt) return;
+    const items = submission.lines.flatMap((line) => {
+      const saleLine = refundReceipt.lines.find((candidate) => candidate.id === line.line_id);
+      return saleLine ? [{ product_id: saleLine.product_id, quantity: line.quantity }] : [];
+    });
     processReturn.mutate(
       {
-        receipt_number: submission.receiptNumber,
-        lines: submission.lines,
+        order_id: refundReceipt.id,
+        items,
         reason: submission.reason,
-        refund_method: submission.method,
-        override_ticket: stamp?.ticket ?? null,
+        approved_by: stamp?.approvedById ?? null,
       },
       {
         onSuccess: (result) =>
-          setRefundResult({ refundNumber: result.refund_number, amountMinor: result.amount_minor, approvedBy: stamp?.approvedBy ?? null }),
+          setRefundResult({
+            refundNumber: `Refund for ${refundReceipt.receipt_number}`,
+            amountMinor: result.total_minor,
+            approvedBy: stamp?.approvedBy ?? null,
+          }),
         onError: (error) => setRefundError(describeRequestError(error)),
       },
     );
@@ -735,7 +689,7 @@ function PosSellScreen() {
       F8: openTender,
       F9: openRefund,
     },
-    ready && !anyDialogOpen && !completed,
+    tillReady && !anyDialogOpen && !completed,
   );
 
   // Gates.
@@ -801,11 +755,11 @@ function PosSellScreen() {
     branch?.name ??
     "this branch";
 
-  if (!policy.soloMode) {
-    if (shift.isPending || shift.isLoading || (shift.isFetching && !shift.data) || profile.isPending || branches.isPending || !membership || businessId !== membership.id) {
+  if (gate.kind !== "solo") {
+    if (gate.kind === "loading" || profile.isPending || branches.isPending || !membership || businessId !== membership.id) {
       return <PosGateLoader title={pairedDevice.name} message="Checking register shift status…" />;
     }
-    if (shift.isError) {
+    if (gate.kind === "error") {
       return (
         <SellShiftGate
           state="error"
@@ -817,7 +771,7 @@ function PosSellScreen() {
         />
       );
     }
-    if (!shift.data || shift.data.status !== "open") {
+    if (gate.kind !== "open") {
       return (
         <SellShiftGate
           state="no-shift"
@@ -881,8 +835,9 @@ function PosSellScreen() {
             shiftLabel={shift.data ? `Shift open since ${formatDateTime(shift.data.opened_at)}` : null}
             soloMode={policy.soloMode}
             online={online}
-            queuedCount={queue.length}
-            syncing={syncing}
+            queuedCount={offlineQueue.counts.pending}
+            attentionCount={offlineQueue.counts.failed + offlineQueue.counts.conflict}
+            syncing={offlineQueue.syncing}
             heldCount={heldCarts.data?.length ?? 0}
             onOpenHeld={() => {
               setMobileCartOpen(false);

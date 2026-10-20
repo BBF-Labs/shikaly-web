@@ -2,16 +2,17 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import type { IListOrdersParams } from "@/interface";
 import { queryKeys } from "@/lib";
 import {
   calculateCartRequest,
   checkoutRequest,
-  getCurrentShiftRequest,
   getProductByBarcodeRequest,
   getReceiptPdfRequest,
   getReceiptRequest,
   holdCartRequest,
   listHeldCartsRequest,
+  listOrdersRequest,
   listProductsRequest,
   processReturnRequest,
   requestManagerApprovalRequest,
@@ -45,15 +46,6 @@ export function useProductSearchQuery(term: string, enabled: boolean, branchId?:
 /** Looks a scanned barcode up on the server when it isn't in the cached catalogue. */
 export function useBarcodeLookupMutation() {
   return useMutation({ mutationFn: getProductByBarcodeRequest });
-}
-
-export function useCurrentShiftQuery(enabled = true, deviceId?: string | null) {
-  return useQuery({
-    queryKey: deviceId ? [...queryKeys.sell.currentShift(), deviceId] : queryKeys.sell.currentShift(),
-    queryFn: () => getCurrentShiftRequest(deviceId),
-    enabled,
-    staleTime: 0,
-  });
 }
 
 /** Carts parked on this till. */
@@ -98,9 +90,19 @@ export function useCheckoutMutation() {
     mutationFn: checkoutRequest,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.sell.catalogue() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.sell.currentShift() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sell.orders() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.all });
     },
+  });
+}
+
+export function useOrdersQuery(params: IListOrdersParams = {}, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.sell.orders(params as Record<string, unknown>),
+    queryFn: () => listOrdersRequest(params),
+    enabled,
+    staleTime: 30 * 1000,
   });
 }
 
@@ -134,8 +136,8 @@ export function useReturnMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: processReturnRequest,
-    onSuccess: (result) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.sell.receipt(result.receipt_number) });
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: [...queryKeys.sell.all, "receipt"] });
       void queryClient.invalidateQueries({ queryKey: queryKeys.sell.catalogue() });
     },
   });

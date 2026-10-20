@@ -16,6 +16,8 @@ export { KioskBranchPicker, KioskBusinessCodeForm } from "./kiosk-shop-step";
 export type { KioskBranchPickerProps, KioskBusinessCodeFormProps } from "./kiosk-shop-step";
 export { ManagerPinDialog } from "./manager-pin-dialog";
 export type { IManagerPinRequest, ManagerPinDialogProps } from "./manager-pin-dialog";
+export { PendingSalesPanel } from "./pending-sales-panel";
+export type { PendingSalesPanelProps } from "./pending-sales-panel";
 export { PinKeypad } from "./pin-keypad";
 export type { PinKeypadProps } from "./pin-keypad";
 export { PinUnlockPanel } from "./pin-unlock-panel";

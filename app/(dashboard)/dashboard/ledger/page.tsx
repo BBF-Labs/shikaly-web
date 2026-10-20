@@ -19,7 +19,7 @@ import type {
   ICreateAccountRequest,
   IPostJournalRequest,
 } from "@/interface";
-import { describeRequestError, useScopeStore } from "@/lib";
+import { describeRequestError, formatDayISO, useScopeStore } from "@/lib";
 
 export default function LedgerPage() {
   const businessId = useScopeStore((state) => state.businessId);
@@ -29,7 +29,7 @@ export default function LedgerPage() {
   const businessCurrency = membership?.currency ?? "GHS";
 
   const [currency, setCurrency] = useState(businessCurrency);
-  const [asOfDate, setAsOfDate] = useState<string>(() => new Date().toISOString().split("T")[0]);
+  const [asOfDate, setAsOfDate] = useState<string>(() => formatDayISO(new Date()));
 
   const summaryQuery = useLedgerSummaryQuery({ currency, as_of_date: asOfDate });
   const accountsQuery = useLedgerAccountsQuery(currency);
