@@ -364,6 +364,7 @@ export default function DashboardLayout({
         open={addBranchOpen}
         onOpenChange={setAddBranchOpen}
         businessName={membership.name}
+        countryCode={membership.country_code}
         pending={createBranch.isPending}
         error={createBranch.error}
         onSubmit={handleCreateBranch}
