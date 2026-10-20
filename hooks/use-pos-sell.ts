@@ -16,6 +16,7 @@ import {
   getOrderRequest,
   getProductByBarcodeRequest,
   getReceiptChannelsRequest,
+  getReceiptThermalRequest,
   getReceiptPdfRequest,
   getReceiptRequest,
   holdCartRequest,
@@ -180,6 +181,17 @@ export function useReceiptQuery(receipt: string) {
 /** Sends a receipt by SMS or WhatsApp from Shikaly's own number. */
 export function useSendReceiptMutation() {
   return useMutation({ mutationFn: sendReceiptRequest });
+}
+
+/** The backend's thermal template data for a synced receipt, so the till's slip matches the PDF exactly. */
+export function useReceiptThermalQuery(receipt: string | null | undefined) {
+  return useQuery({
+    queryKey: [...queryKeys.sell.all, "receipt-thermal", receipt],
+    queryFn: () => getReceiptThermalRequest(receipt as string),
+    enabled: !!receipt,
+    staleTime: 60 * 1000,
+    retry: false,
+  });
 }
 
 /** The channels the backend allows for sharing a receipt (email, SMS, WhatsApp). */

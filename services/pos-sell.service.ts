@@ -1,4 +1,5 @@
 import type {
+  IThermalSalesReceipt,
   IApiEnvelope,
   TReceiptChannel,
   ICalculateCartRequest,
@@ -292,4 +293,14 @@ export async function listOrdersRequest(
     },
   );
   return unwrapArray<IPosOrder>(res.data);
+}
+
+/** `GET /v1/documents/receipts/{receipt}` — the backend's thermal template data (business details, tax lines, payment) for a receipt. */
+export async function getReceiptThermalRequest(
+  receipt: string,
+): Promise<IThermalSalesReceipt | null> {
+  const res = await Axios.get<IApiEnvelope<{ thermal?: IThermalSalesReceipt }>>(
+    RECEIPT_ENDPOINTS.receipt(receipt),
+  );
+  return res.data.data?.thermal ?? null;
 }

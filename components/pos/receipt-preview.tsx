@@ -7,6 +7,7 @@ import {
   ThermalStyles,
 } from "@/components/documents";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
+import { useReceiptThermalQuery } from "@/hooks/use-pos-sell";
 import type { IPosSale } from "@/interface";
 import { saleToThermalReceipt } from "@/lib";
 import { cn } from "@/lib/utils";
