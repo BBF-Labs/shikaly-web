@@ -118,7 +118,7 @@ export function LandingHeader({
     { label: "Pricing", href: "/pricing" },
     { label: "Blog", href: "/blog" },
     { label: "About", href: "/about" },
-    { label: "Contact", href: "/#contact" },
+    { label: "Download", href: "/download" },
   ];
 
   return (

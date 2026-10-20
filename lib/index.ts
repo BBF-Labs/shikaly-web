@@ -52,3 +52,4 @@ export * from "./plan-limits";
 export * from "./audit";
 export * from "./compliance-status";
 export * from "./notification-preferences";
+export * from "./desktop-downloads";

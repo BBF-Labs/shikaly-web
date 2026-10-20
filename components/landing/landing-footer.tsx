@@ -160,6 +160,12 @@ export function LandingFooter() {
             </a>
             <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/download"
+            >
+              Download the app
+            </Link>
+            <Link
+              className="w-fit transition-colors hover:text-[#EA580C]"
               href="/signup"
             >
               Switch to Shikaly
