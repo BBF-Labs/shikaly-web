@@ -96,12 +96,12 @@ export function LandingHeader({
     COUNTRIES.find((c) => c.code === countryCode) ?? COUNTRIES[0];
 
   const navLinks = [
-    { label: "Features", href: "#features" },
-    { label: "Industries", href: "#industry" },
-    { label: "Calculator", href: "#calculator" },
-    { label: "Pricing", href: "#pricing" },
-    { label: "About", href: "#about" },
-    { label: "Contact", href: "#contact" },
+    { label: "Features", href: "/#features" },
+    { label: "Industries", href: "/#industry" },
+    { label: "Calculator", href: "/#calculator" },
+    { label: "Pricing", href: "/#pricing" },
+    { label: "About", href: "/#about" },
+    { label: "Contact", href: "/#contact" },
   ];
 
   return (
@@ -133,7 +133,7 @@ export function LandingHeader({
               setCountryCode(val as string);
               if (typeof window !== "undefined") {
                 window.dispatchEvent(
-                  new CustomEvent("shikaly:country-change", { detail: val })
+                  new CustomEvent("shikaly:country-change", { detail: val }),
                 );
               }
             }}
@@ -148,10 +148,16 @@ export function LandingHeader({
             </SelectTrigger>
             <SelectContent align="end" className="w-60">
               {COUNTRIES.map((c) => (
-                <SelectItem key={c.code} value={c.code} className="whitespace-nowrap cursor-pointer">
+                <SelectItem
+                  key={c.code}
+                  value={c.code}
+                  className="whitespace-nowrap cursor-pointer"
+                >
                   <div className="flex items-center gap-2.5">
                     <CountryFlag code={c.code} className="size-4.5 shrink-0" />
-                    <span className="font-medium text-xs sm:text-sm whitespace-nowrap">{c.name}</span>
+                    <span className="font-medium text-xs sm:text-sm whitespace-nowrap">
+                      {c.name}
+                    </span>
                   </div>
                 </SelectItem>
               ))}
@@ -299,7 +305,7 @@ export function LandingHeader({
               </Link>
               <motion.div whileTap={BUTTON_PRESS}>
                 <a
-                  href="#contact"
+                  href="/#contact"
                   className="pressable inline-flex items-center gap-1.5 rounded-full bg-[#141514] px-5 min-h-11 text-[15px] font-bold text-white transition-colors hover:bg-[#2A2B2A]"
                 >
                   <span>Book demo</span>
@@ -320,7 +326,7 @@ export function LandingHeader({
               setCountryCode(val as string);
               if (typeof window !== "undefined") {
                 window.dispatchEvent(
-                  new CustomEvent("shikaly:country-change", { detail: val })
+                  new CustomEvent("shikaly:country-change", { detail: val }),
                 );
               }
             }}
@@ -335,10 +341,16 @@ export function LandingHeader({
             </SelectTrigger>
             <SelectContent align="end" className="w-60">
               {COUNTRIES.map((c) => (
-                <SelectItem key={c.code} value={c.code} className="whitespace-nowrap cursor-pointer">
+                <SelectItem
+                  key={c.code}
+                  value={c.code}
+                  className="whitespace-nowrap cursor-pointer"
+                >
                   <div className="flex items-center gap-2.5">
                     <CountryFlag code={c.code} className="size-4.5 shrink-0" />
-                    <span className="font-medium text-xs whitespace-nowrap">{c.name}</span>
+                    <span className="font-medium text-xs whitespace-nowrap">
+                      {c.name}
+                    </span>
                   </div>
                 </SelectItem>
               ))}
@@ -445,7 +457,11 @@ export function LandingHeader({
             className="pressable p-2 text-[#141514] cursor-pointer"
             aria-label="Toggle navigation menu"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? (
+              <X className="w-6 h-6" />
+            ) : (
+              <Menu className="w-6 h-6" />
+            )}
           </button>
         </div>
       </div>
@@ -527,7 +543,7 @@ export function LandingHeader({
                 </>
               ) : (
                 <a
-                  href="#contact"
+                  href="/#contact"
                   onClick={() => setMobileMenuOpen(false)}
                   className="pressable w-full inline-flex items-center justify-center rounded-full bg-[#141514] py-3.5 text-base font-bold text-white transition-colors hover:bg-[#2A2B2A]"
                 >

@@ -9,5 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: CONFIG.SITE_URL,
       lastModified: now,
     },
+    { url: `${CONFIG.SITE_URL}/terms`, lastModified: now },
+    { url: `${CONFIG.SITE_URL}/privacy`, lastModified: now },
   ];
 }
