@@ -1,6 +1,11 @@
 "use client";
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import type { IListOrdersParams } from "@/interface";
 import { queryKeys } from "@/lib";
@@ -10,6 +15,7 @@ import {
   checkoutRequest,
   getOrderRequest,
   getProductByBarcodeRequest,
+  getReceiptChannelsRequest,
   getReceiptPdfRequest,
   getReceiptRequest,
   holdCartRequest,
@@ -26,9 +32,14 @@ import {
 const CATALOGUE_STALE_MS = 5 * 60 * 1000;
 
 /** The branch's sellable products, cached for instant local scans and search. */
-export function useSellCatalogueQuery(enabled = true, branchId?: string | null) {
+export function useSellCatalogueQuery(
+  enabled = true,
+  branchId?: string | null,
+) {
   return useQuery({
-    queryKey: branchId ? [...queryKeys.sell.catalogue(), branchId] : queryKeys.sell.catalogue(),
+    queryKey: branchId
+      ? [...queryKeys.sell.catalogue(), branchId]
+      : queryKeys.sell.catalogue(),
     queryFn: () => listProductsRequest(branchId ? { branch_id: branchId } : {}),
     enabled,
     staleTime: CATALOGUE_STALE_MS,
@@ -36,10 +47,20 @@ export function useSellCatalogueQuery(enabled = true, branchId?: string | null) 
 }
 
 /** Server-side product search, for products beyond the cached catalogue page. */
-export function useProductSearchQuery(term: string, enabled: boolean, branchId?: string | null) {
+export function useProductSearchQuery(
+  term: string,
+  enabled: boolean,
+  branchId?: string | null,
+) {
   return useQuery({
-    queryKey: branchId ? [...queryKeys.sell.search(term), branchId] : queryKeys.sell.search(term),
-    queryFn: () => listProductsRequest({ search: term, ...(branchId ? { branch_id: branchId } : {}) }),
+    queryKey: branchId
+      ? [...queryKeys.sell.search(term), branchId]
+      : queryKeys.sell.search(term),
+    queryFn: () =>
+      listProductsRequest({
+        search: term,
+        ...(branchId ? { branch_id: branchId } : {}),
+      }),
     enabled: enabled && term.length > 0,
     placeholderData: keepPreviousData,
   });
@@ -65,7 +86,8 @@ export function useHoldCartMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: holdCartRequest,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.sell.heldCarts() }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.sell.heldCarts() }),
   });
 }
 
@@ -74,7 +96,8 @@ export function useResumeCartMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: resumeCartRequest,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.sell.heldCarts() }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.sell.heldCarts() }),
   });
 }
 
@@ -92,7 +115,9 @@ export function useCheckoutMutation() {
     mutationFn: checkoutRequest,
     onSuccess: (result) => {
       if (result.kind !== "completed") return;
-      void queryClient.invalidateQueries({ queryKey: queryKeys.sell.catalogue() });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.sell.catalogue(),
+      });
       void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.sell.orders() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.all });
@@ -119,7 +144,9 @@ export function useCancelPaymentMutation() {
   return useMutation({
     mutationFn: cancelPaymentRequest,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.sell.catalogue() });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.sell.catalogue(),
+      });
       void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.sell.orders() });
     },
@@ -155,6 +182,15 @@ export function useSendReceiptMutation() {
   return useMutation({ mutationFn: sendReceiptRequest });
 }
 
+/** The channels the backend allows for sharing a receipt (email, SMS, WhatsApp). */
+export function useReceiptChannelsQuery() {
+  return useQuery({
+    queryKey: [...queryKeys.sell.all, "receipt-channels"],
+    queryFn: getReceiptChannelsRequest,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
 /** Downloads or streams the printable PDF of a receipt. */
 export function useReceiptPdfMutation() {
   return useMutation({ mutationFn: getReceiptPdfRequest });
@@ -166,8 +202,12 @@ export function useReturnMutation() {
   return useMutation({
     mutationFn: processReturnRequest,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [...queryKeys.sell.all, "receipt"] });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.sell.catalogue() });
+      void queryClient.invalidateQueries({
+        queryKey: [...queryKeys.sell.all, "receipt"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.sell.catalogue(),
+      });
     },
   });
 }

@@ -1,5 +1,6 @@
 import type {
   IApiEnvelope,
+  TReceiptChannel,
   ICalculateCartRequest,
   ICalculateCartResponse,
   IManagerApproval,
@@ -38,10 +39,15 @@ import {
 import Axios from "@/utils/axios";
 
 /** `GET /v1/products` — the branch's sellable products, optionally searched or filtered. */
-export async function listProductsRequest(query: IPosProductQuery = {}): Promise<IPosProduct[]> {
-  const res = await Axios.get<IApiEnvelope<IPosProduct[]>>(CATALOGUE_ENDPOINTS.products, {
-    params: { ...query, per_page: PAGINATION.MAX_PER_PAGE },
-  });
+export async function listProductsRequest(
+  query: IPosProductQuery = {},
+): Promise<IPosProduct[]> {
+  const res = await Axios.get<IApiEnvelope<IPosProduct[]>>(
+    CATALOGUE_ENDPOINTS.products,
+    {
+      params: { ...query, per_page: PAGINATION.MAX_PER_PAGE },
+    },
+  );
   const items = unwrapArray<IPosProduct>(res.data);
   return items.map((product) => ({
     ...product,
@@ -58,8 +64,12 @@ export async function listProductsRequest(query: IPosProductQuery = {}): Promise
 }
 
 /** `GET /v1/products/barcode/{code}` — the product a scanned barcode belongs to. */
-export async function getProductByBarcodeRequest(code: string): Promise<IPosProduct> {
-  const res = await Axios.get<IApiEnvelope<IPosProduct>>(CATALOGUE_ENDPOINTS.productByBarcode(code));
+export async function getProductByBarcodeRequest(
+  code: string,
+): Promise<IPosProduct> {
+  const res = await Axios.get<IApiEnvelope<IPosProduct>>(
+    CATALOGUE_ENDPOINTS.productByBarcode(code),
+  );
   const product = res.data.data;
   return {
     ...product,
@@ -76,16 +86,22 @@ export async function getProductByBarcodeRequest(code: string): Promise<IPosProd
 }
 
 /** `GET /v1/shifts/current` — the open cash-drawer shift on this till, or null when none is open. */
-export async function getCurrentShiftRequest(deviceId?: string | null): Promise<IPosShiftSummary | null> {
+export async function getCurrentShiftRequest(
+  deviceId?: string | null,
+): Promise<IPosShiftSummary | null> {
   try {
-    const res = await Axios.get<IApiEnvelope<Record<string, unknown> | null>>(POS_SELL_ENDPOINTS.currentShift, {
-      params: deviceId ? { device_id: deviceId } : undefined,
-    });
+    const res = await Axios.get<IApiEnvelope<Record<string, unknown> | null>>(
+      POS_SELL_ENDPOINTS.currentShift,
+      {
+        params: deviceId ? { device_id: deviceId } : undefined,
+      },
+    );
     const data = res.data?.data;
     if (!data) return null;
     return {
       id: String(data.id),
-      status: (data.status ?? (data.closed_at ? "closed" : "open")) as "open" | "closed",
+      status: (data.status ?? (data.closed_at ? "closed" : "open")) as
+        "open" | "closed",
       branch_id: data.branch_id ? String(data.branch_id) : null,
       cashier_name: String(data.cashier_name ?? ""),
       opened_at: String(data.opened_at),
@@ -94,7 +110,10 @@ export async function getCurrentShiftRequest(deviceId?: string | null): Promise<
       cash_sales_minor: Number(data.cash_sales_minor ?? 0),
     };
   } catch (error) {
-    if (getErrorStatus(error) === 404 || getErrorCode(error) === API_ERROR_CODES.NO_ACTIVE_SHIFT) {
+    if (
+      getErrorStatus(error) === 404 ||
+      getErrorCode(error) === API_ERROR_CODES.NO_ACTIVE_SHIFT
+    ) {
       return null;
     }
     throw error;
@@ -103,12 +122,16 @@ export async function getCurrentShiftRequest(deviceId?: string | null): Promise<
 
 /** `GET /v1/pos/cart/held` — carts parked on this till. */
 export async function listHeldCartsRequest(): Promise<IPosHeldCart[]> {
-  const res = await Axios.get<IApiEnvelope<IPosHeldCart[]>>(POS_SELL_ENDPOINTS.heldCarts);
+  const res = await Axios.get<IApiEnvelope<IPosHeldCart[]>>(
+    POS_SELL_ENDPOINTS.heldCarts,
+  );
   return unwrapArray<IPosHeldCart>(res.data);
 }
 
 /** `POST /v1/pos/cart/hold` — parks the current cart under a label. */
-export async function holdCartRequest(body: IPosHoldCartRequest): Promise<IPosHeldCart> {
+export async function holdCartRequest(
+  body: IPosHoldCartRequest,
+): Promise<IPosHeldCart> {
   const payload = {
     ...body,
     items:
@@ -122,22 +145,33 @@ export async function holdCartRequest(body: IPosHoldCartRequest): Promise<IPosHe
         batch_id: null,
       })),
   };
-  const res = await Axios.post<IApiEnvelope<IPosHeldCart>>(POS_SELL_ENDPOINTS.holdCart, payload);
+  const res = await Axios.post<IApiEnvelope<IPosHeldCart>>(
+    POS_SELL_ENDPOINTS.holdCart,
+    payload,
+  );
   return res.data.data;
 }
 
-export async function resumeCartRequest(heldCartId: string): Promise<IPosHeldCart> {
-  const res = await Axios.post<IApiEnvelope<IPosHeldCart>>(POS_SELL_ENDPOINTS.resumeCart, {
-    order_id: heldCartId,
-    held_cart_id: heldCartId,
-  });
+export async function resumeCartRequest(
+  heldCartId: string,
+): Promise<IPosHeldCart> {
+  const res = await Axios.post<IApiEnvelope<IPosHeldCart>>(
+    POS_SELL_ENDPOINTS.resumeCart,
+    {
+      order_id: heldCartId,
+      held_cart_id: heldCartId,
+    },
+  );
   return res.data.data;
 }
 
 export async function calculateCartRequest(
   body: ICalculateCartRequest,
 ): Promise<ICalculateCartResponse> {
-  const res = await Axios.post<IApiEnvelope<ICalculateCartResponse>>(POS_SELL_ENDPOINTS.cart, body);
+  const res = await Axios.post<IApiEnvelope<ICalculateCartResponse>>(
+    POS_SELL_ENDPOINTS.cart,
+    body,
+  );
   return res.data.data;
 }
 
@@ -150,39 +184,74 @@ export async function checkoutRequest({
 }): Promise<TPosCheckoutResult> {
   const payload = toCheckoutPayload(
     body,
-    body.operation_id ?? (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : idempotencyKey),
+    body.operation_id ??
+      (typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : idempotencyKey),
   );
-  const res = await Axios.post<IApiEnvelope<IPosSale>>(POS_SELL_ENDPOINTS.checkout, payload, {
-    headers: { "Idempotency-Key": idempotencyKey },
+  const res = await Axios.post<IApiEnvelope<IPosSale>>(
+    POS_SELL_ENDPOINTS.checkout,
+    payload,
+    {
+      headers: { "Idempotency-Key": idempotencyKey },
+    },
+  );
+  return classifyCheckoutResponse({
+    httpStatus: res.status,
+    code: res.data.code,
+    data: res.data.data,
   });
-  return classifyCheckoutResponse({ httpStatus: res.status, code: res.data.code, data: res.data.data });
 }
 
 export async function getOrderRequest(orderId: string): Promise<IPosSale> {
-  const res = await Axios.get<IApiEnvelope<IPosSale>>(POS_SELL_ENDPOINTS.order(orderId));
+  const res = await Axios.get<IApiEnvelope<IPosSale>>(
+    POS_SELL_ENDPOINTS.order(orderId),
+  );
   return res.data.data;
 }
 
-export async function cancelPaymentRequest(orderId: string): Promise<TPosCancelPaymentResult> {
-  const res = await Axios.post<IApiEnvelope<IPosSale>>(POS_SELL_ENDPOINTS.cancelPayment(orderId));
+export async function cancelPaymentRequest(
+  orderId: string,
+): Promise<TPosCancelPaymentResult> {
+  const res = await Axios.post<IApiEnvelope<IPosSale>>(
+    POS_SELL_ENDPOINTS.cancelPayment(orderId),
+  );
   return classifyCancelResponse({ code: res.data.code, data: res.data.data });
 }
 
 /** `POST /v1/approvals/requests` — a manager's PIN approves an override on the spot. */
-export async function requestManagerApprovalRequest(body: IManagerApprovalRequest): Promise<IManagerApproval> {
-  const res = await Axios.post<IApiEnvelope<IManagerApproval>>(APPROVAL_ENDPOINTS.requests, body);
+export async function requestManagerApprovalRequest(
+  body: IManagerApprovalRequest,
+): Promise<IManagerApproval> {
+  const res = await Axios.post<IApiEnvelope<IManagerApproval>>(
+    APPROVAL_ENDPOINTS.requests,
+    body,
+  );
   return res.data.data;
 }
 
 /** `GET /v1/documents/receipts/{receipt}` — a past sale, by receipt number, for a return. */
 export async function getReceiptRequest(receipt: string): Promise<IPosSale> {
-  const res = await Axios.get<IApiEnvelope<IPosSale>>(RECEIPT_ENDPOINTS.receipt(receipt));
+  const res = await Axios.get<IApiEnvelope<IPosSale>>(
+    RECEIPT_ENDPOINTS.receipt(receipt),
+  );
   return res.data.data;
 }
 
 /** `POST /v1/documents/receipts/{receipt}/send` — texts or WhatsApps the receipt from Shikaly. */
-export async function sendReceiptRequest({ receipt, ...body }: IReceiptSendRequest): Promise<void> {
+export async function sendReceiptRequest({
+  receipt,
+  ...body
+}: IReceiptSendRequest): Promise<void> {
   await Axios.post(RECEIPT_ENDPOINTS.send(receipt), body);
+}
+
+/** `GET /v1/documents/channels` — the channels the backend allows for sharing a receipt. */
+export async function getReceiptChannelsRequest(): Promise<TReceiptChannel[]> {
+  const res = await Axios.get<IApiEnvelope<{ channels: TReceiptChannel[] }>>(
+    RECEIPT_ENDPOINTS.channels,
+  );
+  return res.data.data.channels;
 }
 
 /** `GET /v1/documents/receipts/{receipt}/pdf` — downloads or streams the printable PDF of a receipt. */
@@ -196,7 +265,9 @@ export async function getReceiptPdfRequest(receipt: string): Promise<Blob> {
 const returnAttemptKeys = createAttemptKeys();
 
 /** `POST /v1/pos/returns` — refunds lines from a past sale. A retry of the same return reuses its Idempotency-Key. */
-export async function processReturnRequest(body: IPosReturnRequest): Promise<IPosReturnResult> {
+export async function processReturnRequest(
+  body: IPosReturnRequest,
+): Promise<IPosReturnResult> {
   const key = returnAttemptKeys.keyFor("pos.return", body);
   const res = await Axios.post<IApiEnvelope<IPosReturnResult>>(
     POS_SELL_ENDPOINTS.returns,
@@ -207,10 +278,14 @@ export async function processReturnRequest(body: IPosReturnRequest): Promise<IPo
   return res.data.data;
 }
 
-export async function listOrdersRequest(params: IListOrdersParams = {}): Promise<IPosOrder[]> {
-  const res = await Axios.get<IApiEnvelope<IPosOrder[]>>(POS_SELL_ENDPOINTS.orders, {
-    params,
-  });
+export async function listOrdersRequest(
+  params: IListOrdersParams = {},
+): Promise<IPosOrder[]> {
+  const res = await Axios.get<IApiEnvelope<IPosOrder[]>>(
+    POS_SELL_ENDPOINTS.orders,
+    {
+      params,
+    },
+  );
   return unwrapArray<IPosOrder>(res.data);
 }
-

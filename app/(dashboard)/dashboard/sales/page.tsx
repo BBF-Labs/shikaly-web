@@ -36,7 +36,8 @@ function SalesPageContent() {
     return ordersQuery.data.map((order) => {
       const primaryPayment = order.payments?.[0];
       const methodRaw = String(primaryPayment?.method ?? "cash").toLowerCase();
-      const isVoided = order.status === "voided" || order.status === "cancelled";
+      const isVoided =
+        order.status === "voided" || order.status === "cancelled";
       const method: "Cash" | "MoMo" | "Card" | "Voided" = isVoided
         ? "Voided"
         : methodRaw.includes("momo") || methodRaw.includes("mobile")
@@ -53,12 +54,21 @@ function SalesPageContent() {
 
       const rawDate = order.placed_at || order.created_at;
       const formattedTime = rawDate
-        ? new Date(rawDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        : new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        ? new Date(rawDate).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        : new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
 
       return {
         id: order.id,
-        receiptNumber: order.receipt_number || order.order_number || formatReferenceCode(order.id),
+        receiptNumber:
+          order.receipt_number ||
+          order.order_number ||
+          formatReferenceCode(order.id),
         time: formattedTime,
         cashier: order.cashier_name || "Cashier",
         itemsCount: order.lines_count || items.length || 1,
@@ -70,7 +80,8 @@ function SalesPageContent() {
   }, [ordersQuery.data]);
 
   const heldCarts = useMemo(() => {
-    if (!heldCartsQuery.data || heldCartsQuery.data.length === 0) return undefined;
+    if (!heldCartsQuery.data || heldCartsQuery.data.length === 0)
+      return undefined;
     return heldCartsQuery.data.map((c) => ({
       id: c.id,
       tillName: c.label || "Till 1",
@@ -80,7 +91,10 @@ function SalesPageContent() {
     }));
   }, [heldCartsQuery.data]);
 
-  const handleResendReceipt = async (receiptNumber: string, orderId?: string) => {
+  const handleResendReceipt = async (
+    receiptNumber: string,
+    orderId?: string,
+  ) => {
     try {
       await sendReceiptMutation.mutateAsync({
         receipt: orderId || receiptNumber,
@@ -93,10 +107,18 @@ function SalesPageContent() {
     }
   };
 
-  const handleDownloadReceiptPdf = async (receiptNumber: string, orderId?: string) => {
+  const handleDownloadReceiptPdf = async (
+    receiptNumber: string,
+    orderId?: string,
+  ) => {
     try {
-      const blob = await receiptPdfMutation.mutateAsync(orderId || receiptNumber);
-      downloadReceiptBlob(blob, `receipt-${receiptNumber}.pdf`);
+      const blob = await receiptPdfMutation.mutateAsync(
+        orderId || receiptNumber,
+      );
+      downloadReceiptBlob(
+        blob,
+        `receipt-${(receiptNumber || orderId || "download").replace(/[^a-zA-Z0-9_#-]/g, "_")}.pdf`,
+      );
       toast.success(`Receipt ${receiptNumber} PDF downloaded`);
     } catch (error) {
       toast.error(describeRequestError(error));

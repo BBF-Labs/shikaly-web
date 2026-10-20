@@ -54,14 +54,16 @@ export const DEVICE_ENDPOINTS = {
 /** Catalogue endpoints for POS and barcodes. */
 export const CATALOGUE_ENDPOINTS = {
   products: "/v1/products",
-  productByBarcode: (code: string) => `/v1/products/barcode/${encodeURIComponent(code)}`,
+  productByBarcode: (code: string) =>
+    `/v1/products/barcode/${encodeURIComponent(code)}`,
 } as const;
 
 /** Barcode label printing endpoints. */
 export const BARCODE_LABEL_ENDPOINTS = {
   labelProducts: "/v1/products",
   product: (productId: string) => `/v1/products/${productId}`,
-  byBarcode: (code: string) => `/v1/products/barcode/${encodeURIComponent(code)}`,
+  byBarcode: (code: string) =>
+    `/v1/products/barcode/${encodeURIComponent(code)}`,
 } as const;
 
 /** POS sell endpoints (held carts, checkout, returns). */
@@ -73,7 +75,8 @@ export const POS_SELL_ENDPOINTS = {
   checkout: "/v1/pos/checkout",
   orders: "/v1/pos/orders",
   order: (orderId: string) => `/v1/pos/orders/${encodeURIComponent(orderId)}`,
-  cancelPayment: (orderId: string) => `/v1/pos/orders/${encodeURIComponent(orderId)}/payment/cancel`,
+  cancelPayment: (orderId: string) =>
+    `/v1/pos/orders/${encodeURIComponent(orderId)}/payment/cancel`,
   returns: "/v1/pos/returns",
   currentShift: "/v1/shifts/current",
 } as const;
@@ -88,9 +91,13 @@ export const APPROVAL_ENDPOINTS = {
 
 /** Receipts endpoints. */
 export const RECEIPT_ENDPOINTS = {
-  receipt: (receipt: string) => `/v1/documents/receipts/${encodeURIComponent(receipt)}`,
-  pdf: (receipt: string) => `/v1/documents/receipts/${encodeURIComponent(receipt)}/pdf`,
-  send: (receipt: string) => `/v1/documents/receipts/${encodeURIComponent(receipt)}/send`,
+  receipt: (receipt: string) =>
+    `/v1/documents/receipts/${encodeURIComponent(receipt)}`,
+  pdf: (receipt: string) =>
+    `/v1/documents/receipts/${encodeURIComponent(receipt)}/pdf`,
+  send: (receipt: string) =>
+    `/v1/documents/receipts/${encodeURIComponent(receipt)}/send`,
+  channels: "/v1/documents/channels",
 } as const;
 
 /** Compliance & Payouts verification endpoints. */
@@ -126,25 +133,33 @@ export const INVENTORY_ENDPOINTS = {
   transfers: "/v1/inventory/transfers",
   locations: "/v1/inventory/locations",
   createLocation: "/v1/inventory/locations",
-  archiveLocation: (id: string) => `/v1/inventory/locations/${encodeURIComponent(id)}/archive`,
+  archiveLocation: (id: string) =>
+    `/v1/inventory/locations/${encodeURIComponent(id)}/archive`,
   transferOrders: "/v1/inventory/transfers/orders",
   transfer: (id: string) => `/v1/inventory/transfers/${encodeURIComponent(id)}`,
-  dispatchTransfer: (id: string) => `/v1/inventory/transfers/${encodeURIComponent(id)}/dispatch`,
-  receiveTransfer: (id: string) => `/v1/inventory/transfers/${encodeURIComponent(id)}/receive`,
-  cancelTransfer: (id: string) => `/v1/inventory/transfers/${encodeURIComponent(id)}/cancel`,
+  dispatchTransfer: (id: string) =>
+    `/v1/inventory/transfers/${encodeURIComponent(id)}/dispatch`,
+  receiveTransfer: (id: string) =>
+    `/v1/inventory/transfers/${encodeURIComponent(id)}/receive`,
+  cancelTransfer: (id: string) =>
+    `/v1/inventory/transfers/${encodeURIComponent(id)}/cancel`,
 } as const;
 
 /** Stock locations and transfers alias endpoints. */
 export const STOCK_ENDPOINTS = {
   locations: "/v1/stock/locations",
   createLocation: "/v1/stock/locations",
-  archiveLocation: (id: string) => `/v1/stock/locations/${encodeURIComponent(id)}/archive`,
+  archiveLocation: (id: string) =>
+    `/v1/stock/locations/${encodeURIComponent(id)}/archive`,
   transfers: "/v1/stock/transfers",
   transfer: (id: string) => `/v1/stock/transfers/${encodeURIComponent(id)}`,
   createTransfer: "/v1/stock/transfers",
-  dispatchTransfer: (id: string) => `/v1/stock/transfers/${encodeURIComponent(id)}/dispatch`,
-  receiveTransfer: (id: string) => `/v1/stock/transfers/${encodeURIComponent(id)}/receive`,
-  cancelTransfer: (id: string) => `/v1/stock/transfers/${encodeURIComponent(id)}/cancel`,
+  dispatchTransfer: (id: string) =>
+    `/v1/stock/transfers/${encodeURIComponent(id)}/dispatch`,
+  receiveTransfer: (id: string) =>
+    `/v1/stock/transfers/${encodeURIComponent(id)}/receive`,
+  cancelTransfer: (id: string) =>
+    `/v1/stock/transfers/${encodeURIComponent(id)}/cancel`,
 } as const;
 
 /** Staff management, PIN switch, and activity endpoints. */
@@ -164,12 +179,14 @@ export const REPORTS_ENDPOINTS = {
   cashierPerformance: "/v1/reports/cashier-performance",
   exportCsv: "/v1/reports/export/csv",
   exportJobs: "/v1/reports/export/jobs",
-  exportJob: (jobId: string) => `/v1/reports/export/jobs/${encodeURIComponent(jobId)}`,
-  exportJobDownload: (jobId: string) => `/v1/reports/export/jobs/${encodeURIComponent(jobId)}/download`,
+  exportJob: (jobId: string) =>
+    `/v1/reports/export/jobs/${encodeURIComponent(jobId)}`,
+  exportJobDownload: (jobId: string) =>
+    `/v1/reports/export/jobs/${encodeURIComponent(jobId)}/download`,
   rebuild: "/v1/reports/rebuild",
-  results: (reportId: string) => `/v1/reports/${encodeURIComponent(reportId)}/results`,
+  results: (reportId: string) =>
+    `/v1/reports/${encodeURIComponent(reportId)}/results`,
 } as const;
-
 
 /** Business operational settings endpoints. */
 export const SETTINGS_ENDPOINTS = {
@@ -180,8 +197,10 @@ export const PAY_ENDPOINTS = {
   base: "/v1/pay/",
   lookup: "/v1/pay/lookup",
   link: (token: string) => `/v1/pay/links/${encodeURIComponent(token)}`,
-  checkout: (token: string) => `/v1/pay/links/${encodeURIComponent(token)}/checkout`,
-  status: (token: string) => `/v1/pay/links/${encodeURIComponent(token)}/status`,
+  checkout: (token: string) =>
+    `/v1/pay/links/${encodeURIComponent(token)}/checkout`,
+  status: (token: string) =>
+    `/v1/pay/links/${encodeURIComponent(token)}/status`,
 } as const;
 
 export const UNAUTHENTICATED_ENDPOINTS: string[] = [
@@ -234,7 +253,8 @@ export const TENANCY_ENDPOINTS = {
   business: (businessId: string) => `/v1/businesses/${businessId}`,
   branches: (businessId: string) => `/v1/businesses/${businessId}/branches`,
   checklist: (businessId: string) => `/v1/businesses/${businessId}/checklist`,
-  checklistToggle: (businessId: string) => `/v1/businesses/${businessId}/checklist/toggle`,
+  checklistToggle: (businessId: string) =>
+    `/v1/businesses/${businessId}/checklist/toggle`,
 } as const;
 
 export const PRODUCT_ENDPOINTS = {
@@ -250,9 +270,12 @@ export const CATEGORY_ENDPOINTS = {
 export const DOCUMENTS_ENDPOINTS = {
   documents: "/v1/documents",
   generate: "/v1/documents/generate",
-  document: (documentId: string) => `/v1/documents/${encodeURIComponent(documentId)}`,
-  pdf: (documentId: string) => `/v1/documents/${encodeURIComponent(documentId)}/pdf`,
-  send: (documentId: string) => `/v1/documents/${encodeURIComponent(documentId)}/send`,
+  document: (documentId: string) =>
+    `/v1/documents/${encodeURIComponent(documentId)}`,
+  pdf: (documentId: string) =>
+    `/v1/documents/${encodeURIComponent(documentId)}/pdf`,
+  send: (documentId: string) =>
+    `/v1/documents/${encodeURIComponent(documentId)}/send`,
 } as const;
 
 export const NOTIFICATION_ENDPOINTS = {
@@ -274,7 +297,8 @@ export const SUBSCRIPTION_ENDPOINTS = {
   invoices: "/v1/subscriptions/invoices",
   cancel: "/v1/subscriptions/cancel",
   resume: "/v1/subscriptions/resume",
-  payInvoice: (invoiceId: string) => `/v1/subscriptions/invoices/${invoiceId}/pay`,
+  payInvoice: (invoiceId: string) =>
+    `/v1/subscriptions/invoices/${invoiceId}/pay`,
 } as const;
 
 export const LEDGER_ENDPOINTS = {
@@ -294,14 +318,18 @@ export const ADMIN_ENDPOINTS = {
   tenants: "/v1/admin/tenants",
   tenant: (tenantId: string) => `/v1/admin/tenants/${tenantId}`,
   suspendTenant: (tenantId: string) => `/v1/admin/tenants/${tenantId}/suspend`,
-  reactivateTenant: (tenantId: string) => `/v1/admin/tenants/${tenantId}/reactivate`,
+  reactivateTenant: (tenantId: string) =>
+    `/v1/admin/tenants/${tenantId}/reactivate`,
   queuesHealth: "/v1/admin/queues/health",
   supportGrants: "/v1/admin/support-grants",
-  revokeSupportGrant: (grantId: string) => `/v1/admin/support-grants/${grantId}/revoke`,
+  revokeSupportGrant: (grantId: string) =>
+    `/v1/admin/support-grants/${grantId}/revoke`,
   plans: "/v1/admin/subscriptions/plans",
   plan: (planId: string) => `/v1/admin/subscriptions/plans/${planId}`,
-  planPrices: (planId: string) => `/v1/admin/subscriptions/plans/${planId}/prices`,
-  planPrice: (planId: string, priceId: string) => `/v1/admin/subscriptions/plans/${planId}/prices/${priceId}`,
+  planPrices: (planId: string) =>
+    `/v1/admin/subscriptions/plans/${planId}/prices`,
+  planPrice: (planId: string, priceId: string) =>
+    `/v1/admin/subscriptions/plans/${planId}/prices/${priceId}`,
 } as const;
 
 export const SYNC_ENDPOINTS = {
@@ -329,8 +357,6 @@ export const UPDATE_ENDPOINTS = {
   latestRelease: "/v1/updates/releases/latest",
   versionPolicy: "/v1/client/version-policy",
   releases: "/v1/updates/releases",
-  withdrawRelease: (releaseId: string) => `/v1/updates/releases/${releaseId}/withdraw`,
+  withdrawRelease: (releaseId: string) =>
+    `/v1/updates/releases/${releaseId}/withdraw`,
 } as const;
-
-
-
