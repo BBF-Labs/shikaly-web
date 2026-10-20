@@ -32,15 +32,6 @@ export interface IDeviceClaimResult {
   pin_length: number | null;
 }
 
-/** `GET /v1/businesses/lookup?code=`: what an unpaired till needs before it can show the keypad. */
-export interface IBusinessLookup {
-  id: string;
-  name: string;
-  business_code: string;
-  pin_length: number | null;
-  branches: { id: string; name: string; is_main: boolean }[];
-}
-
 /** What this browser remembers about its pairing (`STORAGE_KEYS.POS_DEVICE`). */
 export interface IPairedDevice {
   device_id: string;

@@ -804,6 +804,29 @@ failure) and the page says so instead of a generic error. A run invalidates `que
 Pure display helpers (money ranges, deviation, severity colours, answer parsing, chart shaping,
 zone bounds) live in `lib/intelligence.ts`, imported by path.
 
+## Realtime (Laravel Reverb)
+
+`lib/realtime.ts` owns one Echo client (Pusher protocol, `laravel-echo` + `pusher-js`, the only socket deps). It is
+not exported from the `lib` barrel (it pulls the socket libraries in); import it by path from hooks only. The pure,
+unit-tested logic (channel names, payload parsing, toast and cache mapping, the poll-or-not decision) is in
+`lib/notifications.ts` and does go through the barrel.
+
+- **Auth** is the standard private-channel call `POST /v1/broadcasting/auth` (`socket_id`, `channel_name`, bearer
+  token) made by pusher-js itself, not through `Axios`. The client is rebuilt when the access token changes and torn
+  down on sign-out (`connectRealtime(null)`). An empty `NEXT_PUBLIC_REVERB_APP_KEY` leaves it disabled and every
+  poll running.
+- **One mount point:** `RealtimeProvider` (root layout) calls `useRealtime`, which subscribes to
+  `private-user.{id}`, `private-business.{id}` and, when a branch is resolved, `private-business.{id}.branch.{id}`.
+  `.notification.created` shows a sonner toast (title and body only, never ids), bumps the unread count and
+  invalidates `queryKeys.notifications.all`; repeated ids are ignored because the same notification can arrive on
+  more than one channel.
+- **Polling is the fallback:** `useUnreadNotificationsCountQuery` polls every 30 s only while
+  `useRealtimeStatus()` is not `connected`.
+- **Other subscriptions** read the client from `useRealtimeSnapshot()` and leave their channel on cleanup, e.g.
+  `usePaymentUpdates(deviceId, handler)` for `.payment.updated` on `private-device.{id}`.
+- **Bell on the till:** `SellTopBar` receives the feed as props from the POS page, which enables
+  `useNotificationFeed` only once the till gates have opened, so nothing renders or fetches before them.
+
 ## Related
 
 - `architecture.md` — directory layout, why `hooks`/`lib`/`services` stay flat.

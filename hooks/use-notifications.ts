@@ -1,17 +1,18 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
 
+import { useRealtimeStatus } from "@/hooks/use-realtime";
 import type {
-  IBroadcastAuthRequest,
-  IBroadcastAuthResponse,
   IListNotificationsParams,
   INotification,
+  INotificationItem,
   IUpdatePreferencesRequest,
 } from "@/interface";
-import { queryKeys } from "@/lib";
+import { notificationPollInterval, queryKeys, toNotificationItem } from "@/lib";
+import { formatTime } from "@/lib/utils";
 import {
-  authorizeBroadcastChannelRequest,
   getNotificationPreferencesRequest,
   getUnreadNotificationsCountRequest,
   listNotificationsRequest,
@@ -20,18 +21,21 @@ import {
   updateNotificationPreferencesRequest,
 } from "@/services/notifications.service";
 
-export function useNotificationsQuery(params: IListNotificationsParams = {}) {
+export function useNotificationsQuery(params: IListNotificationsParams = {}, enabled = true) {
   return useQuery<INotification[]>({
     queryKey: queryKeys.notifications.list(params as Record<string, unknown>),
     queryFn: () => listNotificationsRequest(params),
+    enabled,
   });
 }
 
-export function useUnreadNotificationsCountQuery() {
+export function useUnreadNotificationsCountQuery(enabled = true) {
+  const status = useRealtimeStatus();
   return useQuery<{ count: number }>({
     queryKey: queryKeys.notifications.unreadCount(),
     queryFn: () => getUnreadNotificationsCountRequest(),
-    refetchInterval: 30000,
+    enabled,
+    refetchInterval: notificationPollInterval(status),
   });
 }
 
@@ -72,9 +76,21 @@ export function useUpdateNotificationPreferencesMutation() {
   });
 }
 
-export function useAuthorizeBroadcastChannelMutation() {
-  return useMutation<IBroadcastAuthResponse, Error, IBroadcastAuthRequest>({
-    mutationFn: (body: IBroadcastAuthRequest) => authorizeBroadcastChannelRequest(body),
-  });
-}
+export function useNotificationFeed(enabled = true) {
+  const list = useNotificationsQuery({}, enabled);
+  const unreadCount = useUnreadNotificationsCountQuery(enabled);
+  const readOne = useReadNotificationMutation();
+  const readAll = useReadAllNotificationsMutation();
 
+  const items = useMemo<INotificationItem[]>(
+    () => (list.data ?? []).map((notification) => toNotificationItem(notification, formatTime)),
+    [list.data],
+  );
+
+  return {
+    items,
+    unreadCount: unreadCount.data?.count,
+    markRead: (item: INotificationItem) => readOne.mutate(item.id),
+    markAllRead: () => readAll.mutate(),
+  };
+}

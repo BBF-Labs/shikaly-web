@@ -1,6 +1,7 @@
 export const AUTH_ENDPOINTS = {
   login: "/v1/auth/login",
   pinLogin: "/v1/auth/pin-login",
+  pinLoginStaff: "/v1/auth/pin-login/staff",
   logout: "/v1/auth/logout",
   register: "/v1/auth/register",
   /** Planned, not on the backend yet: sends the sign-up confirmation code by email or SMS. */
@@ -48,7 +49,6 @@ export const SHIFT_ENDPOINTS = {
 /** Till pairing (MOD-SYN, `syn_devices`). */
 export const DEVICE_ENDPOINTS = {
   claim: "/v1/sync/devices",
-  businessLookup: "/v1/businesses/lookup",
 } as const;
 
 /** Catalogue endpoints for POS and barcodes. */
@@ -177,6 +177,7 @@ export const SETTINGS_ENDPOINTS = {
 export const UNAUTHENTICATED_ENDPOINTS: string[] = [
   AUTH_ENDPOINTS.login,
   AUTH_ENDPOINTS.pinLogin,
+  AUTH_ENDPOINTS.pinLoginStaff,
   AUTH_ENDPOINTS.register,
   AUTH_ENDPOINTS.passwordReset,
   AUTH_ENDPOINTS.tokenRefresh,
@@ -185,7 +186,6 @@ export const UNAUTHENTICATED_ENDPOINTS: string[] = [
   AUTH_ENDPOINTS.passkeyOptions,
   AUTH_ENDPOINTS.passkeyLogin,
   AUTH_ENDPOINTS.waitlist,
-  DEVICE_ENDPOINTS.businessLookup,
   REFERENCE_ENDPOINTS.countries,
   REFERENCE_ENDPOINTS.currencies,
   REFERENCE_ENDPOINTS.regions,

@@ -36,11 +36,11 @@ import { BrandLockup } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAppearance } from "@/hooks/use-appearance";
-import type { TMembershipRole } from "@/interface";
+import type { INotificationItem, TMembershipRole } from "@/interface";
 import { DRAWER_SHIFTS_CAPABILITY, PUBLIC_INFO, ROUTES } from "@/lib";
 import { cn, initialsFromName } from "@/lib/utils";
 
-import { type NotificationItem, NotificationsPopover } from "./notifications-popover";
+import { NotificationsPopover } from "./notifications-popover";
 import { SidebarAccount } from "./sidebar-account";
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
@@ -220,9 +220,9 @@ export interface DashboardShellProps {
   role: TMembershipRole;
   /** The current path, to mark the active nav item. */
   pathname: string;
-  notifications?: NotificationItem[];
+  notifications?: INotificationItem[];
   unreadNotificationsCount?: number;
-  onNotificationClick?: (item: NotificationItem) => void;
+  onNotificationClick?: (item: INotificationItem) => void;
   onMarkAllNotificationsRead?: () => void;
   onStartSelling: () => void;
   /** A nav item whose page isn't built yet was chosen. */

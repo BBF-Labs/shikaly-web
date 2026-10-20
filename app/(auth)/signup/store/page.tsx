@@ -218,7 +218,7 @@ export default function StoreSetupPage() {
     mainBranchName: `${business.name} Main Branch`,
     staffSize: "1-5",
     taxPricingMode: (business.tax_pricing_mode as "exclusive" | "inclusive") || "exclusive",
-    paymentCollectionMode: business.payment_collection_mode === "integrated" ? "integrated" : "manual_only",
+    paymentCollectionMode: business.payment_collection_mode ?? "manual_only",
     paymentProvider: "paystack",
   };
 

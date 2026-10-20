@@ -1,15 +1,17 @@
+import type { TPinLoginFailure } from "@/interface";
+
+import { API_ERROR_CODES } from "./constants";
+import { describeRequestError, getErrorCode } from "./errors";
+
 /**
- * The till's PIN keypad rules (C1). Cashier PINs are 4–6 digits (§21.4; the backend accepts 4–8).
+ * The till's PIN keypad rules (C1). Cashier PINs are 4–6 digits.
  * A business may fix the length, in which case the keypad submits on the last digit; otherwise the
- * cashier presses Enter. Repeated wrong PINs lock the keypad for a while, on top of whatever the
- * backend's own rate limiter does.
+ * cashier presses Enter. The server counts wrong PINs per person and till and answers 423 `PIN_LOCKED`
+ * with `retry_after_seconds`; the lockout stored in the browser only keeps the countdown on screen.
  */
 export const PIN_RULES = {
   MIN_LENGTH: 4,
   MAX_LENGTH: 6,
-  /** Wrong PINs in a row before the keypad locks. */
-  MAX_FAILED_ATTEMPTS: 5,
-  LOCKOUT_SECONDS: 30,
 } as const;
 
 /** A business's configured PIN length, or null when it's missing or outside 4–6 (any length in range). */
@@ -42,23 +44,49 @@ export function shouldAutoSubmit(pin: string, configuredLength: number | null): 
   return normalizePinLength(configuredLength) !== null && isCompletePin(pin, configuredLength);
 }
 
-/** Wrong PINs left before the keypad locks. */
-export function attemptsLeft(failedAttempts: number): number {
-  return Math.max(0, PIN_RULES.MAX_FAILED_ATTEMPTS - failedAttempts);
-}
-
-/** When the keypad unlocks (epoch ms) after this many wrong PINs in a row, or null if it stays open. */
-export function lockoutUntil(failedAttempts: number, nowMs: number): number | null {
-  return failedAttempts >= PIN_RULES.MAX_FAILED_ATTEMPTS ? nowMs + PIN_RULES.LOCKOUT_SECONDS * 1000 : null;
-}
-
 /** Whole seconds until a stored lockout ends; 0 when there is none or it has passed. */
 export function lockoutSecondsLeft(lockedUntilMs: number | null, nowMs: number): number {
   if (!lockedUntilMs) return 0;
   return Math.max(0, Math.ceil((lockedUntilMs - nowMs) / 1000));
 }
 
-/** A business code as typed: upper-case letters, digits and dashes only (the store setup's format). */
-export function normalizeBusinessCode(code: string): string {
-  return code.toUpperCase().replace(/[^A-Z0-9-]/g, "");
+/** Lockouts shown on this till, keyed by the staff member's id: when each unlocks (epoch ms). */
+export type TPinLockouts = Record<string, number>;
+
+export function recordPinLockout(lockouts: TPinLockouts, userId: string, retryAfterSeconds: number, nowMs: number): TPinLockouts {
+  return { ...lockouts, [userId]: nowMs + retryAfterSeconds * 1000 };
+}
+
+export function clearPinLockout(lockouts: TPinLockouts, userId: string): TPinLockouts {
+  return Object.fromEntries(Object.entries(lockouts).filter(([id]) => id !== userId));
+}
+
+export function pinLockoutSecondsLeft(lockouts: TPinLockouts, userId: string | null, nowMs: number): number {
+  if (!userId) return 0;
+  return lockoutSecondsLeft(lockouts[userId] ?? null, nowMs);
+}
+
+function readPinErrorNumber(error: unknown, field: "attempts_remaining" | "retry_after_seconds"): number | null {
+  const value = (error as { response?: { data?: Record<string, unknown> } } | undefined)?.response?.data?.[field];
+  return typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : null;
+}
+
+function wrongPinMessage(attemptsRemaining: number | null): string {
+  if (attemptsRemaining === null) return "Wrong PIN. Try again.";
+  if (attemptsRemaining === 0) return "Wrong PIN. This account is about to lock.";
+  return `Wrong PIN. ${attemptsRemaining} ${attemptsRemaining === 1 ? "try" : "tries"} left before this account locks.`;
+}
+
+/** Sorts a failed PIN sign-in into wrong PIN (401 `INVALID_PIN`), locked (423 `PIN_LOCKED`) or anything else. */
+export function mapPinLoginFailure(error: unknown): TPinLoginFailure {
+  const code = getErrorCode(error);
+  if (code === API_ERROR_CODES.PIN_LOCKED) {
+    const retryAfterSeconds = readPinErrorNumber(error, "retry_after_seconds") ?? 0;
+    return { kind: "locked", message: "Too many wrong PINs. Ask your manager if you need in sooner.", retryAfterSeconds };
+  }
+  if (code === API_ERROR_CODES.INVALID_PIN) {
+    const attemptsRemaining = readPinErrorNumber(error, "attempts_remaining");
+    return { kind: "wrong_pin", message: wrongPinMessage(attemptsRemaining), attemptsRemaining };
+  }
+  return { kind: "other", message: describeRequestError(error) };
 }

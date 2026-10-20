@@ -17,40 +17,11 @@ const DEFAULT_STORE: IStoredPairedDevices = {
   lastActiveBusinessId: null,
 };
 
-/** Normalizes legacy or partial storage formats into a standard multi-business map. */
 function normalizeStore(raw: unknown): IStoredPairedDevices {
-  if (!raw || typeof raw !== "object") {
-    return DEFAULT_STORE;
-  }
-
-  // Case 1: Already has .devices property
-  if ("devices" in raw && typeof (raw as IStoredPairedDevices).devices === "object" && (raw as IStoredPairedDevices).devices !== null) {
-    return {
-      devices: (raw as IStoredPairedDevices).devices,
-      lastActiveBusinessId: (raw as IStoredPairedDevices).lastActiveBusinessId ?? null,
-    };
-  }
-
-  // Case 2: Legacy single-device flat structure { device_id, business_id, ... }
-  if ("device_id" in raw && "business_id" in raw) {
-    const legacy = raw as IPairedDevice;
-    return {
-      devices: { [legacy.business_id]: legacy },
-      lastActiveBusinessId: legacy.business_id,
-    };
-  }
-
-  // Case 3: Raw record map { [bizId]: IPairedDevice }
-  const record = raw as Record<string, IPairedDevice>;
-  const keys = Object.keys(record);
-  if (keys.length > 0 && typeof record[keys[0]] === "object" && record[keys[0]]?.device_id) {
-    return {
-      devices: record,
-      lastActiveBusinessId: keys[0] ?? null,
-    };
-  }
-
-  return DEFAULT_STORE;
+  if (!raw || typeof raw !== "object" || !("devices" in raw)) return DEFAULT_STORE;
+  const store = raw as IStoredPairedDevices;
+  if (typeof store.devices !== "object" || store.devices === null) return DEFAULT_STORE;
+  return { devices: store.devices, lastActiveBusinessId: store.lastActiveBusinessId ?? null };
 }
 
 /**

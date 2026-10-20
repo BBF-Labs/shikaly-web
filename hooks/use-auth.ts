@@ -1,11 +1,14 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 
+import type { IPinLoginStaffParams } from "@/interface";
+import { queryKeys } from "@/lib";
 import {
   cashierPinLoginRequest,
   confirmVerificationRequest,
   forgotPasswordRequest,
+  getPinLoginStaffRequest,
   loginRequest,
   logoutRequest,
   mfaChallengeRequest,
@@ -18,7 +21,17 @@ import {
   sendVerificationRequest,
 } from "@/services/auth.service";
 
-/** Cashier PIN sign-in on a paired till. */
+/** The staff who can PIN-sign-in on a paired till; idle until the till is known. */
+export function usePinLoginStaffQuery(params: IPinLoginStaffParams | null) {
+  return useQuery({
+    queryKey: queryKeys.pinLogin.staff(params?.business_id ?? "", params?.branch_id ?? "", params?.device_id ?? ""),
+    queryFn: () => getPinLoginStaffRequest(params as IPinLoginStaffParams),
+    enabled: params !== null,
+    staleTime: 30 * 1000,
+  });
+}
+
+/** The chosen staff member's PIN sign-in on a paired till. */
 export function useCashierPinLoginMutation() {
   return useMutation({ mutationFn: cashierPinLoginRequest });
 }

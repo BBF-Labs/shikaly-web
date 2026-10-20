@@ -97,10 +97,10 @@ navigation should just be component state or the Zustand store above.
 those paths (`auth.access_token`, `ui.sidebar_collapsed`, …). Rules that follow from it:
 
 - **The name `shikaly` appears once**, as the entry's name (`STORAGE_ROOT_KEY`). Never put a
-  `shikaly.` prefix on a path or a nested key, and never write a `shikaly.*` top-level key — it would
-  be picked up as a legacy key (below). Persisting a new value means adding a `STORAGE_KEYS` path,
+  `shikaly.` prefix on a path or a nested key, and never write a `shikaly.*` top-level key — nothing
+  reads it. Persisting a new value means adding a `STORAGE_KEYS` path,
   not calling `localStorage` (only `lib/local-storage.ts` may; `tests/architecture` enforces it), and
-  never an inline string like the sidebar's old `"sidebar.collapsed"`.
+  never an inline string.
 - **Recorded decision (supersedes the paragraph this replaces): logout wipes *all* persisted
   storage, not just `auth`.** `clearAuth` still removes only the three `auth.*` paths (it's also
   called from the forced-401 path in `utils/axios.ts`, which should keep being narrowly scoped to
@@ -121,12 +121,8 @@ those paths (`auth.access_token`, `ui.sidebar_collapsed`, …). Rules that follo
   value before re-rendering, so a write to `ui.*` doesn't re-render a component that only reads
   `gis.basemap`. A new subscriber must do the same comparison. (The Zustand stores don't listen to
   `storage` events at all, as before.)
-- **Existing users are migrated, not reset.** The first read or write of a page load moves every old
-  top-level `shikaly.<path>` key into the object and deletes it (`shikaly.sidebar.collapsed` becomes
-  `ui.sidebar_collapsed`, via `LEGACY_PATH_RENAMES`; a value already at the new path wins). It runs
-  before any read, so the stores' module-evaluation-time init sees migrated tokens and nobody is
-  signed out. A legacy key with unparseable JSON is dropped. Keep it as long as old sessions might
-  exist; delete it (and `LEGACY_PATH_RENAMES`) once they can't.
+- **No legacy-key migration.** The app is not in production, so old top-level `shikaly.<path>` keys
+  and the misplaced `sidebar.collapsed` path are not read or moved. Don't re-add compatibility shims.
 - **Malformed storage degrades, never throws**: a corrupt or non-object `shikaly` entry reads as
   empty and is replaced by the next write; a failing `localStorage` (private mode, quota, disabled)
   reads as "no value" and writes are dropped. A path that is empty or contains `__proto__`,
@@ -141,7 +137,7 @@ those paths (`auth.access_token`, `ui.sidebar_collapsed`, …). Rules that follo
 in its own code and in the inline script that sets the theme class before first paint (that script
 is what prevents the flash), so it can't be pointed at a path inside a JSON object without giving up
 the anti-flash script. Every other persisted value goes through `lib/local-storage.ts`; `theme` is
-the one deliberate exception, and the migration leaves it alone.
+the one deliberate exception.
 
 **Filter/search state is the one exception that belongs in the URL instead**: it should survive a
 reload *and* be shareable/bookmarkable, and back/forward should step through it — none of which

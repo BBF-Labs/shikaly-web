@@ -38,7 +38,7 @@ export function StoreSetupPaymentStep({
   paymentProviders,
 }: StoreSetupPaymentStepProps) {
   const modesList = (paymentModes ?? []).map((mode) => ({
-    id: (mode.id === "integrated" ? "integrated" : "manual_only") as "manual_only" | "integrated",
+    id: mode.id,
     title: mode.title,
     desc: mode.desc,
     badge: mode.badge,

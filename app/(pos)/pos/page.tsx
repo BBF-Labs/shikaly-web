@@ -36,6 +36,7 @@ import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { useTaxCodesQuery } from "@/hooks/use-reference";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useNetworkStatus } from "@/hooks/use-network-status";
+import { useNotificationFeed } from "@/hooks/use-notifications";
 import { useOfflineQueue } from "@/hooks/use-offline-queue";
 import {
   useBarcodeLookupMutation,
@@ -209,6 +210,7 @@ function PosSellScreen() {
   const tillReady = ready && !!pairedDevice && isTillGateOpen(gate);
   const catalogue = useSellCatalogueQuery(tillReady, pairedDevice?.branch_id);
   const heldCarts = useHeldCartsQuery(tillReady && online);
+  const notificationFeed = useNotificationFeed(tillReady && online);
 
   // Session guard and business scope.
   let redirectTo: string | null = null;
@@ -849,6 +851,10 @@ function PosSellScreen() {
             attentionCount={offlineQueue.counts.failed + offlineQueue.counts.conflict}
             syncing={offlineQueue.syncing}
             heldCount={heldCarts.data?.length ?? 0}
+            notifications={notificationFeed.items}
+            unreadNotificationsCount={notificationFeed.unreadCount}
+            onNotificationClick={notificationFeed.markRead}
+            onMarkAllNotificationsRead={notificationFeed.markAllRead}
             onOpenHeld={() => {
               setMobileCartOpen(false);
               setHeldOpen(true);
