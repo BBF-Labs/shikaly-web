@@ -57,10 +57,10 @@ test.describe("offline queue entries", () => {
     expect(created.attempts).toBe(0);
   });
 
-  test("migrates the first queue shape and drops junk", () => {
-    const migrated = normalizeQueue([{ idempotencyKey: "legacy-1", request: REQUEST, preview: PREVIEW }, null, { nope: true }]);
-    expect(migrated).toHaveLength(1);
-    expect(migrated[0]).toMatchObject({ operationId: "legacy-1", status: "pending", attempts: 0, shiftId: "shift-1" });
+  test("fills missing fields with defaults and drops junk", () => {
+    const normalized = normalizeQueue([{ operationId: "op-1", request: REQUEST, preview: PREVIEW }, null, { nope: true }]);
+    expect(normalized).toHaveLength(1);
+    expect(normalized[0]).toMatchObject({ operationId: "op-1", status: "pending", attempts: 0, shiftId: "shift-1" });
     expect(normalizeQueue("garbage")).toEqual([]);
   });
 

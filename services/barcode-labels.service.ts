@@ -15,10 +15,7 @@ export async function getLabelProductsRequest(): Promise<ILabelProduct[]> {
   return items.map((item) => ({
     ...item,
     unit_of_measure: item.unit_of_measure ?? item.unit ?? "each",
-    retail_price_minor:
-      item.retail_price_minor ??
-      item.price_minor ??
-      (item.retail_price ? Math.round(parseFloat(item.retail_price) * 100) : 0),
+    retail_price_minor: item.retail_price_minor ?? item.price_minor ?? 0,
   }));
 }
 
@@ -29,10 +26,7 @@ export async function getProductByBarcodeRequest(code: string): Promise<ILabelPr
   return {
     ...item,
     unit_of_measure: item.unit_of_measure ?? item.unit ?? "each",
-    retail_price_minor:
-      item.retail_price_minor ??
-      item.price_minor ??
-      (item.retail_price ? Math.round(parseFloat(item.retail_price) * 100) : 0),
+    retail_price_minor: item.retail_price_minor ?? item.price_minor ?? 0,
   };
 }
 

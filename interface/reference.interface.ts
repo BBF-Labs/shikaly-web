@@ -69,7 +69,7 @@ export interface IReferenceOption {
 }
 
 export interface IPaymentMode {
-  id: string;
+  id: "manual_only" | "integrated";
   title: string;
   badge: string;
   price: string;

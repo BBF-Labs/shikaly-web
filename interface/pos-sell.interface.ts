@@ -326,11 +326,3 @@ export interface IOfflineSaleEntry {
   queuedAt: string;
   lastAttemptAt: string | null;
 }
-
-/** The first queue shape (a sale and its key only); read once and migrated to `IOfflineSaleEntry`. */
-export interface IPosQueuedSale {
-  idempotencyKey: string;
-  request: IPosCheckoutRequest;
-  /** The local receipt shown at the time, under its temporary number. */
-  preview: IPosSale;
-}

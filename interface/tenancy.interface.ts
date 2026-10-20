@@ -28,7 +28,7 @@ export interface IBusinessMembership {
   /** False until the store setup step has been saved. */
   setup_complete: boolean;
   tax_pricing_mode?: string;
-  payment_collection_mode?: string;
+  payment_collection_mode?: "manual_only" | "integrated";
   vat_registered?: boolean;
   vat_number?: string | null;
   phone?: string | null;

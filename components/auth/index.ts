@@ -31,7 +31,7 @@ export { SelectInput } from "./select-input";
 export { StepList } from "./step-list";
 export type { StepListProps } from "./step-list";
 export { StoreSetupForm } from "./store-setup-form";
-export type { StoreSetupFormProps } from "./store-setup-form";
+export type { StoreSetupFormProps } from "./store-setup";
 export { TextDivider } from "./text-divider";
 export { PromptLine, TextLink } from "./text-link";
 export { VerifyContactForm } from "./verify-contact-form";

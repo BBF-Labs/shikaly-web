@@ -40,7 +40,7 @@ export interface IBusiness {
   email: string | null;
   id: string;
   name: string;
-  payment_collection_mode: string;
+  payment_collection_mode: "manual_only" | "integrated";
   phone: string | null;
   region: string | null;
   role: string;
@@ -93,7 +93,7 @@ export interface ICreateBusinessRequest {
   };
   name: string;
   /** @enum {string|null} */
-  payment_collection_mode?: "manual" | "manual_only" | "integrated" | null;
+  payment_collection_mode?: "manual_only" | "integrated" | null;
   payment_provider?: string | null;
   phone?: string | null;
   region?: string | null;
@@ -126,7 +126,7 @@ export interface IUpdateBusinessRequest {
   };
   name?: string | null;
   /** @enum {string|null} */
-  payment_collection_mode?: "manual" | "manual_only" | "integrated" | null;
+  payment_collection_mode?: "manual_only" | "integrated" | null;
   payment_provider?: string | null;
   phone?: string | null;
   region?: string | null;

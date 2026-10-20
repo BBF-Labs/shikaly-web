@@ -19,7 +19,6 @@ export interface ILabelProduct {
   /** Retail price in pesewas. */
   retail_price_minor: number;
   price_minor?: number;
-  retail_price?: string;
   category_name?: string | null;
   is_active?: boolean;
 }

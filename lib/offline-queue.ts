@@ -2,7 +2,6 @@ import type {
   IDeviceSyncState,
   IOfflineSaleEntry,
   IPosCheckoutRequest,
-  IPosQueuedSale,
   IPosSale,
   IShift,
   ISyncOperationPayload,
@@ -22,8 +21,6 @@ export const CLOSED_SHIFT_REASON =
 
 const CONFLICT_PATTERN = /stock|negative|insufficient|shift|closed|price|expired|batch/i;
 
-type TLegacyOrEntry = Partial<IOfflineSaleEntry> & Partial<IPosQueuedSale>;
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -37,11 +34,10 @@ export function normalizeQueue(raw: unknown): IOfflineSaleEntry[] {
   const entries: IOfflineSaleEntry[] = [];
   for (const item of raw as unknown[]) {
     if (!isRecord(item)) continue;
-    const candidate = item as TLegacyOrEntry;
-    const operationId = candidate.operationId ?? candidate.idempotencyKey;
-    if (!operationId || !candidate.request || !candidate.preview) continue;
+    const candidate = item as Partial<IOfflineSaleEntry>;
+    if (!candidate.operationId || !candidate.request || !candidate.preview) continue;
     entries.push({
-      operationId,
+      operationId: candidate.operationId,
       request: candidate.request,
       preview: candidate.preview,
       status: isStatus(candidate.status) ? candidate.status : "pending",

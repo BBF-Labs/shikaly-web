@@ -31,9 +31,6 @@ import {
   type StoreSetupFormProps,
 } from "./store-setup";
 
-// Re-export all subcomponents and constants for backwards compatibility
-export * from "./store-setup";
-
 export function StoreSetupForm({
   businessName = "",
   countries,

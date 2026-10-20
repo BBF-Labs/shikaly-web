@@ -2,13 +2,10 @@ import * as React from "react";
 import { cn, formatDateTime } from "@/lib/utils";
 import { TONE_DOT_CLASSES, type SemanticTone } from "@/lib";
 
-/** Backward-compatible alias for shared `SemanticTone`. */
-export type TimelineTone = SemanticTone;
-
 /** A single event node along a vertical timeline tree. */
 export interface TimelineEvent {
   id: string;
-  tone?: TimelineTone;
+  tone?: SemanticTone;
   title: string;
   details?: React.ReactNode;
   timestamp: string;
