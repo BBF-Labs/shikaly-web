@@ -13,7 +13,11 @@ export interface ProviderSwiperProps {
   providers?: IPaymentProviderRef[];
 }
 
-export function ProviderSwiper({ selectedProvider, onSelect, providers }: ProviderSwiperProps) {
+export function ProviderSwiper({
+  selectedProvider,
+  onSelect,
+  providers,
+}: ProviderSwiperProps) {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
@@ -30,7 +34,8 @@ export function ProviderSwiper({ selectedProvider, onSelect, providers }: Provid
 
   const updateScrollState = React.useCallback(() => {
     if (!containerRef.current) return;
-    const { scrollLeft, scrollWidth, clientWidth, children } = containerRef.current;
+    const { scrollLeft, scrollWidth, clientWidth, children } =
+      containerRef.current;
     setCanScrollLeft(scrollLeft > 8);
     setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 8);
 
@@ -84,43 +89,49 @@ export function ProviderSwiper({ selectedProvider, onSelect, providers }: Provid
     scrollToIndex(targetIdx);
   };
 
+  const multiple = displayProviders.length > 1;
+
   return (
     <div className="mt-4 p-4 sm:p-5 rounded-2xl bg-[#f1eee8] border-[1.5px] border-[#d9d5ce] flex flex-col gap-3">
       {/* Swiper Header with Controls */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="text-xs font-bold text-[#10251b] uppercase tracking-wider">
-            Choose gateway
+            {multiple ? "Choose gateway" : "Payment gateway"}
           </span>
-          <span className="text-[11px] text-[#6b7570] font-medium hidden sm:inline">
-            (swipe or use arrows)
-          </span>
+          {multiple && (
+            <span className="text-[11px] text-[#6b7570] font-medium hidden sm:inline">
+              (swipe or use arrows)
+            </span>
+          )}
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-xs"
-            onClick={handlePrev}
-            disabled={!canScrollLeft}
-            aria-label="Previous provider"
-            className="size-7 rounded-lg border-[#d9d5ce] bg-white text-[#10251b]"
-          >
-            <ChevronLeft className="size-4 stroke-[2.5]" />
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-xs"
-            onClick={handleNext}
-            disabled={!canScrollRight}
-            aria-label="Next provider"
-            className="size-7 rounded-lg border-[#d9d5ce] bg-white text-[#10251b]"
-          >
-            <ChevronRight className="size-4 stroke-[2.5]" />
-          </Button>
-        </div>
+        {multiple && (
+          <div className="flex items-center gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-xs"
+              onClick={handlePrev}
+              disabled={!canScrollLeft}
+              aria-label="Previous provider"
+              className="size-7 rounded-lg border-[#d9d5ce] bg-white text-[#10251b]"
+            >
+              <ChevronLeft className="size-4 stroke-[2.5]" />
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-xs"
+              onClick={handleNext}
+              disabled={!canScrollRight}
+              aria-label="Next provider"
+              className="size-7 rounded-lg border-[#d9d5ce] bg-white text-[#10251b]"
+            >
+              <ChevronRight className="size-4 stroke-[2.5]" />
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Swipeable Cards Carousel Container */}
@@ -145,7 +156,7 @@ export function ProviderSwiper({ selectedProvider, onSelect, providers }: Provid
                 "w-67.5 sm:w-72.5 shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 h-auto border-[1.5px] flex flex-col justify-between select-none relative whitespace-normal font-normal",
                 isProvSelected
                   ? "bg-[#082a1a] text-white border-[#10251b]"
-                  : "bg-white text-[#10251b] border-[#d9d5ce]"
+                  : "bg-white text-[#10251b] border-[#d9d5ce]",
               )}
             >
               <div>
@@ -161,7 +172,7 @@ export function ProviderSwiper({ selectedProvider, onSelect, providers }: Provid
                           "px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider",
                           isProvSelected
                             ? "bg-[#f15a24] text-white"
-                            : "bg-[#e6e2db] text-[#10251b]"
+                            : "bg-[#e6e2db] text-[#10251b]",
                         )}
                       >
                         Popular
@@ -173,7 +184,7 @@ export function ProviderSwiper({ selectedProvider, onSelect, providers }: Provid
                       "size-5 rounded-full border-[1.5px] grid place-items-center text-xs shrink-0 font-bold",
                       isProvSelected
                         ? "bg-[#f15a24] border-[#f15a24] text-white"
-                        : "border-[#d9d5ce] text-transparent"
+                        : "border-[#d9d5ce] text-transparent",
                     )}
                   >
                     <Check className="w-3.5 h-3.5 stroke-3" />
@@ -188,7 +199,7 @@ export function ProviderSwiper({ selectedProvider, onSelect, providers }: Provid
                 <p
                   className={cn(
                     "text-xs leading-normal mb-3 font-medium",
-                    isProvSelected ? "text-[#cfe0d6]" : "text-[#6b7570]"
+                    isProvSelected ? "text-[#cfe0d6]" : "text-[#6b7570]",
                   )}
                 >
                   {prov.badge}
@@ -199,13 +210,27 @@ export function ProviderSwiper({ selectedProvider, onSelect, providers }: Provid
                   {prov.pros.map((p, idx) => (
                     <li key={idx} className="flex items-start gap-2">
                       <Check className="size-3.5 text-[#27ae60] shrink-0 mt-0.5" />
-                      <span className={isProvSelected ? "text-[#cfe0d6]" : "text-[#3f4a45]"}>{p}</span>
+                      <span
+                        className={
+                          isProvSelected ? "text-[#cfe0d6]" : "text-[#3f4a45]"
+                        }
+                      >
+                        {p}
+                      </span>
                     </li>
                   ))}
                   {prov.cons.map((c, idx) => (
                     <li key={idx} className="flex items-start gap-2">
                       <X className="size-3.5 text-[#e74c3c] shrink-0 mt-0.5" />
-                      <span className={isProvSelected ? "text-[#cfe0d6]/70" : "text-[#6b7570]"}>{c}</span>
+                      <span
+                        className={
+                          isProvSelected
+                            ? "text-[#cfe0d6]/70"
+                            : "text-[#6b7570]"
+                        }
+                      >
+                        {c}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -216,24 +241,26 @@ export function ProviderSwiper({ selectedProvider, onSelect, providers }: Provid
       </div>
 
       {/* Pagination Indicators / Dots */}
-      <div className="flex items-center justify-center gap-1.5 pt-1">
-        {displayProviders.map((prov, i) => (
-          <button
-            key={prov.value}
-            type="button"
-            aria-label={`Slide ${i + 1} - ${prov.label}`}
-            onClick={() => {
-              scrollToIndex(i);
-            }}
-            className={cn(
-              "h-1.5 rounded-full transition-all duration-200 cursor-pointer",
-              activeSlide === i
-                ? "w-6 bg-[#f15a24]"
-                : "w-1.5 bg-[#d9d5ce] hover:bg-[#10251b]"
-            )}
-          />
-        ))}
-      </div>
+      {multiple && (
+        <div className="flex items-center justify-center gap-1.5 pt-1">
+          {displayProviders.map((prov, i) => (
+            <button
+              key={prov.value}
+              type="button"
+              aria-label={`Slide ${i + 1} - ${prov.label}`}
+              onClick={() => {
+                scrollToIndex(i);
+              }}
+              className={cn(
+                "h-1.5 rounded-full transition-all duration-200 cursor-pointer",
+                activeSlide === i
+                  ? "w-6 bg-[#f15a24]"
+                  : "w-1.5 bg-[#d9d5ce] hover:bg-[#10251b]",
+              )}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

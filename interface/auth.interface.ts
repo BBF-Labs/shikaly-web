@@ -122,6 +122,7 @@ export type TVerificationChannel = "email" | "sms";
 
 /** Planned `POST /v1/auth/verify/send`. */
 export interface IVerificationSendRequest {
+  mfa_ticket: string;
   channel: TVerificationChannel;
 }
 

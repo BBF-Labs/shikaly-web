@@ -1,5 +1,8 @@
 export { ActivityFeedCard } from "./activity-feed-card";
-export type { ActivityFeedCardProps, IActivityItem } from "./activity-feed-card";
+export type {
+  ActivityFeedCardProps,
+  IActivityItem,
+} from "./activity-feed-card";
 export { BranchBadge } from "./branch-badge";
 export type { BranchBadgeProps } from "./branch-badge";
 export { BranchBusinessSwitcher } from "./branch-business-switcher";
@@ -20,7 +23,10 @@ export type { KpiCardsProps } from "./kpi-cards";
 export { LowStockCard } from "./low-stock-card";
 export type { LowStockCardProps } from "./low-stock-card";
 export { PaymentMethodsChart } from "./payment-methods-chart";
-export type { IPaymentMethodBreakdown, PaymentMethodsChartProps } from "./payment-methods-chart";
+export type {
+  IPaymentMethodBreakdown,
+  PaymentMethodsChartProps,
+} from "./payment-methods-chart";
 export { PayoutsGateCard } from "./payouts-gate-card";
 export type { PayoutsGateCardProps } from "./payouts-gate-card";
 export { QuickActions } from "./quick-actions";
@@ -28,13 +34,19 @@ export type { QuickActionsProps, TQuickActionId } from "./quick-actions";
 export { RestockDialog } from "./restock-dialog";
 export type { ILowStockItem, RestockDialogProps } from "./restock-dialog";
 export { SalesTrendChart } from "./sales-trend-chart";
-export type { ISalesTrendPoint, SalesTrendChartProps } from "./sales-trend-chart";
+export type {
+  ISalesTrendPoint,
+  SalesTrendChartProps,
+} from "./sales-trend-chart";
 export { SetupChecklist } from "./setup-checklist";
 export type { ISetupTask, SetupChecklistProps } from "./setup-checklist";
 export { ShopReadyCard } from "./shop-ready-card";
 export type { ShopReadyCardProps } from "./shop-ready-card";
 export { SyncOfflineCard } from "./sync-offline-card";
-export type { IDeviceSyncState, SyncOfflineCardProps } from "./sync-offline-card";
+export type {
+  IDeviceSyncState,
+  SyncOfflineCardProps,
+} from "./sync-offline-card";
 export { TodaySummary } from "./today-summary";
 export type { ITodaySummary, TodaySummaryProps } from "./today-summary";
 export { UserAvatar } from "./user-avatar";
@@ -44,9 +56,18 @@ export type { SidebarAccountProps } from "./sidebar-account";
 export { UserMenu } from "./user-menu";
 export type { UserMenuProps } from "./user-menu";
 export { SalesHistoryView } from "./sales-history-view";
-export type { ISaleRecord, IHeldCartSummary, SalesHistoryViewProps } from "./sales-history-view";
+export type {
+  ISaleRecord,
+  IHeldCartSummary,
+  SalesHistoryViewProps,
+} from "./sales-history-view";
 export { InventoryView } from "./inventory-view";
-export type { IInventoryItem, IBatchRecord, IStockCountRow, InventoryViewProps } from "./inventory-view";
+export type {
+  IInventoryItem,
+  IBatchRecord,
+  IStockCountRow,
+  InventoryViewProps,
+} from "./inventory-view";
 export { StockLocationsView } from "./stock-locations-view";
 export type { StockLocationsViewProps } from "./stock-locations-view";
 export { StockTransfersView } from "./stock-transfers-view";
@@ -56,7 +77,11 @@ export type { TSettingsTab, SettingsViewProps } from "./settings-view";
 export { StaffShiftsView } from "./staff-shifts-view";
 export type { TStaffTab, StaffShiftsViewProps } from "./staff-shifts-view";
 export { ReportsView } from "./reports-view";
-export type { TReportPeriod, TReportBreakdown, ReportsViewProps } from "./reports-view";
+export type {
+  TReportPeriod,
+  TReportBreakdown,
+  ReportsViewProps,
+} from "./reports-view";
 export { NotificationsPopover } from "./notifications-popover";
 export type { NotificationsPopoverProps } from "./notifications-popover";
 export { ThemeToggle } from "./theme-toggle";
@@ -108,5 +133,9 @@ export { BillingPanel } from "./billing-panel";
 export type { BillingPanelProps, BillingUsage } from "./billing-panel";
 export { PlanLimitNote } from "./plan-limit-note";
 export type { PlanLimitNoteProps } from "./plan-limit-note";
+export { AddBranchDialog } from "./add-branch-dialog";
+export type { AddBranchDialogProps } from "./add-branch-dialog";
+export { CreateBusinessDialog } from "./create-business-dialog";
+export type { CreateBusinessDialogProps } from "./create-business-dialog";
 export { PlanLimitDialog } from "./plan-limit-dialog";
 export type { PlanLimitDialogProps } from "./plan-limit-dialog";

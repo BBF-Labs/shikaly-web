@@ -30,33 +30,47 @@ export function useCurrentSubscriptionPlanQuery(businessId?: string) {
   });
 }
 
-export function useSubscriptionEntitlementQuery(feature: string, businessId?: string) {
+export function useSubscriptionEntitlementQuery(
+  feature: string,
+  businessId?: string,
+) {
   return useQuery({
     queryKey: queryKeys.subscriptions.entitlement(feature, businessId),
-    queryFn: () => checkSubscriptionEntitlementRequest({ feature, business_id: businessId }),
+    queryFn: () =>
+      checkSubscriptionEntitlementRequest({ feature, business_id: businessId }),
     enabled: !!feature,
   });
 }
 
 function useInvalidateBilling() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions.all });
+  return () =>
+    queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions.all });
 }
 
 /** Changes plan. A paid change doesn't take effect until its invoice is paid; the result says which. */
 export function useChangeSubscriptionPlanMutation() {
   const invalidate = useInvalidateBilling();
-  return useMutation({ mutationFn: changeSubscriptionPlanRequest, onSuccess: invalidate });
+  return useMutation({
+    mutationFn: changeSubscriptionPlanRequest,
+    onSuccess: invalidate,
+  });
 }
 
 export function useCancelSubscriptionMutation() {
   const invalidate = useInvalidateBilling();
-  return useMutation({ mutationFn: cancelSubscriptionRequest, onSuccess: invalidate });
+  return useMutation({
+    mutationFn: cancelSubscriptionRequest,
+    onSuccess: invalidate,
+  });
 }
 
 export function useResumeSubscriptionMutation() {
   const invalidate = useInvalidateBilling();
-  return useMutation({ mutationFn: resumeSubscriptionRequest, onSuccess: invalidate });
+  return useMutation({
+    mutationFn: resumeSubscriptionRequest,
+    onSuccess: invalidate,
+  });
 }
 
 /** Starts the card or mobile money charge for an invoice. */
@@ -67,14 +81,22 @@ export function usePayInvoiceMutation() {
 
 export function useCancelSubscriptionDowngradeMutation() {
   const invalidate = useInvalidateBilling();
-  return useMutation({ mutationFn: cancelSubscriptionDowngradeRequest, onSuccess: invalidate });
+  return useMutation({
+    mutationFn: cancelSubscriptionDowngradeRequest,
+    onSuccess: invalidate,
+  });
 }
 
 /** Billing invoices, optionally of one status. `pollMs` re-reads them while a payment is in flight. */
-export function useSubscriptionInvoicesQuery(status?: TInvoiceStatus, pollMs?: number | false) {
+export function useSubscriptionInvoicesQuery(
+  status?: TInvoiceStatus,
+  pollMs?: number | false,
+  enabled = true,
+) {
   return useQuery({
     queryKey: queryKeys.subscriptions.invoices(status),
     queryFn: () => listSubscriptionInvoicesRequest(status),
     refetchInterval: pollMs || false,
+    enabled,
   });
 }

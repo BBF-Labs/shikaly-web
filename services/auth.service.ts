@@ -45,7 +45,7 @@ export async function registerRequest(body: IRegisterRequest): Promise<IRegister
   return res.data.data;
 }
 
-/** `POST /v1/auth/verify/send` (planned) — sends the sign-up code by email or SMS; also resends. */
+/** `POST /v1/auth/mfa/resend` — sends a fresh MFA code by email or SMS for a pending ticket. */
 export async function sendVerificationRequest(body: IVerificationSendRequest): Promise<unknown> {
   const res = await Axios.post<IApiEnvelope<unknown>>(AUTH_ENDPOINTS.verifySend, body);
   return res.data.data;

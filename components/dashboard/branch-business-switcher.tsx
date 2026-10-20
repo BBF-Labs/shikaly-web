@@ -4,7 +4,11 @@ import { useMemo, useState } from "react";
 import { Search, Store } from "lucide-react";
 import Link from "next/link";
 
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import type { IBranch, IBusinessMembership } from "@/interface";
 import { ROUTES, SCOPE_ALL_VALUE } from "@/lib";
 import { cn, initialsFromName } from "@/lib/utils";
@@ -27,6 +31,7 @@ export interface BranchBusinessSwitcherProps {
   /** Whether the user's role is pinned to a single branch */
   isBranchBound?: boolean;
   onAddBranch?: () => void;
+  onCreateBusiness?: () => void;
   /** The plan's branch limit is reached; the add action opens the limit dialog instead. */
   branchLimitReached?: boolean;
   align?: "start" | "end" | "center";
@@ -48,6 +53,7 @@ export function BranchBusinessSwitcher({
   allowAll,
   isBranchBound = false,
   onAddBranch,
+  onCreateBusiness,
   branchLimitReached = false,
   align = "start",
   variant = "header",
@@ -60,7 +66,9 @@ export function BranchBusinessSwitcher({
   const activeBranch = branches.find((b) => b.id === activeBranchId);
 
   // Exact reference logic: S.branch() === 'All branches' ? S.business() : S.branch()
-  const displayLabel = showingAll ? business.name : (activeBranch?.name ?? business.name);
+  const displayLabel = showingAll
+    ? business.name
+    : (activeBranch?.name ?? business.name);
 
   const query = search.trim().toLowerCase();
 
@@ -106,7 +114,8 @@ export function BranchBusinessSwitcher({
             </p>
             <p className="truncate text-[0.6875rem] text-[#cfe0d6]">
               {isBranchBound ? "🔒 " : ""}
-              {activeBranch?.name ?? (showingAll ? "All branches" : "Active store")}
+              {activeBranch?.name ??
+                (showingAll ? "All branches" : "Active store")}
             </p>
           </div>
           <span className="text-xs text-[#cfe0d6]/70 pr-1" aria-hidden="true">
@@ -121,7 +130,10 @@ export function BranchBusinessSwitcher({
             className,
           )}
         >
-          <Store className="size-4 shrink-0 text-[#10251b]" aria-hidden="true" />
+          <Store
+            className="size-4 shrink-0 text-[#10251b]"
+            aria-hidden="true"
+          />
           <span className="truncate max-w-[85px] sm:max-w-[12rem] md:max-w-[14rem] lg:max-w-[18rem]">
             {displayLabel}
           </span>
@@ -155,7 +167,11 @@ export function BranchBusinessSwitcher({
         {/* Branch Context Section */}
         {isBranchBound ? (
           <div className="menu-note p-2 text-[0.8rem] text-[#6b7570]">
-            You&apos;re assigned to <b className="text-[#10251b]">{activeBranch?.name ?? "your branch"}</b>. Ask a manager to move you.
+            You&apos;re assigned to{" "}
+            <b className="text-[#10251b]">
+              {activeBranch?.name ?? "your branch"}
+            </b>
+            . Ask a manager to move you.
           </div>
         ) : (
           <>
@@ -178,7 +194,11 @@ export function BranchBusinessSwitcher({
                 >
                   <span
                     className="dot size-2 shrink-0 rounded-full"
-                    style={{ background: showingAll ? "var(--accent, #f15a24)" : "var(--bg-3, #e6e2db)" }}
+                    style={{
+                      background: showingAll
+                        ? "var(--accent, #f15a24)"
+                        : "var(--bg-3, #e6e2db)",
+                    }}
                     aria-hidden="true"
                   />
                   <span>{ALL_BRANCHES_LABEL}</span>
@@ -202,7 +222,11 @@ export function BranchBusinessSwitcher({
                   >
                     <span
                       className="dot size-2 shrink-0 rounded-full"
-                      style={{ background: isSelected ? "var(--accent, #f15a24)" : "var(--bg-3, #e6e2db)" }}
+                      style={{
+                        background: isSelected
+                          ? "var(--accent, #f15a24)"
+                          : "var(--bg-3, #e6e2db)",
+                      }}
                       aria-hidden="true"
                     />
                     <span className="truncate flex-1">{branch.name}</span>
@@ -224,7 +248,8 @@ export function BranchBusinessSwitcher({
                   }}
                   className="menu-i muted flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-left text-[0.86rem] text-[#6b7570] transition-colors hover:bg-[#f1eee8]"
                 >
-                  ＋ Add branch{branchLimitReached ? " · plan limit reached" : ""}
+                  ＋ Add branch
+                  {branchLimitReached ? " · plan limit reached" : ""}
                 </button>
               )}
             </div>
@@ -262,24 +287,45 @@ export function BranchBusinessSwitcher({
                   {initialsFromName(b.name)}
                 </span>
                 <span className="truncate flex-1">{b.name}</span>
-                {isCurrent && <span className="ml-auto font-bold text-[#082a1a]">✓</span>}
+                {isCurrent && (
+                  <span className="ml-auto font-bold text-[#082a1a]">✓</span>
+                )}
               </button>
             );
           })}
 
-          <Link
-            href={ROUTES.PORTAL}
-            onClick={() => setOpen(false)}
-            className="menu-i muted flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-left text-[0.86rem] text-[#6b7570] transition-colors hover:bg-[#f1eee8]"
-          >
-            <span
-              aria-hidden="true"
-              className="mini-av flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-[#f1eee8] text-[0.7rem] font-extrabold text-[#10251b]"
+          {onCreateBusiness ? (
+            <button
+              type="button"
+              onClick={() => {
+                onCreateBusiness();
+                setOpen(false);
+              }}
+              className="menu-i muted flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-left text-[0.86rem] text-[#6b7570] transition-colors hover:bg-[#f1eee8]"
             >
-              ＋
-            </span>
-            <span>Create new business</span>
-          </Link>
+              <span
+                aria-hidden="true"
+                className="mini-av flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-[#f1eee8] text-[0.7rem] font-extrabold text-[#10251b]"
+              >
+                ＋
+              </span>
+              <span>Create new business</span>
+            </button>
+          ) : (
+            <Link
+              href={ROUTES.PORTAL}
+              onClick={() => setOpen(false)}
+              className="menu-i muted flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-left text-[0.86rem] text-[#6b7570] transition-colors hover:bg-[#f1eee8]"
+            >
+              <span
+                aria-hidden="true"
+                className="mini-av flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-[#f1eee8] text-[0.7rem] font-extrabold text-[#10251b]"
+              >
+                ＋
+              </span>
+              <span>Create new business</span>
+            </Link>
+          )}
         </div>
       </PopoverContent>
     </Popover>

@@ -6,7 +6,6 @@ export function LandingFooter() {
   return (
     <footer className="bg-[#0B3A24] text-[#FAF7F2]/75 border-t border-white/10">
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:px-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
-        
         {/* Brand Column */}
         <div className="flex flex-col gap-4">
           <Link aria-label="Shikaly home" className="w-fit" href="/">
@@ -18,7 +17,10 @@ export function LandingFooter() {
             directly to your wallet.
           </p>
           <p className="flex items-center gap-2 text-xs text-[#FAF7F2]/80">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-[#27FB6B] animate-pulse" />
+            <span
+              aria-hidden="true"
+              className="size-1.5 rounded-full bg-[#27FB6B] animate-pulse"
+            />
             Live in Ghana · Works 100% Offline
           </p>
         </div>
@@ -30,41 +32,74 @@ export function LandingFooter() {
             <p className="mb-1 text-xs font-semibold tracking-wide text-[#FAF7F2] uppercase">
               Product
             </p>
-            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#features">
+            <a
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/#features"
+            >
               POS till
             </a>
-            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#features">
+            <a
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/#features"
+            >
               Offline checkout
             </a>
-            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#features">
+            <a
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/#features"
+            >
               Mobile money
             </a>
-            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#features">
+            <a
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/#features"
+            >
               Stock &amp; expiry
             </a>
-            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#features">
+            <a
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/#features"
+            >
               Multi-branch
             </a>
           </nav>
 
           {/* Column 2: What you sell */}
-          <nav aria-label="What you sell" className="flex flex-col gap-2.5 text-sm">
+          <nav
+            aria-label="What you sell"
+            className="flex flex-col gap-2.5 text-sm"
+          >
             <p className="mb-1 text-xs font-semibold tracking-wide text-[#FAF7F2] uppercase">
               What you sell
             </p>
-            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#industries">
+            <a
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/#industries"
+            >
               Pharmacy &amp; Chemist
             </a>
-            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#industries">
+            <a
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/#industries"
+            >
               Retail &amp; Boutique
             </a>
-            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#industries">
+            <a
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/#industries"
+            >
               Supermarket
             </a>
-            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#industries">
+            <a
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/#industries"
+            >
               Student seller
             </a>
-            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#industries">
+            <a
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/#industries"
+            >
               Hardware shop
             </a>
           </nav>
@@ -74,19 +109,34 @@ export function LandingFooter() {
             <p className="mb-1 text-xs font-semibold tracking-wide text-[#FAF7F2] uppercase">
               Company
             </p>
-            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#pricing">
+            <a
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/#pricing"
+            >
               Pricing
             </a>
-            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#about">
+            <a
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/#about"
+            >
               Why Shikaly
             </a>
-            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#about">
+            <a
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/#about"
+            >
               About us
             </a>
-            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#about">
+            <a
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/#about"
+            >
               Promises
             </a>
-            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#contact">
+            <a
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/#contact"
+            >
               Contact us
             </a>
           </nav>
@@ -96,19 +146,28 @@ export function LandingFooter() {
             <p className="mb-1 text-xs font-semibold tracking-wide text-[#FAF7F2] uppercase">
               Resources
             </p>
-            <Link className="w-fit transition-colors hover:text-[#EA580C]" href="/security">
-              Security
-            </Link>
-            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#features">
+            <a
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/#features"
+            >
               Hardware setup
             </a>
-            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#contact">
+            <a
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/#contact"
+            >
               Help center
             </a>
-            <Link className="w-fit transition-colors hover:text-[#EA580C]" href="/signup">
+            <Link
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/signup"
+            >
               Switch to Shikaly
             </Link>
-            <a className="w-fit transition-colors hover:text-[#EA580C]" href="#contact">
+            <a
+              className="w-fit transition-colors hover:text-[#EA580C]"
+              href="/#contact"
+            >
               Accra office
             </a>
           </nav>
@@ -118,30 +177,31 @@ export function LandingFooter() {
       {/* Bottom Sub-footer */}
       <div className="border-t border-white/10">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-5 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-12">
-          <span>© {new Date().getFullYear()} Shikaly. A BetaForge Labs product.</span>
+          <span>
+            © {new Date().getFullYear()} Shikaly. A BetaForge Labs product.
+          </span>
           <nav aria-label="Legal" className="flex flex-wrap gap-5">
             <Link
               className="transition-colors hover:text-[#EA580C]"
-              href="/privacy" // * page not built yet
+              href="/privacy"
             >
               Privacy
             </Link>
             <Link
               className="transition-colors hover:text-[#EA580C]"
-              href="/terms" // * page not built yet
+              href="/terms"
             >
               Terms
             </Link>
             <Link
               className="transition-colors hover:text-[#EA580C]"
-              href="/cookies" // * page not built yet
+              href="/cookies"
             >
               Cookies
             </Link>
-            <Link className="transition-colors hover:text-[#EA580C]" href="/security">Security</Link>
             <Link
               className="transition-colors hover:text-[#EA580C]"
-              href="/status" // * page not built yet
+              href="/status"
             >
               Status
             </Link>

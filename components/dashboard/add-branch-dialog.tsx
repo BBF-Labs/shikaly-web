@@ -1,0 +1,159 @@
+"use client";
+
+import { LoaderCircle } from "lucide-react";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import type { ICreateBranchRequest } from "@/interface";
+import { describeRequestError } from "@/lib";
+
+export interface AddBranchDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  businessName: string;
+  pending: boolean;
+  error: unknown;
+  onSubmit: (data: ICreateBranchRequest) => void;
+}
+
+export function AddBranchDialog({
+  open,
+  onOpenChange,
+  businessName,
+  pending,
+  error,
+  onSubmit,
+}: AddBranchDialogProps) {
+  const [name, setName] = useState("");
+  const [city, setCity] = useState("");
+  const [region, setRegion] = useState("");
+  const [phone, setPhone] = useState("");
+  const trimmed = name.trim();
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!trimmed || pending) return;
+    onSubmit({
+      name: trimmed,
+      city: city.trim() || null,
+      region: region.trim() || null,
+      phone: phone.trim() || null,
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="font-display text-xl font-bold text-ink">
+            Add a branch
+          </DialogTitle>
+          <DialogDescription className="text-sm text-muted">
+            A new location for {businessName}.
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-4 py-2">
+          <div>
+            <label
+              htmlFor="add-branch-name"
+              className="mb-1.5 block text-xs font-bold text-ink"
+            >
+              Branch name
+            </label>
+            <Input
+              id="add-branch-name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="e.g. Osu Branch"
+              maxLength={255}
+              autoFocus
+              required
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label
+                htmlFor="add-branch-city"
+                className="mb-1.5 block text-xs font-bold text-ink"
+              >
+                City
+              </label>
+              <Input
+                id="add-branch-city"
+                value={city}
+                onChange={(event) => setCity(event.target.value)}
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="add-branch-region"
+                className="mb-1.5 block text-xs font-bold text-ink"
+              >
+                Region
+              </label>
+              <Input
+                id="add-branch-region"
+                value={region}
+                onChange={(event) => setRegion(event.target.value)}
+              />
+            </div>
+          </div>
+          <div>
+            <label
+              htmlFor="add-branch-phone"
+              className="mb-1.5 block text-xs font-bold text-ink"
+            >
+              Phone (optional)
+            </label>
+            <Input
+              id="add-branch-phone"
+              type="tel"
+              inputMode="tel"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+            />
+          </div>
+
+          {error ? (
+            <p role="alert" className="text-sm font-semibold text-red-600">
+              {describeRequestError(error)}
+            </p>
+          ) : null}
+
+          <DialogFooter className="mt-4 gap-2 sm:justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={pending}
+              onClick={() => onOpenChange(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="forest"
+              size="sm"
+              disabled={!trimmed || pending}
+            >
+              {pending ? (
+                <LoaderCircle className="animate-spin" aria-hidden="true" />
+              ) : null}
+              Add branch
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

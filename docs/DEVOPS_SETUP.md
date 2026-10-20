@@ -138,7 +138,7 @@ runs this once for each checkout:
 4. Validate compose: `docker compose -f docker-compose.yml -f docker-compose.prod.yml config`.
 5. Deploy: `make deploy`.
 6. Configure Host Nginx site (e.g. `/etc/nginx/sites-available/shikaly-web`) proxying to `http://127.0.0.1:3001` and reload Nginx.
-7. Cloudflare DNS record pointing to VM IP (initially DNS only), issue SSL with `sudo certbot --nginx -d web.shikaly.com`, then enable Cloudflare Full (strict) proxying.
+7. Cloudflare DNS record pointing to VM IP (initially DNS only), issue SSL with `sudo certbot --nginx -d shikaly.app`, then enable Cloudflare Full (strict) proxying.
 8. Reuse existing deployment SSH key: Add GitHub Actions secrets on this repo (`SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY`, `DEV_APP_PATH`, `DEV_APP_URL`).
 
 ## 9. Development deployment process
