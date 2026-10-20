@@ -1227,7 +1227,7 @@ function PosSellScreen() {
                   sending={sendReceipt.isPending}
                   sentMessage={sentMessage}
                   canSendFromShikaly={online && !completed.pendingSync}
-                  channels={receiptChannels.data ?? ["whatsapp"]}
+                  channels={receiptChannels.data ?? []}
                 />
               }
             />

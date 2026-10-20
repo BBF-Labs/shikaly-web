@@ -353,7 +353,7 @@ export interface IPosReturnResult {
   created_at: string;
 }
 
-export type TReceiptChannel = "sms" | "whatsapp" | "email";
+export type TReceiptChannel = "sms" | "email";
 
 /** `POST /v1/documents/receipts/{receipt}/send`. */
 export interface IReceiptSendRequest {

@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  LoaderCircle,
-  Mail,
-  MessageCircle,
-  MessageSquareText,
-  Send,
-} from "lucide-react";
+import { LoaderCircle, Mail, MessageSquareText, Send } from "lucide-react";
 import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -26,11 +20,6 @@ const CHANNEL_META: Record<
 > = {
   email: { label: "Email", icon: Mail, placeholder: "customer@example.com" },
   sms: { label: "SMS", icon: MessageSquareText, placeholder: "024 123 4567" },
-  whatsapp: {
-    label: "WhatsApp",
-    icon: MessageCircle,
-    placeholder: "024 123 4567",
-  },
 };
 
 export interface ReceiptSendPopoverProps {

@@ -14,13 +14,7 @@ import {
   useSendReceiptMutation,
 } from "@/hooks/use-pos-sell";
 import type { TReceiptChannel } from "@/interface";
-import {
-  describeRequestError,
-  downloadReceiptBlob,
-  normalizePhone,
-  ROUTES,
-  whatsAppLink,
-} from "@/lib";
+import { describeRequestError, downloadReceiptBlob, ROUTES } from "@/lib";
 import { formatReferenceCode } from "@/lib/utils";
 
 export default function SalesPage() {
@@ -106,21 +100,11 @@ function SalesPageContent() {
     recipient: string,
   ): Promise<boolean> => {
     try {
-      const result = await sendReceiptMutation.mutateAsync({
+      await sendReceiptMutation.mutateAsync({
         receipt: sale.id,
         channel,
         recipient,
       });
-      if (channel === "whatsapp" && result.download_url) {
-        window.open(
-          whatsAppLink(
-            normalizePhone(recipient),
-            `Your receipt ${sale.receiptNumber}: ${result.download_url}`,
-          ),
-          "_blank",
-          "noopener,noreferrer",
-        );
-      }
       toast.success(
         `Receipt ${sale.receiptNumber} sent by ${channel === "sms" ? "SMS" : channel}`,
       );
