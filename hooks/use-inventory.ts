@@ -80,10 +80,11 @@ export function useTransferStockMutation() {
 }
 
 /** Lists all stock locations (branch stores, standalone warehouses, quarantine). */
-export function useStockLocationsQuery(params: { branch_id?: string; active_only?: boolean } = {}) {
+export function useStockLocationsQuery(params: { branch_id?: string; active_only?: boolean } = {}, enabled = true) {
   return useQuery({
     queryKey: queryKeys.inventory.locations(params),
     queryFn: () => getStockLocationsRequest(params),
+    enabled,
   });
 }
 

@@ -51,9 +51,12 @@ import {
   printReceipt,
   ROUTES,
   setItem,
+  type IPlanLimitGuard,
   type IReceiptPrinter,
 } from "@/lib";
 import { cn, formatDateTime } from "@/lib/utils";
+
+import { PlanLimitNote } from "./plan-limit-note";
 
 export interface DevicesViewProps {
   businessName: string;
@@ -65,6 +68,8 @@ export interface DevicesViewProps {
   isRevokingDevice?: boolean;
   onUnpairThisBrowser: () => void;
   onOpenTill: () => void;
+  planLimit?: IPlanLimitGuard | null;
+  onPlanLimitReached?: () => void;
 }
 
 export type TPaperWidth = "80mm" | "58mm";
@@ -103,6 +108,8 @@ export function DevicesView({
   isRevokingDevice = false,
   onUnpairThisBrowser,
   onOpenTill,
+  planLimit,
+  onPlanLimitReached,
 }: DevicesViewProps) {
   const [printers, setPrinters] = useState<IConfiguredPrinter[]>(() => {
     const saved = getItem<IConfiguredPrinter[]>("shikaly_printers");
@@ -401,14 +408,27 @@ export function DevicesView({
             Connect printer
           </Button>
 
-          <ButtonLink
-            href={ROUTES.DEVICE_PAIR}
-            variant="forest"
-            size="sm"
-            icon={<Laptop className="size-3.5" aria-hidden="true" />}
-          >
-            Pair till
-          </ButtonLink>
+          <PlanLimitNote guard={planLimit} />
+          {planLimit?.reached && onPlanLimitReached ? (
+            <Button
+              type="button"
+              variant="forest"
+              size="sm"
+              onClick={onPlanLimitReached}
+              icon={<Laptop className="size-3.5" aria-hidden="true" />}
+            >
+              Pair till
+            </Button>
+          ) : (
+            <ButtonLink
+              href={ROUTES.DEVICE_PAIR}
+              variant="forest"
+              size="sm"
+              icon={<Laptop className="size-3.5" aria-hidden="true" />}
+            >
+              Pair till
+            </ButtonLink>
+          )}
         </div>
       </header>
 

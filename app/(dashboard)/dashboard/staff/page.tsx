@@ -11,6 +11,7 @@ import {
   useStaffListQuery,
   useUpdateStaffMutation,
 } from "@/hooks/use-staff";
+import { usePlanLimitGuard } from "@/hooks/use-plan-limits";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { IStaffMember, IUpdateStaffRequest } from "@/interface";
 import { describeRequestError, useScopeStore } from "@/lib";
@@ -25,6 +26,7 @@ export default function StaffPage() {
   const branchesQuery = useBranchesQuery(businessId);
   const staffQuery = useStaffListQuery(businessId || undefined);
 
+  const staffLimit = usePlanLimitGuard("staff");
   const inviteMutation = useInviteStaffMutation();
   const updateMutation = useUpdateStaffMutation();
   const setPinMutation = useSetStaffPinMutation();
@@ -109,6 +111,8 @@ export default function StaffPage() {
       invitations={staffQuery.data?.invitations}
       branches={branchesQuery.data ?? []}
       isLoading={staffQuery.isLoading}
+      planLimit={staffLimit.guard}
+      onPlanLimitReached={staffLimit.showLimitDialog}
       onInviteStaff={handleInviteStaff}
       onUpdateStaff={handleUpdateStaff}
       onSetPin={handleSetPin}

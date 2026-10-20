@@ -14,10 +14,11 @@ import {
 } from "@/services/staff.service";
 
 /** Reads the staff roster and pending invitations for the business. */
-export function useStaffListQuery(businessId?: string) {
+export function useStaffListQuery(businessId?: string, enabled = true) {
   return useQuery({
     queryKey: queryKeys.staff.list(businessId),
     queryFn: () => getStaffListRequest(),
+    enabled,
   });
 }
 

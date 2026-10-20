@@ -16,6 +16,11 @@ every later edit, since Next never overrides a variable already in the process e
 it in `docker-compose.prod.yml`, and `NEXT_PUBLIC_*` are build args compiled into the image — a
 change needs `make deploy` (rebuild), and `up-prod` force-recreates so a restart re-reads `.env`.
 
+## Lockfile
+
+`package-lock.json` is the only lockfile (CI and the Dockerfile run `npm ci`); never commit
+`pnpm-lock.yaml` or `yarn.lock`. After changing `package.json` run `npm install --package-lock-only`.
+
 ## Checks
 
 | Command (`make` / npm) | Run it |
@@ -71,7 +76,8 @@ It can't see a missing `per_page` or a response that doesn't match its schema �
 `, so on a
 Windows checkout with CRLF line endings it reports every group as "not synced (no `<api:types>`
 markers)" and writes nothing — and `--check` passes vacuously. Convert the interface file to LF
-(`sed -i 's/$//' interface/<group>.interface.ts`) before running it; git normalizes it back on
+(`sed -i 's/
+$//' interface/<group>.interface.ts`) before running it; git normalizes it back on
 commit. Every opening marker also needs its closing `// </api:types>` (`payments.interface.ts` once
 lacked it and was silently never regenerated, leaving stale query params behind).
 

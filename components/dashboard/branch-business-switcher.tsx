@@ -27,6 +27,8 @@ export interface BranchBusinessSwitcherProps {
   /** Whether the user's role is pinned to a single branch */
   isBranchBound?: boolean;
   onAddBranch?: () => void;
+  /** The plan's branch limit is reached; the add action opens the limit dialog instead. */
+  branchLimitReached?: boolean;
   align?: "start" | "end" | "center";
   variant?: "header" | "sidebar";
   className?: string;
@@ -46,6 +48,7 @@ export function BranchBusinessSwitcher({
   allowAll,
   isBranchBound = false,
   onAddBranch,
+  branchLimitReached = false,
   align = "start",
   variant = "header",
   className,
@@ -221,7 +224,7 @@ export function BranchBusinessSwitcher({
                   }}
                   className="menu-i muted flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-left text-[0.86rem] text-[#6b7570] transition-colors hover:bg-[#f1eee8]"
                 >
-                  ＋ Add branch
+                  ＋ Add branch{branchLimitReached ? " · plan limit reached" : ""}
                 </button>
               )}
             </div>

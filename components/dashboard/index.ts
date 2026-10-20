@@ -106,5 +106,7 @@ export type { DocumentsViewProps } from "./documents-view";
 
 export { BillingPanel } from "./billing-panel";
 export type { BillingPanelProps, BillingUsage } from "./billing-panel";
+export { PlanLimitNote } from "./plan-limit-note";
+export type { PlanLimitNoteProps } from "./plan-limit-note";
 export { PlanLimitDialog } from "./plan-limit-dialog";
 export type { PlanLimitDialogProps } from "./plan-limit-dialog";
