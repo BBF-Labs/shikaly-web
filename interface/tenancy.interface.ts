@@ -18,6 +18,7 @@ export interface IBusinessMembership {
   name: string;
   business_code: string | null;
   category: string | null;
+  capabilities?: string[];
   country_code: string | null;
   currency: string | null;
   role: TMembershipRole;
@@ -48,7 +49,7 @@ export interface IStoreSetupRequest {
   region?: string | null;
   staff_size?: string | null;
   tax_pricing_mode?: "exclusive" | "inclusive";
-  payment_collection_mode?: "manual" | "integrated";
+  payment_collection_mode?: "manual_only" | "integrated";
   payment_provider?: string | null;
   vat_registered?: boolean;
   vat_number?: string | null;
@@ -63,8 +64,15 @@ export interface IStoreSetupRequest {
   };
 }
 
+export interface IChecklistTask {
+  id: string;
+  title: string;
+  description: string;
+}
+
 export interface IChecklistResponse {
   business_id: string;
+  tasks?: IChecklistTask[];
   branch_id: string | null;
   completed_tasks: string[];
   view_mode: "auto" | "fresh" | "active";

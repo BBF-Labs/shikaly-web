@@ -54,9 +54,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ROUTES, formatDayISO, normalizeCategoryName } from "@/lib";
-import { cn, formatGHS } from "@/lib/utils";
+import { ROUTES, formatDayISO, normalizeCategoryName, majorToMinor } from "@/lib";
+import { cn } from "@/lib/utils";
 import { CategoryCombobox } from "./category-combobox";
+import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export type TInventoryTab = "items" | "batches" | "count";
 
@@ -129,6 +131,9 @@ export function InventoryView({
   onAdjustStock,
   onSubmitCount,
 }: InventoryViewProps) {
+  const { currency, exponent, format: formatPrice } = useBusinessCurrency();
+  const { has } = useBusinessCapabilities();
+  const tracksBatchExpiry = has("batch_expiry");
   const [activeTab, setActiveTab] = useState<TInventoryTab>(initialTab);
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -213,10 +218,10 @@ export function InventoryView({
   useEffect(() => {
     if (typeof window === "undefined") return;
     const h = window.location.hash.replace("#", "");
-    if (h === "batches" || h === "count" || h === "items") {
+    if ((h === "batches" && tracksBatchExpiry) || h === "count" || h === "items") {
       setActiveTab(h);
     }
-  }, []);
+  }, [tracksBatchExpiry]);
 
   const existingCategoryList = useMemo(() => {
     const list: Array<{ id?: string; name: string; slug?: string }> = [];
@@ -337,10 +342,10 @@ export function InventoryView({
       auto_generate_barcode: newProductAutoBarcode,
       category_name: normalizedCategory || undefined,
       category_id: newProductCategoryId || undefined,
-      retail_price_minor: Math.round(priceNum * 100),
-      cost_price_minor: costPriceNum !== undefined ? Math.round(costPriceNum * 100) : undefined,
+      retail_price_minor: majorToMinor(priceNum, exponent),
+      cost_price_minor: costPriceNum !== undefined ? majorToMinor(costPriceNum, exponent) : undefined,
       low_stock_threshold: parseInt(newProductThreshold, 10) || 10,
-      tracks_batches: newProductTracksBatches,
+      tracks_batches: tracksBatchExpiry ? newProductTracksBatches : undefined,
     };
     try {
       await onAddProduct?.(payload);
@@ -364,11 +369,11 @@ export function InventoryView({
       toast.error("Please select a product");
       return;
     }
-    if (!receiveBatchNo.trim()) {
+    if (tracksBatchExpiry && !receiveBatchNo.trim()) {
       toast.error("Please enter a batch number");
       return;
     }
-    if (!receiveExpiresOn) {
+    if (tracksBatchExpiry && !receiveExpiresOn) {
       toast.error("Please select an expiry date");
       return;
     }
@@ -382,8 +387,8 @@ export function InventoryView({
     const payload: IReceiveBatchRequest = {
       branch_id: "",
       product_id: pid,
-      batch_no: receiveBatchNo.trim(),
-      expires_on: receiveExpiresOn,
+      batch_no: tracksBatchExpiry ? receiveBatchNo.trim() : null,
+      expires_on: tracksBatchExpiry ? receiveExpiresOn : null,
       quantity: qty,
       cost_price: costNum,
       note: noteText,
@@ -480,7 +485,7 @@ export function InventoryView({
         sortable: true,
         cell: ({ row }) => (
           <span className="font-mono font-medium text-charcoal dark:text-foreground">
-            {formatGHS(row.priceMinor)}
+            {formatPrice(row.priceMinor)}
           </span>
         ),
       },
@@ -643,7 +648,9 @@ export function InventoryView({
             Inventory Catalogue
           </h1>
           <p className="mt-1 text-sm text-stone dark:text-muted-foreground">
-            Monitor real-time inventory on hand, reorder thresholds, and FEFO batch expirations.
+            {tracksBatchExpiry
+              ? "Monitor real-time inventory on hand, reorder thresholds, and batch expirations."
+              : "Monitor real-time inventory on hand and reorder thresholds."}
           </p>
         </div>
 
@@ -754,15 +761,17 @@ export function InventoryView({
             >
               Items
             </Button>
-            <Button
-              type="button"
-              variant={activeTab === "batches" ? "forest" : "ghost"}
-              size="sm"
-              className="h-8 rounded-[8px] px-3.5 text-xs font-semibold"
-              onClick={() => setActiveTab("batches")}
-            >
-              Batches &amp; Expiry
-            </Button>
+            {tracksBatchExpiry && (
+              <Button
+                type="button"
+                variant={activeTab === "batches" ? "forest" : "ghost"}
+                size="sm"
+                className="h-8 rounded-[8px] px-3.5 text-xs font-semibold"
+                onClick={() => setActiveTab("batches")}
+              >
+                Batches &amp; Expiry
+              </Button>
+            )}
             <Button
               type="button"
               variant={activeTab === "count" ? "forest" : "ghost"}
@@ -825,7 +834,7 @@ export function InventoryView({
       )}
 
       {/* TAB 2: BATCHES & EXPIRY (Reusable DataTable with Pagination) */}
-      {activeTab === "batches" && (
+      {activeTab === "batches" && tracksBatchExpiry && (
         <DataTable
           columns={batchColumns}
           data={filteredBatches}
@@ -880,7 +889,7 @@ export function InventoryView({
                     <SelectItem value="count">Physical count reconciliation</SelectItem>
                     <SelectItem value="adjustment">Discrepancy / General adjustment</SelectItem>
                     <SelectItem value="damage">Damaged or broken stock</SelectItem>
-                    <SelectItem value="expiry">Expired batch disposal</SelectItem>
+                    {tracksBatchExpiry && <SelectItem value="expiry">Expired batch disposal</SelectItem>}
                     <SelectItem value="receipt">Stock receipt / Restock</SelectItem>
                     <SelectItem value="return">Customer return</SelectItem>
                   </SelectContent>
@@ -984,7 +993,7 @@ export function InventoryView({
           <DialogHeader>
             <DialogTitle>Add New Product</DialogTitle>
             <DialogDescription>
-              Register a retail product or pharmaceutical SKU in your catalog with prices and barcodes.
+              Register a product in your catalog with prices and barcodes.
             </DialogDescription>
           </DialogHeader>
 
@@ -1062,12 +1071,12 @@ export function InventoryView({
               )}
 
               <div>
-                <label htmlFor="inv-add-price" className="text-foreground">Retail Selling Price (GHS) *</label>
+                <label htmlFor="inv-add-price" className="text-foreground">Retail Selling Price{currency ? ` (${currency})` : ""} *</label>
                 <Input
                   id="inv-add-price"
                   size="sm"
                   type="number"
-                  step="0.01"
+                  step={exponent === 0 ? "1" : `0.${"0".repeat(exponent - 1)}1`}
                   min="0"
                   required
                   placeholder="0.00"
@@ -1078,12 +1087,12 @@ export function InventoryView({
               </div>
 
               <div>
-                <label htmlFor="inv-add-cost" className="text-foreground">Cost / Purchase Price (GHS)</label>
+                <label htmlFor="inv-add-cost" className="text-foreground">Cost / Purchase Price{currency ? ` (${currency})` : ""}</label>
                 <Input
                   id="inv-add-cost"
                   size="sm"
                   type="number"
-                  step="0.01"
+                  step={exponent === 0 ? "1" : `0.${"0".repeat(exponent - 1)}1`}
                   min="0"
                   placeholder="0.00"
                   className="mt-1 font-mono"
@@ -1106,16 +1115,18 @@ export function InventoryView({
                 />
               </div>
 
-              <div className="flex items-center gap-2 pt-6">
-                <Checkbox
-                  id="inv-add-batches"
-                  checked={newProductTracksBatches}
-                  onChange={(e) => setNewProductTracksBatches(e.target.checked)}
-                />
-                <label htmlFor="inv-add-batches" className="text-xs font-medium cursor-pointer">
-                  Track batch numbers & expiries
-                </label>
-              </div>
+              {tracksBatchExpiry && (
+                <div className="flex items-center gap-2 pt-6">
+                  <Checkbox
+                    id="inv-add-batches"
+                    checked={newProductTracksBatches}
+                    onChange={(e) => setNewProductTracksBatches(e.target.checked)}
+                  />
+                  <label htmlFor="inv-add-batches" className="text-xs font-medium cursor-pointer">
+                    Track batch numbers & expiries
+                  </label>
+                </div>
+              )}
             </div>
 
             <DialogFooter className="mt-4">
@@ -1154,7 +1165,9 @@ export function InventoryView({
           <DialogHeader>
             <DialogTitle>Receive Stock Delivery</DialogTitle>
             <DialogDescription>
-              Record incoming wholesale stock intake with batch numbers and expiry tracking.
+              {tracksBatchExpiry
+                ? "Record incoming stock with batch numbers and expiry tracking."
+                : "Record incoming stock from a supplier."}
             </DialogDescription>
           </DialogHeader>
 
@@ -1192,34 +1205,38 @@ export function InventoryView({
                 })()}
               </div>
 
-              <div>
-                <label htmlFor="inv-recv-batch" className="text-foreground">Batch Number *</label>
-                <Input
-                  id="inv-recv-batch"
-                  size="sm"
-                  type="text"
-                  required
-                  placeholder="e.g. BAT-2026-001"
-                  className="mt-1 font-mono uppercase"
-                  value={receiveBatchNo}
-                  onChange={(e) => setReceiveBatchNo(e.target.value)}
-                />
-              </div>
+              {tracksBatchExpiry && (
+                <>
+                <div>
+                  <label htmlFor="inv-recv-batch" className="text-foreground">Batch Number *</label>
+                  <Input
+                    id="inv-recv-batch"
+                    size="sm"
+                    type="text"
+                    required
+                    placeholder="e.g. BAT-2026-001"
+                    className="mt-1 font-mono uppercase"
+                    value={receiveBatchNo}
+                    onChange={(e) => setReceiveBatchNo(e.target.value)}
+                  />
+                </div>
 
-              <div>
-                <label htmlFor="inv-recv-expiry" className="text-foreground">Expiry Date *</label>
-                <DatePicker
-                  id="inv-recv-expiry"
-                  mode="single"
-                  size="sm"
-                  presets={false}
-                  minDate={todayISO}
-                  className="mt-1 w-full"
-                  placeholder="Pick an expiry date"
-                  value={receiveExpiresOn || undefined}
-                  onChange={(value) => setReceiveExpiresOn(typeof value === "string" ? value : "")}
-                />
-              </div>
+                <div>
+                  <label htmlFor="inv-recv-expiry" className="text-foreground">Expiry Date *</label>
+                  <DatePicker
+                    id="inv-recv-expiry"
+                    mode="single"
+                    size="sm"
+                    presets={false}
+                    minDate={todayISO}
+                    className="mt-1 w-full"
+                    placeholder="Pick an expiry date"
+                    value={receiveExpiresOn || undefined}
+                    onChange={(value) => setReceiveExpiresOn(typeof value === "string" ? value : "")}
+                  />
+                </div>
+                </>
+              )}
 
               <div>
                 <label htmlFor="inv-recv-qty" className="text-foreground">Quantity Received *</label>
@@ -1237,12 +1254,12 @@ export function InventoryView({
               </div>
 
               <div>
-                <label htmlFor="inv-recv-cost" className="text-foreground">Unit Cost Price (GHS)</label>
+                <label htmlFor="inv-recv-cost" className="text-foreground">Unit Cost Price{currency ? ` (${currency})` : ""}</label>
                 <Input
                   id="inv-recv-cost"
                   size="sm"
                   type="number"
-                  step="0.01"
+                  step={exponent === 0 ? "1" : `0.${"0".repeat(exponent - 1)}1`}
                   min="0"
                   placeholder="0.00"
                   className="mt-1 font-mono"
@@ -1257,7 +1274,7 @@ export function InventoryView({
                   id="inv-recv-supplier"
                   size="sm"
                   type="text"
-                  placeholder="e.g. Ernest Chemist Wholesale"
+                  placeholder="e.g. Accra Wholesale Ltd"
                   className="mt-1"
                   value={receiveSupplier}
                   onChange={(e) => setReceiveSupplier(e.target.value)}
@@ -1384,7 +1401,7 @@ export function InventoryView({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="damage">Damaged or broken stock</SelectItem>
-                    <SelectItem value="expiry">Expired batch disposal</SelectItem>
+                    {tracksBatchExpiry && <SelectItem value="expiry">Expired batch disposal</SelectItem>}
                     <SelectItem value="count">Physical count reconciliation</SelectItem>
                     <SelectItem value="adjustment">Discrepancy / General adjustment</SelectItem>
                     <SelectItem value="receipt">Stock receipt / Restock</SelectItem>

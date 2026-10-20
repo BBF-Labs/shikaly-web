@@ -1,12 +1,15 @@
 import type {
   IApiEnvelope,
-  IBusinessCategory,
+  IBusinessType,
   ICountry,
   ICountryRegions,
   ICurrency,
   IGeoDetection,
   IPaymentMode,
   IPaymentProviderRef,
+  IReferenceOption,
+  ITaxCode,
+  IUnit,
 } from "@/interface";
 import { REFERENCE_ENDPOINTS, unwrapArray } from "@/lib";
 import Axios from "@/utils/axios";
@@ -33,9 +36,35 @@ export async function detectGeoRequest(): Promise<IGeoDetection> {
   return res.data.data;
 }
 
-export async function getCategoriesRequest(): Promise<IBusinessCategory[]> {
-  const res = await Axios.get<IApiEnvelope<IBusinessCategory[]>>(REFERENCE_ENDPOINTS.categories);
-  return unwrapArray<IBusinessCategory>(res.data);
+export async function getBusinessTypesRequest(): Promise<IBusinessType[]> {
+  const res = await Axios.get<IApiEnvelope<IBusinessType[]>>(REFERENCE_ENDPOINTS.businessTypes);
+  return unwrapArray<IBusinessType>(res.data);
+}
+
+export async function getUnitsRequest(): Promise<IUnit[]> {
+  const res = await Axios.get<IApiEnvelope<IUnit[]>>(REFERENCE_ENDPOINTS.units);
+  return unwrapArray<IUnit>(res.data);
+}
+
+export async function getTaxCodesRequest(country?: string): Promise<ITaxCode[]> {
+  const res = await Axios.get<IApiEnvelope<ITaxCode[]>>(REFERENCE_ENDPOINTS.taxCodes, {
+    params: country ? { country } : undefined,
+  });
+  return unwrapArray<ITaxCode>(res.data);
+}
+
+export async function getBanksRequest(country?: string): Promise<IReferenceOption[]> {
+  const res = await Axios.get<IApiEnvelope<IReferenceOption[]>>(REFERENCE_ENDPOINTS.banks, {
+    params: country ? { country } : undefined,
+  });
+  return unwrapArray<IReferenceOption>(res.data);
+}
+
+export async function getMobileMoneyNetworksRequest(country?: string): Promise<IReferenceOption[]> {
+  const res = await Axios.get<IApiEnvelope<IReferenceOption[]>>(REFERENCE_ENDPOINTS.mobileMoneyNetworks, {
+    params: country ? { country } : undefined,
+  });
+  return unwrapArray<IReferenceOption>(res.data);
 }
 
 export async function getPaymentModesRequest(): Promise<IPaymentMode[]> {

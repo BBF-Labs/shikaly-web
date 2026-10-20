@@ -13,6 +13,7 @@ import {
   usePostJournalMutation,
   useTrialBalanceQuery,
 } from "@/hooks/use-ledger";
+import { useCurrenciesQuery } from "@/hooks/use-reference";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import type {
   IClosePeriodRequest,
@@ -24,11 +25,13 @@ import { describeRequestError, formatDayISO, useScopeStore } from "@/lib";
 export default function LedgerPage() {
   const businessId = useScopeStore((state) => state.businessId);
   const businesses = useBusinessesQuery();
+  const currencies = useCurrenciesQuery();
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const role = membership?.role ?? "owner";
-  const businessCurrency = membership?.currency ?? "GHS";
+  const businessCurrency = membership?.currency ?? "";
 
-  const [currency, setCurrency] = useState(businessCurrency);
+  const [chosenCurrency, setCurrency] = useState<string | null>(null);
+  const currency = chosenCurrency ?? businessCurrency;
   const [asOfDate, setAsOfDate] = useState<string>(() => formatDayISO(new Date()));
 
   const summaryQuery = useLedgerSummaryQuery({ currency, as_of_date: asOfDate });
@@ -91,6 +94,7 @@ export default function LedgerPage() {
       isLoading={isLoading}
       asOfDate={asOfDate}
       currency={currency}
+      currencies={currencies.data ?? []}
       onAsOfDateChange={setAsOfDate}
       onCurrencyChange={setCurrency}
       onCreateAccount={handleCreateAccount}

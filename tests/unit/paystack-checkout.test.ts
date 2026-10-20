@@ -53,6 +53,25 @@ test.describe("paystack-checkout", () => {
     expect(result).toBe("not_ready");
   });
 
+  test("launchPaystackPopup never invents a currency when none is given", async () => {
+    let capturedOptions: Record<string, unknown> | null = null;
+    (globalThis as unknown as { PaystackPop?: unknown }).PaystackPop = {
+      setup: (options: unknown) => {
+        capturedOptions = options as Record<string, unknown>;
+        return { openIframe: () => {} };
+      },
+    };
+
+    await launchPaystackPopup({
+      email: "owner@company.com",
+      amountMinor: 15000,
+      publicKey: "pk_test_mock_1234567890",
+      onSuccess: () => {},
+    });
+
+    expect((capturedOptions as Record<string, unknown> | null)?.currency).toBeUndefined();
+  });
+
   test("launchPaystackPopup configures setup and calls openIframe", async () => {
     let capturedOptions: Record<string, unknown> | null = null;
     let openIframeCalled = false;

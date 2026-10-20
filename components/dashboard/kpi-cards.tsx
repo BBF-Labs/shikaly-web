@@ -2,7 +2,8 @@ import { Clock, ShieldAlert } from "lucide-react";
 
 import { KpiCard } from "@/components/ui/kpi-card";
 import type { TMembershipRole } from "@/interface";
-import { cn, formatGHS } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export interface KpiCardsProps {
   revenueMinor: number;
@@ -33,6 +34,7 @@ export function KpiCards({
   reviewRequired = false,
   className,
 }: KpiCardsProps) {
+  const { format: formatPrice } = useBusinessCurrency();
   const isOwner = role === "owner" || role === "business_administrator";
 
   return (
@@ -40,7 +42,7 @@ export function KpiCards({
       {/* 1. Total revenue (Dark accent card with ring decoration) */}
       <KpiCard
         title="Total revenue"
-        value={formatGHS(revenueMinor)}
+        value={formatPrice(revenueMinor)}
         trendPct={revenueChangePct}
         trendLabel="vs previous"
         variant="forest"
@@ -57,7 +59,7 @@ export function KpiCards({
       {/* 3. Average basket */}
       <KpiCard
         title="Average basket"
-        value={formatGHS(averageBasketMinor)}
+        value={formatPrice(averageBasketMinor)}
         trendPct={basketChangePct}
         trendLabel="vs previous"
       />
@@ -66,7 +68,7 @@ export function KpiCards({
       {isOwner ? (
         <KpiCard
           title="Next Paystack payout"
-          value={formatGHS(nextPayoutMinor)}
+          value={formatPrice(nextPayoutMinor)}
           subtext={nextPayoutDate ?? (nextPayoutMinor > 0 ? "Automated overnight settlement" : "No payout scheduled")}
           icon={Clock}
         />

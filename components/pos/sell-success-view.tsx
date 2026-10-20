@@ -7,10 +7,11 @@ import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import type { IPosSale } from "@/interface";
 import { EASINGS } from "@/lib";
-import { cn, formatGHS } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 import { ReceiptPreview } from "./receipt-preview";
 import { SellKbd } from "./sell-shortcut-bar";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 const MS_PER_SECOND = 1000;
 
@@ -41,6 +42,7 @@ export function SellSuccessView({
   printerAlert,
   sharePanel,
 }: SellSuccessViewProps) {
+  const { format: formatPrice } = useBusinessCurrency();
   const reduceMotion = useReducedMotion();
   const newSaleRef = useRef<HTMLButtonElement>(null);
   const cash = sale.payments.find((payment) => payment.method === "cash");
@@ -89,7 +91,7 @@ export function SellSuccessView({
             </div>
             <div className="min-w-0 flex-1">
               <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight truncate">
-                {pendingSync ? "Saved on this till" : "Paid"} · {formatGHS(sale.total_minor)}
+                {pendingSync ? "Saved on this till" : "Paid"} · {formatPrice(sale.total_minor)}
               </h2>
               <p className="text-sm text-forest-muted">
                 Receipt {sale.receipt_number}
@@ -110,13 +112,13 @@ export function SellSuccessView({
               <div className="rounded-2xl bg-forest-raised p-4 sm:p-5 border border-white/10">
                 <dt className="text-xs font-semibold uppercase tracking-wider text-forest-muted">Cash received</dt>
                 <dd className="mt-1 font-display text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums">
-                  {formatGHS(cash.tendered_minor ?? cash.amount_minor)}
+                  {formatPrice(cash.tendered_minor ?? cash.amount_minor)}
                 </dd>
               </div>
               <div className="rounded-2xl bg-mint p-4 sm:p-5 text-mint-ink border border-mint-ink/20 shadow-[2px_2px_0_rgba(0,0,0,0.15)]">
                 <dt className="text-xs font-bold uppercase tracking-wider">Change due</dt>
                 <dd className="mt-1 font-display text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums">
-                  {formatGHS(sale.change_minor)}
+                  {formatPrice(sale.change_minor)}
                 </dd>
               </div>
             </dl>

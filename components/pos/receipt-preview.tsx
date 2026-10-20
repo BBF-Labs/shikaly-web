@@ -4,7 +4,8 @@ import { createPortal } from "react-dom";
 
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import type { IPosPayment, IPosSale } from "@/interface";
-import { cn, formatDateTime, formatGHS } from "@/lib/utils";
+import { cn, formatDateTime } from "@/lib/utils";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export const RECEIPT_PRINT_ID = "sell-receipt";
 export const RECEIPT_PRINT_ROOT_CLASS = "shk-receipt-print";
@@ -119,6 +120,7 @@ function ReceiptSlipContent({
   pendingSync?: boolean;
   forPrint?: boolean;
 }) {
+  const { format: formatPrice } = useBusinessCurrency();
   const dividerClass = forPrint
     ? "my-2 border-t border-dashed border-black"
     : "my-3 border-t border-dashed border-charcoal/40";
@@ -143,11 +145,11 @@ function ReceiptSlipContent({
           <li key={line.id}>
             <p className="font-semibold">{line.name}</p>
             <Row
-              label={`${line.quantity} × ${formatGHS(line.unit_price_minor)}`}
-              value={formatGHS(line.total_minor)}
+              label={`${line.quantity} × ${formatPrice(line.unit_price_minor)}`}
+              value={formatPrice(line.total_minor)}
             />
             {line.discount_minor > 0 && (
-              <Row label="  Discount" value={`−${formatGHS(line.discount_minor)}`} />
+              <Row label="  Discount" value={`−${formatPrice(line.discount_minor)}`} />
             )}
           </li>
         ))}
@@ -156,13 +158,13 @@ function ReceiptSlipContent({
       <div className={dividerClass} />
 
       <div className="flex flex-col gap-0.5">
-        <Row label="Subtotal" value={formatGHS(sale.subtotal_minor)} />
+        <Row label="Subtotal" value={formatPrice(sale.subtotal_minor)} />
         {sale.discount_minor > 0 && (
-          <Row label="Discounts" value={`−${formatGHS(sale.discount_minor)}`} />
+          <Row label="Discounts" value={`−${formatPrice(sale.discount_minor)}`} />
         )}
-        <Row label="TOTAL" value={formatGHS(sale.total_minor)} strong />
+        <Row label="TOTAL" value={formatPrice(sale.total_minor)} strong />
         {sale.tax_minor > 0 && (
-          <Row label="Incl. VAT & levies" value={formatGHS(sale.tax_minor)} />
+          <Row label="Incl. VAT & levies" value={formatPrice(sale.tax_minor)} />
         )}
       </div>
 
@@ -173,12 +175,12 @@ function ReceiptSlipContent({
           <div key={`${payment.method}-${index}`}>
             <Row
               label={paymentLabel(payment)}
-              value={formatGHS(payment.tendered_minor ?? payment.amount_minor)}
+              value={formatPrice(payment.tendered_minor ?? payment.amount_minor)}
             />
             {payment.reference && <Row label="  Ref" value={payment.reference} />}
           </div>
         ))}
-        {sale.change_minor > 0 && <Row label="Change" value={formatGHS(sale.change_minor)} strong />}
+        {sale.change_minor > 0 && <Row label="Change" value={formatPrice(sale.change_minor)} strong />}
       </div>
 
       {!!sale.overrides?.length && (

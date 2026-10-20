@@ -1,5 +1,5 @@
 import type { IPlanPrice, ISubscriptionPlan } from "@/interface";
-import { formatMinorCurrency } from "@/lib/utils";
+import { formatMoney } from "@/lib/money";
 
 export const FEATURE_LABELS: Record<string, string> = {
   catalogue: "Cloud product catalog",
@@ -226,7 +226,6 @@ export interface PlanPricingSummary {
 
 export function getPlanPrice(plan: ISubscriptionPlan, currency: string): IPlanPrice | undefined {
   return plan.prices.find((p) => p.currency.toUpperCase() === currency.toUpperCase())
-    ?? plan.prices.find((p) => p.currency === "GHS")
     ?? plan.prices[0];
 }
 
@@ -265,12 +264,12 @@ export function calculatePlanPricing(
     const annualSavingsMinor = fullAnnualMinor - annualTotalMinor;
 
     return {
-      display: formatMinorCurrency(discountedMonthlyMinor, price.currency),
-      originalDisplay: formatMinorCurrency(price.price_minor, price.currency),
+      display: formatMoney(discountedMonthlyMinor, price.currency),
+      originalDisplay: formatMoney(price.price_minor, price.currency),
       suffix: "/ mo",
-      billingSubtext: `Billed annually at ${formatMinorCurrency(annualTotalMinor, price.currency)}/yr`,
-      annualTotalDisplay: formatMinorCurrency(annualTotalMinor, price.currency),
-      savingsDisplay: `Save ${formatMinorCurrency(annualSavingsMinor, price.currency)}/yr (${discountPercent}% off)`,
+      billingSubtext: `Billed annually at ${formatMoney(annualTotalMinor, price.currency)}/yr`,
+      annualTotalDisplay: formatMoney(annualTotalMinor, price.currency),
+      savingsDisplay: `Save ${formatMoney(annualSavingsMinor, price.currency)}/yr (${discountPercent}% off)`,
       savingsMinor: annualSavingsMinor,
       discountPercent,
       isFree: false,
@@ -279,7 +278,7 @@ export function calculatePlanPricing(
   }
 
   return {
-    display: formatMinorCurrency(price.price_minor, price.currency),
+    display: formatMoney(price.price_minor, price.currency),
     suffix: "/ mo",
     billingSubtext: "Billed monthly · Cancel anytime",
     isFree: false,
@@ -298,3 +297,15 @@ export function formatPlanPrice(
     suffix: summary.suffix,
   };
 }
+
+/**
+ * Add-on list prices. The plan catalogue API doesn't serve add-ons yet, so these stay in cedis until it
+ * does; they are shown in their own currency rather than the business currency.
+ */
+export const ADD_ON_PRICE_CURRENCY = "GHS";
+export const ADD_ON_PRICES_MINOR = {
+  extraBranch: 25000,
+  extraTill: 10000,
+  warehouse: 12000,
+  whatsappBot: 45000,
+} as const;

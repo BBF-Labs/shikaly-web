@@ -32,6 +32,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
+import { formatMoney } from "@/lib";
 import { cn } from "@/lib/utils";
 
 export type TStaffTab = "staff" | "shifts";
@@ -548,7 +550,7 @@ export function StaffShiftsView({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="cashier">Cashier (POS till checkout & floats)</SelectItem>
-                      <SelectItem value="stock_clerk">Stock Clerk (Intake batches & inventory)</SelectItem>
+                      <SelectItem value="stock_clerk">Stock Clerk (Deliveries & inventory)</SelectItem>
                       <SelectItem value="manager">Manager (Shift audits & discounts)</SelectItem>
                       <SelectItem value="business_administrator">Business Administrator</SelectItem>
                     </SelectContent>
@@ -701,6 +703,7 @@ function StaffActivityModal({
   onClose: () => void;
   branches: Array<{ id: string; name: string }>;
 }) {
+  const { format: formatPrice } = useBusinessCurrency();
   const branchName = branches.find((b) => b.id === member.branch_id)?.name ?? "All branches";
 
   const isSummary = activities && !Array.isArray(activities) && "sales_count" in activities;
@@ -712,7 +715,7 @@ function StaffActivityModal({
         id: ord.id,
         staff_id: member.user_id,
         action: `Order ${ord.status}`,
-        details: `Amount: ${ord.currency} ${(ord.total_minor / 100).toFixed(2)}`,
+        details: `Amount: ${formatMoney(ord.total_minor, ord.currency)}`,
         occurred_at: ord.created_at,
       })) ?? [];
 
@@ -742,7 +745,7 @@ function StaffActivityModal({
             <div className="rounded-xl border-[1.5px] border-border/80 bg-background/50 p-2.5 text-center shadow-[2px_2px_0_var(--ink)]">
               <div className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">Sales</div>
               <div className="text-sm font-bold text-foreground mt-0.5">
-                {(summary.sales_total_minor / 100).toFixed(2)}
+                {formatPrice(summary.sales_total_minor)}
               </div>
               <div className="text-[10px] text-muted-foreground">{summary.sales_count} orders</div>
             </div>

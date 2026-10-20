@@ -16,7 +16,8 @@ import {
   denominationLabel,
   lineTotalMinor,
 } from "@/lib";
-import { cn, formatGHS } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 const NOTE_MAX_LENGTH = 500;
 
@@ -33,12 +34,8 @@ export interface CashCountFormProps {
   shiftLabel: string;
 }
 
-function denominationName(denomination: IDenomination): string {
-  const value =
-    denomination.value_minor >= 100
-      ? `${denomination.value_minor / 100} cedi`
-      : `${denomination.value_minor} pesewa`;
-  return `${value} ${denomination.kind}s`;
+function denominationName(denomination: IDenomination, label: string): string {
+  return `${label} ${denomination.kind}s`;
 }
 
 function CountRow({
@@ -52,8 +49,9 @@ function CountRow({
   disabled: boolean;
   onChange: (quantity: number) => void;
 }) {
+  const { currency, exponent, format: formatPrice } = useBusinessCurrency();
   const inputId = `count-${denomination.id}`;
-  const name = denominationName(denomination);
+  const name = denominationName(denomination, denominationLabel(denomination.value_minor, currency, exponent));
   const lineTotal = lineTotalMinor(denomination, quantity);
 
   return (
@@ -66,7 +64,7 @@ function CountRow({
             denomination.kind === "note" ? "bg-mint text-mint-ink" : "rounded-[8px] bg-ember-soft text-charcoal",
           )}
         >
-          {denominationLabel(denomination.value_minor)}
+          {denominationLabel(denomination.value_minor, currency, exponent)}
         </span>
         <span className="sr-only">{name}</span>
       </label>
@@ -114,7 +112,7 @@ function CountRow({
           lineTotal > 0 ? "font-semibold text-charcoal dark:text-foreground" : "text-stone/70 dark:text-muted-foreground",
         )}
       >
-        {formatGHS(lineTotal)}
+        {formatPrice(lineTotal)}
       </p>
     </li>
   );
@@ -133,6 +131,7 @@ function CountGroup({
   disabled: boolean;
   onQuantityChange: (denominationId: string, quantity: number) => void;
 }) {
+  const { format: formatPrice } = useBusinessCurrency();
   const denominations = GHS_DENOMINATIONS.filter((denomination) => denomination.kind === kind);
   const subtotal = denominations.reduce((sum, d) => sum + lineTotalMinor(d, count[d.id] ?? 0), 0);
   return (
@@ -141,7 +140,7 @@ function CountGroup({
         <h2 id={`count-${kind}-title`} className="font-display text-xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
           {title}
         </h2>
-        <p className="text-sm font-semibold tabular-nums text-stone dark:text-muted-foreground">{formatGHS(subtotal)}</p>
+        <p className="text-sm font-semibold tabular-nums text-stone dark:text-muted-foreground">{formatPrice(subtotal)}</p>
       </div>
       <ul className="divide-y divide-border">
         {denominations.map((denomination) => (
@@ -174,6 +173,7 @@ export function CashCountForm({
   error,
   shiftLabel,
 }: CashCountFormProps) {
+  const { format: formatPrice } = useBusinessCurrency();
   const [confirming, setConfirming] = useState(false);
   const locked = pending || confirming;
 
@@ -206,7 +206,7 @@ export function CashCountForm({
               disabled={locked}
               onChange={(event) => onNoteChange(event.target.value)}
               rows={3}
-              placeholder="Anything your manager should know, e.g. a torn GH₵ 20 note set aside."
+              placeholder="Anything your manager should know, e.g. a torn note set aside."
               className="mt-3 w-full resize-none rounded-[12px] border-[1.5px] border-border bg-paper p-3 text-sm text-charcoal dark:text-foreground outline-none placeholder:text-stone/70 focus:border-ink dark:bg-card dark:focus:border-foreground disabled:opacity-60"
             />
           </Card>
@@ -218,7 +218,7 @@ export function CashCountForm({
           <div aria-live="polite">
             <p className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">Counted so far</p>
             <p className="font-display text-[1.875rem] leading-tight font-extrabold tracking-tight tabular-nums text-charcoal dark:text-foreground">
-              {formatGHS(totalMinor)}
+              {formatPrice(totalMinor)}
             </p>
           </div>
           <Button
@@ -237,7 +237,7 @@ export function CashCountForm({
           open={confirming}
           onOpenChange={setConfirming}
           title="Submit cash count?"
-          description={`Submit ${formatGHS(totalMinor)} as your final counted cash? Once submitted, this count cannot be changed.`}
+          description={`Submit ${formatPrice(totalMinor)} as your final counted cash? Once submitted, this count cannot be changed.`}
           confirmLabel="Submit count"
           cancelLabel="Keep counting"
           isPending={pending}

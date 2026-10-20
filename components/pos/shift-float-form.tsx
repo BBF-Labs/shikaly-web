@@ -5,12 +5,14 @@ import { useEffect } from "react";
 
 import { Eyebrow, NoticeBanner } from "@/components/auth";
 import { Button } from "@/components/ui/button";
-import { CEDI_CODE, cediAmountFormatter, cn, formatGHS } from "@/lib/utils";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
+import { formatMoneyAmount } from "@/lib";
+import { cn } from "@/lib/utils";
 
 import { PinKeypad } from "./pin-keypad";
 
-/** The quick-add chips, in pesewas. */
-const QUICK_AMOUNTS_MINOR = [5000, 10000, 20000, 50000] as const;
+/** The quick-add chips, in whole units of the business currency. */
+const QUICK_AMOUNTS_MAJOR = [50, 100, 200, 500] as const;
 
 export interface ShiftFloatFormProps {
   cashierName: string;
@@ -19,9 +21,9 @@ export interface ShiftFloatFormProps {
   /** "14 Oct 2026" and "08:02", already formatted. */
   dateLabel: string;
   timeLabel: string;
-  /** The typed amount in cedis, as keyed ("150.5"). */
+  /** The typed amount in the business currency, as keyed ("150.5"). */
   entry: string;
-  /** The same amount in pesewas. */
+  /** The same amount in minor units. */
   amountMinor: number;
   /** A digit, ".", or "backspace". */
   onKey: (key: string) => void;
@@ -47,18 +49,19 @@ function FactRow({ icon, label, value }: { icon: React.ReactNode; label: string;
 }
 
 /** The amount as it's being keyed: "150.5" shows as "150.50" while the cashier is still typing. */
-function displayAmount(entry: string, amountMinor: number): string {
-  if (entry === "") return cediAmountFormatter.format(0);
+function displayAmount(entry: string, amountMinor: number, currency: string | null, exponent: number): string {
+  if (entry === "") return formatMoneyAmount(0, currency, exponent);
   if (entry.includes(".")) {
     const [whole, decimals = ""] = entry.split(".");
-    return `${cediAmountFormatter.format(Number(whole || "0")).split(".")[0]}.${decimals.padEnd(2, "0")}`;
+    const wholeText = formatMoneyAmount(Number(whole || "0") * 10 ** exponent, currency, exponent).split(".")[0];
+    return `${wholeText}.${decimals.padEnd(exponent, "0")}`;
   }
-  return cediAmountFormatter.format(amountMinor / 100);
+  return formatMoneyAmount(amountMinor, currency, exponent);
 }
 
 /**
  * C2: the cashier counts the cash already in the drawer and keys it in, with a big keypad and
- * quick GH₵ 50/100/200/500 chips, then opens the shift.
+ * quick-add chips, then opens the shift.
  */
 export function ShiftFloatForm({
   cashierName,
@@ -75,6 +78,8 @@ export function ShiftFloatForm({
   pending,
   error,
 }: ShiftFloatFormProps) {
+  const { currency, exponent, format } = useBusinessCurrency();
+
   useEffect(() => {
     if (pending) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -125,28 +130,31 @@ export function ShiftFloatForm({
             aria-live="polite"
             className="flex items-baseline gap-2 font-display font-extrabold tracking-tight tabular-nums"
           >
-            <span className="text-lg text-stone">{CEDI_CODE}</span>
+            <span className="text-lg text-stone">{currency ?? ""}</span>
             <span className={cn("text-3xl sm:text-4xl leading-none font-extrabold", entry === "" && "text-charcoal/30")}>
-              {displayAmount(entry, amountMinor)}
+              {displayAmount(entry, amountMinor, currency, exponent)}
             </span>
           </output>
         </div>
 
         <div className="grid grid-cols-4 gap-2" role="group" aria-label="Add an amount">
-          {QUICK_AMOUNTS_MINOR.map((amount) => (
+          {QUICK_AMOUNTS_MAJOR.map((major) => {
+            const amount = major * 10 ** exponent;
+            return (
             <Button
-              key={amount}
+              key={major}
               type="button"
               variant="soft"
               disabled={pending}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => onAdd(amount)}
-              aria-label={`Add ${formatGHS(amount)}`}
+              aria-label={`Add ${format(amount)}`}
               className="h-11 sm:h-12 rounded-[12px] px-2 text-sm sm:text-base font-bold border border-mint-ink/20 shadow-xs"
             >
-              + {CEDI_CODE} {amount / 100}
+              + {format(amount)}
             </Button>
-          ))}
+            );
+          })}
         </div>
 
         <PinKeypad
@@ -168,7 +176,7 @@ export function ShiftFloatForm({
           >
             Clear amount
           </Button>
-          <span className="text-xs sm:text-sm text-stone">No cash in drawer? Open with {formatGHS(0)}.</span>
+          <span className="text-xs sm:text-sm text-stone">No cash in drawer? Open with {format(0)}.</span>
         </div>
 
         {error && <NoticeBanner live>{error}</NoticeBanner>}
@@ -181,7 +189,7 @@ export function ShiftFloatForm({
           onClick={onSubmit}
           arrow
         >
-          Open shift with {formatGHS(amountMinor)}
+          Open shift with {format(amountMinor)}
         </Button>
       </section>
     </div>

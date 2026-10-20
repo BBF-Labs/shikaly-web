@@ -144,7 +144,7 @@ export default function InventoryPage() {
         ...data,
         branch_id: branchToUse,
       });
-      toast.success(`Batch ${data.batch_no} received into stock successfully`);
+      toast.success(data.batch_no ? `Batch ${data.batch_no} received into stock successfully` : "Stock received successfully");
       void batchesQuery.refetch();
       void stockQuery.refetch();
       void productsQuery.refetch();

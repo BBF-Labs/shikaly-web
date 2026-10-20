@@ -16,8 +16,8 @@ export interface StoreSetupPaymentStepProps {
   vatRegistered: boolean;
   onVatRegisteredChange: (val: boolean) => void;
   currentStatutoryTax: string;
-  paymentCollectionMode: "manual" | "integrated";
-  onPaymentCollectionModeChange: (mode: "manual" | "integrated") => void;
+  paymentCollectionMode: "manual_only" | "integrated";
+  onPaymentCollectionModeChange: (mode: "manual_only" | "integrated") => void;
   paymentProvider: string;
   onPaymentProviderChange: (provider: string) => void;
   paymentModes?: IPaymentMode[];
@@ -37,36 +37,14 @@ export function StoreSetupPaymentStep({
   paymentModes,
   paymentProviders,
 }: StoreSetupPaymentStepProps) {
-  const defaultModes = [
-    {
-      id: "manual",
-      title: "Manual payments",
-      desc: "Cash & personal till MoMo",
-      badge: "Ready now",
-      fee: "0% Shikaly fee",
-      icon: Banknote,
-    },
-    {
-      id: "integrated",
-      title: "Automated gateway",
-      desc: "Cards, USSD prompt & sweeps",
-      badge: "GH₵5 / settlement",
-      fee: "From 1.25%",
-      icon: Zap,
-    },
-  ];
-
-  const modesList =
-    paymentModes && paymentModes.length > 0
-      ? paymentModes.map((mode) => ({
-          id: mode.id,
-          title: mode.title,
-          desc: mode.desc,
-          badge: mode.badge,
-          fee: mode.fee,
-          icon: mode.id === "manual" ? Banknote : Zap,
-        }))
-      : defaultModes;
+  const modesList = (paymentModes ?? []).map((mode) => ({
+    id: (mode.id === "integrated" ? "integrated" : "manual_only") as "manual_only" | "integrated",
+    title: mode.title,
+    desc: mode.desc,
+    badge: mode.badge,
+    fee: mode.fee,
+    icon: mode.id === "integrated" ? Zap : Banknote,
+  }));
 
   return (
     <section>
@@ -152,7 +130,7 @@ export function StoreSetupPaymentStep({
               role="radio"
               aria-checked={isSelected}
               variant={isSelected ? "dark" : "outline"}
-              onClick={() => onPaymentCollectionModeChange(mode.id as "manual" | "integrated")}
+              onClick={() => onPaymentCollectionModeChange(mode.id)}
               className={cn(
                 "w-full text-left rounded-xl p-3.5 h-auto border-[1.5px] flex flex-col justify-between gap-2.5 whitespace-normal font-normal",
                 isSelected
@@ -208,7 +186,7 @@ export function StoreSetupPaymentStep({
       </div>
 
       {/* Manual Payment Summary */}
-      {paymentCollectionMode === "manual" && (
+      {paymentCollectionMode === "manual_only" && (
         <div className="p-3.5 rounded-xl bg-[#f1eee8] border-[1.5px] border-[#d9d5ce] text-[#10251b] flex items-center gap-3">
           <span className="size-8 rounded-lg bg-white border border-[#d9d5ce] grid place-items-center shrink-0 text-[#10251b]">
             <Banknote className="size-4" />

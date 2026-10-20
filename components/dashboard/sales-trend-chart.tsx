@@ -12,7 +12,9 @@ import {
   YAxis,
 } from "recharts";
 
-import { cn, formatGHS } from "@/lib/utils";
+import { currencySymbol, minorToMajor } from "@/lib";
+import { cn } from "@/lib/utils";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export interface ISalesTrendPoint {
   label: string;
@@ -27,6 +29,7 @@ export interface SalesTrendChartProps {
 }
 
 export function SalesTrendChart({ range, data, className }: SalesTrendChartProps) {
+  const { currency, exponent, format: formatPrice } = useBusinessCurrency();
   const isWeekly = range === "week";
   const subtitle = isWeekly ? "Daily · this week" : range === "yesterday" ? "Hourly · yesterday" : "Hourly · today vs yesterday";
 
@@ -66,10 +69,10 @@ export function SalesTrendChart({ range, data, className }: SalesTrendChartProps
                 tickLine={false}
                 axisLine={false}
                 tick={{ fill: "#6a6e74", fontSize: 12 }}
-                tickFormatter={(value) => `₵${(value / 100).toLocaleString()}`}
+                tickFormatter={(value) => `${currencySymbol(currency)}${minorToMajor(Number(value), exponent).toLocaleString()}`}
               />
               <Tooltip
-                formatter={(val) => [formatGHS(Number(val) || 0), "Revenue"]}
+                formatter={(val) => [formatPrice(Number(val) || 0), "Revenue"]}
                 contentStyle={{
                   backgroundColor: "#fff",
                   borderRadius: "12px",
@@ -100,11 +103,11 @@ export function SalesTrendChart({ range, data, className }: SalesTrendChartProps
                 tickLine={false}
                 axisLine={false}
                 tick={{ fill: "#6a6e74", fontSize: 12 }}
-                tickFormatter={(value) => `₵${(value / 100).toLocaleString()}`}
+                tickFormatter={(value) => `${currencySymbol(currency)}${minorToMajor(Number(value), exponent).toLocaleString()}`}
               />
               <Tooltip
                 formatter={(val, name) => [
-                  formatGHS(Number(val) || 0),
+                  formatPrice(Number(val) || 0),
                   name === "todaySalesMinor" ? "Today" : "Yesterday",
                 ]}
                 contentStyle={{

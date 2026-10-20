@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { KioskHeaderButton, KioskStatus, PosKioskFrame, ShiftFloatForm } from "@/components/pos";
+import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useLazyRef } from "@/hooks/use-lazy-ref";
 import { usePairedDevice } from "@/hooks/use-paired-device";
@@ -61,6 +63,7 @@ export default function ShiftOpenPage() {
     memberships?.find((candidate) => candidate.id === businessId) ??
     (memberships?.length === 1 ? memberships[0] : undefined);
   const activeBusinessId = businessId || membership?.id || "";
+  const { exponent } = useBusinessCurrency();
   const branches = useBranchesQuery(signedIn ? activeBusinessId : "");
   const startShift = useStartShiftMutation();
   const attemptKeys = useLazyRef(() => createAttemptKeys());
@@ -68,9 +71,10 @@ export default function ShiftOpenPage() {
   const [entry, setEntry] = useState("");
   const [openedAt] = useState(() => new Date().toISOString());
 
+  const { resolved: capabilitiesResolved, hasDrawerShifts } = useBusinessCapabilities();
   const gate = decidePosShiftGate({
-    settingsResolved: true,
-    soloMode: false,
+    capabilitiesResolved,
+    shiftsEnabled: hasDrawerShifts,
     shiftFetchedThisMount: shift.isFetchedAfterMount,
     shiftError: shift.isError,
     shift: shift.data,
@@ -79,7 +83,7 @@ export default function ShiftOpenPage() {
   let redirectTo: string | null = null;
   if (hydrated && !isAuthenticated) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
   else if (hydrated && (!device || device.business_id !== activeBusinessId)) redirectTo = ROUTES.POS;
-  else if (gate.kind === "open") redirectTo = ROUTES.POS;
+  else if (gate.kind === "open" || gate.kind === "no-shifts") redirectTo = ROUTES.POS;
   else if (gate.kind === "counted") redirectTo = ROUTES.POS_SHIFT_CLOSE;
 
   useEffect(() => {
@@ -103,7 +107,7 @@ export default function ShiftOpenPage() {
   const branchName =
     (isDeviceValid ? device?.branch_name : null) ?? resolvedBranch?.name ?? "Your branch";
   const terminalName = (isDeviceValid ? device?.name : null) ?? "Unpaired browser";
-  const amountMinor = amountEntryToMinor(entry);
+  const amountMinor = amountEntryToMinor(entry, exponent);
 
   const handleSubmit = () => {
     if (startShift.isPending) return;
@@ -164,9 +168,9 @@ export default function ShiftOpenPage() {
         entry={entry}
         amountMinor={amountMinor}
         onKey={(key) => {
-          if (AMOUNT_KEYS.has(key)) setEntry((current) => applyAmountKey(current, key as TAmountKey));
+          if (AMOUNT_KEYS.has(key)) setEntry((current) => applyAmountKey(current, key as TAmountKey, exponent));
         }}
-        onAdd={(addMinor) => setEntry((current) => addToAmountEntry(current, addMinor))}
+        onAdd={(addMinor) => setEntry((current) => addToAmountEntry(current, addMinor, exponent))}
         onClear={() => setEntry("")}
         onSubmit={handleSubmit}
         pending={startShift.isPending}

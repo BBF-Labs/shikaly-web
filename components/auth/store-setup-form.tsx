@@ -3,14 +3,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Loader2 } from "lucide-react";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
 
 import {
   BUSINESS_CODE_REGEX,
   EASINGS,
   getExchangeRateSummary,
-  getStatutoryTax,
+  summarizeTaxCodes,
   isNationalPhone,
   slugifyBusinessCode,
   storeSetupSchema,
@@ -22,8 +22,6 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { RequestErrorBanner } from "./notice-banner";
 import {
-  COUNTRY_META,
-  DEFAULT_CURRENCIES,
   StoreSetupCategoryStep,
   StoreSetupDetailsStep,
   StoreSetupHeader,
@@ -41,7 +39,9 @@ export function StoreSetupForm({
   countries,
   currencies = [],
   regions,
-  categories = [],
+  businessTypes = [],
+  businessTypesLoading,
+  taxCodes = [],
   paymentModes = [],
   paymentProviders = [],
   currency: initialCurrency,
@@ -64,16 +64,9 @@ export function StoreSetupForm({
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [step]);
 
-  const availableCountries = useMemo(() => {
-    if (countries.length > 0) return countries;
-    return [
-      { code: "GH", name: "Ghana", dial_code: "+233", currency: "GHS", flag: "", digital_address_pattern: "^[A-Z]{2}-[0-9]{3,4}-[0-9]{4}$" },
-      { code: "NG", name: "Nigeria", dial_code: "+234", currency: "NGN", flag: "", digital_address_pattern: null },
-      { code: "KE", name: "Kenya", dial_code: "+254", currency: "KES", flag: "", digital_address_pattern: null },
-    ];
-  }, [countries]);
+  const availableCountries = countries;
 
-  const initialCountryObj = availableCountries.find((item) => item.code === (defaultValues.countryCode ?? "GH"));
+  const initialCountryObj = availableCountries.find((item) => item.code === defaultValues.countryCode);
   const initialPhone =
     defaultValues.phone ||
     (userPhone ? toNationalPhone(userPhone, initialCountryObj?.dial_code) : "");
@@ -110,17 +103,17 @@ export function StoreSetupForm({
   } = useForm<StoreSetupValues>({
     resolver,
     defaultValues: {
-      category: defaultValues.category || "pharmacy",
-      countryCode: defaultValues.countryCode || "GH",
-      region: defaultValues.region || "Greater Accra",
-      currency: defaultValues.currency || initialCurrency?.code || "GHS",
+      category: defaultValues.category || "",
+      countryCode: defaultValues.countryCode || "",
+      region: defaultValues.region || "",
+      currency: defaultValues.currency || initialCurrency?.code || "",
       businessName: defaultValues.businessName || businessName || "",
       businessCode: defaultValues.businessCode || (businessName ? slugifyBusinessCode(businessName) : ""),
       staffSize: defaultValues.staffSize || "1-5",
       digitalAddress: defaultValues.digitalAddress || "",
       mainBranchName: defaultValues.mainBranchName || (businessName ? `${businessName} Main Branch` : ""),
       taxPricingMode: defaultValues.taxPricingMode || "inclusive",
-      paymentCollectionMode: defaultValues.paymentCollectionMode || "manual",
+      paymentCollectionMode: defaultValues.paymentCollectionMode || "manual_only",
       paymentProvider: defaultValues.paymentProvider || "paystack",
       vatRegistered: false,
       email: initialEmail || "",
@@ -156,12 +149,12 @@ export function StoreSetupForm({
     getValues,
   ]);
 
-  const category = useWatch({ control, name: "category" }) || "pharmacy";
-  const countryCode = useWatch({ control, name: "countryCode" }) || "GH";
-  const currentRegion = useWatch({ control, name: "region" }) || "Greater Accra";
-  const selectedCurrency = useWatch({ control, name: "currency" }) || initialCurrency?.code || "GHS";
+  const category = useWatch({ control, name: "category" }) || "";
+  const countryCode = useWatch({ control, name: "countryCode" }) || "";
+  const currentRegion = useWatch({ control, name: "region" }) || "";
+  const selectedCurrency = useWatch({ control, name: "currency" }) || initialCurrency?.code || "";
   const taxPricingMode = useWatch({ control, name: "taxPricingMode" }) || "inclusive";
-  const paymentCollectionMode = useWatch({ control, name: "paymentCollectionMode" }) || "manual";
+  const paymentCollectionMode = useWatch({ control, name: "paymentCollectionMode" }) || "manual_only";
   const paymentProvider = useWatch({ control, name: "paymentProvider" }) || "paystack";
   const vatRegistered = useWatch({ control, name: "vatRegistered" }) || false;
   const currentBusinessName = useWatch({ control, name: "businessName" }) || businessName;
@@ -170,29 +163,19 @@ export function StoreSetupForm({
   const currentCity = useWatch({ control, name: "city" });
 
   const currentCountryObj = availableCountries.find((item) => item.code === countryCode);
-  const countryMeta = COUNTRY_META[countryCode] ?? COUNTRY_META.GH;
   const availableRegionList =
-    regions.length > 0
-      ? regions
-      : (currentCountryObj?.regions && currentCountryObj.regions.length > 0
-          ? currentCountryObj.regions
-          : countryMeta.r);
+    regions.length > 0 ? regions : (currentCountryObj?.regions ?? []);
 
-  const availableCurrencies = useMemo(() => {
-    if (currencies && currencies.length > 0) return currencies;
-    return DEFAULT_CURRENCIES;
-  }, [currencies]);
+  const availableCurrencies = currencies;
 
-  const currentStatutoryTax = getStatutoryTax(
-    selectedCurrency,
+  const currentStatutoryTax =
     selectedCurrency === currentCountryObj?.currency
-      ? (currentCountryObj?.tax_summary || countryMeta.tax)
-      : "Standard 0% / Tax exempt",
-  );
+      ? summarizeTaxCodes(taxCodes) || currentCountryObj?.tax_summary || ""
+      : "";
 
   const fxSummary = getExchangeRateSummary(
     selectedCurrency,
-    currentCountryObj?.currency ?? "GHS",
+    currentCountryObj?.currency ?? selectedCurrency,
     currentRegion,
     currentCountryObj?.name,
   );
@@ -234,11 +217,9 @@ export function StoreSetupForm({
 
   const handleCountrySelect = (code: string) => {
     setValue("countryCode", code, { shouldValidate: true });
-    const meta = COUNTRY_META[code] ?? COUNTRY_META.GH;
-    setValue("region", meta.r[0] || "");
+    setValue("region", "");
     const targetCountry = availableCountries.find((item) => item.code === code);
-    const targetCurrency = targetCountry?.currency || meta.sym;
-    setValue("currency", targetCurrency, { shouldValidate: true });
+    setValue("currency", targetCountry?.currency ?? "", { shouldValidate: true });
     onCountryChange(code);
   };
 
@@ -361,7 +342,8 @@ export function StoreSetupForm({
                 {step === 1 && (
                   <StoreSetupCategoryStep
                     category={category}
-                    categories={categories}
+                    businessTypes={businessTypes}
+                    loading={businessTypesLoading}
                     onSelectCategory={(val) => {
                       setValue("category", val, { shouldValidate: true, shouldDirty: true });
                       clearErrors("category");

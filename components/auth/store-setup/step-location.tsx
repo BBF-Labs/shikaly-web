@@ -13,10 +13,8 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import type { ICountry, ICurrency } from "@/interface";
-import { CURRENCY_SYMBOLS, type getExchangeRateSummary, type StoreSetupValues } from "@/lib";
+import { formatMoney, type getExchangeRateSummary, type StoreSetupValues } from "@/lib";
 import { cn } from "@/lib/utils";
-
-import { ADDRESS_EXAMPLES, CITY_EXAMPLES } from "./constants";
 
 export interface StoreSetupLocationStepProps {
   register: UseFormRegister<StoreSetupValues>;
@@ -60,7 +58,7 @@ export function StoreSetupLocationStep({
         <span>Detected from your connection.</span>
         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#d9f2e3] text-[#1d7a4c]">
           <MapPin className="w-3.5 h-3.5" />
-          <span>{currentCountryObj?.name ?? "Ghana"} detected</span>
+          <span>{currentCountryObj?.name ?? "Your country"} detected</span>
         </span>
       </p>
 
@@ -143,7 +141,7 @@ export function StoreSetupLocationStep({
           </label>
           <Input
             id="city-input"
-            placeholder={currentCountryObj?.city_example ?? CITY_EXAMPLES[countryCode] ?? "e.g. Accra"}
+            placeholder={currentCountryObj?.city_example ?? "e.g. your city or town"}
             {...register("city")}
           />
           {errors.city && (
@@ -159,12 +157,7 @@ export function StoreSetupLocationStep({
           </label>
           <Input
             id="digital-addr-input"
-            placeholder={
-              currentCountryObj?.address_example
-                ?? (currentCountryObj?.digital_address_pattern
-                  ? (ADDRESS_EXAMPLES[countryCode] ?? "GA-183-9021")
-                  : (ADDRESS_EXAMPLES[countryCode] ?? "e.g. 12 Main St"))
-            }
+            placeholder={currentCountryObj?.address_example ?? "e.g. street and area"}
             className={currentCountryObj?.digital_address_pattern ? "font-mono uppercase" : undefined}
             {...register("digitalAddress")}
           />
@@ -190,7 +183,7 @@ export function StoreSetupLocationStep({
                 </span>
               </div>
               <div className="text-2xl sm:text-3xl font-extrabold font-display text-white tracking-tight">
-                {CURRENCY_SYMBOLS[selectedCurrency] ?? selectedCurrency} 25.00
+                {formatMoney(2500, selectedCurrency)}
               </div>
             </div>
           </div>
@@ -211,7 +204,7 @@ export function StoreSetupLocationStep({
           </div>
         </div>
 
-        {/* Bottom Section: Dedicated Exchange Rate and Settlement guidance with GH₵5 note */}
+        {/* Bottom Section: Dedicated Exchange Rate and Settlement guidance */}
         <div className="pt-3.5 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5 flex-wrap">
             <span className="inline-flex items-center gap-1.5 font-mono font-bold text-xs bg-black/30 border border-white/15 text-white px-2.5 py-1 rounded-lg shrink-0">
@@ -220,8 +213,8 @@ export function StoreSetupLocationStep({
             </span>
             <span className="text-[#cfe0d6] leading-normal">
               {fxSummary.isDomestic
-                ? `Native ${currentCountryObj?.currency ?? "GHS"} · Zero FX conversion fees on local cash & MoMo`
-                : `Settles locally in ${currentCountryObj?.currency ?? "GHS"} at mid-market benchmark`}
+                ? `Native ${currentCountryObj?.currency ?? selectedCurrency} · Zero FX conversion fees on local cash & MoMo`
+                : `Settles locally in ${currentCountryObj?.currency ?? selectedCurrency} at mid-market benchmark`}
             </span>
           </div>
 

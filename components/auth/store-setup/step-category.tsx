@@ -3,35 +3,38 @@
 import { Check } from "lucide-react";
 import React from "react";
 
-import type { IBusinessCategory } from "@/interface";
+import type { IBusinessType } from "@/interface";
 import { Button } from "@/components/ui/button";
+import { describeCapabilities } from "@/lib";
 import { cn } from "@/lib/utils";
 
-import { CATEGORY_ICON_MAP, SETUP_CATEGORIES } from "./constants";
+import { CATEGORY_ICON_MAP, FALLBACK_BUSINESS_TYPE_ICON } from "./constants";
 
 export interface StoreSetupCategoryStepProps {
   category: string;
   onSelectCategory: (value: string) => void;
-  categories?: IBusinessCategory[];
+  businessTypes?: IBusinessType[];
+  loading?: boolean;
   error?: string;
 }
 
 export function StoreSetupCategoryStep({
   category,
   onSelectCategory,
-  categories,
+  businessTypes,
+  loading,
   error,
 }: StoreSetupCategoryStepProps) {
-  const displayCategories =
-    categories && categories.length > 0
-      ? categories.map((cat) => ({
-          value: cat.code,
-          name: cat.name,
-          desc: cat.desc,
-          defaults: cat.defaults,
-          icon: CATEGORY_ICON_MAP[cat.icon] || CATEGORY_ICON_MAP[cat.code] || SETUP_CATEGORIES[0].icon,
-        }))
-      : SETUP_CATEGORIES;
+  const displayCategories = (businessTypes ?? [])
+    .slice()
+    .sort((a, b) => a.sort - b.sort)
+    .map((type) => ({
+      value: type.code,
+      name: type.name,
+      desc: type.description,
+      defaults: describeCapabilities(type.capabilities ?? []),
+      icon: CATEGORY_ICON_MAP[type.icon] || CATEGORY_ICON_MAP[type.code] || FALLBACK_BUSINESS_TYPE_ICON,
+    }));
 
   return (
     <section>
@@ -41,6 +44,10 @@ export function StoreSetupCategoryStep({
       <p className="text-sm sm:text-base text-[#6b7570] mb-7 leading-normal">
         We&apos;ll switch on the right defaults. You can change this later.
       </p>
+
+      {loading && displayCategories.length === 0 && (
+        <p className="text-sm text-[#6b7570]">Loading business types…</p>
+      )}
 
       <div className="flex flex-col gap-3" role="radiogroup" aria-label="Business kind">
         {displayCategories.map((catItem) => {
@@ -94,7 +101,7 @@ export function StoreSetupCategoryStep({
               </div>
 
               {/* Defaults applied section inside the card */}
-              {isSelected && (
+              {isSelected && catItem.defaults && (
                 <p className="mt-2.5 sm:mt-3 pt-2.5 sm:pt-3 border-t border-white/20 text-xs text-[#cfe0d6] leading-relaxed w-full">
                   <strong className="font-bold text-white mr-1.5">Defaults applied:</strong>
                   <span>{catItem.defaults}</span>

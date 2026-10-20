@@ -13,9 +13,9 @@ export interface SellTopBarProps {
   branchName: string;
   tillName?: string;
   cashierName: string;
-  /** "Shift open since 08:02", or null in solo mode. */
+  /** "Shift open since 08:02", or null without cash-drawer shifts. */
   shiftLabel: string | null;
-  soloMode: boolean;
+  shiftsEnabled: boolean;
   online: boolean;
   /** Sales rung up offline, still waiting to sync. */
   queuedCount: number;
@@ -38,7 +38,7 @@ export function SellTopBar({
   tillName,
   cashierName,
   shiftLabel,
-  soloMode,
+  shiftsEnabled,
   online,
   queuedCount,
   attentionCount,
@@ -69,10 +69,10 @@ export function SellTopBar({
           </span>
         </p>
         <div className="flex min-w-0 items-center gap-1.5 truncate text-xs text-forest-muted">
-          {soloMode ? (
+          {!shiftsEnabled ? (
             <>
               <Store className="size-3.5 shrink-0" aria-hidden="true" />
-              Solo mode · no cash drawer
+              No cash drawer for this business
             </>
           ) : (
             <>
@@ -155,7 +155,7 @@ export function SellTopBar({
           <span className="hidden sm:inline">Returns</span>
         </Button>
 
-        {!soloMode && (
+        {shiftsEnabled && (
           onEndShift ? (
             <Button
               type="button"

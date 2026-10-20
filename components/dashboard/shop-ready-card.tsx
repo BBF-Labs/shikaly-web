@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 const UNLOCKED: { label: string; detail: string; icon: LucideIcon }[] = [
   { label: "Cash sales", detail: "Ring up and print receipts", icon: Banknote },
   { label: "MoMo (manual)", detail: "Confirm the payment, then close the sale", icon: Smartphone },
-  { label: "Product catalogue", detail: "Prices, variants and barcodes", icon: Package },
+  { label: "Product catalogue", detail: "Prices and barcodes", icon: Package },
   { label: "Inventory tracking", detail: "Stock levels per branch", icon: Boxes },
 ];
 

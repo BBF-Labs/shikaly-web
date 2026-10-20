@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-import { decidePosShiftGate, isTillGateOpen, readSoloModeSetting, queryKeys, type IPosShiftGateInput } from "@/lib";
+import { decidePosShiftGate, isTillGateOpen, queryKeys, type IPosShiftGateInput } from "@/lib";
 
 const OPEN_SHIFT = { id: "shift-1", status: "open" as const, summary: null };
 
 function input(overrides: Partial<IPosShiftGateInput> = {}): IPosShiftGateInput {
   return {
-    settingsResolved: true,
-    soloMode: false,
+    capabilitiesResolved: true,
+    shiftsEnabled: true,
     shiftFetchedThisMount: true,
     shiftError: false,
     shift: OPEN_SHIFT,
@@ -28,9 +28,20 @@ test.describe("POS shift gate decision", () => {
     expect(isTillGateOpen(gate)).toBe(false);
   });
 
-  test("waits for settings before trusting solo mode", () => {
-    expect(decidePosShiftGate(input({ settingsResolved: false, soloMode: true })).kind).toBe("loading");
-    expect(decidePosShiftGate(input({ soloMode: true, shift: null, shiftFetchedThisMount: false })).kind).toBe("solo");
+  test("waits for capabilities before deciding either way", () => {
+    expect(decidePosShiftGate(input({ capabilitiesResolved: false, shiftsEnabled: false })).kind).toBe("loading");
+    expect(decidePosShiftGate(input({ capabilitiesResolved: false, shiftsEnabled: true })).kind).toBe("loading");
+  });
+
+  test("skips the shift gate when the business has no drawer shifts", () => {
+    const gate = decidePosShiftGate(input({ shiftsEnabled: false, shift: null, shiftFetchedThisMount: false }));
+    expect(gate.kind).toBe("no-shifts");
+    expect(isTillGateOpen(gate)).toBe(true);
+  });
+
+  test("keeps the full gate when the business has drawer shifts", () => {
+    expect(decidePosShiftGate(input({ shift: null, shiftFetchedThisMount: false })).kind).toBe("loading");
+    expect(isTillGateOpen(decidePosShiftGate(input({ shift: null })))).toBe(false);
   });
 
   test("routes a counted-up shift away from the till", () => {
@@ -45,16 +56,6 @@ test.describe("POS shift gate decision", () => {
 
   test("an error never opens the till, even with cached data", () => {
     expect(decidePosShiftGate(input({ shiftError: true })).kind).toBe("error");
-  });
-});
-
-test.describe("solo mode setting", () => {
-  test("is off unless the business setting says so", () => {
-    expect(readSoloModeSetting(undefined)).toBe(false);
-    expect(readSoloModeSetting({})).toBe(false);
-    expect(readSoloModeSetting({ "pos.solo_mode": false })).toBe(false);
-    expect(readSoloModeSetting({ "pos.solo_mode": true })).toBe(true);
-    expect(readSoloModeSetting({ "pos.solo_mode": "true" })).toBe(true);
   });
 });
 

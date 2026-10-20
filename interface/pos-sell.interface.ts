@@ -85,8 +85,8 @@ export interface IPosPolicy {
   cashierDiscountCapPercent: number;
   /** The most a manager may refund while offline; 0 (the default) means no offline refunds. */
   offlineRefundCapMinor: number;
-  /** Solo / social-media seller: sell without opening a cash-drawer shift. */
-  soloMode: boolean;
+  /** The business type has the `drawer_shifts` capability; without it sales carry no shift. */
+  shiftsEnabled: boolean;
   /** Tax already inside prices, in basis points (2000 = 20%), applied to taxable lines. */
   inclusiveTaxBps: number;
 }
@@ -211,7 +211,7 @@ export interface IPosCheckoutRequest {
   operation_id?: string;
   branch_id?: string;
   device_id?: string;
-  /** Null in solo mode (no cash-drawer shift). */
+  /** Null when the business has no cash-drawer shifts. */
   shift_id: string | null;
   order_id?: string | null;
   device_time?: string | null;

@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 
 import {
   getExchangeRateSummary,
-  getStatutoryTax,
+  sumTaxBps,
+  summarizeTaxCodes,
   isNationalPhone,
   slugifyBusinessCode,
   storeSetupSchema,
@@ -23,7 +24,7 @@ const valid = {
   email: "ama@example.com",
   staffSize: "1-5",
   taxPricingMode: "exclusive" as const,
-  paymentCollectionMode: "manual" as const,
+  paymentCollectionMode: "manual_only" as const,
   paymentProvider: "paystack",
 };
 
@@ -100,6 +101,8 @@ test.describe("storeSetupSchema", () => {
     expect(schema.safeParse({ ...valid, staffSize: "6-20" }).success).toBe(true);
     expect(schema.safeParse({ ...valid, taxPricingMode: "inclusive" }).success).toBe(true);
     expect(schema.safeParse({ ...valid, paymentCollectionMode: "integrated", paymentProvider: "hubtel" }).success).toBe(true);
+    expect(schema.safeParse({ ...valid, paymentCollectionMode: "manual_only" }).success).toBe(true);
+    expect(schema.safeParse({ ...valid, paymentCollectionMode: "manual" }).success).toBe(false);
   });
 
   test("accepts foreign currency like USD", () => {
@@ -149,31 +152,25 @@ test.describe("getExchangeRateSummary", () => {
   });
 });
 
-test.describe("getStatutoryTax", () => {
-  test("returns full GRA statutory taxes for GHS", () => {
-    expect(getStatutoryTax("GHS")).toBe("VAT 15% · NHIL 2.5% · GETFund 2.5%");
+const TAX_CODES = [
+  { code: "VAT", name: "VAT", rate_bp: 1500, effective_from: "2020-01-01", effective_to: null },
+  { code: "NHIL", name: "NHIL", rate_bp: 250, effective_from: "2020-01-01", effective_to: null },
+  { code: "COVID", name: "COVID levy", rate_bp: 100, effective_from: "2020-01-01", effective_to: "2021-12-31" },
+  { code: "FUTURE", name: "Future levy", rate_bp: 50, effective_from: "2099-01-01", effective_to: null },
+];
+
+test.describe("tax code helpers", () => {
+  test("summarizeTaxCodes lists only the codes in force on the given day", () => {
+    expect(summarizeTaxCodes(TAX_CODES, "2026-10-19")).toBe("VAT 15% · NHIL 2.5%");
   });
 
-  test("returns FIRS VAT for NGN", () => {
-    expect(getStatutoryTax("NGN")).toBe("VAT 7.5%");
+  test("sumTaxBps adds the active rates in basis points", () => {
+    expect(sumTaxBps(TAX_CODES, "2026-10-19")).toBe(1750);
+    expect(sumTaxBps(TAX_CODES, "2021-06-01")).toBe(1850);
+    expect(sumTaxBps([], "2026-10-19")).toBe(0);
   });
 
-  test("returns KRA VAT for KES", () => {
-    expect(getStatutoryTax("KES")).toBe("VAT 16%");
-  });
-
-  test("returns zero-rated/exempt for USD", () => {
-    expect(getStatutoryTax("USD")).toBe("Zero-rated / Exempt (0%)");
-  });
-
-  test("returns European/UK VAT for EUR and GBP", () => {
-    expect(getStatutoryTax("EUR")).toBe("Standard VAT 20%");
-    expect(getStatutoryTax("GBP")).toBe("Standard VAT 20%");
-  });
-
-  test("returns fallback tax when currency is unrecognized", () => {
-    expect(getStatutoryTax("XYZ", "Custom 5%")).toBe("Custom 5%");
-    expect(getStatutoryTax("XYZ")).toBe("Standard 0% / Tax exempt");
+  test("an empty list summarizes to an empty string", () => {
+    expect(summarizeTaxCodes([])).toBe("");
   });
 });
-

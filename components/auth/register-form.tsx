@@ -122,7 +122,7 @@ export function RegisterForm({
           <Input
             id="businessName"
             autoComplete="organization"
-            placeholder="Mensah Pharmacy"
+            placeholder="Your business name"
             className={cn(INPUT_CLASS, "bg-white")}
             aria-invalid={!!errors.businessName}
             {...register("businessName")}
@@ -136,7 +136,7 @@ export function RegisterForm({
               type="email"
               inputMode="email"
               autoComplete="email"
-              placeholder="ama@mensahpharmacy.com"
+              placeholder="you@yourbusiness.com"
               className={cn(INPUT_CLASS, "bg-white")}
               aria-invalid={!!errors.email}
               {...register("email")}

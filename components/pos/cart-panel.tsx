@@ -6,9 +6,10 @@ import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import type { IPosCartLine, IPosCartTotals, TPosDiscount } from "@/interface";
 import { lineDiscount, lineGross, lineTotal } from "@/lib";
-import { cn, formatGHS } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 import { SellKbd } from "./sell-shortcut-bar";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export interface CartPanelProps {
   lines: IPosCartLine[];
@@ -31,8 +32,8 @@ export interface CartPanelProps {
   className?: string;
 }
 
-function describeDiscount(discount: TPosDiscount): string {
-  return discount.type === "percent" ? `${discount.value}% off` : `${formatGHS(discount.value)} off`;
+function describeDiscount(discount: TPosDiscount, formatPrice: (minor: number) => string): string {
+  return discount.type === "percent" ? `${discount.value}% off` : `${formatPrice(discount.value)} off`;
 }
 
 const ICON_BUTTON =
@@ -56,6 +57,7 @@ export function CartPanel({
   holdDisabledReason,
   className,
 }: CartPanelProps) {
+  const { format: formatPrice } = useBusinessCurrency();
   const listRef = useRef<HTMLOListElement>(null);
   const empty = lines.length === 0;
 
@@ -122,27 +124,27 @@ export function CartPanel({
         <dl className="flex flex-col gap-1 text-sm">
           <div className="flex justify-between gap-3">
             <dt className="text-stone">Subtotal</dt>
-            <dd className="tabular-nums">{formatGHS(totals.grossMinor)}</dd>
+            <dd className="tabular-nums">{formatPrice(totals.grossMinor)}</dd>
           </div>
           {totals.discountMinor > 0 && (
             <div className="flex justify-between gap-3">
               <dt className="text-stone">
                 Discounts
-                {cartDiscount && <span className="ml-1 text-xs">(sale: {describeDiscount(cartDiscount)})</span>}
+                {cartDiscount && <span className="ml-1 text-xs">(sale: {describeDiscount(cartDiscount, formatPrice)})</span>}
               </dt>
-              <dd className="font-semibold text-forest tabular-nums">−{formatGHS(totals.discountMinor)}</dd>
+              <dd className="font-semibold text-forest tabular-nums">−{formatPrice(totals.discountMinor)}</dd>
             </div>
           )}
           {totals.taxMinor > 0 && (
             <div className="flex justify-between gap-3">
               <dt className="text-stone">VAT &amp; levies (included)</dt>
-              <dd className="tabular-nums text-stone">{formatGHS(totals.taxMinor)}</dd>
+              <dd className="tabular-nums text-stone">{formatPrice(totals.taxMinor)}</dd>
             </div>
           )}
           <div className="mt-1 flex items-end justify-between gap-3">
             <dt className="font-semibold">Total</dt>
             <dd className="font-display text-3xl font-extrabold tracking-tight tabular-nums" aria-live="polite">
-              {formatGHS(totals.totalMinor)}
+              {formatPrice(totals.totalMinor)}
             </dd>
           </div>
         </dl>
@@ -192,7 +194,7 @@ export function CartPanel({
             Pay
             <SellKbd className="hidden bg-white/20 text-white ring-white/30 lg:inline-flex">F8</SellKbd>
           </span>
-          <span className="font-display text-2xl font-extrabold tracking-tight tabular-nums">{formatGHS(totals.totalMinor)}</span>
+          <span className="font-display text-2xl font-extrabold tracking-tight tabular-nums">{formatPrice(totals.totalMinor)}</span>
         </Button>
       </div>
     </section>
@@ -214,6 +216,7 @@ function CartLineRow({
   onRemove: () => void;
   onDiscount: () => void;
 }) {
+  const { format: formatPrice } = useBusinessCurrency();
   const stock = typeof line.product.stock_qty === "number"
     ? line.product.stock_qty
     : Number((line.product as any).stock ?? (line.product as any).quantity_on_hand ?? (line.product as any).quantity ?? 0);
@@ -231,10 +234,10 @@ function CartLineRow({
         <div className="flex min-w-0 flex-col gap-0.5">
           <p className="text-[0.9375rem] leading-snug font-semibold text-charcoal dark:text-foreground">{line.product.name}</p>
           <p className="text-xs text-stone tabular-nums">
-            {formatGHS(line.product.price_minor)} × {line.quantity}
+            {formatPrice(line.product.price_minor)} × {line.quantity}
             {discount > 0 && line.discount && (
               <span className="ml-1.5 font-semibold text-forest dark:text-mint">
-                {describeDiscount(line.discount)} (−{formatGHS(discount)})
+                {describeDiscount(line.discount, formatPrice)} (−{formatPrice(discount)})
               </span>
             )}
           </p>
@@ -255,9 +258,9 @@ function CartLineRow({
           ) : null}
         </div>
         <p className="shrink-0 text-right font-display text-base font-extrabold tracking-tight tabular-nums">
-          {formatGHS(lineTotal(line))}
+          {formatPrice(lineTotal(line))}
           {discount > 0 && (
-            <span className="block font-body text-xs font-normal text-stone line-through">{formatGHS(lineGross(line))}</span>
+            <span className="block font-body text-xs font-normal text-stone line-through">{formatPrice(lineGross(line))}</span>
           )}
         </p>
       </div>

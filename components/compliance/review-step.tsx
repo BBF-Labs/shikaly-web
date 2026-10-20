@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 import { COMPLIANCE_STYLES } from "./compliance-styles";
 import { COMPLIANCE_SECTIONS, VERIFY_STEP_COPY } from "./compliance-steps";
-import { settlementProviderName } from "./settlement-account-summary";
+import { useSettlementProviders } from "@/hooks/use-settlement-providers";
 import { VerifyStepCard } from "./verify-step-card";
 
 interface IRow {
@@ -23,7 +23,12 @@ function documentName(documents: IComplianceDocument[], id: string | null | unde
   return documents.find((document) => document.id === id)?.file_name ?? "Uploaded";
 }
 
-function sectionRows(step: TComplianceStep, compliance: IComplianceStatus, documents: IComplianceDocument[]): IRow[] {
+function sectionRows(
+  step: TComplianceStep,
+  compliance: IComplianceStatus,
+  documents: IComplianceDocument[],
+  providerName: ReturnType<typeof useSettlementProviders>["providerName"],
+): IRow[] {
   switch (step) {
     case "business_registration": {
       const registration = compliance.business_registration;
@@ -56,7 +61,7 @@ function sectionRows(step: TComplianceStep, compliance: IComplianceStatus, docum
       const account = compliance.settlement_account;
       if (!account) return [];
       return [
-        { term: settlementProviderName(account), detail: account.account_number_masked },
+        { term: providerName(account), detail: account.account_number_masked },
         { term: "Name on account", detail: account.account_name },
       ];
     }
@@ -86,6 +91,7 @@ export function ReviewStep({
   focusHeading,
 }: ReviewStepProps) {
   const [confirmed, setConfirmed] = useState(false);
+  const { providerName } = useSettlementProviders();
   const missing = COMPLIANCE_SECTIONS.filter((step) => !compliance.steps[step]);
   const resubmitting = compliance.status === "needs_changes";
 
@@ -113,7 +119,7 @@ export function ReviewStep({
         <ul className="flex flex-col gap-3">
           {COMPLIANCE_SECTIONS.map((step) => {
             const complete = compliance.steps[step];
-            const rows = sectionRows(step, compliance, documents);
+            const rows = sectionRows(step, compliance, documents, providerName);
             return (
               <li key={step} className="rounded-2xl bg-cream p-4 ring-1 ring-charcoal/5">
                 <div className="flex items-center justify-between gap-3">

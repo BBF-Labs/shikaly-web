@@ -2,7 +2,8 @@
 
 import { ArrowRight, ShoppingCart } from "lucide-react";
 
-import { cn, formatGHS } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export interface CashierShiftCardProps {
   openedAt?: string;
@@ -27,6 +28,7 @@ export function CashierShiftCard({
   onCloseShift,
   className,
 }: CashierShiftCardProps) {
+  const { format: formatPrice } = useBusinessCurrency();
   return (
     <div className={cn("grid grid-cols-1 gap-6 lg:grid-cols-3", className)}>
       <div className="flex flex-col justify-between rounded-[1.25rem] border border-stone/20 bg-white p-6 shadow-[0_1px_2px_rgb(29_30_27/0.04)] lg:col-span-2">
@@ -43,14 +45,14 @@ export function CashierShiftCard({
             <div className="rounded-xl bg-sand p-3.5">
               <div className="text-[0.6875rem] font-bold text-stone uppercase">Opening float</div>
               <div className="mt-1 font-display text-lg font-extrabold text-charcoal">
-                {formatGHS(openingFloatMinor)}
+                {formatPrice(openingFloatMinor)}
               </div>
             </div>
 
             <div className="rounded-xl bg-sand p-3.5">
               <div className="text-[0.6875rem] font-bold text-stone uppercase">Sales</div>
               <div className="mt-1 font-display text-lg font-extrabold text-charcoal">
-                {formatGHS(salesMinor)}
+                {formatPrice(salesMinor)}
               </div>
             </div>
 

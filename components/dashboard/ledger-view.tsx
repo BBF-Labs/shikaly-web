@@ -54,6 +54,7 @@ import {
 } from "@/components/ui/table";
 import type {
   IClosePeriodRequest,
+  ICurrency,
   ICreateAccountRequest,
   IJournalEntry,
   ILedgerAccount,
@@ -63,8 +64,8 @@ import type {
   TLedgerAccountType,
   TMembershipRole,
 } from "@/interface";
-import { formatDayISO } from "@/lib";
-import { formatMinorCurrency, formatReferenceCode } from "@/lib/utils";
+import { currencyExponent, formatDayISO, formatMoney, majorToMinor, minorToMajor } from "@/lib";
+import { formatReferenceCode } from "@/lib/utils";
 
 export interface LedgerViewProps {
   role?: TMembershipRole;
@@ -74,7 +75,8 @@ export interface LedgerViewProps {
   summary?: ILedgerSummary;
   isLoading?: boolean;
   asOfDate?: string;
-  currency?: string;
+  currency: string;
+  currencies?: ICurrency[];
   onAsOfDateChange?: (date: string) => void;
   onCurrencyChange?: (currency: string) => void;
   onCreateAccount?: (data: ICreateAccountRequest) => Promise<unknown>;
@@ -129,6 +131,8 @@ function formatSourceType(sourceType: string): string {
   }
 }
 
+const NO_CURRENCIES: ICurrency[] = [];
+
 export function LedgerView({
   role = "owner",
   accounts = [],
@@ -137,7 +141,8 @@ export function LedgerView({
   summary,
   isLoading = false,
   asOfDate,
-  currency = "GHS",
+  currency,
+  currencies: currencyOptions = NO_CURRENCIES,
   onAsOfDateChange,
   onCurrencyChange,
   onCreateAccount,
@@ -164,6 +169,10 @@ export function LedgerView({
   // Post Journal Form State
   const [journalMemo, setJournalMemo] = useState("");
   const [journalCurrency, setJournalCurrency] = useState(currency);
+  const exponentOf = (code: string) =>
+    currencyOptions.find((option) => option.code === code)?.decimals ?? currencyExponent(code);
+  const exponent = exponentOf(currency);
+  const journalExponent = exponentOf(journalCurrency);
   const [journalLines, setJournalLines] = useState<JournalLineInput[]>([
     { account_code: accounts[0]?.code ?? "1000", debit_major: "", credit_major: "" },
     { account_code: accounts[1]?.code ?? "4000", debit_major: "", credit_major: "" },
@@ -213,15 +222,15 @@ export function LedgerView({
     for (const line of journalLines) {
       const d = parseFloat(line.debit_major);
       const c = parseFloat(line.credit_major);
-      if (!Number.isNaN(d) && d > 0) debitMinor += Math.round(d * 100);
-      if (!Number.isNaN(c) && c > 0) creditMinor += Math.round(c * 100);
+      if (!Number.isNaN(d) && d > 0) debitMinor += majorToMinor(d, journalExponent);
+      if (!Number.isNaN(c) && c > 0) creditMinor += majorToMinor(c, journalExponent);
     }
 
     const differenceMinor = Math.abs(debitMinor - creditMinor);
     const isBalanced = debitMinor > 0 && debitMinor === creditMinor;
 
     return { debitMinor, creditMinor, differenceMinor, isBalanced };
-  }, [journalLines]);
+  }, [journalLines, journalExponent]);
 
   // Filtered Accounts
   const filteredAccounts = useMemo(() => {
@@ -322,7 +331,7 @@ export function LedgerView({
     }
     if (!calculatedJournalTotals.isBalanced) {
       toast.error(
-        `Journal entry is out of balance by ${formatMinorCurrency(
+        `Journal entry is out of balance by ${formatMoney(
           calculatedJournalTotals.differenceMinor,
           journalCurrency
         )}. Total debits must equal total credits.`
@@ -337,8 +346,8 @@ export function LedgerView({
         memo: journalMemo.trim(),
         currency: journalCurrency,
         entries: journalLines.map((line) => {
-          const debitMinor = line.debit_major ? Math.round(parseFloat(line.debit_major) * 100) : 0;
-          const creditMinor = line.credit_major ? Math.round(parseFloat(line.credit_major) * 100) : 0;
+          const debitMinor = line.debit_major ? majorToMinor(parseFloat(line.debit_major), journalExponent) : 0;
+          const creditMinor = line.credit_major ? majorToMinor(parseFloat(line.credit_major), journalExponent) : 0;
           return {
             account_code: line.account_code,
             debit_minor: debitMinor,
@@ -426,15 +435,15 @@ export function LedgerView({
       `"${a.code}"`,
       `"${a.name.replace(/"/g, '""')}"`,
       `"${a.type}"`,
-      (a.debit_minor / 100).toFixed(2),
-      (a.credit_minor / 100).toFixed(2),
+      minorToMajor(a.debit_minor, exponent).toFixed(exponent),
+      minorToMajor(a.credit_minor, exponent).toFixed(exponent),
     ]);
     rows.push([
       '"TOTAL"',
       '""',
       '""',
-      (trialBalance.total_debits_minor / 100).toFixed(2),
-      (trialBalance.total_credits_minor / 100).toFixed(2),
+      minorToMajor(trialBalance.total_debits_minor, exponent).toFixed(exponent),
+      minorToMajor(trialBalance.total_credits_minor, exponent).toFixed(exponent),
     ]);
 
     const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
@@ -533,13 +542,13 @@ export function LedgerView({
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-              {formatMinorCurrency(totalDebitsMinor, currency)}
+              {formatMoney(totalDebitsMinor, currency)}
             </span>
             <span className="text-xs text-stone dark:text-muted-foreground">Total Debits</span>
           </div>
           <div className="mt-2 flex items-center justify-between text-xs text-stone border-t border-border/60 pt-2 dark:text-muted-foreground">
-            <span>Total Credits: {formatMinorCurrency(totalCreditsMinor, currency)}</span>
-            <span>Diff: {formatMinorCurrency(trialBalanceDifferenceMinor, currency)}</span>
+            <span>Total Credits: {formatMoney(totalCreditsMinor, currency)}</span>
+            <span>Diff: {formatMoney(trialBalanceDifferenceMinor, currency)}</span>
           </div>
         </Card>
 
@@ -763,13 +772,13 @@ export function LedgerView({
                           </Badge>
                         </TableCell>
                         <TableCell className="py-3.5 px-4 text-right font-mono text-stone dark:text-muted-foreground">
-                          {formatMinorCurrency(account.total_debit_minor, account.currency)}
+                          {formatMoney(account.total_debit_minor, account.currency)}
                         </TableCell>
                         <TableCell className="py-3.5 px-4 text-right font-mono text-stone dark:text-muted-foreground">
-                          {formatMinorCurrency(account.total_credit_minor, account.currency)}
+                          {formatMoney(account.total_credit_minor, account.currency)}
                         </TableCell>
                         <TableCell className="py-3.5 px-4 text-right font-mono font-bold text-charcoal dark:text-foreground">
-                          {formatMinorCurrency(account.balance_minor, account.currency)}
+                          {formatMoney(account.balance_minor, account.currency)}
                         </TableCell>
                         <TableCell className="py-3.5 px-4 text-center">
                           {isOwnerLike && (
@@ -817,14 +826,14 @@ export function LedgerView({
               </h2>
               <p className="text-xs text-charcoal/80 dark:text-muted-foreground mt-0.5">
                 {isTrialBalanced
-                  ? `Total debits (${formatMinorCurrency(
+                  ? `Total debits (${formatMoney(
                       totalDebitsMinor,
                       currency
-                    )}) precisely match total credits (${formatMinorCurrency(
+                    )}) precisely match total credits (${formatMoney(
                       totalCreditsMinor,
                       currency
                     )}) as of ${trialBalance?.as_of_date || "today"}.`
-                  : `Discrepancy of ${formatMinorCurrency(
+                  : `Discrepancy of ${formatMoney(
                       trialBalanceDifferenceMinor,
                       currency
                     )} detected. Double-entry ledger invariant violated.`}
@@ -874,10 +883,10 @@ export function LedgerView({
                         </span>
                       </TableCell>
                       <TableCell className="py-3 px-4 text-right font-mono font-semibold text-charcoal dark:text-foreground">
-                        {row.debit_minor > 0 ? formatMinorCurrency(row.debit_minor, currency) : "—"}
+                        {row.debit_minor > 0 ? formatMoney(row.debit_minor, currency) : "—"}
                       </TableCell>
                       <TableCell className="py-3 px-4 text-right font-mono font-semibold text-charcoal dark:text-foreground">
-                        {row.credit_minor > 0 ? formatMinorCurrency(row.credit_minor, currency) : "—"}
+                        {row.credit_minor > 0 ? formatMoney(row.credit_minor, currency) : "—"}
                       </TableCell>
                     </TableRow>
                   ))
@@ -890,10 +899,10 @@ export function LedgerView({
                       Total General Ledger Balance
                     </TableCell>
                     <TableCell className="py-3.5 px-4 text-right font-mono text-base text-forest dark:text-mint">
-                      {formatMinorCurrency(trialBalance.total_debits_minor, currency)}
+                      {formatMoney(trialBalance.total_debits_minor, currency)}
                     </TableCell>
                     <TableCell className="py-3.5 px-4 text-right font-mono text-base text-forest dark:text-mint">
-                      {formatMinorCurrency(trialBalance.total_credits_minor, currency)}
+                      {formatMoney(trialBalance.total_credits_minor, currency)}
                     </TableCell>
                   </TableRow>
                 </TableFooter>
@@ -1019,12 +1028,12 @@ export function LedgerView({
                               </TableCell>
                               <TableCell className="py-2 px-3 text-right font-mono font-semibold text-charcoal dark:text-foreground">
                                 {line.debit_minor > 0
-                                  ? formatMinorCurrency(line.debit_minor, line.currency || currency)
+                                  ? formatMoney(line.debit_minor, line.currency || currency)
                                   : "—"}
                               </TableCell>
                               <TableCell className="py-2 px-3 text-right font-mono font-semibold text-charcoal dark:text-foreground">
                                 {line.credit_minor > 0
-                                  ? formatMinorCurrency(line.credit_minor, line.currency || currency)
+                                  ? formatMoney(line.credit_minor, line.currency || currency)
                                   : "—"}
                               </TableCell>
                             </TableRow>
@@ -1036,10 +1045,10 @@ export function LedgerView({
                               Journal Total
                             </TableCell>
                             <TableCell className="py-2 px-3 text-right font-mono text-charcoal dark:text-foreground">
-                              {formatMinorCurrency(totalDebit, currency)}
+                              {formatMoney(totalDebit, currency)}
                             </TableCell>
                             <TableCell className="py-2 px-3 text-right font-mono text-charcoal dark:text-foreground">
-                              {formatMinorCurrency(totalCredit, currency)}
+                              {formatMoney(totalCredit, currency)}
                             </TableCell>
                           </TableRow>
                         </TableFooter>
@@ -1084,17 +1093,16 @@ export function LedgerView({
                 <label className="text-xs font-bold text-charcoal dark:text-foreground">
                   Currency
                 </label>
-                <Select value={journalCurrency} onValueChange={(val) => setJournalCurrency(val ?? "GHS")}>
+                <Select value={journalCurrency} onValueChange={(val) => setJournalCurrency(val ?? currency)}>
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="GHS" />
+                    <SelectValue placeholder="Currency" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="GHS">GHS (Ghana Cedi)</SelectItem>
-                    <SelectItem value="USD">USD (US Dollar)</SelectItem>
-                    <SelectItem value="EUR">EUR (Euro)</SelectItem>
-                    <SelectItem value="GBP">GBP (British Pound)</SelectItem>
-                    <SelectItem value="NGN">NGN (Nigerian Naira)</SelectItem>
-                    <SelectItem value="KES">KES (Kenyan Shilling)</SelectItem>
+                    {currencyOptions.map((option) => (
+                      <SelectItem key={option.code} value={option.code}>
+                        {option.code} ({option.name})
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -1150,7 +1158,7 @@ export function LedgerView({
                         type="number"
                         step="0.01"
                         min="0"
-                        placeholder="Dr ₵0.00"
+                        placeholder={`Dr ${formatMoney(0, journalCurrency, journalExponent)}`}
                         value={line.debit_major}
                         onChange={(e) => handleJournalLineChange(idx, "debit_major", e.target.value)}
                         className="font-mono text-sm text-right"
@@ -1163,7 +1171,7 @@ export function LedgerView({
                         type="number"
                         step="0.01"
                         min="0"
-                        placeholder="Cr ₵0.00"
+                        placeholder={`Cr ${formatMoney(0, journalCurrency, journalExponent)}`}
                         value={line.credit_major}
                         onChange={(e) => handleJournalLineChange(idx, "credit_major", e.target.value)}
                         className="font-mono text-sm text-right"
@@ -1196,12 +1204,12 @@ export function LedgerView({
               }`}
             >
               <div className="flex items-center justify-between text-xs font-bold">
-                <span>Total Debits: {formatMinorCurrency(calculatedJournalTotals.debitMinor, journalCurrency)}</span>
-                <span>Total Credits: {formatMinorCurrency(calculatedJournalTotals.creditMinor, journalCurrency)}</span>
+                <span>Total Debits: {formatMoney(calculatedJournalTotals.debitMinor, journalCurrency)}</span>
+                <span>Total Credits: {formatMoney(calculatedJournalTotals.creditMinor, journalCurrency)}</span>
                 <span>
                   {calculatedJournalTotals.isBalanced
                     ? "✓ Balanced"
-                    : `Discrepancy: ${formatMinorCurrency(calculatedJournalTotals.differenceMinor, journalCurrency)}`}
+                    : `Discrepancy: ${formatMoney(calculatedJournalTotals.differenceMinor, journalCurrency)}`}
                 </span>
               </div>
             </div>
@@ -1298,18 +1306,17 @@ export function LedgerView({
                 </label>
                 <Select
                   value={newAccountCurrency}
-                  onValueChange={(val) => setNewAccountCurrency(val ?? "GHS")}
+                  onValueChange={(val) => setNewAccountCurrency(val ?? currency)}
                 >
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="GHS">GHS</SelectItem>
-                    <SelectItem value="USD">USD</SelectItem>
-                    <SelectItem value="EUR">EUR</SelectItem>
-                    <SelectItem value="GBP">GBP</SelectItem>
-                    <SelectItem value="NGN">NGN</SelectItem>
-                    <SelectItem value="KES">KES</SelectItem>
+                    {currencyOptions.map((option) => (
+                      <SelectItem key={option.code} value={option.code}>
+                        {option.code}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

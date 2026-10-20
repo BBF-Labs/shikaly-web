@@ -56,7 +56,9 @@ import type {
   TApprovalStatus,
   TMembershipRole,
 } from "@/interface";
-import { formatMinorCurrency, formatReferenceCode } from "@/lib/utils";
+import { majorToMinor, minorToMajor } from "@/lib";
+import { formatReferenceCode } from "@/lib/utils";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export interface ApprovalsViewProps {
   role?: TMembershipRole;
@@ -103,6 +105,7 @@ export function ApprovalsView({
   onConfigurePolicy,
   onSubmitRequest,
 }: ApprovalsViewProps) {
+  const { currency, exponent, format: formatPrice } = useBusinessCurrency();
   const isManagerLike = role === "owner" || role === "business_administrator" || role === "manager";
 
   const [activeTab, setActiveTab] = useState<TApprovalsTab>("pending");
@@ -200,8 +203,8 @@ export function ApprovalsView({
     setEditingPolicy(policy);
     setPolicyThresholdMajor(
       policy.threshold_minor !== null && policy.threshold_minor !== undefined
-        ? (policy.threshold_minor / 100).toFixed(2)
-        : "0.00"
+        ? minorToMajor(policy.threshold_minor, exponent).toFixed(exponent)
+        : (0).toFixed(exponent)
     );
     setPolicyEnabled(policy.enabled);
   };
@@ -210,7 +213,7 @@ export function ApprovalsView({
     e.preventDefault();
     if (!editingPolicy || !onConfigurePolicy) return;
 
-    const thresholdMinor = Math.round(parseFloat(policyThresholdMajor || "0") * 100);
+    const thresholdMinor = majorToMinor(parseFloat(policyThresholdMajor || "0"), exponent);
 
     setIsSavingPolicy(true);
     try {
@@ -589,8 +592,8 @@ export function ApprovalsView({
                     </TableCell>
                     <TableCell className="py-3.5 px-4 font-mono font-bold text-charcoal dark:text-foreground">
                       {policy.threshold_minor !== null && policy.threshold_minor !== undefined && policy.threshold_minor > 0
-                        ? formatMinorCurrency(policy.threshold_minor, "GHS")
-                        : "Always Required (₵0.00)"}
+                        ? formatPrice(policy.threshold_minor)
+                        : `Always Required (${formatPrice(0)})`}
                     </TableCell>
                     <TableCell className="py-3.5 px-4">
                       {policy.enabled ? (
@@ -709,12 +712,12 @@ export function ApprovalsView({
 
             <div className="space-y-1.5">
               <label htmlFor={policyThresholdId} className="text-xs font-bold text-charcoal dark:text-foreground">
-                Threshold Amount (₵) *
+                Threshold Amount ({currency ?? ""}) *
               </label>
               <Input
                 id={policyThresholdId}
                 type="number"
-                step="0.01"
+                step={exponent === 0 ? "1" : `0.${"0".repeat(exponent - 1)}1`}
                 min="0"
                 required
                 value={policyThresholdMajor}

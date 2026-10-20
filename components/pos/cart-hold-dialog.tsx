@@ -6,9 +6,10 @@ import { useId, useRef, useState } from "react";
 import { RequestErrorBanner } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { formatGHS } from "@/lib/utils";
+
 
 import { SellDialog } from "./sell-dialog";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export interface CartHoldDialogProps {
   open: boolean;
@@ -43,6 +44,7 @@ export function CartHoldDialog({
   onCancel,
   onHold,
 }: CartHoldDialogProps) {
+  const { format: formatPrice } = useBusinessCurrency();
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [reason, setReason] = useState(
@@ -65,7 +67,7 @@ export function CartHoldDialog({
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1 rounded-[14px] bg-sand/60 p-4 border border-border">
           <div className="font-display text-lg font-extrabold tracking-tight text-charcoal">
-            {itemCount} {itemCount === 1 ? "item" : "items"} · {formatGHS(totalMinor)}
+            {itemCount} {itemCount === 1 ? "item" : "items"} · {formatPrice(totalMinor)}
           </div>
           <p className="text-xs font-normal text-stone leading-relaxed">
             Park this cart so you can serve the next customer.

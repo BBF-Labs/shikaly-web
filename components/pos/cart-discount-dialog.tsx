@@ -6,10 +6,11 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { TPosDiscount } from "@/interface";
 import { discountAmount, pressAmountKey } from "@/lib";
-import { cn, formatGHS } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 import { SellDialog } from "./sell-dialog";
 import { SellKeypad, type TSellKeypadKey } from "./sell-keypad";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 const QUICK_PERCENTS = [5, 10, 15, 20];
 const MAX_PERCENT = 100;
@@ -34,6 +35,7 @@ export interface CartDiscountDialogProps {
 
 /** A line or whole-sale discount, as a percentage or a cedi amount. */
 export function CartDiscountDialog({ target, capPercent, exceedsCap, onCancel, onApply }: CartDiscountDialogProps) {
+  const { currency, format: formatPrice } = useBusinessCurrency();
   const bodyRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<TPosDiscount["type"]>(target?.current?.type ?? "percent");
   const [value, setValue] = useState<number>(target?.current?.value ?? 0);
@@ -72,7 +74,7 @@ export function CartDiscountDialog({ target, capPercent, exceedsCap, onCancel, o
       open={!!target}
       onOpenChange={(open) => !open && onCancel()}
       title={target ? `Discount · ${target.label}` : "Discount"}
-      description={target ? `On ${formatGHS(target.baseMinor)}.` : undefined}
+      description={target ? `On ${formatPrice(target.baseMinor)}.` : undefined}
       icon={<Percent className="text-ember" aria-hidden="true" />}
       initialFocus={bodyRef}
     >
@@ -100,16 +102,16 @@ export function CartDiscountDialog({ target, capPercent, exceedsCap, onCancel, o
                 mode !== option && "text-stone hover:text-charcoal",
               )}
             >
-              {option === "percent" ? "Percent (%)" : "Amount (GHS)"}
+              {option === "percent" ? "Percent (%)" : `Amount${currency ? ` (${currency})` : ""}`}
             </Button>
           ))}
         </div>
 
         <div className="flex items-baseline justify-between gap-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-charcoal/5" aria-live="polite">
           <span className="font-display text-4xl font-extrabold tracking-tight tabular-nums">
-            {mode === "percent" ? `${value}%` : formatGHS(value)}
+            {mode === "percent" ? `${value}%` : formatPrice(value)}
           </span>
-          <span className="text-sm text-stone">−{formatGHS(amount)}</span>
+          <span className="text-sm text-stone">−{formatPrice(amount)}</span>
         </div>
 
         {mode === "percent" && (

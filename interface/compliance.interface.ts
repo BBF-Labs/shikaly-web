@@ -23,7 +23,7 @@ export type TDirectorRole = "owner" | "director" | "partner" | "shareholder";
 
 export type TSettlementMethod = "bank" | "momo";
 
-export type TMomoNetwork = "mtn" | "telecel" | "airteltigo" | "at";
+export type TMomoNetwork = string;
 
 export type TComplianceDocumentType = "registration_certificate" | "ghana_card_front" | "ghana_card_back";
 

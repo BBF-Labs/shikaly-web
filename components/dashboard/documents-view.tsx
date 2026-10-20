@@ -57,8 +57,9 @@ import type {
   TDocumentKind,
   TMembershipRole,
 } from "@/interface";
-import { downloadReceiptBlob } from "@/lib";
-import { formatMinorCurrency } from "@/lib/utils";
+import { downloadReceiptBlob, formatMoney, majorToMinor } from "@/lib";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
+
 
 export interface DocumentsViewProps {
   role?: TMembershipRole;
@@ -107,6 +108,7 @@ export function DocumentsView({
   onGenerateDocument,
   isDownloadingPdf = false,
 }: DocumentsViewProps) {
+  const { currency, exponent, format: formatPrice } = useBusinessCurrency();
   const isOwnerLike = role === "owner" || role === "business_administrator" || role === "manager";
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -165,9 +167,9 @@ export function DocumentsView({
     return genLines.reduce((sum, l) => {
       const price = parseFloat(l.unit_price_major || "0");
       if (Number.isNaN(price) || price <= 0) return sum;
-      return sum + Math.round(price * 100) * (l.quantity || 1);
+      return sum + majorToMinor(price, exponent) * (l.quantity || 1);
     }, 0);
-  }, [genLines]);
+  }, [genLines, exponent]);
 
   const handleAddLine = () => {
     setGenLines((prev) => [...prev, { name: "", quantity: 1, unit_price_major: "" }]);
@@ -235,11 +237,11 @@ export function DocumentsView({
         items: validLines.map((l) => ({
           name: l.name.trim(),
           quantity: l.quantity,
-          unit_price_minor: Math.round(parseFloat(l.unit_price_major) * 100),
-          total_minor: Math.round(parseFloat(l.unit_price_major) * 100) * l.quantity,
+          unit_price_minor: majorToMinor(parseFloat(l.unit_price_major), exponent),
+          total_minor: majorToMinor(parseFloat(l.unit_price_major), exponent) * l.quantity,
         })),
         total_minor: calculatedGenTotalMinor,
-        currency: "GHS",
+        currency: currency ?? undefined,
       };
 
       await onGenerateDocument({
@@ -318,7 +320,7 @@ export function DocumentsView({
               </span>
               {totalInvoicedMinor > 0 ? (
                 <span className="font-mono text-xs font-bold text-forest dark:text-mint">
-                  {formatMinorCurrency(totalInvoicedMinor, "GHS")}
+                  {formatPrice(totalInvoicedMinor)}
                 </span>
               ) : (
                 <div className="flex size-7 items-center justify-center rounded-lg bg-stone/10 text-stone dark:bg-muted dark:text-muted-foreground">
@@ -343,7 +345,7 @@ export function DocumentsView({
               </span>
               {totalReceiptsMinor > 0 ? (
                 <span className="font-mono text-xs font-bold text-charcoal dark:text-foreground">
-                  {formatMinorCurrency(totalReceiptsMinor, "GHS")}
+                  {formatPrice(totalReceiptsMinor)}
                 </span>
               ) : (
                 <div className="flex size-7 items-center justify-center rounded-lg bg-stone/10 text-stone dark:bg-muted dark:text-muted-foreground">
@@ -457,7 +459,7 @@ export function DocumentsView({
                       {customerName}
                     </TableCell>
                     <TableCell className="py-3.5 px-4 text-right font-mono font-bold text-charcoal dark:text-foreground">
-                      {totalMinor > 0 ? formatMinorCurrency(totalMinor, snap?.currency || "GHS") : "—"}
+                      {totalMinor > 0 ? formatMoney(totalMinor, snap?.currency ?? currency) : "—"}
                     </TableCell>
                     <TableCell className="py-3.5 px-4 text-xs text-stone dark:text-muted-foreground">
                       {createdTime}
@@ -684,7 +686,7 @@ export function DocumentsView({
                         step="0.01"
                         min="0"
                         required
-                        placeholder="₵0.00"
+                        placeholder={formatPrice(0)}
                         value={line.unit_price_major}
                         onChange={(e) => handleLineChange(idx, "unit_price_major", e.target.value)}
                         className="text-xs font-mono text-right"
@@ -709,7 +711,7 @@ export function DocumentsView({
             <div className="flex items-center justify-between rounded-xl border border-border bg-stone/5 p-3 text-sm font-bold dark:bg-muted/30">
               <span>Total Amount:</span>
               <span className="font-mono text-base text-forest dark:text-mint">
-                {formatMinorCurrency(calculatedGenTotalMinor, "GHS")}
+                {formatPrice(calculatedGenTotalMinor)}
               </span>
             </div>
 

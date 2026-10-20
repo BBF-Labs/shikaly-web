@@ -8,21 +8,12 @@ import { toast } from "sonner";
 import { PasskeyEnrollModal, StoreSetupForm } from "@/components/auth";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useProfileQuery, useRegisterPasskeyMutation } from "@/hooks/use-profile";
-import {
-  useCategoriesQuery,
-  useCountriesQuery,
-  useCurrenciesQuery,
-  useGeoDetectQuery,
-  usePaymentModesQuery,
-  usePaymentProvidersQuery,
-  useRegionsQuery,
-} from "@/hooks/use-reference";
+import { useGeoDetectQuery, useReferenceData, useRegionsQuery } from "@/hooks/use-reference";
 import { useBusinessesQuery, useSaveStoreSetupMutation } from "@/hooks/use-tenancy";
 import {
   browserSupportsWebAuthn,
   describeRequestError,
   getFieldErrors,
-  ONBOARDING,
   PasskeyError,
   ROUTES,
   slugifyBusinessCode,
@@ -58,20 +49,17 @@ export default function StoreSetupPage() {
   const setBusinessId = useScopeStore((state) => state.setBusinessId);
   const businesses = useBusinessesQuery(hydrated && isAuthenticated);
   const profile = useProfileQuery(hydrated && isAuthenticated);
-  const countries = useCountriesQuery();
-  const currencies = useCurrenciesQuery();
-  const categories = useCategoriesQuery();
-  const paymentModes = usePaymentModesQuery();
   const geo = useGeoDetectQuery();
   const save = useSaveStoreSetupMutation();
 
-  const detectedCountry = geo.data?.detected_country.code ?? ONBOARDING.DEFAULT_COUNTRY;
+  const detectedCountry = geo.data?.detected_country.code ?? "";
   const [chosenCountry, setChosenCountry] = useState<string | null>(null);
   const [showPasskeyModal, setShowPasskeyModal] = useState(false);
   const registerPasskey = useRegisterPasskeyMutation();
   const countryCode = chosenCountry ?? detectedCountry;
   const regions = useRegionsQuery(countryCode);
-  const paymentProviders = usePaymentProvidersQuery(countryCode);
+  const reference = useReferenceData(countryCode);
+  const { countries, currencies, businessTypes, taxCodes, paymentModes, paymentProviders } = reference;
 
   useEffect(() => {
     if (hydrated && !isAuthenticated) {
@@ -147,7 +135,7 @@ export default function StoreSetupPage() {
         body: {
           name: values.businessName?.trim() || business.name,
           country_code: values.countryCode,
-          currency: values.currency || country?.currency || ONBOARDING.DEFAULT_CURRENCY,
+          currency: values.currency || country?.currency || "",
           business_code: businessCode,
           category: values.category,
           phone: phoneDigits ? `${country?.dial_code ?? ""}${phoneDigits}` : null,
@@ -182,7 +170,7 @@ export default function StoreSetupPage() {
     );
   };
 
-  if (!hydrated || !isAuthenticated || businesses.isLoading || profile.isLoading) {
+  if (!hydrated || !isAuthenticated || businesses.isLoading || profile.isLoading || geo.isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-sand-light dark:bg-background">
         <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
@@ -211,13 +199,12 @@ export default function StoreSetupPage() {
 
   const detectedCountryObj = countries.data?.find((item) => item.code === countryCode);
 
+  const geoCurrency =
+    geo.data && countryCode === detectedCountry ? geo.data.currency.code : undefined;
+
   const defaultValues: Partial<StoreSetupValues> = {
-    countryCode: business.country_code || detectedCountry,
-    currency:
-      business.currency ||
-      (geo.data && countryCode === detectedCountry
-        ? geo.data.currency.code
-        : (detectedCountryObj?.currency ?? ONBOARDING.DEFAULT_CURRENCY)),
+    countryCode: countryCode || business.country_code || "",
+    currency: geoCurrency ?? detectedCountryObj?.currency ?? business.currency ?? "",
     businessName: business.name,
     businessCode: business.business_code
       ? business.business_code.replace(/^SHKLY-?/i, "")
@@ -231,7 +218,7 @@ export default function StoreSetupPage() {
     mainBranchName: `${business.name} Main Branch`,
     staffSize: "1-5",
     taxPricingMode: (business.tax_pricing_mode as "exclusive" | "inclusive") || "exclusive",
-    paymentCollectionMode: (business.payment_collection_mode as "manual" | "integrated") || "manual",
+    paymentCollectionMode: business.payment_collection_mode === "integrated" ? "integrated" : "manual_only",
     paymentProvider: "paystack",
   };
 
@@ -245,8 +232,9 @@ export default function StoreSetupPage() {
         currenciesLoading={currencies.isLoading}
         regions={regions.data?.regions ?? []}
         regionsLoading={regions.isLoading}
-        categories={categories.data ?? []}
-        categoriesLoading={categories.isLoading}
+        businessTypes={businessTypes.data ?? []}
+        businessTypesLoading={businessTypes.isLoading}
+        taxCodes={taxCodes.data ?? []}
         paymentModes={paymentModes.data ?? []}
         paymentModesLoading={paymentModes.isLoading}
         paymentProviders={paymentProviders.data ?? []}
