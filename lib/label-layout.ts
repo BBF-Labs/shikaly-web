@@ -25,20 +25,25 @@ export interface ILabelLayout {
 
 const A4_WIDTH_MM = 210;
 const A4_HEIGHT_MM = 297;
-const A4_COLUMNS = 3;
-const A4_ROWS = 8;
-/** The common 3 × 8 sheet (70 × 37 mm, edge to edge across the width). */
-const A4_LABEL_WIDTH_MM = 70;
-const A4_LABEL_HEIGHT_MM = 37;
+/** The backend's A4 sheet: four 50 x 25 mm labels across (200 mm) inside 5 mm side and 10 mm top margins. */
+const A4_COLUMNS = 4;
+const A4_LABEL_WIDTH_MM = 50;
+const A4_LABEL_HEIGHT_MM = 25;
+const A4_MARGIN_TOP_MM = 10;
+const A4_MARGIN_LEFT_MM = 5;
+const A4_ROWS = Math.floor(
+  (A4_HEIGHT_MM - 2 * A4_MARGIN_TOP_MM) / A4_LABEL_HEIGHT_MM,
+);
 
-const THERMAL_WIDTH_MM = 50;
+/** The backend's thermal roll: an 80 mm roll, one 50 x 25 mm label centred on each 25 mm page. */
+const THERMAL_WIDTH_MM = 80;
 const THERMAL_HEIGHT_MM = 25;
 
 export const LABEL_LAYOUTS: Record<TLabelLayoutId, ILabelLayout> = {
   thermal: {
     id: "thermal",
     label: "Thermal roll",
-    detail: "50 × 25 mm · 1 per label",
+    detail: "80 mm roll · 50 × 25 mm label",
     pageWidthMm: THERMAL_WIDTH_MM,
     pageHeightMm: THERMAL_HEIGHT_MM,
     pageSize: `${THERMAL_WIDTH_MM}mm ${THERMAL_HEIGHT_MM}mm`,
@@ -52,7 +57,7 @@ export const LABEL_LAYOUTS: Record<TLabelLayoutId, ILabelLayout> = {
   a4: {
     id: "a4",
     label: "A4 sheet",
-    detail: "70 × 37 mm · 24 per sheet",
+    detail: `50 × 25 mm · ${A4_COLUMNS * A4_ROWS} per sheet`,
     pageWidthMm: A4_WIDTH_MM,
     pageHeightMm: A4_HEIGHT_MM,
     pageSize: "A4",
@@ -60,8 +65,8 @@ export const LABEL_LAYOUTS: Record<TLabelLayoutId, ILabelLayout> = {
     rows: A4_ROWS,
     labelWidthMm: A4_LABEL_WIDTH_MM,
     labelHeightMm: A4_LABEL_HEIGHT_MM,
-    marginTopMm: (A4_HEIGHT_MM - A4_ROWS * A4_LABEL_HEIGHT_MM) / 2,
-    marginLeftMm: (A4_WIDTH_MM - A4_COLUMNS * A4_LABEL_WIDTH_MM) / 2,
+    marginTopMm: A4_MARGIN_TOP_MM,
+    marginLeftMm: A4_MARGIN_LEFT_MM,
   },
 };
 
@@ -91,7 +96,10 @@ export function paginateLabels<T>(
   startPosition = 1,
 ): TLabelPage<T>[] {
   const perPage = labelsPerPage(layout);
-  const skip = perPage > 1 ? Math.min(Math.max(Math.trunc(startPosition) - 1, 0), perPage - 1) : 0;
+  const skip =
+    perPage > 1
+      ? Math.min(Math.max(Math.trunc(startPosition) - 1, 0), perPage - 1)
+      : 0;
   const slots: (T | null)[] = Array.from({ length: skip }, () => null);
   for (const { item, copies } of requests) {
     const count = Math.min(Math.max(Math.trunc(copies), 0), MAX_LABEL_COPIES);
@@ -100,14 +108,16 @@ export function paginateLabels<T>(
   if (slots.length === skip) return [];
 
   const pages: TLabelPage<T>[] = [];
-  for (let i = 0; i < slots.length; i += perPage) pages.push(slots.slice(i, i + perPage));
+  for (let i = 0; i < slots.length; i += perPage)
+    pages.push(slots.slice(i, i + perPage));
   return pages;
 }
 
 /** Total stickers across the requests, after clamping each to 0…MAX_LABEL_COPIES. */
 export function totalLabels<T>(requests: readonly ILabelRequest<T>[]): number {
   return requests.reduce(
-    (sum, { copies }) => sum + Math.min(Math.max(Math.trunc(copies), 0), MAX_LABEL_COPIES),
+    (sum, { copies }) =>
+      sum + Math.min(Math.max(Math.trunc(copies), 0), MAX_LABEL_COPIES),
     0,
   );
 }

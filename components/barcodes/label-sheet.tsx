@@ -42,8 +42,16 @@ interface SheetPageProps {
 }
 
 /** One printed page at its true size in millimetres for @media print. */
-function SheetPage({ page, layout, businessName, outlineSlots = false }: SheetPageProps) {
-  const slots = Array.from({ length: labelsPerPage(layout) }, (_, index) => page[index] ?? null);
+function SheetPage({
+  page,
+  layout,
+  businessName,
+  outlineSlots = false,
+}: SheetPageProps) {
+  const slots = Array.from(
+    { length: labelsPerPage(layout) },
+    (_, index) => page[index] ?? null,
+  );
   return (
     <div
       className={cn(PAGE_CLASS, "grid bg-white")}
@@ -63,16 +71,24 @@ function SheetPage({ page, layout, businessName, outlineSlots = false }: SheetPa
             title={product.name}
             priceMinor={product.retail_price_minor}
             unit={product.unit_of_measure}
+            sku={product.sku}
             barcode={product.barcode}
             size={layout.id}
             forPrint
-            className={cn(outlineSlots && layout.columns > 1 && "outline-dashed outline-[0.2mm] outline-offset-[-0.1mm] outline-black/15")}
+            className={cn(
+              outlineSlots &&
+                layout.columns > 1 &&
+                "outline-dashed outline-[0.2mm] outline-offset-[-0.1mm] outline-black/15",
+            )}
           />
         ) : (
           <div
             key={index}
             aria-hidden="true"
-            className={cn(outlineSlots && "outline-dashed outline-[0.2mm] outline-offset-[-0.1mm] outline-black/10")}
+            className={cn(
+              outlineSlots &&
+                "outline-dashed outline-[0.2mm] outline-offset-[-0.1mm] outline-black/10",
+            )}
           />
         ),
       )}
@@ -96,7 +112,13 @@ export interface LabelSheetProps {
  * - A4 sheet: realistic 3×8 sheet card with empty slot placeholders and sheet pagination.
  * - In print: calibrated vector millimetre sheets via body portal.
  */
-export function LabelSheet({ pages, layout, businessName, previewPageLimit, className }: LabelSheetProps) {
+export function LabelSheet({
+  pages,
+  layout,
+  businessName,
+  previewPageLimit,
+  className,
+}: LabelSheetProps) {
   const hydrated = useIsHydrated();
   const [sheetIndex, setSheetIndex] = useState(0);
 
@@ -110,7 +132,7 @@ export function LabelSheet({ pages, layout, businessName, previewPageLimit, clas
       <div className={cn("min-w-0", className)}>
         {isRoll ? (
           <div className="flex flex-col gap-3">
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(80mm,1fr))] justify-items-center gap-3">
               {shown.map((page, index) => {
                 const product = page[0];
                 if (!product) return null;
@@ -121,6 +143,7 @@ export function LabelSheet({ pages, layout, businessName, previewPageLimit, clas
                     title={product.name}
                     priceMinor={product.retail_price_minor}
                     unit={product.unit_of_measure}
+                    sku={product.sku}
                     barcode={product.barcode}
                     size="thermal"
                   />
@@ -129,7 +152,8 @@ export function LabelSheet({ pages, layout, businessName, previewPageLimit, clas
             </div>
             {pages.length > shown.length && (
               <p className="text-center text-xs text-stone">
-                Showing first {shown.length} of {pages.length} labels on roll. All labels print.
+                Showing first {shown.length} of {pages.length} labels on roll.
+                All labels print.
               </p>
             )}
           </div>
@@ -146,7 +170,9 @@ export function LabelSheet({ pages, layout, businessName, previewPageLimit, clas
                     variant="outline"
                     size="xs"
                     disabled={safeSheetIndex === 0}
-                    onClick={() => setSheetIndex((prev) => Math.max(0, prev - 1))}
+                    onClick={() =>
+                      setSheetIndex((prev) => Math.max(0, prev - 1))
+                    }
                     aria-label="Previous sheet"
                   >
                     <ChevronLeft className="size-3.5" aria-hidden="true" />
@@ -157,7 +183,11 @@ export function LabelSheet({ pages, layout, businessName, previewPageLimit, clas
                     variant="outline"
                     size="xs"
                     disabled={safeSheetIndex >= pages.length - 1}
-                    onClick={() => setSheetIndex((prev) => Math.min(pages.length - 1, prev + 1))}
+                    onClick={() =>
+                      setSheetIndex((prev) =>
+                        Math.min(pages.length - 1, prev + 1),
+                      )
+                    }
                     aria-label="Next sheet"
                   >
                     <span>Next</span>
@@ -167,8 +197,13 @@ export function LabelSheet({ pages, layout, businessName, previewPageLimit, clas
               </div>
             )}
 
-            <div className="mx-auto w-full max-w-2xl rounded-[14px] border-[1.5px] border-border bg-white p-3.5 shadow-sm dark:border-border dark:bg-card sm:p-4">
-              <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+            <div className="mx-auto w-full max-w-full overflow-x-auto rounded-[14px] border-[1.5px] border-border bg-white p-3.5 shadow-sm dark:border-border dark:bg-card sm:p-4">
+              <div
+                className="mx-auto grid w-fit gap-0"
+                style={{
+                  gridTemplateColumns: `repeat(${layout.columns}, ${layout.labelWidthMm}mm)`,
+                }}
+              >
                 {Array.from({ length: labelsPerPage(layout) }, (_, index) => {
                   const product = currentPage[index] ?? null;
                   return product ? (
@@ -178,6 +213,7 @@ export function LabelSheet({ pages, layout, businessName, previewPageLimit, clas
                       title={product.name}
                       priceMinor={product.retail_price_minor}
                       unit={product.unit_of_measure}
+                      sku={product.sku}
                       barcode={product.barcode}
                       size="a4"
                     />
@@ -185,9 +221,15 @@ export function LabelSheet({ pages, layout, businessName, previewPageLimit, clas
                     <div
                       key={index}
                       aria-hidden="true"
-                      className="flex min-h-[92px] flex-col items-center justify-center rounded-lg border border-dashed border-charcoal/15 bg-sand/30 p-2 text-center"
+                      style={{
+                        width: `${layout.labelWidthMm}mm`,
+                        height: `${layout.labelHeightMm}mm`,
+                      }}
+                      className="flex flex-col items-center justify-center rounded-lg border border-dashed border-charcoal/15 bg-sand/30 p-2 text-center"
                     >
-                      <span className="font-mono text-[10px] font-medium text-stone/50">Slot {index + 1}</span>
+                      <span className="font-mono text-[10px] font-medium text-stone/50">
+                        Slot {index + 1}
+                      </span>
                       <span className="text-[9px] text-stone/40">Blank</span>
                     </div>
                   );
@@ -203,7 +245,12 @@ export function LabelSheet({ pages, layout, businessName, previewPageLimit, clas
           <div className={PRINT_ROOT_CLASS} aria-hidden="true">
             <style>{printCss(layout)}</style>
             {pages.map((page, index) => (
-              <SheetPage key={index} page={page} layout={layout} businessName={businessName} />
+              <SheetPage
+                key={index}
+                page={page}
+                layout={layout}
+                businessName={businessName}
+              />
             ))}
           </div>,
           document.body,

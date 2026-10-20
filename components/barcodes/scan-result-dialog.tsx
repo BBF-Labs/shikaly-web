@@ -1,4 +1,10 @@
-import { LoaderCircle, PackageCheck, PackageSearch, Plus, ScanLine } from "lucide-react";
+import {
+  LoaderCircle,
+  PackageCheck,
+  PackageSearch,
+  Plus,
+  ScanLine,
+} from "lucide-react";
 
 import { FormField, NoticeBanner } from "@/components/auth";
 import { Button } from "@/components/ui/button";
@@ -10,7 +16,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { ILabelProduct } from "@/interface";
-
 
 import { LabelDialog } from "./label-dialog";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
@@ -64,8 +69,14 @@ export function ScanResultDialog({
       </p>
 
       {state === "loading" && (
-        <p role="status" className="mt-5 flex items-center justify-center gap-2 text-sm text-stone">
-          <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+        <p
+          role="status"
+          className="mt-5 flex items-center justify-center gap-2 text-sm text-stone"
+        >
+          <LoaderCircle
+            className="size-4 animate-spin motion-reduce:animate-none"
+            aria-hidden="true"
+          />
           Looking it up…
         </p>
       )}
@@ -73,7 +84,10 @@ export function ScanResultDialog({
       {state === "found" && product && (
         <div className="mt-5 flex flex-col gap-4">
           <div className="flex items-start gap-3 rounded-[12px] border border-mint-ink/20 bg-mint p-4 text-mint-ink">
-            <PackageCheck className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+            <PackageCheck
+              className="mt-0.5 size-5 shrink-0"
+              aria-hidden="true"
+            />
             <div className="min-w-0">
               <p className="font-semibold">{product.name}</p>
               <p className="text-sm">
@@ -83,11 +97,21 @@ export function ScanResultDialog({
             </div>
           </div>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button variant="outline" size="sm" className="sm:w-auto" onClick={onScanAgain}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="sm:w-auto"
+              onClick={onScanAgain}
+            >
               <ScanLine className="size-4" aria-hidden="true" />
               <span>Scan another</span>
             </Button>
-            <Button variant="forest" size="sm" className="sm:w-auto" onClick={() => onAddToLabels(product)}>
+            <Button
+              variant="forest"
+              size="sm"
+              className="sm:w-auto"
+              onClick={() => onAddToLabels(product)}
+            >
               <Plus className="size-4" aria-hidden="true" />
               <span>Add to labels</span>
             </Button>
@@ -98,10 +122,16 @@ export function ScanResultDialog({
       {state === "missing" && (
         <div className="mt-5 flex flex-col gap-4">
           <div className="flex items-start gap-3 rounded-[12px] border border-ember/25 bg-ember-soft/40 p-4">
-            <PackageSearch className="mt-0.5 size-5 shrink-0 text-ember" aria-hidden="true" />
+            <PackageSearch
+              className="mt-0.5 size-5 shrink-0 text-ember"
+              aria-hidden="true"
+            />
             <p className="text-sm leading-relaxed">
-              <span className="font-semibold">No product has this barcode yet.</span> If it&apos;s the
-              maker&apos;s barcode on something you stock, attach it so the till finds the item.
+              <span className="font-semibold">
+                No product has this barcode yet.
+              </span>{" "}
+              If it&apos;s the maker&apos;s barcode on something you stock,
+              attach it so the till finds the item.
             </p>
           </div>
           {attachCandidates.length > 0 ? (
@@ -129,7 +159,12 @@ export function ScanResultDialog({
                 </NoticeBanner>
               )}
               <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                <Button variant="outline" size="sm" className="sm:w-auto" onClick={onScanAgain}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="sm:w-auto"
+                  onClick={onScanAgain}
+                >
                   <ScanLine className="size-4" aria-hidden="true" />
                   <span>Scan again</span>
                 </Button>
@@ -145,7 +180,10 @@ export function ScanResultDialog({
               </div>
             </>
           ) : (
-            <p className="text-sm text-stone">Every product already has a barcode. Add the product first, then scan again.</p>
+            <p className="text-sm text-stone">
+              Every product already has a barcode. Add the product first, then
+              scan again.
+            </p>
           )}
         </div>
       )}

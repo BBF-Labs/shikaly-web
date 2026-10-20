@@ -1,6 +1,10 @@
 import { useMemo } from "react";
 
-import { barcodeGeometry, type IBarcodeGeometry, type TBarcodeSymbology } from "@/lib";
+import {
+  barcodeGeometry,
+  type IBarcodeGeometry,
+  type TBarcodeSymbology,
+} from "@/lib";
 import { cn } from "@/lib/utils";
 
 /** EAN guard bars run this many modules down into the digit band. */
@@ -20,9 +24,13 @@ export interface BarcodeSvgProps {
   /** Print the value under the bars (EAN-13 in its 1 + 6 + 6 grouping). */
   showText?: boolean;
   className?: string;
+  style?: React.CSSProperties;
 }
 
-function safeGeometry(value: string, symbology: TBarcodeSymbology): IBarcodeGeometry | null {
+function safeGeometry(
+  value: string,
+  symbology: TBarcodeSymbology,
+): IBarcodeGeometry | null {
   try {
     return barcodeGeometry(value, symbology);
   } catch {
@@ -40,15 +48,22 @@ export function BarcodeSvg({
   barHeight = DEFAULT_BAR_HEIGHT,
   showText = true,
   className,
+  style,
 }: BarcodeSvgProps) {
-  const geometry = useMemo(() => safeGeometry(value, symbology), [value, symbology]);
+  const geometry = useMemo(
+    () => safeGeometry(value, symbology),
+    [value, symbology],
+  );
 
   if (!geometry) {
     return (
       <div
         role="img"
         aria-label={`Can't draw barcode ${value}`}
-        className={cn("flex items-center justify-center rounded border border-dashed border-alert-ink/50 text-[0.6rem] text-alert-ink", className)}
+        className={cn(
+          "flex items-center justify-center rounded border border-dashed border-alert-ink/50 text-[0.6rem] text-alert-ink",
+          className,
+        )}
       >
         Invalid barcode
       </div>
@@ -66,6 +81,7 @@ export function BarcodeSvg({
       viewBox={`0 0 ${geometry.width} ${height}`}
       shapeRendering="crispEdges"
       className={cn("block h-auto w-full", className)}
+      style={style}
     >
       <rect x={0} y={0} width={geometry.width} height={height} fill="#fff" />
       <g fill="#000">
@@ -75,7 +91,9 @@ export function BarcodeSvg({
             x={bar.x}
             y={0}
             width={bar.width}
-            height={bar.guard && showText ? barHeight + GUARD_EXTENSION : barHeight}
+            height={
+              bar.guard && showText ? barHeight + GUARD_EXTENSION : barHeight
+            }
           />
         ))}
       </g>
@@ -89,7 +107,11 @@ export function BarcodeSvg({
           style={{ fontVariantNumeric: "tabular-nums" }}
         >
           {geometry.glyphs.map((glyph, index) => (
-            <text key={`${glyph.x}-${index}`} x={glyph.x} y={barHeight + fontSize}>
+            <text
+              key={`${glyph.x}-${index}`}
+              x={glyph.x}
+              y={barHeight + fontSize}
+            >
               {glyph.text}
             </text>
           ))}

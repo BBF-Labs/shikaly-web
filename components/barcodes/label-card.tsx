@@ -5,29 +5,46 @@ import { BarcodeSvg } from "./barcode-svg";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 /** Units that read as "each" and so don't get a "/ unit" after the price. */
-const COUNTED_UNITS = new Set(["piece", "pieces", "pc", "pcs", "each", "unit", "item"]);
+const COUNTED_UNITS = new Set([
+  "piece",
+  "pieces",
+  "pc",
+  "pcs",
+  "each",
+  "unit",
+  "item",
+]);
 
 /**
- * Type and spacing per label size for physical print units (@media print).
+ * The backend label templates' type and spacing (`documents.labels.thermal_80mm` / `a4_sheet` and
+ * the shared `label-content` partial), so the preview and the printout match the PDF exactly.
  */
-const PRINT_SIZES = {
+const LABEL_STYLES = {
   thermal: {
-    padding: "1.2mm 2mm 1mm",
-    gap: "0.4mm",
-    business: "5.5pt",
-    price: "7.5pt",
-    title: "6.5pt",
-    barcode: "5.5pt",
-    barHeight: 22,
+    biz: { fontSize: "5pt", letterSpacing: "0.2px" },
+    name: { fontSize: "7pt", marginTop: "0.3pt" },
+    barHeight: "5mm",
+    barMarginTop: "1pt",
+    barText: { fontSize: "4.5pt", letterSpacing: "0.8px" },
+    footMarginTop: "1.5pt",
+    price: "11pt",
+    sku: {
+      fontSize: "5.5pt",
+      paddingTop: "4pt",
+      verticalAlign: "top" as const,
+    },
+    exp: "5.5pt",
   },
   a4: {
-    padding: "2.5mm 3mm 2mm",
-    gap: "0.8mm",
-    business: "7.5pt",
-    price: "10pt",
-    title: "9pt",
-    barcode: "7pt",
-    barHeight: 24,
+    biz: { fontSize: "4.5pt", letterSpacing: "0.1px" },
+    name: { fontSize: "7pt", marginTop: "0.5pt", lineHeight: 1.05 },
+    barHeight: "7.5mm",
+    barMarginTop: "0.8mm",
+    barText: { fontSize: "4.5pt", letterSpacing: "0.8px", marginTop: "0.3pt" },
+    footMarginTop: "0.8mm",
+    price: "12pt",
+    sku: { fontSize: "6pt", paddingTop: "0", verticalAlign: "bottom" as const },
+    exp: "5.5pt",
   },
 } as const;
 
@@ -37,6 +54,9 @@ export interface LabelCardProps {
   priceMinor?: number | null;
   /** The product's unit of measure; loose goods show "/ kg", "/ yard", … after the price. */
   unit?: string | null;
+  sku?: string | null;
+  /** Pre-formatted MM/YY, shown as "Exp MM/YY" when set. */
+  expiry?: string | null;
   /** The stored barcode, or null when the product doesn't have one yet. */
   barcode: string | null;
   size: TLabelLayoutId;
@@ -51,22 +71,29 @@ export function labelPrice(
   unit: string | null | undefined,
   formatPrice: (minor: number) => string,
 ): string {
-  const safeMinor = typeof priceMinor === "number" && Number.isFinite(priceMinor) ? priceMinor : 0;
+  const safeMinor =
+    typeof priceMinor === "number" && Number.isFinite(priceMinor)
+      ? priceMinor
+      : 0;
   const price = formatPrice(safeMinor);
   const normalized = unit?.trim().toLowerCase();
-  return normalized && !COUNTED_UNITS.has(normalized) ? `${price} / ${normalized}` : price;
+  return normalized && !COUNTED_UNITS.has(normalized)
+    ? `${price} / ${normalized}`
+    : price;
 }
 
 /**
- * Realistic label card (§21.7):
- * Matches the reference prototype design with dashed border, green store name, item name,
- * crisp vector barcode, and bottom monospace barcode / price row.
+ * One label, laid out like the backend's `label-content` partial: business name in caps, bold
+ * product name, centred barcode with its digits, bold price on the left and the SKU on the right.
+ * Thermal labels sit on a hairline card; A4 labels have dashed cut lines.
  */
 export function LabelCard({
   businessName,
   title,
   priceMinor,
   unit,
+  sku,
+  expiry,
   barcode,
   size,
   forPrint = false,
@@ -74,44 +101,156 @@ export function LabelCard({
 }: LabelCardProps) {
   const { format: formatPrice } = useBusinessCurrency();
   const drawable = barcode ? labelSymbologyFor(barcode) : null;
-  const printScale = PRINT_SIZES[size];
+  const style = LABEL_STYLES[size];
   const priceFormatted = labelPrice(priceMinor, unit, formatPrice);
+  const isThermal = size === "thermal";
 
-  if (forPrint) {
+  const body = (
+    <div
+      style={{
+        fontFamily: "'DejaVu Sans', Arial, sans-serif",
+        color: "#000000",
+      }}
+    >
+      <div
+        style={{
+          ...style.biz,
+          fontWeight: "bold",
+          textTransform: "uppercase",
+          textAlign: "left",
+          lineHeight: 1.1,
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+        }}
+      >
+        {businessName}
+      </div>
+      <div
+        style={{
+          ...style.name,
+          fontWeight: "bold",
+          textAlign: "left",
+          lineHeight: 1.1,
+        }}
+      >
+        {title}
+      </div>
+      {drawable ? (
+        <>
+          <div style={{ textAlign: "center", marginTop: style.barMarginTop }}>
+            <BarcodeSvg
+              value={drawable.value}
+              symbology={drawable.symbology}
+              barHeight={28}
+              showText={false}
+              className="mx-auto max-w-full"
+              style={{ height: style.barHeight, width: "auto" }}
+            />
+          </div>
+          {barcode ? (
+            <div
+              style={{
+                ...style.barText,
+                fontFamily: "'DejaVu Sans Mono', ui-monospace, monospace",
+                textAlign: "center",
+                lineHeight: 1,
+              }}
+            >
+              {barcode}
+            </div>
+          ) : null}
+        </>
+      ) : null}
+      <table
+        style={{
+          width: "100%",
+          borderCollapse: "collapse",
+          marginTop: style.footMarginTop,
+        }}
+      >
+        <tbody>
+          <tr>
+            <td
+              style={{
+                padding: 0,
+                fontSize: style.price,
+                fontWeight: "bold",
+                lineHeight: 1.1,
+                verticalAlign: "top",
+              }}
+            >
+              {priceFormatted}
+            </td>
+            <td
+              style={{
+                padding: 0,
+                paddingTop: style.sku.paddingTop,
+                fontSize: style.sku.fontSize,
+                textAlign: "right",
+                verticalAlign: style.sku.verticalAlign,
+                fontFamily: "'DejaVu Sans Mono', ui-monospace, monospace",
+              }}
+            >
+              {sku ?? ""}
+            </td>
+          </tr>
+          {expiry ? (
+            <tr>
+              <td
+                colSpan={2}
+                style={{
+                  padding: 0,
+                  fontSize: style.exp,
+                  textAlign: "right",
+                  fontFamily: "'DejaVu Sans Mono', ui-monospace, monospace",
+                }}
+              >
+                Exp {expiry}
+              </td>
+            </tr>
+          ) : null}
+        </tbody>
+      </table>
+    </div>
+  );
+
+  if (isThermal) {
     return (
       <article
         aria-label={`Label: ${title}`}
         data-label-card=""
-        className={cn("flex h-full w-full flex-col justify-between overflow-hidden bg-white font-body text-black", className)}
-        style={{ padding: printScale.padding, gap: printScale.gap }}
+        className={cn(
+          "flex items-center justify-center bg-white",
+          forPrint && "h-full w-full",
+          className,
+        )}
+        style={{
+          width: forPrint ? undefined : "80mm",
+          height: forPrint ? undefined : "25mm",
+          maxWidth: "100%",
+        }}
       >
-        <div className="text-center font-bold text-black truncate" style={{ fontSize: printScale.business, lineHeight: 1.1 }}>
-          {businessName}
-        </div>
-        <div className="text-center font-semibold text-black truncate" style={{ fontSize: printScale.title, lineHeight: 1.15 }}>
-          {title}
-        </div>
-        <div className="flex min-h-0 flex-1 items-center justify-center">
-          {drawable ? (
-            <BarcodeSvg
-              value={drawable.value}
-              symbology={drawable.symbology}
-              barHeight={printScale.barHeight}
-              showText={false}
-              className="h-full max-h-full w-full"
-            />
-          ) : (
-            <div
-              className="flex h-full w-full items-center justify-center rounded-[0.8mm] border border-dashed border-black/40 text-black/60"
-              style={{ fontSize: printScale.barcode }}
-            >
-              No barcode
-            </div>
-          )}
-        </div>
-        <div className="flex items-center justify-between font-mono text-black" style={{ fontSize: printScale.barcode, lineHeight: 1 }}>
-          <span className="truncate">{barcode ?? ""}</span>
-          <b className="shrink-0">{priceFormatted}</b>
+        <div
+          style={{
+            width: "46mm",
+            height: "23mm",
+            padding: "1mm 2mm",
+            boxSizing: "border-box",
+          }}
+        >
+          <div
+            style={{
+              background: "#FFFFFF",
+              border: "0.4pt solid #D4D4D4",
+              borderRadius: "2mm",
+              padding: "1.2mm 1.6mm",
+              height: "100%",
+              boxSizing: "border-box",
+              overflow: "hidden",
+            }}
+          >
+            {body}
+          </div>
         </div>
       </article>
     );
@@ -122,39 +261,20 @@ export function LabelCard({
       aria-label={`Label: ${title}`}
       data-label-card=""
       className={cn(
-        "group flex flex-col justify-between rounded-[10px] border border-dashed border-charcoal/25 bg-white p-2.5 text-center shadow-2xs transition-all hover:border-charcoal/40 hover:shadow-xs",
+        "bg-white",
+        forPrint && "h-full w-full overflow-hidden",
         className,
       )}
+      style={{
+        width: forPrint ? undefined : "50mm",
+        height: forPrint ? undefined : "25mm",
+        padding: "1mm 1.5mm",
+        border: "1px dashed #888888",
+        boxSizing: "border-box",
+        overflow: "hidden",
+      }}
     >
-      <div>
-        <div className="text-[10px] font-bold tracking-tight text-forest truncate sm:text-[11px]">
-          {businessName}
-        </div>
-        <div className="mt-0.5 text-xs font-semibold text-charcoal truncate" title={title}>
-          {title}
-        </div>
-      </div>
-
-      <div className="my-1.5 flex h-8 items-center justify-center">
-        {drawable ? (
-          <BarcodeSvg
-            value={drawable.value}
-            symbology={drawable.symbology}
-            barHeight={28}
-            showText={false}
-            className="h-full max-h-8 w-full max-w-[130px]"
-          />
-        ) : (
-          <div className="flex h-7 w-full items-center justify-center rounded border border-dashed border-charcoal/20 text-[10px] text-stone">
-            No barcode
-          </div>
-        )}
-      </div>
-
-      <div className="flex items-center justify-between border-t border-charcoal/5 pt-1 text-[10px] font-mono text-stone sm:text-[11px]">
-        <span className="max-w-[85px] truncate">{barcode ?? "—"}</span>
-        <b className="shrink-0 font-bold tabular-nums text-charcoal">{priceFormatted}</b>
-      </div>
+      {body}
     </article>
   );
 }
