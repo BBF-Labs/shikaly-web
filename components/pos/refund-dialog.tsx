@@ -2,6 +2,7 @@
 
 import {
   CheckCircle2,
+  FileDown,
   Minus,
   Plus,
   Printer,
@@ -10,6 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useId, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import { NoticeBanner, RequestErrorBanner } from "@/components/auth";
 import {
@@ -22,6 +24,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { IPosSale, TPosPaymentMethod } from "@/interface";
 import {
+  useReceiptPdfMutation,
+  useRefundThermalQuery,
+} from "@/hooks/use-pos-sell";
+import {
+  downloadReceiptBlob,
   refundLineAmount,
   refundToThermalReceipt,
   type TRefundDecision,
@@ -62,6 +69,7 @@ export interface RefundDialogProps {
   /** The finished refund. */
   result: {
     refundNumber: string;
+    documentId?: string | null;
     amountMinor: number;
     approvedBy: string | null;
   } | null;
@@ -94,6 +102,7 @@ export function RefundDialog({
     method: TPosPaymentMethod;
   } | null>(null);
   const { formatAmount, currency } = useBusinessCurrency();
+  const receiptPdf = useReceiptPdfMutation();
 
   const blocked = assess(0);
   const lines = receipt?.lines ?? [];
@@ -176,6 +185,32 @@ export function RefundDialog({
                 className="sm:px-8"
               >
                 Print refund receipt
+              </Button>
+            )}
+            {result.documentId && (
+              <Button
+                variant="outline"
+                size="lg"
+                icon={<FileDown aria-hidden="true" />}
+                disabled={receiptPdf.isPending}
+                onClick={async () => {
+                  try {
+                    const blob = await receiptPdf.mutateAsync(
+                      result.documentId as string,
+                    );
+                    downloadReceiptBlob(
+                      blob,
+                      `refund-${result.refundNumber.replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`,
+                    );
+                  } catch {
+                    toast.error(
+                      "We could not download the refund receipt. Try again.",
+                    );
+                  }
+                }}
+                className="sm:px-8"
+              >
+                PDF
               </Button>
             )}
             <Button
@@ -417,32 +452,36 @@ function RefundSlip({
   };
   result: {
     refundNumber: string;
+    documentId?: string | null;
     amountMinor: number;
     approvedBy: string | null;
   };
   formatAmount: (minor: number) => string;
   currency: string;
 }) {
-  const data = refundToThermalReceipt(
-    {
-      sale: receipt,
-      refundNumber: result.refundNumber,
-      amountMinor: result.amountMinor,
-      approvedBy: result.approvedBy,
-      method:
-        submitted.method === "cash"
-          ? "Cash"
-          : submitted.method === "card"
-            ? "Card"
-            : "Mobile money",
-      lines: submitted.lines.map((line) => ({
-        ...line,
-        reason: submitted.reason,
-      })),
-      issuedAt: new Date().toISOString(),
-    },
-    { formatAmount, currency },
-  );
+  const backend = useRefundThermalQuery(result.documentId);
+  const data =
+    backend.data ??
+    refundToThermalReceipt(
+      {
+        sale: receipt,
+        refundNumber: result.refundNumber,
+        amountMinor: result.amountMinor,
+        approvedBy: result.approvedBy,
+        method:
+          submitted.method === "cash"
+            ? "Cash"
+            : submitted.method === "card"
+              ? "Card"
+              : "Mobile money",
+        lines: submitted.lines.map((line) => ({
+          ...line,
+          reason: submitted.reason,
+        })),
+        issuedAt: new Date().toISOString(),
+      },
+      { formatAmount, currency },
+    );
 
   return (
     <>
