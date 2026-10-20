@@ -14,15 +14,15 @@ const SECTIONS: LegalSection[] = [
     title: "Terms of Service",
     paragraphs: [
       "The rules for using Shikaly: your account, plans and billing, customer payments, your data and when an account can be suspended.",
-      "Read them at shikaly.app/terms.",
     ],
+    link: { href: "/terms", label: "Read the Terms of Service" },
   },
   {
     title: "Privacy Policy",
     paragraphs: [
       "What personal data we collect, how we use it, who we share it with, how long we keep it and how to ask us to delete it. It also explains how Sign in with Google works.",
-      "Read it at shikaly.app/privacy.",
     ],
+    link: { href: "/privacy", label: "Read the Privacy Policy" },
   },
   {
     title: "Who to contact",

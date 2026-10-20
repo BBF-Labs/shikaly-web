@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { LandingFooter, LandingHeader } from "@/components/landing";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useProfileQuery } from "@/hooks/use-profile";
@@ -9,6 +11,8 @@ export interface LegalSection {
   title: string;
   paragraphs?: string[];
   bullets?: string[];
+  /** A page to send the reader to, rendered as a next/link after the text. */
+  link?: { href: string; label: string };
 }
 
 export interface LegalPageProps {
@@ -101,6 +105,14 @@ export function LegalPage({ title, updated, intro, sections }: LegalPageProps) {
                         <li key={text}>{text}</li>
                       ))}
                     </ul>
+                  )}
+                  {section.link && (
+                    <Link
+                      href={section.link.href}
+                      className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#EA580C] transition-colors hover:underline"
+                    >
+                      {section.link.label}
+                    </Link>
                   )}
                 </section>
               ))}
