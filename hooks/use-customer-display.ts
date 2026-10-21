@@ -241,12 +241,14 @@ export function useCustomerDisplay() {
       forceTLS: CONFIG.REVERB.SCHEME === "https",
       enabledTransports: ["ws", "wss"],
     });
-    pusher.subscribe(channel).bind("display.state", (payload: { state: IDisplayState }) => accept(payload.state));
+    const subscription = pusher.subscribe(channel);
+    subscription.bind("display.state", (payload: { state: IDisplayState }) => accept(payload.state));
+    subscription.bind("display.closed", () => lose());
     return () => {
       pusher.unsubscribe(channel);
       pusher.disconnect();
     };
-  }, [token, channel, accept]);
+  }, [token, channel, accept, lose]);
 
   const submitFeedback = useCallback(
     async (body: IFeedbackSubmission) => {

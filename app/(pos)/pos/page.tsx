@@ -1692,7 +1692,7 @@ function PosSellScreen() {
         open={cancelLinkConfirm}
         onOpenChange={setCancelLinkConfirm}
         title="Cancel this sale?"
-        description="Checkout links already sent will stop working. Anything the customer has paid is refunded automatically."
+        description="Checkout links already sent will stop working."
         confirmLabel="Cancel sale"
         cancelLabel="Keep waiting"
         variant="destructive"
