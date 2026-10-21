@@ -139,3 +139,5 @@ export { CreateBusinessDialog } from "./create-business-dialog";
 export type { CreateBusinessDialogProps } from "./create-business-dialog";
 export { PlanLimitDialog } from "./plan-limit-dialog";
 export type { PlanLimitDialogProps } from "./plan-limit-dialog";
+export { PaymentProviderCard } from "./payment-provider-card";
+export type { PaymentProviderCardProps } from "./payment-provider-card";

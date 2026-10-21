@@ -4,14 +4,15 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { PayoutsAccessDenied, PayoutsLoadError, PayoutsSkeleton } from "@/components/compliance";
-import { PayoutsView } from "@/components/dashboard";
+import { PaymentProviderCard, PayoutsView } from "@/components/dashboard";
 import { useComplianceStatusQuery } from "@/hooks/use-compliance";
 import {
   useBanksQuery,
   useResolveBankMutation,
   useSetupSubaccountMutation,
 } from "@/hooks/use-payments";
-import { useBusinessesQuery } from "@/hooks/use-tenancy";
+import { usePaymentProvidersQuery } from "@/hooks/use-reference";
+import { useBusinessesQuery, useUpdateBusinessMutation } from "@/hooks/use-tenancy";
 import { describeRequestError, isForbiddenError, PAYOUTS, ROUTES, useScopeStore } from "@/lib";
 
 /**
@@ -28,6 +29,8 @@ export default function PayoutsPage() {
   const banksQuery = useBanksQuery("GH", allowed);
   const resolveBankMutation = useResolveBankMutation();
   const setupSubaccountMutation = useSetupSubaccountMutation();
+  const providersQuery = usePaymentProvidersQuery("GH");
+  const updateBusiness = useUpdateBusinessMutation();
 
   const handleResolveAccount = async ({
     accountNumber,
@@ -67,6 +70,16 @@ export default function PayoutsPage() {
     }
   };
 
+  const handleSaveProvider = async (providerCode: string) => {
+    if (!businessId) return;
+    try {
+      await updateBusiness.mutateAsync({ businessId, body: { payment_collection_mode: "integrated", payment_provider: providerCode } });
+      toast.success("Card and MoMo payments are on");
+    } catch (error) {
+      toast.error(describeRequestError(error) || "We couldn't save the provider");
+    }
+  };
+
   if (membership && !allowed) return <PayoutsAccessDenied />;
   if (compliance.isError) {
     if (isForbiddenError(compliance.error)) return <PayoutsAccessDenied />;
@@ -84,8 +97,21 @@ export default function PayoutsPage() {
     compliance.data.status === "approved" ||
     (compliance.data.status as string) === "verified";
 
+  const providerCard = (
+    <PaymentProviderCard
+      providers={(providersQuery.data ?? []).filter((provider) => provider.is_active && provider.code !== "simulated")}
+      integratedOn={membership?.payment_collection_mode === "integrated"}
+      verified={isVerified}
+      saving={updateBusiness.isPending}
+      onSave={(code) => void handleSaveProvider(code)}
+      onStartVerification={() => router.push(ROUTES.COMPLIANCE)}
+    />
+  );
+
   if (isVerified) {
     return (
+      <div className="flex flex-col gap-6">
+      {providerCard}
       <PayoutsView
         settlementAccount={compliance.data.settlement_account}
         banks={banksQuery.data}
@@ -93,6 +119,7 @@ export default function PayoutsPage() {
         onSaveAccount={handleSaveAccount}
         isSavingAccount={setupSubaccountMutation.isPending}
       />
+      </div>
     );
   }
 
@@ -115,6 +142,8 @@ export default function PayoutsPage() {
           Open Compliance
         </button>
       </div>
+
+      {providerCard}
 
       <PayoutsView
         settlementAccount={compliance.data.settlement_account}
