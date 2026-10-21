@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Minus, Monitor, Plus, Warehouse } from "lucide-react";
+import { Building2, MessageSquareText, Minus, Monitor, Plus, Warehouse } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import type { ISubscriptionAddon } from "@/interface";
 import { formatMoney } from "@/lib";
 
 const ICONS = { branches: Building2, devices: Monitor, locations: Warehouse } as const;
+const NO_LIMIT_BLURB = "Automate orders and replies on WhatsApp.";
 const BLURBS = {
   branches: "Open another retail branch on top of your plan.",
   devices: "Connect one more till or device.",
@@ -16,18 +17,18 @@ const BLURBS = {
 
 function AddonCard({ addon, canManage, pending, onBuy }: { addon: ISubscriptionAddon; canManage: boolean; pending: boolean; onBuy: (quantity: number) => void }) {
   const [quantity, setQuantity] = useState(1);
-  const Icon = ICONS[addon.limit_key];
+  const Icon = addon.limit_key ? ICONS[addon.limit_key] : MessageSquareText;
   const until = addon.active_until ? new Date(addon.active_until).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : null;
 
   return (
-    <div className="flex flex-col gap-4 rounded-[14px] border-[1.5px] border-border bg-white p-5 dark:bg-card">
+    <div className="flex w-[17rem] shrink-0 snap-start flex-col gap-4 rounded-[14px] border-[1.5px] border-border bg-white p-5 sm:w-80 dark:bg-card">
       <div className="flex items-start gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-[12px] border-[1.5px] border-ink bg-sand shadow-[3px_3px_0_var(--ink)] dark:bg-muted">
           <Icon className="size-5 text-ember" aria-hidden="true" />
         </span>
         <div className="min-w-0">
           <p className="font-bold">{addon.name}</p>
-          <p className="text-xs text-stone">{BLURBS[addon.limit_key]}</p>
+          <p className="text-xs text-stone">{addon.limit_key ? BLURBS[addon.limit_key] : NO_LIMIT_BLURB}</p>
         </div>
       </div>
       <p className="font-display text-2xl font-extrabold tabular-nums">
@@ -40,7 +41,9 @@ function AddonCard({ addon, canManage, pending, onBuy }: { addon: ISubscriptionA
           {until ? ` · active until ${until}` : ""}
         </p>
       )}
-      {canManage ? (
+      {!addon.purchasable ? (
+        <p className="mt-auto rounded-[10px] bg-sand px-3 py-2 text-center text-xs font-bold text-stone dark:bg-muted">Coming soon</p>
+      ) : canManage ? (
         <div className="mt-auto flex items-center gap-3">
           <div className="flex items-center gap-1 rounded-full border-[1.5px] border-border p-1">
             <button type="button" aria-label="One fewer" disabled={quantity <= 1} onClick={() => setQuantity((value) => value - 1)} className="grid size-8 place-items-center rounded-full hover:bg-sand disabled:opacity-40">
@@ -71,7 +74,7 @@ export function AddonsSection({ addons, canManage, pending, onBuy }: { addons: I
         <h3 className="font-heading text-xl font-extrabold text-charcoal dark:text-foreground">Add-ons</h3>
         <p className="mt-0.5 text-xs text-stone dark:text-muted-foreground">Need more than your plan includes? Add extra branches, devices or warehouses for a month at a time.</p>
       </div>
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div role="list" aria-label="Add-ons" className="-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-3">
         {addons.map((addon) => (
           <AddonCard key={addon.code} addon={addon} canManage={canManage} pending={pending} onBuy={(quantity) => onBuy(addon.code, quantity)} />
         ))}
