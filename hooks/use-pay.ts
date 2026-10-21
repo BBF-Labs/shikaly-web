@@ -8,7 +8,8 @@ import {
   checkoutPayLinkRequest,
   getPayLinkRequest,
   getPayLinkStatusRequest,
-  lookupPayLinkRequest,
+  getOrderTrackingRequest,
+  trackOrdersRequest,
 } from "@/services/pay.service";
 
 export function usePayLinkQuery(token: string) {
@@ -48,6 +49,16 @@ export function usePayCheckoutMutation(token: string) {
   });
 }
 
-export function usePayLookupMutation() {
-  return useMutation({ mutationFn: lookupPayLinkRequest });
+export function usePayTrackMutation() {
+  return useMutation({ mutationFn: trackOrdersRequest });
+}
+
+export function usePayTrackDetailQuery(track: { order: string; query: string } | null) {
+  return useQuery({
+    queryKey: ["pay", "track", track?.order, track?.query],
+    queryFn: () => getOrderTrackingRequest(track!),
+    enabled: !!track,
+    refetchOnWindowFocus: false,
+    refetchInterval: (query) => (query.state.data?.status === "paid" && query.state.data.receipt_url ? false : 5000),
+  });
 }

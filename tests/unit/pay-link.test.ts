@@ -152,6 +152,6 @@ test.describe("return target and lookup", () => {
     expect(payLinkRoute("abc 1")).toBe("/pay/abc%201");
     expect(PAY_ENDPOINTS.checkout("tok")).toBe("/v1/pay/links/tok/checkout");
     expect(UNAUTHENTICATED_ENDPOINTS.some((endpoint) => PAY_ENDPOINTS.status("tok").includes(endpoint))).toBe(true);
-    expect(UNAUTHENTICATED_ENDPOINTS.some((endpoint) => PAY_ENDPOINTS.lookup.includes(endpoint))).toBe(true);
+    expect(UNAUTHENTICATED_ENDPOINTS.some((endpoint) => PAY_ENDPOINTS.track.includes(endpoint))).toBe(true);
   });
 });

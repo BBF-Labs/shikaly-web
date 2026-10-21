@@ -60,6 +60,30 @@ export interface IPayLookupRequest {
   query: string;
 }
 
-export interface IPayLookupResult {
-  token: string;
+export interface IPayTrackStep {
+  key: string;
+  title: string;
+  description: string;
+  state: "done" | "current" | "upcoming" | "attention";
+  at: string | null;
+}
+
+export interface IPayTrackOrder {
+  order_ref: string;
+  store_name: string;
+  total_minor: number;
+  currency: string;
+  status: "paid" | "cancelled" | "awaiting_payment" | string;
+  placed_at: string | null;
+  track: { order: string; query: string };
+}
+
+export interface IPayTrackSearch {
+  orders: IPayTrackOrder[];
+}
+
+export interface IPayTrackDetail extends IPayTrackOrder {
+  steps: IPayTrackStep[];
+  pay_token: string | null;
+  receipt_url: string | null;
 }

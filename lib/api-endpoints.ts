@@ -199,7 +199,8 @@ export const SETTINGS_ENDPOINTS = {
 
 export const PAY_ENDPOINTS = {
   base: "/v1/pay/",
-  lookup: "/v1/pay/lookup",
+  track: "/v1/pay/track",
+  trackOrder: (order: string) => `/v1/pay/track/${encodeURIComponent(order)}`,
   link: (token: string) => `/v1/pay/links/${encodeURIComponent(token)}`,
   checkout: (token: string) =>
     `/v1/pay/links/${encodeURIComponent(token)}/checkout`,

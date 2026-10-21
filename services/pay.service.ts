@@ -5,7 +5,8 @@ import type {
   IPayLink,
   IPayLinkStatus,
   IPayLookupRequest,
-  IPayLookupResult,
+  IPayTrackDetail,
+  IPayTrackSearch,
 } from "@/interface";
 import { createAttemptKeys, PAY_ENDPOINTS } from "@/lib";
 import Axios from "@/utils/axios";
@@ -35,8 +36,14 @@ export async function checkoutPayLinkRequest({ token, ...body }: IPayCheckoutReq
   return res.data.data;
 }
 
-/** `POST /v1/pay/lookup` — public; finds a link from the store code, order number and last 4 phone digits. */
-export async function lookupPayLinkRequest(body: IPayLookupRequest): Promise<IPayLookupResult> {
-  const res = await Axios.post<IApiEnvelope<IPayLookupResult>>(PAY_ENDPOINTS.lookup, body);
+/** `POST /v1/pay/track` — public; the customer's orders, found by phone number or order number. */
+export async function trackOrdersRequest(body: IPayLookupRequest): Promise<IPayTrackSearch> {
+  const res = await Axios.post<IApiEnvelope<IPayTrackSearch>>(PAY_ENDPOINTS.track, body);
+  return res.data.data;
+}
+
+/** `GET /v1/pay/track/{order}` — public, signed; where one order stands. */
+export async function getOrderTrackingRequest(track: { order: string; query: string }): Promise<IPayTrackDetail> {
+  const res = await Axios.get<IApiEnvelope<IPayTrackDetail>>(`${PAY_ENDPOINTS.trackOrder(track.order)}?${track.query}`);
   return res.data.data;
 }
