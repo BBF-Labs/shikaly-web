@@ -100,10 +100,10 @@ export function CustomerDisplayView({ storeName, state, taxInclusive = true, fee
         </ul>
       </section>
 
-      <section className="flex min-w-0 flex-col justify-center gap-6 border-t-[1.5px] border-border bg-sand/60 p-8 sm:p-12 lg:border-t-0 lg:border-l-[1.5px] dark:bg-muted/20" aria-label="Total">
+      <section className="flex min-h-0 min-w-0 flex-col justify-start gap-5 overflow-y-auto border-t-[1.5px] border-border bg-sand/60 p-8 sm:p-10 lg:max-h-dvh lg:justify-center lg:border-t-0 lg:border-l-[1.5px] dark:bg-muted/20" aria-label="Total">
         <div className="min-w-0 rounded-[12px] border-[1.5px] border-ink bg-charcoal px-6 py-6 text-white shadow-[3px_3px_0_var(--ink)]">
           <p className="text-base text-white/70">{state.phase === "paying" ? "Amount to pay" : "Total"}</p>
-          <p className="mt-1 block min-w-0 max-w-full truncate font-display text-6xl font-extrabold tracking-tight tabular-nums">{money(total)}</p>
+          <p className={`mt-1 block min-w-0 max-w-full truncate font-display font-extrabold tracking-tight tabular-nums ${state.handover ? "text-5xl" : "text-6xl"}`}>{money(total)}</p>
         </div>
         <dl className="flex flex-col gap-2 text-lg">
           {state.totals?.subtotal_minor !== undefined && (

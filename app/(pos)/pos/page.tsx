@@ -384,6 +384,7 @@ function PosSellScreen() {
   const cancelLink = useCancelPaymentMutation();
   const [linkSession, setLinkSession] = useState<{
     order: IPosSale;
+    viaScreen: boolean;
     links: { url: string; token: string; textedTo: string; amountMinor: number }[];
   } | null>(null);
   const linkStatuses = useQueries({
@@ -398,7 +399,6 @@ function PosSellScreen() {
   const { currency: displayCurrency } = useBusinessCurrency();
   const [customerScreenOpen, setCustomerScreenOpen] = useState(false);
   const [screenQrHidden, setScreenQrHidden] = useState(false);
-  const [screenHandover, setScreenHandover] = useState(false);
   const [displayTaxLines, setDisplayTaxLines] = useState<IDisplayTaxLine[]>([]);
   const displayState = useMemo<IDisplayState>(() => {
     const lines = cart.lines.map((line) => ({ name: line.product.name, quantity: line.quantity, total_minor: lineTotal(line) }));
@@ -416,13 +416,13 @@ function PosSellScreen() {
         ...snapshot,
         pay_url: screenQrHidden ? null : (unpaid?.url ?? null),
         pay_path: screenQrHidden || !unpaid ? null : `/pay/${unpaid.token}`,
-        handover: screenHandover && !screenQrHidden,
+        handover: !screenQrHidden,
       };
     }
     if (tenderOpen) return { phase: "paying", ...snapshot, pay_url: null };
     if (lines.length > 0) return { phase: "cart", ...snapshot };
     return { phase: "idle" };
-  }, [cart.lines, totals, completed, linkSession, linkStates, screenQrHidden, screenHandover, tenderOpen, displayCurrency, displayTaxLines]);
+  }, [cart.lines, totals, completed, linkSession, linkStates, screenQrHidden, tenderOpen, displayCurrency, displayTaxLines]);
   const tillDisplay = useTillDisplay(
     pairedDevice?.device_id ?? (typeof window === "undefined" ? "" : getOrCreateBrowserTerminalId()),
     pairedDevice?.branch_id ?? branch?.id ?? null,
@@ -431,10 +431,7 @@ function PosSellScreen() {
   );
   const displayConnected = tillDisplay.connected;
   useEffect(() => {
-    if (!linkSession) {
-      setScreenQrHidden(false);
-      setScreenHandover(false);
-    }
+    if (!linkSession) setScreenQrHidden(false);
   }, [linkSession]);
   useEffect(() => {
     if (!displayConnected || cart.lines.length === 0) {
@@ -916,6 +913,7 @@ function PosSellScreen() {
                 opts?.done?.(true);
                 setLinkSession({
                   order: result.order,
+                  viaScreen: legs.every((leg) => leg.channel === "screen"),
                   links: links.map((link, index) => ({
                     url: link.url,
                     token: link.token,
@@ -1416,25 +1414,17 @@ function PosSellScreen() {
               online={tillDisplay.online}
               qrActive={!!linkSession}
               qrHidden={screenQrHidden}
-              handover={screenHandover}
-              canShowQr={online && cart.lines.length > 0 && tenderOptions.blockedBy === null}
+              canSend={online && cart.lines.length > 0 && tenderOptions.blockedBy === null}
               blockedReason={!online ? "This needs a connection" : tenderOptions.blockedBy !== null ? "Card and MoMo payments are not switched on for this business" : null}
               busy={checkout.isPending}
-              onHandover={() => {
+              cancelling={cancelLink.isPending}
+              onSend={() => {
                 setScreenQrHidden(false);
-                setScreenHandover(true);
                 void handleSendLinks([{ amount_minor: null, channel: "screen", value: "" }], [], { split: false });
               }}
-              onShowQr={() => {
-                setScreenQrHidden(false);
-                setScreenHandover(false);
-                void handleSendLinks([{ amount_minor: null, channel: "screen", value: "" }], [], { split: false });
-              }}
-              onHideQr={() => {
-                setScreenQrHidden(true);
-                setScreenHandover(false);
-              }}
-              onShowQrAgain={() => setScreenQrHidden(false)}
+              onTakeBack={() => setScreenQrHidden(true)}
+              onSendAgain={() => setScreenQrHidden(false)}
+              onCancelSale={handleCancelLink}
             />
           ) : !online ? (
             <p
@@ -1611,7 +1601,7 @@ function PosSellScreen() {
         />
       )}
 
-      {linkSession && !tenderOpen && (
+      {linkSession && !linkSession.viaScreen && !tenderOpen && (
         <CheckoutLinkDialog
           links={linkSession.links.map((link, index) => ({
             url: link.url,

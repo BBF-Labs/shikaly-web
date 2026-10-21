@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff, HandCoins, MonitorSmartphone, QrCode } from "lucide-react";
+import { Eye, EyeOff, MonitorSmartphone, Send, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -8,23 +8,21 @@ export interface DisplayControlBarProps {
   online: boolean;
   qrActive: boolean;
   qrHidden: boolean;
-  handover: boolean;
-  canShowQr: boolean;
+  canSend: boolean;
   blockedReason: string | null;
   busy: boolean;
-  onShowQr: () => void;
-  onHandover: () => void;
-  onHideQr: () => void;
-  onShowQrAgain: () => void;
+  cancelling: boolean;
+  onSend: () => void;
+  onTakeBack: () => void;
+  onSendAgain: () => void;
+  onCancelSale: () => void;
 }
 
-export function DisplayControlBar({ online, qrActive, qrHidden, handover, canShowQr, blockedReason, busy, onShowQr, onHandover, onHideQr, onShowQrAgain }: DisplayControlBarProps) {
+export function DisplayControlBar({ online, qrActive, qrHidden, canSend, blockedReason, busy, cancelling, onSend, onTakeBack, onSendAgain, onCancelSale }: DisplayControlBarProps) {
   const status = !online
     ? "Customer screen is not responding"
     : qrActive && !qrHidden
-      ? handover
-        ? "The customer is choosing how to pay on their screen"
-        : "The customer screen is showing the payment QR"
+      ? "Waiting for the customer to pay on their screen"
       : qrActive
         ? "The customer screen is asking them to pay at the till"
         : "The customer screen is showing this sale";
@@ -37,27 +35,27 @@ export function DisplayControlBar({ online, qrActive, qrHidden, handover, canSho
       </p>
       <div className="flex items-center gap-2">
         {!qrActive && (
-          <Button type="button" variant="forest" size="sm" disabled={!canShowQr || busy} title={blockedReason ?? undefined} onClick={onShowQr} className="h-9 rounded-[10px]">
-            <QrCode className="size-4" aria-hidden="true" />
-            Show payment QR
-          </Button>
-        )}
-        {!qrActive && (
-          <Button type="button" variant="outline" size="sm" disabled={!canShowQr || busy} title={blockedReason ?? undefined} onClick={onHandover} className="h-9 rounded-[10px]">
-            <HandCoins className="size-4" aria-hidden="true" />
-            Let customer choose
+          <Button type="button" variant="forest" size="sm" disabled={!canSend || busy} title={blockedReason ?? undefined} onClick={onSend} className="h-9 rounded-[10px]">
+            <Send className="size-4" aria-hidden="true" />
+            Send to customer screen
           </Button>
         )}
         {qrActive && !qrHidden && (
-          <Button type="button" variant="outline" size="sm" onClick={onHideQr} className="h-9 rounded-[10px]">
+          <Button type="button" variant="outline" size="sm" onClick={onTakeBack} className="h-9 rounded-[10px]">
             <EyeOff className="size-4" aria-hidden="true" />
-            {handover ? "Take back" : "Hide QR"}
+            Take back
           </Button>
         )}
         {qrActive && qrHidden && (
-          <Button type="button" variant="outline" size="sm" onClick={onShowQrAgain} className="h-9 rounded-[10px]">
+          <Button type="button" variant="outline" size="sm" onClick={onSendAgain} className="h-9 rounded-[10px]">
             <Eye className="size-4" aria-hidden="true" />
-            Show QR again
+            Send again
+          </Button>
+        )}
+        {qrActive && (
+          <Button type="button" variant="ghost" size="sm" disabled={cancelling} onClick={onCancelSale} className="h-9 rounded-[10px] text-alert-ink">
+            <X className="size-4" aria-hidden="true" />
+            Cancel sale
           </Button>
         )}
       </div>
