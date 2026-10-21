@@ -520,7 +520,7 @@ export function TenderDialog({
 
             {(mode === "single" || activeRemainingMinor > 0) && (
               <>
-                <div role="radiogroup" aria-label="Payment method" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-5">
+                <div role="radiogroup" aria-label="Payment method" className="-mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-2">
                   {METHODS.map((option) => {
                     const disabled =
                       (isProviderMethod(option.value) &&
@@ -551,7 +551,7 @@ export function TenderDialog({
                           setMethod(option.value);
                         }}
                         className={cn(
-                          "flex h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-[12px] overflow-hidden whitespace-normal px-1.5 text-center text-xs font-bold leading-tight [&_svg]:size-5",
+                          "flex h-16 w-28 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-[12px] overflow-hidden whitespace-normal px-1.5 text-center text-xs font-bold leading-tight [&_svg]:size-5",
                           !active && !disabled && "bg-white text-charcoal",
                           disabled && "cursor-not-allowed bg-sand text-stone/50 border-stone/20 pointer-events-none",
                         )}
@@ -569,7 +569,7 @@ export function TenderDialog({
                       variant={linkMode ? "forest" : "outline"}
                       onClick={() => setLinkMode(true)}
                       className={cn(
-                        "flex h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-[12px] overflow-hidden whitespace-normal px-1.5 text-center text-xs font-bold leading-tight [&_svg]:size-5",
+                        "flex h-16 w-28 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-[12px] overflow-hidden whitespace-normal px-1.5 text-center text-xs font-bold leading-tight [&_svg]:size-5",
                         !linkMode && "bg-white text-charcoal",
                       )}
                     >
