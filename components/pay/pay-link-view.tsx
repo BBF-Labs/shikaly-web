@@ -134,8 +134,7 @@ export function PayLinkView(props: PayLinkViewProps) {
       )}
 
       {!settled && flow.phase === "momo" && (
-        <StatusBody copy={{ heading: "Approve the payment on your phone", message: flow.prompt.message, tone: "pending" }}>
-          <p className="text-xs text-stone">This page updates when the payment lands. Please keep it open.</p>
+        <StatusBody copy={{ heading: "Check your phone", message: "Enter your mobile money PIN to approve the payment. This page updates by itself once it goes through.", tone: "pending" }}>
           <Button type="button" variant="ghost" onClick={props.onChangeMethod} className="h-11 w-full rounded-[12px]">
             Use a different way to pay
           </Button>
