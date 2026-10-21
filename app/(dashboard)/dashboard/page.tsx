@@ -114,6 +114,34 @@ function DashboardPageContent() {
   );
   const dailySalesQuery = useDailySalesReportQuery(dailySalesParams);
 
+  const trendParams = useMemo<IReportFilterParams>(() => {
+    const end = new Date();
+    const start = new Date();
+    start.setDate(end.getDate() - 6);
+    const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return {
+      range_preset: "custom",
+      start_date: iso(start),
+      end_date: iso(end),
+      ...(branchId && branchId !== SCOPE_ALL_VALUE ? { branch_id: branchId } : {}),
+    };
+  }, [branchId]);
+  const trendQuery = useDailySalesReportQuery(trendParams);
+  const trendPoints = useMemo(() => {
+    const rows = Array.isArray(trendQuery.data) ? trendQuery.data : (trendQuery.data?.data ?? []);
+    const byDay = new Map<string, number>();
+    for (const row of rows) {
+      const day = String(row.date ?? row.day ?? "").slice(0, 10);
+      byDay.set(day, (byDay.get(day) ?? 0) + (row.total_minor ?? row.net_sales_minor ?? 0));
+    }
+    return Array.from({ length: 7 }, (_, index) => {
+      const date = new Date();
+      date.setDate(date.getDate() - (6 - index));
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      return { label: date.toLocaleDateString("en-GB", { weekday: "short" }), todaySalesMinor: byDay.get(key) ?? 0 };
+    });
+  }, [trendQuery.data]);
+
   const lowStockQuery = useLowStockQuery(
     branchId && branchId !== SCOPE_ALL_VALUE ? branchId : undefined,
   );
@@ -367,6 +395,7 @@ function DashboardPageContent() {
       scopeLabel={scopeLabel}
       role={membership?.role ?? "owner"}
       today={todaySummary}
+      trend={trendPoints}
       dateRange={dateRange}
       onDateRangeChange={(range) => {
         setDateRange(range ?? todayRange());

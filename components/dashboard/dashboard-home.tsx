@@ -34,6 +34,8 @@ import { SyncOfflineCard, type SyncOfflineCardProps } from "./sync-offline-card"
 import { type ITodaySummary } from "./today-summary";
 
 export interface DashboardHomeProps {
+  /** Daily sales for the last 7 days, oldest first. */
+  trend?: ISalesTrendPoint[];
   isLoading?: boolean;
   firstName: string;
   /** "Good morning", from the page's clock. */
@@ -68,8 +70,6 @@ export interface DashboardHomeProps {
 }
 
 
-const HOURS = ["7a", "8a", "9a", "10a", "11a", "12p", "1p", "2p", "3p", "4p", "5p", "6p"];
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /**
  * Dashboard suite home: matching the reference UI prototype with live stats, charts,
@@ -166,6 +166,7 @@ const DEFAULT_LOW_STOCK_ITEMS: ILowStockItem[] = [];
 
 export function DashboardHome({
   isLoading = false,
+  trend = [],
   firstName,
   greeting,
   businessName,
@@ -198,20 +199,7 @@ export function DashboardHome({
   const transactions = today?.orders ?? 0;
   const averageBasketMinor = transactions > 0 ? Math.round(revenueMinor / transactions) : 0;
 
-  // Chart data: plot timeline or empty if no sales
-  const trendData: ISalesTrendPoint[] = useMemo(() => {
-    if (revenueMinor === 0) return [];
-    if (range === "week") {
-      return DAYS.map((day) => ({
-        label: day,
-        todaySalesMinor: 0,
-      }));
-    }
-    return HOURS.map((hour) => ({
-      label: hour,
-      todaySalesMinor: 0,
-    }));
-  }, [range, revenueMinor]);
+  const trendData: ISalesTrendPoint[] = trend;
 
   const paymentMethods: IPaymentMethodBreakdown[] = useMemo(() => [
     { name: "Cash", amountMinor: today?.cashMinor ?? 0, color: "#0b3e26" },
@@ -486,7 +474,7 @@ export function DashboardHome({
           {/* 6. Row 2: Sales Trend (2 cols) & Payment Methods (1 col) */}
           <motion.div variants={item} className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div className="lg:col-span-2">
-              <SalesTrendChart range={range} data={trendData} />
+              <SalesTrendChart range="week" data={trendData} />
             </div>
             <div>
               <PaymentMethodsChart
