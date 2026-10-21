@@ -13,6 +13,7 @@ import {
   calculateCartRequest,
   cancelPaymentRequest,
   checkoutRequest,
+  issuePaymentLinkRequest,
   getOrderRequest,
   getProductByBarcodeRequest,
   getReceiptChannelsRequest,
@@ -234,4 +235,9 @@ export function useReturnMutation() {
       });
     },
   });
+}
+
+/** Makes the link a customer pays from for an unpaid sale. */
+export function useIssuePaymentLinkMutation() {
+  return useMutation({ mutationFn: issuePaymentLinkRequest });
 }

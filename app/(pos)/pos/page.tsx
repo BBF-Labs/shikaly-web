@@ -17,6 +17,7 @@ import {
   CartHoldDialog,
   CartMobileBar,
   CartPanel,
+  CheckoutLinkDialog,
   ManagerPinDialog,
   PendingPaymentDialog,
   PrinterAlert,
@@ -48,7 +49,9 @@ import { useNotificationFeed } from "@/hooks/use-notifications";
 import { useOfflineQueue } from "@/hooks/use-offline-queue";
 import {
   useBarcodeLookupMutation,
+  useCancelPaymentMutation,
   useCheckoutMutation,
+  useIssuePaymentLinkMutation,
   useHeldCartsQuery,
   useHoldCartMutation,
   useManagerApprovalMutation,
@@ -64,7 +67,9 @@ import {
 import { useCurrentShiftQuery } from "@/hooks/use-shifts";
 import { useClaimDeviceMutation } from "@/hooks/use-devices";
 import { usePairedDevice } from "@/hooks/use-paired-device";
+import { usePayLinkStatusQuery } from "@/hooks/use-pay";
 import { usePendingPaymentActions } from "@/hooks/use-pending-payment-actions";
+import { getOrderRequest } from "@/services/pos-sell.service";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useSetStaffPinMutation, useStaffListQuery } from "@/hooks/use-staff";
 import { useSellShortcuts } from "@/hooks/use-sell-shortcuts";
@@ -99,6 +104,7 @@ import {
   describePosError,
   isIntegratedNotReady,
   isPendingPaymentOpen,
+  orderIdOf,
   PAYOUTS,
   createOfflineEntry,
   cartReducer,
@@ -361,6 +367,15 @@ function PosSellScreen() {
   const holdCart = useHoldCartMutation();
   const resumeCart = useResumeCartMutation();
   const checkout = useCheckoutMutation();
+  const issueLink = useIssuePaymentLinkMutation();
+  const cancelLink = useCancelPaymentMutation();
+  const [linkSession, setLinkSession] = useState<{
+    order: IPosSale;
+    url: string;
+    token: string;
+    textedTo: string | null;
+  } | null>(null);
+  const linkStatus = usePayLinkStatusQuery(linkSession?.token ?? "", !!linkSession);
   const approval = useManagerApprovalMutation();
   const sendReceipt = useSendReceiptMutation();
   const receiptChannels = useReceiptChannelsQuery();
@@ -641,8 +656,29 @@ function PosSellScreen() {
     finishSale(preview, true);
   };
 
-  const handleConfirmPayment = (payment: IPosPayment | IPosPayment[]) => {
-    const paymentList = Array.isArray(payment) ? payment : [payment];
+  useEffect(() => {
+    if (!linkSession || linkStatus.data?.status !== "paid") return;
+    let active = true;
+    void getOrderRequest(orderIdOf(linkSession.order)).then((sale) => {
+      if (!active) return;
+      setLinkSession(null);
+      finishSale(sale, false);
+    });
+    return () => {
+      active = false;
+    };
+    // finishSale is recreated every render; the link settling is the only trigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkSession, linkStatus.data?.status]);
+
+  const handleCancelLink = () => {
+    if (!linkSession) return;
+    cancelLink.mutate(orderIdOf(linkSession.order), { onSettled: () => setLinkSession(null) });
+  };
+
+  const handleConfirmPayment = (payment: IPosPayment | IPosPayment[], opts?: { payByLink?: boolean; phone?: string | null }) => {
+    const payByLink = opts?.payByLink === true;
+    const paymentList = payByLink ? [] : Array.isArray(payment) ? payment : [payment];
     const effectiveDeviceId =
       pairedDevice?.device_id ?? getOrCreateBrowserTerminalId();
     const effectiveBranchId = pairedDevice?.branch_id ?? branch?.id ?? "";
@@ -659,9 +695,10 @@ function PosSellScreen() {
       discount_override_ticket: cart.discountApproval?.ticket ?? null,
       discount_approved_by: cart.discountApproval?.approvedById ?? null,
       payments: paymentList,
+      ...(payByLink ? { pay_by_link: true } : {}),
     };
     const idempotencyKey = attemptKeys.keyFor("checkout", request);
-    const queueable = canQueueOffline(paymentList);
+    const queueable = !payByLink && canQueueOffline(paymentList);
     if (!online) {
       if (!queueable) {
         setTenderError(
@@ -682,6 +719,23 @@ function PosSellScreen() {
           attemptKeys.settle("checkout", request);
           if (result.kind === "completed") {
             finishSale(result.sale, false);
+            return;
+          }
+          if (result.kind === "link") {
+            issueLink.mutate(
+              {
+                orderId: orderIdOf(result.order),
+                sendSmsTo: opts?.phone ?? null,
+                idempotencyKey: `${idempotencyKey}-link`,
+              },
+              {
+                onSuccess: (link) => {
+                  setTenderOpen(false);
+                  setLinkSession({ order: result.order, url: link.url, token: link.token, textedTo: opts?.phone ?? null });
+                },
+                onError: (error) => setTenderError(describePosError(error)),
+              },
+            );
             return;
           }
           setProviderWallet(
@@ -1317,6 +1371,19 @@ function PosSellScreen() {
           }
           onCancel={() => setTenderOpen(false)}
           onConfirm={handleConfirmPayment}
+          onCheckoutLink={(phone) => handleConfirmPayment([], { payByLink: true, phone })}
+        />
+      )}
+
+      {linkSession && (
+        <CheckoutLinkDialog
+          url={linkSession.url}
+          amountLabel={formatPrice(linkSession.order.total_minor)}
+          textedTo={linkSession.textedTo}
+          status={linkStatus.data?.status ?? "open"}
+          cancelling={cancelLink.isPending}
+          onCancel={handleCancelLink}
+          onClose={() => setLinkSession(null)}
         />
       )}
 

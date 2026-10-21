@@ -108,6 +108,9 @@ export function classifyCheckoutResponse(response: IPosCheckoutResponse): TPosCh
   if (awaiting && response.data.payment) {
     return { kind: "awaiting", order: response.data, payment: response.data.payment };
   }
+  if (awaiting) {
+    return { kind: "link", order: response.data };
+  }
   return { kind: "completed", sale: response.data };
 }
 

@@ -47,6 +47,7 @@ export interface TenderDialogProps {
   readinessHint: { canManagePayouts: boolean } | null;
   onCancel: () => void;
   onConfirm: (payment: IPosPayment | IPosPayment[]) => void;
+  onCheckoutLink?: (phone: string | null) => void;
 }
 
 const METHODS: { value: TPosPaymentMethod; label: string; icon: React.ReactNode }[] = [
@@ -67,7 +68,10 @@ export function TenderDialog({
   readinessHint,
   onCancel,
   onConfirm,
+  onCheckoutLink,
 }: TenderDialogProps) {
+  const linkPhoneId = useId();
+  const [linkPhone, setLinkPhone] = useState("");
   const { currency, exponent, format: formatPrice, formatAmount } = useBusinessCurrency();
   const referenceId = useId();
   const walletId = useId();
@@ -731,6 +735,34 @@ export function TenderDialog({
                   "Ask the owner to finish payout verification before taking card or MoMo prompts."
                 )}
               </p>
+            )}
+
+            {mode === "single" && onCheckoutLink && providerEnabled && (
+              <div className="flex flex-col gap-2 rounded-[12px] border-[1.5px] border-dashed border-border p-3">
+                <label htmlFor={linkPhoneId} className="text-sm font-semibold">
+                  Or send a checkout link <span className="font-normal text-stone">(customer pays on their own phone)</span>
+                </label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    id={linkPhoneId}
+                    type="tel"
+                    inputMode="tel"
+                    value={linkPhone}
+                    onChange={(event) => setLinkPhone(event.target.value)}
+                    placeholder="Phone to text it to (optional)"
+                    className="h-12 min-w-0 flex-1 rounded-[12px]"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={pending || (linkPhone.trim() !== "" && !isValidWalletNumber(linkPhone))}
+                    onClick={() => onCheckoutLink(linkPhone.trim() === "" ? null : normalizeWalletNumber(linkPhone))}
+                    className="h-12 shrink-0 rounded-[12px]"
+                  >
+                    Send link
+                  </Button>
+                </div>
+              </div>
             )}
 
             {mode === "single" ? (

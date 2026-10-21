@@ -16,6 +16,7 @@ import type {
   IPosProductQuery,
   IPosReturnRequest,
   IPosReturnResult,
+  IPosPaymentLink,
   IPosSale,
   IPosShiftSummary,
   TPosCancelPaymentResult,
@@ -203,6 +204,24 @@ export async function checkoutRequest({
     code: res.data.code,
     data: res.data.data,
   });
+}
+
+/** `POST /v1/pos/orders/{order}/payment-link` — a link the customer pays from; optionally texted to them. */
+export async function issuePaymentLinkRequest({
+  orderId,
+  sendSmsTo,
+  idempotencyKey,
+}: {
+  orderId: string;
+  sendSmsTo?: string | null;
+  idempotencyKey: string;
+}): Promise<IPosPaymentLink> {
+  const res = await Axios.post<IApiEnvelope<IPosPaymentLink>>(
+    POS_SELL_ENDPOINTS.paymentLink(orderId),
+    sendSmsTo ? { send_sms_to: sendSmsTo } : {},
+    { headers: { "Idempotency-Key": idempotencyKey } },
+  );
+  return res.data.data;
 }
 
 export async function getOrderRequest(orderId: string): Promise<IPosSale> {

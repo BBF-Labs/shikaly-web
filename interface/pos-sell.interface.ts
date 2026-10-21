@@ -259,6 +259,8 @@ export interface IPosCheckoutRequest {
   discount_override_ticket?: string | null;
   discount_approved_by?: string | null;
   payments: IPosPayment[];
+  /** Starts the sale unpaid so the customer can pay from a link. */
+  pay_by_link?: boolean;
   /** Set when the sale was rung up offline and is being synced later. */
   offline_recorded_at?: string | null;
 }
@@ -306,7 +308,14 @@ export interface IPosSale {
 /** `POST /v1/pos/checkout` outcome: a finished sale, or an order waiting on a provider payment. */
 export type TPosCheckoutResult =
   | { kind: "completed"; sale: IPosSale }
-  | { kind: "awaiting"; order: IPosSale; payment: IPosPendingPayment };
+  | { kind: "awaiting"; order: IPosSale; payment: IPosPendingPayment }
+  | { kind: "link"; order: IPosSale };
+
+export interface IPosPaymentLink {
+  url: string;
+  token: string;
+  expires_at: string;
+}
 
 /** `POST /v1/pos/orders/{order}/payment/cancel`: the order is voided, or it turned out the provider had been paid. */
 export type TPosCancelPaymentResult =
