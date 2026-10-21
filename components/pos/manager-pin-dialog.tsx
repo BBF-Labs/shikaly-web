@@ -143,7 +143,7 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
             aria-invalid={!!error || undefined}
             aria-describedby={error ? `${pinId}-error` : `${pinId}-hint`}
             className={cn(
-              "h-16 w-full rounded-2xl bg-white text-center font-display text-3xl font-extrabold tracking-[0.6em] text-charcoal",
+              "h-16 w-full rounded-[12px] bg-white text-center font-display text-3xl font-extrabold tracking-[0.6em] text-charcoal",
               error && "animate-shake motion-reduce:animate-none",
             )}
           />

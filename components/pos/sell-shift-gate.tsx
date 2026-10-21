@@ -18,7 +18,7 @@ export function SellShiftGate({ state, cashierName, branchName, message, onRetry
   return (
     <main className="flex min-h-dvh items-center justify-center bg-cream p-4 font-body text-charcoal">
       <div className="flex w-full max-w-md flex-col gap-5 rounded-[16px] border-[1.5px] border-ink bg-white p-6 text-center shadow-[4px_4px_0_var(--ink)] sm:p-8">
-        <span className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-ember-soft text-ember border border-border">
+        <span className="mx-auto flex size-16 items-center justify-center rounded-[12px] bg-ember-soft text-ember border border-border">
           {state === "error" ? <TriangleAlert className="size-8" aria-hidden="true" /> : <KeyRound className="size-8" aria-hidden="true" />}
         </span>
         <div className="flex flex-col gap-2">
@@ -62,11 +62,11 @@ export function SellSkeleton() {
       <div className="h-17 bg-forest" />
       <div className="grid flex-1 gap-4 p-4 md:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-3">
-          <div className="h-14 animate-pulse rounded-2xl bg-white/80" />
+          <div className="h-14 animate-pulse rounded-[12px] bg-white/80" />
           <div className="h-11 w-2/3 animate-pulse rounded-[10px] bg-white/70" />
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }, (_, index) => (
-              <div key={index} className="h-30 animate-pulse rounded-2xl bg-white/70" />
+              <div key={index} className="h-30 animate-pulse rounded-[12px] bg-white/70" />
             ))}
           </div>
         </div>

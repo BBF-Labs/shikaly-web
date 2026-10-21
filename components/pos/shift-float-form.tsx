@@ -120,7 +120,7 @@ export function ShiftFloatForm({
       </section>
 
       <section aria-label="Opening float" className="flex flex-col gap-3.5 rounded-[1.75rem] bg-white p-5 sm:p-6 shadow-md">
-        <div className="flex flex-col gap-1 rounded-2xl bg-sand px-5 py-3 sm:py-3.5">
+        <div className="flex flex-col gap-1 rounded-[12px] bg-sand px-5 py-3 sm:py-3.5">
           <p id="float-amount-label" className="flex items-center gap-2 text-sm font-semibold text-stone">
             <Banknote className="size-4" aria-hidden="true" />
             Cash in drawer
@@ -131,7 +131,7 @@ export function ShiftFloatForm({
             className="flex items-baseline gap-2 font-display font-extrabold tracking-tight tabular-nums"
           >
             <span className="text-lg text-stone">{currency ?? ""}</span>
-            <span className={cn("text-3xl sm:text-4xl leading-none font-extrabold", entry === "" && "text-charcoal/30")}>
+            <span className={cn("block min-w-0 max-w-full truncate text-3xl sm:text-4xl leading-none font-extrabold", entry === "" && "text-charcoal/30")}>
               {displayAmount(entry, amountMinor, currency, exponent)}
             </span>
           </output>

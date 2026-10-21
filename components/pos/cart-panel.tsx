@@ -194,7 +194,7 @@ export function CartPanel({
             Pay
             <SellKbd className="hidden bg-white/20 text-white ring-white/30 lg:inline-flex">F8</SellKbd>
           </span>
-          <span className="font-display text-2xl font-extrabold tracking-tight tabular-nums">{formatPrice(totals.totalMinor)}</span>
+          <span className="block min-w-0 max-w-full truncate font-display text-2xl font-extrabold tracking-tight tabular-nums">{formatPrice(totals.totalMinor)}</span>
         </Button>
       </div>
     </section>

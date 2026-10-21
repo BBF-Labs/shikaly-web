@@ -58,7 +58,7 @@ export function SellDialog({
       >
         <div className="flex shrink-0 items-start gap-3 px-5 pt-5 pb-3 sm:px-6 sm:pt-6">
           {icon && (
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white text-charcoal ring-1 ring-charcoal/5 [&_svg]:size-5">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-white text-charcoal ring-1 ring-charcoal/5 [&_svg]:size-5">
               {icon}
             </span>
           )}

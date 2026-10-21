@@ -18,7 +18,7 @@ export function PosGateLoader({
       className="flex min-h-dvh items-center justify-center bg-cream p-4 font-body text-charcoal dark:bg-background dark:text-foreground"
     >
       <div className="flex w-full max-w-md flex-col items-center gap-5 rounded-[16px] border-[1.5px] border-ink bg-white p-6 text-center shadow-[4px_4px_0_var(--ink)] dark:border-border dark:bg-card dark:shadow-[4px_4px_0_var(--border)] sm:p-8">
-        <span className="flex size-16 items-center justify-center rounded-2xl border border-forest/20 bg-forest/10 text-forest dark:border-mint/20 dark:bg-mint/10 dark:text-mint">
+        <span className="flex size-16 items-center justify-center rounded-[12px] border border-forest/20 bg-forest/10 text-forest dark:border-mint/20 dark:bg-mint/10 dark:text-mint">
           <MonitorSmartphone className="size-8" aria-hidden="true" />
         </span>
 

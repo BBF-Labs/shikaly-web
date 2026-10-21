@@ -334,24 +334,24 @@ export function TenderDialog({
         <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-4">
             {mode === "single" ? (
-              <div className="rounded-[1.5rem] bg-charcoal px-5 py-4 text-white">
+              <div className="min-w-0 rounded-[12px] bg-charcoal px-5 py-4 text-white">
                 <p className="text-sm text-white/70">Amount due</p>
-                <p className="font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">
+                <p className="block min-w-0 max-w-full truncate font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">
                   {formatPrice(totalMinor)}
                 </p>
               </div>
             ) : (
-              <div className="rounded-[1.5rem] bg-charcoal px-5 py-4 text-white">
+              <div className="min-w-0 rounded-[12px] bg-charcoal px-5 py-4 text-white">
                 <div className="flex items-center justify-between text-xs text-white/70">
                   <span>Order total: {formatPrice(totalMinor)}</span>
                   <span>{splitPayments.length} tender{splitPayments.length === 1 ? "" : "s"}</span>
                 </div>
-                <div className="mt-2 flex items-baseline justify-between">
-                  <div>
+                <div className="mt-2 flex items-baseline justify-between gap-3">
+                  <div className="min-w-0">
                     <p className="text-xs text-white/60">Remaining balance</p>
                     <p
                       className={cn(
-                        "font-display text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl",
+                        "block min-w-0 max-w-full truncate font-display text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl",
                         splitTotals.remainingMinor === 0 ? "text-mint" : "text-white",
                       )}
                     >
@@ -361,7 +361,7 @@ export function TenderDialog({
                   {splitTotals.changeDue > 0 ? (
                     <div className="text-right">
                       <p className="text-xs text-mint font-semibold">Change due</p>
-                      <p className="font-display text-xl font-extrabold tabular-nums text-mint">
+                      <p className="block min-w-0 max-w-full truncate font-display text-xl font-extrabold tabular-nums text-mint">
                         {formatPrice(splitTotals.changeDue)}
                       </p>
                     </div>
@@ -466,7 +466,7 @@ export function TenderDialog({
                         disabled={disabled}
                         onClick={() => !disabled && setMethod(option.value)}
                         className={cn(
-                          "flex h-16 flex-col items-center justify-center gap-1 rounded-2xl text-sm font-bold [&_svg]:size-5",
+                          "flex h-16 flex-col items-center justify-center gap-1 rounded-[12px] text-sm font-bold [&_svg]:size-5",
                           !active && !disabled && "bg-white text-charcoal",
                           disabled && "cursor-not-allowed bg-sand text-stone/50 border-stone/20 pointer-events-none",
                         )}
@@ -493,7 +493,7 @@ export function TenderDialog({
                           variant={currentTenderedMinor === amount ? "dark" : "outline"}
                           onClick={() => setTenderedInput(minorToAmountString(amount, exponent))}
                           aria-pressed={currentTenderedMinor === amount}
-                          className="h-13 rounded-2xl text-base font-bold tabular-nums"
+                          className="h-13 rounded-[12px] text-base font-bold tabular-nums"
                         >
                           {index === 0
                             ? mode === "split"
@@ -504,7 +504,7 @@ export function TenderDialog({
                       ))}
                     </div>
                     <dl className="grid grid-cols-2 gap-2" aria-live="polite">
-                      <div className="relative flex flex-col justify-between rounded-2xl bg-white px-4 py-3 ring-1 ring-charcoal/5 dark:bg-card dark:ring-border">
+                      <div className="relative flex min-w-0 flex-col justify-between rounded-[12px] bg-white px-4 py-3 ring-1 ring-charcoal/5 dark:bg-card dark:ring-border">
                         <div className="flex items-center justify-between">
                           <dt className="text-xs text-stone">Cash received</dt>
                           {tenderedInput && (
@@ -517,7 +517,7 @@ export function TenderDialog({
                             </button>
                           )}
                         </div>
-                        <dd className="font-display text-2xl font-extrabold tracking-tight tabular-nums text-charcoal dark:text-foreground">
+                        <dd className="block min-w-0 max-w-full truncate font-display text-2xl font-extrabold tracking-tight tabular-nums text-charcoal dark:text-foreground">
                           {tenderedInput ? (
                             tenderedInput.endsWith(".") ? (
                               <span>{currency ?? ""} {tenderedInput}</span>
@@ -531,12 +531,12 @@ export function TenderDialog({
                       </div>
                       <div
                         className={cn(
-                          "rounded-2xl px-4 py-3 transition-colors duration-200",
+                          "min-w-0 rounded-[12px] px-4 py-3 transition-colors duration-200",
                           cashCoversDue ? "bg-mint text-mint-ink" : "bg-sand text-stone",
                         )}
                       >
                         <dt className="text-xs">Change due</dt>
-                        <dd className="font-display text-2xl font-extrabold tracking-tight tabular-nums">
+                        <dd className="block min-w-0 max-w-full truncate font-display text-2xl font-extrabold tracking-tight tabular-nums">
                           {formatPrice(currentCashChange)}
                         </dd>
                       </div>
@@ -651,7 +651,7 @@ export function TenderDialog({
                 {splitTotals.changeDue > 0 && (
                   <div className="mt-3 rounded-[10px] bg-white p-3 dark:bg-card border border-mint/30">
                     <p className="text-xs text-stone">Change due to customer</p>
-                    <p className="font-display text-2xl font-extrabold text-charcoal dark:text-foreground tabular-nums">
+                    <p className="block min-w-0 max-w-full truncate font-display text-2xl font-extrabold text-charcoal dark:text-foreground tabular-nums">
                       {formatPrice(splitTotals.changeDue)}
                     </p>
                   </div>
@@ -697,7 +697,7 @@ export function TenderDialog({
                 <SellKeypad label="Cash keypad" onKey={pressKey} disabled={pending} />
               </div>
             ) : (
-              <div className="flex-1 flex flex-col items-center justify-center rounded-[1.5rem] bg-sand/30 p-6 text-center dark:bg-muted/20 border border-charcoal/5 dark:border-border">
+              <div className="flex-1 flex flex-col items-center justify-center rounded-[12px] bg-sand/30 p-6 text-center dark:bg-muted/20 border border-charcoal/5 dark:border-border">
                 <div className="flex size-12 items-center justify-center rounded-full bg-mint/40 text-mint-ink mb-2">
                   <Check className="size-6 text-forest" />
                 </div>
@@ -705,7 +705,7 @@ export function TenderDialog({
                 {splitTotals.changeDue > 0 ? (
                   <div className="mt-3 flex flex-col items-center gap-0.5 rounded-xl bg-white p-3 dark:bg-card border border-mint/40 shadow-xs">
                     <span className="text-xs font-semibold text-stone">Change to give customer</span>
-                    <span className="font-display text-2xl font-extrabold text-forest dark:text-mint tabular-nums">
+                    <span className="block min-w-0 max-w-full truncate font-display text-2xl font-extrabold text-forest dark:text-mint tabular-nums">
                       {formatPrice(splitTotals.changeDue)}
                     </span>
                   </div>

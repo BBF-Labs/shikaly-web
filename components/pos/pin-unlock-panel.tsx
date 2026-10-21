@@ -83,7 +83,7 @@ export function PinUnlockPanel({
   return (
     <section
       aria-labelledby="pin-title"
-      className="w-full max-w-92 rounded-[1.5rem] bg-white px-4 py-4.5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:px-6 sm:py-5"
+      className="w-full max-w-92 rounded-[12px] bg-white px-4 py-4.5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:px-6 sm:py-5"
     >
       <div className="flex flex-col items-center gap-1.5 text-center">
         <span

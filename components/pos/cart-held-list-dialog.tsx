@@ -48,11 +48,11 @@ export function CartHeldListDialog({
       {loading ? (
         <ul className="flex flex-col gap-2" aria-label="Loading held sales">
           {[0, 1].map((index) => (
-            <li key={index} className="h-18 animate-pulse rounded-2xl bg-white/70" />
+            <li key={index} className="h-18 animate-pulse rounded-[12px] bg-white/70" />
           ))}
         </ul>
       ) : heldCarts.length === 0 ? (
-        <p className="rounded-2xl bg-white/60 px-4 py-8 text-center text-sm text-stone">No sales on hold.</p>
+        <p className="rounded-[12px] bg-white/60 px-4 py-8 text-center text-sm text-stone">No sales on hold.</p>
       ) : (
         <ul className="flex flex-col gap-2" aria-label="Held sales">
           {heldCarts.map((held) => (

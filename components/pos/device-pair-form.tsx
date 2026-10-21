@@ -81,7 +81,7 @@ function PairedCard({
           </p>
         </div>
       </div>
-      <p className="mt-5 rounded-2xl bg-sand px-4 py-3 text-sm">
+      <p className="mt-5 rounded-[12px] bg-sand px-4 py-3 text-sm">
         Cashiers unlock it with their PIN. To ring up sales or start a shift, lock the browser or open the till.
       </p>
       <div className="mt-6 flex flex-wrap items-center gap-3">

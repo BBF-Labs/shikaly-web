@@ -98,9 +98,9 @@ function PendingBody({
 
   return (
     <div className="flex flex-col gap-4" aria-live="polite">
-      <div className="rounded-[1.5rem] border-[1.5px] border-ink bg-charcoal px-5 py-4 text-white shadow-[3px_3px_0_var(--ink)]">
+      <div className="rounded-[12px] border-[1.5px] border-ink bg-charcoal px-5 py-4 text-white shadow-[3px_3px_0_var(--ink)]">
         <p className="text-sm text-white/70">{recorded.length > 0 ? "Still to collect" : "Amount due"}</p>
-        <p className="font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">
+        <p className="block min-w-0 max-w-full truncate font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">
           {format(payment.amount_minor)}
         </p>
         <p className="mt-1 text-xs text-white/60">Sale #{order.order_number}</p>

@@ -61,7 +61,7 @@ export function SellDeviceGate({
   return (
     <main className="flex min-h-dvh items-center justify-center bg-cream p-4 font-body text-charcoal dark:bg-background dark:text-foreground">
       <div className="flex w-full max-w-md flex-col gap-5 rounded-[16px] border-[1.5px] border-ink bg-white p-6 text-center shadow-[4px_4px_0_var(--ink)] dark:border-border dark:bg-card dark:shadow-[4px_4px_0_var(--border)] sm:p-8">
-        <span className="mx-auto flex size-16 items-center justify-center rounded-2xl border border-amber-500/20 bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
+        <span className="mx-auto flex size-16 items-center justify-center rounded-[12px] border border-amber-500/20 bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
           <MonitorSmartphone className="size-8" aria-hidden="true" />
         </span>
 

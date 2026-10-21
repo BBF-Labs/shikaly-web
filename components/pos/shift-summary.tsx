@@ -157,7 +157,7 @@ export function ShiftSummary({
             </div>
           </div>
           <dl className="grid grid-cols-2 gap-3 sm:min-w-80">
-            <div className="rounded-2xl bg-white/70 px-4 py-3">
+            <div className="rounded-[12px] bg-white/70 px-4 py-3">
               <dt className="text-xs font-semibold tracking-wide uppercase opacity-80">
                 Expected
               </dt>
@@ -165,7 +165,7 @@ export function ShiftSummary({
                 {formatPrice(summary.expected_cash_minor)}
               </dd>
             </div>
-            <div className="rounded-2xl bg-white/70 px-4 py-3">
+            <div className="rounded-[12px] bg-white/70 px-4 py-3">
               <dt className="text-xs font-semibold tracking-wide uppercase opacity-80">
                 Counted
               </dt>
@@ -271,7 +271,7 @@ export function ShiftSummary({
             {formatDateTime(summary.counted_at)}
           </p>
           {summary.note && (
-            <p className="mt-3 rounded-2xl bg-sand px-4 py-3 text-sm">
+            <p className="mt-3 rounded-[12px] bg-sand px-4 py-3 text-sm">
               <span className="font-semibold">Your note: </span>
               {summary.note}
             </p>

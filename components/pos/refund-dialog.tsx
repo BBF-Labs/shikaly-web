@@ -159,7 +159,7 @@ export function RefundDialog({
           role="status"
         >
           <CheckCircle2 className="size-12 text-forest" aria-hidden="true" />
-          <p className="font-display text-2xl font-extrabold tracking-tight">
+          <p className="block min-w-0 max-w-full truncate font-display text-2xl font-extrabold tracking-tight">
             Refunded {formatPrice(result.amountMinor)}
           </p>
           <p className="text-sm text-stone">
@@ -276,7 +276,7 @@ export function RefundDialog({
 
           {receipt && (
             <>
-              <div className="rounded-2xl bg-white p-3 ring-1 ring-charcoal/5">
+              <div className="rounded-[12px] bg-white p-3 ring-1 ring-charcoal/5">
                 <p className="px-1 pb-2 text-xs text-stone">
                   {receipt.receipt_number} ·{" "}
                   {formatDateTime(receipt.created_at)} ·{" "}
@@ -395,7 +395,7 @@ export function RefundDialog({
               {amountMinor > 0 &&
                 decision.allowed &&
                 decision.needsManagerPin && (
-                  <p className="flex items-center gap-2 rounded-2xl bg-mint px-4 py-3 text-sm font-medium text-mint-ink">
+                  <p className="flex items-center gap-2 rounded-[12px] bg-mint px-4 py-3 text-sm font-medium text-mint-ink">
                     <ShieldCheck
                       className="size-4 shrink-0"
                       aria-hidden="true"

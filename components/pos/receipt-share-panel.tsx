@@ -220,7 +220,7 @@ export function ReceiptSharePanel({
         </p>
       )}
 
-      <div className="flex items-center gap-3.5 rounded-2xl border-[1.5px] border-dashed border-charcoal/25 bg-sand/20 p-3.5">
+      <div className="flex items-center gap-3.5 rounded-[12px] border-[1.5px] border-dashed border-charcoal/25 bg-sand/20 p-3.5">
         <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-border bg-sand text-charcoal shadow-[1px_1px_0_var(--ink)]">
           <QrCode className="size-6" aria-hidden="true" />
         </span>

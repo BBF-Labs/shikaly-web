@@ -160,7 +160,7 @@ export function SellCatalogue({
       </div>
 
       {error && (
-        <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl bg-alert-soft px-4 py-3 text-sm font-medium text-alert-ink">
+        <div role="alert" className="flex items-center justify-between gap-3 rounded-[12px] bg-alert-soft px-4 py-3 text-sm font-medium text-alert-ink">
           <span>{error}</span>
           {onRetry && (
             <Button
@@ -180,7 +180,7 @@ export function SellCatalogue({
         {loading ? (
           <ul aria-label="Loading products" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 12 }, (_, index) => (
-              <li key={index} className="h-30 animate-pulse rounded-2xl bg-white/70" />
+              <li key={index} className="h-30 animate-pulse rounded-[12px] bg-white/70" />
             ))}
           </ul>
         ) : products.length === 0 ? (

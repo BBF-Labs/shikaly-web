@@ -118,7 +118,7 @@ export function SellSuccessView({
           </div>
 
           {pendingSync && (
-            <p className="flex items-center gap-2.5 rounded-2xl bg-forest-raised px-4 py-3 text-sm border border-white/10">
+            <p className="flex items-center gap-2.5 rounded-[12px] bg-forest-raised px-4 py-3 text-sm border border-white/10">
               <CloudOff className="size-4 shrink-0" aria-hidden="true" />
               You&apos;re offline. The sale is queued and syncs automatically
               when connection returns.
@@ -127,19 +127,19 @@ export function SellSuccessView({
 
           {cash && (
             <dl className="grid grid-cols-2 gap-3 sm:gap-4">
-              <div className="rounded-2xl bg-forest-raised p-4 sm:p-5 border border-white/10">
+              <div className="rounded-[12px] bg-forest-raised p-4 sm:p-5 border border-white/10">
                 <dt className="text-xs font-semibold uppercase tracking-wider text-forest-muted">
                   Cash received
                 </dt>
-                <dd className="mt-1 font-display text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums">
+                <dd className="block min-w-0 max-w-full truncate mt-1 font-display text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums">
                   {formatPrice(cash.tendered_minor ?? cash.amount_minor)}
                 </dd>
               </div>
-              <div className="rounded-2xl bg-mint p-4 sm:p-5 text-mint-ink border border-mint-ink/20 shadow-[2px_2px_0_rgba(0,0,0,0.15)]">
+              <div className="rounded-[12px] bg-mint p-4 sm:p-5 text-mint-ink border border-mint-ink/20 shadow-[2px_2px_0_rgba(0,0,0,0.15)]">
                 <dt className="text-xs font-bold uppercase tracking-wider">
                   Change due
                 </dt>
-                <dd className="mt-1 font-display text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums">
+                <dd className="block min-w-0 max-w-full truncate mt-1 font-display text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums">
                   {formatPrice(sale.change_minor)}
                 </dd>
               </div>

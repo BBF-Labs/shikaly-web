@@ -39,7 +39,7 @@ export function StaffPicker({
       <div className="flex flex-col items-center gap-2 text-center">
         <span
           aria-hidden="true"
-          className="flex size-14 items-center justify-center rounded-2xl bg-mint text-mint-ink [&_svg]:size-6"
+          className="flex size-14 items-center justify-center rounded-[12px] bg-mint text-mint-ink [&_svg]:size-6"
         >
           <Users />
         </span>
@@ -53,11 +53,11 @@ export function StaffPicker({
         {loading ? (
           <ul className="flex flex-col gap-2.5" aria-label="Loading staff">
             {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-              <li key={index} className="h-16 animate-pulse rounded-2xl bg-sand motion-reduce:animate-none" />
+              <li key={index} className="h-16 animate-pulse rounded-[12px] bg-sand motion-reduce:animate-none" />
             ))}
           </ul>
         ) : error ? (
-          <div className="flex flex-col items-center gap-3 rounded-2xl bg-alert-soft px-4 py-5 text-center">
+          <div className="flex flex-col items-center gap-3 rounded-[12px] bg-alert-soft px-4 py-5 text-center">
             <p className="text-sm font-semibold text-alert-ink">{error}</p>
             <Button
               type="button"
@@ -70,7 +70,7 @@ export function StaffPicker({
             </Button>
           </div>
         ) : staff.length === 0 ? (
-          <p className="rounded-2xl bg-sand px-4 py-5 text-center text-sm text-stone">
+          <p className="rounded-[12px] bg-sand px-4 py-5 text-center text-sm text-stone">
             No one at this branch has a PIN yet. Ask your manager to set one in Staff.
           </p>
         ) : (
@@ -81,7 +81,7 @@ export function StaffPicker({
                   type="button"
                   onClick={() => onSelect(member)}
                   className={cn(
-                    "pressable flex min-h-16 w-full items-center gap-3 rounded-2xl border-[1.5px] border-ink bg-sand px-4 text-left outline-none",
+                    "pressable flex min-h-16 w-full items-center gap-3 rounded-[12px] border-[1.5px] border-ink bg-sand px-4 text-left outline-none",
                     "shadow-[3px_3px_0_var(--ink)] transition-all hover:-translate-y-0.5 hover:bg-ember-soft/60 focus-visible:ring-4 focus-visible:ring-ember/30",
                   )}
                 >
