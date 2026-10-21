@@ -407,7 +407,7 @@ function PosSellScreen() {
       totals: { subtotal_minor: totals.grossMinor, discount_minor: totals.discountMinor, tax_minor: totals.taxMinor, total_minor: totals.totalMinor },
       tax_lines: displayTaxLines,
     };
-    if (completed) return { phase: "paid", currency: displayCurrency ?? undefined, totals: { total_minor: completed.sale.total_minor } };
+    if (completed) return { phase: "paid", currency: displayCurrency ?? undefined, totals: { total_minor: completed.sale.total_minor }, order_id: orderIdOf(completed.sale) };
     if (linkSession) {
       const unpaid = linkSession.links.find((_, index) => linkStates[index] !== "paid");
       return { phase: "paying", ...snapshot, pay_url: screenQrHidden ? null : (unpaid?.url ?? null) };

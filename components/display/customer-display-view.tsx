@@ -1,17 +1,21 @@
 "use client";
 
 import { ShoppingBasket } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { PaymentSuccess } from "@/components/pay/payment-success";
-import type { IDisplayState } from "@/interface";
+import type { IDisplayState, IFeedbackSubmission } from "@/interface";
 import { formatMoney } from "@/lib";
 
+import { FeedbackPrompt } from "./feedback-prompt";
 import { QrCode } from "./qr-code";
 
 export interface CustomerDisplayViewProps {
   storeName: string;
   state: IDisplayState;
   taxInclusive?: boolean;
+  feedback?: { enabled: boolean; served_by: string | null };
+  onFeedback?: (body: IFeedbackSubmission) => Promise<void>;
 }
 
 function Header({ storeName }: { storeName: string }) {
@@ -24,13 +28,33 @@ function Header({ storeName }: { storeName: string }) {
   );
 }
 
-export function CustomerDisplayView({ storeName, state, taxInclusive = true }: CustomerDisplayViewProps) {
+export function CustomerDisplayView({ storeName, state, taxInclusive = true, feedback, onFeedback }: CustomerDisplayViewProps) {
+  const [stage, setStage] = useState<"thanks" | "rate" | "closed">("thanks");
+  const [stageOrder, setStageOrder] = useState<string | null>(null);
+  const paidOrder = state.phase === "paid" ? (state.order_id ?? "none") : null;
+  const canRate = !!feedback?.enabled && !!state.order_id && !!onFeedback;
+
+  useEffect(() => {
+    if (paidOrder === null) {
+      setStageOrder(null);
+      return;
+    }
+    if (paidOrder !== stageOrder) {
+      setStageOrder(paidOrder);
+      setStage("thanks");
+      return;
+    }
+    if (stage !== "thanks") return;
+    const timer = window.setTimeout(() => setStage(canRate ? "rate" : "closed"), 3500);
+    return () => window.clearTimeout(timer);
+  }, [paidOrder, stageOrder, stage, canRate]);
+
   const currency = state.currency ?? "GHS";
   const lines = state.lines ?? [];
   const total = state.totals?.total_minor ?? 0;
   const money = (minor: number) => formatMoney(minor, currency);
 
-  if (state.phase === "idle") {
+  if (state.phase === "idle" || (state.phase === "paid" && stage === "closed")) {
     return (
       <div className="flex min-h-dvh flex-col gap-8 p-8 sm:p-12">
         <Header storeName={storeName} />
@@ -50,7 +74,11 @@ export function CustomerDisplayView({ storeName, state, taxInclusive = true }: C
       <div className="flex min-h-dvh flex-col gap-8 p-8 sm:p-12">
         <Header storeName={storeName} />
         <div className="flex flex-1 items-center justify-center">
-          <PaymentSuccess title="Thank you!" message={state.message ?? `Your payment of ${money(total)} is complete.`} />
+          {stage === "rate" && onFeedback ? (
+            <FeedbackPrompt servedBy={feedback?.served_by ?? null} onSubmit={onFeedback} onDone={() => setStage("closed")} />
+          ) : (
+            <PaymentSuccess title="Thank you!" message={state.message ?? `Your payment of ${money(total)} is complete.`} />
+          )}
         </div>
       </div>
     );

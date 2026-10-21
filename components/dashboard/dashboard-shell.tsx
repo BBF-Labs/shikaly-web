@@ -28,6 +28,7 @@ import {
   Wallet,
   X,
   type LucideIcon,
+  MessageSquareHeart,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -190,6 +191,12 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         icon: BarChart3,
         href: ROUTES.REPORTS,
         allowedRoles: ["owner", "business_administrator", "manager"],
+      },
+      {
+        label: "Customer feedback",
+        icon: MessageSquareHeart,
+        href: ROUTES.FEEDBACK,
+        allowedRoles: ["owner", "business_administrator", "manager", "cashier"],
       },
       {
         label: "General Ledger",

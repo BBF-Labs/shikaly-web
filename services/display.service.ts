@@ -7,6 +7,9 @@ import type {
   IDisplayStandbyResult,
   IDisplayState,
   IDisplayStatus,
+  IFeedbackReport,
+  IFeedbackSettings,
+  IFeedbackSubmission,
 } from "@/interface";
 import { DISPLAY_ENDPOINTS } from "@/lib";
 import Axios from "@/utils/axios";
@@ -68,4 +71,23 @@ export async function connectDisplayScreenRequest(session: string, screenId: str
 
 export async function forgetDisplayScreenRequest(screenId: string): Promise<void> {
   await Axios.delete(DISPLAY_ENDPOINTS.forget(screenId));
+}
+
+export async function submitFeedbackRequest(token: string, body: IFeedbackSubmission): Promise<void> {
+  await Axios.post(DISPLAY_ENDPOINTS.feedback, body, { headers: { "X-Display-Token": token } });
+}
+
+export async function getFeedbackReportRequest(params: { from?: string; to?: string; branch_id?: string }): Promise<IFeedbackReport> {
+  const res = await Axios.get<IApiEnvelope<IFeedbackReport>>(DISPLAY_ENDPOINTS.feedbackReport, { params });
+  return res.data.data;
+}
+
+export async function getFeedbackSettingsRequest(): Promise<IFeedbackSettings> {
+  const res = await Axios.get<IApiEnvelope<IFeedbackSettings>>(DISPLAY_ENDPOINTS.feedbackSettings);
+  return res.data.data;
+}
+
+export async function updateFeedbackSettingsRequest(body: IFeedbackSettings): Promise<IFeedbackSettings> {
+  const res = await Axios.put<IApiEnvelope<IFeedbackSettings>>(DISPLAY_ENDPOINTS.feedbackSettings, body);
+  return res.data.data;
 }

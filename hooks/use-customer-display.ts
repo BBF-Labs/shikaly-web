@@ -3,8 +3,8 @@
 import Pusher from "pusher-js";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { IDisplayPairResult, IDisplaySnapshot, IDisplayState } from "@/interface";
-import { getDisplayStateRequest, pairDisplayRequest, standbyDisplayRequest } from "@/services/display.service";
+import type { IDisplayPairResult, IDisplaySnapshot, IDisplayState, IFeedbackSubmission } from "@/interface";
+import { getDisplayStateRequest, pairDisplayRequest, standbyDisplayRequest, submitFeedbackRequest } from "@/services/display.service";
 import { CONFIG } from "@/utils/config";
 
 const TOKEN_KEY = "shikaly_display_token";
@@ -54,6 +54,7 @@ export function useCustomerDisplay() {
   const [claim, setClaim] = useState<{ code: string; claim: string } | null>(null);
   const [storeName, setStoreName] = useState("");
   const [taxMode, setTaxMode] = useState("inclusive");
+  const [feedback, setFeedback] = useState<{ enabled: boolean; served_by: string | null }>({ enabled: false, served_by: null });
   const [state, setState] = useState<IDisplayState>({ phase: "idle" });
   const [ready, setReady] = useState(false);
   const [pairError, setPairError] = useState<string | null>(null);
@@ -63,6 +64,7 @@ export function useCustomerDisplay() {
   const apply = useCallback((snapshot: Partial<IDisplaySnapshot>) => {
     if (snapshot.store_name !== undefined) setStoreName(snapshot.store_name);
     if (snapshot.tax_pricing_mode) setTaxMode(snapshot.tax_pricing_mode);
+    if (snapshot.feedback) setFeedback(snapshot.feedback);
     if (snapshot.state) setState(snapshot.state);
     if (snapshot.enrol) {
       write(SCREEN_KEY, JSON.stringify(snapshot.enrol));
@@ -209,7 +211,14 @@ export function useCustomerDisplay() {
     };
   }, [token, channel]);
 
+  const submitFeedback = useCallback(
+    async (body: IFeedbackSubmission) => {
+      if (token) await submitFeedbackRequest(token, body);
+    },
+    [token],
+  );
+
   const connection: TDisplayConnection = !ready ? "loading" : token ? "connected" : claim ? "pending" : screen ? "standby" : "pairing";
 
-  return { connection, storeName, taxMode, state, pair, pairing, pairError };
+  return { connection, storeName, taxMode, state, feedback, submitFeedback, pair, pairing, pairError };
 }

@@ -20,11 +20,13 @@ export interface IDisplayState {
   tax_lines?: IDisplayTaxLine[];
   pay_url?: string | null;
   message?: string | null;
+  order_id?: string | null;
 }
 
 export interface IDisplaySnapshot {
   store_name: string;
   tax_pricing_mode?: "inclusive" | "exclusive" | string;
+  feedback?: { enabled: boolean; served_by: string | null };
   state: IDisplayState;
   enrol?: { screen_id: string; secret: string };
 }
@@ -58,4 +60,28 @@ export interface IDisplayScreen {
   id: string;
   name: string;
   online: boolean;
+}
+
+export interface IFeedbackSubmission {
+  rating: number;
+  tags: string[];
+  comment?: string;
+}
+
+export interface IFeedbackAggregate {
+  count: number;
+  average: number | null;
+  distribution: Record<string, number>;
+}
+
+export interface IFeedbackReport {
+  can_see_all: boolean;
+  overall: IFeedbackAggregate;
+  staff: (IFeedbackAggregate & { user_id: string; name: string })[];
+  recent: { rating: number; tags: string[]; comment: string | null; cashier: string; created_at: string | null }[];
+}
+
+export interface IFeedbackSettings {
+  enabled: boolean;
+  show_cashier_name: boolean;
 }

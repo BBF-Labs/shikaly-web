@@ -72,6 +72,7 @@ export const ROUTES = {
   SHIFTS: "/dashboard/shifts",
   /** Sales and financial reports. */
   REPORTS: "/dashboard/reports",
+  FEEDBACK: "/dashboard/feedback",
   LEDGER: "/dashboard/ledger",
   APPROVALS: "/dashboard/approvals",
   DOCUMENTS: "/dashboard/documents",

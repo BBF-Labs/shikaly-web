@@ -26,5 +26,5 @@ export default function CustomerDisplayPage() {
   if (display.connection === "pending") return <Waiting title="Waiting for the cashier" message="Ask the cashier to allow this screen on the till." />;
   if (display.connection === "pairing") return <DisplayPairForm pairing={display.pairing} error={display.pairError} onPair={(code) => void display.pair(code)} />;
 
-  return <CustomerDisplayView storeName={display.storeName} state={display.state} taxInclusive={display.taxMode !== "exclusive"} />;
+  return <CustomerDisplayView storeName={display.storeName} state={display.state} taxInclusive={display.taxMode !== "exclusive"} feedback={display.feedback} onFeedback={display.submitFeedback} />;
 }

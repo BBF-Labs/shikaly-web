@@ -141,3 +141,5 @@ export { PlanLimitDialog } from "./plan-limit-dialog";
 export type { PlanLimitDialogProps } from "./plan-limit-dialog";
 export { PaymentProviderCard } from "./payment-provider-card";
 export type { PaymentProviderCardProps } from "./payment-provider-card";
+export { FeedbackView } from "./feedback-view";
+export type { FeedbackViewProps } from "./feedback-view";
