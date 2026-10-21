@@ -668,6 +668,27 @@ function PosSellScreen() {
       onError: (error) => setHoldError(describeRequestError(error)),
     });
   };
+  const [reviseOrderId, setReviseOrderId] = useState<string | null>(null);
+  useEffect(() => {
+    if (cart.lines.length === 0) setReviseOrderId(null);
+  }, [cart.lines.length]);
+  const handleResumeAwaiting = (orderId: string) => {
+    void getOrderRequest(orderId)
+      .then((sale) => {
+        dispatch({
+          type: "replace",
+          state: fromHeldCart(
+            { ...({} as IPosHeldCart), lines: sale.lines.map((line) => ({ product_id: line.product_id, name: line.name, quantity: line.quantity, unit_price_minor: line.unit_price_minor })) as IPosHeldCart["lines"], cart_discount: null },
+            products,
+            newLineId,
+          ),
+        });
+        setReviseOrderId(orderId);
+        setCompleted(null);
+        toast.success(`Resumed ${sale.order_number}. Add what they need, then send the payment again.`);
+      })
+      .catch((error) => toast.error(describeRequestError(error)));
+  };
   const handleResume = (held: IPosHeldCart) => {
     resumeCart.mutate(held.id, {
       onSuccess: (resumed) => {
@@ -884,6 +905,7 @@ function PosSellScreen() {
       branch_id: effectiveBranchId,
       device_id: effectiveDeviceId,
       shift_id: policy.shiftsEnabled ? (shift.data?.id ?? null) : null,
+      ...(reviseOrderId ? { order_id: reviseOrderId } : {}),
       lines: toLinePayloads(cart),
       cart_discount_minor: totals.cartDiscountMinor,
       discount_override_ticket: cart.discountApproval?.ticket ?? null,
@@ -930,6 +952,15 @@ function PosSellScreen() {
               ),
             )
               .then((links) => {
+                setReviseOrderId(null);
+                const viaScreenOnly = legs.every((leg) => leg.channel === "screen");
+                if (!opts?.split && !viaScreenOnly) {
+                  setTenderOpen(false);
+                  opts?.done?.(true);
+                  dispatch({ type: "clear" });
+                  toast.success(`Link sent for ${result.order.order_number}. It's waiting for payment, so you can serve the next customer.`);
+                  return;
+                }
                 if (!opts?.split) setTenderOpen(false);
                 opts?.done?.(true);
                 setLinkSession({
@@ -1717,7 +1748,7 @@ function PosSellScreen() {
 
       <PushPrompt />
 
-      <AwaitingPaymentsTray shiftId={policy.shiftsEnabled ? shift.data?.id : null} />
+      <AwaitingPaymentsTray shiftId={policy.shiftsEnabled ? shift.data?.id : null} onResume={handleResumeAwaiting} />
 
       <ManualClaimDialog orderId={screenOrderId} currency={displayCurrency ?? "GHS"} enabled={screenOrderId !== null} />
 

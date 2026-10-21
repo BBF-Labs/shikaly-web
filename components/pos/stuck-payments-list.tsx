@@ -9,7 +9,7 @@ export function useStuckPayments(shiftId: string | null | undefined, enabled: bo
   return (query.data ?? []).filter((order) => order.shift_id === shiftId);
 }
 
-export function StuckPaymentsList({ shiftId, enabled }: { shiftId: string | null | undefined; enabled: boolean }) {
+export function StuckPaymentsList({ shiftId, enabled, onResume }: { shiftId: string | null | undefined; enabled: boolean; onResume?: (orderId: string) => void }) {
   const stuck = useStuckPayments(shiftId, enabled);
   const cancel = useCancelPaymentMutation();
 
@@ -25,7 +25,13 @@ export function StuckPaymentsList({ shiftId, enabled }: { shiftId: string | null
             <span className="text-sm">
               {order.order_number} · {formatMoney(order.total_minor, order.currency)}
             </span>
-            <Button
+            <div className="flex shrink-0 items-center gap-2">
+              {onResume && (
+                <Button size="sm" variant="forest" disabled={cancel.isPending} onClick={() => onResume(order.id)}>
+                  Resume
+                </Button>
+              )}
+              <Button
               size="sm"
               variant="outline"
               disabled={cancel.isPending}
@@ -33,6 +39,7 @@ export function StuckPaymentsList({ shiftId, enabled }: { shiftId: string | null
             >
               {cancel.isPending && cancel.variables === order.id ? "Cancelling…" : "Cancel payment"}
             </Button>
+            </div>
           </li>
         ))}
       </ul>

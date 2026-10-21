@@ -11,7 +11,7 @@ import { getOrderRequest, listOrdersRequest } from "@/services/pos-sell.service"
 
 import { StuckPaymentsList } from "./stuck-payments-list";
 
-export function AwaitingPaymentsTray({ shiftId }: { shiftId: string | null | undefined }) {
+export function AwaitingPaymentsTray({ shiftId, onResume }: { shiftId: string | null | undefined; onResume: (orderId: string) => void }) {
   const [open, setOpen] = useState(false);
   const orders = useQuery({
     queryKey: queryKeys.sell.orders({ status: "awaiting_payment", tray: true }),
@@ -49,9 +49,16 @@ export function AwaitingPaymentsTray({ shiftId }: { shiftId: string | null | und
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Waiting for payment</DialogTitle>
-            <DialogDescription>These sales finish by themselves once the customer pays. Cancel any the customer left.</DialogDescription>
+            <DialogDescription>These sales finish by themselves once the customer pays. Resume one to add items, or cancel any the customer left.</DialogDescription>
           </DialogHeader>
-          <StuckPaymentsList shiftId={shiftId} enabled={open} />
+          <StuckPaymentsList
+            shiftId={shiftId}
+            enabled={open}
+            onResume={(orderId) => {
+              setOpen(false);
+              onResume(orderId);
+            }}
+          />
         </DialogContent>
       </Dialog>
     </>
