@@ -1,6 +1,6 @@
 "use client";
 
-import { Banknote, Check, CreditCard, Layers, MessageSquareText, Plus, RotateCcw, Smartphone, Trash2, Wallet } from "lucide-react";
+import { Banknote, Check, CreditCard, Layers, Link2, MessageSquareText, Plus, RotateCcw, Smartphone, Trash2, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -72,6 +72,7 @@ export function TenderDialog({
 }: TenderDialogProps) {
   const linkPhoneId = useId();
   const [linkPhone, setLinkPhone] = useState("");
+  const [linkMode, setLinkMode] = useState(false);
   const { currency, exponent, format: formatPrice, formatAmount } = useBusinessCurrency();
   const referenceId = useId();
   const walletId = useId();
@@ -442,12 +443,12 @@ export function TenderDialog({
 
             {(mode === "single" || activeRemainingMinor > 0) && (
               <>
-                <div role="radiogroup" aria-label="Payment method" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                <div role="radiogroup" aria-label="Payment method" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-5">
                   {METHODS.map((option) => {
                     const disabled =
                       isProviderMethod(option.value) &&
                       (!providerEnabled || (mode === "split" && providerAlreadyAdded));
-                    const active = method === option.value;
+                    const active = method === option.value && !linkMode;
                     return (
                       <Button
                         key={option.value}
@@ -466,9 +467,13 @@ export function TenderDialog({
                             : "outline"
                         }
                         disabled={disabled}
-                        onClick={() => !disabled && setMethod(option.value)}
+                        onClick={() => {
+                          if (disabled) return;
+                          setLinkMode(false);
+                          setMethod(option.value);
+                        }}
                         className={cn(
-                          "flex h-16 flex-col items-center justify-center gap-1 rounded-[12px] text-sm font-bold [&_svg]:size-5",
+                          "flex h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-[12px] px-2 text-center text-[13px] font-bold leading-tight [&_svg]:size-5",
                           !active && !disabled && "bg-white text-charcoal",
                           disabled && "cursor-not-allowed bg-sand text-stone/50 border-stone/20 pointer-events-none",
                         )}
@@ -478,6 +483,22 @@ export function TenderDialog({
                       </Button>
                     );
                   })}
+                  {mode === "single" && onCheckoutLink && providerEnabled && (
+                    <Button
+                      type="button"
+                      role="radio"
+                      aria-checked={linkMode}
+                      variant={linkMode ? "forest" : "outline"}
+                      onClick={() => setLinkMode(true)}
+                      className={cn(
+                        "flex h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-[12px] px-2 text-center text-[13px] font-bold leading-tight [&_svg]:size-5",
+                        !linkMode && "bg-white text-charcoal",
+                      )}
+                    >
+                      <Link2 aria-hidden="true" />
+                      Checkout link
+                    </Button>
+                  )}
                 </div>
                 {(providerBlock !== null || (mode === "split" && providerAlreadyAdded)) && (
                   <p id="tender-provider-hint" className="-mt-2 text-xs text-stone">
@@ -485,7 +506,7 @@ export function TenderDialog({
                   </p>
                 )}
 
-                {method === "cash" && (
+                {!linkMode && method === "cash" && (
                   <>
                     <div className="grid grid-cols-2 gap-2" role="group" aria-label="Quick amounts">
                       {quickTenderAmounts(activeRemainingMinor, exponent).map((amount, index) => (
@@ -546,7 +567,7 @@ export function TenderDialog({
                   </>
                 )}
 
-                {mode === "single" && method !== "cash" && (
+                {!linkMode && mode === "single" && method !== "cash" && (
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor={amountId} className="text-sm font-semibold">
                       Amount to charge
@@ -560,7 +581,7 @@ export function TenderDialog({
                   </div>
                 )}
 
-                {method === "momo" && (
+                {!linkMode && method === "momo" && (
                   <div className="flex flex-col gap-3">
                     <div role="radiogroup" aria-label="MoMo network" className="flex items-center gap-1 rounded-[12px] border-[1.5px] border-border bg-white p-1 dark:border-border dark:bg-card">
                       {MOMO_NETWORKS.map((option) => (
@@ -599,7 +620,7 @@ export function TenderDialog({
                   </div>
                 )}
 
-                {method === "paystack_mobile_money" && (
+                {!linkMode && method === "paystack_mobile_money" && (
                   <div className="flex flex-col gap-3">
                     <div role="radiogroup" aria-label="MoMo network" className="flex items-center gap-1 rounded-[12px] border-[1.5px] border-border bg-white p-1 dark:border-border dark:bg-card">
                       {MOMO_NETWORKS.map((option) => (
@@ -665,7 +686,31 @@ export function TenderDialog({
           </div>
 
           <div className="flex flex-col gap-3">
-            {mode === "single" || activeRemainingMinor > 0 ? (
+            {linkMode ? (
+              <div className="flex flex-1 flex-col justify-center gap-4 rounded-[12px] border-[1.5px] border-border bg-sand/40 p-5 dark:bg-muted/20">
+                <span className="grid size-12 place-items-center rounded-[12px] border-[1.5px] border-ink bg-white shadow-[3px_3px_0_var(--ink)] dark:bg-card">
+                  <Link2 className="size-6 text-ember" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-base font-extrabold">Customer pays on their own phone</p>
+                  <p className="mt-1 text-sm text-stone">They open the link, choose card or MoMo, and the sale completes here once they pay.</p>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor={linkPhoneId} className="text-sm font-semibold">
+                    Text the link to <span className="font-normal text-stone">(optional)</span>
+                  </label>
+                  <Input
+                    id={linkPhoneId}
+                    type="tel"
+                    inputMode="tel"
+                    value={linkPhone}
+                    onChange={(event) => setLinkPhone(event.target.value)}
+                    placeholder="e.g. 024 123 4567"
+                    className="h-12 rounded-[12px] font-mono tracking-wide"
+                  />
+                </div>
+              </div>
+            ) : mode === "single" || activeRemainingMinor > 0 ? (
               <div className="flex flex-col gap-2.5">
                 <div className="relative flex items-center">
                   <span className="pointer-events-none absolute left-3.5 font-display text-sm font-bold text-stone">
@@ -737,35 +782,18 @@ export function TenderDialog({
               </p>
             )}
 
-            {mode === "single" && onCheckoutLink && providerEnabled && (
-              <div className="flex flex-col gap-2 rounded-[12px] border-[1.5px] border-dashed border-border p-3">
-                <label htmlFor={linkPhoneId} className="text-sm font-semibold">
-                  Or send a checkout link <span className="font-normal text-stone">(customer pays on their own phone)</span>
-                </label>
-                <div className="flex items-center gap-2">
-                  <Input
-                    id={linkPhoneId}
-                    type="tel"
-                    inputMode="tel"
-                    value={linkPhone}
-                    onChange={(event) => setLinkPhone(event.target.value)}
-                    placeholder="Phone to text it to (optional)"
-                    className="h-12 min-w-0 flex-1 rounded-[12px]"
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={pending || (linkPhone.trim() !== "" && !isValidWalletNumber(linkPhone))}
-                    onClick={() => onCheckoutLink(linkPhone.trim() === "" ? null : normalizeWalletNumber(linkPhone))}
-                    className="h-12 shrink-0 rounded-[12px]"
-                  >
-                    Send link
-                  </Button>
-                </div>
-              </div>
-            )}
-
-            {mode === "single" ? (
+            {linkMode && onCheckoutLink ? (
+              <Button
+                onClick={() => onCheckoutLink(linkPhone.trim() === "" ? null : normalizeWalletNumber(linkPhone))}
+                disabled={pending || (linkPhone.trim() !== "" && !isValidWalletNumber(linkPhone))}
+                pending={pending}
+                size="lg"
+                variant="accent"
+                className="h-16 rounded-[14px] text-lg font-bold w-full"
+              >
+                Send checkout link
+              </Button>
+            ) : mode === "single" ? (
               <Button
                 onClick={confirmSingle}
                 disabled={!singleReady}
