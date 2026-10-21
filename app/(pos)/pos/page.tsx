@@ -75,7 +75,7 @@ import { useCustomerCartsQuery, useSettleCustomerCartMutation } from "@/hooks/us
 import { useTillDisplay } from "@/hooks/use-till-display";
 import { useQueries } from "@tanstack/react-query";
 import { getPayLinkStatusRequest } from "@/services/pay.service";
-import { getOrderRequest } from "@/services/pos-sell.service";
+import { calculateCartRequest, getOrderRequest } from "@/services/pos-sell.service";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useSetStaffPinMutation, useStaffListQuery } from "@/hooks/use-staff";
 import { useSellShortcuts } from "@/hooks/use-sell-shortcuts";
@@ -85,6 +85,7 @@ import type {
   IPosApprovalStamp,
   ICustomerCart,
   IDisplayState,
+  IDisplayTaxLine,
   IPosCheckoutRequest,
   IPosHeldCart,
   IPosPayment,
@@ -112,6 +113,7 @@ import {
   describePosError,
   isIntegratedNotReady,
   isPendingPaymentOpen,
+  lineDiscount,
   lineTotal,
   queryKeys,
   orderIdOf,
@@ -394,24 +396,43 @@ function PosSellScreen() {
   const allLinksPaid = linkStates.length > 0 && linkStates.every((status) => status === "paid");
   const { currency: displayCurrency } = useBusinessCurrency();
   const [customerScreenOpen, setCustomerScreenOpen] = useState(false);
+  const [displayTaxLines, setDisplayTaxLines] = useState<IDisplayTaxLine[]>([]);
   const displayState = useMemo<IDisplayState>(() => {
     const lines = cart.lines.map((line) => ({ name: line.product.name, quantity: line.quantity, total_minor: lineTotal(line) }));
     const snapshot = {
       currency: displayCurrency ?? undefined,
       lines,
       totals: { subtotal_minor: totals.grossMinor, discount_minor: totals.discountMinor, tax_minor: totals.taxMinor, total_minor: totals.totalMinor },
+      tax_lines: displayTaxLines,
     };
     if (completed) return { phase: "paid", currency: displayCurrency ?? undefined, totals: { total_minor: completed.sale.total_minor } };
     if (linkSession) return { phase: "paying", ...snapshot, pay_url: linkSession.links[0]?.url ?? null };
     if (tenderOpen) return { phase: "paying", ...snapshot, pay_url: null };
     if (lines.length > 0) return { phase: "cart", ...snapshot };
     return { phase: "idle" };
-  }, [cart.lines, totals, completed, linkSession, tenderOpen, displayCurrency]);
+  }, [cart.lines, totals, completed, linkSession, tenderOpen, displayCurrency, displayTaxLines]);
   const tillDisplay = useTillDisplay(
     pairedDevice?.device_id ?? (typeof window === "undefined" ? "" : getOrCreateBrowserTerminalId()),
     pairedDevice?.branch_id ?? branch?.id ?? null,
+    policy.shiftsEnabled ? (shift.data?.id ?? null) : null,
     displayState,
   );
+  const displayConnected = tillDisplay.connected;
+  useEffect(() => {
+    if (!displayConnected || cart.lines.length === 0) {
+      setDisplayTaxLines([]);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      calculateCartRequest({
+        items: cart.lines.map((line) => ({ product_id: line.product.id, quantity: line.quantity, discount_minor: lineDiscount(line) })),
+        discount_minor: totals.cartDiscountMinor,
+      })
+        .then((result) => setDisplayTaxLines(result.tax_lines ?? []))
+        .catch(() => setDisplayTaxLines([]));
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [displayConnected, cart.lines, totals.cartDiscountMinor]);
   const [customerCartsOpen, setCustomerCartsOpen] = useState(false);
   const customerCarts = useCustomerCartsQuery(true);
   const settleCustomerCart = useSettleCustomerCartMutation();
@@ -1572,14 +1593,21 @@ function PosSellScreen() {
 
       <CustomerScreenDialog
         open={customerScreenOpen}
-        pairing={tillDisplay.pairing}
+        code={tillDisplay.code}
         paired={tillDisplay.paired}
         online={tillDisplay.online}
+        pendingLabel={tillDisplay.pending?.label ?? null}
+        screens={tillDisplay.screens}
+        canRemember={role === "owner" || role === "manager" || role === "business_administrator"}
         busy={tillDisplay.busy}
         error={tillDisplay.error}
         displayUrl={typeof window === "undefined" ? "/display" : `${window.location.origin}/display`}
-        onStart={() => void tillDisplay.start()}
-        onStop={() => void tillDisplay.stop()}
+        onOpenHere={tillDisplay.openHere}
+        onConnect={(screenId) => void tillDisplay.connect(screenId)}
+        onDecide={(allow) => void tillDisplay.decide(allow)}
+        onRemember={(name) => void tillDisplay.remember(name)}
+        onForget={(screenId) => void tillDisplay.forget(screenId)}
+        onDisconnect={() => void tillDisplay.stop()}
         onClose={() => setCustomerScreenOpen(false)}
       />
 

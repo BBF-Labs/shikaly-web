@@ -2,36 +2,102 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { IDisplayPairing, IDisplayState } from "@/interface";
-import { endDisplayRequest, getDisplayStatusRequest, pushDisplayStateRequest, startDisplayPairingRequest } from "@/services/display.service";
+import type { IDisplayPairing, IDisplayScreen, IDisplayState, IDisplayStatus } from "@/interface";
+import {
+  connectDisplayScreenRequest,
+  decideDisplayRequest,
+  endDisplayRequest,
+  forgetDisplayScreenRequest,
+  getDisplayStatusRequest,
+  listDisplayScreensRequest,
+  pushDisplayStateRequest,
+  rememberDisplayRequest,
+  startDisplayPairingRequest,
+} from "@/services/display.service";
 
-const STATUS_MS = 4000;
+const STATUS_MS = 3000;
 const PUSH_DEBOUNCE_MS = 300;
 
-/** The till's side of the customer screen: pair it, see if it is connected, and keep it in step with the sale. */
-export function useTillDisplay(deviceId: string, branchId: string | null, state: IDisplayState) {
+/** The till's side of the customer screen: one code for the whole shift, approvals, remembered screens and the live sale. */
+export function useTillDisplay(deviceId: string, branchId: string | null, shiftId: string | null, state: IDisplayState) {
   const [pairing, setPairing] = useState<IDisplayPairing | null>(null);
-  const [paired, setPaired] = useState(false);
-  const [online, setOnline] = useState(false);
+  const [status, setStatus] = useState<IDisplayStatus | null>(null);
+  const [screens, setScreens] = useState<IDisplayScreen[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const sessionId = pairing?.session_id ?? null;
   const lastSent = useRef("");
+  const startedFor = useRef<string | null>(null);
 
   const start = useCallback(async () => {
-    setBusy(true);
+    if (!deviceId) return;
     setError(null);
     try {
-      setPaired(false);
-      setOnline(false);
-      lastSent.current = "";
-      setPairing(await startDisplayPairingRequest(deviceId, branchId));
+      setPairing(await startDisplayPairingRequest(deviceId, branchId, shiftId));
     } catch {
       setError("We couldn't start the customer screen. Check your connection and try again.");
-    } finally {
-      setBusy(false);
     }
-  }, [deviceId, branchId]);
+  }, [deviceId, branchId, shiftId]);
+
+  useEffect(() => {
+    const key = `${deviceId}|${shiftId ?? ""}`;
+    if (!deviceId || startedFor.current === key) return;
+    startedFor.current = key;
+    lastSent.current = "";
+    void start();
+  }, [deviceId, shiftId, start]);
+
+  const refreshScreens = useCallback(async () => {
+    try {
+      setScreens(await listDisplayScreensRequest(branchId));
+    } catch {
+      setScreens([]);
+    }
+  }, [branchId]);
+
+  useEffect(() => {
+    if (!sessionId) return;
+    let cancelled = false;
+    const check = () =>
+      getDisplayStatusRequest(sessionId)
+        .then((next) => {
+          if (!cancelled) setStatus(next);
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setPairing(null);
+          setStatus(null);
+        });
+    void check();
+    void refreshScreens();
+    const timer = window.setInterval(check, STATUS_MS);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [sessionId, refreshScreens]);
+
+  const act = useCallback(
+    async (work: () => Promise<unknown>, failure: string) => {
+      setBusy(true);
+      setError(null);
+      try {
+        await work();
+        if (sessionId) setStatus(await getDisplayStatusRequest(sessionId));
+        await refreshScreens();
+      } catch {
+        setError(failure);
+      } finally {
+        setBusy(false);
+      }
+    },
+    [sessionId, refreshScreens],
+  );
+
+  const decide = useCallback((allow: boolean) => (sessionId ? act(() => decideDisplayRequest(sessionId, allow), "We couldn't answer that screen.") : Promise.resolve()), [sessionId, act]);
+  const connect = useCallback((screenId: string) => (sessionId ? act(() => connectDisplayScreenRequest(sessionId, screenId), "We couldn't connect that screen. Make sure it is switched on and open.") : Promise.resolve()), [sessionId, act]);
+  const remember = useCallback((name: string) => (sessionId ? act(() => rememberDisplayRequest(sessionId, name), "Only an owner or manager can remember a screen.") : Promise.resolve()), [sessionId, act]);
+  const forget = useCallback((screenId: string) => act(() => forgetDisplayScreenRequest(screenId), "We couldn't remove that screen."), [act]);
 
   const stop = useCallback(async () => {
     if (!sessionId) return;
@@ -42,31 +108,19 @@ export function useTillDisplay(deviceId: string, branchId: string | null, state:
       // The screen disappears from the till either way.
     } finally {
       setPairing(null);
-      setPaired(false);
-      setOnline(false);
+      setStatus(null);
+      startedFor.current = null;
       setBusy(false);
+      void start();
     }
-  }, [sessionId]);
+  }, [sessionId, start]);
 
-  useEffect(() => {
-    if (!sessionId) return;
-    let cancelled = false;
-    const check = () =>
-      getDisplayStatusRequest(sessionId)
-        .then((status) => {
-          if (cancelled) return;
-          setPaired(status.paired);
-          setOnline(status.online);
-        })
-        .catch(() => undefined);
-    void check();
-    const timer = window.setInterval(check, STATUS_MS);
-    return () => {
-      cancelled = true;
-      window.clearInterval(timer);
-    };
-  }, [sessionId]);
+  const openHere = useCallback(() => {
+    if (!pairing) return;
+    window.open(`${window.location.origin}/display#code=${pairing.code}`, "shikaly-customer-screen", "popup,width=1024,height=768");
+  }, [pairing]);
 
+  const paired = !!status?.paired;
   const serialized = JSON.stringify(state);
   useEffect(() => {
     if (!sessionId || !paired || serialized === lastSent.current) return;
@@ -79,5 +133,21 @@ export function useTillDisplay(deviceId: string, branchId: string | null, state:
     return () => window.clearTimeout(timer);
   }, [sessionId, paired, serialized]);
 
-  return { pairing, paired, online, busy, error, start, stop, connected: !!sessionId && paired };
+  return {
+    pairing,
+    code: status?.code ?? pairing?.code ?? null,
+    paired,
+    online: !!status?.online,
+    pending: status?.pending ?? null,
+    screens,
+    busy,
+    error,
+    connected: paired,
+    decide,
+    connect,
+    remember,
+    forget,
+    stop,
+    openHere,
+  };
 }

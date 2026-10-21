@@ -216,6 +216,12 @@ export const PUBLIC_DOCUMENT_ENDPOINTS = {
 export const DISPLAY_ENDPOINTS = {
   base: "/v1/display/",
   pair: "/v1/display/pair",
+  standby: "/v1/display/standby",
+  screens: "/v1/pos/display/screens",
+  decision: (session: string) => `/v1/pos/display/${encodeURIComponent(session)}/decision`,
+  remember: (session: string) => `/v1/pos/display/${encodeURIComponent(session)}/remember`,
+  connect: (session: string) => `/v1/pos/display/${encodeURIComponent(session)}/connect`,
+  forget: (screen: string) => `/v1/pos/display/screens/${encodeURIComponent(screen)}`,
   state: "/v1/display/state",
   start: "/v1/pos/display/pairing",
   status: (session: string) => `/v1/pos/display/${encodeURIComponent(session)}/status`,

@@ -1,9 +1,23 @@
-import type { IApiEnvelope, IDisplayPairResult, IDisplayPairing, IDisplaySnapshot, IDisplayState, IDisplayStatus } from "@/interface";
+import type {
+  IApiEnvelope,
+  IDisplayPairResult,
+  IDisplayPairing,
+  IDisplayScreen,
+  IDisplaySnapshot,
+  IDisplayStandbyResult,
+  IDisplayState,
+  IDisplayStatus,
+} from "@/interface";
 import { DISPLAY_ENDPOINTS } from "@/lib";
 import Axios from "@/utils/axios";
 
-export async function pairDisplayRequest(code: string): Promise<IDisplayPairResult> {
-  const res = await Axios.post<IApiEnvelope<IDisplayPairResult>>(DISPLAY_ENDPOINTS.pair, { code });
+export async function pairDisplayRequest(code: string, claim?: string): Promise<IDisplayPairResult> {
+  const res = await Axios.post<IApiEnvelope<IDisplayPairResult>>(DISPLAY_ENDPOINTS.pair, { code, ...(claim ? { claim } : {}) });
+  return res.data.data;
+}
+
+export async function standbyDisplayRequest(screenId: string, secret: string): Promise<IDisplayStandbyResult> {
+  const res = await Axios.post<IApiEnvelope<IDisplayStandbyResult>>(DISPLAY_ENDPOINTS.standby, { screen_id: screenId, secret });
   return res.data.data;
 }
 
@@ -12,8 +26,12 @@ export async function getDisplayStateRequest(token: string): Promise<IDisplaySna
   return res.data.data;
 }
 
-export async function startDisplayPairingRequest(deviceId: string, branchId: string | null): Promise<IDisplayPairing> {
-  const res = await Axios.post<IApiEnvelope<IDisplayPairing>>(DISPLAY_ENDPOINTS.start, { device_id: deviceId, ...(branchId ? { branch_id: branchId } : {}) });
+export async function startDisplayPairingRequest(deviceId: string, branchId: string | null, shiftId: string | null): Promise<IDisplayPairing> {
+  const res = await Axios.post<IApiEnvelope<IDisplayPairing>>(DISPLAY_ENDPOINTS.start, {
+    device_id: deviceId,
+    ...(branchId ? { branch_id: branchId } : {}),
+    ...(shiftId ? { shift_id: shiftId } : {}),
+  });
   return res.data.data;
 }
 
@@ -28,4 +46,26 @@ export async function pushDisplayStateRequest(session: string, state: IDisplaySt
 
 export async function endDisplayRequest(session: string): Promise<void> {
   await Axios.delete(DISPLAY_ENDPOINTS.end(session));
+}
+
+export async function decideDisplayRequest(session: string, allow: boolean): Promise<void> {
+  await Axios.post(DISPLAY_ENDPOINTS.decision(session), { allow });
+}
+
+export async function listDisplayScreensRequest(branchId: string | null): Promise<IDisplayScreen[]> {
+  const res = await Axios.get<IApiEnvelope<IDisplayScreen[]>>(DISPLAY_ENDPOINTS.screens, { params: branchId ? { branch_id: branchId } : {} });
+  return res.data.data;
+}
+
+export async function rememberDisplayRequest(session: string, name: string): Promise<IDisplayScreen> {
+  const res = await Axios.post<IApiEnvelope<IDisplayScreen>>(DISPLAY_ENDPOINTS.remember(session), { name });
+  return res.data.data;
+}
+
+export async function connectDisplayScreenRequest(session: string, screenId: string): Promise<void> {
+  await Axios.post(DISPLAY_ENDPOINTS.connect(session), { screen_id: screenId });
+}
+
+export async function forgetDisplayScreenRequest(screenId: string): Promise<void> {
+  await Axios.delete(DISPLAY_ENDPOINTS.forget(screenId));
 }

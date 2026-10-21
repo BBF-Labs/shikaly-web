@@ -1,68 +1,139 @@
 "use client";
 
-import { MonitorSmartphone } from "lucide-react";
+import { Check, MonitorSmartphone, Trash2 } from "lucide-react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import type { IDisplayPairing } from "@/interface";
+import { Input } from "@/components/ui/input";
+import type { IDisplayScreen } from "@/interface";
 
 import { SellDialog } from "./sell-dialog";
 
 export interface CustomerScreenDialogProps {
   open: boolean;
-  pairing: IDisplayPairing | null;
+  code: string | null;
   paired: boolean;
   online: boolean;
+  pendingLabel: string | null;
+  screens: IDisplayScreen[];
+  canRemember: boolean;
   busy: boolean;
   error: string | null;
   displayUrl: string;
-  onStart: () => void;
-  onStop: () => void;
+  onOpenHere: () => void;
+  onConnect: (screenId: string) => void;
+  onDecide: (allow: boolean) => void;
+  onRemember: (name: string) => void;
+  onForget: (screenId: string) => void;
+  onDisconnect: () => void;
   onClose: () => void;
 }
 
-export function CustomerScreenDialog({ open, pairing, paired, online, busy, error, displayUrl, onStart, onStop, onClose }: CustomerScreenDialogProps) {
+export function CustomerScreenDialog(props: CustomerScreenDialogProps) {
+  const { open, code, paired, online, pendingLabel, screens, canRemember, busy, error, displayUrl } = props;
+  const [name, setName] = useState("");
+
   return (
     <SellDialog
       open={open}
-      onOpenChange={(next) => !next && onClose()}
+      onOpenChange={(next) => !next && props.onClose()}
       title="Customer screen"
-      description="Show customers their items and total on a second screen."
+      description="Show customers their items, tax and total on a second screen."
       icon={<MonitorSmartphone className="text-ember" aria-hidden="true" />}
       size="md"
       footer={
         <>
-          {pairing && (
-            <Button type="button" variant="outline" onClick={onStop} disabled={busy} className="h-12 rounded-[12px]">
+          {paired && (
+            <Button type="button" variant="outline" onClick={props.onDisconnect} disabled={busy} className="h-12 rounded-[12px]">
               Disconnect
             </Button>
           )}
-          <Button type="button" variant={pairing ? "forest" : "accent"} onClick={pairing ? onClose : onStart} pending={busy && !pairing} className="h-12 rounded-[12px]">
-            {pairing ? "Done" : "Connect a screen"}
+          <Button type="button" variant="forest" onClick={props.onClose} className="h-12 rounded-[12px]">
+            Done
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-4">
-        {!pairing && (
-          <ol className="flex flex-col gap-2 text-sm text-stone">
-            <li>1. On the customer's screen or tablet, open <span className="font-semibold text-charcoal dark:text-foreground">{displayUrl}</span>.</li>
-            <li>2. Press Connect a screen here to get a 6-digit code.</li>
-            <li>3. Type the code on that screen. It follows each sale from then on.</li>
-          </ol>
-        )}
-        {pairing && !paired && (
-          <div className="flex flex-col items-center gap-2 rounded-[12px] border-[1.5px] border-border bg-sand/40 p-6 text-center dark:bg-muted/20">
-            <p className="text-sm text-stone">Type this code on the customer screen</p>
-            <p className="font-mono text-5xl font-extrabold tracking-[0.3em] tabular-nums">{pairing.code}</p>
-            <p className="text-xs text-stone">Open {displayUrl}. The code works once and expires in 10 minutes.</p>
+        {pendingLabel && (
+          <div className="flex flex-col gap-3 rounded-[12px] border-[1.5px] border-ember bg-ember-soft/40 p-4">
+            <p className="text-sm font-bold">Allow this screen?</p>
+            <p className="text-xs text-stone">{pendingLabel} wants to show your sales. It replaces the screen that is connected now.</p>
+            <div className="flex gap-2">
+              <Button type="button" variant="forest" disabled={busy} onClick={() => props.onDecide(true)} className="h-11 flex-1 rounded-[12px]">
+                Allow
+              </Button>
+              <Button type="button" variant="outline" disabled={busy} onClick={() => props.onDecide(false)} className="h-11 flex-1 rounded-[12px]">
+                Don&apos;t allow
+              </Button>
+            </div>
           </div>
         )}
-        {pairing && paired && (
+
+        {paired ? (
           <p className="flex items-center gap-2 rounded-[12px] border-[1.5px] border-border bg-white p-4 text-sm font-semibold dark:bg-card">
             <span className={online ? "size-2.5 rounded-full bg-forest" : "size-2.5 rounded-full bg-stone"} aria-hidden="true" />
             {online ? "Customer screen connected" : "Customer screen paired, waiting for it to come online"}
           </p>
+        ) : (
+          <>
+            {screens.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <p className="text-sm font-bold">Your screens</p>
+                <ul className="flex flex-col gap-2">
+                  {screens.map((screen) => (
+                    <li key={screen.id} className="flex items-center justify-between gap-3 rounded-[12px] border-[1.5px] border-border bg-white p-3 dark:bg-card">
+                      <span className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+                        <span className={screen.online ? "size-2.5 shrink-0 rounded-full bg-forest" : "size-2.5 shrink-0 rounded-full bg-stone"} aria-hidden="true" />
+                        <span className="truncate">{screen.name}</span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-2">
+                        <Button type="button" variant="forest" disabled={busy || !screen.online} onClick={() => props.onConnect(screen.id)} className="h-10 rounded-[10px]">
+                          Connect
+                        </Button>
+                        {canRemember && (
+                          <button type="button" aria-label={`Forget ${screen.name}`} onClick={() => props.onForget(screen.id)} className="grid size-9 place-items-center rounded-[10px] text-stone hover:text-ember">
+                            <Trash2 className="size-4" aria-hidden="true" />
+                          </button>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <Button type="button" variant="outline" onClick={props.onOpenHere} disabled={!code} className="h-12 rounded-[12px]">
+              Open on this device
+            </Button>
+
+            <div className="flex flex-col items-center gap-2 rounded-[12px] border-[1.5px] border-border bg-sand/40 p-5 text-center dark:bg-muted/20">
+              <p className="text-sm text-stone">Or type this code on another screen</p>
+              <p className="font-mono text-4xl font-extrabold tracking-[0.3em] tabular-nums">{code ?? "······"}</p>
+              <p className="text-xs text-stone">Open {displayUrl}. The code stays the same until you end your shift.</p>
+            </div>
+          </>
         )}
+
+        {paired && canRemember && (
+          <form
+            className="flex items-center gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (name.trim()) {
+                props.onRemember(name.trim());
+                setName("");
+              }
+            }}
+          >
+            <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="Name to remember this screen" aria-label="Name to remember this screen" className="h-11 min-w-0 flex-1 rounded-[12px]" />
+            <Button type="submit" variant="outline" disabled={busy || !name.trim()} className="h-11 shrink-0 rounded-[12px]">
+              <Check className="size-4" aria-hidden="true" />
+              Remember
+            </Button>
+          </form>
+        )}
+
         {error && (
           <p role="alert" className="text-sm font-semibold text-alert-ink">
             {error}

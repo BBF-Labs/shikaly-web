@@ -234,6 +234,7 @@ export interface ICalculatedCartLine {
 
 /** `POST /v1/pos/cart` response data. */
 export interface ICalculateCartResponse {
+  tax_lines?: { name: string; rate_bp: number; amount_minor: number }[];
   lines: ICalculatedCartLine[];
   subtotal_minor: number;
   discount_minor: number;

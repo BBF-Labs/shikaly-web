@@ -11,6 +11,7 @@ import { QrCode } from "./qr-code";
 export interface CustomerDisplayViewProps {
   storeName: string;
   state: IDisplayState;
+  taxInclusive?: boolean;
 }
 
 function Header({ storeName }: { storeName: string }) {
@@ -23,7 +24,7 @@ function Header({ storeName }: { storeName: string }) {
   );
 }
 
-export function CustomerDisplayView({ storeName, state }: CustomerDisplayViewProps) {
+export function CustomerDisplayView({ storeName, state, taxInclusive = true }: CustomerDisplayViewProps) {
   const currency = state.currency ?? "GHS";
   const lines = state.lines ?? [];
   const total = state.totals?.total_minor ?? 0;
@@ -76,12 +77,28 @@ export function CustomerDisplayView({ storeName, state }: CustomerDisplayViewPro
           <p className="text-base text-white/70">{state.phase === "paying" ? "Amount to pay" : "Total"}</p>
           <p className="mt-1 block min-w-0 max-w-full truncate font-display text-6xl font-extrabold tracking-tight tabular-nums">{money(total)}</p>
         </div>
-        {(state.totals?.discount_minor ?? 0) > 0 && (
-          <p className="flex justify-between text-lg">
-            <span className="text-stone">Discount</span>
-            <span className="font-semibold tabular-nums">-{money(state.totals?.discount_minor ?? 0)}</span>
-          </p>
-        )}
+        <dl className="flex flex-col gap-2 text-lg">
+          {state.totals?.subtotal_minor !== undefined && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-stone">Subtotal</dt>
+              <dd className="font-semibold tabular-nums">{money(state.totals.subtotal_minor)}</dd>
+            </div>
+          )}
+          {(state.totals?.discount_minor ?? 0) > 0 && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-stone">Discount</dt>
+              <dd className="font-semibold tabular-nums">-{money(state.totals?.discount_minor ?? 0)}</dd>
+            </div>
+          )}
+          {(state.tax_lines ?? []).map((tax) => (
+            <div key={`${tax.name}-${tax.rate_bp}`} className="flex justify-between gap-4">
+              <dt className="min-w-0 truncate text-stone">
+                {tax.name} {tax.rate_bp / 100}%{taxInclusive ? " (included)" : ""}
+              </dt>
+              <dd className="shrink-0 font-semibold tabular-nums">{money(tax.amount_minor)}</dd>
+            </div>
+          ))}
+        </dl>
         {state.phase === "paying" && state.pay_url && (
           <div className="flex flex-col items-center gap-3 text-center">
             <QrCode value={state.pay_url} label="Scan to pay" size={240} />
