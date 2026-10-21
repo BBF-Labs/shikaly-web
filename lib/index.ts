@@ -54,3 +54,4 @@ export * from "./compliance-status";
 export * from "./notification-preferences";
 export * from "./desktop-downloads";
 export * from "./display-sync";
+export * from "./customer-routes";

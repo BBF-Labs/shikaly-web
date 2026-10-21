@@ -39,7 +39,7 @@ export function useRealtimeStatus(): TRealtimeStatus {
   return useRealtimeSnapshot().status;
 }
 
-export function useRealtime(): TRealtimeStatus {
+export function useRealtime(enabled = true): TRealtimeStatus {
   const queryClient = useQueryClient();
   const hydrated = useIsHydrated();
   const accessToken = useAuthStore((state) => state.accessToken);
@@ -48,8 +48,8 @@ export function useRealtime(): TRealtimeStatus {
   const { client, status } = useRealtimeSnapshot();
   const [seen] = useState(createSeenTracker);
 
-  const signedIn = hydrated && !!accessToken;
-  const scopeResolved = shouldResolveRealtimeScope(hydrated, accessToken, businessId);
+  const signedIn = enabled && hydrated && !!accessToken;
+  const scopeResolved = shouldResolveRealtimeScope(enabled && hydrated, accessToken, businessId);
   const profile = useProfileQuery(scopeResolved);
   const businesses = useBusinessesQuery(scopeResolved);
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
