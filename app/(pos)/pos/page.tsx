@@ -350,6 +350,7 @@ function PosSellScreen() {
   const [providerWallet, setProviderWallet] = useState<string | null>(null);
   const [holdError, setHoldError] = useState<string | null>(null);
   const [showEndShiftConfirm, setShowEndShiftConfirm] = useState(false);
+  const [cancelLinkConfirm, setCancelLinkConfirm] = useState(false);
 
   // Checkout, receipts, offline queue.
   const [completed, setCompleted] = useState<ICompletedSale | null>(null);
@@ -1587,7 +1588,7 @@ function PosSellScreen() {
               setTenderOpen(false);
               return;
             }
-            if (window.confirm("Cancel this sale? Checkout links already sent will stop working.")) handleCancelLink();
+            setCancelLinkConfirm(true);
           }}
           onConfirm={handleConfirmPayment}
           onSendLinks={handleSendLinks}
@@ -1685,6 +1686,22 @@ function PosSellScreen() {
         onSubmit={handleApprovalSubmit}
         pending={approval.isPending}
         error={approvalError}
+      />
+
+      <ConfirmDialog
+        open={cancelLinkConfirm}
+        onOpenChange={setCancelLinkConfirm}
+        title="Cancel this sale?"
+        description="Checkout links already sent will stop working. Anything the customer has paid is refunded automatically."
+        confirmLabel="Cancel sale"
+        cancelLabel="Keep waiting"
+        variant="destructive"
+        isPending={cancelLink.isPending}
+        pendingLabel="Cancelling…"
+        onConfirm={() => {
+          handleCancelLink();
+          setCancelLinkConfirm(false);
+        }}
       />
 
       <ConfirmDialog
