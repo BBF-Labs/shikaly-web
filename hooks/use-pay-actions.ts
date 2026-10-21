@@ -11,6 +11,7 @@ import {
   availablePayChannels,
   classifyPayCheckout,
   describePayCheckoutError,
+  DEFAULT_PAY_RETURN_TARGET,
   describePayStatus,
   IDLE_PAY_FLOW,
   isNotFoundError,
@@ -46,6 +47,9 @@ export interface IPayActions {
   changeMethod: () => void;
   leaveNow: () => void;
 }
+
+const PAY_RETURN_AFTER_PAID_MS = 8000;
+const PAY_RETURN_IDLE_MS = 30000;
 
 export function usePayActions(token: string): IPayActions {
   const router = useRouter();
@@ -117,6 +121,29 @@ export function usePayActions(token: string): IPayActions {
   }, []);
 
   const leaveNow = useCallback(() => router.replace(returnTarget), [router, returnTarget]);
+
+  const hasReturn = params.get(PAY_RETURN_PARAM) !== null && returnTarget !== DEFAULT_PAY_RETURN_TARGET;
+  const settledPaid = status === "paid";
+  const idleFlow = flow.phase === "idle";
+  useEffect(() => {
+    if (!hasReturn) return;
+    if (settledPaid) {
+      const timer = window.setTimeout(() => router.replace(returnTarget), PAY_RETURN_AFTER_PAID_MS);
+      return () => window.clearTimeout(timer);
+    }
+    if (!idleFlow) return;
+    let timer = window.setTimeout(() => router.replace(returnTarget), PAY_RETURN_IDLE_MS);
+    const rearm = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => router.replace(returnTarget), PAY_RETURN_IDLE_MS);
+    };
+    const events = ["pointerdown", "keydown", "touchstart"] as const;
+    events.forEach((name) => window.addEventListener(name, rearm));
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((name) => window.removeEventListener(name, rearm));
+    };
+  }, [hasReturn, settledPaid, idleFlow, router, returnTarget]);
 
   const failureReason = status === "failed" ? (polled?.failure_reason ?? null) : null;
   const lines = useMemo(() => (link ? buildPayAmountLines(link) : null), [link]);
