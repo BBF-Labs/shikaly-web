@@ -104,6 +104,8 @@ export function TenderDialog({
   const targetDueMinor = mode === "single" ? totalMinor : activeRemainingMinor;
   const currentCashChange = changeDue(targetDueMinor, currentTenderedMinor);
   const cashCoversDue = currentTenderedMinor >= targetDueMinor && currentTenderedMinor > 0;
+  const promptAmountMinor =
+    mode === "single" ? totalMinor : currentTenderedMinor > 0 ? Math.min(currentTenderedMinor, activeRemainingMinor) : activeRemainingMinor;
   const singleCashReady = currentTenderedMinor >= totalMinor;
   const momoReady = reference.trim().length >= MIN_MOMO_REFERENCE_LENGTH;
   const promptReady = isValidWalletNumber(walletNumber);
@@ -571,7 +573,7 @@ export function TenderDialog({
                     <p className="text-xs text-stone">
                       Verify the customer&apos;s confirmation message for{" "}
                       {formatPrice(
-                        currentTenderedMinor > 0 ? Math.min(currentTenderedMinor, activeRemainingMinor) : activeRemainingMinor,
+                        promptAmountMinor,
                       )}{" "}
                       before confirming.
                     </p>
@@ -612,7 +614,7 @@ export function TenderDialog({
                     <p className="text-xs text-stone">
                       The customer gets a prompt on their phone to approve{" "}
                       {formatPrice(
-                        currentTenderedMinor > 0 ? Math.min(currentTenderedMinor, activeRemainingMinor) : activeRemainingMinor,
+                        promptAmountMinor,
                       )}
                       .
                     </p>
@@ -760,7 +762,7 @@ export function TenderDialog({
                   <>
                     Add{" "}
                     {formatPrice(
-                      currentTenderedMinor > 0 ? Math.min(currentTenderedMinor, activeRemainingMinor) : activeRemainingMinor,
+                      promptAmountMinor,
                     )}{" "}
                     MoMo prompt
                   </>
@@ -768,7 +770,7 @@ export function TenderDialog({
                   <>
                     Add{" "}
                     {formatPrice(
-                      currentTenderedMinor > 0 ? Math.min(currentTenderedMinor, activeRemainingMinor) : activeRemainingMinor,
+                      promptAmountMinor,
                     )}{" "}
                     MoMo
                   </>
