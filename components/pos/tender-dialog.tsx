@@ -44,7 +44,7 @@ export interface ISentCheckoutLink {
 
 export interface ICheckoutLinkLeg {
   amount_minor: number | null;
-  channel: "sms" | "email";
+  channel: "sms" | "email" | "screen";
   value: string;
 }
 
@@ -61,6 +61,7 @@ export interface TenderDialogProps {
   onConfirm: (payment: IPosPayment | IPosPayment[]) => void;
   onSendLinks?: (legs: ICheckoutLinkLeg[], payments: IPosPayment[], opts: { split: boolean }) => Promise<boolean>;
   sentLinks?: ISentCheckoutLink[];
+  screenAvailable?: boolean;
   onVerifyLinks?: () => void;
   verifyingLinks?: boolean;
 }
@@ -85,12 +86,13 @@ export function TenderDialog({
   onConfirm,
   onSendLinks,
   sentLinks = [],
+  screenAvailable = false,
   onVerifyLinks,
   verifyingLinks = false,
 }: TenderDialogProps) {
   const linkPhoneId = useId();
   const [linkValue, setLinkValue] = useState("");
-  const [linkChannel, setLinkChannel] = useState<"sms" | "email">("sms");
+  const [linkChannel, setLinkChannel] = useState<"sms" | "email" | "screen">("sms");
   const [linkMode, setLinkMode] = useState(false);
   const { currency, exponent, format: formatPrice, formatAmount } = useBusinessCurrency();
   const referenceId = useId();
@@ -149,7 +151,8 @@ export function TenderDialog({
             ? providerEnabled && promptReady
             : false);
   const linkValid =
-    linkChannel === "sms" ? isValidWalletNumber(linkValue) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(linkValue.trim());
+    linkChannel === "screen" ||
+    (linkChannel === "sms" ? isValidWalletNumber(linkValue) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(linkValue.trim()));
   useEffect(() => {
     if (sentLinks.length > 0) setLinkMode(true);
   }, [sentLinks.length]);
@@ -262,7 +265,7 @@ export function TenderDialog({
   const handleSendSplitLink = async () => {
     if (!onSendLinks || !linkValid || overAmount || linkAmountMinor <= 0) return;
     const sent = await onSendLinks(
-      [{ amount_minor: linkAmountMinor, channel: linkChannel, value: linkChannel === "sms" ? normalizeWalletNumber(linkValue) : linkValue.trim() }],
+      [{ amount_minor: linkAmountMinor, channel: linkChannel, value: linkChannel === "sms" ? normalizeWalletNumber(linkValue) : linkChannel === "screen" ? "" : linkValue.trim() }],
       splitPayments,
       { split: true },
     );
@@ -582,7 +585,7 @@ export function TenderDialog({
                 {linkMode && (
                   <div className="flex flex-col gap-3">
                     <div role="radiogroup" aria-label="Send the link by" className="flex items-center gap-1 rounded-[12px] border-[1.5px] border-border bg-white p-1 dark:bg-card">
-                      {(["sms", "email"] as const).map((channel) => (
+                      {((screenAvailable ? ["sms", "email", "screen"] : ["sms", "email"]) as ("sms" | "email" | "screen")[]).map((channel) => (
                         <Button
                           key={channel}
                           type="button"
@@ -596,10 +599,12 @@ export function TenderDialog({
                           }}
                           className="h-9 flex-1 rounded-[8px] text-xs font-semibold"
                         >
-                          {channel === "sms" ? "Text message" : "Email"}
+                          {channel === "sms" ? "Text message" : channel === "email" ? "Email" : "Customer screen"}
                         </Button>
                       ))}
                     </div>
+                    {linkChannel !== "screen" && (
+                      <>
                     <label htmlFor={linkPhoneId} className="text-sm font-semibold">
                       {linkChannel === "sms" ? "Customer's phone number" : "Customer's email address"}
                     </label>
@@ -613,7 +618,9 @@ export function TenderDialog({
                       placeholder={linkChannel === "sms" ? "e.g. 024 123 4567" : "name@example.com"}
                       className="h-12 rounded-[12px]"
                     />
-                    <p className="text-xs text-stone">We send {formatPrice(activeRemainingMinor)} as a secure link they can pay from.</p>
+                      </>
+                    )}
+                    <p className="text-xs text-stone">{linkChannel === "screen" ? `The customer screen shows a QR for ${formatPrice(activeRemainingMinor)}. They scan it and pay on their own phone.` : `We send ${formatPrice(activeRemainingMinor)} as a secure link they can pay from.`}</p>
                   </div>
                 )}
 
@@ -896,7 +903,7 @@ export function TenderDialog({
                     {
                       amount_minor: null,
                       channel: linkChannel,
-                      value: linkChannel === "sms" ? normalizeWalletNumber(linkValue) : linkValue.trim(),
+                      value: linkChannel === "sms" ? normalizeWalletNumber(linkValue) : linkChannel === "screen" ? "" : linkValue.trim(),
                     },
                   ], [], { split: false })
                 }

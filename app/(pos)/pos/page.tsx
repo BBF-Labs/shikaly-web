@@ -19,6 +19,7 @@ import {
   CartPanel,
   CheckoutLinkDialog,
   CustomerCartsDialog,
+  DisplayControlBar,
   CustomerScreenDialog,
   ManagerPinDialog,
   PendingPaymentDialog,
@@ -396,6 +397,7 @@ function PosSellScreen() {
   const allLinksPaid = linkStates.length > 0 && linkStates.every((status) => status === "paid");
   const { currency: displayCurrency } = useBusinessCurrency();
   const [customerScreenOpen, setCustomerScreenOpen] = useState(false);
+  const [screenQrHidden, setScreenQrHidden] = useState(false);
   const [displayTaxLines, setDisplayTaxLines] = useState<IDisplayTaxLine[]>([]);
   const displayState = useMemo<IDisplayState>(() => {
     const lines = cart.lines.map((line) => ({ name: line.product.name, quantity: line.quantity, total_minor: lineTotal(line) }));
@@ -406,11 +408,14 @@ function PosSellScreen() {
       tax_lines: displayTaxLines,
     };
     if (completed) return { phase: "paid", currency: displayCurrency ?? undefined, totals: { total_minor: completed.sale.total_minor } };
-    if (linkSession) return { phase: "paying", ...snapshot, pay_url: linkSession.links[0]?.url ?? null };
+    if (linkSession) {
+      const unpaid = linkSession.links.find((_, index) => linkStates[index] !== "paid");
+      return { phase: "paying", ...snapshot, pay_url: screenQrHidden ? null : (unpaid?.url ?? null) };
+    }
     if (tenderOpen) return { phase: "paying", ...snapshot, pay_url: null };
     if (lines.length > 0) return { phase: "cart", ...snapshot };
     return { phase: "idle" };
-  }, [cart.lines, totals, completed, linkSession, tenderOpen, displayCurrency, displayTaxLines]);
+  }, [cart.lines, totals, completed, linkSession, linkStates, screenQrHidden, tenderOpen, displayCurrency, displayTaxLines]);
   const tillDisplay = useTillDisplay(
     pairedDevice?.device_id ?? (typeof window === "undefined" ? "" : getOrCreateBrowserTerminalId()),
     pairedDevice?.branch_id ?? branch?.id ?? null,
@@ -418,6 +423,9 @@ function PosSellScreen() {
     displayState,
   );
   const displayConnected = tillDisplay.connected;
+  useEffect(() => {
+    if (!linkSession) setScreenQrHidden(false);
+  }, [linkSession]);
   useEffect(() => {
     if (!displayConnected || cart.lines.length === 0) {
       setDisplayTaxLines([]);
@@ -817,7 +825,7 @@ function PosSellScreen() {
                   ...current,
                   links: [
                     ...current.links,
-                    ...links.map((link, index) => ({ url: link.url, token: link.token, textedTo: legs[index].value, amountMinor: link.amount_minor })),
+                    ...links.map((link, index) => ({ url: link.url, token: link.token, textedTo: legs[index].value || "Customer screen", amountMinor: link.amount_minor })),
                   ],
                 }
               : current,
@@ -901,7 +909,7 @@ function PosSellScreen() {
                   links: links.map((link, index) => ({
                     url: link.url,
                     token: link.token,
-                    textedTo: legs[index].value,
+                    textedTo: legs[index].value || "Customer screen",
                     amountMinor: link.amount_minor,
                   })),
                 });
@@ -1393,7 +1401,22 @@ function PosSellScreen() {
           />
         }
         banner={
-          !online ? (
+          tillDisplay.connected && !completed && (cart.lines.length > 0 || linkSession) ? (
+            <DisplayControlBar
+              online={tillDisplay.online}
+              qrActive={!!linkSession}
+              qrHidden={screenQrHidden}
+              canShowQr={online && cart.lines.length > 0 && tenderOptions.blockedBy === null}
+              blockedReason={!online ? "This needs a connection" : tenderOptions.blockedBy !== null ? "Card and MoMo payments are not switched on for this business" : null}
+              busy={checkout.isPending}
+              onShowQr={() => {
+                setScreenQrHidden(false);
+                void handleSendLinks([{ amount_minor: null, channel: "screen", value: "" }], [], { split: false });
+              }}
+              onHideQr={() => setScreenQrHidden(true)}
+              onShowQrAgain={() => setScreenQrHidden(false)}
+            />
+          ) : !online ? (
             <p
               role="status"
               className="shrink-0 bg-alert-soft px-4 py-2 text-center text-sm font-medium text-alert-ink print:hidden"
@@ -1557,6 +1580,7 @@ function PosSellScreen() {
           }}
           onConfirm={handleConfirmPayment}
           onSendLinks={handleSendLinks}
+          screenAvailable={tillDisplay.connected}
           sentLinks={(linkSession?.links ?? []).map((link, index) => ({
             amountMinor: link.amountMinor,
             sentTo: link.textedTo,
