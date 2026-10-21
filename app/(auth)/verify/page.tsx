@@ -48,6 +48,7 @@ function MfaContent() {
   const mfaTicket = useAuthStore((state) => state.mfaTicket);
   const mfaAvailableFactors = useAuthStore((state) => state.mfaAvailableFactors);
   const mfaIdentifier = useAuthStore((state) => state.mfaIdentifier);
+  const mfaPhone = useAuthStore((state) => state.mfaPhone);
   const setTokens = useAuthStore((state) => state.setTokens);
   const challenge = useMfaChallengeMutation();
   const passkeyOptions = useMfaPasskeyOptionsMutation();
@@ -77,9 +78,9 @@ function MfaContent() {
     const isEmail = mfaIdentifier.includes("@");
     return {
       email: isEmail ? mfaIdentifier : null,
-      sms: !isEmail ? mfaIdentifier : null,
+      sms: isEmail ? mfaPhone : mfaIdentifier,
     };
-  }, [mfaIdentifier]);
+  }, [mfaIdentifier, mfaPhone]);
 
   // Memoised on the error itself: `mapMfaError` mints a fresh support reference on every call.
   const requestError = useMemo(

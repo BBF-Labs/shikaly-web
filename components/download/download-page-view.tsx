@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, CalendarDays, Download, Laptop, Monitor, Printer, RefreshCw, ScanBarcode, Smartphone, Terminal, WifiOff } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,6 +12,7 @@ import {
   DESKTOP_PLATFORMS,
   DESKTOP_RELEASES_PAGE,
   detectOs,
+  EASINGS,
   recommendedPlatform,
   ROUTES,
   type IDesktopPlatform,
@@ -49,6 +51,12 @@ function formatDate(iso: string | null): string {
 export function DownloadPageView({ release }: DownloadPageViewProps) {
   const [os, setOs] = useState<TDetectedOs>("unknown");
   const [architecture, setArchitecture] = useState<string | null>(null);
+  const reduceMotion = useReducedMotion();
+  const fadeUp = {
+    initial: { opacity: 0, y: reduceMotion ? 0 : 16 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.45, ease: EASINGS.easeOut },
+  };
 
   useEffect(() => {
     const nav = navigator as INavigatorWithHints;
@@ -70,10 +78,14 @@ export function DownloadPageView({ release }: DownloadPageViewProps) {
         <section className="relative overflow-hidden bg-[#FAF7F2] pt-16 sm:pt-24">
           <div aria-hidden="true" className="pointer-events-none absolute -top-32 right-0 size-[34rem] rounded-full bg-[#EA580C]/10 blur-3xl" />
           <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12 lg:gap-8 lg:px-12">
-            <div className="lg:col-span-6">
-              <p className="mb-3 text-xs font-extrabold uppercase tracking-wider text-[#EA580C] sm:text-[13px]">Desktop app</p>
-              <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-[#141514] sm:text-5xl lg:text-6xl">
-                Run your shop from <span className="text-[#EA580C]">your computer.</span>
+            <motion.div {...fadeUp} className="lg:col-span-6">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-bold text-[#141514] ring-1 ring-[#E5DFD3]">
+                <span className="size-2.5 animate-pulse rounded-full bg-[#0F5132]" />
+                <span>Desktop app · Works offline</span>
+              </div>
+              <h1 className="text-balance text-[40px] font-extrabold leading-[1.02] tracking-tight text-[#141514] sm:text-6xl lg:text-7xl">
+                Run your shop from{" "}
+                <span className="inline-block -rotate-1 rounded-full bg-[#EA580C] px-5 py-0.5 text-white">your computer.</span>
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-[#555655] sm:text-lg">
                 The Shikaly desktop app keeps selling when the internet is down, prints receipts to your printer, and works with a barcode scanner out of the box.
@@ -81,9 +93,14 @@ export function DownloadPageView({ release }: DownloadPageViewProps) {
 
               {os === "mobile" ? (
                 <div className="mt-8 rounded-[1.75rem] bg-white p-6 shadow-[0_1px_2px_rgb(29_30_27/0.04)]">
-                  <Smartphone className="size-7 text-[#EA580C]" aria-hidden="true" />
-                  <p className="mt-3 text-lg font-extrabold text-[#141514]">The desktop app is for computers</p>
-                  <p className="mt-1 text-[#555655]">On your phone or tablet, open Shikaly in your browser and add it to your home screen. It works like an app.</p>
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-12 items-center justify-center rounded-2xl bg-[#FDEBDD] text-[#EA580C]">
+                      <Smartphone className="size-6" aria-hidden="true" />
+                    </span>
+                    <span className="rounded-full bg-[#0F5132] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-white">Coming soon</span>
+                  </div>
+                  <p className="mt-4 text-lg font-extrabold text-[#141514]">The Shikaly mobile app is coming soon</p>
+                  <p className="mt-1 text-[#555655]">The desktop app is for computers. Until the mobile app lands, open Shikaly in your browser and add it to your home screen. It works like an app.</p>
                   <ButtonLink href={ROUTES.SIGN_IN} variant="forest" size="lg" className="mt-4">
                     Open Shikaly
                   </ButtonLink>
@@ -121,9 +138,9 @@ export function DownloadPageView({ release }: DownloadPageViewProps) {
                   {!release && <p className="mt-2 text-sm text-[#555655]">We couldn&apos;t check the newest version just now. The button opens the releases page.</p>}
                 </div>
               )}
-            </div>
+            </motion.div>
 
-            <div className="lg:col-span-6">
+            <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.1 }} className="lg:col-span-6">
               <div className="relative mx-auto max-w-2xl">
                 <div aria-hidden="true" className="absolute inset-x-6 -bottom-4 h-10 rounded-full bg-[#141514]/10 blur-2xl" />
                 <Image
@@ -135,7 +152,7 @@ export function DownloadPageView({ release }: DownloadPageViewProps) {
                   className="relative h-auto w-full rounded-[1.75rem] shadow-[0_24px_60px_rgb(29_30_27/0.18)]"
                 />
               </div>
-            </div>
+            </motion.div>
           </div>
         </section>
 
@@ -183,6 +200,26 @@ export function DownloadPageView({ release }: DownloadPageViewProps) {
               ))}
             </ol>
             <p className="mt-8 text-sm text-[#555655]">Works on Windows 10 and 11, macOS 11 and newer, and most Linux desktops.</p>
+          </div>
+        </section>
+
+        <section className="bg-white pb-16 sm:pb-24">
+          <div className="mx-auto max-w-7xl px-6 lg:px-12">
+            <div className="flex flex-col items-start gap-5 rounded-[1.75rem] bg-[#0F5132] p-8 text-white sm:flex-row sm:items-center sm:justify-between sm:p-10">
+              <div className="flex items-center gap-4">
+                <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/15">
+                  <Smartphone className="size-7" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-white/70">Coming soon</p>
+                  <p className="text-2xl font-extrabold tracking-tight">Shikaly for iPhone and Android</p>
+                  <p className="mt-1 text-white/80">Sell and check your shop from your pocket. We&apos;re building it now.</p>
+                </div>
+              </div>
+              <ButtonLink href={ROUTES.SIGN_IN} variant="outline" size="lg" className="shrink-0 bg-white text-[#0F5132]">
+                Use the web app today
+              </ButtonLink>
+            </div>
           </div>
         </section>
       </main>

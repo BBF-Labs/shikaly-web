@@ -84,6 +84,7 @@ export default function RegisterPage() {
               result.mfa_ticket,
               parseAvailableFactors(result.available_factors),
               values.email,
+              `${dialCode}${values.phone.replace(/\D/g, "").replace(/^0/, "")}`,
             );
             router.push(`${ROUTES.MFA}?redirect=${encodeURIComponent(ROUTES.SIGN_UP_STORE)}&signup=1`);
             return;

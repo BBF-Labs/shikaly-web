@@ -9,6 +9,7 @@ interface StoredMfaState {
   mfaTicket: string;
   mfaAvailableFactors: TMfaFactor[] | null;
   identifier?: string | null;
+  phone?: string | null;
 }
 
 interface AuthState {
@@ -17,6 +18,7 @@ interface AuthState {
   mfaTicket: string | null;
   mfaAvailableFactors: TMfaFactor[] | null;
   mfaIdentifier: string | null;
+  mfaPhone: string | null;
   /** Kept for callers that used to trigger a rehydrate explicitly — the store now hydrates itself at creation time, so this is a no-op. */
   hydrate: () => void;
   setTokens: (tokens: { access_token: string; refresh_token?: string }) => void;
@@ -24,6 +26,7 @@ interface AuthState {
     ticket: string | null,
     availableFactors?: TMfaFactor[] | null,
     identifier?: string | null,
+    phone?: string | null,
   ) => void;
   clearAuth: () => void;
 }
@@ -43,7 +46,7 @@ interface AuthState {
  */
 function readInitialState(): Pick<
   AuthState,
-  "accessToken" | "isAuthenticated" | "mfaTicket" | "mfaAvailableFactors" | "mfaIdentifier"
+  "accessToken" | "isAuthenticated" | "mfaTicket" | "mfaAvailableFactors" | "mfaIdentifier" | "mfaPhone"
 > {
   const accessToken = getItem<string>(STORAGE_KEYS.ACCESS_TOKEN);
   const mfaState = getItem<StoredMfaState>(STORAGE_KEYS.MFA_STATE);
@@ -54,6 +57,7 @@ function readInitialState(): Pick<
     mfaTicket: mfaState?.mfaTicket ?? null,
     mfaAvailableFactors: mfaState?.mfaAvailableFactors ?? null,
     mfaIdentifier: mfaState?.identifier ?? null,
+    mfaPhone: mfaState?.phone ?? null,
   };
 }
 
@@ -74,20 +78,22 @@ export const useAuthStore = create<AuthState>((set) => ({
       mfaTicket: null,
       mfaAvailableFactors: null,
       mfaIdentifier: null,
+      mfaPhone: null,
     });
   },
 
-  setMfaTicket: (mfaTicket, availableFactors = null, identifier = null) => {
+  setMfaTicket: (mfaTicket, availableFactors = null, identifier = null, phone = null) => {
     if (mfaTicket) {
       setItem<StoredMfaState>(STORAGE_KEYS.MFA_STATE, {
         mfaTicket,
         mfaAvailableFactors: availableFactors,
         identifier,
+        phone,
       });
     } else {
       removeItem(STORAGE_KEYS.MFA_STATE);
     }
-    set({ mfaTicket, mfaAvailableFactors: availableFactors, mfaIdentifier: identifier });
+    set({ mfaTicket, mfaAvailableFactors: availableFactors, mfaIdentifier: identifier, mfaPhone: phone });
   },
 
   clearAuth: () => {
@@ -100,6 +106,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       mfaTicket: null,
       mfaAvailableFactors: null,
       mfaIdentifier: null,
+      mfaPhone: null,
     });
   },
 }));
