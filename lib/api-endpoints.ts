@@ -205,8 +205,14 @@ export const PAY_ENDPOINTS = {
     `/v1/pay/links/${encodeURIComponent(token)}/status`,
 } as const;
 
+export const PUBLIC_DOCUMENT_ENDPOINTS = {
+  base: "/v1/public/documents/",
+  show: (id: string) => `/v1/public/documents/${encodeURIComponent(id)}`,
+} as const;
+
 export const UNAUTHENTICATED_ENDPOINTS: string[] = [
   PAY_ENDPOINTS.base,
+  PUBLIC_DOCUMENT_ENDPOINTS.base,
   AUTH_ENDPOINTS.login,
   AUTH_ENDPOINTS.pinLogin,
   AUTH_ENDPOINTS.pinLoginStaff,
