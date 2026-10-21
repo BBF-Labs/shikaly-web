@@ -45,8 +45,8 @@ function AddonCard({ addon, canManage, pending, onBuy }: { addon: ISubscriptionA
       {!addon.purchasable ? (
         <p className="mt-auto rounded-[10px] bg-sand px-3 py-2 text-center text-xs font-bold text-stone dark:bg-muted">Coming soon</p>
       ) : canManage ? (
-        <div className="mt-auto flex items-center gap-3">
-          <div className="flex items-center gap-1 rounded-full border-[1.5px] border-border p-1">
+        <div className="mt-auto flex flex-col gap-3">
+          <div className="flex w-fit items-center gap-1 rounded-full border-[1.5px] border-border p-1">
             <button type="button" aria-label="One fewer" disabled={quantity <= 1} onClick={() => setQuantity((value) => value - 1)} className="grid size-8 place-items-center rounded-full hover:bg-sand disabled:opacity-40">
               <Minus className="size-4" aria-hidden="true" />
             </button>
@@ -55,8 +55,8 @@ function AddonCard({ addon, canManage, pending, onBuy }: { addon: ISubscriptionA
               <Plus className="size-4" aria-hidden="true" />
             </button>
           </div>
-          <Button type="button" variant="forest" pending={pending} onClick={() => onBuy(quantity)} className="flex-1">
-            {addon.owned_quantity > 0 ? "Add more" : "Buy"} · {formatMoney(addon.price_minor * quantity, addon.currency)}
+          <Button type="button" variant="forest" pending={pending} onClick={() => onBuy(quantity)} className="w-full whitespace-normal">
+            {addon.owned_quantity > 0 ? "Add" : "Buy"} · {formatMoney(addon.price_minor * quantity, addon.currency)}
           </Button>
         </div>
       ) : (

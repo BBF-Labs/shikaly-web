@@ -143,8 +143,8 @@ export default function SettingsPage() {
   const activePlan = billing.plans.find(
     (plan) => plan.code === (billing.subscription?.effective_plan_code ?? billing.subscription?.plan_code),
   );
-  const maxBranches = activePlan?.entitlements?.max_branches ?? billing.subscription?.branches_limit ?? 1;
-  const maxWarehouses = activePlan?.entitlements?.max_non_branch_locations ?? 1;
+  const maxBranches = billing.subscription?.branches_limit ?? activePlan?.entitlements?.max_branches ?? 1;
+  const maxWarehouses = billing.subscription?.locations_limit ?? activePlan?.entitlements?.max_non_branch_locations ?? 1;
   const maxDevices = billing.subscription?.devices_limit ?? activePlan?.devices_limit ?? 2;
   const maxStaff = billing.subscription?.staff_limit ?? activePlan?.entitlements?.max_staff ?? 3;
   const staffCount = staffQuery.data?.staff.length ?? 0;
