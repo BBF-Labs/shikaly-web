@@ -1,5 +1,19 @@
 export type TPayLinkStatus = "open" | "pending" | "paid" | "expired" | "failed";
 
+export type TPayMode = "pay" | "manual_momo" | "split";
+
+export interface IPayShare {
+  token: string;
+  amount_minor: number;
+  path: string;
+}
+
+export interface IManualClaim {
+  id: string;
+  amount_minor: number;
+  created_at: string | null;
+}
+
 export type TPayChannel = "card" | "mobile_money";
 
 export type TPayFeeBearer = "customer" | "merchant";
@@ -23,6 +37,9 @@ export interface IPayLink {
   status: TPayLinkStatus;
   expires_at: string | null;
   allowed_channels: TPayChannel[];
+  allowed_modes?: TPayMode[];
+  manual_momo?: { number: string; name: string } | null;
+  due_minor?: number;
   items?: IPayLinkItem[];
   receipt_url?: string | null;
 }
@@ -54,6 +71,7 @@ export interface IPayLinkStatus {
   status: TPayLinkStatus;
   paid_at?: string | null;
   failure_reason?: string | null;
+  manual_claim?: "claimed" | null;
 }
 
 export interface IPayLookupRequest {

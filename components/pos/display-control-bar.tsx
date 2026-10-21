@@ -12,13 +12,17 @@ export interface DisplayControlBarProps {
   blockedReason: string | null;
   busy: boolean;
   cancelling: boolean;
+  momoAllowed: boolean;
+  splitAllowed: boolean;
+  onMomoAllowed: (next: boolean) => void;
+  onSplitAllowed: (next: boolean) => void;
   onSend: () => void;
   onTakeBack: () => void;
   onSendAgain: () => void;
   onCancelSale: () => void;
 }
 
-export function DisplayControlBar({ online, qrActive, qrHidden, canSend, blockedReason, busy, cancelling, onSend, onTakeBack, onSendAgain, onCancelSale }: DisplayControlBarProps) {
+export function DisplayControlBar({ online, qrActive, qrHidden, canSend, blockedReason, busy, cancelling, momoAllowed, splitAllowed, onMomoAllowed, onSplitAllowed, onSend, onTakeBack, onSendAgain, onCancelSale }: DisplayControlBarProps) {
   const status = !online
     ? "Customer screen is not responding"
     : qrActive && !qrHidden
@@ -34,6 +38,16 @@ export function DisplayControlBar({ online, qrActive, qrHidden, canSend, blocked
         <span className="truncate">{status}</span>
       </p>
       <div className="flex items-center gap-2">
+        {!qrActive && (
+          <div role="group" aria-label="Also let the customer" className="flex items-center gap-1.5">
+            <Button type="button" size="sm" aria-pressed={momoAllowed} variant={momoAllowed ? "forest" : "outline"} onClick={() => onMomoAllowed(!momoAllowed)} className="h-9 rounded-[10px]">
+              Own MoMo
+            </Button>
+            <Button type="button" size="sm" aria-pressed={splitAllowed} variant={splitAllowed ? "forest" : "outline"} onClick={() => onSplitAllowed(!splitAllowed)} className="h-9 rounded-[10px]">
+              Split bill
+            </Button>
+          </div>
+        )}
         {!qrActive && (
           <Button type="button" variant="forest" size="sm" disabled={!canSend || busy} title={blockedReason ?? undefined} onClick={onSend} className="h-9 rounded-[10px]">
             <Send className="size-4" aria-hidden="true" />

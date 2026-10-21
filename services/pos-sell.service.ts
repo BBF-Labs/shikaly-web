@@ -1,4 +1,5 @@
 import type {
+  IManualClaim,
   IThermalRefundReceipt,
   IThermalSalesReceipt,
   IApiEnvelope,
@@ -212,12 +213,14 @@ export async function issuePaymentLinkRequest({
   sendSmsTo,
   sendEmailTo,
   amountMinor,
+  allowedModes,
   idempotencyKey,
 }: {
   orderId: string;
   sendSmsTo?: string | null;
   sendEmailTo?: string | null;
   amountMinor?: number | null;
+  allowedModes?: string[];
   idempotencyKey: string;
 }): Promise<IPosPaymentLink> {
   const res = await Axios.post<IApiEnvelope<IPosPaymentLink>>(
@@ -226,6 +229,7 @@ export async function issuePaymentLinkRequest({
       ...(sendSmsTo ? { send_sms_to: sendSmsTo } : {}),
       ...(sendEmailTo ? { send_email_to: sendEmailTo } : {}),
       ...(amountMinor ? { amount_minor: amountMinor } : {}),
+      ...(allowedModes ? { allowed_modes: allowedModes } : {}),
     },
     { headers: { "Idempotency-Key": idempotencyKey } },
   );
@@ -341,4 +345,18 @@ export async function getRefundThermalRequest(
     IApiEnvelope<{ thermal?: IThermalRefundReceipt }>
   >(RECEIPT_ENDPOINTS.receipt(documentId));
   return res.data.data?.thermal ?? null;
+}
+
+/** `GET /v1/pos/orders/{order}/manual-claims` — customers who say they paid by their own MoMo. */
+export async function listManualClaimsRequest(orderId: string): Promise<IManualClaim[]> {
+  const res = await Axios.get<IApiEnvelope<IManualClaim[]>>(POS_SELL_ENDPOINTS.manualClaims(orderId));
+  return res.data.data;
+}
+
+export async function confirmManualClaimRequest({ orderId, claimId, reference }: { orderId: string; claimId: string; reference: string }): Promise<void> {
+  await Axios.post(`${POS_SELL_ENDPOINTS.manualClaims(orderId)}/${encodeURIComponent(claimId)}/confirm`, { reference });
+}
+
+export async function dismissManualClaimRequest({ orderId, claimId }: { orderId: string; claimId: string }): Promise<void> {
+  await Axios.post(`${POS_SELL_ENDPOINTS.manualClaims(orderId)}/${encodeURIComponent(claimId)}/dismiss`);
 }

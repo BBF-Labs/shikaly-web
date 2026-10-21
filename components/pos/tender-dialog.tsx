@@ -46,6 +46,7 @@ export interface ICheckoutLinkLeg {
   amount_minor: number | null;
   channel: "sms" | "email" | "screen";
   value: string;
+  modes?: string[];
 }
 
 export interface TenderDialogProps {

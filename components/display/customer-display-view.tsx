@@ -1,12 +1,13 @@
 "use client";
 
-import { Banknote, CreditCard, QrCode as QrIcon, ShoppingBasket } from "lucide-react";
+import { CreditCard, QrCode as QrIcon, ShoppingBasket } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { PaymentSuccess } from "@/components/pay/payment-success";
 import type { IDisplayState, IFeedbackSubmission } from "@/interface";
 import { formatMoney } from "@/lib";
 
+import { HandoverModes } from "./handover-modes";
 import { FeedbackPrompt } from "./feedback-prompt";
 import { QrCode } from "./qr-code";
 
@@ -31,6 +32,7 @@ function Header({ storeName }: { storeName: string }) {
 export function CustomerDisplayView({ storeName, state, taxInclusive = true, feedback, onFeedback }: CustomerDisplayViewProps) {
   const [stage, setStage] = useState<"thanks" | "rate" | "closed">("thanks");
   const [stageOrder, setStageOrder] = useState<string | null>(null);
+  const [splitActive, setSplitActive] = useState(false);
   const paidOrder = state.phase === "paid" ? (state.order_id ?? "none") : null;
   const canRate = !!feedback?.enabled && !!state.order_id && !!onFeedback;
 
@@ -136,17 +138,19 @@ export function CustomerDisplayView({ storeName, state, taxInclusive = true, fee
         {state.phase === "paying" && state.pay_url && state.handover && (
           <div className="flex flex-col gap-3" aria-label="How would you like to pay?">
             <p className="text-xl font-extrabold">How would you like to pay?</p>
-            <div className="flex items-center gap-4 rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
-              <QrCode value={state.pay_url} label="Scan to pay" size={120} />
-              <div className="min-w-0">
-                <p className="flex items-center gap-2 text-lg font-bold">
-                  <QrIcon className="size-5 text-ember" aria-hidden="true" />
-                  Scan with your phone
-                </p>
-                <p className="text-sm text-stone">Pay by card or mobile money on your own phone.</p>
+            {!splitActive && (
+              <div className="flex items-center gap-4 rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+                <QrCode value={state.pay_url} label="Scan to pay" size={120} />
+                <div className="min-w-0">
+                  <p className="flex items-center gap-2 text-lg font-bold">
+                    <QrIcon className="size-5 text-ember" aria-hidden="true" />
+                    Scan with your phone
+                  </p>
+                  <p className="text-sm text-stone">Pay by card or mobile money on your own phone.</p>
+                </div>
               </div>
-            </div>
-            {state.pay_path && (
+            )}
+            {!splitActive && state.pay_path && (
               <button
                 type="button"
                 onClick={() => window.location.assign(`${state.pay_path}?return=%2Fdisplay`)}
@@ -159,13 +163,7 @@ export function CustomerDisplayView({ storeName, state, taxInclusive = true, fee
                 </span>
               </button>
             )}
-            <div className="flex items-center gap-4 rounded-[12px] border-[1.5px] border-dashed border-border p-4">
-              <Banknote className="size-8 shrink-0 text-stone" aria-hidden="true" />
-              <span>
-                <span className="block text-lg font-bold">Pay at the counter</span>
-                <span className="block text-sm text-stone">Tell the cashier. Cash is fine.</span>
-              </span>
-            </div>
+            {state.pay_path && <HandoverModes payPath={state.pay_path} currency={currency} onShares={setSplitActive} />}
           </div>
         )}
         {state.phase === "paying" && !state.pay_url && <p className="text-center text-lg font-semibold">Please pay at the till.</p>}

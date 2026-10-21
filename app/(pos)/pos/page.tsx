@@ -22,6 +22,7 @@ import {
   DisplayControlBar,
   CustomerScreenDialog,
   ManagerPinDialog,
+  ManualClaimDialog,
   PendingPaymentDialog,
   StuckPaymentsList,
   PrinterAlert,
@@ -60,6 +61,7 @@ import {
   useHeldCartsQuery,
   useHoldCartMutation,
   useManagerApprovalMutation,
+  useOrderQuery,
   useProductSearchQuery,
   useReceiptChannelsQuery,
   useReceiptPdfMutation,
@@ -401,6 +403,8 @@ function PosSellScreen() {
   const { currency: displayCurrency } = useBusinessCurrency();
   const [customerScreenOpen, setCustomerScreenOpen] = useState(false);
   const [screenQrHidden, setScreenQrHidden] = useState(false);
+  const [screenMomo, setScreenMomo] = useState(false);
+  const [screenSplit, setScreenSplit] = useState(false);
   const [displayTaxLines, setDisplayTaxLines] = useState<IDisplayTaxLine[]>([]);
   const displayState = useMemo<IDisplayState>(() => {
     const lines = cart.lines.map((line) => ({ name: line.product.name, quantity: line.quantity, total_minor: lineTotal(line) }));
@@ -764,6 +768,18 @@ function PosSellScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [linkSession, allLinksPaid]);
 
+  const screenOrderId = linkSession?.viaScreen ? orderIdOf(linkSession.order) : null;
+  const screenOrder = useOrderQuery(screenOrderId, true);
+  useEffect(() => {
+    const sale = screenOrder.data;
+    if (!screenOrderId || !sale || sale.status !== "completed") return;
+    setTenderOpen(false);
+    setLinkSession(null);
+    finishSale(sale, false);
+    // finishSale is recreated every render; the order completing is the only trigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screenOrder.data, screenOrderId]);
+
   const handleCancelLink = () => {
     if (!linkSession) return;
     cancelLink.mutate(orderIdOf(linkSession.order), {
@@ -823,6 +839,7 @@ function PosSellScreen() {
             sendSmsTo: leg.channel === "sms" ? leg.value : null,
             sendEmailTo: leg.channel === "email" ? leg.value : null,
             amountMinor: leg.amount_minor,
+            allowedModes: leg.modes,
             idempotencyKey: `${orderIdOf(linkSession.order)}-link-${linkSession.links.length + index}`,
           }),
         ),
@@ -906,6 +923,7 @@ function PosSellScreen() {
                   sendSmsTo: leg.channel === "sms" ? leg.value : null,
                   sendEmailTo: leg.channel === "email" ? leg.value : null,
                   amountMinor: leg.amount_minor,
+                  allowedModes: leg.modes,
                   idempotencyKey: `${idempotencyKey}-link-${index}`,
                 }),
               ),
@@ -1420,9 +1438,13 @@ function PosSellScreen() {
               blockedReason={!online ? "This needs a connection" : tenderOptions.blockedBy !== null ? "Card and MoMo payments are not switched on for this business" : null}
               busy={checkout.isPending}
               cancelling={cancelLink.isPending}
+              momoAllowed={screenMomo}
+              splitAllowed={screenSplit}
+              onMomoAllowed={setScreenMomo}
+              onSplitAllowed={setScreenSplit}
               onSend={() => {
                 setScreenQrHidden(false);
-                void handleSendLinks([{ amount_minor: null, channel: "screen", value: "" }], [], { split: false });
+                void handleSendLinks([{ amount_minor: null, channel: "screen", value: "", modes: ["pay", ...(screenMomo ? ["manual_momo"] : []), ...(screenSplit ? ["split"] : [])] }], [], { split: false });
               }}
               onTakeBack={() => setScreenQrHidden(true)}
               onSendAgain={() => setScreenQrHidden(false)}
@@ -1687,6 +1709,8 @@ function PosSellScreen() {
         pending={approval.isPending}
         error={approvalError}
       />
+
+      <ManualClaimDialog orderId={screenOrderId} currency={displayCurrency ?? "GHS"} enabled={screenOrderId !== null} />
 
       <ConfirmDialog
         open={cancelLinkConfirm}

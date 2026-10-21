@@ -77,6 +77,8 @@ export const POS_SELL_ENDPOINTS = {
   order: (orderId: string) => `/v1/pos/orders/${encodeURIComponent(orderId)}`,
   cancelPayment: (orderId: string) =>
     `/v1/pos/orders/${encodeURIComponent(orderId)}/payment/cancel`,
+  manualClaims: (orderId: string) =>
+    `/v1/pos/orders/${encodeURIComponent(orderId)}/manual-claims`,
   paymentLink: (orderId: string) =>
     `/v1/pos/orders/${encodeURIComponent(orderId)}/payment-link`,
   returns: "/v1/pos/returns",
@@ -206,6 +208,10 @@ export const PAY_ENDPOINTS = {
     `/v1/pay/links/${encodeURIComponent(token)}/checkout`,
   status: (token: string) =>
     `/v1/pay/links/${encodeURIComponent(token)}/status`,
+  manualClaim: (token: string) =>
+    `/v1/pay/links/${encodeURIComponent(token)}/manual-claim`,
+  split: (token: string) =>
+    `/v1/pay/links/${encodeURIComponent(token)}/split`,
 } as const;
 
 export const PUBLIC_DOCUMENT_ENDPOINTS = {

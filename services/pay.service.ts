@@ -3,6 +3,7 @@ import type {
   IPayCheckout,
   IPayCheckoutRequest,
   IPayLink,
+  IPayShare,
   IPayLinkStatus,
   IPayLookupRequest,
   IPayTrackDetail,
@@ -45,5 +46,16 @@ export async function trackOrdersRequest(body: IPayLookupRequest): Promise<IPayT
 /** `GET /v1/pay/track/{order}` — public, signed; where one order stands. */
 export async function getOrderTrackingRequest(track: { order: string; query: string }): Promise<IPayTrackDetail> {
   const res = await Axios.get<IApiEnvelope<IPayTrackDetail>>(`${PAY_ENDPOINTS.trackOrder(track.order)}?${track.query}`);
+  return res.data.data;
+}
+
+/** `POST /v1/pay/links/{token}/manual-claim` — public; tells the cashier the customer paid by their own MoMo. */
+export async function submitManualClaimRequest(token: string): Promise<void> {
+  await Axios.post(PAY_ENDPOINTS.manualClaim(token));
+}
+
+/** `POST /v1/pay/links/{token}/split` — public; splits what is due into shares, each with its own link. */
+export async function splitPayLinkRequest(token: string, shares: number[]): Promise<IPayShare[]> {
+  const res = await Axios.post<IApiEnvelope<IPayShare[]>>(PAY_ENDPOINTS.split(token), { shares });
   return res.data.data;
 }
