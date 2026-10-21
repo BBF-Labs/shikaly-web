@@ -26,5 +26,14 @@ export default function CustomerDisplayPage() {
   if (display.connection === "pending") return <Waiting title="Waiting for the cashier" message="Ask the cashier to allow this screen on the till." />;
   if (display.connection === "pairing") return <DisplayPairForm pairing={display.pairing} error={display.pairError} onPair={(code) => void display.pair(code)} />;
 
-  return <CustomerDisplayView storeName={display.storeName} state={display.state} taxInclusive={display.taxMode !== "exclusive"} feedback={display.feedback} onFeedback={display.submitFeedback} />;
+  return (
+    <>
+      {display.reconnecting && (
+        <p role="status" className="fixed top-3 left-1/2 z-50 -translate-x-1/2 rounded-full bg-charcoal px-4 py-1.5 text-sm font-semibold text-white shadow-lg">
+          Reconnecting…
+        </p>
+      )}
+      <CustomerDisplayView storeName={display.storeName} state={display.state} taxInclusive={display.taxMode !== "exclusive"} feedback={display.feedback} onFeedback={display.submitFeedback} />
+    </>
+  );
 }

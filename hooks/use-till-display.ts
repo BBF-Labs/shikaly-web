@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { describeRequestError, postDisplaySync } from "@/lib";
+import { describeRequestError, getErrorStatus, listenDisplaySync, postDisplaySync } from "@/lib";
 
 import type { IDisplayPairing, IDisplayScreen, IDisplayState, IDisplayStatus } from "@/interface";
 import {
+  attachDisplayHereRequest,
   connectDisplayScreenRequest,
   decideDisplayRequest,
   endDisplayRequest,
@@ -18,6 +19,24 @@ import {
 } from "@/services/display.service";
 
 const STATUS_MS = 3000;
+const AUTO_CONNECT_COOLDOWN_MS = 20000;
+const LAST_SCREEN_KEY = "shikaly_till_last_screen";
+
+function readLastScreen(deviceId: string): string | null {
+  try {
+    return window.localStorage.getItem(`${LAST_SCREEN_KEY}_${deviceId}`);
+  } catch {
+    return null;
+  }
+}
+
+function writeLastScreen(deviceId: string, screenId: string): void {
+  try {
+    window.localStorage.setItem(`${LAST_SCREEN_KEY}_${deviceId}`, screenId);
+  } catch {
+    // Without storage the cashier simply taps Connect.
+  }
+}
 const PUSH_DEBOUNCE_MS = 300;
 
 /** The till's side of the customer screen: one code for the whole shift, approvals, remembered screens and the live sale. */
@@ -65,8 +84,8 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
         .then((next) => {
           if (!cancelled) setStatus(next);
         })
-        .catch(() => {
-          if (cancelled) return;
+        .catch((caught) => {
+          if (cancelled || getErrorStatus(caught) !== 404) return;
           postDisplaySync({ type: "close" });
           setPairing(null);
           setStatus(null);
@@ -98,8 +117,26 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
   );
 
   const decide = useCallback((allow: boolean) => (sessionId ? act(() => decideDisplayRequest(sessionId, allow), "We couldn't answer that screen.") : Promise.resolve()), [sessionId, act]);
-  const connect = useCallback((screenId: string) => (sessionId ? act(() => connectDisplayScreenRequest(sessionId, screenId), "We couldn't connect that screen. Make sure it is switched on and open.") : Promise.resolve()), [sessionId, act]);
-  const remember = useCallback((name: string) => (sessionId ? act(() => rememberDisplayRequest(sessionId, name), "We couldn't remember this screen.") : Promise.resolve()), [sessionId, act]);
+  const connect = useCallback(
+    (screenId: string) =>
+      sessionId
+        ? act(async () => {
+            await connectDisplayScreenRequest(sessionId, screenId);
+            writeLastScreen(deviceId, screenId);
+          }, "We couldn't connect that screen. Make sure it is switched on and open.")
+        : Promise.resolve(),
+    [sessionId, act, deviceId],
+  );
+  const remember = useCallback(
+    (name: string) =>
+      sessionId
+        ? act(async () => {
+            const screen = await rememberDisplayRequest(sessionId, name);
+            writeLastScreen(deviceId, screen.id);
+          }, "We couldn't remember this screen.")
+        : Promise.resolve(),
+    [sessionId, act, deviceId],
+  );
   const forget = useCallback((screenId: string) => act(() => forgetDisplayScreenRequest(screenId), "We couldn't remove that screen."), [act]);
 
   const stop = useCallback(async () => {
@@ -125,6 +162,33 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
   }, [pairing]);
 
   const paired = !!status?.paired;
+  const online = !!status?.online;
+  const lastAttach = useRef(0);
+
+  useEffect(() => {
+    if (!sessionId) return;
+    return listenDisplaySync((message) => {
+      if (message.type !== "hello" || Date.now() - lastAttach.current < 1500) return;
+      lastAttach.current = Date.now();
+      attachDisplayHereRequest(sessionId)
+        .then((result) => postDisplaySync({ type: "attach", token: result.token, channel: result.channel }))
+        .catch(() => undefined);
+    });
+  }, [sessionId]);
+
+  const lastAuto = useRef(0);
+  useEffect(() => {
+    if (!sessionId || !status || online) return;
+    const last = readLastScreen(deviceId);
+    const target = last ? screens.find((screen) => screen.id === last && screen.online) : undefined;
+    if (!target || Date.now() - lastAuto.current < AUTO_CONNECT_COOLDOWN_MS) return;
+    lastAuto.current = Date.now();
+    void connectDisplayScreenRequest(sessionId, target.id).catch(() => undefined);
+  }, [sessionId, status, online, screens, deviceId]);
+
+  useEffect(() => {
+    if (online) lastSent.current = "";
+  }, [online]);
   const serialized = JSON.stringify(state);
   useEffect(() => {
     if (paired) postDisplaySync({ type: "state", state: JSON.parse(serialized) as IDisplayState });
@@ -138,18 +202,19 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
       });
     }, PUSH_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
-  }, [sessionId, paired, serialized]);
+  }, [sessionId, paired, online, serialized]);
 
   return {
     pairing,
     code: status?.code ?? pairing?.code ?? null,
     paired,
-    online: !!status?.online,
+    online,
     pending: status?.pending ?? null,
     screens,
     busy,
     error,
-    connected: paired,
+    connected: paired && online,
+    waiting: paired && !online,
     decide,
     connect,
     remember,

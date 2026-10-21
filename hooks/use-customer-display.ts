@@ -4,7 +4,7 @@ import Pusher from "pusher-js";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { IDisplayPairResult, IDisplaySnapshot, IDisplayState, IFeedbackSubmission } from "@/interface";
-import { listenDisplaySync } from "@/lib";
+import { getErrorStatus, listenDisplaySync, postDisplaySync } from "@/lib";
 import { getDisplayStateRequest, pairDisplayRequest, standbyDisplayRequest, submitFeedbackRequest } from "@/services/display.service";
 import { CONFIG } from "@/utils/config";
 
@@ -60,6 +60,7 @@ export function useCustomerDisplay() {
   const [ready, setReady] = useState(false);
   const [pairError, setPairError] = useState<string | null>(null);
   const [pairing, setPairing] = useState(false);
+  const [reconnecting, setReconnecting] = useState(false);
   const autoCode = useRef<string | null>(null);
 
   const apply = useCallback((snapshot: Partial<IDisplaySnapshot>) => {
@@ -92,12 +93,25 @@ export function useCustomerDisplay() {
   }, []);
 
   useEffect(() => {
-    if (!token) return;
     return listenDisplaySync((message) => {
-      if (message.type === "state") setState(message.state);
-      else lose();
+      if (message.type === "state" && token) setState(message.state);
+      else if (message.type === "close") lose();
+      else if (message.type === "attach" && !token) {
+        write(TOKEN_KEY, message.token);
+        write(CHANNEL_KEY, message.channel);
+        setToken(message.token);
+        setChannel(message.channel);
+        setClaim(null);
+      }
     });
   }, [token, lose]);
+
+  useEffect(() => {
+    if (!ready || token || claim) return;
+    postDisplaySync({ type: "hello" });
+    const timer = window.setInterval(() => postDisplaySync({ type: "hello" }), 2000);
+    return () => window.clearInterval(timer);
+  }, [ready, token, claim]);
 
   useEffect(() => {
     setToken(read(TOKEN_KEY));
@@ -170,10 +184,14 @@ export function useCustomerDisplay() {
     const poll = () =>
       getDisplayStateRequest(token)
         .then((snapshot) => {
-          if (!cancelled) apply(snapshot);
+          if (cancelled) return;
+          setReconnecting(false);
+          apply(snapshot);
         })
-        .catch(() => {
-          if (!cancelled) lose();
+        .catch((caught) => {
+          if (cancelled) return;
+          if (getErrorStatus(caught) === 404) lose();
+          else setReconnecting(true);
         });
     void poll();
     const timer = window.setInterval(poll, POLL_MS);
@@ -230,5 +248,5 @@ export function useCustomerDisplay() {
 
   const connection: TDisplayConnection = !ready ? "loading" : token ? "connected" : claim ? "pending" : screen ? "standby" : "pairing";
 
-  return { connection, storeName, taxMode, state, feedback, submitFeedback, pair, pairing, pairError };
+  return { connection, reconnecting, storeName, taxMode, state, feedback, submitFeedback, pair, pairing, pairError };
 }

@@ -223,6 +223,7 @@ export const DISPLAY_ENDPOINTS = {
   screens: "/v1/pos/display/screens",
   decision: (session: string) => `/v1/pos/display/${encodeURIComponent(session)}/decision`,
   remember: (session: string) => `/v1/pos/display/${encodeURIComponent(session)}/remember`,
+  attach: (session: string) => `/v1/pos/display/${encodeURIComponent(session)}/attach`,
   connect: (session: string) => `/v1/pos/display/${encodeURIComponent(session)}/connect`,
   forget: (screen: string) => `/v1/pos/display/screens/${encodeURIComponent(screen)}`,
   state: "/v1/display/state",

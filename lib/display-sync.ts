@@ -2,7 +2,11 @@ import type { IDisplayState } from "@/interface";
 
 const CHANNEL = "shikaly-customer-display";
 
-export type TDisplaySyncMessage = { type: "state"; state: IDisplayState } | { type: "close" };
+export type TDisplaySyncMessage =
+  | { type: "state"; state: IDisplayState }
+  | { type: "close" }
+  | { type: "hello" }
+  | { type: "attach"; token: string; channel: string };
 
 /** Tells every customer-screen tab on this device what to show, without waiting for the server. */
 export function postDisplaySync(message: TDisplaySyncMessage): void {

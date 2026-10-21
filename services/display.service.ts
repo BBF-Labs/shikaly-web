@@ -91,3 +91,8 @@ export async function updateFeedbackSettingsRequest(body: IFeedbackSettings): Pr
   const res = await Axios.put<IApiEnvelope<IFeedbackSettings>>(DISPLAY_ENDPOINTS.feedbackSettings, body);
   return res.data.data;
 }
+
+export async function attachDisplayHereRequest(session: string): Promise<{ token: string; channel: string }> {
+  const res = await Axios.post<IApiEnvelope<{ token: string; channel: string }>>(DISPLAY_ENDPOINTS.attach(session));
+  return res.data.data;
+}
