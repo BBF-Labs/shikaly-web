@@ -18,6 +18,7 @@ import {
   CartMobileBar,
   CartPanel,
   CheckoutLinkDialog,
+  CustomerCartsDialog,
   CustomerScreenDialog,
   ManagerPinDialog,
   PendingPaymentDialog,
@@ -70,6 +71,7 @@ import { useCurrentShiftQuery } from "@/hooks/use-shifts";
 import { useClaimDeviceMutation } from "@/hooks/use-devices";
 import { usePairedDevice } from "@/hooks/use-paired-device";
 import { usePendingPaymentActions } from "@/hooks/use-pending-payment-actions";
+import { useCustomerCartsQuery, useSettleCustomerCartMutation } from "@/hooks/use-customer-carts";
 import { useTillDisplay } from "@/hooks/use-till-display";
 import { useQueries } from "@tanstack/react-query";
 import { getPayLinkStatusRequest } from "@/services/pay.service";
@@ -81,6 +83,7 @@ import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type {
   IManagerApproval,
   IPosApprovalStamp,
+  ICustomerCart,
   IDisplayState,
   IPosCheckoutRequest,
   IPosHeldCart,
@@ -409,6 +412,24 @@ function PosSellScreen() {
     pairedDevice?.branch_id ?? branch?.id ?? null,
     displayState,
   );
+  const [customerCartsOpen, setCustomerCartsOpen] = useState(false);
+  const customerCarts = useCustomerCartsQuery(true);
+  const settleCustomerCart = useSettleCustomerCartMutation();
+  const seenCartIds = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const open = customerCarts.data;
+    if (!open) return;
+    if (seenCartIds.current === null) {
+      seenCartIds.current = new Set(open.map((cart) => cart.id));
+      return;
+    }
+    for (const cart of open) {
+      if (!seenCartIds.current.has(cart.id)) {
+        seenCartIds.current.add(cart.id);
+        toast.info(`Customer cart ${cart.pickup_code} just arrived`);
+      }
+    }
+  }, [customerCarts.data]);
   const approval = useManagerApprovalMutation();
   const sendReceipt = useSendReceiptMutation();
   const receiptChannels = useReceiptChannelsQuery();
@@ -734,6 +755,25 @@ function PosSellScreen() {
     } finally {
       setVerifyingLinks(false);
     }
+  };
+
+  const loadCustomerCart = (customerCart: ICustomerCart) => {
+    const missing: string[] = [];
+    for (const line of customerCart.lines) {
+      const product = products.find((candidate) => candidate.id === line.product_id);
+      if (!product) {
+        missing.push(line.name);
+        continue;
+      }
+      const existing = cart.lines.find((candidate) => candidate.product.id === product.id);
+      const lineId = existing?.lineId ?? newLineId();
+      if (!existing) dispatch({ type: "add", product, lineId });
+      dispatch({ type: "set_quantity", lineId, quantity: (existing?.quantity ?? 0) + line.quantity });
+    }
+    settleCustomerCart.mutate({ id: customerCart.id, action: "accept" });
+    setCustomerCartsOpen(false);
+    if (missing.length > 0) toast.warning(`Not found at this till: ${missing.join(", ")}`);
+    else toast.success(`Customer cart ${customerCart.pickup_code} loaded`);
   };
 
   const handleSendLinks = (legs: ICheckoutLinkLeg[], payments: IPosPayment[], opts: { split: boolean }): Promise<boolean> => {
@@ -1319,6 +1359,8 @@ function PosSellScreen() {
             unreadNotificationsCount={notificationFeed.unreadCount}
             onNotificationClick={notificationFeed.markRead}
             onMarkAllNotificationsRead={notificationFeed.markAllRead}
+            onOpenCustomerCarts={() => setCustomerCartsOpen(true)}
+            customerCartCount={customerCarts.data?.length ?? 0}
             onOpenCustomerScreen={() => setCustomerScreenOpen(true)}
             customerScreenOn={tillDisplay.connected}
             onOpenHeld={() => {
@@ -1517,6 +1559,16 @@ function PosSellScreen() {
           onClose={() => setLinkSession(null)}
         />
       )}
+
+      <CustomerCartsDialog
+        open={customerCartsOpen}
+        carts={customerCarts.data ?? []}
+        busy={settleCustomerCart.isPending}
+        shopUrl={membership?.business_code && typeof window !== "undefined" ? `${window.location.origin}/shop/${encodeURIComponent(membership.business_code)}` : null}
+        onLoad={loadCustomerCart}
+        onDismiss={(customerCart) => settleCustomerCart.mutate({ id: customerCart.id, action: "dismiss" })}
+        onClose={() => setCustomerCartsOpen(false)}
+      />
 
       <CustomerScreenDialog
         open={customerScreenOpen}

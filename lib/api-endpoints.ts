@@ -223,7 +223,18 @@ export const DISPLAY_ENDPOINTS = {
   end: (session: string) => `/v1/pos/display/${encodeURIComponent(session)}`,
 } as const;
 
+export const SHOP_ENDPOINTS = {
+  base: "/v1/shop/",
+  shop: (code: string) => `/v1/shop/${encodeURIComponent(code)}`,
+  products: (code: string) => `/v1/shop/${encodeURIComponent(code)}/products`,
+  carts: (code: string) => `/v1/shop/${encodeURIComponent(code)}/carts`,
+  tillList: "/v1/pos/customer-carts",
+  accept: (id: string) => `/v1/pos/customer-carts/${encodeURIComponent(id)}/accept`,
+  dismiss: (id: string) => `/v1/pos/customer-carts/${encodeURIComponent(id)}/dismiss`,
+} as const;
+
 export const UNAUTHENTICATED_ENDPOINTS: string[] = [
+  SHOP_ENDPOINTS.base,
   DISPLAY_ENDPOINTS.base,
   PAY_ENDPOINTS.base,
   PUBLIC_DOCUMENT_ENDPOINTS.base,

@@ -1,0 +1,208 @@
+"use client";
+
+import { Check, Minus, Plus, Search, ShoppingBag, Store, X } from "lucide-react";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import type { IShop, IShopCartSent, IShopProduct } from "@/interface";
+import type { IShopCartLine } from "@/hooks/use-shop";
+import { formatMoney } from "@/lib";
+import { cn } from "@/lib/utils";
+
+export interface ShopViewProps {
+  shop: IShop;
+  products: IShopProduct[];
+  loading: boolean;
+  hasMore: boolean;
+  loadingMore: boolean;
+  search: string;
+  category: string | null;
+  lines: IShopCartLine[];
+  totalMinor: number;
+  itemCount: number;
+  sending: boolean;
+  sendError: string | null;
+  sent: IShopCartSent | null;
+  onSearch: (value: string) => void;
+  onCategory: (id: string | null) => void;
+  onLoadMore: () => void;
+  onChange: (product: IShopProduct, delta: number) => void;
+  onSend: (details: { phone: string; note: string }) => void;
+  onNewCart: () => void;
+}
+
+function Stepper({ quantity, onChange }: { quantity: number; onChange: (delta: number) => void }) {
+  if (quantity === 0) {
+    return (
+      <Button type="button" variant="forest" onClick={() => onChange(1)} className="h-10 w-full rounded-full text-sm">
+        <Plus className="size-4" aria-hidden="true" />
+        Add
+      </Button>
+    );
+  }
+  return (
+    <div className="flex h-10 items-center justify-between rounded-full border-[1.5px] border-ink bg-white px-1 dark:bg-card">
+      <button type="button" aria-label="Remove one" onClick={() => onChange(-1)} className="grid size-8 place-items-center rounded-full hover:bg-sand">
+        <Minus className="size-4" aria-hidden="true" />
+      </button>
+      <span className="min-w-6 text-center text-sm font-extrabold tabular-nums">{quantity}</span>
+      <button type="button" aria-label="Add one" onClick={() => onChange(1)} className="grid size-8 place-items-center rounded-full hover:bg-sand">
+        <Plus className="size-4" aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+export function ShopView(props: ShopViewProps) {
+  const { shop, products, loading, hasMore, loadingMore, search, category, lines, totalMinor, itemCount, sending, sendError, sent } = props;
+  const [cartOpen, setCartOpen] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [note, setNote] = useState("");
+  const money = (minor: number) => formatMoney(minor, shop.currency);
+  const quantityOf = (id: string) => lines.find((line) => line.product.id === id)?.quantity ?? 0;
+
+  if (sent) {
+    return (
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-5 px-6 text-center">
+        <span className="grid size-16 place-items-center rounded-full border-[1.5px] border-ink bg-forest text-white shadow-[3px_3px_0_var(--ink)]">
+          <Check className="size-8" strokeWidth={3} aria-hidden="true" />
+        </span>
+        <div className="space-y-1.5">
+          <h1 className="text-2xl font-extrabold">Sent to the cashier</h1>
+          <p className="text-stone">Tell the cashier your pickup code. They&apos;ll get your items ready to pay.</p>
+        </div>
+        <p className="rounded-[1.25rem] border-[1.5px] border-ink bg-white px-8 py-5 font-display text-5xl font-extrabold tracking-wider shadow-[3px_3px_0_var(--ink)] dark:bg-card">{sent.pickup_code}</p>
+        <p className="text-sm text-stone">Total {formatMoney(sent.total_minor, sent.currency)}. The code works for 30 minutes.</p>
+        <Button type="button" variant="outline" onClick={props.onNewCart} className="h-12 rounded-full px-6">
+          Start a new cart
+        </Button>
+      </main>
+    );
+  }
+
+  return (
+    <div className="min-h-dvh pb-28">
+      <header className="sticky top-0 z-30 border-b border-[#E5DFD3]/70 bg-[#FAF7F2]/90 backdrop-blur-xl dark:border-border dark:bg-background/90">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-6 py-3 lg:px-12">
+          <span className="grid size-10 shrink-0 place-items-center rounded-[12px] border-[1.5px] border-ink bg-white shadow-[3px_3px_0_var(--ink)] dark:bg-card">
+            <Store className="size-5 text-ember" aria-hidden="true" />
+          </span>
+          <h1 className="min-w-0 flex-1 truncate text-lg font-extrabold">{shop.store_name}</h1>
+        </div>
+      </header>
+
+      <main className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-6 lg:px-12">
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-stone" aria-hidden="true" />
+          <Input value={search} onChange={(event) => props.onSearch(event.target.value)} placeholder="Search items" aria-label="Search items" className="h-14 rounded-full pl-12 text-base" />
+        </div>
+
+        {shop.categories.length > 0 && (
+          <div className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 lg:mx-0 lg:px-0" role="group" aria-label="Categories">
+            {[{ id: null as string | null, name: "All" }, ...shop.categories].map((item) => (
+              <button
+                key={item.id ?? "all"}
+                type="button"
+                aria-pressed={category === item.id}
+                onClick={() => props.onCategory(item.id)}
+                className={cn(
+                  "shrink-0 rounded-full px-4 py-2 text-sm font-bold ring-1 transition-colors",
+                  category === item.id ? "bg-ember text-white ring-ember" : "bg-white text-charcoal ring-[#E5DFD3] hover:bg-sand dark:bg-card dark:text-foreground dark:ring-border",
+                )}
+              >
+                {item.name}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {loading ? (
+          <p role="status" className="py-12 text-center text-stone">
+            Loading items…
+          </p>
+        ) : products.length === 0 ? (
+          <p className="py-12 text-center text-stone">Nothing matches that search.</p>
+        ) : (
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {products.map((product) => (
+              <li key={product.id} className="flex min-w-0 flex-col gap-3 rounded-[1.25rem] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2 text-sm font-bold">{product.name}</p>
+                  <p className="mt-0.5 truncate text-xs text-stone">{product.category ?? product.unit ?? " "}</p>
+                </div>
+                <p className="truncate font-display text-lg font-extrabold tabular-nums">{money(product.price_minor)}</p>
+                {product.in_stock ? (
+                  <Stepper quantity={quantityOf(product.id)} onChange={(delta) => props.onChange(product, delta)} />
+                ) : (
+                  <p className="h-10 rounded-full bg-sand py-2.5 text-center text-xs font-bold text-stone dark:bg-muted">Out of stock</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {hasMore && (
+          <Button type="button" variant="outline" pending={loadingMore} onClick={props.onLoadMore} className="mx-auto h-12 rounded-full px-8">
+            Show more
+          </Button>
+        )}
+      </main>
+
+      {itemCount > 0 && !cartOpen && (
+        <div className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <Button type="button" variant="accent" onClick={() => setCartOpen(true)} className="mx-auto flex h-14 w-full max-w-xl items-center justify-between rounded-full px-6 text-base shadow-[3px_3px_0_var(--ink)]">
+            <span className="flex items-center gap-2">
+              <ShoppingBag className="size-5" aria-hidden="true" />
+              View cart · {itemCount}
+            </span>
+            <span className="font-extrabold tabular-nums">{money(totalMinor)}</span>
+          </Button>
+        </div>
+      )}
+
+      {cartOpen && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-charcoal/50 sm:items-center" role="dialog" aria-modal="true" aria-label="Your cart">
+          <div className="flex max-h-[90dvh] w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-t-[1.5rem] bg-[#FAF7F2] p-6 sm:rounded-[1.5rem] dark:bg-background">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-extrabold">Your cart</h2>
+              <button type="button" aria-label="Close" onClick={() => setCartOpen(false)} className="grid size-9 place-items-center rounded-full hover:bg-sand">
+                <X className="size-5" aria-hidden="true" />
+              </button>
+            </div>
+            <ul className="flex flex-col gap-2">
+              {lines.map((line) => (
+                <li key={line.product.id} className="flex items-center gap-3 rounded-[12px] border-[1.5px] border-border bg-white p-3 dark:bg-card">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold">{line.product.name}</p>
+                    <p className="text-xs text-stone tabular-nums">{money(line.product.price_minor)} each</p>
+                  </div>
+                  <div className="w-28 shrink-0">
+                    <Stepper quantity={line.quantity} onChange={(delta) => props.onChange(line.product, delta)} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="flex items-center justify-between text-lg">
+              <span className="font-semibold">Total</span>
+              <span className="font-display text-2xl font-extrabold tabular-nums">{money(totalMinor)}</span>
+            </div>
+            <div className="flex flex-col gap-3">
+              <Input type="tel" inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Your phone number (optional)" aria-label="Your phone number (optional)" className="h-12 rounded-full" />
+              <Input value={note} maxLength={200} onChange={(event) => setNote(event.target.value)} placeholder="Note for the cashier (optional)" aria-label="Note for the cashier (optional)" className="h-12 rounded-full" />
+            </div>
+            {sendError && (
+              <p role="alert" className="text-sm font-semibold text-alert-ink">
+                {sendError}
+              </p>
+            )}
+            <Button type="button" variant="forest" pending={sending} onClick={() => props.onSend({ phone, note })} className="h-14 w-full rounded-full text-base">
+              Send to cashier
+            </Button>
+            <p className="text-center text-xs text-stone">You pay at the till. Nothing is charged by sending your cart.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

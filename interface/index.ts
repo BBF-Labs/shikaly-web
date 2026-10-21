@@ -35,3 +35,4 @@ export * from "./pay-link.interface";
 export * from "./public-document.interface";
 export * from "./thermal.interface";
 export * from "./display.interface";
+export * from "./shop.interface";

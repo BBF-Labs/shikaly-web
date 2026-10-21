@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Clock3, CloudOff, CloudUpload, LoaderCircle, LogOut, MonitorSmartphone, PauseCircle, RotateCcw, Store, Wifi } from "lucide-react";
+import { ArrowLeft, Clock3, CloudOff, CloudUpload, LoaderCircle, LogOut, MonitorSmartphone, PauseCircle, ShoppingBasket, RotateCcw, Store, Wifi } from "lucide-react";
 import Link from "next/link";
 
 import { NotificationsPopover } from "@/components/dashboard";
@@ -31,6 +31,8 @@ export interface SellTopBarProps {
   onMarkAllNotificationsRead: () => void;
   onOpenHeld: () => void;
   onOpenRefund: () => void;
+  onOpenCustomerCarts?: () => void;
+  customerCartCount?: number;
   onOpenCustomerScreen?: () => void;
   customerScreenOn?: boolean;
   onEndShift?: () => void;
@@ -58,6 +60,8 @@ export function SellTopBar({
   onMarkAllNotificationsRead,
   onOpenHeld,
   onOpenRefund,
+  onOpenCustomerCarts,
+  customerCartCount = 0,
   onOpenCustomerScreen,
   customerScreenOn = false,
   onEndShift,
@@ -164,6 +168,22 @@ export function SellTopBar({
             {heldCount}
           </span>
         </Button>
+        {onOpenCustomerCarts && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="default"
+            onClick={onOpenCustomerCarts}
+            className="relative h-11 rounded-[12px] bg-forest-raised text-white hover:bg-white/15 hover:text-white font-semibold text-sm"
+            icon={<ShoppingBasket className="size-4" aria-hidden="true" />}
+            title="Customer carts"
+          >
+            <span className="hidden sm:inline">Customer carts</span>
+            {customerCartCount > 0 && (
+              <span className="ml-1 rounded-full bg-ember px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">{customerCartCount}</span>
+            )}
+          </Button>
+        )}
         {onOpenCustomerScreen && (
           <Button
             type="button"
