@@ -1,18 +1,19 @@
 "use client";
 
-import { Building2, MessageSquareText, Minus, Monitor, Plus, Warehouse } from "lucide-react";
+import { Building2, MessageSquareText, Minus, Monitor, Plus, Users, Warehouse } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { ISubscriptionAddon } from "@/interface";
 import { formatMoney } from "@/lib";
 
-const ICONS = { branches: Building2, devices: Monitor, locations: Warehouse } as const;
+const ICONS = { branches: Building2, devices: Monitor, locations: Warehouse, staff: Users } as const;
 const NO_LIMIT_BLURB = "Automate orders and replies on WhatsApp.";
 const BLURBS = {
   branches: "Open another retail branch on top of your plan.",
   devices: "Connect one more till or device.",
   locations: "Add a warehouse or stock room.",
+  staff: "Add one more team member to your business.",
 } as const;
 
 function AddonCard({ addon, canManage, pending, onBuy }: { addon: ISubscriptionAddon; canManage: boolean; pending: boolean; onBuy: (quantity: number) => void }) {

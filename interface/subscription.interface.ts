@@ -102,7 +102,7 @@ export type TInvoiceKind = "upgrade" | "subscribe" | "renewal" | "addon";
 export interface ISubscriptionAddon {
   code: string;
   name: string;
-  limit_key: "branches" | "devices" | "locations" | null;
+  limit_key: "branches" | "devices" | "locations" | "staff" | null;
   purchasable: boolean;
   price_minor: number;
   currency: string;
