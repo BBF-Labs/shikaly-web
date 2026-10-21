@@ -5,7 +5,7 @@ import type { IPayCheckoutRequest, IPayLink, TPayChannel, TPayLinkStatus } from 
 import { formatCountdown, PAY_ROUTE, type IPayAmountLines, type IPayStatusCopy, type TPayFlowState } from "@/lib";
 
 import { PayChannelForm } from "./pay-channel-form";
-import { PayCard } from "./pay-shell";
+import { PayFooter } from "./pay-shell";
 
 export interface PayLinkViewProps {
   link: IPayLink;
@@ -35,33 +35,50 @@ function StatusIcon({ tone }: { tone: IPayStatusCopy["tone"] }) {
   );
 }
 
-function Summary({ link, lines }: Pick<PayLinkViewProps, "link" | "lines">) {
+function Summary({ link, lines, expires }: Pick<PayLinkViewProps, "link" | "lines"> & { expires: string | null }) {
+  const initial = (link.store_name.trim()[0] ?? "S").toUpperCase();
   return (
-    <div className="flex flex-col gap-3">
-      <div>
-        <p className="text-sm text-stone">Paying</p>
-        <h1 className="text-xl font-extrabold">{link.store_name}</h1>
-        <p className="text-sm text-stone">Order {link.order_ref}</p>
+    <section aria-label="Order summary" className="flex min-w-0 flex-col justify-center gap-6 bg-sand/60 p-6 dark:bg-muted/20 sm:p-8 lg:border-r-[1.5px] lg:border-border lg:p-10">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="grid size-12 shrink-0 place-items-center rounded-[12px] border-[1.5px] border-ink bg-white font-display text-xl font-extrabold shadow-[3px_3px_0_var(--ink)] dark:bg-card">
+          {initial}
+        </span>
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-wider text-stone">You are paying</p>
+          <h1 className="truncate text-xl font-extrabold">{link.store_name}</h1>
+        </div>
       </div>
-      <div className="rounded-[1.5rem] border-[1.5px] border-ink bg-charcoal px-5 py-4 text-white shadow-[3px_3px_0_var(--ink)]">
-        <dl className="flex flex-col gap-1 text-sm text-white/70">
-          {lines.fee && (
-            <>
-              <div className="flex justify-between">
-                <dt>Order amount</dt>
-                <dd className="tabular-nums">{lines.amount}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt>Payment fee</dt>
-                <dd className="tabular-nums">{lines.fee}</dd>
-              </div>
-            </>
-          )}
-        </dl>
-        <p className="mt-1 text-sm text-white/70">{lines.fee ? "Total to pay" : "Amount due"}</p>
-        <p className="font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">{lines.total}</p>
+
+      <div className="min-w-0 rounded-[12px] border-[1.5px] border-ink bg-charcoal px-5 py-5 text-white shadow-[3px_3px_0_var(--ink)]">
+        <p className="text-sm text-white/70">{lines.fee ? "Total to pay" : "Amount due"}</p>
+        <p className="mt-1 block min-w-0 max-w-full truncate font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">{lines.total}</p>
       </div>
-    </div>
+
+      <dl className="flex flex-col gap-2.5 text-sm">
+        <div className="flex justify-between gap-3">
+          <dt className="text-stone">Order</dt>
+          <dd className="font-semibold">{link.order_ref}</dd>
+        </div>
+        {lines.fee && (
+          <>
+            <div className="flex justify-between gap-3">
+              <dt className="text-stone">Order amount</dt>
+              <dd className="min-w-0 truncate font-semibold tabular-nums">{lines.amount}</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-stone">Payment fee</dt>
+              <dd className="min-w-0 truncate font-semibold tabular-nums">{lines.fee}</dd>
+            </div>
+          </>
+        )}
+        {expires && (
+          <div className="flex justify-between gap-3">
+            <dt className="text-stone">Link valid until</dt>
+            <dd className="font-semibold">{expires}</dd>
+          </div>
+        )}
+      </dl>
+    </section>
   );
 }
 
@@ -84,8 +101,14 @@ export function PayLinkView(props: PayLinkViewProps) {
   const awaiting = flow.phase === "popup" || flow.phase === "momo" || flow.phase === "confirming" || status === "pending";
 
   return (
-    <PayCard>
-      <Summary link={link} lines={lines} />
+    <div className="flex flex-1 flex-col gap-5">
+    <div className="grid w-full flex-1 overflow-hidden rounded-[1.25rem] border-[1.5px] border-border bg-white shadow-[3px_3px_0_var(--ink)] dark:bg-card lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <Summary
+        link={link}
+        lines={lines}
+        expires={link.expires_at ? new Date(link.expires_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : null}
+      />
+      <section aria-label="Payment" className="flex min-w-0 flex-col justify-center gap-5 p-6 sm:p-8 lg:p-10">
 
       {status === "paid" && (
         <StatusBody copy={statusCopy}>
@@ -145,6 +168,9 @@ export function PayLinkView(props: PayLinkViewProps) {
           onSubmit={props.onSubmit}
         />
       )}
-    </PayCard>
+      </section>
+    </div>
+    <PayFooter />
+    </div>
   );
 }

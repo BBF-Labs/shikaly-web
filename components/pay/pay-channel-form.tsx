@@ -1,12 +1,15 @@
 "use client";
 
 import { CreditCard, Smartphone } from "lucide-react";
+
+import { CardSchemeLogos, MobileMoneyNetworkLogos } from "./payment-method-logos";
 import { useId, useState } from "react";
 
 import { RequestErrorBanner } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { IPayCheckoutRequest, TPayChannel } from "@/interface";
+import { cn } from "@/lib/utils";
 import { isValidWalletNumber, MOMO_NETWORK_OPTIONS, normalizeWalletNumber } from "@/lib";
 
 export interface PayChannelFormProps {
@@ -47,27 +50,35 @@ export function PayChannelForm({ channels, submitting, error, payLabel, onSubmit
         );
       }}
     >
-      {channels.length > 1 && (
-        <div role="radiogroup" aria-label="How to pay" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {channels.map((option) => (
-            <Button
+      <div role="radiogroup" aria-label="How to pay" className="grid grid-cols-1 gap-2.5">
+        {channels.map((option) => {
+          const active = channel === option;
+          return (
+            <button
               key={option}
               type="button"
               role="radio"
-              aria-checked={channel === option}
-              variant={channel === option ? "forest" : "outline"}
+              aria-checked={active}
               onClick={() => setPicked(option)}
-              className="h-auto flex-col items-start gap-0.5 rounded-[12px] px-4 py-3 text-left"
+              className={cn(
+                "flex min-w-0 items-center gap-3 rounded-[12px] border-[1.5px] px-4 py-3.5 text-left transition-[transform,box-shadow,border-color] duration-150 hover:-translate-y-0.5 motion-reduce:transition-none",
+                active
+                  ? "border-ink bg-sand/60 shadow-[3px_3px_0_var(--ink)] dark:bg-muted/30"
+                  : "border-border bg-white dark:bg-card",
+              )}
             >
-              <span className="flex items-center gap-2 text-sm font-bold">
-                {option === "card" ? <CreditCard className="size-4" aria-hidden="true" /> : <Smartphone className="size-4" aria-hidden="true" />}
-                {CHANNEL_COPY[option].label}
+              <span className={cn("grid size-10 shrink-0 place-items-center rounded-[10px]", active ? "bg-forest text-white" : "bg-sand text-charcoal dark:bg-muted")}>
+                {option === "card" ? <CreditCard className="size-5" aria-hidden="true" /> : <Smartphone className="size-5" aria-hidden="true" />}
               </span>
-              <span className="text-xs font-normal opacity-80">{CHANNEL_COPY[option].hint}</span>
-            </Button>
-          ))}
-        </div>
-      )}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-bold">{CHANNEL_COPY[option].label}</span>
+                <span className="block truncate text-xs text-stone">{CHANNEL_COPY[option].hint}</span>
+              </span>
+              {option === "card" ? <CardSchemeLogos /> : <MobileMoneyNetworkLogos />}
+            </button>
+          );
+        })}
+      </div>
 
       {channel === "mobile_money" && (
         <div className="flex flex-col gap-3">

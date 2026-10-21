@@ -5,5 +5,5 @@ export type { PayLinkViewProps } from "./pay-link-view";
 export { PayLoading } from "./pay-loading";
 export { PayLookupForm } from "./pay-lookup-form";
 export type { PayLookupFormProps } from "./pay-lookup-form";
-export { PayCard, PayShell } from "./pay-shell";
+export { PayCard, PayFooter, PayShell } from "./pay-shell";
 export { PayUnavailable } from "./pay-unavailable";
