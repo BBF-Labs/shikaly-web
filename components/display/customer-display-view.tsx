@@ -29,12 +29,48 @@ function Header({ storeName }: { storeName: string }) {
   );
 }
 
-export function CustomerDisplayView({ storeName, state, taxInclusive = true, feedback, onFeedback }: CustomerDisplayViewProps) {
+const DONE_PREFIX = "shikaly_display_done_";
+
+function wasFinished(orderId: string): boolean {
+  try {
+    return window.localStorage.getItem(`${DONE_PREFIX}${orderId}`) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function markFinished(orderId: string): void {
+  try {
+    window.localStorage.setItem(`${DONE_PREFIX}${orderId}`, String(Date.now()));
+  } catch {
+    // The thank-you may repeat after a refresh without storage.
+  }
+}
+
+export function CustomerDisplayView({ storeName, state: liveState, taxInclusive = true, feedback, onFeedback }: CustomerDisplayViewProps) {
   const [stage, setStage] = useState<"thanks" | "rate" | "closed">("thanks");
   const [stageOrder, setStageOrder] = useState<string | null>(null);
   const [splitActive, setSplitActive] = useState(false);
+  const [held, setHeld] = useState<IDisplayState | null>(null);
+
+  useEffect(() => {
+    if (liveState.phase === "paid") {
+      setHeld((current) => (current?.order_id === liveState.order_id ? current : liveState));
+    } else if (liveState.phase !== "idle") {
+      setHeld(null);
+    }
+  }, [liveState]);
+
+  const finishedLive = liveState.phase === "paid" && !!liveState.order_id && wasFinished(liveState.order_id);
+  const resumeHeld = liveState.phase === "idle" && held !== null && stage !== "closed" && stageOrder === (held.order_id ?? "none");
+  const state: IDisplayState = finishedLive ? { phase: "idle" } : resumeHeld && held ? held : liveState;
   const paidOrder = state.phase === "paid" ? (state.order_id ?? "none") : null;
   const canRate = !!feedback?.enabled && !!state.order_id && !!onFeedback;
+
+  const close = () => {
+    if (paidOrder && paidOrder !== "none") markFinished(paidOrder);
+    setStage("closed");
+  };
 
   useEffect(() => {
     if (paidOrder === null) {
@@ -47,8 +83,13 @@ export function CustomerDisplayView({ storeName, state, taxInclusive = true, fee
       return;
     }
     if (stage !== "thanks") return;
-    const timer = window.setTimeout(() => setStage(canRate ? "rate" : "closed"), 3500);
+    const timer = window.setTimeout(() => {
+      if (canRate) setStage("rate");
+      else close();
+    }, 3500);
     return () => window.clearTimeout(timer);
+    // close only reads paidOrder, which is already a dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paidOrder, stageOrder, stage, canRate]);
 
   const currency = state.currency ?? "GHS";
@@ -77,7 +118,7 @@ export function CustomerDisplayView({ storeName, state, taxInclusive = true, fee
         <Header storeName={storeName} />
         <div className="flex flex-1 items-center justify-center">
           {stage === "rate" && onFeedback ? (
-            <FeedbackPrompt servedBy={feedback?.served_by ?? null} onSubmit={onFeedback} onDone={() => setStage("closed")} />
+            <FeedbackPrompt servedBy={feedback?.served_by ?? null} onSubmit={onFeedback} onDone={close} />
           ) : (
             <PaymentSuccess title="Thank you!" message={state.message ?? `Your payment of ${money(total)} is complete.`} />
           )}
