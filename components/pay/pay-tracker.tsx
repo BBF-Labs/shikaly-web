@@ -153,7 +153,7 @@ export function PayTracker({ submitting, error, orders, detail, detailLoading, o
             className="h-12 rounded-[12px] text-base"
           />
         </div>
-        <RequestErrorBanner error={error ? { title: "We couldn't find that order", messages: [error] } : null} />
+        <RequestErrorBanner error={error ? { title: "No order found", messages: [error] } : null} />
         <Button type="submit" variant="forest" pending={submitting} disabled={!isValidPayLookup({ query })} className="h-12 rounded-[12px]">
           Track my order
         </Button>

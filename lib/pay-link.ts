@@ -193,7 +193,7 @@ export function isValidPayLookup(input: IPayLookupInput): boolean {
   return normalizeLookupQuery(input.query).length >= 4;
 }
 
-export const PAY_LOOKUP_GENERIC_ERROR = "We could not find a payment link with those details. Check them and try again.";
+export const PAY_LOOKUP_GENERIC_ERROR = "We could not find an order with that phone number or order number. Check it and try again.";
 export const PAY_LOOKUP_RATE_LIMIT_ERROR = "Too many attempts. Please wait a minute before trying again.";
 
 export function describePayLookupError(error: unknown): string {
