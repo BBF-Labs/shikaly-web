@@ -94,6 +94,8 @@ export function useCustomerDisplay() {
   const lose = useCallback(() => {
     write(TOKEN_KEY, null);
     write(CHANNEL_KEY, null);
+    write(SCREEN_KEY, null);
+    setScreen(null);
     setToken(null);
     setChannel(null);
     setState({ phase: "idle" });

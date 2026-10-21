@@ -30,6 +30,14 @@ function readLastScreen(deviceId: string): string | null {
   }
 }
 
+function clearLastScreen(deviceId: string): void {
+  try {
+    window.localStorage.removeItem(`${LAST_SCREEN_KEY}_${deviceId}`);
+  } catch {
+    // Nothing stored to clear.
+  }
+}
+
 function writeLastScreen(deviceId: string, screenId: string): void {
   try {
     window.localStorage.setItem(`${LAST_SCREEN_KEY}_${deviceId}`, screenId);
@@ -147,6 +155,7 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
     } catch {
       // The screen disappears from the till either way.
     } finally {
+      clearLastScreen(deviceId);
       postDisplaySync({ type: "close" });
       setPairing(null);
       setStatus(null);
@@ -154,7 +163,7 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
       setBusy(false);
       void start();
     }
-  }, [sessionId, start]);
+  }, [sessionId, start, deviceId]);
 
   const openHere = useCallback(() => {
     if (!pairing) return;
