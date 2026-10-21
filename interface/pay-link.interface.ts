@@ -56,9 +56,7 @@ export interface IPayLinkStatus {
 }
 
 export interface IPayLookupRequest {
-  store_code: string;
-  order_number: string;
-  phone_last4: string;
+  query: string;
 }
 
 export interface IPayLookupResult {

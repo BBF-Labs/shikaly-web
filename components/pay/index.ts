@@ -7,3 +7,5 @@ export { PayLookupForm } from "./pay-lookup-form";
 export type { PayLookupFormProps } from "./pay-lookup-form";
 export { PayCard, PayFooter, PayShell } from "./pay-shell";
 export { PayUnavailable } from "./pay-unavailable";
+export { PaymentSuccess } from "./payment-success";
+export type { PaymentSuccessProps } from "./payment-success";

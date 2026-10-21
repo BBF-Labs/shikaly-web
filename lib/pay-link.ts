@@ -182,17 +182,15 @@ export function normalizePhoneLast4(input: string): string {
 }
 
 export interface IPayLookupInput {
-  storeCode: string;
-  orderNumber: string;
-  phoneDigits: string;
+  query: string;
+}
+
+export function normalizeLookupQuery(input: string): string {
+  return input.trim().replace(/^#/, "");
 }
 
 export function isValidPayLookup(input: IPayLookupInput): boolean {
-  return (
-    STORE_CODE_PATTERN.test(normalizeStoreCode(input.storeCode)) &&
-    normalizeOrderNumber(input.orderNumber).length > 0 &&
-    PHONE_LAST4_PATTERN.test(input.phoneDigits)
-  );
+  return normalizeLookupQuery(input.query).length >= 4;
 }
 
 export const PAY_LOOKUP_GENERIC_ERROR = "We could not find a payment link with those details. Check them and try again.";

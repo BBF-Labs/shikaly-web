@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { ReceiptPreview } from "./receipt-preview";
 import { SellKbd } from "./sell-shortcut-bar";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
+import { useConfetti } from "@/hooks/use-confetti";
 
 const MS_PER_SECOND = 1000;
 
@@ -51,6 +52,7 @@ export function SellSuccessView({
   const { format: formatPrice } = useBusinessCurrency();
   const reduceMotion = useReducedMotion();
   const newSaleRef = useRef<HTMLButtonElement>(null);
+  useConfetti(!pendingSync);
   const cash = sale.payments.find((payment) => payment.method === "cash");
 
   useEffect(() => {

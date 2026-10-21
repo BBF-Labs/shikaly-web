@@ -1,9 +1,10 @@
 "use client";
 
-import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
+import { CircleAlert, LoaderCircle } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
+import { PaymentSuccess } from "@/components/pay";
 import { Button } from "@/components/ui/button";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useSubscriptionInvoicesQuery } from "@/hooks/use-subscriptions";
@@ -54,28 +55,27 @@ function PaymentCallback() {
   }, []);
 
   useEffect(() => {
-    if (secondsLeft === 0) router.replace(destination);
-  }, [secondsLeft, destination, router]);
+    if (settled !== "paid" && secondsLeft === 0) router.replace(destination);
+  }, [settled, secondsLeft, destination, router]);
 
-  const Icon =
-    settled === "paid"
-      ? CircleCheck
-      : settled === "failed"
-        ? CircleAlert
-        : LoaderCircle;
-  const heading =
-    settled === "paid"
-      ? "Payment received"
-      : settled === "failed"
-        ? "Payment did not go through"
-        : "Confirming your payment";
+  if (settled === "paid") {
+    return (
+      <div className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center gap-5 px-4">
+        <PaymentSuccess message="Your payment is confirmed. Thank you.">
+          <Button type="button" onClick={() => router.replace(destination)} className="h-12 w-full rounded-[12px]">
+            Continue to {destinationLabel}
+          </Button>
+        </PaymentSuccess>
+      </div>
+    );
+  }
+
+  const Icon = settled === "failed" ? CircleAlert : LoaderCircle;
+  const heading = settled === "failed" ? "Payment did not go through" : "Confirming your payment";
   const message =
-    settled === "paid"
-      ? "Your payment is confirmed."
-      : settled === "failed"
-        ? (invoice?.failure_reason ??
-          "The payment did not go through. You can try again.")
-        : "We are confirming your payment. This usually takes a few seconds.";
+    settled === "failed"
+      ? (invoice?.failure_reason ?? "The payment did not go through. You can try again.")
+      : "We are confirming your payment. This usually takes a few seconds.";
 
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center gap-5 px-4 text-center">

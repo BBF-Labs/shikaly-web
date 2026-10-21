@@ -5,6 +5,7 @@ import type { IPayCheckoutRequest, IPayLink, TPayChannel, TPayLinkStatus } from 
 import { formatCountdown, formatMoney, PAY_ROUTE, type IPayAmountLines, type IPayStatusCopy, type TPayFlowState } from "@/lib";
 
 import { PayChannelForm } from "./pay-channel-form";
+import { PaymentSuccess } from "./payment-success";
 import { PayFooter } from "./pay-shell";
 
 export interface PayLinkViewProps {
@@ -127,14 +128,11 @@ export function PayLinkView(props: PayLinkViewProps) {
       <section aria-label="Payment" className="flex min-w-0 flex-col justify-center gap-5 p-6 sm:p-8 lg:p-10">
 
       {status === "paid" && (
-        <StatusBody copy={statusCopy}>
-          <p role="timer" className="text-sm font-bold tabular-nums">
-            Redirecting to {returnLabel} in {formatCountdown(secondsLeft)}
-          </p>
-          <Button type="button" variant="forest" onClick={props.onLeave} className="h-12 w-full rounded-[12px]">
-            Go to {returnLabel} now
+        <PaymentSuccess message={`${link.store_name} has your payment of ${lines.total}. You can close this page.`}>
+          <Button type="button" variant="outline" onClick={props.onLeave} className="h-12 w-full rounded-[12px]">
+            Done
           </Button>
-        </StatusBody>
+        </PaymentSuccess>
       )}
 
       {(status === "failed" || status === "expired") && (

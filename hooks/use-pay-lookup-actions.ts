@@ -8,8 +8,7 @@ import {
   describePayLookupError,
   isValidPayLookup,
   PAY_LOOKUP_GENERIC_ERROR,
-  normalizeOrderNumber,
-  normalizeStoreCode,
+  normalizeLookupQuery,
   payLinkRoute,
   type IPayLookupInput,
 } from "@/lib";
@@ -33,11 +32,7 @@ export function usePayLookupActions(): IPayLookupActions {
       }
       setError(null);
       lookup.mutate(
-        {
-          store_code: normalizeStoreCode(input.storeCode),
-          order_number: normalizeOrderNumber(input.orderNumber),
-          phone_last4: input.phoneDigits,
-        },
+        { query: normalizeLookupQuery(input.query) },
         {
           onSuccess: (result) => router.push(payLinkRoute(result.token)),
           onError: (failure) => setError(describePayLookupError(failure)),

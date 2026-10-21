@@ -116,18 +116,6 @@ export function usePayActions(token: string): IPayActions {
     dispatch({ type: "reset" });
   }, []);
 
-  const { secondsLeft, start } = useCountdown(0);
-  const started = useRef(false);
-  useEffect(() => {
-    if (status === "paid" && !started.current) {
-      started.current = true;
-      start(PAYMENT_CALLBACK_REDIRECT_SECONDS);
-    }
-  }, [status, start]);
-  useEffect(() => {
-    if (status === "paid" && started.current && secondsLeft === 0) router.replace(returnTarget);
-  }, [status, secondsLeft, returnTarget, router]);
-
   const leaveNow = useCallback(() => router.replace(returnTarget), [router, returnTarget]);
 
   const failureReason = status === "failed" ? (polled?.failure_reason ?? null) : null;
@@ -144,7 +132,7 @@ export function usePayActions(token: string): IPayActions {
     channels: link ? availablePayChannels(link) : [],
     flow,
     error,
-    secondsLeft,
+    secondsLeft: 0,
     returnLabel: payReturnLabel(returnTarget),
     submit,
     reopenPopup,

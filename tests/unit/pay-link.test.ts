@@ -10,7 +10,7 @@ import {
   IDLE_PAY_FLOW,
   isSettledPayStatus,
   isValidPayLookup,
-  normalizePhoneLast4,
+  normalizeLookupQuery,
   PAY_ENDPOINTS,
   PAY_LOOKUP_GENERIC_ERROR,
   PAY_LOOKUP_RATE_LIMIT_ERROR,
@@ -138,10 +138,10 @@ test.describe("return target and lookup", () => {
   });
 
   test("validates lookup input and keeps errors generic", () => {
-    expect(isValidPayLookup({ storeCode: "kofi-01", orderNumber: "#1042", phoneDigits: "4567" })).toBe(true);
-    expect(isValidPayLookup({ storeCode: "", orderNumber: "1042", phoneDigits: "4567" })).toBe(false);
-    expect(isValidPayLookup({ storeCode: "KOFI", orderNumber: "1042", phoneDigits: "45" })).toBe(false);
-    expect(normalizePhoneLast4("024 123 4567")).toBe("4567");
+    expect(isValidPayLookup({ query: "#ORD-1042" })).toBe(true);
+    expect(isValidPayLookup({ query: "024 123 4567" })).toBe(true);
+    expect(isValidPayLookup({ query: " 1 " })).toBe(false);
+    expect(normalizeLookupQuery("#ORD-1042")).toBe("ORD-1042");
     const response = (status: number) => ({ response: { status, data: { message: "Order 1042 not found" } } });
     expect(describePayLookupError(response(404))).toBe(PAY_LOOKUP_GENERIC_ERROR);
     expect(describePayLookupError(response(422))).toBe(PAY_LOOKUP_GENERIC_ERROR);
