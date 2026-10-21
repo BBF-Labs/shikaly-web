@@ -26,6 +26,8 @@ import {
 } from "@/lib";
 import { cn } from "@/lib/utils";
 
+import { PushAlertsCard, type PushAlertsCardProps } from "./push-alerts-card";
+
 const USAGE_BAR_CLASS: Record<TSmsUsageTone, string> = {
   ok: "bg-forest",
   warning: "bg-amber-500",
@@ -39,12 +41,13 @@ const USAGE_HINT: Record<TSmsUsageTone, string> = {
 };
 
 export interface NotificationPreferencesPanelProps {
+  push?: PushAlertsCardProps;
   rows: INotificationPreferenceRow[];
   smsUsage: ISmsUsageSummary | null;
   onSave?: (preferences: INotificationPreferenceUpdate[]) => Promise<unknown> | void;
 }
 
-export function NotificationPreferencesPanel({ rows, smsUsage, onSave }: NotificationPreferencesPanelProps) {
+export function NotificationPreferencesPanel({ push, rows, smsUsage, onSave }: NotificationPreferencesPanelProps) {
   const { exponent, parse, currency } = useBusinessCurrency();
   const [syncedRows, setSyncedRows] = useState<INotificationPreferenceRow[] | null>(null);
   const [draft, setDraft] = useState(rows);
@@ -86,6 +89,8 @@ export function NotificationPreferencesPanel({ rows, smsUsage, onSave }: Notific
   };
 
   return (
+    <div className="flex flex-col gap-6">
+    {push && <PushAlertsCard {...push} />}
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
       <div>
         <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal dark:text-foreground">
@@ -185,6 +190,7 @@ export function NotificationPreferencesPanel({ rows, smsUsage, onSave }: Notific
         </div>
       </div>
     </section>
+    </div>
   );
 }
 

@@ -295,6 +295,8 @@ export const NOTIFICATION_ENDPOINTS = {
   readAll: "/v1/notifications/read-all",
   read: (notificationId: string) => `/v1/notifications/${notificationId}/read`,
   preferences: "/v1/notifications/preferences",
+  pushKey: "/v1/notifications/push/key",
+  pushSubscriptions: "/v1/notifications/push/subscriptions",
   usage: "/v1/notifications/usage",
   broadcastAuth: "/v1/broadcasting/auth",
 } as const;

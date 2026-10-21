@@ -1,5 +1,6 @@
 "use client";
 
+import { usePushAlerts } from "@/hooks/use-push-alerts";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -71,6 +72,7 @@ export default function SettingsPage() {
   const revokeDeviceMutation = useRevokeSyncDeviceMutation();
 
   const notifPrefsQuery = useNotificationPreferencesQuery();
+  const pushAlerts = usePushAlerts();
   const notifUsageQuery = useNotificationUsageQuery();
   const updateNotifPrefsMutation = useUpdateNotificationPreferencesMutation();
   const notificationRows = useMemo(() => buildPreferenceRows(notifPrefsQuery.data), [notifPrefsQuery.data]);
@@ -203,6 +205,7 @@ export default function SettingsPage() {
         staff: { current: staffCount, max: maxStaff },
       }}
       notifications={{
+        push: { state: pushAlerts.state, busy: pushAlerts.busy, error: pushAlerts.error, onEnable: () => void pushAlerts.enable(), onDisable: () => void pushAlerts.disable() },
         rows: notificationRows,
         smsUsage,
         onSave: async (preferences: INotificationPreferenceUpdate[]) => {

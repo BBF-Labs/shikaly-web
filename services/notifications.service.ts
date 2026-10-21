@@ -45,3 +45,21 @@ export async function getNotificationUsageRequest(): Promise<INotificationUsage>
   const res = await Axios.get<IApiEnvelope<INotificationUsage>>(NOTIFICATION_ENDPOINTS.usage);
   return res.data.data;
 }
+
+export interface IPushKey {
+  enabled: boolean;
+  public_key: string;
+}
+
+export async function getPushKeyRequest(): Promise<IPushKey> {
+  const res = await Axios.get<IApiEnvelope<IPushKey>>(NOTIFICATION_ENDPOINTS.pushKey);
+  return res.data.data;
+}
+
+export async function savePushSubscriptionRequest(subscription: PushSubscriptionJSON): Promise<void> {
+  await Axios.post(NOTIFICATION_ENDPOINTS.pushSubscriptions, subscription);
+}
+
+export async function removePushSubscriptionRequest(endpoint: string): Promise<void> {
+  await Axios.delete(NOTIFICATION_ENDPOINTS.pushSubscriptions, { data: { endpoint } });
+}
