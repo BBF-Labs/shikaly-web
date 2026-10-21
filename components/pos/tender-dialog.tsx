@@ -71,7 +71,6 @@ export function TenderDialog({
   const { currency, exponent, format: formatPrice, formatAmount } = useBusinessCurrency();
   const referenceId = useId();
   const walletId = useId();
-  const emailId = useId();
   const bodyRef = useRef<HTMLDivElement>(null);
 
   const [mode, setMode] = useState<"single" | "split">("single");
@@ -80,7 +79,6 @@ export function TenderDialog({
   const [network, setNetwork] = useState<TMomoNetwork>("mtn");
   const [reference, setReference] = useState("");
   const [walletNumber, setWalletNumber] = useState("");
-  const [email, setEmail] = useState("");
   const [splitPayments, setSplitPayments] = useState<IPosPayment[]>([]);
 
   useEffect(() => {
@@ -89,7 +87,6 @@ export function TenderDialog({
       setTenderedInput("");
       setReference("");
       setWalletNumber("");
-      setEmail("");
       setMethod("cash");
       setSplitPayments([]);
     }
@@ -142,7 +139,6 @@ export function TenderDialog({
     network: toProviderNetwork(network),
     momo_network: network,
     wallet_number: normalizeWalletNumber(walletNumber),
-    ...(email.trim() ? { email: email.trim() } : {}),
   });
 
   const handleAddSplitTender = () => {
@@ -189,7 +185,6 @@ export function TenderDialog({
     setTenderedInput("");
     setReference("");
     setWalletNumber("");
-    setEmail("");
   };
 
   const handleRemoveSplitPayment = (index: number) => {
@@ -613,18 +608,6 @@ export function TenderDialog({
                       autoComplete="off"
                       placeholder="e.g. 024 123 4567"
                       className="h-12 rounded-[12px] font-mono text-base tracking-wide"
-                    />
-                    <label htmlFor={emailId} className="text-sm font-semibold">
-                      Customer&apos;s email <span className="font-normal text-stone">(optional)</span>
-                    </label>
-                    <Input
-                      id={emailId}
-                      type="email"
-                      inputMode="email"
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                      autoComplete="off"
-                      className="h-12 rounded-[12px]"
                     />
                     <p className="text-xs text-stone">
                       The customer gets a prompt on their phone to approve{" "}
