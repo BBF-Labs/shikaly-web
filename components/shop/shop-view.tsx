@@ -126,17 +126,45 @@ export function ShopView(props: ShopViewProps) {
         ) : (
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {products.map((product) => (
-              <li key={product.id} className="flex min-w-0 flex-col gap-3 rounded-[1.25rem] border-[1.5px] border-border bg-white p-4 dark:bg-card">
-                <div className="min-w-0 flex-1">
-                  <p className="line-clamp-2 text-sm font-bold">{product.name}</p>
-                  <p className="mt-0.5 truncate text-xs text-stone">{product.category ?? product.unit ?? " "}</p>
-                </div>
-                <p className="truncate font-display text-lg font-extrabold tabular-nums">{money(product.price_minor)}</p>
-                {product.in_stock ? (
-                  <Stepper quantity={quantityOf(product.id)} onChange={(delta) => props.onChange(product, delta)} />
-                ) : (
-                  <p className="h-10 rounded-full bg-sand py-2.5 text-center text-xs font-bold text-stone dark:bg-muted">Out of stock</p>
-                )}
+              <li key={product.id} className="relative min-w-0">
+                {(() => {
+                  const qty = quantityOf(product.id);
+                  return (
+                    <>
+                      <button
+                        type="button"
+                        disabled={!product.in_stock}
+                        onClick={() => props.onChange(product, 1)}
+                        aria-label={`${product.name}, ${money(product.price_minor)}${product.in_stock ? "" : ", out of stock"}`}
+                        className={cn(
+                          "flex h-full min-h-28 w-full flex-col justify-between rounded-[14px] border border-bg-3 bg-white p-3.5 text-left transition-all hover:-translate-x-px hover:-translate-y-px hover:border-green hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:scale-[0.98] active:shadow-none dark:bg-card",
+                          qty > 0 && "border-forest bg-mint/5 ring-2 ring-forest/30",
+                          !product.in_stock && "pointer-events-none cursor-not-allowed bg-sand/30 opacity-50",
+                        )}
+                      >
+                        <span className="flex items-center justify-between gap-1 truncate text-xs font-medium text-muted">
+                          <span className="truncate">{product.category ?? product.unit ?? "General"}</span>
+                          {qty > 0 && <span className="shrink-0 rounded-full bg-forest px-1.5 text-[0.6875rem] font-extrabold text-white">{qty} in cart</span>}
+                        </span>
+                        <span className="my-1 line-clamp-2 text-sm font-semibold leading-snug">{product.name}</span>
+                        <span className="mt-auto flex items-center justify-between border-t border-bg-3/40 pt-1 font-heading text-base font-extrabold">
+                          <span>{money(product.price_minor)}</span>
+                          {!product.in_stock && <span className="rounded bg-ember/10 px-1.5 py-0.5 text-[11px] font-bold text-ember">Out of stock</span>}
+                        </span>
+                      </button>
+                      {qty > 0 && (
+                        <button
+                          type="button"
+                          aria-label={`Remove one ${product.name}`}
+                          onClick={() => props.onChange(product, -1)}
+                          className="absolute -right-2 -top-2 grid size-8 place-items-center rounded-full border-[1.5px] border-ink bg-white shadow-[2px_2px_0_var(--ink)] active:scale-95"
+                        >
+                          <Minus className="size-4" aria-hidden="true" />
+                        </button>
+                      )}
+                    </>
+                  );
+                })()}
               </li>
             ))}
           </ul>

@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Star } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { IFeedbackSubmission } from "@/interface";
@@ -33,10 +33,13 @@ export function FeedbackPrompt({ servedBy, onSubmit, onDone }: FeedbackPromptPro
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
 
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
+
   useEffect(() => {
-    const timer = window.setTimeout(onDone, sent ? 3500 : TIMEOUT_SECONDS * 1000);
+    const timer = window.setTimeout(() => doneRef.current(), sent ? 3500 : TIMEOUT_SECONDS * 1000);
     return () => window.clearTimeout(timer);
-  }, [sent, onDone, rating, tags, comment]);
+  }, [sent, rating, tags, comment]);
 
   const submit = async () => {
     if (rating === 0) return;
