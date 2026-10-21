@@ -66,3 +66,4 @@ export type { ShiftSummarySlipProps, TSlipWidth } from "./shift-summary-slip";
 export type { ICheckoutLinkLeg, ISentCheckoutLink } from "./tender-dialog";
 export { TenderDialog } from "./tender-dialog";
 export type { TenderDialogProps } from "./tender-dialog";
+export { StuckPaymentsList, useStuckPayments } from "./stuck-payments-list";

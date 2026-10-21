@@ -23,6 +23,7 @@ import {
   CustomerScreenDialog,
   ManagerPinDialog,
   PendingPaymentDialog,
+  StuckPaymentsList,
   PrinterAlert,
   ReceiptSharePanel,
   RefundDialog,
@@ -1691,9 +1692,12 @@ function PosSellScreen() {
         onOpenChange={setShowEndShiftConfirm}
         title="End shift & close register?"
         description={
-          cart.lines.length > 0
-            ? `You have ${cart.lines.length} ${cart.lines.length === 1 ? "item" : "items"} in your active cart. You can hold this sale first, or proceed to leave the till and count the cash drawer.`
-            : "This will take you to the blind cash count to verify your drawer float and close your shift."
+          <>
+            {cart.lines.length > 0
+              ? `You have ${cart.lines.length} ${cart.lines.length === 1 ? "item" : "items"} in your active cart. You can hold this sale first, or proceed to leave the till and count the cash drawer.`
+              : "This will take you to the blind cash count to verify your drawer float and close your shift."}
+            <StuckPaymentsList shiftId={shift.data?.id} enabled={showEndShiftConfirm} />
+          </>
         }
         confirmLabel="Proceed to cash count"
         cancelLabel="Stay on till"
