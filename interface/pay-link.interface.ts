@@ -6,6 +6,12 @@ export type TPayFeeBearer = "customer" | "merchant";
 
 export type TPayCheckoutMode = "inline" | "redirect" | "momo_prompt";
 
+export interface IPayLinkItem {
+  name: string;
+  quantity: number;
+  total_minor: number;
+}
+
 export interface IPayLink {
   store_name: string;
   order_ref: string;
@@ -17,6 +23,7 @@ export interface IPayLink {
   status: TPayLinkStatus;
   expires_at: string | null;
   allowed_channels: TPayChannel[];
+  items?: IPayLinkItem[];
 }
 
 export interface IPayCheckoutRequest {

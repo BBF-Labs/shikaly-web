@@ -2,7 +2,7 @@ import { CircleAlert, CircleCheck, Clock, ExternalLink, LoaderCircle } from "luc
 
 import { Button, ButtonLink } from "@/components/ui/button";
 import type { IPayCheckoutRequest, IPayLink, TPayChannel, TPayLinkStatus } from "@/interface";
-import { formatCountdown, PAY_ROUTE, type IPayAmountLines, type IPayStatusCopy, type TPayFlowState } from "@/lib";
+import { formatCountdown, formatMoney, PAY_ROUTE, type IPayAmountLines, type IPayStatusCopy, type TPayFlowState } from "@/lib";
 
 import { PayChannelForm } from "./pay-channel-form";
 import { PayFooter } from "./pay-shell";
@@ -53,6 +53,22 @@ function Summary({ link, lines, expires }: Pick<PayLinkViewProps, "link" | "line
         <p className="text-sm text-white/70">{lines.fee ? "Total to pay" : "Amount due"}</p>
         <p className="mt-1 block min-w-0 max-w-full truncate font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">{lines.total}</p>
       </div>
+
+      {link.items && link.items.length > 0 && (
+        <div className="flex min-w-0 flex-col gap-2">
+          <p className="text-xs font-semibold uppercase tracking-wider text-stone">Your order</p>
+          <ul className="flex max-h-64 flex-col gap-2 overflow-y-auto">
+            {link.items.map((item, index) => (
+              <li key={`${item.name}-${index}`} className="flex items-center justify-between gap-3 rounded-[12px] border-[1.5px] border-border bg-white px-3 py-2.5 text-sm dark:bg-card">
+                <span className="min-w-0 flex-1 truncate">
+                  <span className="font-semibold tabular-nums">{item.quantity}×</span> {item.name}
+                </span>
+                <span className="shrink-0 font-semibold tabular-nums">{formatMoney(item.total_minor, link.currency)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <dl className="flex flex-col gap-2.5 text-sm">
         <div className="flex justify-between gap-3">

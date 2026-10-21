@@ -126,11 +126,11 @@ function PendingBody({
           <LoaderCircle className="mt-0.5 size-5 shrink-0 animate-spin text-ember motion-reduce:animate-none" aria-hidden="true" />
         )}
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-charcoal dark:text-foreground">
+          <p className="line-clamp-2 break-words text-sm font-bold text-charcoal dark:text-foreground">
             {expired ? "The payment window has closed" : describePendingInstruction(payment, walletNumber)}
           </p>
           {payment.momo_prompt && !expired && (
-            <p className="mt-1 text-sm text-stone">{payment.momo_prompt.message}</p>
+            <p className="mt-1 line-clamp-2 break-words text-sm text-stone" title={payment.momo_prompt.message}>{payment.momo_prompt.message}</p>
           )}
           <p className="mt-1 text-xs text-stone">
             {expired
