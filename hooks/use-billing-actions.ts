@@ -13,6 +13,8 @@ import {
   useChangeSubscriptionPlanMutation,
   useCurrentSubscriptionPlanQuery,
   usePayInvoiceMutation,
+  usePurchaseSubscriptionAddonMutation,
+  useSubscriptionAddonsQuery,
   useResumeSubscriptionMutation,
   useSubscriptionInvoicesQuery,
   useSubscriptionPlansQuery,
@@ -22,6 +24,7 @@ import type {
   IBillingPaymentDetails,
   ICurrentSubscription,
   IPosPendingPayment,
+  ISubscriptionAddon,
   ISubscriptionInvoice,
   ISubscriptionPlan,
   TInvoiceStatus,
@@ -77,6 +80,9 @@ export interface IBillingActions {
   resumeSubscription: () => void;
   cancelDowngrade: () => void;
   cancellingDowngrade: boolean;
+  addons: ISubscriptionAddon[];
+  buyAddon: (code: string, quantity: number) => void;
+  buyingAddon: boolean;
 }
 
 export function useBillingActions(): IBillingActions {
@@ -102,6 +108,8 @@ export function useBillingActions(): IBillingActions {
     payment.phase === "waiting" || payment.phase === "expired" ? payment.invoice.id : null,
   );
 
+  const addonsQuery = useSubscriptionAddonsQuery();
+  const purchaseAddon = usePurchaseSubscriptionAddonMutation();
   const changePlan = useChangeSubscriptionPlanMutation();
   const payInvoice = usePayInvoiceMutation();
   const cancel = useCancelSubscriptionMutation();
@@ -247,5 +255,18 @@ export function useBillingActions(): IBillingActions {
         onError: reportError,
       }),
     cancellingDowngrade: cancelDowngradeMutation.isPending,
+    addons: addonsQuery.data ?? [],
+    buyingAddon: purchaseAddon.isPending,
+    buyAddon: (code, quantity) =>
+      purchaseAddon.mutate(
+        { addon_code: code, quantity },
+        {
+          onSuccess: (invoice) => {
+            resetMutations();
+            dispatch({ type: "open", target: { kind: "invoice", invoice } });
+          },
+          onError: reportError,
+        },
+      ),
   };
 }

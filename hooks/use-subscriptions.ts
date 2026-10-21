@@ -11,9 +11,11 @@ import {
   getCurrentSubscriptionPlanRequest,
   getPublicPricingRequest,
   issueInvoiceDocumentRequest,
+  listSubscriptionAddonsRequest,
   listSubscriptionInvoicesRequest,
   listSubscriptionPlansRequest,
   payInvoiceRequest,
+  purchaseSubscriptionAddonRequest,
   resumeSubscriptionRequest,
 } from "@/services/subscriptions.service";
 import type { TInvoiceStatus } from "@/interface";
@@ -121,5 +123,20 @@ export function usePublicPricingQuery() {
     queryKey: ["subscriptions", "public-pricing"],
     queryFn: getPublicPricingRequest,
     staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useSubscriptionAddonsQuery() {
+  return useQuery({
+    queryKey: queryKeys.subscriptions.addons(),
+    queryFn: () => listSubscriptionAddonsRequest(),
+  });
+}
+
+export function usePurchaseSubscriptionAddonMutation() {
+  const invalidate = useInvalidateBilling();
+  return useMutation({
+    mutationFn: purchaseSubscriptionAddonRequest,
+    onSuccess: invalidate,
   });
 }

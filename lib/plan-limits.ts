@@ -48,7 +48,7 @@ export function countNonBranchLocations(locations: Pick<IStockLocation, "branch_
 
 export function allowedForLimit(
   limitKey: TPlanLimitKey,
-  subscription: Pick<ICurrentSubscription, "branches_limit" | "devices_limit" | "staff_limit"> | undefined,
+  subscription: Pick<ICurrentSubscription, "branches_limit" | "devices_limit" | "staff_limit" | "locations_limit"> | undefined,
   plan: Pick<ISubscriptionPlan, "entitlements"> | undefined,
 ): number | undefined {
   switch (limitKey) {
@@ -59,6 +59,6 @@ export function allowedForLimit(
     case "staff":
       return subscription?.staff_limit;
     case "locations":
-      return plan?.entitlements.max_non_branch_locations;
+      return subscription?.locations_limit ?? plan?.entitlements.max_non_branch_locations;
   }
 }

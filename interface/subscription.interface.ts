@@ -89,6 +89,7 @@ export interface ICurrentSubscription {
   branches_limit: number;
   devices_limit: number;
   staff_limit?: number;
+  locations_limit?: number;
   grace_period_days: number;
   is_grace_period_active: boolean;
   features: string[];
@@ -96,7 +97,17 @@ export interface ICurrentSubscription {
 
 export type TInvoiceStatus = "draft" | "open" | "paid" | "failed" | "void";
 
-export type TInvoiceKind = "upgrade" | "subscribe" | "renewal";
+export type TInvoiceKind = "upgrade" | "subscribe" | "renewal" | "addon";
+
+export interface ISubscriptionAddon {
+  code: string;
+  name: string;
+  limit_key: "branches" | "devices" | "locations";
+  price_minor: number;
+  currency: string;
+  owned_quantity: number;
+  active_until: string | null;
+}
 
 export interface IInvoiceLineItem {
   description: string;

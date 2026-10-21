@@ -49,6 +49,7 @@ const INVOICE_KIND_LABELS: Record<TInvoiceKind, string> = {
   upgrade: "Plan upgrade",
   subscribe: "New subscription",
   renewal: "Renewal",
+  addon: "Add-on",
 };
 
 const SUBSCRIPTION_ERROR_MESSAGES: Record<string, string> = {

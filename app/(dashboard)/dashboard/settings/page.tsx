@@ -85,6 +85,7 @@ export default function SettingsPage() {
   const [initialTab] = useState<TSettingsTab>(() => {
     if (typeof window !== "undefined") {
       const hash = window.location.hash.replace("#", "") as TSettingsTab;
+      if (hash === ("addons" as TSettingsTab)) return "plans";
       if (["biz", "dev", "plans", "audit", "notif"].includes(hash)) {
         return hash;
       }

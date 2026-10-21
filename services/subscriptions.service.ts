@@ -8,6 +8,7 @@ import type {
   IPayInvoiceRequest,
   IPlanChangePaymentRequired,
   ISubscriptionChange,
+  ISubscriptionAddon,
   ISubscriptionInvoice,
   ISubscriptionPaymentStart,
   ISubscriptionPlan,
@@ -154,4 +155,16 @@ export async function getPublicPricingRequest(): Promise<IPublicPricing> {
     SUBSCRIPTION_ENDPOINTS.pricing,
   );
   return res.data.data;
+}
+
+/** `GET /v1/subscriptions/addons` — what this business can add to its plan, and what it already has. */
+export async function listSubscriptionAddonsRequest(): Promise<ISubscriptionAddon[]> {
+  const res = await Axios.get<IApiEnvelope<ISubscriptionAddon[]>>(SUBSCRIPTION_ENDPOINTS.addons);
+  return res.data.data;
+}
+
+/** `POST /v1/subscriptions/addons` — issues the invoice to pay for an add-on. */
+export async function purchaseSubscriptionAddonRequest(body: { addon_code: string; quantity: number }): Promise<ISubscriptionInvoice> {
+  const res = await postIdempotent<{ invoice: ISubscriptionInvoice }>("subscriptions.purchase_addon", SUBSCRIPTION_ENDPOINTS.addons, body);
+  return res.data.invoice;
 }

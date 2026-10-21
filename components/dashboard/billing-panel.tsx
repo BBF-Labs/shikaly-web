@@ -57,6 +57,8 @@ export interface BillingUsage {
   staff: { current: number; max: number };
 }
 
+import { AddonsSection } from "./addons-section";
+
 export interface BillingPanelProps {
   billing: IBillingActions;
   usage: BillingUsage;
@@ -454,6 +456,8 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
           })}
         </div>
       </section>
+
+      <AddonsSection addons={billing.addons} canManage={canManage} pending={billing.buyingAddon} onBuy={billing.buyAddon} />
 
       <section>
         <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">

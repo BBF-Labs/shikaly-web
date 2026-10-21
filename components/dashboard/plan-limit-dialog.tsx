@@ -22,6 +22,7 @@ export interface PlanLimitDialogProps {
 }
 
 export const BILLING_HREF = `${ROUTES.SETTINGS}#plans`;
+export const ADDONS_HREF = `${ROUTES.SETTINGS}#addons`;
 
 export function PlanLimitDialog({ limit, canManageBilling, onDismiss }: PlanLimitDialogProps) {
   return (
@@ -37,7 +38,7 @@ export function PlanLimitDialog({ limit, canManageBilling, onDismiss }: PlanLimi
               <DialogDescription>
                 {formatPlanLimitMessage(limit)}{" "}
                 {canManageBilling
-                  ? "Upgrade your plan to add more."
+                  ? "Upgrade your plan, or buy an add-on, to add more."
                   : "Ask the business owner to upgrade the plan to add more."}
               </DialogDescription>
             </DialogHeader>
@@ -48,6 +49,11 @@ export function PlanLimitDialog({ limit, canManageBilling, onDismiss }: PlanLimi
               {canManageBilling && (
                 <ButtonLink href={BILLING_HREF} variant="accent" onClick={onDismiss}>
                   View plans
+                </ButtonLink>
+              )}
+              {canManageBilling && (
+                <ButtonLink href={ADDONS_HREF} variant="outline" onClick={onDismiss}>
+                  Buy an add-on
                 </ButtonLink>
               )}
             </DialogFooter>
