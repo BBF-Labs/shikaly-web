@@ -62,17 +62,25 @@ export function useCustomerDisplay() {
   const [pairing, setPairing] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
   const autoCode = useRef<string | null>(null);
+  const latestStamp = useRef(0);
+
+  const accept = useCallback((next: IDisplayState) => {
+    const stamp = next.sent_at ?? 0;
+    if (stamp === 0 ? latestStamp.current !== 0 : stamp < latestStamp.current) return;
+    latestStamp.current = Math.max(latestStamp.current, stamp);
+    setState(next);
+  }, []);
 
   const apply = useCallback((snapshot: Partial<IDisplaySnapshot>) => {
     if (snapshot.store_name !== undefined) setStoreName(snapshot.store_name);
     if (snapshot.tax_pricing_mode) setTaxMode(snapshot.tax_pricing_mode);
     if (snapshot.feedback) setFeedback(snapshot.feedback);
-    if (snapshot.state) setState(snapshot.state);
+    if (snapshot.state) accept(snapshot.state);
     if (snapshot.enrol) {
       write(SCREEN_KEY, JSON.stringify(snapshot.enrol));
       setScreen(snapshot.enrol);
     }
-  }, []);
+  }, [accept]);
 
   const attach = useCallback((result: IDisplayPairResult) => {
     if (!result.token || !result.channel) return;
@@ -89,12 +97,13 @@ export function useCustomerDisplay() {
     setToken(null);
     setChannel(null);
     setState({ phase: "idle" });
+    latestStamp.current = 0;
     if (window.name === "shikaly-customer-screen") window.close();
   }, []);
 
   useEffect(() => {
     return listenDisplaySync((message) => {
-      if (message.type === "state" && token) setState(message.state);
+      if (message.type === "state" && token) accept(message.state);
       else if (message.type === "close") lose();
       else if (message.type === "attach" && !token) {
         write(TOKEN_KEY, message.token);
@@ -104,7 +113,7 @@ export function useCustomerDisplay() {
         setClaim(null);
       }
     });
-  }, [token, lose]);
+  }, [token, lose, accept]);
 
   useEffect(() => {
     if (!ready || token || claim) return;
@@ -232,12 +241,12 @@ export function useCustomerDisplay() {
       forceTLS: CONFIG.REVERB.SCHEME === "https",
       enabledTransports: ["ws", "wss"],
     });
-    pusher.subscribe(channel).bind("display.state", (payload: { state: IDisplayState }) => setState(payload.state));
+    pusher.subscribe(channel).bind("display.state", (payload: { state: IDisplayState }) => accept(payload.state));
     return () => {
       pusher.unsubscribe(channel);
       pusher.disconnect();
     };
-  }, [token, channel]);
+  }, [token, channel, accept]);
 
   const submitFeedback = useCallback(
     async (body: IFeedbackSubmission) => {

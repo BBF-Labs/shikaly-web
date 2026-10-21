@@ -191,13 +191,14 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
   }, [online]);
   const serialized = JSON.stringify(state);
   useEffect(() => {
-    if (paired) postDisplaySync({ type: "state", state: JSON.parse(serialized) as IDisplayState });
-  }, [paired, serialized]);
-  useEffect(() => {
-    if (!sessionId || !paired || serialized === lastSent.current) return;
+    if (!paired) return;
+    const sentAt = Date.now();
+    const stamped = { ...(JSON.parse(serialized) as IDisplayState), sent_at: sentAt };
+    postDisplaySync({ type: "state", state: stamped });
+    if (!sessionId || serialized === lastSent.current) return;
     const timer = window.setTimeout(() => {
       lastSent.current = serialized;
-      void pushDisplayStateRequest(sessionId, JSON.parse(serialized) as IDisplayState).catch(() => {
+      void pushDisplayStateRequest(sessionId, stamped).catch(() => {
         lastSent.current = "";
       });
     }, PUSH_DEBOUNCE_MS);

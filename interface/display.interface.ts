@@ -23,6 +23,7 @@ export interface IDisplayState {
   order_id?: string | null;
   handover?: boolean;
   pay_path?: string | null;
+  sent_at?: number;
 }
 
 export interface IDisplaySnapshot {
