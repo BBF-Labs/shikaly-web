@@ -210,15 +210,17 @@ export async function checkoutRequest({
 export async function issuePaymentLinkRequest({
   orderId,
   sendSmsTo,
+  sendEmailTo,
   idempotencyKey,
 }: {
   orderId: string;
   sendSmsTo?: string | null;
+  sendEmailTo?: string | null;
   idempotencyKey: string;
 }): Promise<IPosPaymentLink> {
   const res = await Axios.post<IApiEnvelope<IPosPaymentLink>>(
     POS_SELL_ENDPOINTS.paymentLink(orderId),
-    sendSmsTo ? { send_sms_to: sendSmsTo } : {},
+    { ...(sendSmsTo ? { send_sms_to: sendSmsTo } : {}), ...(sendEmailTo ? { send_email_to: sendEmailTo } : {}) },
     { headers: { "Idempotency-Key": idempotencyKey } },
   );
   return res.data.data;

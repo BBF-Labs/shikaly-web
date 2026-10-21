@@ -676,7 +676,7 @@ function PosSellScreen() {
     cancelLink.mutate(orderIdOf(linkSession.order), { onSettled: () => setLinkSession(null) });
   };
 
-  const handleConfirmPayment = (payment: IPosPayment | IPosPayment[], opts?: { payByLink?: boolean; phone?: string | null }) => {
+  const handleConfirmPayment = (payment: IPosPayment | IPosPayment[], opts?: { payByLink?: boolean; target?: { channel: "sms" | "email"; value: string } }) => {
     const payByLink = opts?.payByLink === true;
     const paymentList = payByLink ? [] : Array.isArray(payment) ? payment : [payment];
     const effectiveDeviceId =
@@ -725,13 +725,14 @@ function PosSellScreen() {
             issueLink.mutate(
               {
                 orderId: orderIdOf(result.order),
-                sendSmsTo: opts?.phone ?? null,
+                sendSmsTo: opts?.target?.channel === "sms" ? opts.target.value : null,
+                sendEmailTo: opts?.target?.channel === "email" ? opts.target.value : null,
                 idempotencyKey: `${idempotencyKey}-link`,
               },
               {
                 onSuccess: (link) => {
                   setTenderOpen(false);
-                  setLinkSession({ order: result.order, url: link.url, token: link.token, textedTo: opts?.phone ?? null });
+                  setLinkSession({ order: result.order, url: link.url, token: link.token, textedTo: opts?.target?.value ?? null });
                 },
                 onError: (error) => setTenderError(describePosError(error)),
               },
@@ -1371,7 +1372,7 @@ function PosSellScreen() {
           }
           onCancel={() => setTenderOpen(false)}
           onConfirm={handleConfirmPayment}
-          onCheckoutLink={(phone) => handleConfirmPayment([], { payByLink: true, phone })}
+          onCheckoutLink={(target) => handleConfirmPayment([], { payByLink: true, target })}
         />
       )}
 

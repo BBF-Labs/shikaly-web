@@ -67,7 +67,7 @@ export function CheckoutLinkDialog({ url, amountLabel, textedTo, status, cancell
               {copied ? "Copied" : "Copy"}
             </Button>
           </div>
-          {textedTo && <p className="text-xs text-stone">We texted this link to {textedTo}.</p>}
+          {textedTo && <p className="text-xs text-stone">We sent this link to {textedTo}.</p>}
         </div>
 
         {!settledBad && (

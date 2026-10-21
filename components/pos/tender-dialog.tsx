@@ -47,7 +47,7 @@ export interface TenderDialogProps {
   readinessHint: { canManagePayouts: boolean } | null;
   onCancel: () => void;
   onConfirm: (payment: IPosPayment | IPosPayment[]) => void;
-  onCheckoutLink?: (phone: string | null) => void;
+  onCheckoutLink?: (target: { channel: "sms" | "email"; value: string }) => void;
 }
 
 const METHODS: { value: TPosPaymentMethod; label: string; icon: React.ReactNode }[] = [
@@ -71,7 +71,8 @@ export function TenderDialog({
   onCheckoutLink,
 }: TenderDialogProps) {
   const linkPhoneId = useId();
-  const [linkPhone, setLinkPhone] = useState("");
+  const [linkValue, setLinkValue] = useState("");
+  const [linkChannel, setLinkChannel] = useState<"sms" | "email">("sms");
   const [linkMode, setLinkMode] = useState(false);
   const { currency, exponent, format: formatPrice, formatAmount } = useBusinessCurrency();
   const referenceId = useId();
@@ -126,6 +127,8 @@ export function TenderDialog({
           : method === "paystack_mobile_money"
             ? providerEnabled && promptReady
             : false);
+  const linkValid =
+    linkChannel === "sms" ? isValidWalletNumber(linkValue) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(linkValue.trim());
   const providerAlreadyAdded = hasProviderTender(splitPayments);
 
   const canAddSplitTender =
@@ -506,6 +509,44 @@ export function TenderDialog({
                   </p>
                 )}
 
+                {linkMode && (
+                  <div className="flex flex-col gap-3">
+                    <div role="radiogroup" aria-label="Send the link by" className="flex items-center gap-1 rounded-[12px] border-[1.5px] border-border bg-white p-1 dark:bg-card">
+                      {(["sms", "email"] as const).map((channel) => (
+                        <Button
+                          key={channel}
+                          type="button"
+                          role="radio"
+                          aria-checked={linkChannel === channel}
+                          variant={linkChannel === channel ? "forest" : "ghost"}
+                          size="sm"
+                          onClick={() => {
+                            setLinkChannel(channel);
+                            setLinkValue("");
+                          }}
+                          className="h-9 flex-1 rounded-[8px] text-xs font-semibold"
+                        >
+                          {channel === "sms" ? "Text message" : "Email"}
+                        </Button>
+                      ))}
+                    </div>
+                    <label htmlFor={linkPhoneId} className="text-sm font-semibold">
+                      {linkChannel === "sms" ? "Customer's phone number" : "Customer's email address"}
+                    </label>
+                    <Input
+                      id={linkPhoneId}
+                      type={linkChannel === "sms" ? "tel" : "email"}
+                      inputMode={linkChannel === "sms" ? "tel" : "email"}
+                      value={linkValue}
+                      onChange={(event) => setLinkValue(event.target.value)}
+                      autoComplete="off"
+                      placeholder={linkChannel === "sms" ? "e.g. 024 123 4567" : "name@example.com"}
+                      className="h-12 rounded-[12px]"
+                    />
+                    <p className="text-xs text-stone">We send {formatPrice(totalMinor)} as a secure link they can pay from.</p>
+                  </div>
+                )}
+
                 {!linkMode && method === "cash" && (
                   <>
                     <div className="grid grid-cols-2 gap-2" role="group" aria-label="Quick amounts">
@@ -695,20 +736,11 @@ export function TenderDialog({
                   <p className="text-base font-extrabold">Customer pays on their own phone</p>
                   <p className="mt-1 text-sm text-stone">They open the link, choose card or MoMo, and the sale completes here once they pay.</p>
                 </div>
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor={linkPhoneId} className="text-sm font-semibold">
-                    Text the link to <span className="font-normal text-stone">(optional)</span>
-                  </label>
-                  <Input
-                    id={linkPhoneId}
-                    type="tel"
-                    inputMode="tel"
-                    value={linkPhone}
-                    onChange={(event) => setLinkPhone(event.target.value)}
-                    placeholder="e.g. 024 123 4567"
-                    className="h-12 rounded-[12px] font-mono tracking-wide"
-                  />
-                </div>
+                <ul className="flex flex-col gap-2 text-sm text-stone">
+                  <li>1. Choose how to reach the customer on the left.</li>
+                  <li>2. Press Send checkout link.</li>
+                  <li>3. Keep this till open. It completes by itself once they pay.</li>
+                </ul>
               </div>
             ) : mode === "single" || activeRemainingMinor > 0 ? (
               <div className="flex flex-col gap-2.5">
@@ -784,8 +816,13 @@ export function TenderDialog({
 
             {linkMode && onCheckoutLink ? (
               <Button
-                onClick={() => onCheckoutLink(linkPhone.trim() === "" ? null : normalizeWalletNumber(linkPhone))}
-                disabled={pending || (linkPhone.trim() !== "" && !isValidWalletNumber(linkPhone))}
+                onClick={() =>
+                  onCheckoutLink({
+                    channel: linkChannel,
+                    value: linkChannel === "sms" ? normalizeWalletNumber(linkValue) : linkValue.trim(),
+                  })
+                }
+                disabled={pending || !linkValid}
                 pending={pending}
                 size="lg"
                 variant="accent"
