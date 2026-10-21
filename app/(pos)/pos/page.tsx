@@ -75,6 +75,7 @@ import {
 import { useCurrentShiftQuery } from "@/hooks/use-shifts";
 import { useClaimDeviceMutation } from "@/hooks/use-devices";
 import { usePairedDevice } from "@/hooks/use-paired-device";
+import { PushPrompt } from "@/components/layout/push-prompt";
 import { usePendingPaymentActions } from "@/hooks/use-pending-payment-actions";
 import { useCustomerCartsQuery, useSettleCustomerCartMutation } from "@/hooks/use-customer-carts";
 import { useTillDisplay } from "@/hooks/use-till-display";
@@ -1713,6 +1714,8 @@ function PosSellScreen() {
         pending={approval.isPending}
         error={approvalError}
       />
+
+      <PushPrompt />
 
       <AwaitingPaymentsTray shiftId={policy.shiftsEnabled ? shift.data?.id : null} />
 

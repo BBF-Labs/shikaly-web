@@ -17,6 +17,7 @@ import {
   DashboardSkeleton,
   PlanLimitDialog,
 } from "@/components/dashboard";
+import { PushPrompt } from "@/components/layout/push-prompt";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useNotificationFeed } from "@/hooks/use-notifications";
 import {
@@ -359,6 +360,7 @@ export default function DashboardLayout({
         onSignOut={handleSignOut}
       >
         {children}
+        <PushPrompt />
       </DashboardShell>
       <AddBranchDialog
         key={`add-branch-${addBranchOpen}`}
