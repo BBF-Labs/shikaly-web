@@ -17,6 +17,11 @@ export function usePayLinkQuery(token: string) {
     queryFn: () => getPayLinkRequest(token),
     enabled: !!token,
     refetchOnWindowFocus: false,
+    refetchInterval: (query) => {
+      const link = query.state.data;
+      if (!link || link.status === "failed" || link.status === "expired") return false;
+      return link.status === "paid" && link.receipt_url ? false : 3000;
+    },
   });
 }
 

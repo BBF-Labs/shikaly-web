@@ -24,6 +24,7 @@ export interface IPayLink {
   expires_at: string | null;
   allowed_channels: TPayChannel[];
   items?: IPayLinkItem[];
+  receipt_url?: string | null;
 }
 
 export interface IPayCheckoutRequest {

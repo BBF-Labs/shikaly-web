@@ -129,6 +129,13 @@ export function PayLinkView(props: PayLinkViewProps) {
 
       {status === "paid" && (
         <PaymentSuccess message={`${link.store_name} has your payment of ${lines.total}. You can close this page.`}>
+          {link.receipt_url ? (
+            <ButtonLink href={link.receipt_url} variant="forest" className="h-12 w-full rounded-[12px]">
+              Download receipt
+            </ButtonLink>
+          ) : (
+            <p className="text-sm text-stone">Preparing your receipt…</p>
+          )}
           <Button type="button" variant="outline" onClick={props.onLeave} className="h-12 w-full rounded-[12px]">
             Done
           </Button>
