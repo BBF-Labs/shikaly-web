@@ -46,12 +46,12 @@ function AddonCard({ addon, canManage, pending, onBuy }: { addon: ISubscriptionA
         <p className="mt-auto rounded-[10px] bg-sand px-3 py-2 text-center text-xs font-bold text-stone dark:bg-muted">Coming soon</p>
       ) : canManage ? (
         <div className="mt-auto flex flex-col gap-3">
-          <div className="flex w-fit items-center gap-1 rounded-full border-[1.5px] border-border p-1">
-            <button type="button" aria-label="One fewer" disabled={quantity <= 1} onClick={() => setQuantity((value) => value - 1)} className="grid size-8 place-items-center rounded-full hover:bg-sand disabled:opacity-40">
+          <div className="flex w-full items-center justify-between gap-2 rounded-[12px] border-[1.5px] border-border p-1.5">
+            <button type="button" aria-label="One fewer" disabled={quantity <= 1} onClick={() => setQuantity((value) => value - 1)} className="grid size-10 place-items-center rounded-[10px] border-[1.5px] border-border bg-white transition-all hover:-translate-y-0.5 hover:shadow-[2px_2px_0_var(--ink)] active:translate-y-0 active:shadow-none disabled:pointer-events-none disabled:opacity-40 dark:bg-card">
               <Minus className="size-4" aria-hidden="true" />
             </button>
-            <span className="min-w-6 text-center text-sm font-extrabold tabular-nums">{quantity}</span>
-            <button type="button" aria-label="One more" disabled={quantity >= 10} onClick={() => setQuantity((value) => value + 1)} className="grid size-8 place-items-center rounded-full hover:bg-sand disabled:opacity-40">
+            <span className="flex-1 text-center font-display text-xl font-extrabold tabular-nums" aria-live="polite">{quantity}</span>
+            <button type="button" aria-label="One more" disabled={quantity >= 10} onClick={() => setQuantity((value) => value + 1)} className="grid size-10 place-items-center rounded-[10px] border-[1.5px] border-border bg-white transition-all hover:-translate-y-0.5 hover:shadow-[2px_2px_0_var(--ink)] active:translate-y-0 active:shadow-none disabled:pointer-events-none disabled:opacity-40 dark:bg-card">
               <Plus className="size-4" aria-hidden="true" />
             </button>
           </div>
