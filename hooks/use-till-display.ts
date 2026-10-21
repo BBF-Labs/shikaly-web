@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { describeRequestError } from "@/lib";
+
 import type { IDisplayPairing, IDisplayScreen, IDisplayState, IDisplayStatus } from "@/interface";
 import {
   connectDisplayScreenRequest,
@@ -85,8 +87,8 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
         await work();
         if (sessionId) setStatus(await getDisplayStatusRequest(sessionId));
         await refreshScreens();
-      } catch {
-        setError(failure);
+      } catch (caught) {
+        setError(describeRequestError(caught) || failure);
       } finally {
         setBusy(false);
       }
@@ -96,7 +98,7 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
 
   const decide = useCallback((allow: boolean) => (sessionId ? act(() => decideDisplayRequest(sessionId, allow), "We couldn't answer that screen.") : Promise.resolve()), [sessionId, act]);
   const connect = useCallback((screenId: string) => (sessionId ? act(() => connectDisplayScreenRequest(sessionId, screenId), "We couldn't connect that screen. Make sure it is switched on and open.") : Promise.resolve()), [sessionId, act]);
-  const remember = useCallback((name: string) => (sessionId ? act(() => rememberDisplayRequest(sessionId, name), "Only an owner or manager can remember a screen.") : Promise.resolve()), [sessionId, act]);
+  const remember = useCallback((name: string) => (sessionId ? act(() => rememberDisplayRequest(sessionId, name), "We couldn't remember this screen.") : Promise.resolve()), [sessionId, act]);
   const forget = useCallback((screenId: string) => act(() => forgetDisplayScreenRequest(screenId), "We couldn't remove that screen."), [act]);
 
   const stop = useCallback(async () => {

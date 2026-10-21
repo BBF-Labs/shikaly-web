@@ -97,7 +97,6 @@ export function TenderDialog({
   const { currency, exponent, format: formatPrice, formatAmount } = useBusinessCurrency();
   const referenceId = useId();
   const walletId = useId();
-  const amountId = useId();
   const bodyRef = useRef<HTMLDivElement>(null);
 
   const [mode, setMode] = useState<"single" | "split">("single");
@@ -683,20 +682,6 @@ export function TenderDialog({
                       </div>
                     </dl>
                   </>
-                )}
-
-                {!linkMode && mode === "single" && method !== "cash" && (
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor={amountId} className="text-sm font-semibold">
-                      Amount to charge
-                    </label>
-                    <Input
-                      id={amountId}
-                      readOnly
-                      value={formatPrice(totalMinor)}
-                      className="h-12 rounded-[12px] bg-sand/50 font-display text-lg font-extrabold tabular-nums dark:bg-muted/30"
-                    />
-                  </div>
                 )}
 
                 {!linkMode && method === "momo" && (
