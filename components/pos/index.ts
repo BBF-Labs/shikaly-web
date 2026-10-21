@@ -68,3 +68,4 @@ export { TenderDialog } from "./tender-dialog";
 export type { TenderDialogProps } from "./tender-dialog";
 export { StuckPaymentsList, useStuckPayments } from "./stuck-payments-list";
 export { ManualClaimDialog } from "./manual-claim-dialog";
+export { AwaitingPaymentsTray } from "./awaiting-payments-tray";

@@ -22,6 +22,7 @@ import {
   DisplayControlBar,
   CustomerScreenDialog,
   ManagerPinDialog,
+  AwaitingPaymentsTray,
   ManualClaimDialog,
   PendingPaymentDialog,
   StuckPaymentsList,
@@ -352,7 +353,6 @@ function PosSellScreen() {
   const [providerWallet, setProviderWallet] = useState<string | null>(null);
   const [holdError, setHoldError] = useState<string | null>(null);
   const [showEndShiftConfirm, setShowEndShiftConfirm] = useState(false);
-  const [cancelLinkConfirm, setCancelLinkConfirm] = useState(false);
 
   // Checkout, receipts, offline queue.
   const [completed, setCompleted] = useState<ICompletedSale | null>(null);
@@ -1610,11 +1610,15 @@ function PosSellScreen() {
               setTenderOpen(false);
               return;
             }
-            setCancelLinkConfirm(true);
+            toast.info("Sale kept waiting for payment. It finishes when the customer pays.");
+            setTenderOpen(false);
+            setLinkSession(null);
+            dispatch({ type: "clear" });
           }}
           onConfirm={handleConfirmPayment}
           onSendLinks={handleSendLinks}
           screenAvailable={tillDisplay.connected}
+          screenShowing={!!linkSession?.viaScreen && !screenQrHidden}
           sentLinks={(linkSession?.links ?? []).map((link, index) => ({
             amountMinor: link.amountMinor,
             sentTo: link.textedTo,
@@ -1710,23 +1714,9 @@ function PosSellScreen() {
         error={approvalError}
       />
 
-      <ManualClaimDialog orderId={screenOrderId} currency={displayCurrency ?? "GHS"} enabled={screenOrderId !== null} />
+      <AwaitingPaymentsTray shiftId={policy.shiftsEnabled ? shift.data?.id : null} />
 
-      <ConfirmDialog
-        open={cancelLinkConfirm}
-        onOpenChange={setCancelLinkConfirm}
-        title="Cancel this sale?"
-        description="Checkout links already sent will stop working."
-        confirmLabel="Cancel sale"
-        cancelLabel="Keep waiting"
-        variant="destructive"
-        isPending={cancelLink.isPending}
-        pendingLabel="Cancelling…"
-        onConfirm={() => {
-          handleCancelLink();
-          setCancelLinkConfirm(false);
-        }}
-      />
+      <ManualClaimDialog orderId={screenOrderId} currency={displayCurrency ?? "GHS"} enabled={screenOrderId !== null} />
 
       <ConfirmDialog
         open={showEndShiftConfirm}

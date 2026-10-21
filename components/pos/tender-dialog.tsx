@@ -63,6 +63,7 @@ export interface TenderDialogProps {
   onSendLinks?: (legs: ICheckoutLinkLeg[], payments: IPosPayment[], opts: { split: boolean }) => Promise<boolean>;
   sentLinks?: ISentCheckoutLink[];
   screenAvailable?: boolean;
+  screenShowing?: boolean;
   onVerifyLinks?: () => void;
   verifyingLinks?: boolean;
 }
@@ -86,6 +87,7 @@ export function TenderDialog({
   onCancel,
   onConfirm,
   onSendLinks,
+  screenShowing,
   sentLinks = [],
   screenAvailable = false,
   onVerifyLinks,
@@ -801,7 +803,7 @@ export function TenderDialog({
                 </div>
                 <ul className="flex flex-col gap-2 text-sm text-stone">
                   <li>1. Choose how to reach the customer on the left.</li>
-                  <li>2. Press Send checkout link.</li>
+                  <li>2. Press the button below.</li>
                   <li>3. Keep this till open. It completes by itself once they pay.</li>
                 </ul>
               </div>
@@ -893,13 +895,13 @@ export function TenderDialog({
                     },
                   ], [], { split: false })
                 }
-                disabled={pending || !linkValid}
+                disabled={pending || !linkValid || (linkChannel === "screen" && !!screenShowing)}
                 pending={pending}
                 size="lg"
                 variant="accent"
                 className="h-16 rounded-[14px] text-lg font-bold w-full"
               >
-                Send checkout link
+                {linkChannel === "screen" ? (screenShowing ? "Showing on customer screen" : "Show on customer screen") : "Send checkout link"}
               </Button>
             ) : mode === "single" ? (
               <Button
