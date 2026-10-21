@@ -4,6 +4,7 @@ import Pusher from "pusher-js";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { IDisplayPairResult, IDisplaySnapshot, IDisplayState, IFeedbackSubmission } from "@/interface";
+import { listenDisplaySync } from "@/lib";
 import { getDisplayStateRequest, pairDisplayRequest, standbyDisplayRequest, submitFeedbackRequest } from "@/services/display.service";
 import { CONFIG } from "@/utils/config";
 
@@ -87,7 +88,16 @@ export function useCustomerDisplay() {
     setToken(null);
     setChannel(null);
     setState({ phase: "idle" });
+    if (window.name === "shikaly-customer-screen") window.close();
   }, []);
+
+  useEffect(() => {
+    if (!token) return;
+    return listenDisplaySync((message) => {
+      if (message.type === "state") setState(message.state);
+      else lose();
+    });
+  }, [token, lose]);
 
   useEffect(() => {
     setToken(read(TOKEN_KEY));

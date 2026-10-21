@@ -21,6 +21,8 @@ export interface IDisplayState {
   pay_url?: string | null;
   message?: string | null;
   order_id?: string | null;
+  handover?: boolean;
+  pay_path?: string | null;
 }
 
 export interface IDisplaySnapshot {

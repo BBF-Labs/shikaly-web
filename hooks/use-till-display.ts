@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { describeRequestError } from "@/lib";
+import { describeRequestError, postDisplaySync } from "@/lib";
 
 import type { IDisplayPairing, IDisplayScreen, IDisplayState, IDisplayStatus } from "@/interface";
 import {
@@ -67,6 +67,7 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
         })
         .catch(() => {
           if (cancelled) return;
+          postDisplaySync({ type: "close" });
           setPairing(null);
           setStatus(null);
         });
@@ -109,6 +110,7 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
     } catch {
       // The screen disappears from the till either way.
     } finally {
+      postDisplaySync({ type: "close" });
       setPairing(null);
       setStatus(null);
       startedFor.current = null;
@@ -124,6 +126,9 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
 
   const paired = !!status?.paired;
   const serialized = JSON.stringify(state);
+  useEffect(() => {
+    if (paired) postDisplaySync({ type: "state", state: JSON.parse(serialized) as IDisplayState });
+  }, [paired, serialized]);
   useEffect(() => {
     if (!sessionId || !paired || serialized === lastSent.current) return;
     const timer = window.setTimeout(() => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { ShoppingBasket } from "lucide-react";
+import { Banknote, CreditCard, QrCode as QrIcon, ShoppingBasket } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { PaymentSuccess } from "@/components/pay/payment-success";
@@ -127,10 +127,45 @@ export function CustomerDisplayView({ storeName, state, taxInclusive = true, fee
             </div>
           ))}
         </dl>
-        {state.phase === "paying" && state.pay_url && (
+        {state.phase === "paying" && state.pay_url && !state.handover && (
           <div className="flex flex-col items-center gap-3 text-center">
             <QrCode value={state.pay_url} label="Scan to pay" size={240} />
             <p className="text-lg font-bold">Scan to pay with card or mobile money</p>
+          </div>
+        )}
+        {state.phase === "paying" && state.pay_url && state.handover && (
+          <div className="flex flex-col gap-3" aria-label="How would you like to pay?">
+            <p className="text-xl font-extrabold">How would you like to pay?</p>
+            <div className="flex items-center gap-4 rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+              <QrCode value={state.pay_url} label="Scan to pay" size={120} />
+              <div className="min-w-0">
+                <p className="flex items-center gap-2 text-lg font-bold">
+                  <QrIcon className="size-5 text-ember" aria-hidden="true" />
+                  Scan with your phone
+                </p>
+                <p className="text-sm text-stone">Pay by card or mobile money on your own phone.</p>
+              </div>
+            </div>
+            {state.pay_path && (
+              <button
+                type="button"
+                onClick={() => window.location.assign(`${state.pay_path}?return=%2Fdisplay`)}
+                className="flex items-center gap-4 rounded-[12px] border-[1.5px] border-ink bg-forest p-4 text-left text-white shadow-[3px_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 motion-reduce:transition-none"
+              >
+                <CreditCard className="size-8 shrink-0" aria-hidden="true" />
+                <span>
+                  <span className="block text-lg font-bold">Pay on this screen</span>
+                  <span className="block text-sm text-white/80">Card or mobile money, right here.</span>
+                </span>
+              </button>
+            )}
+            <div className="flex items-center gap-4 rounded-[12px] border-[1.5px] border-dashed border-border p-4">
+              <Banknote className="size-8 shrink-0 text-stone" aria-hidden="true" />
+              <span>
+                <span className="block text-lg font-bold">Pay at the counter</span>
+                <span className="block text-sm text-stone">Tell the cashier. Cash is fine.</span>
+              </span>
+            </div>
           </div>
         )}
         {state.phase === "paying" && !state.pay_url && <p className="text-center text-lg font-semibold">Please pay at the till.</p>}

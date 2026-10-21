@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff, MonitorSmartphone, QrCode } from "lucide-react";
+import { Eye, EyeOff, HandCoins, MonitorSmartphone, QrCode } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -8,19 +8,23 @@ export interface DisplayControlBarProps {
   online: boolean;
   qrActive: boolean;
   qrHidden: boolean;
+  handover: boolean;
   canShowQr: boolean;
   blockedReason: string | null;
   busy: boolean;
   onShowQr: () => void;
+  onHandover: () => void;
   onHideQr: () => void;
   onShowQrAgain: () => void;
 }
 
-export function DisplayControlBar({ online, qrActive, qrHidden, canShowQr, blockedReason, busy, onShowQr, onHideQr, onShowQrAgain }: DisplayControlBarProps) {
+export function DisplayControlBar({ online, qrActive, qrHidden, handover, canShowQr, blockedReason, busy, onShowQr, onHandover, onHideQr, onShowQrAgain }: DisplayControlBarProps) {
   const status = !online
     ? "Customer screen is not responding"
     : qrActive && !qrHidden
-      ? "The customer screen is showing the payment QR"
+      ? handover
+        ? "The customer is choosing how to pay on their screen"
+        : "The customer screen is showing the payment QR"
       : qrActive
         ? "The customer screen is asking them to pay at the till"
         : "The customer screen is showing this sale";
@@ -38,10 +42,16 @@ export function DisplayControlBar({ online, qrActive, qrHidden, canShowQr, block
             Show payment QR
           </Button>
         )}
+        {!qrActive && (
+          <Button type="button" variant="outline" size="sm" disabled={!canShowQr || busy} title={blockedReason ?? undefined} onClick={onHandover} className="h-9 rounded-[10px]">
+            <HandCoins className="size-4" aria-hidden="true" />
+            Let customer choose
+          </Button>
+        )}
         {qrActive && !qrHidden && (
           <Button type="button" variant="outline" size="sm" onClick={onHideQr} className="h-9 rounded-[10px]">
             <EyeOff className="size-4" aria-hidden="true" />
-            Hide QR
+            {handover ? "Take back" : "Hide QR"}
           </Button>
         )}
         {qrActive && qrHidden && (
