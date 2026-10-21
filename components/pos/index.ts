@@ -7,6 +7,7 @@ export type { CartHoldDialogProps } from "./cart-hold-dialog";
 export { CartMobileBar } from "./cart-mobile-bar";
 export type { CartMobileBarProps } from "./cart-mobile-bar";
 export { CartPanel } from "./cart-panel";
+export { CustomerScreenDialog } from "./customer-screen-dialog";
 export { CheckoutLinkDialog } from "./checkout-link-dialog";
 export type { CartPanelProps } from "./cart-panel";
 export { CashCountForm } from "./cash-count-form";

@@ -213,7 +213,18 @@ export const PUBLIC_DOCUMENT_ENDPOINTS = {
   show: (id: string) => `/v1/public/documents/${encodeURIComponent(id)}`,
 } as const;
 
+export const DISPLAY_ENDPOINTS = {
+  base: "/v1/display/",
+  pair: "/v1/display/pair",
+  state: "/v1/display/state",
+  start: "/v1/pos/display/pairing",
+  status: (session: string) => `/v1/pos/display/${encodeURIComponent(session)}/status`,
+  push: (session: string) => `/v1/pos/display/${encodeURIComponent(session)}/state`,
+  end: (session: string) => `/v1/pos/display/${encodeURIComponent(session)}`,
+} as const;
+
 export const UNAUTHENTICATED_ENDPOINTS: string[] = [
+  DISPLAY_ENDPOINTS.base,
   PAY_ENDPOINTS.base,
   PUBLIC_DOCUMENT_ENDPOINTS.base,
   AUTH_ENDPOINTS.login,

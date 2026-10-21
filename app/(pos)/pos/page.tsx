@@ -18,6 +18,7 @@ import {
   CartMobileBar,
   CartPanel,
   CheckoutLinkDialog,
+  CustomerScreenDialog,
   ManagerPinDialog,
   PendingPaymentDialog,
   PrinterAlert,
@@ -69,6 +70,7 @@ import { useCurrentShiftQuery } from "@/hooks/use-shifts";
 import { useClaimDeviceMutation } from "@/hooks/use-devices";
 import { usePairedDevice } from "@/hooks/use-paired-device";
 import { usePendingPaymentActions } from "@/hooks/use-pending-payment-actions";
+import { useTillDisplay } from "@/hooks/use-till-display";
 import { useQueries } from "@tanstack/react-query";
 import { getPayLinkStatusRequest } from "@/services/pay.service";
 import { getOrderRequest } from "@/services/pos-sell.service";
@@ -79,6 +81,7 @@ import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type {
   IManagerApproval,
   IPosApprovalStamp,
+  IDisplayState,
   IPosCheckoutRequest,
   IPosHeldCart,
   IPosPayment,
@@ -106,6 +109,7 @@ import {
   describePosError,
   isIntegratedNotReady,
   isPendingPaymentOpen,
+  lineTotal,
   queryKeys,
   orderIdOf,
   PAYOUTS,
@@ -385,6 +389,26 @@ function PosSellScreen() {
   });
   const linkStates = linkStatuses.map((query) => query.data?.status ?? "open");
   const allLinksPaid = linkStates.length > 0 && linkStates.every((status) => status === "paid");
+  const { currency: displayCurrency } = useBusinessCurrency();
+  const [customerScreenOpen, setCustomerScreenOpen] = useState(false);
+  const displayState = useMemo<IDisplayState>(() => {
+    const lines = cart.lines.map((line) => ({ name: line.product.name, quantity: line.quantity, total_minor: lineTotal(line) }));
+    const snapshot = {
+      currency: displayCurrency ?? undefined,
+      lines,
+      totals: { subtotal_minor: totals.grossMinor, discount_minor: totals.discountMinor, tax_minor: totals.taxMinor, total_minor: totals.totalMinor },
+    };
+    if (completed) return { phase: "paid", currency: displayCurrency ?? undefined, totals: { total_minor: completed.sale.total_minor } };
+    if (linkSession) return { phase: "paying", ...snapshot, pay_url: linkSession.links[0]?.url ?? null };
+    if (tenderOpen) return { phase: "paying", ...snapshot, pay_url: null };
+    if (lines.length > 0) return { phase: "cart", ...snapshot };
+    return { phase: "idle" };
+  }, [cart.lines, totals, completed, linkSession, tenderOpen, displayCurrency]);
+  const tillDisplay = useTillDisplay(
+    pairedDevice?.device_id ?? (typeof window === "undefined" ? "" : getOrCreateBrowserTerminalId()),
+    pairedDevice?.branch_id ?? branch?.id ?? null,
+    displayState,
+  );
   const approval = useManagerApprovalMutation();
   const sendReceipt = useSendReceiptMutation();
   const receiptChannels = useReceiptChannelsQuery();
@@ -1295,6 +1319,8 @@ function PosSellScreen() {
             unreadNotificationsCount={notificationFeed.unreadCount}
             onNotificationClick={notificationFeed.markRead}
             onMarkAllNotificationsRead={notificationFeed.markAllRead}
+            onOpenCustomerScreen={() => setCustomerScreenOpen(true)}
+            customerScreenOn={tillDisplay.connected}
             onOpenHeld={() => {
               setMobileCartOpen(false);
               setHeldOpen(true);
@@ -1491,6 +1517,19 @@ function PosSellScreen() {
           onClose={() => setLinkSession(null)}
         />
       )}
+
+      <CustomerScreenDialog
+        open={customerScreenOpen}
+        pairing={tillDisplay.pairing}
+        paired={tillDisplay.paired}
+        online={tillDisplay.online}
+        busy={tillDisplay.busy}
+        error={tillDisplay.error}
+        displayUrl={typeof window === "undefined" ? "/display" : `${window.location.origin}/display`}
+        onStart={() => void tillDisplay.start()}
+        onStop={() => void tillDisplay.stop()}
+        onClose={() => setCustomerScreenOpen(false)}
+      />
 
       <PendingPaymentDialog
         state={pendingPayments.state}

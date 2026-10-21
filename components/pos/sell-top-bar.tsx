@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Clock3, CloudOff, CloudUpload, LoaderCircle, LogOut, PauseCircle, RotateCcw, Store, Wifi } from "lucide-react";
+import { ArrowLeft, Clock3, CloudOff, CloudUpload, LoaderCircle, LogOut, MonitorSmartphone, PauseCircle, RotateCcw, Store, Wifi } from "lucide-react";
 import Link from "next/link";
 
 import { NotificationsPopover } from "@/components/dashboard";
@@ -31,6 +31,8 @@ export interface SellTopBarProps {
   onMarkAllNotificationsRead: () => void;
   onOpenHeld: () => void;
   onOpenRefund: () => void;
+  onOpenCustomerScreen?: () => void;
+  customerScreenOn?: boolean;
   onEndShift?: () => void;
 }
 
@@ -56,6 +58,8 @@ export function SellTopBar({
   onMarkAllNotificationsRead,
   onOpenHeld,
   onOpenRefund,
+  onOpenCustomerScreen,
+  customerScreenOn = false,
   onEndShift,
 }: SellTopBarProps) {
   return (
@@ -160,6 +164,19 @@ export function SellTopBar({
             {heldCount}
           </span>
         </Button>
+        {onOpenCustomerScreen && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="default"
+            onClick={onOpenCustomerScreen}
+            className="h-11 rounded-[12px] bg-forest-raised text-white hover:bg-white/15 hover:text-white font-semibold text-sm"
+            icon={<MonitorSmartphone className={customerScreenOn ? "size-4 text-mint" : "size-4"} aria-hidden="true" />}
+            title="Customer screen"
+          >
+            <span className="hidden sm:inline">Customer screen</span>
+          </Button>
+        )}
         <Button
           type="button"
           variant="ghost"

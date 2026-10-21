@@ -1,0 +1,95 @@
+"use client";
+
+import { ShoppingBasket } from "lucide-react";
+
+import { PaymentSuccess } from "@/components/pay/payment-success";
+import type { IDisplayState } from "@/interface";
+import { formatMoney } from "@/lib";
+
+import { QrCode } from "./qr-code";
+
+export interface CustomerDisplayViewProps {
+  storeName: string;
+  state: IDisplayState;
+}
+
+function Header({ storeName }: { storeName: string }) {
+  const initial = (storeName.trim()[0] ?? "S").toUpperCase();
+  return (
+    <header className="flex items-center gap-3">
+      <span className="grid size-12 shrink-0 place-items-center rounded-[12px] border-[1.5px] border-ink bg-white font-display text-xl font-extrabold shadow-[3px_3px_0_var(--ink)]">{initial}</span>
+      <p className="min-w-0 truncate text-xl font-extrabold">{storeName}</p>
+    </header>
+  );
+}
+
+export function CustomerDisplayView({ storeName, state }: CustomerDisplayViewProps) {
+  const currency = state.currency ?? "GHS";
+  const lines = state.lines ?? [];
+  const total = state.totals?.total_minor ?? 0;
+  const money = (minor: number) => formatMoney(minor, currency);
+
+  if (state.phase === "idle") {
+    return (
+      <div className="flex min-h-dvh flex-col gap-8 p-8 sm:p-12">
+        <Header storeName={storeName} />
+        <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
+          <span className="grid size-24 place-items-center rounded-full border-[1.5px] border-ink bg-white shadow-[3px_3px_0_var(--ink)]">
+            <ShoppingBasket className="size-12 text-ember" aria-hidden="true" />
+          </span>
+          <h1 className="text-balance text-4xl font-extrabold tracking-tight sm:text-6xl">Welcome to {storeName}</h1>
+          <p className="text-lg text-stone">Your items will show here as they are scanned.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (state.phase === "paid") {
+    return (
+      <div className="flex min-h-dvh flex-col gap-8 p-8 sm:p-12">
+        <Header storeName={storeName} />
+        <div className="flex flex-1 items-center justify-center">
+          <PaymentSuccess title="Thank you!" message={state.message ?? `Your payment of ${money(total)} is complete.`} />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+      <section className="flex min-w-0 flex-col gap-6 p-8 sm:p-12" aria-label="Your items">
+        <Header storeName={storeName} />
+        <ul className="flex flex-1 flex-col gap-2.5 overflow-y-auto">
+          {lines.map((line, index) => (
+            <li key={`${line.name}-${index}`} className="flex items-center justify-between gap-4 rounded-[12px] border-[1.5px] border-border bg-white px-4 py-3.5 text-lg dark:bg-card">
+              <span className="min-w-0 flex-1 truncate">
+                <span className="font-bold tabular-nums">{line.quantity}×</span> {line.name}
+              </span>
+              <span className="shrink-0 font-bold tabular-nums">{money(line.total_minor)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="flex min-w-0 flex-col justify-center gap-6 border-t-[1.5px] border-border bg-sand/60 p-8 sm:p-12 lg:border-t-0 lg:border-l-[1.5px] dark:bg-muted/20" aria-label="Total">
+        <div className="min-w-0 rounded-[12px] border-[1.5px] border-ink bg-charcoal px-6 py-6 text-white shadow-[3px_3px_0_var(--ink)]">
+          <p className="text-base text-white/70">{state.phase === "paying" ? "Amount to pay" : "Total"}</p>
+          <p className="mt-1 block min-w-0 max-w-full truncate font-display text-6xl font-extrabold tracking-tight tabular-nums">{money(total)}</p>
+        </div>
+        {(state.totals?.discount_minor ?? 0) > 0 && (
+          <p className="flex justify-between text-lg">
+            <span className="text-stone">Discount</span>
+            <span className="font-semibold tabular-nums">-{money(state.totals?.discount_minor ?? 0)}</span>
+          </p>
+        )}
+        {state.phase === "paying" && state.pay_url && (
+          <div className="flex flex-col items-center gap-3 text-center">
+            <QrCode value={state.pay_url} label="Scan to pay" size={240} />
+            <p className="text-lg font-bold">Scan to pay with card or mobile money</p>
+          </div>
+        )}
+        {state.phase === "paying" && !state.pay_url && <p className="text-center text-lg font-semibold">Please pay at the till.</p>}
+      </section>
+    </div>
+  );
+}
