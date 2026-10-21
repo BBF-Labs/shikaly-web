@@ -312,6 +312,7 @@ export type TPosCheckoutResult =
   | { kind: "link"; order: IPosSale };
 
 export interface IPosPaymentLink {
+  amount_minor: number;
   url: string;
   token: string;
   expires_at: string;

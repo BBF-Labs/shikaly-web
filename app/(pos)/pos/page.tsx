@@ -34,6 +34,7 @@ import {
   SellTopBar,
   TenderDialog,
   type ICartDiscountTarget,
+  type ICheckoutLinkLeg,
   type IManagerPinRequest,
   type IRefundSubmission,
 } from "@/components/pos";
@@ -67,8 +68,9 @@ import {
 import { useCurrentShiftQuery } from "@/hooks/use-shifts";
 import { useClaimDeviceMutation } from "@/hooks/use-devices";
 import { usePairedDevice } from "@/hooks/use-paired-device";
-import { usePayLinkStatusQuery } from "@/hooks/use-pay";
 import { usePendingPaymentActions } from "@/hooks/use-pending-payment-actions";
+import { useQueries } from "@tanstack/react-query";
+import { getPayLinkStatusRequest } from "@/services/pay.service";
 import { getOrderRequest } from "@/services/pos-sell.service";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useSetStaffPinMutation, useStaffListQuery } from "@/hooks/use-staff";
@@ -104,6 +106,7 @@ import {
   describePosError,
   isIntegratedNotReady,
   isPendingPaymentOpen,
+  queryKeys,
   orderIdOf,
   PAYOUTS,
   createOfflineEntry,
@@ -371,11 +374,17 @@ function PosSellScreen() {
   const cancelLink = useCancelPaymentMutation();
   const [linkSession, setLinkSession] = useState<{
     order: IPosSale;
-    url: string;
-    token: string;
-    textedTo: string | null;
+    links: { url: string; token: string; textedTo: string; amountMinor: number }[];
   } | null>(null);
-  const linkStatus = usePayLinkStatusQuery(linkSession?.token ?? "", !!linkSession);
+  const linkStatuses = useQueries({
+    queries: (linkSession?.links ?? []).map((link) => ({
+      queryKey: queryKeys.pay.status(link.token),
+      queryFn: () => getPayLinkStatusRequest(link.token),
+      refetchInterval: 3000,
+    })),
+  });
+  const linkStates = linkStatuses.map((query) => query.data?.status ?? "open");
+  const allLinksPaid = linkStates.length > 0 && linkStates.every((status) => status === "paid");
   const approval = useManagerApprovalMutation();
   const sendReceipt = useSendReceiptMutation();
   const receiptChannels = useReceiptChannelsQuery();
@@ -657,10 +666,11 @@ function PosSellScreen() {
   };
 
   useEffect(() => {
-    if (!linkSession || linkStatus.data?.status !== "paid") return;
+    if (!linkSession || !allLinksPaid) return;
     let active = true;
     void getOrderRequest(orderIdOf(linkSession.order)).then((sale) => {
-      if (!active) return;
+      if (!active || sale.status !== "completed") return;
+      setTenderOpen(false);
       setLinkSession(null);
       finishSale(sale, false);
     });
@@ -669,14 +679,78 @@ function PosSellScreen() {
     };
     // finishSale is recreated every render; the link settling is the only trigger.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [linkSession, linkStatus.data?.status]);
+  }, [linkSession, allLinksPaid]);
 
   const handleCancelLink = () => {
     if (!linkSession) return;
-    cancelLink.mutate(orderIdOf(linkSession.order), { onSettled: () => setLinkSession(null) });
+    cancelLink.mutate(orderIdOf(linkSession.order), {
+      onSettled: () => {
+        setTenderOpen(false);
+        setLinkSession(null);
+      },
+    });
   };
 
-  const handleConfirmPayment = (payment: IPosPayment | IPosPayment[], opts?: { payByLink?: boolean; target?: { channel: "sms" | "email"; value: string } }) => {
+  const [verifyingLinks, setVerifyingLinks] = useState(false);
+  const handleVerifyLinks = async () => {
+    if (!linkSession) return;
+    setVerifyingLinks(true);
+    try {
+      await Promise.all(linkStatuses.map((query) => query.refetch()));
+      const sale = await getOrderRequest(orderIdOf(linkSession.order));
+      if (sale.status === "completed") {
+        setTenderOpen(false);
+        setLinkSession(null);
+        finishSale(sale, false);
+      } else {
+        setTenderError("Not everything is paid yet. Check again once the customers have paid.");
+      }
+    } catch {
+      setTenderError("We couldn't check the payments. Try again.");
+    } finally {
+      setVerifyingLinks(false);
+    }
+  };
+
+  const handleSendLinks = (legs: ICheckoutLinkLeg[], payments: IPosPayment[], opts: { split: boolean }): Promise<boolean> => {
+    if (linkSession) {
+      return Promise.all(
+        legs.map((leg, index) =>
+          issueLink.mutateAsync({
+            orderId: orderIdOf(linkSession.order),
+            sendSmsTo: leg.channel === "sms" ? leg.value : null,
+            sendEmailTo: leg.channel === "email" ? leg.value : null,
+            amountMinor: leg.amount_minor,
+            idempotencyKey: `${orderIdOf(linkSession.order)}-link-${linkSession.links.length + index}`,
+          }),
+        ),
+      )
+        .then((links) => {
+          setLinkSession((current) =>
+            current
+              ? {
+                  ...current,
+                  links: [
+                    ...current.links,
+                    ...links.map((link, index) => ({ url: link.url, token: link.token, textedTo: legs[index].value, amountMinor: link.amount_minor })),
+                  ],
+                }
+              : current,
+          );
+          setTenderError(null);
+          return true;
+        })
+        .catch((error) => {
+          setTenderError(describePosError(error));
+          return false;
+        });
+    }
+    return new Promise<boolean>((resolve) => {
+      handleConfirmPayment(payments, { payByLink: true, legs, split: opts.split, done: resolve });
+    });
+  };
+
+  const handleConfirmPayment = (payment: IPosPayment | IPosPayment[], opts?: { payByLink?: boolean; legs?: ICheckoutLinkLeg[]; split?: boolean; done?: (sent: boolean) => void }) => {
     const payByLink = opts?.payByLink === true;
     const paymentList = Array.isArray(payment) ? payment : [payment];
     const effectiveDeviceId =
@@ -722,21 +796,35 @@ function PosSellScreen() {
             return;
           }
           if (result.kind === "link") {
-            issueLink.mutate(
-              {
-                orderId: orderIdOf(result.order),
-                sendSmsTo: opts?.target?.channel === "sms" ? opts.target.value : null,
-                sendEmailTo: opts?.target?.channel === "email" ? opts.target.value : null,
-                idempotencyKey: `${idempotencyKey}-link`,
-              },
-              {
-                onSuccess: (link) => {
-                  setTenderOpen(false);
-                  setLinkSession({ order: result.order, url: link.url, token: link.token, textedTo: opts?.target?.value ?? null });
-                },
-                onError: (error) => setTenderError(describePosError(error)),
-              },
-            );
+            const legs = opts?.legs ?? [];
+            void Promise.all(
+              legs.map((leg, index) =>
+                issueLink.mutateAsync({
+                  orderId: orderIdOf(result.order),
+                  sendSmsTo: leg.channel === "sms" ? leg.value : null,
+                  sendEmailTo: leg.channel === "email" ? leg.value : null,
+                  amountMinor: leg.amount_minor,
+                  idempotencyKey: `${idempotencyKey}-link-${index}`,
+                }),
+              ),
+            )
+              .then((links) => {
+                if (!opts?.split) setTenderOpen(false);
+                opts?.done?.(true);
+                setLinkSession({
+                  order: result.order,
+                  links: links.map((link, index) => ({
+                    url: link.url,
+                    token: link.token,
+                    textedTo: legs[index].value,
+                    amountMinor: link.amount_minor,
+                  })),
+                });
+              })
+              .catch((error) => {
+                setTenderError(describePosError(error));
+                opts?.done?.(false);
+              });
             return;
           }
           setProviderWallet(
@@ -747,6 +835,7 @@ function PosSellScreen() {
           pendingPayments.begin(result.order, result.payment);
         },
         onError: (error) => {
+          opts?.done?.(false);
           if (getErrorStatus(error) === undefined) {
             if (!queueable) {
               setTenderError(
@@ -1370,18 +1459,33 @@ function PosSellScreen() {
               ? { canManagePayouts: !!role && PAYOUTS.ROLES.includes(role) }
               : null
           }
-          onCancel={() => setTenderOpen(false)}
+          onCancel={() => {
+            if (!linkSession) {
+              setTenderOpen(false);
+              return;
+            }
+            if (window.confirm("Cancel this sale? Checkout links already sent will stop working.")) handleCancelLink();
+          }}
           onConfirm={handleConfirmPayment}
-          onCheckoutLink={(target, legs) => handleConfirmPayment(legs, { payByLink: true, target })}
+          onSendLinks={handleSendLinks}
+          sentLinks={(linkSession?.links ?? []).map((link, index) => ({
+            amountMinor: link.amountMinor,
+            sentTo: link.textedTo,
+            status: linkStates[index] ?? "open",
+          }))}
+          onVerifyLinks={() => void handleVerifyLinks()}
+          verifyingLinks={verifyingLinks}
         />
       )}
 
-      {linkSession && (
+      {linkSession && !tenderOpen && (
         <CheckoutLinkDialog
-          url={linkSession.url}
-          amountLabel={formatPrice(linkSession.order.total_minor)}
-          textedTo={linkSession.textedTo}
-          status={linkStatus.data?.status ?? "open"}
+          links={linkSession.links.map((link, index) => ({
+            url: link.url,
+            amountLabel: formatPrice(link.amountMinor),
+            sentTo: link.textedTo,
+            status: linkStates[index] ?? "open",
+          }))}
           cancelling={cancelLink.isPending}
           onCancel={handleCancelLink}
           onClose={() => setLinkSession(null)}

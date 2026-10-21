@@ -36,6 +36,18 @@ const MOMO_NETWORKS: readonly { value: TMomoNetwork; label: string }[] = MOMO_NE
 
 const MIN_MOMO_REFERENCE_LENGTH = 4;
 
+export interface ISentCheckoutLink {
+  amountMinor: number;
+  sentTo: string;
+  status: string;
+}
+
+export interface ICheckoutLinkLeg {
+  amount_minor: number | null;
+  channel: "sms" | "email";
+  value: string;
+}
+
 export interface TenderDialogProps {
   open: boolean;
   totalMinor: number;
@@ -47,7 +59,10 @@ export interface TenderDialogProps {
   readinessHint: { canManagePayouts: boolean } | null;
   onCancel: () => void;
   onConfirm: (payment: IPosPayment | IPosPayment[]) => void;
-  onCheckoutLink?: (target: { channel: "sms" | "email"; value: string }, payments: IPosPayment[]) => void;
+  onSendLinks?: (legs: ICheckoutLinkLeg[], payments: IPosPayment[], opts: { split: boolean }) => Promise<boolean>;
+  sentLinks?: ISentCheckoutLink[];
+  onVerifyLinks?: () => void;
+  verifyingLinks?: boolean;
 }
 
 const METHODS: { value: TPosPaymentMethod; label: string; icon: React.ReactNode }[] = [
@@ -68,7 +83,10 @@ export function TenderDialog({
   readinessHint,
   onCancel,
   onConfirm,
-  onCheckoutLink,
+  onSendLinks,
+  sentLinks = [],
+  onVerifyLinks,
+  verifyingLinks = false,
 }: TenderDialogProps) {
   const linkPhoneId = useId();
   const [linkValue, setLinkValue] = useState("");
@@ -104,7 +122,10 @@ export function TenderDialog({
     if (!providerEnabled && isProviderMethod(method)) setMethod("cash");
   }, [providerEnabled, method]);
 
-  const splitTotals = calculateSplitTenderTotals(splitPayments, totalMinor);
+  const splitTotals = calculateSplitTenderTotals(
+    [...splitPayments, ...sentLinks.map((link): IPosPayment => ({ method: "card", amount_minor: link.amountMinor }))],
+    totalMinor,
+  );
   const activeRemainingMinor = mode === "split" ? splitTotals.remainingMinor : totalMinor;
 
   const currentTenderedMinor = parseAmountToMinor(tenderedInput, exponent);
@@ -129,10 +150,15 @@ export function TenderDialog({
             : false);
   const linkValid =
     linkChannel === "sms" ? isValidWalletNumber(linkValue) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(linkValue.trim());
+  useEffect(() => {
+    if (sentLinks.length > 0) setLinkMode(true);
+  }, [sentLinks.length]);
+
   const providerAlreadyAdded = hasProviderTender(splitPayments);
 
   const canAddSplitTender =
     !pending &&
+    !(mode === "split" && method !== "cash" && currentTenderedMinor > activeRemainingMinor) &&
     activeRemainingMinor > 0 &&
     (method === "cash"
       ? (currentTenderedMinor > 0 || activeRemainingMinor > 0)
@@ -223,8 +249,26 @@ export function TenderDialog({
   };
 
   const confirmSplit = () => {
-    if (splitTotals.isFullyPaid && splitPayments.length > 0) {
+    if (splitTotals.isFullyPaid && splitPayments.length > 0 && sentLinks.length === 0) {
       onConfirm(splitPayments);
+    }
+  };
+
+  const linkAmountMinor = currentTenderedMinor > 0 ? currentTenderedMinor : activeRemainingMinor;
+  const exactOnly = mode === "split" && (linkMode || method !== "cash");
+  const overAmount = exactOnly && currentTenderedMinor > activeRemainingMinor;
+  const linkLocked = mode === "split" && sentLinks.length > 0;
+
+  const handleSendSplitLink = async () => {
+    if (!onSendLinks || !linkValid || overAmount || linkAmountMinor <= 0) return;
+    const sent = await onSendLinks(
+      [{ amount_minor: linkAmountMinor, channel: linkChannel, value: linkChannel === "sms" ? normalizeWalletNumber(linkValue) : linkValue.trim() }],
+      splitPayments,
+      { split: true },
+    );
+    if (sent) {
+      setTenderedInput("");
+      setLinkValue("");
     }
   };
 
@@ -383,7 +427,7 @@ export function TenderDialog({
               </div>
             )}
 
-            {mode === "split" && splitPayments.length > 0 && (
+            {mode === "split" && splitPayments.length + sentLinks.length > 0 && (
               <div className="flex flex-col gap-2 rounded-xl bg-sand/40 p-3 dark:bg-muted/30 border border-charcoal/10 dark:border-border">
                 <div className="flex items-center justify-between text-xs font-semibold text-stone">
                   <span>Recorded payments</span>
@@ -440,6 +484,31 @@ export function TenderDialog({
                       </div>
                     </div>
                   ))}
+                  {sentLinks.map((link, idx) => (
+                    <div
+                      key={`link-${idx}`}
+                      className="flex items-center justify-between gap-2 rounded-[10px] border border-charcoal/10 bg-white px-3 py-2 text-xs font-medium dark:bg-card dark:border-border shadow-xs"
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <Link2 className="size-4 shrink-0 text-ember" aria-hidden="true" />
+                        <div className="min-w-0">
+                          <p className="font-bold text-charcoal dark:text-foreground">Checkout link</p>
+                          <p className="truncate text-[11px] text-stone">{link.sentTo}</p>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <span className="font-bold tabular-nums text-charcoal dark:text-foreground">{formatPrice(link.amountMinor)}</span>
+                        <span
+                          className={cn(
+                            "rounded-md px-1.5 py-0.5 text-[11px] font-bold",
+                            link.status === "paid" ? "bg-mint text-mint-ink" : "bg-sand text-stone dark:bg-muted",
+                          )}
+                        >
+                          {link.status === "paid" ? "Paid" : link.status === "pending" ? "Paying" : "Waiting"}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
@@ -449,8 +518,9 @@ export function TenderDialog({
                 <div role="radiogroup" aria-label="Payment method" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-5">
                   {METHODS.map((option) => {
                     const disabled =
-                      isProviderMethod(option.value) &&
-                      (!providerEnabled || (mode === "split" && providerAlreadyAdded));
+                      (isProviderMethod(option.value) &&
+                      (!providerEnabled || (mode === "split" && providerAlreadyAdded))) ||
+                      linkLocked;
                     const active = method === option.value && !linkMode;
                     return (
                       <Button
@@ -486,7 +556,7 @@ export function TenderDialog({
                       </Button>
                     );
                   })}
-                  {onCheckoutLink && providerEnabled && !providerAlreadyAdded && (
+                  {onSendLinks && providerEnabled && !providerAlreadyAdded && (
                     <Button
                       type="button"
                       role="radio"
@@ -727,7 +797,7 @@ export function TenderDialog({
           </div>
 
           <div className="flex flex-col gap-3">
-            {linkMode ? (
+            {linkMode && mode === "single" ? (
               <div className="flex flex-1 flex-col justify-center gap-4 rounded-[12px] border-[1.5px] border-border bg-sand/40 p-5 dark:bg-muted/20">
                 <span className="grid size-12 place-items-center rounded-[12px] border-[1.5px] border-ink bg-white shadow-[3px_3px_0_var(--ink)] dark:bg-card">
                   <Link2 className="size-6 text-ember" aria-hidden="true" />
@@ -737,7 +807,7 @@ export function TenderDialog({
                   <p className="mt-1 text-sm text-stone">They open the link, choose card or MoMo, and the sale completes here once they pay.</p>
                 </div>
                 <ul className="flex flex-col gap-2 text-sm text-stone">
-                  <li>1. Choose how to reach the customer on the left.{mode === "split" && " The link collects what is left after the payments you added."}</li>
+                  <li>1. Choose how to reach the customer on the left.</li>
                   <li>2. Press Send checkout link.</li>
                   <li>3. Keep this till open. It completes by itself once they pay.</li>
                 </ul>
@@ -775,6 +845,11 @@ export function TenderDialog({
                     </button>
                   )}
                 </div>
+                {overAmount && (
+                  <p role="alert" className="text-xs font-semibold text-alert-ink">
+                    That is more than the {formatPrice(activeRemainingMinor)} still to collect. Only cash can go over, because of change.
+                  </p>
+                )}
                 <SellKeypad label="Cash keypad" onKey={pressKey} disabled={pending} />
               </div>
             ) : (
@@ -814,13 +889,16 @@ export function TenderDialog({
               </p>
             )}
 
-            {linkMode && onCheckoutLink ? (
+            {linkMode && onSendLinks && mode === "single" ? (
               <Button
                 onClick={() =>
-                  onCheckoutLink({
-                    channel: linkChannel,
-                    value: linkChannel === "sms" ? normalizeWalletNumber(linkValue) : linkValue.trim(),
-                  }, mode === "split" ? splitPayments : [])
+                  void onSendLinks([
+                    {
+                      amount_minor: null,
+                      channel: linkChannel,
+                      value: linkChannel === "sms" ? normalizeWalletNumber(linkValue) : linkValue.trim(),
+                    },
+                  ], [], { split: false })
                 }
                 disabled={pending || !linkValid}
                 pending={pending}
@@ -848,6 +926,17 @@ export function TenderDialog({
                       : singleCashReady
                       ? "Complete sale"
                       : `Enter at least ${formatPrice(totalMinor)}`}
+              </Button>
+            ) : activeRemainingMinor > 0 && linkMode ? (
+              <Button
+                onClick={() => void handleSendSplitLink()}
+                disabled={!linkValid || overAmount || linkAmountMinor <= 0}
+                pending={pending}
+                size="lg"
+                variant="accent"
+                className="h-16 rounded-[14px] text-base font-bold w-full"
+              >
+                Send checkout link · {formatPrice(Math.min(linkAmountMinor, activeRemainingMinor))}
               </Button>
             ) : activeRemainingMinor > 0 ? (
               <Button
@@ -892,15 +981,15 @@ export function TenderDialog({
               </Button>
             ) : (
               <Button
-                onClick={confirmSplit}
-                disabled={!splitTotals.isFullyPaid || splitPayments.length === 0}
+                onClick={sentLinks.length > 0 ? onVerifyLinks : confirmSplit}
+                disabled={sentLinks.length > 0 ? verifyingLinks : !splitTotals.isFullyPaid || splitPayments.length === 0}
                 pending={pending}
                 size="lg"
                 variant="forest"
                 className="h-16 rounded-[14px] text-lg font-bold w-full shadow-[3px_3px_0_var(--ink)] hover:-translate-x-px hover:-translate-y-px transition-all"
               >
                 <Check className="size-5 mr-1.5" aria-hidden="true" />
-                Complete split sale ({formatPrice(totalMinor)})
+                {sentLinks.length > 0 ? (verifyingLinks ? "Checking payments…" : "Verify payments") : `Complete split sale (${formatPrice(totalMinor)})`}
                 {splitTotals.changeDue > 0 && (
                   <span className="ml-2 text-sm font-semibold opacity-95">
                     · Change: {formatPrice(splitTotals.changeDue)}

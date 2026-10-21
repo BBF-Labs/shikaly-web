@@ -211,16 +211,22 @@ export async function issuePaymentLinkRequest({
   orderId,
   sendSmsTo,
   sendEmailTo,
+  amountMinor,
   idempotencyKey,
 }: {
   orderId: string;
   sendSmsTo?: string | null;
   sendEmailTo?: string | null;
+  amountMinor?: number | null;
   idempotencyKey: string;
 }): Promise<IPosPaymentLink> {
   const res = await Axios.post<IApiEnvelope<IPosPaymentLink>>(
     POS_SELL_ENDPOINTS.paymentLink(orderId),
-    { ...(sendSmsTo ? { send_sms_to: sendSmsTo } : {}), ...(sendEmailTo ? { send_email_to: sendEmailTo } : {}) },
+    {
+      ...(sendSmsTo ? { send_sms_to: sendSmsTo } : {}),
+      ...(sendEmailTo ? { send_email_to: sendEmailTo } : {}),
+      ...(amountMinor ? { amount_minor: amountMinor } : {}),
+    },
     { headers: { "Idempotency-Key": idempotencyKey } },
   );
   return res.data.data;

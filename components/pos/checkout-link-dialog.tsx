@@ -6,26 +6,30 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { TPayLinkStatus } from "@/interface";
+import { cn } from "@/lib/utils";
 
 import { SellDialog } from "./sell-dialog";
 
-export interface CheckoutLinkDialogProps {
+export interface ICheckoutLinkRow {
   url: string;
   amountLabel: string;
-  textedTo: string | null;
+  sentTo: string;
   status: TPayLinkStatus;
+}
+
+export interface CheckoutLinkDialogProps {
+  links: ICheckoutLinkRow[];
   cancelling: boolean;
   onCancel: () => void;
   onClose: () => void;
 }
 
-export function CheckoutLinkDialog({ url, amountLabel, textedTo, status, cancelling, onCancel, onClose }: CheckoutLinkDialogProps) {
+function LinkRow({ link }: { link: ICheckoutLinkRow }) {
   const [copied, setCopied] = useState(false);
-  const settledBad = status === "failed" || status === "expired";
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(link.url);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -34,46 +38,60 @@ export function CheckoutLinkDialog({ url, amountLabel, textedTo, status, cancell
   };
 
   return (
+    <li className="flex flex-col gap-2 rounded-[12px] border-[1.5px] border-border bg-white p-3 dark:bg-card">
+      <div className="flex items-center justify-between gap-3">
+        <span className="min-w-0 truncate text-sm font-bold">{link.sentTo}</span>
+        <span className="flex shrink-0 items-center gap-2">
+          <span className="font-display text-base font-extrabold tabular-nums">{link.amountLabel}</span>
+          <span
+            className={cn(
+              "rounded-md px-1.5 py-0.5 text-[11px] font-bold",
+              link.status === "paid" ? "bg-mint text-mint-ink" : "bg-sand text-stone dark:bg-muted",
+            )}
+          >
+            {link.status === "paid" ? "Paid" : link.status === "pending" ? "Paying" : "Waiting"}
+          </span>
+        </span>
+      </div>
+      <div className="flex items-center gap-2">
+        <Input readOnly value={link.url} aria-label="Checkout link" onFocus={(event) => event.currentTarget.select()} className="h-10 min-w-0 flex-1 rounded-[10px] font-mono text-xs" />
+        <Button type="button" variant="outline" onClick={() => void copy()} className="h-10 shrink-0 rounded-[10px]">
+          {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+          {copied ? "Copied" : "Copy"}
+        </Button>
+      </div>
+    </li>
+  );
+}
+
+export function CheckoutLinkDialog({ links, cancelling, onCancel, onClose }: CheckoutLinkDialogProps) {
+  const settledBad = links.some((link) => link.status === "failed" || link.status === "expired");
+
+  return (
     <SellDialog
       open
       onOpenChange={() => undefined}
       hideClose
-      title={settledBad ? "The link wasn't paid" : "Waiting for the customer"}
-      description={settledBad ? "Nothing was charged. The sale is kept so you can try again." : "Share the link. This screen updates when they pay."}
+      title={settledBad ? "A link wasn't paid" : "Waiting for the customer"}
+      description={settledBad ? "Nothing was charged for it. Cancel the sale to start again." : "Share the link. This screen updates when they pay."}
       icon={settledBad ? <TriangleAlert className="text-ember" aria-hidden="true" /> : <Link2 className="text-ember" aria-hidden="true" />}
       size="md"
       footer={
-        <>
-          <Button type="button" variant="outline" onClick={settledBad ? onClose : onCancel} disabled={cancelling} className="h-12 rounded-[12px]">
-            {settledBad ? "Back to cart" : "Cancel sale"}
-          </Button>
-        </>
+        <Button type="button" variant="outline" onClick={settledBad ? onClose : onCancel} disabled={cancelling} className="h-12 rounded-[12px]">
+          {settledBad ? "Back to cart" : "Cancel sale"}
+        </Button>
       }
     >
-      <div className="flex flex-col gap-4" aria-live="polite">
-        <div className="min-w-0 rounded-[12px] border-[1.5px] border-ink bg-charcoal px-5 py-4 text-white shadow-[3px_3px_0_var(--ink)]">
-          <p className="text-sm text-white/70">Amount due</p>
-          <p className="block min-w-0 max-w-full truncate font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">{amountLabel}</p>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label htmlFor="checkout-link-url" className="text-sm font-semibold">
-            Checkout link
-          </label>
-          <div className="flex items-center gap-2">
-            <Input id="checkout-link-url" readOnly value={url} onFocus={(event) => event.currentTarget.select()} className="h-12 min-w-0 flex-1 rounded-[12px] font-mono text-sm" />
-            <Button type="button" variant="outline" onClick={() => void copy()} className="h-12 shrink-0 rounded-[12px]">
-              {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
-              {copied ? "Copied" : "Copy"}
-            </Button>
-          </div>
-          {textedTo && <p className="text-xs text-stone">We sent this link to {textedTo}.</p>}
-        </div>
-
+      <div className="flex flex-col gap-3" aria-live="polite">
+        <ul className="flex flex-col gap-2">
+          {links.map((link, index) => (
+            <LinkRow key={`${link.url}-${index}`} link={link} />
+          ))}
+        </ul>
         {!settledBad && (
-          <p className="flex items-center gap-2 rounded-[12px] border-[1.5px] border-border bg-white p-3 text-sm dark:bg-card">
+          <p className="flex items-center gap-2 text-sm text-stone">
             <Clock className="size-4 shrink-0 text-ember" aria-hidden="true" />
-            {status === "pending" ? "The customer is paying now…" : "Waiting for the customer to open the link and pay."}
+            Waiting for the customer to open the link and pay.
           </p>
         )}
       </div>

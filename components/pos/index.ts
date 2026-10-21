@@ -60,5 +60,6 @@ export { ShiftSummary } from "./shift-summary";
 export type { ShiftSummaryProps } from "./shift-summary";
 export { ShiftSummarySlip } from "./shift-summary-slip";
 export type { ShiftSummarySlipProps, TSlipWidth } from "./shift-summary-slip";
+export type { ICheckoutLinkLeg, ISentCheckoutLink } from "./tender-dialog";
 export { TenderDialog } from "./tender-dialog";
 export type { TenderDialogProps } from "./tender-dialog";
