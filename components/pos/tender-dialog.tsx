@@ -47,7 +47,7 @@ export interface TenderDialogProps {
   readinessHint: { canManagePayouts: boolean } | null;
   onCancel: () => void;
   onConfirm: (payment: IPosPayment | IPosPayment[]) => void;
-  onCheckoutLink?: (target: { channel: "sms" | "email"; value: string }) => void;
+  onCheckoutLink?: (target: { channel: "sms" | "email"; value: string }, payments: IPosPayment[]) => void;
 }
 
 const METHODS: { value: TPosPaymentMethod; label: string; icon: React.ReactNode }[] = [
@@ -486,7 +486,7 @@ export function TenderDialog({
                       </Button>
                     );
                   })}
-                  {mode === "single" && onCheckoutLink && providerEnabled && (
+                  {onCheckoutLink && providerEnabled && !providerAlreadyAdded && (
                     <Button
                       type="button"
                       role="radio"
@@ -543,7 +543,7 @@ export function TenderDialog({
                       placeholder={linkChannel === "sms" ? "e.g. 024 123 4567" : "name@example.com"}
                       className="h-12 rounded-[12px]"
                     />
-                    <p className="text-xs text-stone">We send {formatPrice(totalMinor)} as a secure link they can pay from.</p>
+                    <p className="text-xs text-stone">We send {formatPrice(activeRemainingMinor)} as a secure link they can pay from.</p>
                   </div>
                 )}
 
@@ -737,7 +737,7 @@ export function TenderDialog({
                   <p className="mt-1 text-sm text-stone">They open the link, choose card or MoMo, and the sale completes here once they pay.</p>
                 </div>
                 <ul className="flex flex-col gap-2 text-sm text-stone">
-                  <li>1. Choose how to reach the customer on the left.</li>
+                  <li>1. Choose how to reach the customer on the left.{mode === "split" && " The link collects what is left after the payments you added."}</li>
                   <li>2. Press Send checkout link.</li>
                   <li>3. Keep this till open. It completes by itself once they pay.</li>
                 </ul>
@@ -820,7 +820,7 @@ export function TenderDialog({
                   onCheckoutLink({
                     channel: linkChannel,
                     value: linkChannel === "sms" ? normalizeWalletNumber(linkValue) : linkValue.trim(),
-                  })
+                  }, mode === "split" ? splitPayments : [])
                 }
                 disabled={pending || !linkValid}
                 pending={pending}

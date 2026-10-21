@@ -678,7 +678,7 @@ function PosSellScreen() {
 
   const handleConfirmPayment = (payment: IPosPayment | IPosPayment[], opts?: { payByLink?: boolean; target?: { channel: "sms" | "email"; value: string } }) => {
     const payByLink = opts?.payByLink === true;
-    const paymentList = payByLink ? [] : Array.isArray(payment) ? payment : [payment];
+    const paymentList = Array.isArray(payment) ? payment : [payment];
     const effectiveDeviceId =
       pairedDevice?.device_id ?? getOrCreateBrowserTerminalId();
     const effectiveBranchId = pairedDevice?.branch_id ?? branch?.id ?? "";
@@ -1372,7 +1372,7 @@ function PosSellScreen() {
           }
           onCancel={() => setTenderOpen(false)}
           onConfirm={handleConfirmPayment}
-          onCheckoutLink={(target) => handleConfirmPayment([], { payByLink: true, target })}
+          onCheckoutLink={(target, legs) => handleConfirmPayment(legs, { payByLink: true, target })}
         />
       )}
 
