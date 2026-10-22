@@ -36,7 +36,7 @@ function KioskClock() {
   return (
     <time
       dateTime={now ?? undefined}
-      className="font-display text-lg font-extrabold tracking-tight tabular-nums text-charcoal"
+      className="shrink-0 font-display text-sm font-extrabold tracking-tight tabular-nums text-charcoal sm:text-lg"
       suppressHydrationWarning
     >
       {now ? formatTime(now) : "--:--"}
@@ -50,7 +50,7 @@ function ConnectionDot() {
     <span
       role="status"
       className={cn(
-        "inline-flex h-9 items-center gap-2 rounded-full px-3 text-xs font-semibold",
+        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold sm:h-9 sm:gap-2 sm:px-3",
         online ? "bg-white text-mint-ink ring-1 ring-charcoal/5" : "bg-alert-soft text-alert-ink",
       )}
     >
@@ -71,7 +71,7 @@ export function KioskHeaderButton({ icon, children, className, ...props }: React
       variant="dark"
       size="sm"
       icon={icon}
-      className={cn("h-10 rounded-[12px] px-3.5 text-sm", className)}
+      className={cn("h-8 shrink-0 rounded-[10px] px-3 text-xs sm:h-10 sm:rounded-[12px] sm:px-3.5 sm:text-sm", className)}
       {...props}
     >
       {children}
@@ -86,7 +86,7 @@ export function KioskHeaderLink({ icon, children, className, ...props }: React.C
       variant="outline"
       size="sm"
       icon={icon}
-      className={cn("h-10 rounded-[12px] bg-white px-3.5 text-sm text-charcoal ring-1 ring-charcoal/10 hover:bg-sand", className)}
+      className={cn("h-8 shrink-0 rounded-[10px] bg-white px-3 text-xs sm:h-10 sm:rounded-[12px] sm:px-3.5 sm:text-sm text-charcoal ring-1 ring-charcoal/10 hover:bg-sand", className)}
       {...props}
     >
       {children}
@@ -126,25 +126,33 @@ export function KioskStatus({
  * paired as, a clock and the connection dot. No navigation away from the till.
  */
 export function PosKioskFrame({ branchName, terminalName, actions, children, className }: PosKioskFrameProps) {
+  const hasMeta = Boolean(branchName || terminalName);
+
   return (
     <div className="flex min-h-dvh flex-col bg-cream font-body text-charcoal print:min-h-0 print:bg-white">
       <header className="sticky top-0 z-30 border-b border-charcoal/5 bg-cream/95 backdrop-blur-md print:hidden">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:py-2.5 sm:px-6">
-          <BrandLockup size="sm" href="" />
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-            {branchName && <BranchBadge branchName={branchName} className="h-9" />}
-            {terminalName && (
-              <span className="inline-flex h-9 max-w-full min-w-0 items-center gap-2 rounded-[10px] bg-white px-3 text-sm font-semibold ring-1 ring-charcoal/5">
-                <MonitorSmartphone className="size-4 shrink-0 text-stone" aria-hidden="true" />
-                <span className="truncate">{terminalName}</span>
-              </span>
-            )}
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:px-6 sm:py-2.5">
+          <div className="order-1 flex shrink-0 items-center">
+            <BrandLockup size="sm" href="" />
           </div>
-          <div className="flex items-center gap-2 sm:gap-3">
+
+          <div className="order-2 flex shrink-0 items-center gap-2 sm:gap-3 md:order-3">
             <ConnectionDot />
             <KioskClock />
             {actions}
           </div>
+
+          {hasMeta && (
+            <div className="no-scrollbar order-3 flex w-full min-w-0 items-center gap-2 overflow-x-auto py-0.5 md:order-2 md:w-auto md:flex-1 md:justify-center lg:justify-start">
+              {branchName && <BranchBadge branchName={branchName} className="h-8 shrink-0 text-xs sm:h-9 sm:text-sm" />}
+              {terminalName && (
+                <span className="inline-flex h-8 shrink-0 max-w-full min-w-0 items-center gap-1.5 rounded-[10px] bg-white px-2.5 text-xs font-semibold ring-1 ring-charcoal/5 sm:h-9 sm:gap-2 sm:px-3 sm:text-sm">
+                  <MonitorSmartphone className="size-3.5 shrink-0 text-stone sm:size-4" aria-hidden="true" />
+                  <span className="truncate">{terminalName}</span>
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </header>
       <main id="main-content" className={cn("flex flex-1 flex-col justify-center", className)}>
