@@ -1,4 +1,4 @@
-export type TDesktopPlatform = "windows" | "mac-arm64" | "mac-x64" | "linux-appimage" | "linux-deb";
+export type TDesktopPlatform = "windows" | "mac-arm64" | "mac-x64";
 
 export type TDetectedOs = "windows" | "mac" | "linux" | "mobile" | "unknown";
 
@@ -15,8 +15,6 @@ export const DESKTOP_PLATFORMS: IDesktopPlatform[] = [
   { id: "windows", os: "windows", label: "Windows", detail: "Windows 10 and 11 · 64-bit installer", assetPattern: /\.exe$/i },
   { id: "mac-arm64", os: "mac", label: "macOS (Apple silicon)", detail: "M1, M2, M3 and newer Macs", assetPattern: /arm64\.dmg$/i },
   { id: "mac-x64", os: "mac", label: "macOS (Intel)", detail: "Macs made before late 2020", assetPattern: /x64\.dmg$/i },
-  { id: "linux-appimage", os: "linux", label: "Linux (AppImage)", detail: "Runs on most distributions, no install", assetPattern: /\.AppImage$/i },
-  { id: "linux-deb", os: "linux", label: "Linux (.deb)", detail: "Ubuntu, Debian and Mint", assetPattern: /\.deb$/i },
 ];
 
 /** How long the server keeps the release list before asking again. */
@@ -156,6 +154,5 @@ export function detectOs({ userAgent, platform = "", maxTouchPoints = 0 }: INavi
 export function recommendedPlatform(os: TDetectedOs, architecture: string | null): TDesktopPlatform | null {
   if (os === "windows") return "windows";
   if (os === "mac") return architecture === "x86" ? "mac-x64" : "mac-arm64";
-  if (os === "linux") return "linux-appimage";
   return null;
 }

@@ -6,7 +6,7 @@ import { fetchLatestDesktopRelease, type IDesktopRelease } from "@/lib";
 export const metadata: Metadata = {
   title: "Download the desktop app",
   description:
-    "Get Shikaly for Windows, macOS or Linux. Keep selling offline, print receipts to your printer and scan barcodes.",
+    "Get Shikaly for Windows or macOS. Keep selling offline, print receipts to your printer and scan barcodes.",
   alternates: { canonical: "/download" },
 };
 

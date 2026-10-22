@@ -85,7 +85,7 @@ export const ROUTES = {
   FORGOT_PASSWORD: "/forgot-password",
   ACCEPT_INVITATION: "/accept-invitation",
   CONTACT: "/#contact",
-  /** Desktop app downloads for Windows, macOS and Linux. */
+  /** Desktop app downloads for Windows and macOS. */
   DOWNLOAD: "/download",
   WAITLIST: "#waitlist",
   FEATURES: "#features",
