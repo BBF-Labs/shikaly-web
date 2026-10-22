@@ -103,11 +103,11 @@ export function SellTopBar({
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="no-scrollbar -mx-3 flex w-full min-w-0 items-center gap-1.5 overflow-x-auto overscroll-x-contain px-3 py-0.5 touch-pan-x sm:-mx-4 sm:gap-2 sm:px-4 lg:mx-0 lg:w-auto lg:px-0">
         <span
           role="status"
           className={cn(
-            "inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-xs font-semibold",
+            "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-xs font-semibold",
             online ? "bg-mint text-mint-ink" : "bg-alert-soft text-alert-ink",
           )}
         >
@@ -132,7 +132,7 @@ export function SellTopBar({
             variant="ghost"
             size="default"
             className={cn(
-              "h-11 rounded-[12px] font-semibold text-sm hover:text-white",
+              "h-11 shrink-0 rounded-[12px] font-semibold text-sm hover:text-white",
               attentionCount > 0
                 ? "bg-alert-soft text-alert-ink hover:bg-alert-soft/80 hover:text-alert-ink"
                 : "bg-forest-raised text-white hover:bg-white/15",
@@ -150,14 +150,14 @@ export function SellTopBar({
           unreadCount={unreadNotificationsCount}
           onNotificationClick={onNotificationClick}
           onMarkAllRead={onMarkAllNotificationsRead}
-          className="size-11 rounded-[12px] border-transparent bg-forest-raised text-white hover:border-transparent hover:bg-white/15"
+          className="size-11 shrink-0 rounded-[12px] border-transparent bg-forest-raised text-white hover:border-transparent hover:bg-white/15"
         />
         <Button
           type="button"
           variant="ghost"
           size="default"
           onClick={onOpenHeld}
-          className="h-11 rounded-[12px] bg-forest-raised text-white hover:bg-white/15 hover:text-white font-semibold text-sm"
+          className="h-11 shrink-0 rounded-[12px] bg-forest-raised text-white hover:bg-white/15 hover:text-white font-semibold text-sm"
           icon={<PauseCircle className="size-4" aria-hidden="true" />}
         >
           <span className="hidden sm:inline">Held</span>
@@ -174,7 +174,7 @@ export function SellTopBar({
             variant="ghost"
             size="default"
             onClick={onOpenCustomerCarts}
-            className="relative h-11 rounded-[12px] bg-forest-raised text-white hover:bg-white/15 hover:text-white font-semibold text-sm"
+            className="relative h-11 shrink-0 rounded-[12px] bg-forest-raised text-white hover:bg-white/15 hover:text-white font-semibold text-sm"
             icon={<ShoppingBasket className="size-4" aria-hidden="true" />}
             title="Customer carts"
           >
@@ -190,7 +190,7 @@ export function SellTopBar({
             variant="ghost"
             size="default"
             onClick={onOpenCustomerScreen}
-            className="h-11 rounded-[12px] bg-forest-raised text-white hover:bg-white/15 hover:text-white font-semibold text-sm"
+            className="h-11 shrink-0 rounded-[12px] bg-forest-raised text-white hover:bg-white/15 hover:text-white font-semibold text-sm"
             icon={<MonitorSmartphone className={customerScreenOn ? "size-4 text-mint" : "size-4"} aria-hidden="true" />}
             title="Customer screen"
           >
@@ -203,7 +203,7 @@ export function SellTopBar({
           size="default"
           onClick={onOpenRefund}
           aria-keyshortcuts="F9"
-          className="h-11 rounded-[12px] bg-forest-raised text-white hover:bg-white/15 hover:text-white font-semibold text-sm"
+          className="h-11 shrink-0 rounded-[12px] bg-forest-raised text-white hover:bg-white/15 hover:text-white font-semibold text-sm"
           icon={<RotateCcw className="size-4" aria-hidden="true" />}
         >
           <span className="hidden sm:inline">Returns</span>
@@ -216,7 +216,7 @@ export function SellTopBar({
               variant="ghost"
               size="default"
               onClick={onEndShift}
-              className="h-11 rounded-[12px] bg-white/15 hover:bg-white/25 hover:text-white text-white border border-white/20 font-semibold text-sm"
+              className="h-11 shrink-0 rounded-[12px] bg-white/15 hover:bg-white/25 hover:text-white text-white border border-white/20 font-semibold text-sm"
               icon={<LogOut className="size-4 text-accent-2" aria-hidden="true" />}
               title="End shift and close register"
             >
@@ -227,7 +227,7 @@ export function SellTopBar({
               href={ROUTES.POS_SHIFT_CLOSE}
               variant="ghost"
               size="default"
-              className="h-11 rounded-[12px] bg-white/15 hover:bg-white/25 hover:text-white text-white border border-white/20 font-semibold text-sm"
+              className="h-11 shrink-0 rounded-[12px] bg-white/15 hover:bg-white/25 hover:text-white text-white border border-white/20 font-semibold text-sm"
               icon={<LogOut className="size-4 text-accent-2" aria-hidden="true" />}
               title="End shift and close register"
             >
