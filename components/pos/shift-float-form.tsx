@@ -137,22 +137,24 @@ export function ShiftFloatForm({
           </output>
         </div>
 
-        <div className="grid grid-cols-4 gap-2" role="group" aria-label="Add an amount">
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-2" role="group" aria-label="Add an amount">
           {QUICK_AMOUNTS_MAJOR.map((major) => {
             const amount = major * 10 ** exponent;
+            const fullLabel = format(amount).replace(/\.00$/, "");
             return (
-            <Button
-              key={major}
-              type="button"
-              variant="soft"
-              disabled={pending}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => onAdd(amount)}
-              aria-label={`Add ${format(amount)}`}
-              className="h-11 sm:h-12 rounded-[12px] px-2 text-sm sm:text-base font-bold border border-mint-ink/20 shadow-xs"
-            >
-              + {format(amount)}
-            </Button>
+              <Button
+                key={major}
+                type="button"
+                variant="soft"
+                disabled={pending}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => onAdd(amount)}
+                aria-label={`Add ${format(amount)}`}
+                className="h-10 sm:h-12 rounded-[12px] px-1 sm:px-2 text-xs sm:text-sm font-bold border border-mint-ink/20 shadow-xs whitespace-nowrap overflow-hidden"
+              >
+                <span className="sm:hidden">+{major}</span>
+                <span className="hidden sm:inline">+ {fullLabel}</span>
+              </Button>
             );
           })}
         </div>
@@ -184,7 +186,7 @@ export function ShiftFloatForm({
         <Button
           variant="accent"
           size="lg"
-          className="h-13 sm:h-14 w-full rounded-[14px] text-base font-bold"
+          className="h-13 sm:h-14 w-full rounded-[14px] text-sm sm:text-base font-bold"
           pending={pending}
           onClick={onSubmit}
           arrow
