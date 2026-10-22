@@ -66,8 +66,10 @@ export function DownloadPageView({ release }: DownloadPageViewProps) {
   }, []);
 
   const recommendedId = recommendedPlatform(os, architecture);
+  const availablePlatforms = DESKTOP_PLATFORMS.filter((platform) => Boolean(release?.assets[platform.id]));
   const recommended = DESKTOP_PLATFORMS.find((platform) => platform.id === recommendedId) ?? null;
-  const others = DESKTOP_PLATFORMS.filter((platform) => platform.id !== recommendedId);
+  const recommendedIsAvailable = Boolean(recommended && availablePlatforms.some((platform) => platform.id === recommended.id));
+  const others = availablePlatforms.filter((platform) => platform.id !== recommendedId);
   const hrefFor = (id: TDesktopPlatform) => release?.assets[id]?.url ?? DESKTOP_RELEASES_PAGE;
   const sizeFor = (id: TDesktopPlatform) => release?.assets[id]?.sizeMb;
   const RecommendedIcon = recommended ? OS_ICONS[recommended.os] : Download;
@@ -114,17 +116,31 @@ export function DownloadPageView({ release }: DownloadPageViewProps) {
                     <div className="min-w-0">
                       <p className="text-xs font-extrabold uppercase tracking-wider text-[#0F5132]">{recommended ? "Recommended for you" : "Choose your computer"}</p>
                       <p className="text-xl font-extrabold tracking-tight text-[#141514]">{recommended ? recommended.label : "Pick a download below"}</p>
-                      <p className="text-sm text-[#555655]">{recommended ? recommended.detail : "We couldn't tell which computer you're on."}</p>
+                      <p className="text-sm text-[#555655]">
+                        {recommended
+                          ? recommendedIsAvailable
+                            ? recommended.detail
+                            : "This platform is not available yet. Choose an available download below."
+                          : "We couldn't tell which computer you're on."}
+                      </p>
                     </div>
                   </div>
-                  {recommended && (
+                  {recommended && recommendedIsAvailable && (
                     <ButtonLink href={hrefFor(recommended.id)} variant="forest" size="lg" className="mt-5 w-full sm:w-auto">
                       <Download aria-hidden="true" />
                       <span>Download for {recommended.label.split(" (")[0]}{sizeFor(recommended.id) ? ` · ${sizeFor(recommended.id)} MB` : ""}</span>
                     </ButtonLink>
                   )}
+                  {recommended && !recommendedIsAvailable && (
+                    <span className="mt-5 inline-flex rounded-xl bg-[#F3EDE4] px-4 py-2.5 text-sm font-extrabold text-[#77766F]">
+                      Not available yet
+                    </span>
+                  )}
                   <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#555655]">
                     {release?.version && <span>Version {release.version}</span>}
+                    {release?.isPrerelease && (
+                      <span className="rounded-full bg-[#EA580C]/10 px-2.5 py-0.5 text-xs font-bold text-[#C2410C]">Pre-release</span>
+                    )}
                     {release?.publishedAt && (
                       <span className="inline-flex items-center gap-1.5">
                         <CalendarDays className="size-4" aria-hidden="true" />
@@ -178,8 +194,14 @@ export function DownloadPageView({ release }: DownloadPageViewProps) {
             <h2 className="text-3xl font-extrabold tracking-tight text-[#141514] sm:text-4xl">{recommended ? "Other computers" : "All downloads"}</h2>
             <p className="mt-2 text-[#555655]">Setting up another till? Pick the file for that computer.</p>
             <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {(recommended ? others : DESKTOP_PLATFORMS).map((platform) => (
-                <PlatformCard key={platform.id} platform={platform} href={hrefFor(platform.id)} sizeMb={sizeFor(platform.id)} />
+              {(recommended ? others : availablePlatforms).map((platform) => (
+                <PlatformCard
+                  key={platform.id}
+                  platform={platform}
+                  href={hrefFor(platform.id)}
+                  sizeMb={sizeFor(platform.id)}
+                  isPrerelease={release?.isPrerelease === true}
+                />
               ))}
             </ul>
           </div>
@@ -231,9 +253,10 @@ interface IPlatformCardProps {
   platform: IDesktopPlatform;
   href: string;
   sizeMb: number | undefined;
+  isPrerelease: boolean;
 }
 
-function PlatformCard({ platform, href, sizeMb }: IPlatformCardProps) {
+function PlatformCard({ platform, href, sizeMb, isPrerelease }: IPlatformCardProps) {
   const Icon = OS_ICONS[platform.os];
   return (
     <li className="flex flex-col justify-between gap-5 rounded-[1.75rem] bg-[#FAF7F2] p-5 transition-transform hover:-translate-y-0.5 sm:p-6">
@@ -242,7 +265,10 @@ function PlatformCard({ platform, href, sizeMb }: IPlatformCardProps) {
           <Icon className="size-5" aria-hidden="true" />
         </span>
         <div>
-          <p className="font-extrabold text-[#141514]">{platform.label}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-extrabold text-[#141514]">{platform.label}</p>
+            {isPrerelease && <span className="rounded-full bg-[#EA580C]/10 px-2 py-0.5 text-[11px] font-bold text-[#C2410C]">Pre-release</span>}
+          </div>
           <p className="text-sm text-[#555655]">{platform.detail}</p>
         </div>
       </div>

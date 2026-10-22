@@ -12,13 +12,13 @@ export interface IDesktopPlatform {
 }
 
 export const DESKTOP_PLATFORMS: IDesktopPlatform[] = [
-  { id: "windows", os: "windows", label: "Windows", detail: "Windows 10 and 11 · 64-bit installer", assetPattern: /\.exe$/i },
+  { id: "windows", os: "windows", label: "Windows", detail: "Windows 10 and 11 · 64-bit installer", assetPattern: /\.(exe|zip)$/i },
   { id: "mac-arm64", os: "mac", label: "macOS (Apple silicon)", detail: "M1, M2, M3 and newer Macs", assetPattern: /arm64\.dmg$/i },
   { id: "mac-x64", os: "mac", label: "macOS (Intel)", detail: "Macs made before late 2020", assetPattern: /x64\.dmg$/i },
 ];
 
 /** How long the server keeps the release list before asking again. */
-const RELEASE_REVALIDATE_SECONDS = 600;
+const RELEASE_REVALIDATE_SECONDS = 60;
 
 export const DESKTOP_RELEASES_REPO = "BBF-Labs/shikaly-desktop-releases";
 const RELEASES_API = `https://api.github.com/repos/${DESKTOP_RELEASES_REPO}/releases`;
@@ -103,7 +103,10 @@ async function githubJson<T>(url: string): Promise<T> {
 
 /** Reads the newest published desktop release. */
 export async function fetchLatestDesktopRelease(): Promise<IDesktopRelease> {
-  return toRelease(await githubJson<IGithubRelease>(`${RELEASES_API}/latest`));
+  const releases = await githubJson<IGithubRelease[]>(`${RELEASES_API}?per_page=30`);
+  const release = releases.find((candidate) => !candidate.draft);
+  if (!release) throw new Error("No published desktop release is available.");
+  return toRelease(release);
 }
 
 /** Reads every published desktop release, newest first. */
@@ -119,17 +122,79 @@ export async function findDesktopFile(tag: string, fileName: string): Promise<{ 
   return asset ? { sourceUrl: asset.browser_download_url, sizeBytes: asset.size } : null;
 }
 
-/** Splits release notes into headings, bullets and paragraphs for display. */
-export function parseReleaseNotes(notes: string): Array<{ kind: "heading" | "bullet" | "text"; text: string }> {
-  return notes
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => {
-      if (/^#{1,6}\s/.test(line)) return { kind: "heading" as const, text: line.replace(/^#{1,6}\s+/, "") };
-      if (/^[-*]\s/.test(line)) return { kind: "bullet" as const, text: line.replace(/^[-*]\s+/, "") };
-      return { kind: "text" as const, text: line };
-    });
+export type TReleaseNoteBlock =
+  | { kind: "heading"; level: number; text: string }
+  | { kind: "bullet"; ordered: boolean; text: string }
+  | { kind: "code"; text: string }
+  | { kind: "table"; headers: string[]; rows: string[][]; alignments: Array<"left" | "center" | "right" | null> }
+  | { kind: "text"; text: string };
+
+/** Parses the small Markdown subset used by GitHub release notes. */
+export function parseReleaseNotes(notes: string): TReleaseNoteBlock[] {
+  const blocks: TReleaseNoteBlock[] = [];
+  let codeLines: string[] | null = null;
+  const lines = notes.split(/\r?\n/);
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const rawLine = lines[index];
+    const line = rawLine.trim();
+    if (/^```/.test(line)) {
+      if (codeLines) {
+        blocks.push({ kind: "code", text: codeLines.join("\n") });
+        codeLines = null;
+      } else {
+        codeLines = [];
+      }
+      continue;
+    }
+    if (codeLines) {
+      codeLines.push(rawLine);
+    } else if (isTableRow(line) && isTableSeparator(lines[index + 1]?.trim() ?? "")) {
+      const headers = splitTableRow(line);
+      const separator = splitTableRow(lines[index + 1].trim());
+      const alignments = separator.map((cell) => {
+        const value = cell.trim();
+        if (value.startsWith(":") && value.endsWith(":")) return "center";
+        if (value.startsWith(":")) return "left";
+        if (value.endsWith(":")) return "right";
+        return null;
+      });
+      const rows: string[][] = [];
+      index += 2;
+      while (index < lines.length && isTableRow(lines[index].trim()) && lines[index].trim()) {
+        rows.push(splitTableRow(lines[index].trim()));
+        index += 1;
+      }
+      index -= 1;
+      blocks.push({ kind: "table", headers, rows, alignments });
+    } else if (/^#{1,6}\s/.test(line)) {
+      blocks.push({ kind: "heading", level: line.match(/^#+/)?.[0].length ?? 2, text: line.replace(/^#{1,6}\s+/, "") });
+    } else if (/^[-*]\s/.test(line)) {
+      blocks.push({ kind: "bullet", ordered: false, text: line.replace(/^[-*]\s+/, "") });
+    } else if (/^\d+\.\s/.test(line)) {
+      blocks.push({ kind: "bullet", ordered: true, text: line.replace(/^\d+\.\s+/, "") });
+    } else if (line) {
+      blocks.push({ kind: "text", text: line });
+    }
+  }
+
+  if (codeLines) blocks.push({ kind: "code", text: codeLines.join("\n") });
+  return blocks;
+}
+
+function isTableRow(line: string): boolean {
+  return line.startsWith("|") && line.endsWith("|") && line.split("|").length > 2;
+}
+
+function isTableSeparator(line: string): boolean {
+  return isTableRow(line) && splitTableRow(line).every((cell) => /^:?-{3,}:?$/.test(cell.trim()));
+}
+
+function splitTableRow(line: string): string[] {
+  return line
+    .slice(1, -1)
+    .split("|")
+    .map((cell) => cell.trim().replace(/\\\|/g, "|"));
 }
 
 interface INavigatorHints {
