@@ -48,6 +48,9 @@ export function ReleasesPageView({ releases }: ReleasesPageViewProps) {
                         {index === 0 && (
                           <span className="mr-2 rounded-full bg-[#0F5132]/10 px-2.5 py-0.5 text-xs font-bold text-[#0F5132]">Latest</span>
                         )}
+                        {release.isPrerelease && (
+                          <span className="mr-2 rounded-full bg-[#EA580C]/10 px-2.5 py-0.5 text-xs font-bold text-[#C2410C]">Pre-release</span>
+                        )}
                         {formatDate(release.publishedAt)}
                       </p>
                     </div>

@@ -55,6 +55,7 @@ export interface IDesktopRelease {
   title: string;
   notes: string;
   publishedAt: string | null;
+  isPrerelease: boolean;
   files: IDesktopFile[];
   assets: Partial<Record<TDesktopPlatform, { url: string; sizeMb: number }>>;
 }
@@ -87,6 +88,7 @@ function toRelease(raw: IGithubRelease): IDesktopRelease {
     title: raw.name?.trim() || `Shikaly ${tag.replace(/^v/, "")}`,
     notes: (raw.body ?? "").trim(),
     publishedAt: raw.published_at ?? null,
+    isPrerelease: raw.prerelease === true,
     files,
     assets,
   };
@@ -109,7 +111,7 @@ export async function fetchLatestDesktopRelease(): Promise<IDesktopRelease> {
 /** Reads every published desktop release, newest first. */
 export async function fetchDesktopReleases(): Promise<IDesktopRelease[]> {
   const raw = await githubJson<IGithubRelease[]>(`${RELEASES_API}?per_page=30`);
-  return raw.filter((release) => !release.draft && !release.prerelease).map(toRelease);
+  return raw.filter((release) => !release.draft).map(toRelease);
 }
 
 /** Finds one published file of one release, for the download pass-through. */
