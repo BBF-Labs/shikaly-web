@@ -23,6 +23,20 @@ export function LandingFooter() {
             />
             Live in Ghana · Works 100% Offline
           </p>
+          <div className="flex flex-col gap-1 text-xs text-[#FAF7F2]/80 pt-1">
+            <a
+              href="mailto:akwaaba@shikaly.app"
+              className="w-fit font-semibold transition-colors hover:text-[#EA580C]"
+            >
+              akwaaba@shikaly.app
+            </a>
+            <a
+              href="tel:+233599835538"
+              className="w-fit font-semibold transition-colors hover:text-[#EA580C]"
+            >
+              +233 59 983 5538
+            </a>
+          </div>
         </div>
 
         {/* 4 Navigation Columns */}

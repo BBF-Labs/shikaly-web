@@ -520,7 +520,7 @@ export function TenderDialog({
 
             {(mode === "single" || activeRemainingMinor > 0) && (
               <>
-                <div role="radiogroup" aria-label="Payment method" className="-mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-2">
+                <div role="radiogroup" aria-label="Payment method" className="-mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-2 no-scrollbar">
                   {METHODS.map((option) => {
                     const disabled =
                       (isProviderMethod(option.value) &&
@@ -807,7 +807,7 @@ export function TenderDialog({
                   <li>3. Keep this till open. It completes by itself once they pay.</li>
                 </ul>
               </div>
-            ) : mode === "single" || activeRemainingMinor > 0 ? (
+            ) : (mode === "single" && method === "cash") || (mode === "split" && activeRemainingMinor > 0) ? (
               <div className="flex flex-col gap-2.5">
                 <div className="relative flex items-center">
                   <span className="pointer-events-none absolute left-3.5 font-display text-sm font-bold text-stone">
@@ -847,6 +847,48 @@ export function TenderDialog({
                 )}
                 <SellKeypad label="Cash keypad" onKey={pressKey} disabled={pending} />
               </div>
+            ) : mode === "single" && method === "momo" ? (
+              <div className="flex flex-1 flex-col justify-center items-center gap-3 rounded-[14px] border-[1.5px] border-border bg-white p-6 text-center dark:bg-card shadow-xs">
+                <div className="flex size-14 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600">
+                  <Smartphone className="size-7" />
+                </div>
+                <div>
+                  <h3 className="font-display text-base font-bold text-charcoal dark:text-foreground">
+                    Mobile Money Payment
+                  </h3>
+                  <p className="mt-1 text-xs text-stone leading-relaxed max-w-xs">
+                    Customer sends {formatPrice(totalMinor)} to your till. Verify the SMS confirmation and enter the transaction ID to complete.
+                  </p>
+                </div>
+              </div>
+            ) : mode === "single" && method === "card" ? (
+              <div className="flex flex-1 flex-col justify-center items-center gap-3 rounded-[14px] border-[1.5px] border-border bg-white p-6 text-center dark:bg-card shadow-xs">
+                <div className="flex size-14 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-600">
+                  <CreditCard className="size-7" />
+                </div>
+                <div>
+                  <h3 className="font-display text-base font-bold text-charcoal dark:text-foreground">
+                    Card Terminal Checkout
+                  </h3>
+                  <p className="mt-1 text-xs text-stone leading-relaxed max-w-xs">
+                    Charge {formatPrice(totalMinor)} on your card machine or counter terminal, then tap Charge card.
+                  </p>
+                </div>
+              </div>
+            ) : mode === "single" && method === "paystack_mobile_money" ? (
+              <div className="flex flex-1 flex-col justify-center items-center gap-3 rounded-[14px] border-[1.5px] border-border bg-white p-6 text-center dark:bg-card shadow-xs">
+                <div className="flex size-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600">
+                  <MessageSquareText className="size-7" />
+                </div>
+                <div>
+                  <h3 className="font-display text-base font-bold text-charcoal dark:text-foreground">
+                    Instant MoMo Prompt
+                  </h3>
+                  <p className="mt-1 text-xs text-stone leading-relaxed max-w-xs">
+                    Enter customer&apos;s wallet number. They receive an automated prompt on their phone to authorize {formatPrice(totalMinor)}.
+                  </p>
+                </div>
+              </div>
             ) : (
               <div className="flex-1 flex flex-col items-center justify-center rounded-[12px] bg-sand/30 p-6 text-center dark:bg-muted/20 border border-charcoal/5 dark:border-border">
                 <div className="flex size-12 items-center justify-center rounded-full bg-mint/40 text-mint-ink mb-2">
@@ -884,114 +926,116 @@ export function TenderDialog({
               </p>
             )}
 
-            {linkMode && onSendLinks && mode === "single" ? (
-              <Button
-                onClick={() =>
-                  void onSendLinks([
-                    {
-                      amount_minor: null,
-                      channel: linkChannel,
-                      value: linkChannel === "sms" ? normalizeWalletNumber(linkValue) : linkChannel === "screen" ? "" : linkValue.trim(),
-                    },
-                  ], [], { split: false })
-                }
-                disabled={pending || !linkValid || (linkChannel === "screen" && !!screenShowing)}
-                pending={pending}
-                size="lg"
-                variant="accent"
-                className="h-16 rounded-[14px] text-lg font-bold w-full"
-              >
-                {linkChannel === "screen" ? (screenShowing ? "Showing on customer screen" : "Show on customer screen") : "Send checkout link"}
-              </Button>
-            ) : mode === "single" ? (
-              <Button
-                onClick={confirmSingle}
-                disabled={!singleReady}
-                pending={pending}
-                size="lg"
-                variant="accent"
-                className="h-16 rounded-[14px] text-lg font-bold w-full"
-              >
-                {method === "momo"
-                  ? "Confirm MoMo received"
-                  : method === "card"
-                    ? "Charge card"
-                    : method === "paystack_mobile_money"
-                      ? "Send MoMo prompt"
-                      : singleCashReady
-                      ? "Complete sale"
-                      : `Enter at least ${formatPrice(totalMinor)}`}
-              </Button>
-            ) : activeRemainingMinor > 0 && linkMode ? (
-              <Button
-                onClick={() => void handleSendSplitLink()}
-                disabled={!linkValid || overAmount || linkAmountMinor <= 0}
-                pending={pending}
-                size="lg"
-                variant="accent"
-                className="h-16 rounded-[14px] text-base font-bold w-full"
-              >
-                Send checkout link · {formatPrice(Math.min(linkAmountMinor, activeRemainingMinor))}
-              </Button>
-            ) : activeRemainingMinor > 0 ? (
-              <Button
-                onClick={handleAddSplitTender}
-                disabled={!canAddSplitTender}
-                pending={pending}
-                size="lg"
-                variant="outline"
-                className="h-16 rounded-[14px] text-base font-bold w-full bg-white hover:bg-sand/60 dark:bg-card border-[1.5px] border-border hover:border-ink hover:shadow-[3px_3px_0_var(--ink)] hover:-translate-x-px hover:-translate-y-px transition-all"
-              >
-                <Plus className="size-4 mr-1.5" aria-hidden="true" />
-                {method === "cash" ? (
-                  currentTenderedMinor > activeRemainingMinor ? (
+            <div className="sticky bottom-0 -mx-5 px-5 py-3 bg-cream/95 backdrop-blur-md border-t border-charcoal/10 z-20 sm:static sm:bg-transparent sm:p-0 sm:border-0 sm:mx-0">
+              {linkMode && onSendLinks && mode === "single" ? (
+                <Button
+                  onClick={() =>
+                    void onSendLinks([
+                      {
+                        amount_minor: null,
+                        channel: linkChannel,
+                        value: linkChannel === "sms" ? normalizeWalletNumber(linkValue) : linkChannel === "screen" ? "" : linkValue.trim(),
+                      },
+                    ], [], { split: false })
+                  }
+                  disabled={pending || !linkValid || (linkChannel === "screen" && !!screenShowing)}
+                  pending={pending}
+                  size="lg"
+                  variant="accent"
+                  className="h-14 sm:h-16 rounded-[14px] text-base sm:text-lg font-bold w-full"
+                >
+                  {linkChannel === "screen" ? (screenShowing ? "Showing on customer screen" : "Show on customer screen") : "Send checkout link"}
+                </Button>
+              ) : mode === "single" ? (
+                <Button
+                  onClick={confirmSingle}
+                  disabled={!singleReady}
+                  pending={pending}
+                  size="lg"
+                  variant="accent"
+                  className="h-14 sm:h-16 rounded-[14px] text-base sm:text-lg font-bold w-full"
+                >
+                  {method === "momo"
+                    ? "Confirm MoMo received"
+                    : method === "card"
+                      ? "Charge card"
+                      : method === "paystack_mobile_money"
+                        ? "Send MoMo prompt"
+                        : singleCashReady
+                        ? "Complete sale"
+                        : `Enter at least ${formatPrice(totalMinor)}`}
+                </Button>
+              ) : activeRemainingMinor > 0 && linkMode ? (
+                <Button
+                  onClick={() => void handleSendSplitLink()}
+                  disabled={!linkValid || overAmount || linkAmountMinor <= 0}
+                  pending={pending}
+                  size="lg"
+                  variant="accent"
+                  className="h-14 sm:h-16 rounded-[14px] text-base font-bold w-full"
+                >
+                  Send checkout link · {formatPrice(Math.min(linkAmountMinor, activeRemainingMinor))}
+                </Button>
+              ) : activeRemainingMinor > 0 ? (
+                <Button
+                  onClick={handleAddSplitTender}
+                  disabled={!canAddSplitTender}
+                  pending={pending}
+                  size="lg"
+                  variant="outline"
+                  className="h-14 sm:h-16 rounded-[14px] text-base font-bold w-full bg-white hover:bg-sand/60 dark:bg-card border-[1.5px] border-border hover:border-ink hover:shadow-[3px_3px_0_var(--ink)] hover:-translate-x-px hover:-translate-y-px transition-all"
+                >
+                  <Plus className="size-4 mr-1.5" aria-hidden="true" />
+                  {method === "cash" ? (
+                    currentTenderedMinor > activeRemainingMinor ? (
+                      <>
+                        Add {formatPrice(activeRemainingMinor)} Cash
+                        <span className="ml-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                          (Change: {formatPrice(currentTenderedMinor - activeRemainingMinor)})
+                        </span>
+                      </>
+                    ) : (
+                      <>Add {formatPrice(currentTenderedMinor > 0 ? currentTenderedMinor : activeRemainingMinor)} Cash</>
+                    )
+                  ) : method === "paystack_mobile_money" ? (
                     <>
-                      Add {formatPrice(activeRemainingMinor)} Cash
-                      <span className="ml-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                        (Change: {formatPrice(currentTenderedMinor - activeRemainingMinor)})
-                      </span>
+                      Add{" "}
+                      {formatPrice(
+                        promptAmountMinor,
+                      )}{" "}
+                      MoMo prompt
+                    </>
+                  ) : method === "momo" ? (
+                    <>
+                      Add{" "}
+                      {formatPrice(
+                        promptAmountMinor,
+                      )}{" "}
+                      MoMo
                     </>
                   ) : (
-                    <>Add {formatPrice(currentTenderedMinor > 0 ? currentTenderedMinor : activeRemainingMinor)} Cash</>
-                  )
-                ) : method === "paystack_mobile_money" ? (
-                  <>
-                    Add{" "}
-                    {formatPrice(
-                      promptAmountMinor,
-                    )}{" "}
-                    MoMo prompt
-                  </>
-                ) : method === "momo" ? (
-                  <>
-                    Add{" "}
-                    {formatPrice(
-                      promptAmountMinor,
-                    )}{" "}
-                    MoMo
-                  </>
-                ) : (
-                  <>Add {formatPrice(activeRemainingMinor)} Card</>
-                )}
-              </Button>
-            ) : (
-              <Button
-                onClick={sentLinks.length > 0 ? onVerifyLinks : confirmSplit}
-                disabled={sentLinks.length > 0 ? verifyingLinks : !splitTotals.isFullyPaid || splitPayments.length === 0}
-                pending={pending}
-                size="lg"
-                variant="forest"
-                className="h-16 rounded-[14px] text-lg font-bold w-full shadow-[3px_3px_0_var(--ink)] hover:-translate-x-px hover:-translate-y-px transition-all"
-              >
-                <Check className="size-5 mr-1.5" aria-hidden="true" />
-                {sentLinks.length > 0 ? (verifyingLinks ? "Checking payments…" : "Verify payments") : `Complete split sale (${formatPrice(totalMinor)})`}
-                {splitTotals.changeDue > 0 && (
-                  <span className="ml-2 text-sm font-semibold opacity-95">
-                    · Change: {formatPrice(splitTotals.changeDue)}
-                  </span>
-                )}
-              </Button>
-            )}
+                    <>Add {formatPrice(activeRemainingMinor)} Card</>
+                  )}
+                </Button>
+              ) : (
+                <Button
+                  onClick={sentLinks.length > 0 ? onVerifyLinks : confirmSplit}
+                  disabled={sentLinks.length > 0 ? verifyingLinks : !splitTotals.isFullyPaid || splitPayments.length === 0}
+                  pending={pending}
+                  size="lg"
+                  variant="forest"
+                  className="h-14 sm:h-16 rounded-[14px] text-base sm:text-lg font-bold w-full shadow-[3px_3px_0_var(--ink)] hover:-translate-x-px hover:-translate-y-px transition-all"
+                >
+                  <Check className="size-5 mr-1.5" aria-hidden="true" />
+                  {sentLinks.length > 0 ? (verifyingLinks ? "Checking payments…" : "Verify payments") : `Complete split sale (${formatPrice(totalMinor)})`}
+                  {splitTotals.changeDue > 0 && (
+                    <span className="ml-2 text-sm font-semibold opacity-95">
+                      · Change: {formatPrice(splitTotals.changeDue)}
+                    </span>
+                  )}
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </div>

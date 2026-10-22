@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label";
 export function ContactSection() {
   const shouldReduceMotion = useReducedMotion();
   const [name, setName] = useState("Ama Mensah");
-  const [phone, setPhone] = useState("+233 24 000 0000");
+  const [phone, setPhone] = useState("+233 59 983 5538");
   const [email, setEmail] = useState("ama@pharmacy.com.gh");
   const [businessType, setBusinessType] = useState("Pharmacy");
   const [shopsCount, setShopsCount] = useState("2–5");
@@ -108,11 +108,11 @@ export function ContactSection() {
                   shouldReduceMotion ? {} : { transform: "translateY(-2px)" }
                 }
                 transition={{ duration: 0.16, ease: EASINGS.easeOut }}
-                href="mailto:hello@shikaly.com"
+                href="mailto:akwaaba@shikaly.app"
                 className="inline-flex items-center gap-3 rounded-full bg-[#202120] ring-1 ring-white/10 px-6 py-3.5 text-sm font-bold text-white hover:bg-[#282928] transition-all"
               >
                 <Mail className="w-4 h-4 text-[#EA580C]" />
-                <span>hello@shikaly.com</span>
+                <span>akwaaba@shikaly.app</span>
               </motion.a>
 
               <div className="block">
@@ -122,11 +122,11 @@ export function ContactSection() {
                     shouldReduceMotion ? {} : { transform: "translateY(-2px)" }
                   }
                   transition={{ duration: 0.16, ease: EASINGS.easeOut }}
-                  href="tel:+233300000000"
+                  href="tel:+233599835538"
                   className="inline-flex items-center gap-3 rounded-full bg-[#202120] ring-1 ring-white/10 px-6 py-3.5 text-sm font-bold text-white hover:bg-[#282928] transition-all"
                 >
                   <Phone className="w-4 h-4 text-[#EA580C]" />
-                  <span>+233 30 000 0000</span>
+                  <span>+233 59 983 5538</span>
                 </motion.a>
               </div>
 

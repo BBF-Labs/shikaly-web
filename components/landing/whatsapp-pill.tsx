@@ -22,7 +22,7 @@ export function WhatsAppPill() {
         <motion.a
           whileTap={BUTTON_PRESS}
           whileHover={{ transform: "translateY(-2px)" }}
-          href="https://wa.me/233240000000?text=Hello%20Shikaly%20team,%20I%20would%20like%20to%20learn%20more%20about%20setting%20up%20my%20shop"
+          href="https://wa.me/233599835538?text=Hello%20Shikaly%20team,%20I%20would%20like%20to%20learn%20more%20about%20setting%20up%20my%20shop"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2.5 rounded-full bg-[#144A3C] px-5 py-3 text-xs sm:text-sm font-bold text-white shadow-xl shadow-black/15 border border-white/10 hover:bg-[#0E352B] transition-colors cursor-pointer select-none"

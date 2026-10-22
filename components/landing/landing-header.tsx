@@ -73,27 +73,28 @@ export function LandingHeader({
   useEffect(() => {
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-      const lang = navigator.language || "";
-      if (tz.includes("Lagos") || lang.includes("NG")) {
+      const lang = (navigator.language || "").toUpperCase();
+      // Ghana is the primary home market; check explicit regions first
+      if (tz.includes("Accra") || lang.endsWith("-GH") || lang === "GH") {
+        setCountryCode("GH");
+      } else if (tz.includes("Lagos") || lang.endsWith("-NG") || lang === "NG") {
         setCountryCode("NG");
-      } else if (tz.includes("Nairobi") || lang.includes("KE")) {
+      } else if (tz.includes("Nairobi") || lang.endsWith("-KE") || lang === "KE") {
         setCountryCode("KE");
-      } else if (tz.includes("Johannesburg") || lang.includes("ZA")) {
+      } else if (tz.includes("Johannesburg") || lang.endsWith("-ZA") || lang === "ZA") {
         setCountryCode("ZA");
-      } else if (tz.includes("London") || lang.includes("GB")) {
+      } else if (tz.includes("London") || lang.endsWith("-GB") || lang === "GB") {
         setCountryCode("GB");
       } else if (
-        tz.includes("New_York") ||
-        tz.includes("Chicago") ||
-        tz.includes("Los_Angeles") ||
-        lang.includes("US")
+        (tz.includes("America/") || tz.includes("US/")) &&
+        (tz.includes("New_York") || tz.includes("Chicago") || tz.includes("Los_Angeles") || lang.endsWith("-US"))
       ) {
         setCountryCode("US");
       } else {
         setCountryCode("GH");
       }
     } catch {
-      // Fallback to Ghana default
+      setCountryCode("GH");
     }
   }, []);
 
