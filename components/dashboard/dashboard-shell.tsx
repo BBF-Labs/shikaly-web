@@ -269,7 +269,6 @@ export interface DashboardShellProps {
 
 export function DashboardShell({
   businessName,
-  canSwitchBusiness: _canSwitchBusiness,
   branchControl,
   sidebarBranchControl,
   userName,
@@ -408,7 +407,7 @@ export function DashboardShell({
             </Sheet>
 
             {/* Store & Branch Switcher: Positioned on left header where Shikaly logo was */}
-            <div className="relative min-w-0 flex-1 max-w-[170px] sm:max-w-xs">
+            <div className="relative min-w-0 flex-1 max-w-42.5 sm:max-w-xs">
               {branchControl}
             </div>
           </div>

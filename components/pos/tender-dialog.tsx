@@ -110,7 +110,9 @@ export function TenderDialog({
   const [walletNumber, setWalletNumber] = useState("");
   const [splitPayments, setSplitPayments] = useState<IPosPayment[]>([]);
 
-  useEffect(() => {
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
     if (open) {
       setMode("single");
       setTenderedInput("");
@@ -119,12 +121,12 @@ export function TenderDialog({
       setMethod("cash");
       setSplitPayments([]);
     }
-  }, [open]);
+  }
 
   const providerEnabled = providerBlock === null;
-  useEffect(() => {
-    if (!providerEnabled && isProviderMethod(method)) setMethod("cash");
-  }, [providerEnabled, method]);
+  if (!providerEnabled && isProviderMethod(method)) {
+    setMethod("cash");
+  }
 
   const splitTotals = calculateSplitTenderTotals(
     [...splitPayments, ...sentLinks.map((link): IPosPayment => ({ method: "card", amount_minor: link.amountMinor }))],
@@ -155,9 +157,13 @@ export function TenderDialog({
   const linkValid =
     linkChannel === "screen" ||
     (linkChannel === "sms" ? isValidWalletNumber(linkValue) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(linkValue.trim()));
-  useEffect(() => {
-    if (sentLinks.length > 0) setLinkMode(true);
-  }, [sentLinks.length]);
+  const [prevSentLinksCount, setPrevSentLinksCount] = useState(sentLinks.length);
+  if (sentLinks.length !== prevSentLinksCount) {
+    setPrevSentLinksCount(sentLinks.length);
+    if (sentLinks.length > 0) {
+      setLinkMode(true);
+    }
+  }
 
   const providerAlreadyAdded = hasProviderTender(splitPayments);
 
@@ -462,7 +468,7 @@ export function TenderDialog({
                                 : describePaymentMethod(p.method)}
                           </p>
                           {p.reference && (
-                            <p className="text-[11px] font-mono text-stone truncate max-w-[120px]">
+                            <p className="text-[11px] font-mono text-stone truncate max-w-30">
                               Ref: {p.reference}
                             </p>
                           )}

@@ -14,7 +14,6 @@ import {
   addonPrice,
   EASINGS,
   formatMoney,
-  formatPercent,
   keepAfterFees,
   selectLandingPlans,
   type BillingCycle,
@@ -237,7 +236,7 @@ export function PricingSection({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16 items-stretch">
           {isLoading &&
             [0, 1, 2].map((index) => (
-              <Skeleton key={index} className="h-[420px] rounded-[20px]" />
+              <Skeleton key={index} className="h-105 rounded-[20px]" />
             ))}
           {!isLoading && displayPlans.length === 0 && (
             <div className="md:col-span-3 flex flex-col items-center gap-3 rounded-[20px] border-[1.5px] border-border bg-white p-10 text-center shadow-[3px_3px_0_var(--ink)] dark:bg-card">
@@ -283,7 +282,7 @@ export function PricingSection({
         <div className="pt-10 border-t border-[#E5DFD3]/80 mb-16">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
             <div>
-              <div className="text-[12px] font-bold tracking-[0.1em] uppercase text-[#0F5132] mb-1.5">
+              <div className="text-[12px] font-bold tracking-widest uppercase text-[#0F5132] mb-1.5">
                 Elastic Add-Ons
               </div>
               <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#141514]">

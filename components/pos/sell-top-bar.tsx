@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowLeft, Clock3, CloudOff, CloudUpload, LoaderCircle, LogOut, MonitorSmartphone, PauseCircle, ShoppingBasket, RotateCcw, Store, Wifi } from "lucide-react";
-import Link from "next/link";
 
 import { NotificationsPopover } from "@/components/dashboard";
 import { BrandLockup } from "@/components/layout";
@@ -37,9 +36,6 @@ export interface SellTopBarProps {
   customerScreenOn?: boolean;
   onEndShift?: () => void;
 }
-
-const BAR_BUTTON =
-  "pressable inline-flex h-11 items-center gap-2 rounded-[12px] px-3.5 text-sm font-semibold outline-none transition-all focus-visible:ring-4 focus-visible:ring-white/30";
 
 /** The till's forest header: where and who, shift and connection state, held carts and returns. */
 export function SellTopBar({

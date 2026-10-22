@@ -46,36 +46,36 @@ export function LandingFooter() {
             <p className="mb-1 text-xs font-semibold tracking-wide text-[#FAF7F2] uppercase">
               Product
             </p>
-            <a
+            <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/#features"
             >
               POS till
-            </a>
-            <a
+            </Link>
+            <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/#features"
             >
               Offline checkout
-            </a>
-            <a
+            </Link>
+            <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/#features"
             >
               Mobile money
-            </a>
-            <a
+            </Link>
+            <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/#features"
             >
               Stock &amp; expiry
-            </a>
-            <a
+            </Link>
+            <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/#features"
             >
               Multi-branch
-            </a>
+            </Link>
           </nav>
 
           {/* Column 2: What you sell */}
@@ -86,36 +86,36 @@ export function LandingFooter() {
             <p className="mb-1 text-xs font-semibold tracking-wide text-[#FAF7F2] uppercase">
               What you sell
             </p>
-            <a
+            <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/#industries"
             >
               Pharmacy &amp; Chemist
-            </a>
-            <a
+            </Link>
+            <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/#industries"
             >
               Retail &amp; Boutique
-            </a>
-            <a
+            </Link>
+            <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/#industries"
             >
               Supermarket
-            </a>
-            <a
+            </Link>
+            <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/#industries"
             >
               Student seller
-            </a>
-            <a
+            </Link>
+            <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/#industries"
             >
               Hardware shop
-            </a>
+            </Link>
           </nav>
 
           {/* Column 3: Company */}
@@ -123,36 +123,36 @@ export function LandingFooter() {
             <p className="mb-1 text-xs font-semibold tracking-wide text-[#FAF7F2] uppercase">
               Company
             </p>
-            <a
+            <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/pricing"
             >
               Pricing
-            </a>
-            <a
+            </Link>
+            <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/about"
             >
               Why Shikaly
-            </a>
-            <a
+            </Link>
+            <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/about"
             >
               About us
-            </a>
-            <a
+            </Link>
+            <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/about"
             >
               Promises
-            </a>
-            <a
+            </Link>
+            <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/#contact"
             >
               Contact us
-            </a>
+            </Link>
           </nav>
 
           {/* Column 4: Resources */}
@@ -160,18 +160,18 @@ export function LandingFooter() {
             <p className="mb-1 text-xs font-semibold tracking-wide text-[#FAF7F2] uppercase">
               Resources
             </p>
-            <a
+            <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/#features"
             >
               Hardware setup
-            </a>
-            <a
+            </Link>
+            <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/#contact"
             >
               Help center
-            </a>
+            </Link>
             <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/download"
@@ -184,12 +184,12 @@ export function LandingFooter() {
             >
               Switch to Shikaly
             </Link>
-            <a
+            <Link
               className="w-fit transition-colors hover:text-[#EA580C]"
               href="/#contact"
             >
               Accra office
-            </a>
+            </Link>
           </nav>
         </div>
       </div>
