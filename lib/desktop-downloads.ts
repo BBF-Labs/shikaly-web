@@ -12,9 +12,9 @@ export interface IDesktopPlatform {
 }
 
 export const DESKTOP_PLATFORMS: IDesktopPlatform[] = [
-  { id: "windows", os: "windows", label: "Windows", detail: "Windows 10 and 11 · 64-bit installer", assetPattern: /\.(exe|zip)$/i },
-  { id: "mac-arm64", os: "mac", label: "macOS (Apple silicon)", detail: "M1, M2, M3 and newer Macs", assetPattern: /arm64\.dmg$/i },
-  { id: "mac-x64", os: "mac", label: "macOS (Intel)", detail: "Macs made before late 2020", assetPattern: /x64\.dmg$/i },
+  { id: "windows", os: "windows", label: "Windows", detail: "Windows 10 and 11 · 64-bit installer", assetPattern: /\.exe$/i },
+  { id: "mac-arm64", os: "mac", label: "macOS (Apple silicon)", detail: "M1, M2, M3 and newer Macs", assetPattern: /arm64\.(dmg|zip)$/i },
+  { id: "mac-x64", os: "mac", label: "macOS (Intel)", detail: "Macs made before late 2020", assetPattern: /x64\.(dmg|zip)$/i },
 ];
 
 /** How long the server keeps the release list before asking again. */
