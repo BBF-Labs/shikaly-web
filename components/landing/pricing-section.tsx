@@ -228,9 +228,6 @@ export function PricingSection({
                   <span className="hidden sm:inline text-sm">You keep </span>
                   {feeExample.keep}
                 </div>
-                <div className="text-[11px] sm:text-xs text-[#6B726C] font-medium leading-tight mt-0.5">
-                  Flex plan: {formatPercent(feePercent ?? 0)} payment fees only
-                </div>
               </div>
             </div>
           </motion.div>

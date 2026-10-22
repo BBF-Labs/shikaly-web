@@ -358,13 +358,13 @@ export function LandingHeader({
                 Sign in
               </Link>
               <motion.div whileTap={BUTTON_PRESS}>
-                <a
+                <Link
                   href="/#contact"
                   className="pressable inline-flex items-center gap-1.5 rounded-full bg-[#141514] px-5 min-h-11 text-[15px] font-bold text-white transition-colors hover:bg-[#2A2B2A]"
                 >
                   <span>Book demo</span>
                   <span className="text-xs font-normal">↗</span>
-                </a>
+                </Link>
               </motion.div>
             </>
           )}
@@ -606,14 +606,14 @@ export function LandingHeader({
                   )}
                 </>
               ) : (
-                <a
+                <Link
                   href="/#contact"
                   onClick={() => setMobileMenuOpen(false)}
                   className="pressable w-full inline-flex items-center justify-center rounded-full bg-[#141514] py-3.5 text-base font-bold text-white transition-colors hover:bg-[#2A2B2A]"
                 >
                   <span>Book demo</span>
                   <span className="ml-1 text-xs">↗</span>
-                </a>
+                </Link>
               )}
             </div>
           </motion.div>
