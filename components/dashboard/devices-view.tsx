@@ -378,15 +378,15 @@ export function DevicesView({
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-stone/15 pb-6">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-forest">Hardware &amp; Peripherals</span>
-          <h1 id={headingId} className="mt-1 font-display text-3xl font-extrabold tracking-tight text-charcoal sm:text-4xl">
+          <h1 id={headingId} className="mt-1 font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-charcoal">
             Devices &amp; Printers
           </h1>
-          <p className="mt-1.5 text-sm text-charcoal-muted max-w-2xl leading-relaxed">
+          <p className="mt-1.5 text-xs sm:text-sm text-charcoal-muted max-w-2xl leading-relaxed">
             Configure counter tills, tablets, and 80 mm / 58 mm thermal receipt printers. If a hardware printer fails, sales complete uninterrupted with digital receipts.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
           <Button
             type="button"
             variant="outline"
@@ -394,6 +394,7 @@ export function DevicesView({
             onClick={() => handleExecuteTestPrint(printers[0])}
             disabled={isTestPrinting !== null}
             icon={<FileText className="size-3.5" aria-hidden="true" />}
+            className="flex-1 sm:flex-initial justify-center"
           >
             {isTestPrinting ? "Printing slip…" : "Test print"}
           </Button>
@@ -404,6 +405,7 @@ export function DevicesView({
             size="sm"
             onClick={() => setIsConnectOpen(true)}
             icon={<Plus className="size-3.5" aria-hidden="true" />}
+            className="flex-1 sm:flex-initial justify-center"
           >
             Connect printer
           </Button>
@@ -416,6 +418,7 @@ export function DevicesView({
               size="sm"
               onClick={onPlanLimitReached}
               icon={<Laptop className="size-3.5" aria-hidden="true" />}
+              className="w-full sm:w-auto justify-center"
             >
               Pair till
             </Button>
@@ -425,6 +428,7 @@ export function DevicesView({
               variant="forest"
               size="sm"
               icon={<Laptop className="size-3.5" aria-hidden="true" />}
+              className="w-full sm:w-auto justify-center"
             >
               Pair till
             </ButtonLink>
@@ -433,66 +437,66 @@ export function DevicesView({
       </header>
 
       {/* Hardware Health Overview KPI Grid */}
-      <section aria-label="Hardware Overview" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="flex flex-col p-5 shadow-xs border-stone/20">
-          <div className="flex items-center justify-between text-xs font-bold text-charcoal-muted uppercase">
+      <section aria-label="Hardware Overview" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <Card className="flex flex-col p-3.5 sm:p-5 shadow-xs border-stone/20">
+          <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-charcoal-muted uppercase tracking-wider">
             <span>This Browser</span>
-            <Laptop className="size-4 text-forest" aria-hidden="true" />
+            <Laptop className="size-3.5 sm:size-4 text-forest shrink-0" aria-hidden="true" />
           </div>
-          <div className="mt-2.5 font-display text-xl font-bold text-charcoal truncate">
+          <div className="mt-1.5 sm:mt-2.5 font-display text-base sm:text-xl font-bold text-charcoal truncate">
             {pairedDevice ? pairedDevice.name : "Not paired"}
           </div>
-          <div className="mt-1 text-xs text-charcoal-muted flex items-center gap-1.5">
+          <div className="mt-1 text-[11px] sm:text-xs text-charcoal-muted flex items-center gap-1.5 truncate">
             {pairedDevice ? (
               <>
-                <span className="size-2 rounded-full bg-forest" aria-hidden="true" />
-                <span>{pairedDevice.branch_name}</span>
+                <span className="size-2 rounded-full bg-forest shrink-0" aria-hidden="true" />
+                <span className="truncate">{pairedDevice.branch_name}</span>
               </>
             ) : (
-              <span>Management / Admin mode only</span>
+              <span className="truncate">Management mode</span>
             )}
           </div>
         </Card>
 
-        <Card className="flex flex-col p-5 shadow-xs border-stone/20">
-          <div className="flex items-center justify-between text-xs font-bold text-charcoal-muted uppercase">
+        <Card className="flex flex-col p-3.5 sm:p-5 shadow-xs border-stone/20">
+          <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-charcoal-muted uppercase tracking-wider">
             <span>Printers Online</span>
-            <Printer className="size-4 text-forest" aria-hidden="true" />
+            <Printer className="size-3.5 sm:size-4 text-forest shrink-0" aria-hidden="true" />
           </div>
-          <div className="mt-2.5 font-display text-xl font-bold text-charcoal">
+          <div className="mt-1.5 sm:mt-2.5 font-display text-base sm:text-xl font-bold text-charcoal truncate">
             {printers.filter((p) => p.status === "ready").length} of {printers.length} ready
           </div>
-          <div className="mt-1 text-xs text-charcoal-muted">
+          <div className="mt-1 text-[11px] sm:text-xs text-charcoal-muted truncate">
             {defaultPaperWidth} thermal format
           </div>
         </Card>
 
-        <Card className="flex flex-col p-5 shadow-xs border-stone/20">
-          <div className="flex items-center justify-between text-xs font-bold text-charcoal-muted uppercase">
+        <Card className="flex flex-col p-3.5 sm:p-5 shadow-xs border-stone/20">
+          <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-charcoal-muted uppercase tracking-wider">
             <span>Synced Tills</span>
-            <MonitorSmartphone className="size-4 text-forest" aria-hidden="true" />
+            <MonitorSmartphone className="size-3.5 sm:size-4 text-forest shrink-0" aria-hidden="true" />
           </div>
-          <div className="mt-2.5 font-display text-xl font-bold text-charcoal">
+          <div className="mt-1.5 sm:mt-2.5 font-display text-base sm:text-xl font-bold text-charcoal truncate">
             {devices.filter((d) => !d.revoked && !(d as unknown as { is_revoked?: boolean; revoked_at?: string }).is_revoked && !(d as unknown as { is_revoked?: boolean; revoked_at?: string }).revoked_at).length > 0
               ? devices.filter((d) => !d.revoked && !(d as unknown as { is_revoked?: boolean; revoked_at?: string }).is_revoked && !(d as unknown as { is_revoked?: boolean; revoked_at?: string }).revoked_at).length
               : (pairedDevice ? 1 : 0)}{" "}
             Active
           </div>
-          <div className="mt-1 text-xs text-charcoal-muted">
-            Issued from isolated series
+          <div className="mt-1 text-[11px] sm:text-xs text-charcoal-muted truncate">
+            Isolated series
           </div>
         </Card>
 
-        <Card className="flex flex-col p-5 shadow-xs border-stone/20">
-          <div className="flex items-center justify-between text-xs font-bold text-charcoal-muted uppercase">
-            <span>Fallback Digital Receipt</span>
-            <ShieldCheck className="size-4 text-forest" aria-hidden="true" />
+        <Card className="flex flex-col p-3.5 sm:p-5 shadow-xs border-stone/20">
+          <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-charcoal-muted uppercase tracking-wider">
+            <span>Digital Backup</span>
+            <ShieldCheck className="size-3.5 sm:size-4 text-forest shrink-0" aria-hidden="true" />
           </div>
-          <div className="mt-2.5 font-display text-xl font-bold text-charcoal">
+          <div className="mt-1.5 sm:mt-2.5 font-display text-base sm:text-xl font-bold text-charcoal truncate">
             Zero-Loss Active
           </div>
-          <div className="mt-1 text-xs text-charcoal-muted">
-            SMS / Email / PDF fallback
+          <div className="mt-1 text-[11px] sm:text-xs text-charcoal-muted truncate">
+            SMS / Email / PDF
           </div>
         </Card>
       </section>
@@ -500,17 +504,17 @@ export function DevicesView({
       {/* CURRENT BROWSER STATUS CARD */}
       <section aria-labelledby="till-status-title">
         {pairedDevice ? (
-          <Card className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 p-6 bg-mint/10 border-forest/20 shadow-xs">
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-3.5">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-mint text-mint-ink shadow-xs">
-                  <ShieldCheck className="size-6" aria-hidden="true" />
+          <Card className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 p-4 sm:p-6 bg-mint/10 border-forest/20 shadow-xs">
+            <div className="flex flex-col gap-2.5 sm:gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 sm:size-12 shrink-0 items-center justify-center rounded-2xl bg-mint text-mint-ink shadow-xs">
+                  <ShieldCheck className="size-5 sm:size-6" aria-hidden="true" />
                 </span>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h2 id="till-status-title" className="font-display text-lg sm:text-xl font-extrabold text-charcoal">
+                  <h2 id="till-status-title" className="font-display text-base sm:text-lg lg:text-xl font-extrabold text-charcoal">
                     This browser is registered as {pairedDevice.name}
                   </h2>
-                  <Badge variant="success" className="font-bold">
+                  <Badge variant="success" className="font-bold text-[10px] sm:text-xs">
                     Active Till
                   </Badge>
                 </div>
@@ -519,20 +523,21 @@ export function DevicesView({
                 <p className="text-xs sm:text-sm text-charcoal-muted">
                   Assigned to <strong className="text-charcoal">{pairedDevice.branch_name}</strong> ({businessName}). Paired on {formatDateTime(pairedDevice.paired_at)}.
                 </p>
-                <p className="mt-2 text-xs text-charcoal/80 flex items-center gap-1.5">
+                <p className="mt-1.5 text-xs text-charcoal/80 flex items-center gap-1.5">
                   <CheckCircle2 className="size-3.5 text-forest shrink-0" aria-hidden="true" />
                   <span>Cashiers unlock this screen using their secure 4–6 digit PIN code.</span>
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 sm:self-center">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 sm:self-center w-full sm:w-auto">
               <Button
                 type="button"
                 variant="accent"
                 size="default"
                 onClick={onOpenTill}
                 icon={<LockKeyhole className="size-4" aria-hidden="true" />}
+                className="w-full sm:w-auto justify-center"
               >
                 Lock &amp; open till
               </Button>
@@ -548,19 +553,20 @@ export function DevicesView({
                   })
                 }
                 icon={<Unlink className="size-4" aria-hidden="true" />}
+                className="w-full sm:w-auto justify-center text-ember hover:bg-ember/10"
               >
                 Unpair till
               </Button>
             </div>
           </Card>
         ) : (
-          <Card className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 p-6 bg-sand/40 border-stone/20 shadow-xs">
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-3.5">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-stone/20 text-charcoal shadow-xs">
-                  <Laptop className="size-6" aria-hidden="true" />
+          <Card className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 p-4 sm:p-6 bg-sand/40 border-stone/20 shadow-xs">
+            <div className="flex flex-col gap-2 sm:gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 sm:size-12 shrink-0 items-center justify-center rounded-2xl bg-stone/20 text-charcoal shadow-xs">
+                  <Laptop className="size-5 sm:size-6" aria-hidden="true" />
                 </span>
-                <h2 id="till-status-title" className="font-display text-lg sm:text-xl font-extrabold text-charcoal">
+                <h2 id="till-status-title" className="font-display text-base sm:text-lg lg:text-xl font-extrabold text-charcoal">
                   Turn this browser into a counter till
                 </h2>
               </div>
@@ -574,6 +580,7 @@ export function DevicesView({
               variant="forest"
               size="default"
               icon={<Plus className="size-4" aria-hidden="true" />}
+              className="w-full sm:w-auto justify-center"
             >
               Pair this device now
             </ButtonLink>
@@ -669,7 +676,7 @@ export function DevicesView({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 sm:self-center flex-wrap">
+                  <div className="flex items-center gap-2 sm:self-center flex-wrap pt-3 sm:pt-0 border-t sm:border-t-0 border-stone/10 w-full sm:w-auto">
                     <Button
                       type="button"
                       variant="outline"
@@ -677,6 +684,7 @@ export function DevicesView({
                       onClick={() => handleExecuteTestPrint(printer)}
                       disabled={isTestPrinting === printer.id}
                       icon={<Printer className="size-3.5" aria-hidden="true" />}
+                      className="flex-1 sm:flex-initial justify-center"
                     >
                       {isTestPrinting === printer.id ? "Printing…" : "Test print"}
                     </Button>
@@ -687,7 +695,7 @@ export function DevicesView({
                         variant="ghost"
                         size="sm"
                         onClick={() => handleSetDefaultPrinter(printer.id)}
-                        className="text-xs"
+                        className="text-xs flex-1 sm:flex-initial justify-center"
                       >
                         Set as default
                       </Button>
@@ -785,7 +793,133 @@ export function DevicesView({
           </ButtonLink>
         </div>
 
-        <Card className="overflow-hidden border-stone/20 shadow-xs p-0">
+        {/* Mobile cards view */}
+        <div className="flex flex-col gap-3 sm:hidden">
+          {isLoading ? (
+            <Card className="p-6 text-center text-xs text-charcoal-muted border-stone/20">
+              <RefreshCw className="size-4 animate-spin inline-block mr-2 text-forest" />
+              Loading till registry…
+            </Card>
+          ) : devices.length === 0 ? (
+            <Card className="p-6 text-center text-xs text-charcoal-muted border-stone/20">
+              {pairedDevice ? (
+                <div className="flex flex-col items-center gap-2">
+                  <p>Currently 1 till registered ({pairedDevice.name}).</p>
+                  <ButtonLink href={ROUTES.DEVICE_PAIR} variant="outline" size="sm">
+                    Pair another till
+                  </ButtonLink>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center gap-2">
+                  <p>No registered tills yet. Pair your first counter terminal.</p>
+                  <ButtonLink href={ROUTES.DEVICE_PAIR} variant="forest" size="sm">
+                    Pair first till
+                  </ButtonLink>
+                </div>
+              )}
+            </Card>
+          ) : (
+            devices.map((device) => {
+              const devId = (device as unknown as { id?: string }).id ?? device.device_id ?? "";
+              const isRevoked = Boolean(device.revoked || (device as unknown as { is_revoked?: boolean; revoked_at?: string }).is_revoked || (device as unknown as { is_revoked?: boolean; revoked_at?: string }).revoked_at);
+              const isThisBrowser = Boolean(
+                pairedDevice && (devId === pairedDevice.device_id || device.name === pairedDevice.name)
+              );
+              return (
+                <Card
+                  key={devId || device.name}
+                  className={cn(
+                    "flex flex-col gap-3 p-4 border-stone/20 shadow-xs",
+                    isRevoked ? "bg-stone/5 opacity-70" : "bg-white",
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className={cn("font-bold text-sm text-charcoal", isRevoked && "line-through text-stone")}>
+                          {device.name}
+                        </span>
+                        {isThisBrowser && !isRevoked && (
+                          <span className="inline-flex items-center rounded-md bg-mint/30 px-2 py-0.5 text-[10px] font-bold text-forest">
+                            This browser
+                          </span>
+                        )}
+                        {isRevoked && (
+                          <span className="inline-flex items-center rounded-md bg-stone/20 px-2 py-0.5 text-[10px] font-bold text-stone">
+                            Unpaired
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-charcoal-muted mt-0.5">
+                        {device.app_version ? `Version ${device.app_version}` : "Web Counter Register"}
+                      </div>
+                    </div>
+
+                    <div>
+                      {isRevoked ? (
+                        <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-stone/20 text-stone">
+                          Unpaired
+                        </span>
+                      ) : (
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold",
+                            device.online
+                              ? device.pending_conflicts_count > 0
+                                ? "bg-amber-100 text-amber-800"
+                                : "bg-mint/20 text-forest"
+                              : "bg-ember/15 text-ember",
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "size-1.5 rounded-full",
+                              device.online ? "bg-forest" : "bg-ember",
+                            )}
+                            aria-hidden="true"
+                          />
+                          {device.online
+                            ? device.pending_conflicts_count > 0
+                              ? `${device.pending_conflicts_count} queued`
+                              : "Online"
+                            : "Offline"}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs text-charcoal-muted border-t border-stone/10 pt-2.5">
+                    <span>{device.mode === "cloud" ? "Cloud Register" : "Dual-Mode Terminal"}</span>
+                    <span>{device.mode === "cloud" ? "Live Cloud Sync" : "Edge Lease"}</span>
+                  </div>
+
+                  {!isRevoked && (
+                    <div className="flex items-center justify-end pt-1">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          setTargetUnpairDevice({
+                            id: devId,
+                            name: device.name,
+                            isCurrentBrowser: isThisBrowser,
+                          })
+                        }
+                        className="text-xs text-ember hover:bg-ember/10 h-8"
+                      >
+                        Unpair this till
+                      </Button>
+                    </div>
+                  )}
+                </Card>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop table view */}
+        <Card className="hidden sm:block overflow-hidden border-stone/20 shadow-xs p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm" aria-label="Synced tills directory">
               <thead className="border-b border-charcoal/10 bg-sand/40 text-[0.6875rem] font-bold text-charcoal-muted uppercase tracking-wider">
@@ -870,55 +1004,55 @@ export function DevicesView({
                               "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
                               device.online
                                 ? device.pending_conflicts_count > 0
-                                  ? "bg-amber-100 text-amber-800"
-                                  : "bg-mint/20 text-forest"
-                                : "bg-ember/15 text-ember",
+                                ? "bg-amber-100 text-amber-800"
+                                : "bg-mint/20 text-forest"
+                              : "bg-ember/15 text-ember",
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "size-1.5 rounded-full",
+                              device.online ? "bg-forest" : "bg-ember",
                             )}
-                          >
-                            <span
-                              className={cn(
-                                "size-1.5 rounded-full",
-                                device.online ? "bg-forest" : "bg-ember",
-                              )}
-                              aria-hidden="true"
-                            />
-                            {device.online
-                              ? device.pending_conflicts_count > 0
-                                ? `${device.pending_conflicts_count} queued`
-                                : "Online & Synced"
-                              : "Offline"}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-5 py-4 text-right">
-                        {isRevoked ? (
-                          <span className="text-xs text-stone italic">Unpaired</span>
-                        ) : (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() =>
-                              setTargetUnpairDevice({
-                                id: devId,
-                                name: device.name,
-                                isCurrentBrowser: isThisBrowser,
-                              })
-                            }
-                            className="text-xs text-ember hover:bg-ember/10"
-                          >
-                            Unpair
-                          </Button>
-                        )}
-                      </td>
-                    </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+                            aria-hidden="true"
+                          />
+                          {device.online
+                            ? device.pending_conflicts_count > 0
+                              ? `${device.pending_conflicts_count} queued`
+                              : "Online & Synced"
+                            : "Offline"}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-5 py-4 text-right">
+                      {isRevoked ? (
+                        <span className="text-xs text-stone italic">Unpaired</span>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            setTargetUnpairDevice({
+                              id: devId,
+                              name: device.name,
+                              isCurrentBrowser: isThisBrowser,
+                            })
+                          }
+                          className="text-xs text-ember hover:bg-ember/10"
+                        >
+                          Unpair
+                        </Button>
+                      )}
+                    </td>
+                  </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
       </section>
 
       {/* CONNECT PRINTER MODAL */}
