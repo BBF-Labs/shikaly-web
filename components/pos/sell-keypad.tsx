@@ -34,7 +34,7 @@ export function SellKeypad({ onKey, variant = "amount", disabled, label, classNa
           onClick={() => onKey(key)}
           aria-label={key === "backspace" ? "Delete last digit" : key === "clear" ? "Clear" : undefined}
           className={cn(
-            "h-14 rounded-[12px] font-display text-2xl font-extrabold",
+            "h-13 sm:h-14 rounded-[12px] font-display text-xl sm:text-2xl font-extrabold",
             key === "backspace" || key === "clear"
               ? "bg-sand text-base font-semibold text-stone hover:text-charcoal border-transparent hover:border-ink"
               : "bg-white text-charcoal",

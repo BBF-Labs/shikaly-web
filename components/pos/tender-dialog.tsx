@@ -327,17 +327,18 @@ export function TenderDialog({
       description={`${itemCount} ${itemCount === 1 ? "item" : "items"}${offline ? " · offline: the sale is saved on this till and syncs later" : ""}`}
       icon={<Wallet className="text-ember" aria-hidden="true" />}
       size="lg"
+      bodyClassName="pb-0 sm:pb-6"
       initialFocus={bodyRef}
     >
       <div
         ref={bodyRef}
         tabIndex={-1}
         aria-label="Payment dialog"
-        className="flex flex-col gap-4 outline-none"
+        className="flex w-full min-w-0 max-w-full flex-col gap-4 outline-none"
         onKeyDown={handleKeyDown}
       >
-        <div className="flex items-center justify-between pb-2 border-b border-charcoal/10 dark:border-border">
-          <div className="flex items-center gap-1 rounded-[12px] border-[1.5px] border-border bg-white p-1 dark:border-border dark:bg-card">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-charcoal/10 pb-2 dark:border-border">
+          <div className="flex max-w-full items-center gap-1 rounded-[12px] border-[1.5px] border-border bg-white p-1 dark:border-border dark:bg-card">
             <Button
               type="button"
               variant={mode === "single" ? "forest" : "ghost"}
@@ -386,8 +387,8 @@ export function TenderDialog({
           )}
         </div>
 
-        <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="flex flex-col gap-4">
+        <div className="grid w-full min-w-0 max-w-full gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="flex w-full min-w-0 max-w-full flex-col gap-4">
             {mode === "single" ? (
               <div className="min-w-0 rounded-[12px] bg-charcoal px-5 py-4 text-white">
                 <p className="text-sm text-white/70">Amount due</p>
@@ -520,7 +521,11 @@ export function TenderDialog({
 
             {(mode === "single" || activeRemainingMinor > 0) && (
               <>
-                <div role="radiogroup" aria-label="Payment method" className="-mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-2 no-scrollbar">
+                <div
+                  role="radiogroup"
+                  aria-label="Payment method"
+                  className="no-scrollbar -mx-1 flex w-full min-w-0 max-w-full snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain px-1 pb-2 touch-pan-x sm:gap-2.5"
+                >
                   {METHODS.map((option) => {
                     const disabled =
                       (isProviderMethod(option.value) &&
@@ -551,7 +556,7 @@ export function TenderDialog({
                           setMethod(option.value);
                         }}
                         className={cn(
-                          "flex h-16 w-28 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-[12px] overflow-hidden whitespace-normal px-1.5 text-center text-xs font-bold leading-tight [&_svg]:size-5",
+                          "flex h-16 w-24 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-[12px] overflow-hidden whitespace-normal px-1 text-center text-xs font-bold leading-tight sm:w-28 sm:px-1.5 [&_svg]:size-5",
                           !active && !disabled && "bg-white text-charcoal",
                           disabled && "cursor-not-allowed bg-sand text-stone/50 border-stone/20 pointer-events-none",
                         )}
@@ -569,7 +574,7 @@ export function TenderDialog({
                       variant={linkMode ? "forest" : "outline"}
                       onClick={() => setLinkMode(true)}
                       className={cn(
-                        "flex h-16 w-28 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-[12px] overflow-hidden whitespace-normal px-1.5 text-center text-xs font-bold leading-tight [&_svg]:size-5",
+                        "flex h-16 w-24 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-[12px] overflow-hidden whitespace-normal px-1 text-center text-xs font-bold leading-tight sm:w-28 sm:px-1.5 [&_svg]:size-5",
                         !linkMode && "bg-white text-charcoal",
                       )}
                     >
@@ -629,25 +634,26 @@ export function TenderDialog({
                 {!linkMode && method === "cash" && (
                   <>
                     <div className="grid grid-cols-2 gap-2" role="group" aria-label="Quick amounts">
-                      {quickTenderAmounts(activeRemainingMinor, exponent).map((amount, index) => (
+                      {quickTenderAmounts(activeRemainingMinor, exponent).map((amount, index, arr) => (
                         <Button
                           key={amount}
                           type="button"
                           variant={currentTenderedMinor === amount ? "dark" : "outline"}
                           onClick={() => setTenderedInput(minorToAmountString(amount, exponent))}
                           aria-pressed={currentTenderedMinor === amount}
-                          className="h-13 rounded-[12px] text-base font-bold tabular-nums"
+                          className={cn(
+                            "h-12 sm:h-13 rounded-[12px] text-base font-bold tabular-nums",
+                            arr.length === 1 && "col-span-2",
+                          )}
                         >
                           {index === 0
-                            ? mode === "split"
-                              ? `Exact ${formatPrice(amount)}`
-                              : `Exact ${formatPrice(amount)}`
+                            ? `Exact ${formatPrice(amount)}`
                             : formatPrice(amount)}
                         </Button>
                       ))}
                     </div>
                     <dl className="grid grid-cols-2 gap-2" aria-live="polite">
-                      <div className="relative flex min-w-0 flex-col justify-between rounded-[12px] bg-white px-4 py-3 ring-1 ring-charcoal/5 dark:bg-card dark:ring-border">
+                      <div className="relative flex min-w-0 flex-col justify-between rounded-[12px] bg-white px-3 py-2.5 sm:px-4 sm:py-3 ring-1 ring-charcoal/5 dark:bg-card dark:ring-border">
                         <div className="flex items-center justify-between">
                           <dt className="text-xs text-stone">Cash received</dt>
                           {tenderedInput && (
@@ -660,7 +666,7 @@ export function TenderDialog({
                             </button>
                           )}
                         </div>
-                        <dd className="block min-w-0 max-w-full truncate font-display text-2xl font-extrabold tracking-tight tabular-nums text-charcoal dark:text-foreground">
+                        <dd className="block min-w-0 max-w-full truncate font-display text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums text-charcoal dark:text-foreground">
                           {tenderedInput ? (
                             tenderedInput.endsWith(".") ? (
                               <span>{currency ?? ""} {tenderedInput}</span>
@@ -674,12 +680,12 @@ export function TenderDialog({
                       </div>
                       <div
                         className={cn(
-                          "min-w-0 rounded-[12px] px-4 py-3 transition-colors duration-200",
+                          "min-w-0 rounded-[12px] px-3 py-2.5 sm:px-4 sm:py-3 transition-colors duration-200",
                           cashCoversDue ? "bg-mint text-mint-ink" : "bg-sand text-stone",
                         )}
                       >
                         <dt className="text-xs">Change due</dt>
-                        <dd className="block min-w-0 max-w-full truncate font-display text-2xl font-extrabold tracking-tight tabular-nums">
+                        <dd className="block min-w-0 max-w-full truncate font-display text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums">
                           {formatPrice(currentCashChange)}
                         </dd>
                       </div>
@@ -791,7 +797,7 @@ export function TenderDialog({
             )}
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="flex w-full min-w-0 max-w-full flex-col gap-3">
             {linkMode && mode === "single" ? (
               <div className="flex flex-1 flex-col justify-center gap-4 rounded-[12px] border-[1.5px] border-border bg-sand/40 p-5 dark:bg-muted/20">
                 <span className="grid size-12 place-items-center rounded-[12px] border-[1.5px] border-ink bg-white shadow-[3px_3px_0_var(--ink)] dark:bg-card">
@@ -926,7 +932,7 @@ export function TenderDialog({
               </p>
             )}
 
-            <div className="sticky bottom-0 -mx-5 px-5 py-3 bg-cream/95 backdrop-blur-md border-t border-charcoal/10 z-20 sm:static sm:bg-transparent sm:p-0 sm:border-0 sm:mx-0">
+            <div className="sticky bottom-0 -mx-5 px-5 pt-2.5 pb-[max(0.875rem,calc(env(safe-area-inset-bottom)+0.5rem))] bg-cream/95 backdrop-blur-md border-t border-charcoal/10 z-20 sm:static sm:bg-transparent sm:p-0 sm:border-0 sm:mx-0">
               {linkMode && onSendLinks && mode === "single" ? (
                 <Button
                   onClick={() =>
