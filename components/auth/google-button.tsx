@@ -1,4 +1,7 @@
-import { ButtonLink } from "@/components/ui/button";
+"use client";
+
+import { useEffect, useState } from "react";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /** Google's four-colour "G". */
@@ -13,8 +16,37 @@ function GoogleMark() {
   );
 }
 
-/** "Continue with Google": a full-page redirect to the backend's OAuth start, not a popup. */
-export function GoogleButton({ href, className, label = "Continue with Google" }: { href: string; className?: string; label?: string }) {
+/** "Continue with Google": prevents pre-readiness clicks/race conditions with a disabled loading state until initialized. */
+export function GoogleButton({
+  href,
+  className,
+  label = "Continue with Google",
+}: {
+  href: string;
+  className?: string;
+  label?: string;
+}) {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    setReady(true);
+  }, []);
+
+  if (!ready) {
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        size="default"
+        disabled
+        icon={<GoogleMark />}
+        className={cn("w-full h-11 sm:h-12 text-[0.9375rem] font-semibold opacity-60 cursor-not-allowed", className)}
+      >
+        {label}
+      </Button>
+    );
+  }
+
   return (
     <ButtonLink
       href={href}

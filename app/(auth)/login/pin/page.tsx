@@ -1,13 +1,13 @@
 "use client";
 
-import { MonitorCheck } from "lucide-react";
+import { LayoutDashboard, MonitorCheck } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { PromptLine, TextLink } from "@/components/auth";
-import { Button } from "@/components/ui/button";
-import { PinUnlockPanel, PosKioskFrame, StaffPicker } from "@/components/pos";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { KioskHeaderLink, PinUnlockPanel, PosKioskFrame, StaffPicker } from "@/components/pos";
 import { useCashierPinLoginMutation, usePinLoginStaffQuery } from "@/hooks/use-auth";
 import type { IAuthTokens, IPinLoginStaff } from "@/interface";
 import { useCountdown } from "@/hooks/use-countdown";
@@ -35,6 +35,8 @@ import {
   recordPinLockout,
   shouldAutoSubmit,
   type TPinLockouts,
+  canAccessBackOffice,
+  canPairTerminal,
 } from "@/lib";
 
 const NO_LOCKOUTS: TPinLockouts = {};
@@ -111,9 +113,7 @@ export default function CashierPinPage() {
     }
 
     const currentBusinessId = target?.businessId;
-    const currentBusiness = businesses.data?.find((b) => b.id === currentBusinessId);
-    const role = currentBusiness?.role ?? (profile.data as { role?: string } | null | undefined)?.role ?? null;
-    const canManage = role && ["owner", "business_administrator", "manager"].includes(role);
+    const canManage = canPairTerminal(profile.data?.authorities);
 
     if (canManage) {
       if (currentBusinessId) {
@@ -210,6 +210,28 @@ export default function CashierPinPage() {
     if (shouldAutoSubmit(next, pinLength)) submit(next);
   };
 
+  const canBackOffice = hydrated && isAuthenticated && canAccessBackOffice(profile.data?.authorities);
+
+  const backToOfficeLink = canBackOffice ? (
+    <ButtonLink
+      href={ROUTES.DASHBOARD}
+      variant="link"
+      className="h-auto p-0 font-semibold text-stone hover:text-ink text-sm flex items-center justify-center gap-1.5"
+    >
+      <LayoutDashboard className="size-3.5" aria-hidden="true" />
+      Back to office
+    </ButtonLink>
+  ) : null;
+
+  const headerActions = canBackOffice ? (
+    <KioskHeaderLink
+      href={ROUTES.DASHBOARD}
+      icon={<LayoutDashboard className="size-4" aria-hidden="true" />}
+    >
+      Back to office
+    </KioskHeaderLink>
+  ) : undefined;
+
   const pairLink = (
     <PromptLine className="text-sm">
       Owner or manager?{" "}
@@ -301,6 +323,7 @@ export default function CashierPinPage() {
           </p>
         </div>
         <div className="mt-6 flex flex-col items-center gap-2 text-sm">
+          {backToOfficeLink}
           {emailLink}
           {pairLink}
         </div>
@@ -317,6 +340,7 @@ export default function CashierPinPage() {
         onSelect={chooseStaff}
         footer={
           <>
+            {backToOfficeLink}
             {emailLink}
             {switchTillLink}
             {pairLink}
@@ -349,6 +373,7 @@ export default function CashierPinPage() {
             >
               Not {selectedStaff.display_name}? Choose someone else
             </Button>
+            {backToOfficeLink}
             {emailLink}
             {switchTillLink}
           </>
@@ -361,6 +386,7 @@ export default function CashierPinPage() {
     <PosKioskFrame
       branchName={target?.branchName}
       terminalName={target?.terminalName}
+      actions={headerActions}
       className="items-center justify-center px-4 py-2 sm:py-3"
     >
       {content}

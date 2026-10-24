@@ -52,6 +52,8 @@ export { PosGateLoader } from "./sell-gate-loader";
 export type { PosGateLoaderProps } from "./sell-gate-loader";
 export { SellShiftGate, SellSkeleton } from "./sell-shift-gate";
 export type { SellShiftGateProps } from "./sell-shift-gate";
+export { SellSuspendedGate } from "./sell-suspended-gate";
+export type { SellSuspendedGateProps } from "./sell-suspended-gate";
 export { SellKbd, SellShortcutBar } from "./sell-shortcut-bar";
 export { SellSuccessView } from "./sell-success-view";
 export type { SellSuccessViewProps } from "./sell-success-view";

@@ -1,12 +1,12 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Lock } from "lucide-react";
+import { LayoutDashboard, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { KioskHeaderButton, KioskStatus, PosKioskFrame, ShiftFloatForm } from "@/components/pos";
+import { KioskHeaderButton, KioskHeaderLink, KioskStatus, PosKioskFrame, ShiftFloatForm } from "@/components/pos";
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
@@ -33,6 +33,7 @@ import {
   type TAmountKey,
   createAttemptKeys,
   decidePosShiftGate,
+  canAccessBackOffice,
 } from "@/lib";
 import { formatDate, formatTime } from "@/lib/utils";
 
@@ -63,6 +64,7 @@ export default function ShiftOpenPage() {
     memberships?.find((candidate) => candidate.id === businessId) ??
     (memberships?.length === 1 ? memberships[0] : undefined);
   const activeBusinessId = businessId || membership?.id || "";
+  const canBackOffice = canAccessBackOffice(profile.data?.authorities);
   const { exponent } = useBusinessCurrency();
   const branches = useBranchesQuery(signedIn ? activeBusinessId : "");
   const startShift = useStartShiftMutation();
@@ -185,9 +187,16 @@ export default function ShiftOpenPage() {
       terminalName={hydrated ? terminalName : null}
       actions={
         signedIn ? (
-          <KioskHeaderButton icon={<Lock aria-hidden="true" />} onClick={handleLock}>
-            Lock
-          </KioskHeaderButton>
+          <div className="flex items-center gap-2">
+            {canBackOffice && (
+              <KioskHeaderLink href={ROUTES.DASHBOARD} icon={<LayoutDashboard className="size-4" aria-hidden="true" />}>
+                Back to office
+              </KioskHeaderLink>
+            )}
+            <KioskHeaderButton icon={<Lock aria-hidden="true" />} onClick={handleLock}>
+              Lock
+            </KioskHeaderButton>
+          </div>
         ) : null
       }
     >

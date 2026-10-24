@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Suspense,
+  useCallback,
   useEffect,
   useMemo,
   useReducer,
@@ -37,6 +38,7 @@ import {
   SellShortcutBar,
   SellSkeleton,
   SellSuccessView,
+  SellSuspendedGate,
   SellTopBar,
   TenderDialog,
   type ICartDiscountTarget,
@@ -53,6 +55,7 @@ import { useTaxCodesQuery } from "@/hooks/use-reference";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useNetworkStatus } from "@/hooks/use-network-status";
 import { useNotificationFeed } from "@/hooks/use-notifications";
+import { useIdleLock } from "@/hooks/use-idle-lock";
 import { useOfflineQueue } from "@/hooks/use-offline-queue";
 import {
   useBarcodeLookupMutation,
@@ -79,7 +82,7 @@ import { PushPrompt } from "@/components/layout/push-prompt";
 import { usePendingPaymentActions } from "@/hooks/use-pending-payment-actions";
 import { useCustomerCartsQuery, useSettleCustomerCartMutation } from "@/hooks/use-customer-carts";
 import { useTillDisplay } from "@/hooks/use-till-display";
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { getPayLinkStatusRequest } from "@/services/pay.service";
 import { calculateCartRequest, getOrderRequest } from "@/services/pos-sell.service";
 import { useProfileQuery } from "@/hooks/use-profile";
@@ -102,6 +105,9 @@ import type {
   TReceiptChannel,
 } from "@/interface";
 import {
+  canAccessBackOffice,
+  canPairTerminal,
+  clearSessionQueries,
   createAttemptKeys,
   describeRequestError,
   downloadReceiptBlob,
@@ -160,14 +166,7 @@ import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 // Demo switch: `?printer=offline|paper-out` simulates a printer fault.
 const DEMO_PARAMS = { PRINTER: "printer" } as const;
-/** How long a server search waits after the last keystroke. */
 const SEARCH_DEBOUNCE_MS = 200;
-
-const PAIRING_ROLES: TMembershipRole[] = [
-  "owner",
-  "business_administrator",
-  "manager",
-];
 
 const EXPIRED_REASONS = [
   "Customer informed and insists",
@@ -225,6 +224,12 @@ function PosSellScreen() {
   const businessId = useScopeStore((state) => state.businessId);
   const scopeBranchId = useScopeStore((state) => state.branchId);
   const setBusinessId = useScopeStore((state) => state.setBusinessId);
+  const queryClient = useQueryClient();
+
+  const handleLockTill = useCallback(() => {
+    clearSessionQueries(queryClient);
+    router.replace(ROUTES.CASHIER_PIN_SIGN_IN);
+  }, [queryClient, router]);
 
   const signedIn = hydrated && isAuthenticated;
   const businesses = useBusinessesQuery(signedIn);
@@ -248,6 +253,9 @@ function PosSellScreen() {
     [taxCodes.data],
   );
   const role = membership?.role ?? null;
+  const authorities = profile.data?.authorities;
+  const canPair = canPairTerminal(authorities);
+  const canBackOffice = canAccessBackOffice(authorities);
 
   const counterStatus: TPrinterStatus = parsePrinterSimulation(
     params.get(DEMO_PARAMS.PRINTER),
@@ -281,6 +289,23 @@ function PosSellScreen() {
   const catalogue = useSellCatalogueQuery(tillReady, pairedDevice?.branch_id);
   const heldCarts = useHeldCartsQuery(tillReady && online);
   const notificationFeed = useNotificationFeed(tillReady && online);
+
+  useIdleLock({
+    timeoutMs: 5 * 60 * 1000,
+    enabled: signedIn && tillReady,
+    onIdle: handleLockTill,
+  });
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "l") {
+        event.preventDefault();
+        handleLockTill();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [handleLockTill]);
 
   // Session guard and business scope.
   let redirectTo: string | null = null;
@@ -1303,6 +1328,16 @@ function PosSellScreen() {
     );
   };
 
+  // Suspension gate: suspended businesses cannot trade or open shifts.
+  if (membership?.status && membership.status !== "active") {
+    return (
+      <SellSuspendedGate
+        businessName={membership.name ?? "Your business"}
+        isOwnerOrManager={canBackOffice}
+      />
+    );
+  }
+
   // Pre-gate: if device is not paired yet for this business, NEVER render SellSkeleton or till layout!
   if (!pairedDevice || pairedDevice.business_id !== businessId) {
     if (!membership || businessId !== membership.id || branches.isPending) {
@@ -1313,7 +1348,8 @@ function PosSellScreen() {
         businessName={membership.name ?? "Your shop"}
         branches={branchList}
         defaultBranchId={branch?.id ?? branchList[0]?.id ?? ""}
-        canPair={!!role && PAIRING_ROLES.includes(role)}
+        canPair={canPair}
+        canBackOffice={canBackOffice}
         requirePin={requirePin}
         onPair={handlePairFromGate}
         pending={claimDevice.isPending}
@@ -1357,6 +1393,7 @@ function PosSellScreen() {
           message={describeRequestError(shift.error)}
           onRetry={() => void shift.refetch()}
           retrying={shift.isFetching}
+          canBackOffice={canBackOffice}
         />
       );
     }
@@ -1366,6 +1403,7 @@ function PosSellScreen() {
           state="no-shift"
           cashierName={cashierName}
           branchName={resolvedBranchName}
+          canBackOffice={canBackOffice}
         />
       );
     }
@@ -1431,6 +1469,8 @@ function PosSellScreen() {
             branchName={resolvedBranchName}
             tillName={pairedDevice.name}
             cashierName={cashierName}
+            canBackOffice={canBackOffice}
+            onLock={handleLockTill}
             shiftLabel={
               shift.data
                 ? `Shift open since ${formatDateTime(shift.data.opened_at)}`
@@ -1692,7 +1732,7 @@ function PosSellScreen() {
         online={tillDisplay.online}
         pendingLabel={tillDisplay.pending?.label ?? null}
         screens={tillDisplay.screens}
-        canRemember={role === "owner" || role === "manager" || role === "business_administrator"}
+        canRemember={canPair}
         busy={tillDisplay.busy}
         error={tillDisplay.error}
         displayUrl={typeof window === "undefined" ? "/display" : `${window.location.origin}/display`}

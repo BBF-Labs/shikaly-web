@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, LayoutDashboard } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -16,7 +16,7 @@ import { usePairedDevice } from "@/hooks/use-paired-device";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useCashUpShiftMutation, useCurrentShiftQuery, useEndShiftMutation } from "@/hooks/use-shifts";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
-import type { ICashUpRequest, TMembershipRole } from "@/interface";
+import type { ICashUpRequest } from "@/interface";
 import {
   clearSessionQueries,
   describePosError,
@@ -30,12 +30,12 @@ import {
   type TCashCount,
   toCashCountLines,
   createAttemptKeys,
+  canAccessBackOffice,
 } from "@/lib";
 import { formatTime } from "@/lib/utils";
 
 const CASH_UP_ACTION = "cash-up";
 const DEFAULT_SLIP_WIDTH: TSlipWidth = 80;
-const MANAGEMENT_ROLES: TMembershipRole[] = ["owner", "business_administrator", "manager"];
 
 export default function ShiftClosePage() {
   const router = useRouter();
@@ -65,14 +65,13 @@ export default function ShiftClosePage() {
   const currentBusiness =
     businesses.data?.find((b) => b.id === activeBusinessId) ??
     (businesses.data?.length === 1 ? businesses.data[0] : undefined);
-  const role = currentBusiness?.role ?? (profile.data as { role?: string } | null | undefined)?.role ?? null;
-  const canManage = !!role && MANAGEMENT_ROLES.includes(role as TMembershipRole);
+  const canBackOffice = canAccessBackOffice(profile.data?.authorities);
 
   const routeAfterShiftEnd = () => {
     queryClient.removeQueries({ queryKey: queryKeys.shifts.all });
     queryClient.removeQueries({ queryKey: queryKeys.sell.all });
 
-    if (canManage) {
+    if (canBackOffice) {
       router.replace(ROUTES.DASHBOARD);
     } else {
       clearAuth();
@@ -167,7 +166,7 @@ export default function ShiftClosePage() {
       />
     );
   } else if (cashUp.isSuccess || endShift.isSuccess) {
-    content = <KioskStatus pending title="Shift ended" description={canManage ? "Redirecting to dashboard…" : "Signing you out…"} />;
+    content = <KioskStatus pending title="Shift ended" description={canBackOffice ? "Redirecting to dashboard…" : "Signing you out…"} />;
   } else if (cashUp.isPending || endShift.isPending) {
     content = <KioskStatus pending title="Closing shift…" description="Reconciling counted cash drawer float…" />;
   } else if (!signedIn || redirectTo || !capabilitiesResolved || !shift.data) {
@@ -216,11 +215,18 @@ export default function ShiftClosePage() {
         branchName={hydrated ? branchName : null}
         terminalName={hydrated ? terminalName : null}
         actions={
-          canReturnToTill ? (
-            <KioskHeaderLink href={ROUTES.POS} icon={<ArrowLeft aria-hidden="true" />}>
-              Back to till
-            </KioskHeaderLink>
-          ) : null
+          <div className="flex items-center gap-2">
+            {canBackOffice && (
+              <KioskHeaderLink href={ROUTES.DASHBOARD} icon={<LayoutDashboard aria-hidden="true" />}>
+                Back to office
+              </KioskHeaderLink>
+            )}
+            {canReturnToTill && (
+              <KioskHeaderLink href={ROUTES.POS} icon={<ArrowLeft aria-hidden="true" />}>
+                Back to till
+              </KioskHeaderLink>
+            )}
+          </div>
         }
       >
         {content}
@@ -231,11 +237,11 @@ export default function ShiftClosePage() {
         onOpenChange={setShowCloseConfirm}
         title="End shift & exit?"
         description={
-          canManage
+          canBackOffice
             ? "This will finalize your cash drawer shift and take you back to the business dashboard."
             : "This will finalize your cash drawer shift and sign you out of this terminal."
         }
-        confirmLabel={canManage ? "End shift & go to dashboard" : "End shift & sign out"}
+        confirmLabel={canBackOffice ? "End shift & go to dashboard" : "End shift & sign out"}
         cancelLabel="Back to summary"
         isPending={endShift.isPending}
         pendingLabel="Ending shift…"

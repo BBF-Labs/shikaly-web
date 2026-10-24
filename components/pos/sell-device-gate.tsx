@@ -22,6 +22,7 @@ export interface SellDeviceGateProps {
   branches: IBranch[];
   defaultBranchId: string;
   canPair: boolean;
+  canBackOffice?: boolean;
   /** True when the signed-in person has no PIN yet: they must set one before pairing. */
   requirePin?: boolean;
   onPair: (values: { branchId: string; name: string; pin?: string }) => void;
@@ -34,6 +35,7 @@ export function SellDeviceGate({
   branches,
   defaultBranchId,
   canPair,
+  canBackOffice = false,
   requirePin = false,
   onPair,
   pending,
@@ -89,9 +91,11 @@ export function SellDeviceGate({
               <ButtonLink href={ROUTES.CASHIER_PIN_SIGN_IN} variant="forest" size="lg" className="w-full" arrow>
                 Go to PIN sign-in
               </ButtonLink>
-              <ButtonLink href={ROUTES.DASHBOARD} variant="outline" size="lg" className="w-full" icon={<ArrowLeft aria-hidden="true" />}>
-                Back to dashboard
-              </ButtonLink>
+              {canBackOffice && (
+                <ButtonLink href={ROUTES.DASHBOARD} variant="outline" size="lg" className="w-full" icon={<ArrowLeft aria-hidden="true" />}>
+                  Back to dashboard
+                </ButtonLink>
+              )}
             </div>
           </div>
         ) : (

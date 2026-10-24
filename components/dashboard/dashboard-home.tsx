@@ -17,11 +17,18 @@ import {
 import { Skeleton } from "@/components/loader";
 import { Button } from "@/components/ui/button";
 import { DatePicker, type DateRangeValue } from "@/components/ui/date-picker";
-import type { TMembershipRole } from "@/interface";
-import { classifyDayRange, FADE_UP, formatDayISO, STAGGER_CONTAINER } from "@/lib";
+import type { IAuthority, TMembershipRole } from "@/interface";
+import {
+  canAccessBackOffice,
+  classifyDayRange,
+  FADE_UP,
+  formatDayISO,
+  isBusinessAdmin,
+  STAGGER_CONTAINER,
+} from "@/lib";
 import { cn } from "@/lib/utils";
 
-import { ActivityFeedCard } from "./activity-feed-card";
+import { ActivityFeedCard, type IActivityItem } from "./activity-feed-card";
 import { CashierShiftCard } from "./cashier-shift-card";
 import { KpiCards } from "./kpi-cards";
 import { LowStockCard } from "./low-stock-card";
@@ -46,11 +53,13 @@ export interface DashboardHomeProps {
   /** "All branches" or the branch in view. */
   scopeLabel: string;
   role?: TMembershipRole;
+  authorities?: IAuthority[];
   today: ITodaySummary;
   dateRange: DateRangeValue;
   onDateRangeChange: (range: DateRangeValue | undefined) => void;
   onRangePresetSelect: (presetKey: string) => void;
   lowStockItems?: ILowStockItem[];
+  activityItems?: IActivityItem[];
   tasks: ISetupTask[];
   /** Show the setup checklist (people who run the business, not branch-bound staff). */
   showSetup: boolean;
@@ -172,11 +181,13 @@ export function DashboardHome({
   businessName,
   scopeLabel,
   role = "owner",
+  authorities,
   today,
   dateRange,
   onDateRangeChange,
   onRangePresetSelect,
   lowStockItems = DEFAULT_LOW_STOCK_ITEMS,
+  activityItems = [],
   tasks,
   showSetup,
   isFresh = false,
@@ -215,9 +226,19 @@ export function DashboardHome({
     return <DashboardHomeSkeleton />;
   }
 
-  const isCashier = role === "cashier";
-  const isManager = role === "manager";
-  const isOwner = role === "owner" || role === "business_administrator";
+  const canBackOffice =
+    authorities && authorities.length > 0
+      ? canAccessBackOffice(authorities)
+      : role !== "cashier";
+  const isCashier = !canBackOffice;
+  const isManager =
+    authorities && authorities.length > 0
+      ? !isBusinessAdmin(authorities)
+      : role === "manager";
+  const isOwner =
+    authorities && authorities.length > 0
+      ? isBusinessAdmin(authorities)
+      : (role === "owner" || role === "business_administrator");
 
   // Cashier role: shift-focused view
   if (isCashier) {
@@ -468,6 +489,7 @@ export function DashboardHome({
               averageBasketMinor={averageBasketMinor}
               basketChangePct={0}
               role={role}
+              authorities={authorities}
             />
           </motion.div>
 
@@ -485,16 +507,21 @@ export function DashboardHome({
           </motion.div>
 
           {/* 7. Row 3: Low Stock (2 cols) & Sync/Offline + Activity (1 col) */}
-          <motion.div variants={item} className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <div className="lg:col-span-2">
+          <motion.div variants={item} className="grid grid-cols-1 gap-6 lg:grid-cols-3 items-stretch">
+            <div className="lg:col-span-2 flex flex-col min-h-0">
               <LowStockCard
                 items={lowStockItems}
                 onViewInventory={onViewInventory}
+                className="h-full flex-1"
               />
             </div>
             <div className="flex flex-col gap-6">
               <SyncOfflineCard {...sync} />
-              <ActivityFeedCard role={role} />
+              <ActivityFeedCard
+                role={role}
+                authorities={authorities}
+                items={activityItems}
+              />
             </div>
           </motion.div>
 
