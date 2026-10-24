@@ -60,6 +60,7 @@ export type {
   ISaleRecord,
   IHeldCartSummary,
   SalesHistoryViewProps,
+  TSalesFilterMethod,
 } from "./sales-history-view";
 export { InventoryView } from "./inventory-view";
 export type {

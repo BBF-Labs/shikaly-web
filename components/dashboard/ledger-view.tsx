@@ -53,6 +53,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type {
+  IAuthority,
   IClosePeriodRequest,
   ICurrency,
   ICreateAccountRequest,
@@ -64,11 +65,20 @@ import type {
   TLedgerAccountType,
   TMembershipRole,
 } from "@/interface";
-import { currencyExponent, formatDayISO, formatMoney, majorToMinor, minorToMajor } from "@/lib";
+import {
+  can,
+  currencyExponent,
+  formatDayISO,
+  formatMoney,
+  isBusinessAdmin,
+  majorToMinor,
+  minorToMajor,
+} from "@/lib";
 import { formatReferenceCode } from "@/lib/utils";
 
 export interface LedgerViewProps {
   role?: TMembershipRole;
+  authorities?: IAuthority[];
   accounts?: ILedgerAccount[];
   trialBalance?: ITrialBalance;
   entries?: IJournalEntry[];
@@ -135,6 +145,7 @@ const NO_CURRENCIES: ICurrency[] = [];
 
 export function LedgerView({
   role = "owner",
+  authorities,
   accounts = [],
   trialBalance,
   entries = [],
@@ -150,7 +161,9 @@ export function LedgerView({
   onClosePeriod,
   onExportCsv,
 }: LedgerViewProps) {
-  const isOwnerLike = role === "owner" || role === "business_administrator";
+  const isOwnerLike = authorities
+    ? isBusinessAdmin(authorities) || can(authorities, "ledger.post")
+    : role === "owner" || role === "business_administrator";
 
   const [activeTab, setActiveTab] = useState<TLedgerTab>("accounts");
 

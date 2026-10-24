@@ -35,6 +35,7 @@ import { toast } from "sonner";
 import type {
   IAuditChainVerification,
   IAuditEntry,
+  IAuthority,
   IBusinessMembership,
   IBusinessType,
   ITaxCode,
@@ -68,7 +69,7 @@ import {
 } from "@/components/ui/select";
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import type { IBillingActions } from "@/hooks/use-billing-actions";
-import { ROUTES, summarizeTaxCodes } from "@/lib";
+import { can, isBusinessAdmin, ROUTES, summarizeTaxCodes } from "@/lib";
 
 import { AuditLogPanel, type AuditLogPanelProps } from "./audit-log-panel";
 import { NotificationPreferencesPanel, type NotificationPreferencesPanelProps } from "./notification-preferences-panel";
@@ -79,6 +80,7 @@ export type TSettingsTab = "biz" | "dev" | "audit" | "plans" | "notif";
 
 export interface SettingsViewProps {
   role?: TMembershipRole;
+  authorities?: IAuthority[];
   initialTab?: TSettingsTab;
   business?: IBusinessMembership;
   settings?: IBusinessSettings;
@@ -110,6 +112,7 @@ const NO_TAX_CODES: ITaxCode[] = [];
 
 export function SettingsView({
   role = "owner",
+  authorities,
   initialTab = "biz",
   business,
   settings,
@@ -136,6 +139,13 @@ export function SettingsView({
   const taxSummary = summarizeTaxCodes(taxCodes);
   const [activeTab, setActiveTab] = useState<TSettingsTab>(initialTab);
   const [deviceToRevoke, setDeviceToRevoke] = useState<string | null>(null);
+
+  const canManageCompliance =
+    authorities && authorities.length > 0
+      ? isBusinessAdmin(authorities) ||
+        can(authorities, "compliance.manage") ||
+        can(authorities, "*")
+      : (role === "owner" || role === "business_administrator");
 
   // Business General Form State
   const [businessName, setBusinessName] = useState(business?.name ?? "");
@@ -193,7 +203,7 @@ export function SettingsView({
           <p className="mt-1 text-sm text-muted">Your business, staff, tills and how tax and receipts work.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {role === "owner" && (
+          {canManageCompliance && (
             <ButtonLink
               href={ROUTES.PAYOUTS}
               variant="outline"

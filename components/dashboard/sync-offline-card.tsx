@@ -39,7 +39,6 @@ export function SyncOfflineCard({
 
   return (
     <Card
-      variant="interactive"
       aria-labelledby="sync-card-title"
       className={cn("flex flex-col p-5", className)}
     >

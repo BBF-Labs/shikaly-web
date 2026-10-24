@@ -40,14 +40,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable, type ColumnDef } from "@/components/ui/data-table";
 import type {
   IDocument,
   IDocumentSnapshot,
@@ -70,6 +63,15 @@ export interface DocumentsViewProps {
   onSendDocument?: (documentId: string, channel: "email" | "sms" | "whatsapp", recipient: string) => Promise<unknown>;
   onGenerateDocument?: (data: IGenerateDocumentRequest) => Promise<unknown>;
   isDownloadingPdf?: boolean;
+  currentPage?: number;
+  pageSize?: number;
+  totalItems?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
+  searchQuery?: string;
+  onSearchChange?: (query: string) => void;
+  kindFilter?: string;
+  onKindFilterChange?: (kind: string) => void;
 }
 
 interface NewDocumentLine {
@@ -107,12 +109,40 @@ export function DocumentsView({
   onSendDocument,
   onGenerateDocument,
   isDownloadingPdf = false,
+  currentPage,
+  pageSize = 10,
+  totalItems,
+  onPageChange,
+  onPageSizeChange,
+  searchQuery: controlledSearch,
+  onSearchChange,
+  kindFilter: controlledKind,
+  onKindFilterChange,
 }: DocumentsViewProps) {
   const { currency, exponent, format: formatPrice } = useBusinessCurrency();
   const isOwnerLike = role === "owner" || role === "business_administrator" || role === "manager";
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [kindFilter, setKindFilter] = useState("all");
+  const [internalSearchQuery, setInternalSearchQuery] = useState("");
+  const [internalKindFilter, setInternalKindFilter] = useState("all");
+
+  const searchQuery = controlledSearch !== undefined ? controlledSearch : internalSearchQuery;
+  const kindFilter = controlledKind !== undefined ? controlledKind : internalKindFilter;
+
+  const handleSearchChange = (val: string) => {
+    if (onSearchChange) {
+      onSearchChange(val);
+    } else {
+      setInternalSearchQuery(val);
+    }
+  };
+
+  const handleKindFilterChange = (val: string) => {
+    if (onKindFilterChange) {
+      onKindFilterChange(val);
+    } else {
+      setInternalKindFilter(val);
+    }
+  };
 
   // Send Modal State
   const [sendingDocument, setSendingDocument] = useState<IDocument | null>(null);
@@ -138,7 +168,7 @@ export function DocumentsView({
   const orderNumberId = useId();
 
   // Metrics: offloaded strictly to backend aggregate summary
-  const totalCount = summary?.total_count ?? (summary ? summary.invoice_count + summary.receipt_count + summary.other_count : documents.length);
+  const totalCount = summary?.total_count ?? (summary ? summary.invoice_count + summary.receipt_count + summary.other_count : totalItems ?? documents.length);
   const invoiceCount = summary?.invoice_count ?? 0;
   const receiptCount = summary?.receipt_count ?? 0;
   const otherCount = summary?.other_count ?? 0;
@@ -146,6 +176,9 @@ export function DocumentsView({
   const totalReceiptsMinor = summary?.total_receipts_minor ?? 0;
 
   const filteredDocuments = useMemo(() => {
+    if (currentPage !== undefined) {
+      return documents;
+    }
     return documents.filter((doc) => {
       if (kindFilter !== "all" && doc.kind !== kindFilter) {
         return false;
@@ -161,7 +194,7 @@ export function DocumentsView({
       }
       return true;
     });
-  }, [documents, kindFilter, searchQuery]);
+  }, [documents, kindFilter, searchQuery, currentPage]);
 
   const calculatedGenTotalMinor = useMemo(() => {
     return genLines.reduce((sum, l) => {
@@ -260,6 +293,117 @@ export function DocumentsView({
       setIsGenerating(false);
     }
   };
+
+  const columns = useMemo<ColumnDef<IDocument>[]>(
+    () => [
+      {
+        id: "documentNumber",
+        header: "Document #",
+        accessorKey: "formatted_number",
+        sortable: true,
+        cell: ({ row }) => (
+          <span className="font-mono text-xs font-bold text-charcoal dark:text-foreground">
+            <span className="rounded border border-border bg-stone/10 px-2 py-0.5 dark:bg-muted">
+              {row.formatted_number || `#DOC-${row.number}`}
+            </span>
+          </span>
+        ),
+      },
+      {
+        id: "kind",
+        header: "Kind",
+        accessorKey: "kind",
+        cell: ({ row }) => {
+          const badgeVariant =
+            row.kind === "invoice"
+              ? "forest"
+              : row.kind === "receipt"
+                ? "info"
+                : row.kind === "waybill"
+                  ? "warning"
+                  : "violet";
+          return (
+            <Badge variant={badgeVariant} className="text-xs font-bold">
+              {formatDocumentKind(row.kind)}
+            </Badge>
+          );
+        },
+      },
+      {
+        id: "customer",
+        header: "Customer / Details",
+        cell: ({ row }) => {
+          const snap = row.snapshot as IDocumentSnapshot | undefined;
+          const customerName = snap?.customer_name || snap?.order_number || "Direct Customer";
+          return (
+            <span className="text-xs font-medium text-charcoal dark:text-foreground">
+              {customerName}
+            </span>
+          );
+        },
+      },
+      {
+        id: "total",
+        header: "Total Amount",
+        className: "text-right",
+        headerClassName: "text-right",
+        cell: ({ row }) => {
+          const snap = row.snapshot as IDocumentSnapshot | undefined;
+          const totalMinor = snap?.total_minor ?? 0;
+          return (
+            <span className="font-mono text-xs font-bold text-charcoal dark:text-foreground">
+              {totalMinor > 0 ? formatMoney(totalMinor, snap?.currency ?? currency) : "—"}
+            </span>
+          );
+        },
+      },
+      {
+        id: "issuedAt",
+        header: "Issued At",
+        cell: ({ row }) => {
+          const createdTime = row.created_at
+            ? new Date(row.created_at).toLocaleDateString()
+            : "—";
+          return <span className="text-xs text-stone dark:text-muted-foreground">{createdTime}</span>;
+        },
+      },
+      {
+        id: "actions",
+        header: "Actions",
+        className: "text-center",
+        headerClassName: "text-center",
+        cell: ({ row }) => (
+          <div className="flex items-center justify-center gap-1.5">
+            {onDownloadPdf && (
+              <Button
+                variant="outline"
+                size="xs"
+                disabled={isDownloadingPdf}
+                onClick={() => onDownloadPdf(row.id, row.formatted_number)}
+                aria-label={`Download PDF ${row.formatted_number}`}
+              >
+                <Download className="size-3.5 mr-1" aria-hidden="true" />
+                <span>PDF</span>
+              </Button>
+            )}
+
+            {onSendDocument && (
+              <Button
+                variant="outline"
+                size="xs"
+                onClick={() => handleOpenSend(row)}
+                aria-label={`Send ${row.formatted_number}`}
+              >
+                <Share2 className="size-3.5 mr-1" aria-hidden="true" />
+                <span>Send</span>
+              </Button>
+            )}
+          </div>
+        ),
+      },
+    ],
+    [currency, isDownloadingPdf, onDownloadPdf, onSendDocument]
+  );
 
   return (
     <div className="space-y-6">
@@ -374,14 +518,14 @@ export function DocumentsView({
             id={searchInputId}
             type="search"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Search by document number (e.g. INV-000001, REC), customer, or order..."
             className="pl-10"
           />
         </div>
 
         <div className="flex items-center gap-2">
-          <Select value={kindFilter} onValueChange={(val) => setKindFilter(val ?? "all")}>
+          <Select value={kindFilter} onValueChange={(val) => handleKindFilterChange(val ?? "all")}>
             <SelectTrigger className="w-52">
               <SelectValue placeholder="All Document Kinds" />
             </SelectTrigger>
@@ -396,109 +540,20 @@ export function DocumentsView({
         </div>
       </div>
 
-      {/* 4. Table */}
-      <Card className="overflow-hidden p-0">
-        <Table>
-          <TableHeader>
-            <TableRow className="border-b border-border bg-stone/5 text-xs font-bold uppercase tracking-wider text-stone dark:bg-muted/30 dark:text-muted-foreground">
-              <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Document #</TableHead>
-              <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Kind</TableHead>
-              <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Customer / Details</TableHead>
-              <TableHead className="py-3 px-4 text-right font-bold text-stone dark:text-muted-foreground">Total Amount</TableHead>
-              <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Issued At</TableHead>
-              <TableHead className="py-3 px-4 text-center font-bold text-stone dark:text-muted-foreground">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={6} className="py-12 text-center text-stone dark:text-muted-foreground">
-                  <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-forest" />
-                  <span>Loading official documents...</span>
-                </TableCell>
-              </TableRow>
-            ) : filteredDocuments.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="py-12 text-center text-stone dark:text-muted-foreground">
-                  <FileText className="size-8 mx-auto mb-2 text-stone/50" />
-                  <p className="font-semibold text-charcoal dark:text-foreground">No documents found</p>
-                  <p className="text-xs mt-1">Issue a formal invoice or complete a POS order to generate documents.</p>
-                </TableCell>
-              </TableRow>
-            ) : (
-              filteredDocuments.map((doc) => {
-                const snap = doc.snapshot as IDocumentSnapshot | undefined;
-                const totalMinor = snap?.total_minor ?? 0;
-                const customerName = snap?.customer_name || snap?.order_number || "Direct Customer";
-                const createdTime = doc.created_at
-                  ? new Date(doc.created_at).toLocaleDateString()
-                  : "—";
-
-                const badgeVariant =
-                  doc.kind === "invoice"
-                    ? "forest"
-                    : doc.kind === "receipt"
-                      ? "info"
-                      : doc.kind === "waybill"
-                        ? "warning"
-                        : "violet";
-
-                return (
-                  <TableRow key={doc.id}>
-                    <TableCell className="py-3.5 px-4 font-mono font-bold text-charcoal dark:text-foreground">
-                      <span className="rounded border border-border bg-stone/10 px-2 py-0.5 dark:bg-muted">
-                        {doc.formatted_number || `#DOC-${doc.number}`}
-                      </span>
-                    </TableCell>
-                    <TableCell className="py-3.5 px-4">
-                      <Badge variant={badgeVariant} className="text-xs font-bold">
-                        {formatDocumentKind(doc.kind)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="py-3.5 px-4 text-charcoal font-medium dark:text-foreground">
-                      {customerName}
-                    </TableCell>
-                    <TableCell className="py-3.5 px-4 text-right font-mono font-bold text-charcoal dark:text-foreground">
-                      {totalMinor > 0 ? formatMoney(totalMinor, snap?.currency ?? currency) : "—"}
-                    </TableCell>
-                    <TableCell className="py-3.5 px-4 text-xs text-stone dark:text-muted-foreground">
-                      {createdTime}
-                    </TableCell>
-                    <TableCell className="py-3.5 px-4 text-center">
-                      <div className="flex items-center justify-center gap-1.5">
-                        {onDownloadPdf && (
-                          <Button
-                            variant="outline"
-                            size="xs"
-                            disabled={isDownloadingPdf}
-                            onClick={() => onDownloadPdf(doc.id, doc.formatted_number)}
-                            aria-label={`Download PDF ${doc.formatted_number}`}
-                          >
-                            <Download className="size-3.5 mr-1" aria-hidden="true" />
-                            <span>PDF</span>
-                          </Button>
-                        )}
-
-                        {onSendDocument && (
-                          <Button
-                            variant="outline"
-                            size="xs"
-                            onClick={() => handleOpenSend(doc)}
-                            aria-label={`Send ${doc.formatted_number}`}
-                          >
-                            <Share2 className="size-3.5 mr-1" aria-hidden="true" />
-                            <span>Send</span>
-                          </Button>
-                        )}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              })
-            )}
-          </TableBody>
-        </Table>
-      </Card>
+      {/* 4. Documents DataTable */}
+      <DataTable<IDocument>
+        columns={columns}
+        data={filteredDocuments}
+        isLoading={isLoading}
+        currentPage={currentPage}
+        pageSize={pageSize}
+        totalItems={totalCount}
+        onPageChange={onPageChange}
+        onPageSizeChange={onPageSizeChange}
+        emptyTitle="No documents found"
+        emptyDescription="Issue a formal invoice or complete a POS order to generate documents."
+        emptyIcon={<FileText className="size-7 text-mint" />}
+      />
 
       {/* DIALOG 1: SEND DOCUMENT */}
       <Dialog open={!!sendingDocument} onOpenChange={(open) => !open && setSendingDocument(null)}>

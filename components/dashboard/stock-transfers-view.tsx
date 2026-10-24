@@ -20,6 +20,7 @@ import { useId, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import type {
+  IAuthority,
   ICreateStockTransferOrderRequest,
   IReceiveStockTransferRequest,
   IStockLocation,
@@ -48,10 +49,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ROUTES } from "@/lib";
+import { can, isBusinessAdmin, ROUTES } from "@/lib";
 
 export interface StockTransfersViewProps {
   role?: TMembershipRole;
+  authorities?: IAuthority[];
   transfers?: IStockTransfer[];
   locations?: IStockLocation[];
   items?: {
@@ -74,6 +76,17 @@ export interface StockTransfersViewProps {
   onCancelTransfer?: (transferId: string, reason?: string) => Promise<unknown>;
   onDownloadWaybill?: (transfer: IStockTransfer) => void;
   isDownloadingWaybill?: boolean;
+
+  // Server-side / controlled pagination & filters
+  currentPage?: number;
+  pageSize?: number;
+  totalItems?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
+  searchQuery?: string;
+  onSearchChange?: (search: string) => void;
+  statusFilter?: string;
+  onStatusFilterChange?: (status: string) => void;
 }
 
 function formatLocationKind(kind?: string): string {
@@ -92,6 +105,7 @@ function formatLocationKind(kind?: string): string {
 
 export function StockTransfersView({
   role = "owner",
+  authorities,
   transfers = [],
   locations = [],
   items = [],
@@ -102,12 +116,42 @@ export function StockTransfersView({
   onCancelTransfer,
   onDownloadWaybill,
   isDownloadingWaybill = false,
+  currentPage,
+  pageSize = 10,
+  totalItems,
+  onPageChange,
+  onPageSizeChange,
+  searchQuery: controlledSearch,
+  onSearchChange,
+  statusFilter: controlledStatus,
+  onStatusFilterChange,
 }: StockTransfersViewProps) {
-  const isOwnerLike =
-    role === "owner" || role === "business_administrator" || role === "manager";
+  const isOwnerLike = authorities
+    ? isBusinessAdmin(authorities) || can(authorities, "inventory.transfer")
+    : role === "owner" || role === "business_administrator" || role === "manager";
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [internalSearchQuery, setInternalSearchQuery] = useState("");
+  const [internalStatusFilter, setInternalStatusFilter] = useState<string>("all");
+
+  const isServerSide = currentPage !== undefined && onPageChange !== undefined;
+  const searchQuery =
+    controlledSearch !== undefined ? controlledSearch : internalSearchQuery;
+  const statusFilter =
+    controlledStatus !== undefined ? controlledStatus : internalStatusFilter;
+
+  const handleSearchChange = (val: string) => {
+    if (controlledSearch === undefined) {
+      setInternalSearchQuery(val);
+    }
+    onSearchChange?.(val);
+  };
+
+  const handleStatusChange = (val: string) => {
+    if (controlledStatus === undefined) {
+      setInternalStatusFilter(val);
+    }
+    onStatusFilterChange?.(val);
+  };
 
   // Create Transfer Modal State
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -358,6 +402,9 @@ export function StockTransfersView({
   }, [locations]);
 
   const filteredTransfers = useMemo(() => {
+    if (isServerSide) {
+      return transfers;
+    }
     return transfers.filter((trf) => {
       const sourceName = locationMap.get(trf.source_location_id) || "";
       const destName = locationMap.get(trf.destination_location_id) || "";
@@ -372,7 +419,7 @@ export function StockTransfersView({
         statusFilter === "all" || trf.status === statusFilter;
       return refMatches && statusMatches;
     });
-  }, [transfers, searchQuery, statusFilter, locationMap]);
+  }, [transfers, searchQuery, statusFilter, locationMap, isServerSide]);
 
   const columns: ColumnDef<IStockTransfer>[] = useMemo(
     () => [
@@ -707,7 +754,7 @@ export function StockTransfersView({
             id={searchInputId}
             placeholder="Search by transfer reference, notes, or location..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             leftIcon={
               <Search
                 className="size-4 text-stone dark:text-muted-foreground"
@@ -720,7 +767,7 @@ export function StockTransfersView({
         <div className="flex items-center gap-2">
           <Select
             value={statusFilter}
-            onValueChange={(val) => setStatusFilter(val ?? "all")}
+            onValueChange={(val) => handleStatusChange(val ?? "all")}
           >
             <SelectTrigger className="w-44">
               <SelectValue placeholder="All Statuses" />
@@ -737,16 +784,23 @@ export function StockTransfersView({
             </SelectContent>
           </Select>
 
-          <Badge variant="outline">{filteredTransfers.length} transfers</Badge>
+          <Badge variant="outline">
+            {totalItems !== undefined ? totalItems : filteredTransfers.length} transfers
+          </Badge>
         </div>
       </div>
 
-      {/* 3. Standalone Reusable DataTable with Raw Tailwind Empty State Card */}
+      {/* 3. Standalone Reusable DataTable with Server/Client Pagination */}
       <DataTable
         columns={columns}
         data={filteredTransfers}
         isLoading={isLoading}
-        pageSize={10}
+        pageSize={pageSize}
+        pageSizeOptions={[10, 25, 50]}
+        currentPage={currentPage}
+        totalItems={totalItems}
+        onPageChange={onPageChange}
+        onPageSizeChange={onPageSizeChange}
         emptyTitle="No stock transfers found"
         emptyDescription="Create a stock transfer order to reallocate inventory between storefronts or central warehouses."
         emptyIcon={<Truck className="size-7 text-mint" aria-hidden="true" />}

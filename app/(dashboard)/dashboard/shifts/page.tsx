@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
-import { useCurrentShiftQuery, useEndShiftMutation, useShiftsQuery } from "@/hooks/use-shifts";
+import { useCurrentShiftQuery, useEndShiftMutation, useShiftsPageQuery } from "@/hooks/use-shifts";
 import { ROUTES, useScopeStore } from "@/lib";
 import { cn, describeVariance, formatReferenceCode } from "@/lib/utils";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
@@ -49,14 +49,20 @@ interface ShiftRecord {
 function ShiftsContent() {
   const { format: formatPrice, formatSigned } = useBusinessCurrency();
   const branchId = useScopeStore((state) => state.branchId);
-  const currentShiftQuery = useCurrentShiftQuery();
-  const shiftsQuery = useShiftsQuery(
-    branchId && branchId !== "all" ? { branch_id: branchId } : {}
-  );
-  const endShiftMutation = useEndShiftMutation();
-
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+
+  const currentShiftQuery = useCurrentShiftQuery();
+  const shiftsQuery = useShiftsPageQuery({
+    branch_id: branchId && branchId !== "all" ? branchId : undefined,
+    status: statusFilter !== "all" ? (statusFilter === "reviewed" ? "closed" : "open") : undefined,
+    page,
+    per_page: pageSize,
+  });
+  const endShiftMutation = useEndShiftMutation();
+
   const [selectedShift, setSelectedShift] = useState<ShiftRecord | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
@@ -90,7 +96,7 @@ function ShiftsContent() {
   }, [currentShiftQuery.data]);
 
   const historicalShifts = useMemo<ShiftRecord[]>(() => {
-    const list = shiftsQuery.data;
+    const list = shiftsQuery.data?.items ?? (Array.isArray(shiftsQuery.data) ? shiftsQuery.data : []);
     if (!list || !Array.isArray(list)) return [];
 
     return list.map((s) => {
@@ -419,28 +425,40 @@ function ShiftsContent() {
           <div className="seg max-w-full overflow-x-auto no-scrollbar">
             <button
               type="button"
-              onClick={() => setStatusFilter("all")}
+              onClick={() => {
+                setStatusFilter("all");
+                setPage(1);
+              }}
               className={cn(statusFilter === "all" && "on")}
             >
               All shifts
             </button>
             <button
               type="button"
-              onClick={() => setStatusFilter("open")}
+              onClick={() => {
+                setStatusFilter("open");
+                setPage(1);
+              }}
               className={cn(statusFilter === "open" && "on")}
             >
               Open
             </button>
             <button
               type="button"
-              onClick={() => setStatusFilter("pending_review")}
+              onClick={() => {
+                setStatusFilter("pending_review");
+                setPage(1);
+              }}
               className={cn(statusFilter === "pending_review" && "on")}
             >
               Audit needed
             </button>
             <button
               type="button"
-              onClick={() => setStatusFilter("reviewed")}
+              onClick={() => {
+                setStatusFilter("reviewed");
+                setPage(1);
+              }}
               className={cn(statusFilter === "reviewed" && "on")}
             >
               Reconciled
@@ -471,7 +489,15 @@ function ShiftsContent() {
       <DataTable<ShiftRecord>
         columns={columns}
         data={filteredShifts}
-        pageSize={15}
+        isLoading={shiftsQuery.isLoading}
+        currentPage={page}
+        pageSize={pageSize}
+        totalItems={shiftsQuery.data?.total ?? filteredShifts.length}
+        onPageChange={setPage}
+        onPageSizeChange={(newSize) => {
+          setPageSize(newSize);
+          setPage(1);
+        }}
         emptyTitle="No shift records found"
         emptyDescription={
           searchQuery

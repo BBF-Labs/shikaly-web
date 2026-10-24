@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { StockTransfersView } from "@/components/dashboard";
@@ -11,9 +11,10 @@ import {
   useReceiveStockTransferMutation,
   useStockLocationsQuery,
   useStockQuery,
-  useStockTransfersQuery,
+  useStockTransfersPageQuery,
   useBatchesQuery,
 } from "@/hooks/use-inventory";
+import { useProfileQuery } from "@/hooks/use-profile";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import type {
   ICreateStockTransferOrderRequest,
@@ -31,15 +32,25 @@ export default function StockTransfersPage() {
   const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
   const businesses = useBusinessesQuery();
+  const profile = useProfileQuery();
   const membership = businesses.data?.find(
     (candidate) => candidate.id === businessId,
   );
   const role = membership?.role ?? "owner";
 
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState<string>("all");
+
   const activeBranchId = branchId && branchId !== "all" ? branchId : undefined;
 
-  const transfersQuery = useStockTransfersQuery({
+  const transfersQuery = useStockTransfersPageQuery({
     branch_id: activeBranchId,
+    status: status !== "all" ? status : undefined,
+    page,
+    per_page: pageSize,
+    search: search.trim() || undefined,
   });
   // Inter-location transfers require visibility over all business stock locations (warehouses & branches)
   const locationsQuery = useStockLocationsQuery();
@@ -144,10 +155,29 @@ export default function StockTransfersPage() {
   return (
     <StockTransfersView
       role={role}
-      transfers={transfersQuery.data}
+      authorities={profile.data?.authorities}
+      transfers={transfersQuery.data?.items}
       locations={locationsQuery.data}
       items={items}
       isLoading={transfersQuery.isLoading || locationsQuery.isLoading}
+      currentPage={page}
+      pageSize={pageSize}
+      totalItems={transfersQuery.data?.total ?? 0}
+      onPageChange={setPage}
+      onPageSizeChange={(newSize) => {
+        setPageSize(newSize);
+        setPage(1);
+      }}
+      searchQuery={search}
+      onSearchChange={(newSearch) => {
+        setSearch(newSearch);
+        setPage(1);
+      }}
+      statusFilter={status}
+      onStatusFilterChange={(newStatus) => {
+        setStatus(newStatus);
+        setPage(1);
+      }}
       onCreateTransfer={handleCreateTransfer}
       onDispatchTransfer={handleDispatchTransfer}
       onReceiveTransfer={handleReceiveTransfer}

@@ -1,13 +1,17 @@
 "use client";
 
-import { Suspense, useMemo } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { type ISaleRecord, SalesHistoryView } from "@/components/dashboard";
+import {
+  type ISaleRecord,
+  type TSalesFilterMethod,
+  SalesHistoryView,
+} from "@/components/dashboard";
 import {
   useHeldCartsQuery,
-  useOrdersQuery,
+  useOrdersPageQuery,
   useReceiptPdfMutation,
   useResumeCartMutation,
   useReceiptChannelsQuery,
@@ -27,7 +31,27 @@ export default function SalesPage() {
 
 function SalesPageContent() {
   const router = useRouter();
-  const ordersQuery = useOrdersQuery({ status: "all" });
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [search, setSearch] = useState("");
+  const [method, setMethod] = useState<TSalesFilterMethod>("all");
+
+  const backendPaymentMethod =
+    method === "Cash"
+      ? "cash"
+      : method === "MoMo"
+        ? "mobile_money_manual"
+        : method === "Card"
+          ? "paystack_card"
+          : undefined;
+
+  const ordersPageQuery = useOrdersPageQuery({
+    status: method === "Voided" ? "voided" : "all",
+    payment_method: backendPaymentMethod,
+    page,
+    per_page: pageSize,
+    search: search.trim() || undefined,
+  });
   const heldCartsQuery = useHeldCartsQuery();
   const sendReceiptMutation = useSendReceiptMutation();
   const receiptChannels = useReceiptChannelsQuery();
@@ -35,13 +59,13 @@ function SalesPageContent() {
   const receiptPdfMutation = useReceiptPdfMutation();
 
   const salesRecords = useMemo<ISaleRecord[]>(() => {
-    if (!ordersQuery.data) return [];
-    return ordersQuery.data.map((order) => {
+    const orders = ordersPageQuery.data?.items ?? [];
+    return orders.map((order) => {
       const primaryPayment = order.payments?.[0];
       const methodRaw = String(primaryPayment?.method ?? "cash").toLowerCase();
       const isVoided =
         order.status === "voided" || order.status === "cancelled";
-      const method: "Cash" | "MoMo" | "Card" | "Voided" = isVoided
+      const paymentMethodName: "Cash" | "MoMo" | "Card" | "Voided" = isVoided
         ? "Voided"
         : methodRaw.includes("momo") || methodRaw.includes("mobile")
           ? "MoMo"
@@ -75,12 +99,14 @@ function SalesPageContent() {
         time: formattedTime,
         cashier: order.cashier_name || "Cashier",
         itemsCount: order.lines_count || items.length || 1,
-        method,
+        method: paymentMethodName,
         totalMinor: Number(order.total_minor ?? 0),
         items,
       };
     });
-  }, [ordersQuery.data]);
+  }, [ordersPageQuery.data?.items]);
+
+  const totalItems = ordersPageQuery.data?.total ?? 0;
 
   const heldCarts = useMemo(() => {
     if (!heldCartsQuery.data || heldCartsQuery.data.length === 0)
@@ -145,7 +171,25 @@ function SalesPageContent() {
   return (
     <SalesHistoryView
       initialSales={salesRecords}
-      isLoading={ordersQuery.isLoading}
+      isLoading={ordersPageQuery.isLoading}
+      currentPage={page}
+      pageSize={pageSize}
+      totalItems={totalItems}
+      onPageChange={setPage}
+      onPageSizeChange={(newSize) => {
+        setPageSize(newSize);
+        setPage(1);
+      }}
+      searchQuery={search}
+      onSearchChange={(newSearch) => {
+        setSearch(newSearch);
+        setPage(1);
+      }}
+      methodFilter={method}
+      onMethodFilterChange={(newMethod) => {
+        setMethod(newMethod);
+        setPage(1);
+      }}
       heldCarts={heldCarts}
       onNewSale={() => router.push(ROUTES.POS)}
       receiptChannels={receiptChannels.data ?? []}

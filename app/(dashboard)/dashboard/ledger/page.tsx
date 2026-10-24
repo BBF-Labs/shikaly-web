@@ -13,6 +13,7 @@ import {
   usePostJournalMutation,
   useTrialBalanceQuery,
 } from "@/hooks/use-ledger";
+import { useProfileQuery } from "@/hooks/use-profile";
 import { useCurrenciesQuery } from "@/hooks/use-reference";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import type {
@@ -25,6 +26,7 @@ import { describeRequestError, formatDayISO, useScopeStore } from "@/lib";
 export default function LedgerPage() {
   const businessId = useScopeStore((state) => state.businessId);
   const businesses = useBusinessesQuery();
+  const profile = useProfileQuery();
   const currencies = useCurrenciesQuery();
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const role = membership?.role ?? "owner";
@@ -87,6 +89,7 @@ export default function LedgerPage() {
   return (
     <LedgerView
       role={role}
+      authorities={profile.data?.authorities}
       accounts={accountsQuery.data ?? []}
       trialBalance={trialBalanceQuery.data}
       entries={entriesQuery.data ?? []}

@@ -23,6 +23,7 @@ import {
   useBusinessSettingsQuery,
   useUpdateBusinessSettingsMutation,
 } from "@/hooks/use-settings";
+import { useProfileQuery } from "@/hooks/use-profile";
 import { useStaffListQuery } from "@/hooks/use-staff";
 import { useRevokeSyncDeviceMutation, useSyncDevicesQuery } from "@/hooks/use-sync";
 import { useBusinessTypesQuery, useTaxCodesQuery } from "@/hooks/use-reference";
@@ -42,6 +43,7 @@ import {
 export default function SettingsPage() {
   const businessId = useScopeStore((state) => state.businessId);
   const businesses = useBusinessesQuery();
+  const profile = useProfileQuery();
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const role = membership?.role ?? "owner";
 
@@ -162,6 +164,7 @@ export default function SettingsPage() {
   return (
     <SettingsView
       role={role}
+      authorities={profile.data?.authorities}
       initialTab={initialTab}
       business={membership}
       settings={settingsQuery.data}

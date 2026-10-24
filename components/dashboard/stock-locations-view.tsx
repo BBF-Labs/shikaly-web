@@ -15,6 +15,7 @@ import { useId, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import type {
+  IAuthority,
   ICreateStockLocationRequest,
   IStockLocation,
   TLocationKind,
@@ -40,12 +41,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ROUTES, type IPlanLimitGuard } from "@/lib";
+import { can, isBusinessAdmin, ROUTES, type IPlanLimitGuard } from "@/lib";
 
 import { PlanLimitNote } from "./plan-limit-note";
 
 export interface StockLocationsViewProps {
   role?: TMembershipRole;
+  authorities?: IAuthority[];
   locations?: IStockLocation[];
   isLoading?: boolean;
   planLimit?: IPlanLimitGuard | null;
@@ -58,6 +60,7 @@ export interface StockLocationsViewProps {
 
 export function StockLocationsView({
   role = "owner",
+  authorities,
   locations = [],
   isLoading = false,
   planLimit,
@@ -67,7 +70,9 @@ export function StockLocationsView({
   onCreateLocation,
   onArchiveLocation,
 }: StockLocationsViewProps) {
-  const isOwnerLike = role === "owner" || role === "business_administrator" || role === "manager";
+  const isOwnerLike = authorities
+    ? isBusinessAdmin(authorities) || can(authorities, "inventory.adjust") || can(authorities, "settings.manage")
+    : role === "owner" || role === "business_administrator" || role === "manager";
   const isGhana = (countryCode?.toUpperCase() === "GH") || !!digitalAddressPattern;
 
   const [searchQuery, setSearchQuery] = useState("");

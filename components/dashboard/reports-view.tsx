@@ -21,6 +21,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { type ColumnDef, DataTable } from "@/components/ui/data-table";
 import { DatePicker, type DateRangeValue } from "@/components/ui/date-picker";
 import { KpiCard } from "@/components/ui/kpi-card";
 import {
@@ -30,14 +31,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { formatDayISO, presetDateRange, toPickerPresetKey, toServerRangePreset, currencySymbol, minorToMajor } from "@/lib";
 import { cn, formatCompactNumber } from "@/lib/utils";
 
@@ -205,9 +198,9 @@ export function ReportsView({
     }
 
     if (breakdown === "product" && stockValuation && stockValuation.length > 0) {
-      const topProducts = [...stockValuation].slice(0, 5);
-      const totalVal = topProducts.reduce((sum, p) => sum + (p.valuation_minor ?? p.total_cost_minor ?? 0), 0) || 1;
-      return topProducts.map((p) => {
+      const allProducts = [...stockValuation];
+      const totalVal = allProducts.reduce((sum, p) => sum + (p.valuation_minor ?? p.total_cost_minor ?? 0), 0) || 1;
+      return allProducts.map((p) => {
         const val = p.valuation_minor ?? p.total_cost_minor ?? 0;
         return {
           name: p.name,
@@ -220,6 +213,65 @@ export function ReportsView({
 
     return [];
   }, [breakdown, reportResponse, cashierPerformance, stockValuation, branches]);
+
+  const breakdownColumns: ColumnDef<(typeof activeData)[number]>[] = useMemo(
+    () => [
+      {
+        id: "name",
+        header: "Group Name",
+        accessorKey: "name",
+        sortable: true,
+        className: "px-6 py-3.5 font-bold text-ink",
+        headerClassName: "px-6 py-3 font-bold text-muted",
+      },
+      {
+        id: "orders",
+        header: "Orders / Units",
+        accessorKey: "orders",
+        sortable: true,
+        className: "px-6 py-3.5 text-right font-medium text-muted",
+        headerClassName: "px-6 py-3 text-right font-bold text-muted",
+        cell: ({ row }) => (
+          <div className="text-right font-medium text-muted">
+            {row.orders.toLocaleString()}
+          </div>
+        ),
+      },
+      {
+        id: "amountMinor",
+        header: "Revenue",
+        accessorKey: "amountMinor",
+        sortable: true,
+        className: "px-6 py-3.5 text-right font-bold text-ink",
+        headerClassName: "px-6 py-3 text-right font-bold text-muted",
+        cell: ({ row }) => (
+          <div className="text-right font-bold text-ink">
+            {formatPrice(row.amountMinor)}
+          </div>
+        ),
+      },
+      {
+        id: "share",
+        header: "Volume Share",
+        accessorKey: "share",
+        sortable: true,
+        className: "px-6 py-3.5 text-right",
+        headerClassName: "px-6 py-3 text-right font-bold text-muted",
+        cell: ({ row }) => (
+          <div className="flex items-center justify-end gap-2">
+            <div className="h-1.5 w-16 overflow-hidden rounded-full bg-subtle">
+              <div
+                className="h-full rounded-full bg-mint"
+                style={{ width: `${Math.min(100, row.share)}%` }}
+              />
+            </div>
+            <span className="w-8 text-xs font-bold text-muted">{row.share}%</span>
+          </div>
+        ),
+      },
+    ],
+    [formatPrice],
+  );
 
   const handleExport = async () => {
     const reportTypeMap: Record<TReportBreakdown, TReportType> = {
@@ -465,56 +517,22 @@ export function ReportsView({
         </div>
       </Card>
 
-      {/* Breakdown Detailed Table */}
-      <Card className="overflow-hidden p-0">
-        <div className="border-b-[1.5px] border-border bg-subtle px-6 py-4">
-          <h3 className="font-heading text-sm font-bold text-ink">
+      {/* Breakdown Detailed Table with Pagination */}
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between px-1">
+          <h3 className="font-heading text-base font-bold text-ink">
             Breakdown Details
           </h3>
         </div>
-        <Table>
-          <TableHeader>
-            <TableRow className="border-b-[1.5px] border-border bg-subtle/50 hover:bg-subtle/50">
-              <TableHead className="px-6 py-3 font-bold text-muted">Group Name</TableHead>
-              <TableHead className="px-6 py-3 text-right font-bold text-muted">Orders / Units</TableHead>
-              <TableHead className="px-6 py-3 text-right font-bold text-muted">Revenue</TableHead>
-              <TableHead className="px-6 py-3 text-right font-bold text-muted">Volume Share</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {activeData.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={4} className="px-6 py-8 text-center text-xs text-muted">
-                  No breakdown entries found.
-                </TableCell>
-              </TableRow>
-            ) : (
-              activeData.map((item, idx) => (
-                <TableRow key={idx} className="transition-colors hover:bg-subtle/30">
-                  <TableCell className="px-6 py-3.5 font-bold text-ink">{item.name}</TableCell>
-                  <TableCell className="px-6 py-3.5 text-right font-medium text-muted">
-                    {item.orders.toLocaleString()}
-                  </TableCell>
-                  <TableCell className="px-6 py-3.5 text-right font-bold text-ink">
-                    {formatPrice(item.amountMinor)}
-                  </TableCell>
-                  <TableCell className="px-6 py-3.5 text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-subtle">
-                        <div
-                          className="h-full rounded-full bg-mint"
-                          style={{ width: `${Math.min(100, item.share)}%` }}
-                        />
-                      </div>
-                      <span className="w-8 text-xs font-bold text-muted">{item.share}%</span>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </Card>
+        <DataTable
+          columns={breakdownColumns}
+          data={activeData}
+          pageSize={10}
+          pageSizeOptions={[10, 25, 50]}
+          emptyTitle="No breakdown entries found"
+          emptyDescription="There are no records for the selected period and breakdown dimension."
+        />
+      </div>
     </div>
   );
 }

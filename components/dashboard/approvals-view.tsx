@@ -51,17 +51,19 @@ import {
 import type {
   IApprovalPolicy,
   IApprovalRequest,
+  IAuthority,
   IConfigurePolicyRequest,
   ISubmitApprovalRequest,
   TApprovalStatus,
   TMembershipRole,
 } from "@/interface";
-import { majorToMinor, minorToMajor } from "@/lib";
+import { can, isBusinessAdmin, majorToMinor, minorToMajor } from "@/lib";
 import { formatReferenceCode } from "@/lib/utils";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export interface ApprovalsViewProps {
   role?: TMembershipRole;
+  authorities?: IAuthority[];
   currentUserId?: string;
   requests?: IApprovalRequest[];
   policies?: IApprovalPolicy[];
@@ -97,6 +99,7 @@ function formatActionType(actionType: string): string {
 
 export function ApprovalsView({
   role = "owner",
+  authorities,
   currentUserId = "",
   requests = [],
   policies = [],
@@ -107,6 +110,14 @@ export function ApprovalsView({
 }: ApprovalsViewProps) {
   const { currency, exponent, format: formatPrice } = useBusinessCurrency();
   const isManagerLike = role === "owner" || role === "business_administrator" || role === "manager";
+  const canDecide =
+    authorities && authorities.length > 0
+      ? can(authorities, "approvals.decide") || can(authorities, "*") || isBusinessAdmin(authorities)
+      : isManagerLike;
+  const canConfigure =
+    authorities && authorities.length > 0
+      ? can(authorities, "approvals.configure") || can(authorities, "*") || isBusinessAdmin(authorities)
+      : isManagerLike;
 
   const [activeTab, setActiveTab] = useState<TApprovalsTab>("pending");
   const [searchQuery, setSearchQuery] = useState("");
@@ -506,7 +517,7 @@ export function ApprovalsView({
                               <Lock className="size-3" aria-hidden="true" />
                               <span>Self-Approval Blocked</span>
                             </span>
-                          ) : isManagerLike ? (
+                          ) : canDecide ? (
                             <>
                               <Button
                                 variant="forest"
@@ -607,7 +618,7 @@ export function ApprovalsView({
                       )}
                     </TableCell>
                     <TableCell className="py-3.5 px-6 text-right">
-                      {isManagerLike && (
+                      {canConfigure && (
                         <Button
                           variant="outline"
                           size="xs"

@@ -17,7 +17,7 @@ import {
   Usb,
   Wifi,
 } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 
@@ -27,6 +27,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DataTable, type ColumnDef } from "@/components/ui/data-table";
 import {
   Dialog,
   DialogContent,
@@ -141,6 +142,145 @@ export function DevicesView({
     name: string;
     isCurrentBrowser?: boolean;
   } | null>(null);
+
+  const tillColumns = useMemo<ColumnDef<ISyncStatus>[]>(() => [
+    {
+      id: "terminal",
+      header: "Terminal",
+      cell: ({ row: device }) => {
+        const devId = (device as unknown as { id?: string }).id ?? device.device_id ?? "";
+        const isRevoked = Boolean(
+          device.revoked ||
+          (device as unknown as { is_revoked?: boolean; revoked_at?: string }).is_revoked ||
+          (device as unknown as { is_revoked?: boolean; revoked_at?: string }).revoked_at
+        );
+        const isThisBrowser = Boolean(
+          pairedDevice && (devId === pairedDevice.device_id || device.name === pairedDevice.name)
+        );
+        return (
+          <div>
+            <div className="flex items-center gap-2">
+              <span className={cn("font-bold text-foreground", isRevoked && "line-through text-muted-foreground")}>
+                {device.name}
+              </span>
+              {isThisBrowser && !isRevoked && (
+                <span className="inline-flex items-center gap-1 rounded-md bg-mint/30 px-2 py-0.5 text-[10px] font-bold text-forest dark:text-mint">
+                  This browser (Paired)
+                </span>
+              )}
+              {isRevoked && (
+                <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
+                  Unpaired
+                </span>
+              )}
+            </div>
+            <div className="text-xs text-muted-foreground mt-0.5">
+              {device.app_version ? `Version ${device.app_version}` : "Web Counter Register"}
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      id: "station_type",
+      header: "Station Type",
+      cell: ({ row: device }) => (
+        <span className="text-xs font-semibold text-foreground">
+          {device.mode === "cloud" ? "Cloud Register" : "Dual-Mode Terminal"}
+        </span>
+      ),
+    },
+    {
+      id: "sync_mode",
+      header: "Sync Mode",
+      cell: ({ row: device }) => (
+        <span className="text-xs capitalize text-muted-foreground">
+          {device.mode === "cloud" ? "Live Cloud Sync" : "Local Edge Lease"}
+        </span>
+      ),
+    },
+    {
+      id: "status",
+      header: "Status",
+      cell: ({ row: device }) => {
+        const isRevoked = Boolean(
+          device.revoked ||
+          (device as unknown as { is_revoked?: boolean; revoked_at?: string }).is_revoked ||
+          (device as unknown as { is_revoked?: boolean; revoked_at?: string }).revoked_at
+        );
+        if (isRevoked) {
+          return (
+            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-muted text-muted-foreground">
+              <span className="size-1.5 rounded-full bg-muted-foreground" aria-hidden="true" />
+              Unpaired
+            </span>
+          );
+        }
+        return (
+          <span
+            className={cn(
+              "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
+              device.online
+                ? device.pending_conflicts_count > 0
+                  ? "bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+                  : "bg-mint/20 text-forest dark:text-mint"
+                : "bg-ember/15 text-ember",
+            )}
+          >
+            <span
+              className={cn(
+                "size-1.5 rounded-full",
+                device.online ? "bg-forest dark:bg-mint" : "bg-ember",
+              )}
+              aria-hidden="true"
+            />
+            {device.online
+              ? device.pending_conflicts_count > 0
+                ? `${device.pending_conflicts_count} queued`
+                : "Online & Synced"
+              : "Offline"}
+          </span>
+        );
+      },
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      className: "text-right",
+      headerClassName: "text-right",
+      cell: ({ row: device }) => {
+        const devId = (device as unknown as { id?: string }).id ?? device.device_id ?? "";
+        const isRevoked = Boolean(
+          device.revoked ||
+          (device as unknown as { is_revoked?: boolean; revoked_at?: string }).is_revoked ||
+          (device as unknown as { is_revoked?: boolean; revoked_at?: string }).revoked_at
+        );
+        const isThisBrowser = Boolean(
+          pairedDevice && (devId === pairedDevice.device_id || device.name === pairedDevice.name)
+        );
+        if (isRevoked) {
+          return <span className="text-xs text-muted-foreground italic">Unpaired</span>;
+        }
+        return (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() =>
+              setTargetUnpairDevice({
+                id: devId,
+                name: device.name,
+                isCurrentBrowser: isThisBrowser,
+              })
+            }
+            className="text-xs text-ember hover:bg-ember/10"
+          >
+            Unpair
+          </Button>
+        );
+      },
+    },
+  ], [pairedDevice]);
 
   // Active printer testing state
   const [isTestPrinting, setIsTestPrinting] = useState<string | null>(null);
@@ -919,140 +1059,33 @@ export function DevicesView({
         </div>
 
         {/* Desktop table view */}
-        <Card className="hidden sm:block overflow-hidden border-stone/20 shadow-xs p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm" aria-label="Synced tills directory">
-              <thead className="border-b border-charcoal/10 bg-sand/40 text-[0.6875rem] font-bold text-charcoal-muted uppercase tracking-wider">
-                <tr>
-                  <th className="px-5 py-3.5">Terminal</th>
-                  <th className="px-5 py-3.5">Station Type</th>
-                  <th className="px-5 py-3.5">Sync Mode</th>
-                  <th className="px-5 py-3.5">Status</th>
-                  <th className="px-5 py-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-charcoal/5">
-                {isLoading ? (
-                  <tr>
-                    <td colSpan={5} className="px-5 py-8 text-center text-xs text-charcoal-muted">
-                      <RefreshCw className="size-4 animate-spin inline-block mr-2 text-forest" />
-                      Loading till registry…
-                    </td>
-                  </tr>
-                ) : devices.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="px-5 py-8 text-center text-xs text-charcoal-muted">
-                      {pairedDevice ? (
-                        <div className="flex flex-col items-center gap-1.5">
-                          <p>Currently 1 till registered ({pairedDevice.name}).</p>
-                          <ButtonLink href={ROUTES.DEVICE_PAIR} variant="outline" size="sm" className="mt-1">
-                            Pair another till
-                          </ButtonLink>
-                        </div>
-                      ) : (
-                        <div className="flex flex-col items-center gap-1.5">
-                          <p>No registered tills yet. Pair your first counter terminal.</p>
-                          <ButtonLink href={ROUTES.DEVICE_PAIR} variant="forest" size="sm" className="mt-1">
-                            Pair first till
-                          </ButtonLink>
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ) : (
-                  devices.map((device) => {
-                    const devId = (device as unknown as { id?: string }).id ?? device.device_id ?? "";
-                    const isRevoked = Boolean(device.revoked || (device as unknown as { is_revoked?: boolean; revoked_at?: string }).is_revoked || (device as unknown as { is_revoked?: boolean; revoked_at?: string }).revoked_at);
-                    const isThisBrowser = Boolean(
-                      pairedDevice && (devId === pairedDevice.device_id || device.name === pairedDevice.name)
-                    );
-                    return (
-                      <tr key={devId || device.name} className={cn("transition-colors", isRevoked ? "bg-stone/5 opacity-70" : "hover:bg-sand/20")}>
-                        <td className="px-5 py-4">
-                          <div className="flex items-center gap-2">
-                            <span className={cn("font-bold text-charcoal", isRevoked && "line-through text-stone")}>{device.name}</span>
-                            {isThisBrowser && !isRevoked && (
-                              <span className="inline-flex items-center gap-1 rounded-md bg-mint/30 px-2 py-0.5 text-[10px] font-bold text-forest">
-                                This browser (Paired)
-                              </span>
-                            )}
-                            {isRevoked && (
-                              <span className="inline-flex items-center gap-1 rounded-md bg-stone/20 px-2 py-0.5 text-[10px] font-bold text-stone">
-                                Unpaired
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-xs text-charcoal-muted">
-                            {device.app_version ? `Version ${device.app_version}` : "Web Counter Register"}
-                          </div>
-                        </td>
-                        <td className="px-5 py-4 text-xs font-semibold text-charcoal">
-                          {device.mode === "cloud" ? "Cloud Register" : "Dual-Mode Terminal"}
-                        </td>
-                        <td className="px-5 py-4 text-xs capitalize text-charcoal-muted">
-                          {device.mode === "cloud" ? "Live Cloud Sync" : "Local Edge Lease"}
-                        </td>
-                      <td className="px-5 py-4">
-                        {isRevoked ? (
-                          <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-stone/20 text-stone">
-                            <span className="size-1.5 rounded-full bg-stone" aria-hidden="true" />
-                            Unpaired
-                          </span>
-                        ) : (
-                          <span
-                            className={cn(
-                              "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                              device.online
-                                ? device.pending_conflicts_count > 0
-                                ? "bg-amber-100 text-amber-800"
-                                : "bg-mint/20 text-forest"
-                              : "bg-ember/15 text-ember",
-                          )}
-                        >
-                          <span
-                            className={cn(
-                              "size-1.5 rounded-full",
-                              device.online ? "bg-forest" : "bg-ember",
-                            )}
-                            aria-hidden="true"
-                          />
-                          {device.online
-                            ? device.pending_conflicts_count > 0
-                              ? `${device.pending_conflicts_count} queued`
-                              : "Online & Synced"
-                            : "Offline"}
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-5 py-4 text-right">
-                      {isRevoked ? (
-                        <span className="text-xs text-stone italic">Unpaired</span>
-                      ) : (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            setTargetUnpairDevice({
-                              id: devId,
-                              name: device.name,
-                              isCurrentBrowser: isThisBrowser,
-                            })
-                          }
-                          className="text-xs text-ember hover:bg-ember/10"
-                        >
-                          Unpair
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+        <div className="hidden sm:block">
+          <DataTable<ISyncStatus>
+            columns={tillColumns}
+            data={devices}
+            isLoading={isLoading}
+            loadingRowsCount={3}
+            emptyIcon={<MonitorSmartphone className="size-5 text-mint" aria-hidden="true" />}
+            emptyTitle={pairedDevice ? "1 till registered" : "No registered tills yet"}
+            emptyDescription={
+              pairedDevice
+                ? `Currently 1 till registered (${pairedDevice.name}).`
+                : "Pair your first counter terminal to enable fast offline-tolerant checkout."
+            }
+            emptyAction={
+              <ButtonLink
+                href={ROUTES.DEVICE_PAIR}
+                variant={pairedDevice ? "outline" : "forest"}
+                size="sm"
+                className="mt-2"
+              >
+                {pairedDevice ? "Pair another till" : "Pair first till"}
+              </ButtonLink>
+            }
+            showPagination={devices.length > 10}
+            pageSize={10}
+          />
         </div>
-      </Card>
       </section>
 
       {/* CONNECT PRINTER MODAL */}

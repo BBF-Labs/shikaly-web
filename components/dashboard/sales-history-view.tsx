@@ -16,16 +16,8 @@ import { useId, useMemo, useState } from "react";
 import { ROUTES } from "@/lib";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { type ColumnDef, DataTable } from "@/components/ui/data-table";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { RowActionsMenu } from "@/components/ui/row-actions-menu";
 import { ReceiptSendPopover } from "@/components/dashboard/receipt-send-popover";
 import type { TReceiptChannel } from "@/interface";
@@ -69,6 +61,17 @@ export interface SalesHistoryViewProps {
   onDownloadReceiptPdf?: (receiptNumber: string, orderId?: string) => void;
   isDownloadingReceiptPdf?: boolean;
   onResumeHeldCart?: (cartId: string) => void;
+
+  // Server-side / controlled pagination & filters
+  currentPage?: number;
+  pageSize?: number;
+  totalItems?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
+  searchQuery?: string;
+  onSearchChange?: (search: string) => void;
+  methodFilter?: TSalesFilterMethod;
+  onMethodFilterChange?: (method: TSalesFilterMethod) => void;
 }
 
 const METHOD_FILTERS: { value: TSalesFilterMethod; label: string }[] = [
@@ -90,10 +93,20 @@ export function SalesHistoryView({
   onDownloadReceiptPdf,
   isDownloadingReceiptPdf = false,
   onResumeHeldCart,
+  currentPage,
+  pageSize = 10,
+  totalItems,
+  onPageChange,
+  onPageSizeChange,
+  searchQuery: controlledSearch,
+  onSearchChange,
+  methodFilter: controlledMethod,
+  onMethodFilterChange,
 }: SalesHistoryViewProps) {
   const { format: formatPrice } = useBusinessCurrency();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [filterMethod, setFilterMethod] = useState<TSalesFilterMethod>("all");
+  const [internalSearchQuery, setInternalSearchQuery] = useState("");
+  const [internalFilterMethod, setInternalFilterMethod] =
+    useState<TSalesFilterMethod>("all");
   const [heldModalOpen, setHeldModalOpen] = useState(false);
   const [selectedReceipt, setSelectedReceipt] = useState<ISaleRecord | null>(
     null,
@@ -101,7 +114,30 @@ export function SalesHistoryView({
 
   const searchInputId = useId();
 
+  const isServerSide = currentPage !== undefined && onPageChange !== undefined;
+  const searchQuery =
+    controlledSearch !== undefined ? controlledSearch : internalSearchQuery;
+  const filterMethod =
+    controlledMethod !== undefined ? controlledMethod : internalFilterMethod;
+
+  const handleSearchChange = (val: string) => {
+    if (controlledSearch === undefined) {
+      setInternalSearchQuery(val);
+    }
+    onSearchChange?.(val);
+  };
+
+  const handleFilterChange = (val: TSalesFilterMethod) => {
+    if (controlledMethod === undefined) {
+      setInternalFilterMethod(val);
+    }
+    onMethodFilterChange?.(val);
+  };
+
   const filteredSales = useMemo(() => {
+    if (isServerSide) {
+      return initialSales;
+    }
     return initialSales.filter((sale) => {
       const matchesMethod =
         filterMethod === "all" || sale.method === filterMethod;
@@ -113,7 +149,170 @@ export function SalesHistoryView({
         sale.method.toLowerCase().includes(q);
       return matchesMethod && matchesSearch;
     });
-  }, [initialSales, filterMethod, searchQuery]);
+  }, [initialSales, filterMethod, searchQuery, isServerSide]);
+
+  const columns: ColumnDef<ISaleRecord>[] = useMemo(
+    () => [
+      {
+        id: "receiptNumber",
+        header: "Receipt",
+        accessorKey: "receiptNumber",
+        sortable: true,
+        cell: ({ row }) => (
+          <span className="font-mono font-semibold text-xs text-ink">
+            {row.receiptNumber}
+          </span>
+        ),
+      },
+      {
+        id: "time",
+        header: "Time",
+        accessorKey: "time",
+        sortable: true,
+        cell: ({ row }) => (
+          <span className="text-muted text-xs">{row.time}</span>
+        ),
+      },
+      {
+        id: "cashier",
+        header: "Cashier",
+        accessorKey: "cashier",
+        sortable: true,
+        cell: ({ row }) => (
+          <span className="font-medium text-ink">{row.cashier}</span>
+        ),
+      },
+      {
+        id: "itemsCount",
+        header: "Items",
+        accessorKey: "itemsCount",
+        sortable: true,
+        cell: ({ row }) => (
+          <span className="text-muted text-xs">{row.itemsCount}</span>
+        ),
+      },
+      {
+        id: "method",
+        header: "Method",
+        accessorKey: "method",
+        sortable: true,
+        cell: ({ row }) => {
+          const isVoided = row.method === "Voided";
+          return (
+            <Badge
+              variant={
+                row.method === "Cash"
+                  ? "success"
+                  : row.method === "MoMo"
+                    ? "warning"
+                    : row.method === "Card"
+                      ? "outline"
+                      : "destructive"
+              }
+              className={cn(isVoided && "line-through opacity-70")}
+            >
+              {row.method}
+            </Badge>
+          );
+        },
+      },
+      {
+        id: "totalMinor",
+        header: "Total",
+        accessorKey: "totalMinor",
+        sortable: true,
+        className: "text-right",
+        headerClassName: "text-right",
+        cell: ({ row }) => {
+          const isVoided = row.method === "Voided";
+          return (
+            <div
+              className={cn(
+                "text-right font-heading font-extrabold",
+                isVoided ? "text-muted line-through" : "text-ink",
+              )}
+            >
+              {formatPrice(row.totalMinor)}
+            </div>
+          );
+        },
+      },
+      {
+        id: "actions",
+        header: "",
+        className: "text-right",
+        headerClassName: "text-right",
+        cell: ({ row: sale }) => (
+          <div
+            className="flex items-center justify-end gap-1.5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <RowActionsMenu
+              label={`receipt ${sale.receiptNumber}`}
+              actions={[
+                ...(onDownloadReceiptPdf
+                  ? [
+                      {
+                        label: "Download PDF",
+                        icon: (
+                          <FileDown className="size-3.5" aria-hidden="true" />
+                        ),
+                        disabled: isDownloadingReceiptPdf,
+                        onSelect: () =>
+                          onDownloadReceiptPdf(sale.receiptNumber, sale.id),
+                      },
+                    ]
+                  : []),
+                ...(onSendReceipt && receiptChannels.length > 0
+                  ? [
+                      {
+                        label: "Send receipt…",
+                        icon: <Send className="size-3.5" aria-hidden="true" />,
+                        onSelect: () => setSelectedReceipt(sale),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+            <div className="hidden items-center gap-1.5 sm:flex">
+              {onDownloadReceiptPdf && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isDownloadingReceiptPdf}
+                  aria-label={`Download receipt ${sale.receiptNumber}`}
+                  onClick={() =>
+                    onDownloadReceiptPdf(sale.receiptNumber, sale.id)
+                  }
+                >
+                  <FileDown className="size-3.5" aria-hidden="true" />
+                  PDF
+                </Button>
+              )}
+              {onSendReceipt && (
+                <ReceiptSendPopover
+                  channels={receiptChannels}
+                  pending={isSendingReceipt}
+                  onSend={(channel, recipient) =>
+                    onSendReceipt(sale, channel, recipient)
+                  }
+                />
+              )}
+            </div>
+          </div>
+        ),
+      },
+    ],
+    [
+      formatPrice,
+      onDownloadReceiptPdf,
+      isDownloadingReceiptPdf,
+      onSendReceipt,
+      receiptChannels,
+      isSendingReceipt,
+    ],
+  );
 
   const isStoreEmpty = initialSales.length === 0;
 
@@ -169,7 +368,7 @@ export function SalesHistoryView({
                 type="search"
                 leftIcon={<Search className="size-4" />}
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="Search receipt number, customer or cashier"
               />
             </div>
@@ -201,7 +400,7 @@ export function SalesHistoryView({
                     <button
                       key={filter.value}
                       type="button"
-                      onClick={() => setFilterMethod(filter.value)}
+                      onClick={() => handleFilterChange(filter.value)}
                       className={cn(active && "on")}
                     >
                       {filter.label}
@@ -212,194 +411,40 @@ export function SalesHistoryView({
             </div>
           </div>
 
-          {/* Sales History Table */}
-          <Card className="overflow-hidden p-0">
-            <Table>
-              <TableHeader>
-                <TableRow className="border-b-[1.5px] border-border bg-subtle/50 hover:bg-subtle/50">
-                  <TableHead className="font-bold text-muted">
-                    Receipt
-                  </TableHead>
-                  <TableHead className="font-bold text-muted">Time</TableHead>
-                  <TableHead className="font-bold text-muted">
-                    Cashier
-                  </TableHead>
-                  <TableHead className="font-bold text-muted">Items</TableHead>
-                  <TableHead className="font-bold text-muted">Method</TableHead>
-                  <TableHead className="text-right font-bold text-muted">
-                    Total
-                  </TableHead>
-                  <TableHead className="text-right font-bold text-muted"></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoading ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={7}
-                      className="py-12 text-center text-sm text-muted"
-                    >
-                      <div className="flex flex-col items-center justify-center gap-2">
-                        <LoaderCircle className="size-6 animate-spin text-forest" />
-                        <span>Loading sales records…</span>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ) : filteredSales.length === 0 ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={7}
-                      className="py-12 text-center text-sm text-muted"
-                    >
-                      <span>
-                        No receipts match your search or filter criteria.
-                      </span>
-                      <Button
-                        type="button"
-                        variant="link"
-                        size="sm"
-                        onClick={() => {
-                          setSearchQuery("");
-                          setFilterMethod("all");
-                        }}
-                        className="ml-2 font-semibold text-accent"
-                      >
-                        Reset filters
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  filteredSales.map((sale) => {
-                    const isVoided = sale.method === "Voided";
-                    return (
-                      <TableRow
-                        key={sale.id}
-                        onClick={() => setSelectedReceipt(sale)}
-                        className="group cursor-pointer hover:bg-subtle/40 transition-colors"
-                      >
-                        <TableCell className="font-mono font-semibold text-xs text-ink">
-                          {sale.receiptNumber}
-                        </TableCell>
-                        <TableCell className="text-muted text-xs">
-                          {sale.time}
-                        </TableCell>
-                        <TableCell className="font-medium text-ink">
-                          {sale.cashier}
-                        </TableCell>
-                        <TableCell className="text-muted text-xs">
-                          {sale.itemsCount}
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            variant={
-                              sale.method === "Cash"
-                                ? "success"
-                                : sale.method === "MoMo"
-                                  ? "warning"
-                                  : sale.method === "Card"
-                                    ? "outline"
-                                    : "destructive"
-                            }
-                            className={cn(
-                              isVoided && "line-through opacity-70",
-                            )}
-                          >
-                            {sale.method}
-                          </Badge>
-                        </TableCell>
-                        <TableCell
-                          className={cn(
-                            "text-right font-heading font-extrabold",
-                            isVoided ? "text-muted line-through" : "text-ink",
-                          )}
-                        >
-                          {formatPrice(sale.totalMinor)}
-                        </TableCell>
-                        <TableCell
-                          className="text-right"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <div className="flex items-center justify-end gap-1.5">
-                            <RowActionsMenu
-                              label={`receipt ${sale.receiptNumber}`}
-                              actions={[
-                                ...(onDownloadReceiptPdf
-                                  ? [
-                                      {
-                                        label: "Download PDF",
-                                        icon: (
-                                          <FileDown
-                                            className="size-3.5"
-                                            aria-hidden="true"
-                                          />
-                                        ),
-                                        disabled: isDownloadingReceiptPdf,
-                                        onSelect: () =>
-                                          onDownloadReceiptPdf(
-                                            sale.receiptNumber,
-                                            sale.id,
-                                          ),
-                                      },
-                                    ]
-                                  : []),
-                                ...(onSendReceipt && receiptChannels.length > 0
-                                  ? [
-                                      {
-                                        label: "Send receipt…",
-                                        icon: (
-                                          <Send
-                                            className="size-3.5"
-                                            aria-hidden="true"
-                                          />
-                                        ),
-                                        onSelect: () =>
-                                          setSelectedReceipt(sale),
-                                      },
-                                    ]
-                                  : []),
-                              ]}
-                            />
-                            <div className="hidden items-center gap-1.5 sm:flex">
-                              {onDownloadReceiptPdf && (
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  size="sm"
-                                  disabled={isDownloadingReceiptPdf}
-                                  aria-label={`Download receipt ${sale.receiptNumber}`}
-                                  onClick={() =>
-                                    onDownloadReceiptPdf(
-                                      sale.receiptNumber,
-                                      sale.id,
-                                    )
-                                  }
-                                >
-                                  <FileDown
-                                    className="size-3.5"
-                                    aria-hidden="true"
-                                  />
-                                  PDF
-                                </Button>
-                              )}
-                              {onSendReceipt && (
-                                <ReceiptSendPopover
-                                  channels={receiptChannels}
-                                  pending={isSendingReceipt}
-                                  onSend={(channel, recipient) =>
-                                    onSendReceipt(sale, channel, recipient)
-                                  }
-                                />
-                              )}
-                            </div>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })
-                )}
-              </TableBody>
-            </Table>
-          </Card>
+          {/* Sales History Table with Server/Client Pagination */}
+          <DataTable
+            columns={columns}
+            data={filteredSales}
+            isLoading={isLoading}
+            pageSize={pageSize}
+            pageSizeOptions={[10, 25, 50]}
+            currentPage={currentPage}
+            totalItems={totalItems}
+            onPageChange={onPageChange}
+            onPageSizeChange={onPageSizeChange}
+            onRowClick={(sale) => setSelectedReceipt(sale)}
+            emptyTitle="No receipts found"
+            emptyDescription="No receipts match your search or filter criteria."
+            emptyIcon={
+              <ShoppingBag className="size-7 text-mint" aria-hidden="true" />
+            }
+            emptyAction={
+              searchQuery || filterMethod !== "all" ? (
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  onClick={() => {
+                    handleSearchChange("");
+                    handleFilterChange("all");
+                  }}
+                  className="font-semibold text-accent"
+                >
+                  Reset filters
+                </Button>
+              ) : undefined
+            }
+          />
         </>
       )}
 
