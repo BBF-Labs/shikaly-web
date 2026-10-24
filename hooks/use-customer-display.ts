@@ -103,19 +103,26 @@ export function useCustomerDisplay() {
     if (window.name === "shikaly-customer-screen") window.close();
   }, []);
 
+  const tokenRef = useRef<string | null>(token);
+  tokenRef.current = token;
+
   useEffect(() => {
     return listenDisplaySync((message) => {
-      if (message.type === "state" && token) accept(message.state);
-      else if (message.type === "close") lose();
-      else if (message.type === "attach" && !token) {
-        write(TOKEN_KEY, message.token);
-        write(CHANNEL_KEY, message.channel);
-        setToken(message.token);
-        setChannel(message.channel);
-        setClaim(null);
+      if (message.type === "state") {
+        if (tokenRef.current) accept(message.state);
+      } else if (message.type === "close") {
+        lose();
+      } else if (message.type === "attach") {
+        if (!tokenRef.current) {
+          write(TOKEN_KEY, message.token);
+          write(CHANNEL_KEY, message.channel);
+          setToken(message.token);
+          setChannel(message.channel);
+          setClaim(null);
+        }
       }
     });
-  }, [token, lose, accept]);
+  }, [lose, accept]);
 
   useEffect(() => {
     if (!ready || token || claim) return;

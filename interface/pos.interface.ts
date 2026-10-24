@@ -138,8 +138,13 @@ export interface IListOrdersParams {
   device_id?: string;
   cashier_user_id?: string;
   status?: "all" | "completed" | "open" | "voided" | "cancelled" | "awaiting_payment";
+  payment_method?: "all" | "cash" | "mobile_money_manual" | "paystack_card" | "paystack_mobile_money";
   start_date?: string;
   end_date?: string;
   limit?: number;
+  page?: number;
+  per_page?: number;
+  search?: string;
 }
+
 

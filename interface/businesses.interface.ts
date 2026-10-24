@@ -40,6 +40,7 @@ export interface IBusiness {
   email: string | null;
   id: string;
   name: string;
+  status?: string;
   payment_collection_mode: "manual_only" | "integrated";
   phone: string | null;
   region: string | null;

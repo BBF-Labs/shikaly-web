@@ -6,13 +6,16 @@ import type {
   IImportCsvRequest,
   IProduct,
   IUpdateProductRequest,
+  IPage,
 } from "@/interface";
-import { CATEGORY_ENDPOINTS, PRODUCT_ENDPOINTS, unwrapArray } from "@/lib";
+import { CATEGORY_ENDPOINTS, PRODUCT_ENDPOINTS, unwrapArray, unwrapPage } from "@/lib";
 import Axios from "@/utils/axios";
 
 export interface IListProductsQuery {
   search?: string;
   category?: string;
+  category_id?: string;
+  branch_id?: string;
   page?: number;
   per_page?: number;
 }
@@ -23,6 +26,14 @@ export async function listProductsRequest(params: IListProductsQuery = {}): Prom
     params,
   });
   return unwrapArray<IProduct>(res.data);
+}
+
+/** `GET /v1/products` — retrieves paginated list of catalogue products. */
+export async function listProductsPageRequest(params: IListProductsQuery = {}): Promise<IPage<IProduct>> {
+  const res = await Axios.get<IApiEnvelope<IProduct[]>>(PRODUCT_ENDPOINTS.products, {
+    params,
+  });
+  return unwrapPage<IProduct>(res.data);
 }
 
 /** `GET /v1/products/{id}` — retrieves a single product by ID. */

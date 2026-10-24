@@ -180,10 +180,17 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
       if (message.type !== "hello" || Date.now() - lastAttach.current < 1500) return;
       lastAttach.current = Date.now();
       attachDisplayHereRequest(sessionId)
-        .then((result) => postDisplaySync({ type: "attach", token: result.token, channel: result.channel }))
+        .then((result) => {
+          postDisplaySync({ type: "attach", token: result.token, channel: result.channel });
+          setStatus((prev) =>
+            prev
+              ? { ...prev, paired: true, online: true }
+              : { paired: true, online: true, code: pairing?.code ?? "", pending: null }
+          );
+        })
         .catch(() => undefined);
     });
-  }, [sessionId]);
+  }, [sessionId, pairing?.code]);
 
   const lastAuto = useRef(0);
   useEffect(() => {

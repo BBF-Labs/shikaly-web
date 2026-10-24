@@ -10,6 +10,7 @@ import {
   getProductRequest,
   importProductsCsvRequest,
   listCategoriesRequest,
+  listProductsPageRequest,
   listProductsRequest,
   type IListProductsQuery,
   updateProductRequest,
@@ -21,6 +22,15 @@ export function useProductsQuery(params: IListProductsQuery = {}) {
   return useQuery({
     queryKey: queryKeys.products.list(params as Record<string, unknown>),
     queryFn: () => listProductsRequest(params),
+  });
+}
+
+/** Reads paginated products from the catalogue with server-side pagination. */
+export function useProductsPageQuery(params: IListProductsQuery = {}, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.products.list(params as Record<string, unknown>),
+    queryFn: () => listProductsPageRequest(params),
+    enabled,
   });
 }
 

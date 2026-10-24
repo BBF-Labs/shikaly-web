@@ -12,6 +12,7 @@ import type {
   IStockLocation,
   IStockTransfer,
   ITransferStockRequest,
+  IPage,
 } from "@/interface";
 import {
   createAttemptKeys,
@@ -19,6 +20,7 @@ import {
   PAGINATION,
   STOCK_ENDPOINTS,
   unwrapArray,
+  unwrapPage,
 } from "@/lib";
 import Axios from "@/utils/axios";
 
@@ -59,6 +61,24 @@ export async function getBatchesRequest(
     },
   );
   return unwrapArray<IBatchItem>(res.data);
+}
+
+/** `GET /v1/inventory/batches` — paginated FEFO batches with expiration dates and quantities. */
+export async function getBatchesPageRequest(
+  query: {
+    branch_id?: string;
+    page?: number;
+    per_page?: number;
+    search?: string;
+  } = {},
+): Promise<IPage<IBatchItem>> {
+  const res = await Axios.get<IApiEnvelope<IBatchItem[]>>(
+    INVENTORY_ENDPOINTS.batches,
+    {
+      params: query,
+    },
+  );
+  return unwrapPage<IBatchItem>(res.data);
 }
 
 const adjustmentAttemptKeys = createAttemptKeys();
@@ -142,6 +162,23 @@ export async function getStockTransfersRequest(
     { params },
   );
   return unwrapArray<IStockTransfer>(res.data);
+}
+
+/** `GET /v1/stock/transfers` — paginated inter-location stock transfer orders. */
+export async function getStockTransfersPageRequest(
+  params: {
+    status?: string;
+    branch_id?: string;
+    page?: number;
+    per_page?: number;
+    search?: string;
+  } = {},
+): Promise<IPage<IStockTransfer>> {
+  const res = await Axios.get<IApiEnvelope<IStockTransfer[]>>(
+    STOCK_ENDPOINTS.transfers,
+    { params },
+  );
+  return unwrapPage<IStockTransfer>(res.data);
 }
 
 /** `GET /v1/stock/transfers/{id}` — retrieves an individual transfer order with line items. */

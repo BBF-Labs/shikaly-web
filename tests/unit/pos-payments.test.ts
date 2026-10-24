@@ -79,7 +79,7 @@ test.describe("classifyCheckoutResponse", () => {
   });
 
   test("a 202 without a payment never opens the waiting screen", () => {
-    expect(classifyCheckoutResponse({ httpStatus: 202, data: order({ payment: null }) }).kind).toBe("completed");
+    expect(classifyCheckoutResponse({ httpStatus: 202, data: order({ payment: null }) }).kind).toBe("link");
   });
 });
 

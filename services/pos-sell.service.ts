@@ -23,6 +23,7 @@ import type {
   TPosCancelPaymentResult,
   TPosCheckoutResult,
   IReceiptSendRequest,
+  IPage,
 } from "@/interface";
 import {
   API_ERROR_CODES,
@@ -39,6 +40,7 @@ import {
   POS_SELL_ENDPOINTS,
   RECEIPT_ENDPOINTS,
   unwrapArray,
+  unwrapPage,
 } from "@/lib";
 import Axios from "@/utils/axios";
 
@@ -325,6 +327,18 @@ export async function listOrdersRequest(
     },
   );
   return unwrapArray<IPosOrder>(res.data);
+}
+
+export async function listOrdersPageRequest(
+  params: IListOrdersParams = {},
+): Promise<IPage<IPosOrder>> {
+  const res = await Axios.get<IApiEnvelope<IPosOrder[]>>(
+    POS_SELL_ENDPOINTS.orders,
+    {
+      params,
+    },
+  );
+  return unwrapPage<IPosOrder>(res.data);
 }
 
 /** `GET /v1/documents/receipts/{receipt}` — the backend's thermal template data (business details, tax lines, payment) for a receipt. */

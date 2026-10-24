@@ -16,6 +16,7 @@ export type TMembershipRole =
 export interface IBusinessMembership {
   id: string;
   name: string;
+  status?: "active" | "suspended" | "closed" | string;
   business_code: string | null;
   category: string | null;
   capabilities?: string[];

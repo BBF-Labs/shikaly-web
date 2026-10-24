@@ -4,27 +4,50 @@ const CHANNEL = "shikaly-customer-display";
 
 export type TDisplaySyncMessage =
   | { type: "state"; state: IDisplayState }
+  | { type: "unified_state"; mode: "catalog" | "cart"; cart?: unknown }
   | { type: "close" }
   | { type: "hello" }
   | { type: "attach"; token: string; channel: string };
 
-/** Tells every customer-screen tab on this device what to show, without waiting for the server. */
+let sharedChannel: BroadcastChannel | null = null;
+const listeners = new Set<(message: TDisplaySyncMessage) => void>();
+
+function getSharedChannel(): BroadcastChannel | null {
+  if (typeof window === "undefined" || typeof BroadcastChannel === "undefined") {
+    return null;
+  }
+  if (!sharedChannel) {
+    try {
+      sharedChannel = new BroadcastChannel(CHANNEL);
+      sharedChannel.onmessage = (event: MessageEvent<TDisplaySyncMessage>) => {
+        listeners.forEach((listener) => {
+          try {
+            listener(event.data);
+          } catch (err) {
+            console.error("DisplaySync error:", err);
+          }
+        });
+      };
+    } catch {
+      sharedChannel = null;
+    }
+  }
+  return sharedChannel;
+}
+
 export function postDisplaySync(message: TDisplaySyncMessage): void {
   try {
-    const channel = new BroadcastChannel(CHANNEL);
-    channel.postMessage(message);
-    channel.close();
+    const channel = getSharedChannel();
+    channel?.postMessage(message);
   } catch {
-    // Browsers without BroadcastChannel still follow the till through the server.
+    // Browsers without BroadcastChannel follow the till through the server.
   }
 }
 
 export function listenDisplaySync(handler: (message: TDisplaySyncMessage) => void): () => void {
-  try {
-    const channel = new BroadcastChannel(CHANNEL);
-    channel.onmessage = (event: MessageEvent<TDisplaySyncMessage>) => handler(event.data);
-    return () => channel.close();
-  } catch {
-    return () => undefined;
-  }
+  getSharedChannel();
+  listeners.add(handler);
+  return () => {
+    listeners.delete(handler);
+  };
 }
