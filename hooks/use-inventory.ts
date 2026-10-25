@@ -11,11 +11,13 @@ import {
   createStockLocationRequest,
   createStockTransferOrderRequest,
   dispatchStockTransferRequest,
+  getBatchesPageRequest,
   getBatchesRequest,
   getLowStockRequest,
   getStockLevelsRequest,
   getStockLocationsRequest,
   getStockTransferRequest,
+  getStockTransfersPageRequest,
   getStockTransfersRequest,
   receiveBatchRequest,
   receiveStockTransferRequest,
@@ -43,6 +45,23 @@ export function useBatchesQuery(branchId?: string) {
   return useQuery({
     queryKey: queryKeys.inventory.batches(branchId),
     queryFn: () => getBatchesRequest(branchId ? { branch_id: branchId } : {}),
+  });
+}
+
+/** Reads paginated FEFO batches and expiry status for items. */
+export function useBatchesPageQuery(
+  params: {
+    branch_id?: string;
+    page?: number;
+    per_page?: number;
+    search?: string;
+  } = {},
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: queryKeys.inventory.batches(params.branch_id ? `${params.branch_id}:${params.page}:${params.per_page}:${params.search ?? ""}` : undefined),
+    queryFn: () => getBatchesPageRequest(params),
+    enabled,
   });
 }
 
@@ -115,6 +134,24 @@ export function useStockTransfersQuery(params: { status?: string; branch_id?: st
   return useQuery({
     queryKey: queryKeys.inventory.transfers(params),
     queryFn: () => getStockTransfersRequest(params),
+  });
+}
+
+/** Lists paginated inter-location stock transfer orders. */
+export function useStockTransfersPageQuery(
+  params: {
+    status?: string;
+    branch_id?: string;
+    page?: number;
+    per_page?: number;
+    search?: string;
+  } = {},
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: queryKeys.inventory.transfers(params as Record<string, unknown>),
+    queryFn: () => getStockTransfersPageRequest(params),
+    enabled,
   });
 }
 

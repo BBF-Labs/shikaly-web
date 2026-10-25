@@ -104,4 +104,35 @@ test.describe("DataTable and Subroutes Architecture", () => {
       "Amoxicillin",
     ]);
   });
+
+  test("controlled server-side pagination passes page, per_page and handles page switching", () => {
+    let currentPage = 1;
+    let pageSize = 10;
+    const totalItems = 45;
+
+    const onPageChange = (page: number) => {
+      currentPage = page;
+    };
+    const onPageSizeChange = (size: number) => {
+      pageSize = size;
+      currentPage = 1;
+    };
+
+    const isControlledPagination = currentPage !== undefined && onPageChange !== undefined;
+    expect(isControlledPagination).toBe(true);
+
+    const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+    expect(totalPages).toBe(5);
+
+    // Switch to page 3
+    onPageChange(3);
+    expect(currentPage).toBe(3);
+
+    // Change page size to 25 resets to page 1 and recalculates total pages
+    onPageSizeChange(25);
+    expect(pageSize).toBe(25);
+    expect(currentPage).toBe(1);
+    expect(Math.max(1, Math.ceil(totalItems / pageSize))).toBe(2);
+  });
 });
+

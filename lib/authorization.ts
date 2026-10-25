@@ -46,6 +46,48 @@ export function canAll(
   return permissions.every((perm) => can(authorities, perm));
 }
 
+export const PERMISSIONS = {
+  ALL: "*",
+  DASHBOARD_VIEW: "dashboard.view",
+  SETTINGS_VIEW: "settings.view",
+  DEVICES_MANAGE: "sync.devices.manage",
+  STAFF_VIEW: "staff.view",
+  STAFF_MANAGE: "staff.manage",
+  SHIFTS_OPEN: "pos.shifts.open",
+  SHIFTS_CLOSE: "pos.shifts.close",
+  SHIFTS_VIEW: "pos.shifts.view",
+  CHECKOUT: "pos.checkout",
+  REPORTS_VIEW: "reports.view",
+  REPORTS_EXPORT: "reports.export",
+} as const;
+
+// Evaluates whether the caller holds permissions required for Back Office / Dashboard suite access.
+// Checks for wildcard ('*'), explicit 'dashboard.view', or core administrative permissions.
+export function canAccessBackOffice(
+  authorities: IAuthority[] | undefined,
+): boolean {
+  if (!authorities || authorities.length === 0) return false;
+  return (
+    canAny(authorities, [
+      PERMISSIONS.ALL,
+      PERMISSIONS.DASHBOARD_VIEW,
+      PERMISSIONS.SETTINGS_VIEW,
+      PERMISSIONS.DEVICES_MANAGE,
+      PERMISSIONS.STAFF_VIEW,
+      PERMISSIONS.REPORTS_EXPORT,
+    ]) || isBusinessAdmin(authorities)
+  );
+}
+
+// Evaluates whether the caller holds permissions required to pair, register, or manage POS terminals and devices.
+// Evaluates 'sync.devices.manage' (or wildcard '*').
+export function canPairTerminal(
+  authorities: IAuthority[] | undefined,
+): boolean {
+  if (!authorities || authorities.length === 0) return false;
+  return can(authorities, PERMISSIONS.DEVICES_MANAGE) || isBusinessAdmin(authorities);
+}
+
 /**
  * True if the caller can perform AT LEAST ONE of the specified permissions.
  */

@@ -21,6 +21,7 @@ import { v4 as uuidv4 } from "uuid";
 
 import type {
   IAdjustStockRequest,
+  IAuthority,
   ICreateProductRequest,
   IReceiveBatchRequest,
   TMembershipRole,
@@ -55,7 +56,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ROUTES, formatDayISO, normalizeCategoryName, majorToMinor } from "@/lib";
+import {
+  can,
+  formatDayISO,
+  isBusinessAdmin,
+  majorToMinor,
+  normalizeCategoryName,
+  ROUTES,
+} from "@/lib";
 import { cn } from "@/lib/utils";
 import { CategoryCombobox } from "./category-combobox";
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
@@ -91,6 +99,7 @@ export interface IStockCountRow {
 
 export interface InventoryViewProps {
   role?: TMembershipRole;
+  authorities?: IAuthority[];
   initialTab?: TInventoryTab;
   businessType?: string | null;
   categories?: (string | { id?: string; name: string; slug?: string })[];
@@ -109,6 +118,24 @@ export interface InventoryViewProps {
     reason: TStockAdjustmentReason;
     note?: string;
   }) => void;
+
+  // Controlled pagination for Items
+  itemPage?: number;
+  itemPageSize?: number;
+  itemTotal?: number;
+  onItemPageChange?: (page: number) => void;
+  onItemPageSizeChange?: (pageSize: number) => void;
+  searchQuery?: string;
+  onSearchChange?: (search: string) => void;
+  categoryFilter?: string;
+  onCategoryFilterChange?: (category: string) => void;
+
+  // Controlled pagination for Batches
+  batchPage?: number;
+  batchPageSize?: number;
+  batchTotal?: number;
+  onBatchPageChange?: (page: number) => void;
+  onBatchPageSizeChange?: (pageSize: number) => void;
 }
 
 const DEFAULT_ITEMS: IInventoryItem[] = [];
@@ -117,6 +144,7 @@ const DEFAULT_BATCHES: IBatchRecord[] = [];
 
 export function InventoryView({
   role = "owner",
+  authorities,
   initialTab = "items",
   businessType = "retail",
   categories: categoriesProp = DEFAULT_CATEGORIES,
@@ -131,14 +159,48 @@ export function InventoryView({
   isAdjustingStock = false,
   onAdjustStock,
   onSubmitCount,
+  itemPage,
+  itemPageSize = 10,
+  itemTotal,
+  onItemPageChange,
+  onItemPageSizeChange,
+  searchQuery: controlledSearch,
+  onSearchChange,
+  categoryFilter: controlledCategory,
+  onCategoryFilterChange,
+  batchPage,
+  batchPageSize = 10,
+  batchTotal,
+  onBatchPageChange,
+  onBatchPageSizeChange,
 }: InventoryViewProps) {
   const { currency, exponent, format: formatPrice } = useBusinessCurrency();
   const { has } = useBusinessCapabilities();
   const tracksBatchExpiry = has("batch_expiry");
   const [activeTab, setActiveTab] = useState<TInventoryTab>(initialTab);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [internalSearchQuery, setInternalSearchQuery] = useState("");
+  const [internalCategoryFilter, setInternalCategoryFilter] = useState("all");
   const [stockStatusFilter, setStockStatusFilter] = useState("all");
+
+  const isServerSideItems = itemPage !== undefined && onItemPageChange !== undefined;
+  const isServerSideBatches = batchPage !== undefined && onBatchPageChange !== undefined;
+
+  const searchQuery = controlledSearch !== undefined ? controlledSearch : internalSearchQuery;
+  const categoryFilter = controlledCategory !== undefined ? controlledCategory : internalCategoryFilter;
+
+  const handleSearchChange = (val: string) => {
+    if (controlledSearch === undefined) {
+      setInternalSearchQuery(val);
+    }
+    onSearchChange?.(val);
+  };
+
+  const handleCategoryChange = (val: string) => {
+    if (controlledCategory === undefined) {
+      setInternalCategoryFilter(val);
+    }
+    onCategoryFilterChange?.(val);
+  };
 
   // Modals state
   const [addProductOpen, setAddProductOpen] = useState(false);
@@ -209,11 +271,26 @@ export function InventoryView({
 
   const searchInputId = useId();
 
-  // Role permissions
-  const isCashier = role === "cashier";
-  const isManager = role === "manager" || role === "owner" || role === "business_administrator";
-  const isStockClerk = role === "stock_clerk";
-  const canReceiveStock = isManager || isStockClerk;
+  // Role & permission evaluation
+  const isManagerLike = role === "manager" || role === "owner" || role === "business_administrator";
+  const isStockClerkLike = role === "stock_clerk";
+  const canReceiveStock =
+    authorities && authorities.length > 0
+      ? can(authorities, "inventory.adjust") ||
+        can(authorities, "inventory.transfer") ||
+        can(authorities, "*") ||
+        isBusinessAdmin(authorities)
+      : isManagerLike || isStockClerkLike;
+  const isManager =
+    authorities && authorities.length > 0
+      ? can(authorities, "catalog.products.manage") ||
+        can(authorities, "*") ||
+        isBusinessAdmin(authorities)
+      : isManagerLike;
+  const isCashier =
+    authorities && authorities.length > 0
+      ? !isManager && !canReceiveStock
+      : role === "cashier";
 
   // Handle URL hash changes
   useEffect(() => {
@@ -264,6 +341,9 @@ export function InventoryView({
   }, [items, existingCategoryList]);
 
   const filteredItems = useMemo(() => {
+    if (isServerSideItems) {
+      return items;
+    }
     return items.filter((it) => {
       const q = searchQuery.toLowerCase();
       const itCategoryNormalized = it.category ? normalizeCategoryName(it.category) : "General";
@@ -284,9 +364,12 @@ export function InventoryView({
 
       return matchesSearch && matchesCategory && matchesStatus;
     });
-  }, [items, searchQuery, categoryFilter, stockStatusFilter]);
+  }, [items, searchQuery, categoryFilter, stockStatusFilter, isServerSideItems]);
 
   const filteredBatches = useMemo(() => {
+    if (isServerSideBatches) {
+      return batches;
+    }
     return batches.filter((b) => {
       const q = searchQuery.toLowerCase();
       return (
@@ -295,7 +378,7 @@ export function InventoryView({
         b.expiryDate.toLowerCase().includes(q)
       );
     });
-  }, [batches, searchQuery]);
+  }, [batches, searchQuery, isServerSideBatches]);
 
   const filteredCountRows = useMemo(() => {
     const q = searchQuery.toLowerCase();
@@ -736,7 +819,7 @@ export function InventoryView({
             type="search"
             leftIcon={<Search className="size-4 text-stone dark:text-muted-foreground" aria-hidden="true" />}
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             placeholder={
               activeTab === "batches"
                 ? "Search batches, item names, or expiry…"
@@ -787,7 +870,7 @@ export function InventoryView({
                 <div className="w-44">
                   <CategoryCombobox
                     value={categoryFilter}
-                    onChange={(val) => setCategoryFilter(val || "all")}
+                    onChange={(val) => handleCategoryChange(val || "all")}
                     existingCategories={categories}
                     businessType={businessType}
                     placeholder="All Categories"
@@ -818,26 +901,36 @@ export function InventoryView({
         </div>
       </div>
 
-      {/* 3. TAB 1: ITEMS (Reusable DataTable with Pagination) */}
+      {/* 3. TAB 1: ITEMS (Reusable DataTable with Server/Client Pagination) */}
       {activeTab === "items" && (
         <DataTable
           columns={itemColumns}
           data={filteredItems}
           isLoading={isLoading}
-          pageSize={10}
+          pageSize={itemPageSize}
+          pageSizeOptions={[10, 25, 50]}
+          currentPage={itemPage}
+          totalItems={itemTotal}
+          onPageChange={onItemPageChange}
+          onPageSizeChange={onItemPageSizeChange}
           emptyTitle="No inventory items found"
           emptyDescription="There are no items matching your search query or category filters."
           emptyIcon={<Package className="size-7 text-mint" aria-hidden="true" />}
         />
       )}
 
-      {/* TAB 2: BATCHES & EXPIRY (Reusable DataTable with Pagination) */}
+      {/* TAB 2: BATCHES & EXPIRY (Reusable DataTable with Server/Client Pagination) */}
       {activeTab === "batches" && tracksBatchExpiry && (
         <DataTable
           columns={batchColumns}
           data={filteredBatches}
           isLoading={isLoading}
-          pageSize={10}
+          pageSize={batchPageSize}
+          pageSizeOptions={[10, 25, 50]}
+          currentPage={batchPage}
+          totalItems={batchTotal}
+          onPageChange={onBatchPageChange}
+          onPageSizeChange={onBatchPageSizeChange}
           emptyTitle="No batch records found"
           emptyDescription="There are no FEFO batches recorded for this location."
           emptyIcon={<Package className="size-7 text-mint" aria-hidden="true" />}

@@ -1,10 +1,10 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, FileCheck2 } from "lucide-react";
-import { useState } from "react";
+import { FileCheck2 } from "lucide-react";
+import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { DataTable, type ColumnDef } from "@/components/ui/data-table";
 import { DatePicker, type DateRangeValue } from "@/components/ui/date-picker";
 import {
   Dialog,
@@ -60,6 +60,58 @@ export function AuditLogPanel({
   ];
   const diff = selected ? buildAuditDiff(selected.before, selected.after) : [];
 
+  const columns = useMemo<ColumnDef<IAuditEntry>[]>(
+    () => [
+      {
+        id: "time",
+        header: "Time",
+        accessorKey: "server_time",
+        sortable: true,
+        cell: ({ row }) => (
+          <span className="whitespace-nowrap text-xs text-charcoal-muted">
+            {formatDateTime(row.server_time) || "—"}
+          </span>
+        ),
+      },
+      {
+        id: "summary",
+        header: "What happened",
+        cell: ({ row }) => (
+          <Button
+            type="button"
+            variant="link"
+            size="sm"
+            className="h-auto p-0 text-left text-xs font-semibold text-charcoal hover:underline"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelected(row);
+            }}
+          >
+            {auditEntrySummary(row)}
+          </Button>
+        ),
+      },
+      {
+        id: "who",
+        header: "Who",
+        cell: ({ row }) => (
+          <div>
+            <div className="text-xs font-semibold text-charcoal">{auditActorName(row)}</div>
+            <div className="text-[0.6875rem] text-charcoal-muted">{auditActorRole(row)}</div>
+          </div>
+        ),
+      },
+      {
+        id: "about",
+        header: "About",
+        cell: ({ row }) => (
+          <span className="text-xs text-charcoal-muted">{auditTargetLabel(row)}</span>
+        ),
+      },
+    ],
+    [],
+  );
+
   return (
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_1fr]">
       <div>
@@ -98,78 +150,19 @@ export function AuditLogPanel({
         </div>
       </div>
 
-      <Card className="overflow-hidden border-stone/20 shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-charcoal/10 bg-sand/50 text-[0.6875rem] font-bold uppercase tracking-wider text-charcoal-muted">
-              <tr>
-                <th className="px-5 py-3">Time</th>
-                <th className="px-5 py-3">What happened</th>
-                <th className="px-5 py-3">Who</th>
-                <th className="px-5 py-3">About</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-charcoal/5">
-              {entries.length > 0 ? (
-                entries.map((entry) => (
-                  <tr
-                    key={entry.id || entry.seq}
-                    className="cursor-pointer transition-colors hover:bg-sand/20"
-                    onClick={() => setSelected(entry)}
-                  >
-                    <td className="whitespace-nowrap px-5 py-3.5 text-xs text-charcoal-muted">
-                      {formatDateTime(entry.server_time) || "—"}
-                    </td>
-                    <td className="px-5 py-3.5 text-xs font-semibold text-charcoal">
-                      <Button type="button" variant="link" size="sm" className="h-auto p-0 text-left text-xs font-semibold text-charcoal" onClick={() => setSelected(entry)}>
-                        {auditEntrySummary(entry)}
-                      </Button>
-                    </td>
-                    <td className="px-5 py-3.5 text-xs text-charcoal">
-                      <div className="font-semibold">{auditActorName(entry)}</div>
-                      <div className="text-[0.6875rem] text-charcoal-muted">{auditActorRole(entry)}</div>
-                    </td>
-                    <td className="px-5 py-3.5 text-xs text-charcoal-muted">{auditTargetLabel(entry)}</td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={4} className="px-5 py-8 text-center text-xs text-charcoal-muted">
-                    {isLoading ? "Loading activity..." : "No activity matches these filters yet."}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-        <div className="flex items-center justify-between border-t border-charcoal/10 px-5 py-3 text-xs text-charcoal-muted">
-          <span>
-            {total} {total === 1 ? "entry" : "entries"} · Page {page} of {Math.max(pageCount, 1)}
-          </span>
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={page <= 1}
-              onClick={() => onPageChange(page - 1)}
-            >
-              <ChevronLeft className="size-3.5" />
-              <span>Previous</span>
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={page >= pageCount}
-              onClick={() => onPageChange(page + 1)}
-            >
-              <span>Next</span>
-              <ChevronRight className="size-3.5" />
-            </Button>
-          </div>
-        </div>
-      </Card>
+      <DataTable<IAuditEntry>
+        columns={columns}
+        data={entries}
+        isLoading={isLoading}
+        currentPage={page}
+        pageSize={20}
+        totalItems={total}
+        onPageChange={onPageChange}
+        onRowClick={(row) => setSelected(row)}
+        emptyTitle="No activity found"
+        emptyDescription="No activity matches your current filters or date range yet."
+        emptyIcon={<FileCheck2 className="size-7 text-mint" />}
+      />
 
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">

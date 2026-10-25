@@ -20,6 +20,7 @@ import {
 import { PushPrompt } from "@/components/layout/push-prompt";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useNotificationFeed } from "@/hooks/use-notifications";
+import { useIdleLock } from "@/hooks/use-idle-lock";
 import {
   useAuthoritiesQuery,
   useProfileQuery,
@@ -33,6 +34,7 @@ import {
   useCreateBusinessMutation,
 } from "@/hooks/use-tenancy";
 import type {
+  IAuthority,
   IBranch,
   IBusinessMembership,
   ICreateBranchRequest,
@@ -41,9 +43,13 @@ import type {
 import {
   browserSupportsWebAuthn,
   can,
+  canAccessBackOffice,
+  clearSessionQueries,
   describeRequestError,
   getItem,
+  isBusinessAdmin,
   PasskeyError,
+  resolveEffectiveScope,
   usePlanLimitStore,
   ROUTES,
   SCOPE_ALL_VALUE,
@@ -63,7 +69,11 @@ const ALL_BRANCHES_ROLES: TMembershipRole[] = [
   "business_administrator",
 ];
 
-function isBranchBound(membership: IBusinessMembership): boolean {
+function isBranchBound(membership: IBusinessMembership, userAuthorities?: IAuthority[]): boolean {
+  if (userAuthorities && userAuthorities.length > 0) {
+    const scope = resolveEffectiveScope(userAuthorities);
+    return scope.level === "branch" || !!membership.branch_id;
+  }
   return BRANCH_BOUND_ROLES.includes(membership.role) || !!membership.branch_id;
 }
 
@@ -75,12 +85,15 @@ function resolveBranchId(
   membership: IBusinessMembership,
   branches: IBranch[],
   stored: string,
+  userAuthorities?: IAuthority[],
 ): string {
   const main = branches.find((branch) => branch.is_main) ?? branches[0];
-  const allowAll = ALL_BRANCHES_ROLES.includes(membership.role);
+  const allowAll = userAuthorities && userAuthorities.length > 0
+    ? resolveEffectiveScope(userAuthorities).isAllBranches || can(userAuthorities, "*") || isBusinessAdmin(userAuthorities)
+    : ALL_BRANCHES_ROLES.includes(membership.role);
   const fallback = allowAll ? SCOPE_ALL_VALUE : (main?.id ?? "");
 
-  if (isBranchBound(membership)) return membership.branch_id ?? main?.id ?? "";
+  if (isBranchBound(membership, userAuthorities)) return membership.branch_id ?? main?.id ?? "";
   if (stored === SCOPE_ALL_VALUE) return fallback;
   if (branches.some((branch) => branch.id === stored)) return stored;
   return fallback;
@@ -183,11 +196,30 @@ export default function DashboardLayout({
     (memberships?.length === 1 ? memberships[0] : undefined);
   const branches = useBranchesQuery(membership?.id ?? "");
 
+  const userAuthorities = authorities.data ?? profile.data?.authorities;
+  const hasAuthorities = Boolean(userAuthorities && userAuthorities.length > 0);
+  const backOfficeAllowed = hasAuthorities
+    ? canAccessBackOffice(userAuthorities)
+    : (membership ? (membership.role !== "cashier" && membership.role !== "stock_clerk") : true);
+
   let redirectTo: string | null = null;
   if (hydrated && !isAuthenticated) redirectTo = ROUTES.SIGN_IN;
   else if (memberships && !membership) redirectTo = ROUTES.PORTAL;
   else if (membership && membership.setup_complete === false)
     redirectTo = ROUTES.SIGN_UP_STORE;
+  else if (membership && hasAuthorities && !backOfficeAllowed)
+    redirectTo = ROUTES.POS;
+  else if (membership && !hasAuthorities && (membership.role === "cashier" || membership.role === "stock_clerk"))
+    redirectTo = ROUTES.POS;
+
+  useIdleLock({
+    timeoutMs: 15 * 60 * 1000,
+    enabled: signedIn,
+    onIdle: () => {
+      clearSessionQueries(queryClient);
+      router.replace(ROUTES.CASHIER_PIN_SIGN_IN);
+    },
+  });
 
   useEffect(() => {
     if (redirectTo) router.replace(redirectTo);
@@ -202,7 +234,7 @@ export default function DashboardLayout({
   const businessInScope = !!membership && businessId === membership.id;
   const resolvedBranchId =
     membership && branches.data
-      ? resolveBranchId(membership, branches.data, branchId)
+      ? resolveBranchId(membership, branches.data, branchId, userAuthorities)
       : null;
 
   useEffect(() => {
@@ -299,6 +331,11 @@ export default function DashboardLayout({
     queryClient.invalidateQueries();
   };
 
+  const allowAllBranches = userAuthorities && userAuthorities.length > 0
+    ? resolveEffectiveScope(userAuthorities).isAllBranches || can(userAuthorities, "*") || isBusinessAdmin(userAuthorities)
+    : ALL_BRANCHES_ROLES.includes(membership.role);
+  const branchBound = isBranchBound(membership, userAuthorities);
+
   const branchControl = (
     <BranchBusinessSwitcher
       business={membership}
@@ -307,8 +344,8 @@ export default function DashboardLayout({
       activeBranchId={branchId}
       onSelectBranch={setBranchId}
       onSelectBusiness={handleSelectBusiness}
-      allowAll={ALL_BRANCHES_ROLES.includes(membership.role)}
-      isBranchBound={isBranchBound(membership)}
+      allowAll={allowAllBranches}
+      isBranchBound={branchBound}
       onAddBranch={handleAddBranch}
       onCreateBusiness={() => {
         createBusiness.reset();
@@ -327,8 +364,8 @@ export default function DashboardLayout({
       activeBranchId={branchId}
       onSelectBranch={setBranchId}
       onSelectBusiness={handleSelectBusiness}
-      allowAll={ALL_BRANCHES_ROLES.includes(membership.role)}
-      isBranchBound={isBranchBound(membership)}
+      allowAll={allowAllBranches}
+      isBranchBound={branchBound}
       onAddBranch={handleAddBranch}
       onCreateBusiness={() => {
         createBusiness.reset();
@@ -350,6 +387,7 @@ export default function DashboardLayout({
         userSeed={profile.data?.id}
         userContact={profile.data?.email ?? profile.data?.phone}
         role={membership.role}
+        authorities={userAuthorities}
         pathname={pathname}
         notifications={notificationFeed.items}
         unreadNotificationsCount={notificationFeed.unreadCount}

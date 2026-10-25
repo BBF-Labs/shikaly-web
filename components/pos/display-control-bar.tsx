@@ -12,24 +12,26 @@ export interface DisplayControlBarProps {
   blockedReason: string | null;
   busy: boolean;
   cancelling: boolean;
-  momoAllowed: boolean;
-  splitAllowed: boolean;
-  onMomoAllowed: (next: boolean) => void;
-  onSplitAllowed: (next: boolean) => void;
+  hasSale: boolean;
+  /** Only given when the store lets customers pay on their screen; the cashier can switch it off for the shift. */
+  selfCheckout?: { effective: boolean } | null;
+  onToggleSelfCheckout?: (next: boolean) => void;
   onSend: () => void;
   onTakeBack: () => void;
   onSendAgain: () => void;
   onCancelSale: () => void;
 }
 
-export function DisplayControlBar({ online, qrActive, qrHidden, canSend, blockedReason, busy, cancelling, momoAllowed, splitAllowed, onMomoAllowed, onSplitAllowed, onSend, onTakeBack, onSendAgain, onCancelSale }: DisplayControlBarProps) {
+export function DisplayControlBar({ online, qrActive, qrHidden, canSend, blockedReason, busy, cancelling, hasSale, selfCheckout, onToggleSelfCheckout, onSend, onTakeBack, onSendAgain, onCancelSale }: DisplayControlBarProps) {
   const status = !online
     ? "Customer screen is not responding"
     : qrActive && !qrHidden
       ? "Waiting for the customer to pay on their screen"
       : qrActive
         ? "The customer screen is asking them to pay at the till"
-        : "The customer screen is showing this sale";
+        : hasSale
+          ? "The customer is seeing this sale on their screen"
+          : "The customer screen is on. Customers can browse and order.";
 
   return (
     <div role="region" aria-label="Customer screen controls" className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-white px-4 py-2 print:hidden dark:bg-card">
@@ -38,17 +40,13 @@ export function DisplayControlBar({ online, qrActive, qrHidden, canSend, blocked
         <span className="truncate">{status}</span>
       </p>
       <div className="flex items-center gap-2">
-        {!qrActive && (
-          <div role="group" aria-label="Also let the customer" className="flex items-center gap-1.5">
-            <Button type="button" size="sm" aria-pressed={momoAllowed} variant={momoAllowed ? "forest" : "outline"} onClick={() => onMomoAllowed(!momoAllowed)} className="h-9 rounded-[10px]">
-              Own MoMo
-            </Button>
-            <Button type="button" size="sm" aria-pressed={splitAllowed} variant={splitAllowed ? "forest" : "outline"} onClick={() => onSplitAllowed(!splitAllowed)} className="h-9 rounded-[10px]">
-              Split bill
-            </Button>
-          </div>
+        {selfCheckout && !qrActive && onToggleSelfCheckout && (
+          <label className="flex items-center gap-2 text-xs font-semibold">
+            Customers can pay on their screen
+            <input type="checkbox" role="switch" checked={selfCheckout.effective} onChange={(event) => onToggleSelfCheckout(event.target.checked)} className="size-4 accent-[var(--forest)]" />
+          </label>
         )}
-        {!qrActive && (
+        {!qrActive && hasSale && (
           <Button type="button" variant="forest" size="sm" disabled={!canSend || busy} title={blockedReason ?? undefined} onClick={onSend} className="h-9 rounded-[10px]">
             <Send className="size-4" aria-hidden="true" />
             Send to customer screen
@@ -57,7 +55,7 @@ export function DisplayControlBar({ online, qrActive, qrHidden, canSend, blocked
         {qrActive && !qrHidden && (
           <Button type="button" variant="outline" size="sm" onClick={onTakeBack} className="h-9 rounded-[10px]">
             <EyeOff className="size-4" aria-hidden="true" />
-            Take back
+            Take payment at the till
           </Button>
         )}
         {qrActive && qrHidden && (

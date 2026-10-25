@@ -2,6 +2,7 @@ import type {
   IApiEnvelope,
   ICashUpRequest,
   IEndShiftRequest,
+  IPage,
   IShift,
   IStartShiftRequest,
 } from "@/interface";
@@ -12,17 +13,29 @@ import {
   getOrCreateBrowserTerminalId,
   SHIFT_ENDPOINTS,
   unwrapArray,
+  unwrapPage,
 } from "@/lib";
 import Axios from "@/utils/axios";
 
 const IDEMPOTENCY_HEADER = "Idempotency-Key";
 
-export async function listShiftsRequest(params?: {
+export interface IListShiftsParams {
   branch_id?: string;
   device_id?: string;
   cashier_user_id?: string;
   status?: string;
-}): Promise<IShift[]> {
+  page?: number;
+  per_page?: number;
+}
+
+export async function listShiftsPageRequest(
+  params?: IListShiftsParams,
+): Promise<IPage<IShift>> {
+  const res = await Axios.get<IApiEnvelope<IShift[]>>(SHIFT_ENDPOINTS.list, { params });
+  return unwrapPage<IShift>(res.data);
+}
+
+export async function listShiftsRequest(params?: IListShiftsParams): Promise<IShift[]> {
   const res = await Axios.get<IApiEnvelope<IShift[]>>(SHIFT_ENDPOINTS.list, { params });
   return unwrapArray<IShift>(res.data);
 }

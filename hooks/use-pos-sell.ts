@@ -23,6 +23,7 @@ import {
   getReceiptRequest,
   holdCartRequest,
   listHeldCartsRequest,
+  listOrdersPageRequest,
   listOrdersRequest,
   listProductsRequest,
   processReturnRequest,
@@ -160,6 +161,18 @@ export function useOrdersQuery(params: IListOrdersParams = {}, enabled = true) {
   return useQuery({
     queryKey: queryKeys.sell.orders(params as Record<string, unknown>),
     queryFn: () => listOrdersRequest(params),
+    enabled,
+    staleTime: 30 * 1000,
+  });
+}
+
+export function useOrdersPageQuery(
+  params: IListOrdersParams = {},
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: queryKeys.sell.orders(params as Record<string, unknown>),
+    queryFn: () => listOrdersPageRequest(params),
     enabled,
     staleTime: 30 * 1000,
   });

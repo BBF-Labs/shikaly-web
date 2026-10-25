@@ -176,7 +176,7 @@ export function SellCatalogue({
         </div>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto pb-28 md:pb-4">
+      <div className="-mx-1 -mt-1 min-h-0 flex-1 overflow-y-auto px-1 pb-28 pt-1 md:pb-4">
         {loading ? (
           <ul aria-label="Loading products" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 12 }, (_, index) => (

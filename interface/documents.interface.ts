@@ -29,6 +29,9 @@ export interface IListDocumentsParams {
   kind?: string;
   to_date?: string;
   branch_id?: string;
+  page?: number;
+  per_page?: number;
+  search?: string;
 }
 
 /** `SendDocumentRequest` */

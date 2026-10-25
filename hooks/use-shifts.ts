@@ -2,14 +2,16 @@
 
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 
-import type { IShift } from "@/interface";
+import type { IPage, IShift } from "@/interface";
 import { queryKeys } from "@/lib";
 import {
   cashUpShiftRequest,
   endShiftRequest,
   getCurrentShiftRequest,
+  listShiftsPageRequest,
   listShiftsRequest,
   startShiftRequest,
+  type IListShiftsParams,
 } from "@/services/shift.service";
 
 export function useCurrentShiftQuery(enabled = true, deviceId?: string | null) {
@@ -21,7 +23,14 @@ export function useCurrentShiftQuery(enabled = true, deviceId?: string | null) {
   });
 }
 
-export function useShiftsQuery(params: { branch_id?: string; device_id?: string; cashier_user_id?: string; status?: string } = {}) {
+export function useShiftsPageQuery(params: IListShiftsParams = {}) {
+  return useQuery<IPage<IShift>>({
+    queryKey: queryKeys.shifts.list(params as Record<string, unknown>),
+    queryFn: () => listShiftsPageRequest(params),
+  });
+}
+
+export function useShiftsQuery(params: IListShiftsParams = {}) {
   return useQuery({
     queryKey: queryKeys.shifts.list(params as Record<string, unknown>),
     queryFn: () => listShiftsRequest(params),

@@ -4,7 +4,9 @@ import { Monitor } from "lucide-react";
 
 import { CustomerDisplayView } from "@/components/display/customer-display-view";
 import { DisplayPairForm } from "@/components/display/display-pair-form";
+import { ShopScreenView } from "@/components/shop/shop-screen-view";
 import { useCustomerDisplay } from "@/hooks/use-customer-display";
+import { useShopScreen } from "@/hooks/use-shop-screen";
 
 function Waiting({ title, message }: { title: string; message: string }) {
   return (
@@ -20,6 +22,7 @@ function Waiting({ title, message }: { title: string; message: string }) {
 
 export default function CustomerDisplayPage() {
   const display = useCustomerDisplay();
+  const shop = useShopScreen(display.shopCode ?? "", Boolean(display.shopCode), "counter_screen", { shiftId: display.shiftId, selfCheckout: display.selfCheckout });
 
   if (display.connection === "loading") return null;
   if (display.connection === "standby") return <Waiting title="Ready" message="This screen is set up. The cashier connects it from the till." />;
@@ -33,7 +36,7 @@ export default function CustomerDisplayPage() {
           Reconnecting…
         </p>
       )}
-      <CustomerDisplayView storeName={display.storeName} state={display.state} taxInclusive={display.taxMode !== "exclusive"} feedback={display.feedback} onFeedback={display.submitFeedback} />
+      <CustomerDisplayView storeName={display.storeName} state={display.state} taxInclusive={display.taxMode !== "exclusive"} feedback={display.feedback} onFeedback={display.submitFeedback} idleSlot={display.shopCode ? <ShopScreenView screen={shop} /> : undefined} />
     </>
   );
 }

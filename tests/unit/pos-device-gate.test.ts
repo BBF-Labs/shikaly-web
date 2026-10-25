@@ -1,15 +1,24 @@
 import { expect, test } from "@playwright/test";
-import type { IPosCheckoutRequest, IPosHoldCartRequest, TMembershipRole } from "@/interface";
+import type { IAuthority, IPosCheckoutRequest, IPosHoldCartRequest } from "@/interface";
+import { canAccessBackOffice, canPairTerminal } from "@/lib";
 
-const PAIRING_ROLES: TMembershipRole[] = ["owner", "business_administrator", "manager"];
+test.describe("POS Device Gating & Security Permissions", () => {
+  test("allows pairing only for authorities with sync.devices.manage, wildcard *, or business admin", () => {
+    const ownerAuthorities: IAuthority[] = [
+      { id: "1", role: "owner", scope: { business_id: "biz-1", branch_id: null }, permissions: ["*"] },
+    ];
+    const managerAuthorities: IAuthority[] = [
+      { id: "2", role: "manager", scope: { business_id: "biz-1", branch_id: "br-1" }, permissions: ["sync.devices.manage", "pos.checkout"] },
+    ];
+    const cashierAuthorities: IAuthority[] = [
+      { id: "3", role: "cashier", scope: { business_id: "biz-1", branch_id: "br-1" }, permissions: ["pos.checkout", "pos.shifts.open"] },
+    ];
 
-test.describe("POS Device Gating & Security", () => {
-  test("allows pairing only for authorized roles (owner, admin, manager)", () => {
-    expect(PAIRING_ROLES.includes("owner")).toBe(true);
-    expect(PAIRING_ROLES.includes("business_administrator")).toBe(true);
-    expect(PAIRING_ROLES.includes("manager")).toBe(true);
-    expect(PAIRING_ROLES.includes("cashier")).toBe(false);
-    expect(PAIRING_ROLES.includes("stock_clerk")).toBe(false);
+    expect(canPairTerminal(ownerAuthorities)).toBe(true);
+    expect(canPairTerminal(managerAuthorities)).toBe(true);
+    expect(canPairTerminal(cashierAuthorities)).toBe(false);
+    expect(canPairTerminal(undefined)).toBe(false);
+    expect(canPairTerminal([])).toBe(false);
   });
 
   test("validates that checkout request shapes contain device_id and branch_id", () => {
@@ -42,5 +51,23 @@ test.describe("POS Device Gating & Security", () => {
     expect(holdPayload.device_id).toBe("99999999-9999-9999-9999-999999999999");
     expect(holdPayload.branch_id).toBe("88888888-8888-8888-8888-888888888888");
     expect(holdPayload.label).toBe("Customer in red shirt");
+  });
+
+  test("allows Back to office access only for authorized authorities", () => {
+    const ownerAuthorities: IAuthority[] = [
+      { id: "1", role: "owner", scope: { business_id: "biz-1", branch_id: null }, permissions: ["*"] },
+    ];
+    const adminAuthorities: IAuthority[] = [
+      { id: "2", role: "business_administrator", scope: { business_id: "biz-1", branch_id: null }, permissions: ["dashboard.view"] },
+    ];
+    const cashierAuthorities: IAuthority[] = [
+      { id: "3", role: "cashier", scope: { business_id: "biz-1", branch_id: "br-1" }, permissions: ["pos.checkout"] },
+    ];
+
+    expect(canAccessBackOffice(ownerAuthorities)).toBe(true);
+    expect(canAccessBackOffice(adminAuthorities)).toBe(true);
+    expect(canAccessBackOffice(cashierAuthorities)).toBe(false);
+    expect(canAccessBackOffice(undefined)).toBe(false);
+    expect(canAccessBackOffice([])).toBe(false);
   });
 });

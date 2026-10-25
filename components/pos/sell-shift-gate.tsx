@@ -11,10 +11,19 @@ export interface SellShiftGateProps {
   message?: string;
   onRetry?: () => void;
   retrying?: boolean;
+  canBackOffice?: boolean;
 }
 
 /** Shown instead of the till when there's no open cash-drawer shift (and the business isn't in solo mode). */
-export function SellShiftGate({ state, cashierName, branchName, message, onRetry, retrying }: SellShiftGateProps) {
+export function SellShiftGate({
+  state,
+  cashierName,
+  branchName,
+  message,
+  onRetry,
+  retrying,
+  canBackOffice = false,
+}: SellShiftGateProps) {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-cream p-4 font-body text-charcoal">
       <div className="flex w-full max-w-md flex-col gap-5 rounded-[16px] border-[1.5px] border-ink bg-white p-6 text-center shadow-[4px_4px_0_var(--ink)] sm:p-8">
@@ -46,9 +55,11 @@ export function SellShiftGate({ state, cashierName, branchName, message, onRetry
               Open a shift
             </ButtonLink>
           )}
-          <ButtonLink href={ROUTES.DASHBOARD} variant="outline" size="lg" className="w-full" icon={<ArrowLeft aria-hidden="true" />}>
-            Back to the dashboard
-          </ButtonLink>
+          {canBackOffice && (
+            <ButtonLink href={ROUTES.DASHBOARD} variant="outline" size="lg" className="w-full" icon={<ArrowLeft aria-hidden="true" />}>
+              Back to the dashboard
+            </ButtonLink>
+          )}
         </div>
       </div>
     </main>

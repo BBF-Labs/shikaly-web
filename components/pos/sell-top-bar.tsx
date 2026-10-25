@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Clock3, CloudOff, CloudUpload, LoaderCircle, LogOut, MonitorSmartphone, PauseCircle, ShoppingBasket, RotateCcw, Store, Wifi } from "lucide-react";
+import { ArrowLeft, Clock3, CloudOff, CloudUpload, LoaderCircle, Lock, LogOut, MonitorSmartphone, PauseCircle, ShoppingBasket, RotateCcw, Store, Wifi } from "lucide-react";
 
 import { NotificationsPopover } from "@/components/dashboard";
 import { BrandLockup } from "@/components/layout";
@@ -35,6 +35,8 @@ export interface SellTopBarProps {
   onOpenCustomerScreen?: () => void;
   customerScreenOn?: boolean;
   onEndShift?: () => void;
+  canBackOffice?: boolean;
+  onLock?: () => void;
 }
 
 /** The till's forest header: where and who, shift and connection state, held carts and returns. */
@@ -61,18 +63,24 @@ export function SellTopBar({
   onOpenCustomerScreen,
   customerScreenOn = false,
   onEndShift,
+  canBackOffice = true,
+  onLock,
 }: SellTopBarProps) {
   return (
     <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 bg-forest px-3 py-2.5 text-white sm:px-4 print:hidden">
-      <ButtonLink
-        href={ROUTES.DASHBOARD}
-        aria-label="Leave the till"
-        variant="ghost"
-        size="icon"
-        className="size-11 rounded-[12px] bg-forest-raised text-white hover:bg-white/15 hover:text-white"
-      >
-        <ArrowLeft className="size-5" aria-hidden="true" />
-      </ButtonLink>
+      {canBackOffice && (
+        <ButtonLink
+          href={ROUTES.DASHBOARD}
+          aria-label="Back to office"
+          title="Back to office"
+          variant="ghost"
+          size="sm"
+          className="h-11 rounded-[12px] bg-forest-raised px-3 text-white hover:bg-white/15 hover:text-white flex items-center gap-2"
+        >
+          <ArrowLeft className="size-5 shrink-0" aria-hidden="true" />
+          <span className="hidden sm:inline font-semibold text-xs tracking-tight">Back to office</span>
+        </ButtonLink>
+      )}
       <BrandLockup inverse size="sm" href="" className="hidden xl:flex" />
 
       <div className="flex min-w-0 flex-1 flex-col leading-tight">
@@ -172,9 +180,9 @@ export function SellTopBar({
             onClick={onOpenCustomerCarts}
             className="relative h-11 shrink-0 rounded-[12px] bg-forest-raised text-white hover:bg-white/15 hover:text-white font-semibold text-sm"
             icon={<ShoppingBasket className="size-4" aria-hidden="true" />}
-            title="Customer carts"
+            title="Waiting list"
           >
-            <span className="hidden sm:inline">Customer carts</span>
+            <span className="hidden sm:inline">Waiting</span>
             {customerCartCount > 0 && (
               <span className="ml-1 rounded-full bg-ember px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">{customerCartCount}</span>
             )}
@@ -204,6 +212,20 @@ export function SellTopBar({
         >
           <span className="hidden sm:inline">Returns</span>
         </Button>
+
+        {onLock && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="default"
+            onClick={onLock}
+            className="h-11 shrink-0 rounded-[12px] bg-forest-raised text-white hover:bg-white/15 hover:text-white font-semibold text-sm"
+            icon={<Lock className="size-4" aria-hidden="true" />}
+            title="Lock the till"
+          >
+            <span className="hidden sm:inline">Lock</span>
+          </Button>
+        )}
 
         {shiftsEnabled && (
           onEndShift ? (

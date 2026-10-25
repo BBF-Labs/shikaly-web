@@ -1,16 +1,21 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { InventoryView, type IInventoryItem } from "@/components/dashboard";
 import {
   useAdjustStockMutation,
-  useBatchesQuery,
+  useBatchesPageQuery,
   useReceiveBatchMutation,
   useStockQuery,
 } from "@/hooks/use-inventory";
-import { useCategoriesQuery, useCreateProductMutation, useProductsQuery } from "@/hooks/use-products";
+import {
+  useCategoriesQuery,
+  useCreateProductMutation,
+  useProductsPageQuery,
+} from "@/hooks/use-products";
+import { useProfileQuery } from "@/hooks/use-profile";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import type {
   IAdjustStockRequest,
@@ -18,7 +23,7 @@ import type {
   IReceiveBatchRequest,
   TStockAdjustmentReason,
 } from "@/interface";
-import { describeRequestError, PAGINATION, useScopeStore } from "@/lib";
+import { describeRequestError, useScopeStore } from "@/lib";
 
 const EMPTY_ITEMS: IInventoryItem[] = [];
 
@@ -26,15 +31,38 @@ export default function InventoryPage() {
   const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
   const businesses = useBusinessesQuery();
+  const profile = useProfileQuery();
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const role = membership?.role ?? "owner";
 
   const activeBranchId = branchId && branchId !== "all" ? branchId : undefined;
 
+  const [itemPage, setItemPage] = useState(1);
+  const [itemPageSize, setItemPageSize] = useState(10);
+  const [itemSearch, setItemSearch] = useState("");
+  const [itemCategory, setItemCategory] = useState("all");
+
+  const [batchPage, setBatchPage] = useState(1);
+  const [batchPageSize, setBatchPageSize] = useState(10);
+
   const stockQuery = useStockQuery(activeBranchId);
-  const batchesQuery = useBatchesQuery(activeBranchId);
   const categoriesQuery = useCategoriesQuery();
-  const productsQuery = useProductsQuery({ per_page: PAGINATION.MAX_PER_PAGE });
+
+  const productsQuery = useProductsPageQuery({
+    branch_id: activeBranchId,
+    page: itemPage,
+    per_page: itemPageSize,
+    search: itemSearch.trim() || undefined,
+    category: itemCategory !== "all" ? itemCategory : undefined,
+  });
+
+  const batchesQuery = useBatchesPageQuery({
+    branch_id: activeBranchId,
+    page: batchPage,
+    per_page: batchPageSize,
+    search: itemSearch.trim() || undefined,
+  });
+
   const adjustMutation = useAdjustStockMutation();
   const createProductMutation = useCreateProductMutation();
   const receiveBatchMutation = useReceiveBatchMutation();
@@ -53,48 +81,28 @@ export default function InventoryPage() {
       }
     }
 
-    const seenIds = new Set<string>();
     const result: IInventoryItem[] = [];
 
-    if (productsQuery.data) {
-      for (const prod of productsQuery.data) {
-        seenIds.add(prod.id);
-        result.push({
-          id: prod.id,
-          name: prod.name || "Unnamed Product",
-          barcode: prod.barcode || prod.sku || "",
-          priceMinor: prod.price_minor ?? 0,
-          onHand: stockMap.get(prod.id) ?? 0,
-          minThreshold: prod.low_stock_threshold ?? 10,
-          category: prod.category_name || prod.category?.name || "General",
-        });
-      }
-    }
-
-    if (stockQuery.data) {
-      for (const item of stockQuery.data) {
-        const id = item.product_id || item.id || "";
-        if (id && !seenIds.has(id)) {
-          seenIds.add(id);
-          result.push({
-            id,
-            name: item.name || item.product_name || "Unnamed Product",
-            barcode: item.barcode || item.sku || "",
-            priceMinor: item.price_minor ?? item.retail_price_minor ?? 0,
-            onHand: (item as { quantity_on_hand?: number }).quantity_on_hand ?? item.current_stock ?? item.on_hand ?? 0,
-            minThreshold: item.min_threshold ?? item.reorder_threshold ?? 10,
-            category: item.category_name ?? item.category ?? "General",
-          });
-        }
-      }
+    const products = productsQuery.data?.items ?? [];
+    for (const prod of products) {
+      result.push({
+        id: prod.id,
+        name: prod.name || "Unnamed Product",
+        barcode: prod.barcode || prod.sku || "",
+        priceMinor: prod.price_minor ?? 0,
+        onHand: (prod as { stock_qty?: number }).stock_qty ?? stockMap.get(prod.id) ?? 0,
+        minThreshold: prod.low_stock_threshold ?? 10,
+        category: prod.category_name || prod.category?.name || "General",
+      });
     }
 
     return result;
   }, [productsQuery.data, stockQuery.data]);
 
   const batches = useMemo(() => {
-    if (!batchesQuery.data) return undefined;
-    return batchesQuery.data.map((b) => {
+    const rawBatches = batchesQuery.data?.items;
+    if (!rawBatches) return undefined;
+    return rawBatches.map((b) => {
       const qty = (b as { quantity?: number; quantity_on_hand?: number }).quantity ?? (b as { quantity_on_hand?: number }).quantity_on_hand ?? 0;
       const rawStatus = b.status as string | undefined;
       const isExpired = (b as { is_expired?: boolean }).is_expired ?? false;
@@ -111,9 +119,9 @@ export default function InventoryPage() {
 
       return {
         id: b.id,
-        itemName: b.product_name ?? b.item_name ?? "Product",
-        batchNumber: b.batch_no ?? b.batch_number ?? "",
-        expiryDate: b.expires_on ?? b.expiry_date ?? "",
+        itemName: b.product_name ?? (b as { item_name?: string }).item_name ?? "Item",
+        batchNumber: b.batch_no ?? (b as { batch_number?: string }).batch_number ?? "N/A",
+        expiryDate: b.expires_on ?? (b as { expiry_date?: string }).expiry_date ?? "No Expiry",
         quantity: qty,
         status,
       };
@@ -217,6 +225,7 @@ export default function InventoryPage() {
   return (
     <InventoryView
       role={role}
+      authorities={profile.data?.authorities}
       businessType={membership?.category}
       categories={categoriesQuery.data}
       items={items ?? EMPTY_ITEMS}
@@ -233,6 +242,32 @@ export default function InventoryPage() {
       onAdjustStockSubmit={handleAdjustStock}
       isAdjustingStock={adjustMutation.isPending}
       onSubmitCount={handleSubmitCount}
+      itemPage={itemPage}
+      itemPageSize={itemPageSize}
+      itemTotal={productsQuery.data?.total ?? 0}
+      onItemPageChange={setItemPage}
+      onItemPageSizeChange={(newSize) => {
+        setItemPageSize(newSize);
+        setItemPage(1);
+      }}
+      searchQuery={itemSearch}
+      onSearchChange={(q) => {
+        setItemSearch(q);
+        setItemPage(1);
+      }}
+      categoryFilter={itemCategory}
+      onCategoryFilterChange={(c) => {
+        setItemCategory(c);
+        setItemPage(1);
+      }}
+      batchPage={batchPage}
+      batchPageSize={batchPageSize}
+      batchTotal={batchesQuery.data?.total ?? 0}
+      onBatchPageChange={setBatchPage}
+      onBatchPageSizeChange={(newSize) => {
+        setBatchPageSize(newSize);
+        setBatchPage(1);
+      }}
     />
   );
 }

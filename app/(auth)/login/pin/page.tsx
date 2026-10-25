@@ -35,6 +35,7 @@ import {
   recordPinLockout,
   shouldAutoSubmit,
   type TPinLockouts,
+  canPairTerminal,
 } from "@/lib";
 
 const NO_LOCKOUTS: TPinLockouts = {};
@@ -111,9 +112,7 @@ export default function CashierPinPage() {
     }
 
     const currentBusinessId = target?.businessId;
-    const currentBusiness = businesses.data?.find((b) => b.id === currentBusinessId);
-    const role = currentBusiness?.role ?? (profile.data as { role?: string } | null | undefined)?.role ?? null;
-    const canManage = role && ["owner", "business_administrator", "manager"].includes(role);
+    const canManage = canPairTerminal(profile.data?.authorities);
 
     if (canManage) {
       if (currentBusinessId) {

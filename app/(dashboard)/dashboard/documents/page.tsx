@@ -6,12 +6,12 @@ import { toast } from "sonner";
 import { DashboardSkeleton, DocumentsView } from "@/components/dashboard";
 import {
   useDocumentPdfMutation,
-  useDocumentsQuery,
+  useDocumentsPageQuery,
   useGenerateDocumentMutation,
   useSendDocumentMutation,
 } from "@/hooks/use-documents";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
-import type { IGenerateDocumentRequest, TDocumentKind } from "@/interface";
+import type { IGenerateDocumentRequest } from "@/interface";
 import { describeRequestError, downloadReceiptBlob, useScopeStore } from "@/lib";
 
 export default function DocumentsPage() {
@@ -21,11 +21,18 @@ export default function DocumentsPage() {
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const role = membership?.role ?? "owner";
 
-  const [kindFilter, setKindFilter] = useState<TDocumentKind | undefined>();
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [kindFilter, setKindFilter] = useState("all");
 
-  const documentsQuery = useDocumentsQuery(
-    kindFilter ? { kind: kindFilter, branch_id: branchId || undefined } : { branch_id: branchId || undefined }
-  );
+  const documentsQuery = useDocumentsPageQuery({
+    page,
+    per_page: pageSize,
+    search: searchQuery.trim() || undefined,
+    kind: kindFilter !== "all" ? kindFilter : undefined,
+    branch_id: branchId && branchId !== "all" ? branchId : undefined,
+  });
 
   const downloadPdfMutation = useDocumentPdfMutation();
   const sendDocumentMutation = useSendDocumentMutation();
@@ -85,9 +92,27 @@ export default function DocumentsPage() {
   return (
     <DocumentsView
       role={role}
-      documents={documentsQuery.data ?? []}
-      summary={(documentsQuery.data as { summary?: import("@/interface").IDocumentSummary } | undefined)?.summary}
+      documents={documentsQuery.data?.items ?? []}
+      summary={documentsQuery.data?.summary}
       isLoading={businesses.isLoading || documentsQuery.isLoading}
+      currentPage={page}
+      pageSize={pageSize}
+      totalItems={documentsQuery.data?.total}
+      onPageChange={setPage}
+      onPageSizeChange={(newSize) => {
+        setPageSize(newSize);
+        setPage(1);
+      }}
+      searchQuery={searchQuery}
+      onSearchChange={(q) => {
+        setSearchQuery(q);
+        setPage(1);
+      }}
+      kindFilter={kindFilter}
+      onKindFilterChange={(k) => {
+        setKindFilter(k);
+        setPage(1);
+      }}
       onDownloadPdf={handleDownloadPdf}
       onSendDocument={handleSendDocument}
       onGenerateDocument={handleGenerateDocument}

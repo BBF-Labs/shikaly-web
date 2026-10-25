@@ -29,6 +29,8 @@ export * from "./cash-count";
 export * from "./pin-entry";
 export * from "./barcode-scanner";
 export * from "./pos-cart";
+export * from "./cart-session-sync";
+export * from "./shop-cart-sync";
 export * from "./pos-checkout-payload";
 export * from "./pos-payments";
 export * from "./pos-pending-payment";

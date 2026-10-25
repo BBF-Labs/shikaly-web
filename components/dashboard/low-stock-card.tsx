@@ -1,9 +1,19 @@
 "use client";
- 
-import { useEffect, useState } from "react";
-import { ArrowRight, Check } from "lucide-react";
 
+import { useEffect, useState } from "react";
+import { ArrowRight, Check, Package } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { cn } from "@/lib/utils";
 import { RestockDialog, type ILowStockItem } from "./restock-dialog";
@@ -57,21 +67,21 @@ export function LowStockCard({
 
   return (
     <>
-      <section
+      <Card
         aria-labelledby="low-stock-title"
         className={cn(
-          "flex flex-col rounded-[1.25rem] border border-stone/20 bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)]",
+          "flex flex-col flex-1 min-h-[max(18rem,calc(100dvh-26rem))]",
           className,
         )}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <CardHeader className="flex flex-row items-center justify-between p-5 pb-3">
           <div className="flex items-center gap-2">
-            <h3 id="low-stock-title" className="font-display text-lg font-bold text-charcoal">
+            <CardTitle id="low-stock-title" className="font-heading text-base font-bold">
               Low stock
-            </h3>
-            <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700">
+            </CardTitle>
+            <Badge variant="destructive" className="font-bold text-xs">
               {items.length} items
-            </span>
+            </Badge>
           </div>
 
           {onViewInventory && (
@@ -86,63 +96,92 @@ export function LowStockCard({
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Button>
           )}
-        </div>
+        </CardHeader>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-stone/15 text-[0.6875rem] font-bold tracking-wider text-stone uppercase">
-                <th scope="col" className="pb-3 pr-3">Item</th>
-                <th scope="col" className="pb-3 px-3">SKU</th>
-                <th scope="col" className="pb-3 px-3">On hand</th>
-                <th scope="col" className="pb-3 px-3">Reorder at</th>
-                <th scope="col" className="pb-3 pl-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-stone/10">
-              {items.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="py-6 text-center text-xs text-stone italic">
-                    No items currently running low on stock.
-                  </td>
-                </tr>
-              ) : (
-                items.map((item) => (
-                  <tr key={item.id} className="hover:bg-sand/40">
-                    <td className="py-3 pr-3 font-medium text-charcoal">
-                      {item.name}
-                      {item.isFefo && has("batch_expiry") && (
-                        <span className="ml-1.5 inline-flex items-center rounded-md bg-sand px-1.5 py-0.5 text-[0.625rem] font-bold text-stone">
-                          FEFO
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3 px-3 font-mono text-xs text-stone">{item.sku}</td>
-                    <td className="py-3 px-3 font-bold text-red-600 tabular-nums">{item.onHand}</td>
-                    <td className="py-3 px-3 text-stone tabular-nums">{item.reorderAt}</td>
-                    <td className="py-3 pl-3 text-right">
-                      {item.requested ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-mint px-2.5 py-1 text-xs font-bold text-mint-ink">
-                          <Check className="size-3.5" aria-hidden="true" />
-                          Requested
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => handleOpenRestock(item)}
-                          className="rounded-lg border border-stone/30 bg-white px-2.5 py-1 text-xs font-bold text-charcoal hover:bg-sand"
-                        >
-                          Create restock request
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+        <CardContent className="flex-1 min-h-0 flex flex-col p-5 pt-0">
+          <div className="overflow-y-auto overflow-x-auto flex-1 min-h-0 overscroll-contain">
+            <Table fill={false}>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="pr-3">Item</TableHead>
+                  <TableHead className="px-3">SKU</TableHead>
+                  <TableHead className="px-3">On hand</TableHead>
+                  <TableHead className="px-3">Reorder at</TableHead>
+                  <TableHead className="pl-3 text-right">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={5}
+                      className="py-12 text-center text-stone dark:text-muted-foreground"
+                    >
+                      <div className="flex flex-col items-center justify-center text-center">
+                        <div className="mb-3 grid size-14 shrink-0 aspect-square place-items-center rounded-[12px] bg-forest text-mint shadow-[3px_3px_0_var(--color-ember)] [&_svg]:size-6 [&_svg]:aspect-square [&_svg]:shrink-0">
+                          <Package className="size-6 text-mint" aria-hidden="true" />
+                        </div>
+                        <h4 className="mt-1 mb-1 font-heading text-base font-bold tracking-tight text-foreground">
+                          No low stock items
+                        </h4>
+                        <p className="max-w-sm text-xs text-muted-foreground">
+                          All products in this branch are currently above their minimum reorder thresholds.
+                        </p>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  items.map((item) => (
+                    <TableRow key={item.id} className="hover:bg-muted/40 transition-colors">
+                      <TableCell className="py-3 pr-3 font-medium text-foreground">
+                        {item.name}
+                        {item.isFefo && has("batch_expiry") && (
+                          <Badge
+                            variant="secondary"
+                            className="ml-1.5 text-[0.625rem] font-bold"
+                          >
+                            FEFO
+                          </Badge>
+                        )}
+                      </TableCell>
+                      <TableCell className="py-3 px-3 font-mono text-xs text-muted-foreground">
+                        {item.sku}
+                      </TableCell>
+                      <TableCell className="py-3 px-3 font-bold text-destructive tabular-nums">
+                        {item.onHand}
+                      </TableCell>
+                      <TableCell className="py-3 px-3 text-muted-foreground tabular-nums">
+                        {item.reorderAt}
+                      </TableCell>
+                      <TableCell className="py-3 pl-3 text-right">
+                        {item.requested ? (
+                          <Badge
+                            variant="success"
+                            className="inline-flex items-center gap-1 text-xs font-semibold py-1 px-2.5"
+                          >
+                            <Check className="size-3.5" aria-hidden="true" />
+                            Requested
+                          </Badge>
+                        ) : (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleOpenRestock(item)}
+                            className="text-xs h-7 px-2.5 font-medium"
+                          >
+                            Create restock request
+                          </Button>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
 
       <RestockDialog
         item={activeItem}
@@ -153,3 +192,4 @@ export function LowStockCard({
     </>
   );
 }
+

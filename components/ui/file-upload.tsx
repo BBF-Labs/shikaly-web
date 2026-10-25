@@ -4,6 +4,7 @@
 
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import { userSafeMessage } from "@/lib";
 import { cn } from "@/lib/utils";
 import * as React from "react";
 
@@ -479,7 +480,7 @@ function FileUpload(props: FileUploadProps) {
               store.dispatch({
                 type: "SET_ERROR",
                 file,
-                error: error.message ?? "Upload failed",
+                error: userSafeMessage(error.message) ?? "Upload failed. Please try again.",
               });
             },
           });
@@ -490,7 +491,8 @@ function FileUpload(props: FileUploadProps) {
         }
       } catch (error) {
         const errorMessage =
-          error instanceof Error ? error.message : "Upload failed";
+          (error instanceof Error ? userSafeMessage(error.message) : undefined) ??
+          "Upload failed. Please try again.";
         for (const file of files) {
           store.dispatch({
             type: "SET_ERROR",

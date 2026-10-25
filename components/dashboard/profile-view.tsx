@@ -61,7 +61,7 @@ import type {
   ITwoFactorSetup,
   IUpdateProfileRequest,
 } from "@/interface";
-import { getItem, ROUTES, setItem } from "@/lib";
+import { describeRequestError, getItem, ROUTES, setItem } from "@/lib";
 import { cn, formatReferenceCode } from "@/lib/utils";
 
 export type TProfileTab = "profile" | "security" | "passkeys" | "sessions" | "authorities";
@@ -274,14 +274,10 @@ export function ProfileView({
           setIsSetupLoading(false);
           return;
         }
-        setSetupError("Backend did not return valid TOTP credentials.");
+        setSetupError("We couldn't start two-step sign-in setup. Please try again.");
       } catch (err) {
         console.error("Failed to retrieve TOTP setup from server:", err);
-        setSetupError(
-          err instanceof Error
-            ? err.message
-            : "Could not fetch authenticator credentials from backend. Please ensure the API is reachable.",
-        );
+        setSetupError(describeRequestError(err));
       }
     } else {
       setSetupError("No two-factor setup handler provided.");

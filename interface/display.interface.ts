@@ -28,7 +28,11 @@ export interface IDisplayState {
 
 export interface IDisplaySnapshot {
   store_name: string;
+  shop_code?: string | null;
   tax_pricing_mode?: "inclusive" | "exclusive" | string;
+  /** Whether shoppers may pay on this screen for the paired shift: the store setting, or the cashier's override. */
+  self_checkout?: boolean;
+  shift_id?: string | null;
   feedback?: { enabled: boolean; served_by: string | null };
   state: IDisplayState;
   enrol?: { screen_id: string; secret: string };

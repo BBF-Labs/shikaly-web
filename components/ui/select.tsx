@@ -6,8 +6,43 @@ import { cn } from "@/lib/utils"
 
 export type SelectProps<Value = string> = SelectPrimitive.Root.Props<Value>
 
-function Select<Value = string>(props: SelectProps<Value>) {
-  return <SelectPrimitive.Root data-slot="select" {...props} />
+type SelectOption = { value: string | number; label: React.ReactNode }
+
+function collectItemOptions(node: React.ReactNode, options: SelectOption[]) {
+  React.Children.forEach(node, (child) => {
+    if (!React.isValidElement(child)) return
+    const element = child as React.ReactElement<{
+      children?: React.ReactNode
+      value?: unknown
+    }>
+    if (element.type === SelectItem) {
+      const { value, children } = element.props
+      if (typeof value === "string" || typeof value === "number") {
+        options.push({ value, label: children })
+      }
+      return
+    }
+    if (element.props?.children) collectItemOptions(element.props.children, options)
+  })
+}
+
+function Select<Value = string>({ items, children, ...props }: SelectProps<Value>) {
+  const resolvedItems = React.useMemo(() => {
+    if (items !== undefined) return items
+    const options: SelectOption[] = []
+    collectItemOptions(children, options)
+    return options.length > 0 ? options : undefined
+  }, [items, children])
+
+  return (
+    <SelectPrimitive.Root
+      data-slot="select"
+      items={resolvedItems as SelectProps<Value>["items"]}
+      {...props}
+    >
+      {children}
+    </SelectPrimitive.Root>
+  )
 }
 
 function SelectGroup(

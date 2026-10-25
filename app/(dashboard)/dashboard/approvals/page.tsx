@@ -80,6 +80,7 @@ export default function ApprovalsPage() {
   return (
     <ApprovalsView
       role={role}
+      authorities={profile.data?.authorities}
       currentUserId={currentUserId}
       requests={requestsQuery.data ?? EMPTY_REQUESTS}
       policies={policiesQuery.data ?? EMPTY_POLICIES}

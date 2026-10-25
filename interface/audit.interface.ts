@@ -50,6 +50,8 @@ export interface IAuditLogsFilter {
   target_type?: string;
   from_date?: string;
   to_date?: string;
+  branch_id?: string;
+  limit?: number;
   per_page?: number;
   page?: number;
   business_id?: string;

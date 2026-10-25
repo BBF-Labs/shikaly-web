@@ -23,6 +23,7 @@ import type {
   TPosCancelPaymentResult,
   TPosCheckoutResult,
   IReceiptSendRequest,
+  IPage,
 } from "@/interface";
 import {
   API_ERROR_CODES,
@@ -39,6 +40,7 @@ import {
   POS_SELL_ENDPOINTS,
   RECEIPT_ENDPOINTS,
   unwrapArray,
+  unwrapPage,
 } from "@/lib";
 import Axios from "@/utils/axios";
 
@@ -213,14 +215,12 @@ export async function issuePaymentLinkRequest({
   sendSmsTo,
   sendEmailTo,
   amountMinor,
-  allowedModes,
   idempotencyKey,
 }: {
   orderId: string;
   sendSmsTo?: string | null;
   sendEmailTo?: string | null;
   amountMinor?: number | null;
-  allowedModes?: string[];
   idempotencyKey: string;
 }): Promise<IPosPaymentLink> {
   const res = await Axios.post<IApiEnvelope<IPosPaymentLink>>(
@@ -229,7 +229,6 @@ export async function issuePaymentLinkRequest({
       ...(sendSmsTo ? { send_sms_to: sendSmsTo } : {}),
       ...(sendEmailTo ? { send_email_to: sendEmailTo } : {}),
       ...(amountMinor ? { amount_minor: amountMinor } : {}),
-      ...(allowedModes ? { allowed_modes: allowedModes } : {}),
     },
     { headers: { "Idempotency-Key": idempotencyKey } },
   );
@@ -325,6 +324,18 @@ export async function listOrdersRequest(
     },
   );
   return unwrapArray<IPosOrder>(res.data);
+}
+
+export async function listOrdersPageRequest(
+  params: IListOrdersParams = {},
+): Promise<IPage<IPosOrder>> {
+  const res = await Axios.get<IApiEnvelope<IPosOrder[]>>(
+    POS_SELL_ENDPOINTS.orders,
+    {
+      params,
+    },
+  );
+  return unwrapPage<IPosOrder>(res.data);
 }
 
 /** `GET /v1/documents/receipts/{receipt}` — the backend's thermal template data (business details, tax lines, payment) for a receipt. */

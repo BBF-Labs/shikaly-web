@@ -9,6 +9,7 @@ import {
   useStockLocationsQuery,
 } from "@/hooks/use-inventory";
 import { usePlanLimitGuard } from "@/hooks/use-plan-limits";
+import { useProfileQuery } from "@/hooks/use-profile";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { ICreateStockLocationRequest } from "@/interface";
 import { describeRequestError, useScopeStore } from "@/lib";
@@ -17,6 +18,7 @@ export default function StockLocationsPage() {
   const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
   const businesses = useBusinessesQuery();
+  const profile = useProfileQuery();
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const role = membership?.role ?? "owner";
 
@@ -58,6 +60,7 @@ export default function StockLocationsPage() {
   return (
     <StockLocationsView
       role={role}
+      authorities={profile.data?.authorities}
       countryCode={membership?.country_code ?? undefined}
       locations={locationsQuery.data}
       isLoading={locationsQuery.isLoading}

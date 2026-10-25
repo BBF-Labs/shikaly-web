@@ -21,6 +21,8 @@ export interface SellDialogProps {
   bodyClassName?: string;
   /** Hides the close button for a step that must be finished or cancelled explicitly. */
   hideClose?: boolean;
+  /** Keeps the dialog open when the backdrop is clicked; Esc and its buttons still close it. */
+  disablePointerDismissal?: boolean;
   /** Where focus lands on open; defaults to the first focusable control. */
   initialFocus?: React.RefObject<HTMLElement | null>;
 }
@@ -44,10 +46,11 @@ export function SellDialog({
   className,
   bodyClassName,
   hideClose = false,
+  disablePointerDismissal = false,
   initialFocus,
 }: SellDialogProps) {
   return (
-    <Dialog open={open} onOpenChange={(next) => onOpenChange(next)}>
+    <Dialog open={open} onOpenChange={(next) => onOpenChange(next)} disablePointerDismissal={disablePointerDismissal}>
       <DialogContent
         showClose={false}
         initialFocus={initialFocus}

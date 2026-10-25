@@ -39,6 +39,12 @@ export async function cashierPinLoginRequest(body: ICashierPinLoginRequest): Pro
   return res.data.data;
 }
 
+/** `POST /v1/auth/oauth/google/exchange` — trades the one-time code from Google's callback for tokens. */
+export async function googleExchangeRequest(code: string): Promise<IAuthTokens> {
+  const res = await Axios.post<IApiEnvelope<IAuthTokens>>(AUTH_ENDPOINTS.googleExchange, { code });
+  return res.data.data;
+}
+
 /** `POST /v1/auth/register` — opens the owner's account and business. */
 export async function registerRequest(body: IRegisterRequest): Promise<IRegisterResult> {
   const res = await Axios.post<IApiEnvelope<IRegisterResult>>(AUTH_ENDPOINTS.register, body);

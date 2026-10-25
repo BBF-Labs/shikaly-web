@@ -4,8 +4,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type {
   IDocument,
+  IDocumentSummary,
   IGenerateDocumentRequest,
   IListDocumentsParams,
+  IPage,
   ISendDocumentRequest,
 } from "@/interface";
 import { queryKeys } from "@/lib";
@@ -15,9 +17,17 @@ import {
   getDocumentPdfRequest,
   getDocumentRequest,
   getReceiptPdfRequest,
+  listDocumentsPageRequest,
   listDocumentsRequest,
   sendDocumentRequest,
 } from "@/services/documents.service";
+
+export function useDocumentsPageQuery(params: IListDocumentsParams = {}) {
+  return useQuery<IPage<IDocument> & { summary?: IDocumentSummary }>({
+    queryKey: queryKeys.documents.list(params as Record<string, unknown>),
+    queryFn: () => listDocumentsPageRequest(params),
+  });
+}
 
 export function useDocumentsQuery(params: IListDocumentsParams = {}) {
   return useQuery<IDocument[]>({

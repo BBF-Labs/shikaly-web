@@ -7,11 +7,13 @@ import { toast } from "sonner";
 import {
   DashboardHome,
   DashboardHomeSkeleton,
+  type IActivityItem,
   type ILowStockItem,
   type ISetupTask,
   type ITodaySummary,
   type TQuickActionId,
 } from "@/components/dashboard";
+import { useAuditLogsQuery } from "@/hooks/use-audit";
 import { useLowStockQuery } from "@/hooks/use-inventory";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useNetworkStatus } from "@/hooks/use-network-status";
@@ -27,9 +29,13 @@ import {
   useToggleChecklistTaskMutation,
   useUpdateChecklistMutation,
 } from "@/hooks/use-tenancy";
-import type { IReportFilterParams, TMembershipRole, TRangePreset } from "@/interface";
+import type { IAuditEntry, IReportFilterParams, TMembershipRole, TRangePreset } from "@/interface";
 import {
+  can,
+  canAccessBackOffice,
   getChecklistTaskRoute,
+  humanizeAuditKey,
+  isBusinessAdmin,
   latestSyncTime,
   ROUTES,
   SCOPE_ALL_VALUE,
@@ -61,6 +67,68 @@ function greetingFor(hour: number): string {
   if (hour < MORNING_ENDS_AT_HOUR) return "Good morning";
   if (hour < AFTERNOON_ENDS_AT_HOUR) return "Good afternoon";
   return "Good evening";
+}
+
+function formatRelativeTime(dateString: string): string {
+  try {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffSec = Math.floor((now.getTime() - date.getTime()) / 1000);
+    if (diffSec < 60) return "Just now";
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin}m ago`;
+    const diffHours = Math.floor(diffMin / 60);
+    if (diffHours < 24) return `${diffHours}h ago`;
+    const diffDays = Math.floor(diffHours / 24);
+    if (diffDays === 1) return "Yesterday";
+    if (diffDays < 7) return `${diffDays}d ago`;
+    return date.toLocaleDateString("en-GB", { month: "short", day: "numeric" });
+  } catch {
+    return "";
+  }
+}
+
+function mapAuditEntryToActivityItem(entry: IAuditEntry): IActivityItem {
+  const action = entry.action || "";
+  let type: IActivityItem["type"] = "sign";
+  let tone: IActivityItem["tone"] = "neutral";
+
+  if (action.includes("void") || action.includes("return") || action.includes("refund")) {
+    type = "void";
+    tone = "danger";
+  } else if (action.includes("discount")) {
+    type = "disc";
+    tone = "warn";
+  } else if (action.includes("price") || action.includes("product") || action.includes("catalogue")) {
+    type = "price";
+    tone = "neutral";
+  } else if (action.includes("stock") || action.includes("inventory")) {
+    type = "exp";
+    tone = "warn";
+  } else if (action.includes("shift") || action.includes("drawer")) {
+    type = "shift";
+    tone = "ok";
+  } else if (action.includes("locked") || action.includes("suspended")) {
+    type = "sign";
+    tone = "danger";
+  } else {
+    type = "sign";
+    tone = "neutral";
+  }
+
+  const title = entry.action_label || humanizeAuditKey(action);
+  const actor = entry.actor_name || (entry.actor_role ? humanizeAuditKey(entry.actor_role) : "Staff");
+  const branch = entry.branch_name ? ` · ${entry.branch_name}` : "";
+  const detail = entry.summary ? entry.summary : `${actor}${branch}`;
+
+  return {
+    id: entry.id,
+    type,
+    tone,
+    title,
+    detail,
+    time: formatRelativeTime(entry.server_time),
+  };
 }
 
 export default function DashboardPage() {
@@ -156,6 +224,20 @@ function DashboardPageContent() {
       isFefo: false,
     }));
   }, [lowStockQuery.data]);
+
+  // The feed shares the Audit Logs query. Every view of the audit log is itself logged, so a
+  // small page can be all "viewed" entries: fetch a wider page and trim after filtering.
+  const auditLogsQuery = useAuditLogsQuery({ per_page: 50 }, Boolean(businessId));
+
+  const activityItems: IActivityItem[] = useMemo(() => {
+    const rawItems = auditLogsQuery.data?.items ?? [];
+    const scopedBranchId = branchId && branchId !== SCOPE_ALL_VALUE ? branchId : null;
+    return rawItems
+      .filter((entry: IAuditEntry) => entry.action !== "audit.logs.viewed")
+      .filter((entry: IAuditEntry) => !scopedBranchId || !entry.branch_id || entry.branch_id === scopedBranchId)
+      .slice(0, 10)
+      .map(mapAuditEntryToActivityItem);
+  }, [auditLogsQuery.data, branchId]);
 
   const todaySummary: ITodaySummary = useMemo(
     () => summarizeDailySales(dailySalesQuery.data),
@@ -394,6 +476,7 @@ function DashboardPageContent() {
       businessName={membership?.name ?? "Your shop"}
       scopeLabel={scopeLabel}
       role={membership?.role ?? "owner"}
+      authorities={profile.data?.authorities}
       today={todaySummary}
       trend={trendPoints}
       dateRange={dateRange}
@@ -403,9 +486,22 @@ function DashboardPageContent() {
       }}
       onRangePresetSelect={(key) => setRangePreset(toServerRangePreset(key))}
       lowStockItems={lowStockItems}
+      activityItems={activityItems}
+      activityLoading={auditLogsQuery.isLoading}
+      activityError={auditLogsQuery.isError}
       tasks={tasks}
-      showSetup={!!membership && SETUP_ROLES.includes(membership.role)}
-      showPayouts={!!membership && PAYOUT_ROLES.includes(membership.role)}
+      showSetup={
+        profile.data?.authorities && profile.data.authorities.length > 0
+          ? canAccessBackOffice(profile.data.authorities)
+          : (!!membership && SETUP_ROLES.includes(membership.role))
+      }
+      showPayouts={
+        profile.data?.authorities && profile.data.authorities.length > 0
+          ? isBusinessAdmin(profile.data.authorities) ||
+            can(profile.data.authorities, "compliance.manage") ||
+            can(profile.data.authorities, "*")
+          : (!!membership && PAYOUT_ROLES.includes(membership.role))
+      }
       isFresh={isFresh}
       onToggleViewMode={handleToggleViewMode}
       onToggleTaskDone={handleToggleTaskDone}

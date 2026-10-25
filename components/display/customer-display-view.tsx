@@ -17,6 +17,8 @@ export interface CustomerDisplayViewProps {
   taxInclusive?: boolean;
   feedback?: { enabled: boolean; served_by: string | null };
   onFeedback?: (body: IFeedbackSubmission) => Promise<void>;
+  /** Shown while no sale is in progress, so the screen can offer the shop to browse. */
+  idleSlot?: React.ReactNode;
 }
 
 function Header({ storeName }: { storeName: string }) {
@@ -47,7 +49,7 @@ function markFinished(orderId: string): void {
   }
 }
 
-export function CustomerDisplayView({ storeName, state: liveState, taxInclusive = true, feedback, onFeedback }: CustomerDisplayViewProps) {
+export function CustomerDisplayView({ storeName, state: liveState, taxInclusive = true, feedback, onFeedback, idleSlot }: CustomerDisplayViewProps) {
   const [stage, setStage] = useState<"thanks" | "rate" | "closed">("thanks");
   const [stageOrder, setStageOrder] = useState<string | null>(null);
   const [splitActive, setSplitActive] = useState(false);
@@ -98,6 +100,7 @@ export function CustomerDisplayView({ storeName, state: liveState, taxInclusive 
   const money = (minor: number) => formatMoney(minor, currency);
 
   if (state.phase === "idle" || (state.phase === "paid" && stage === "closed")) {
+    if (idleSlot) return <>{idleSlot}</>;
     return (
       <div className="flex min-h-dvh flex-col gap-8 p-8 sm:p-12">
         <Header storeName={storeName} />

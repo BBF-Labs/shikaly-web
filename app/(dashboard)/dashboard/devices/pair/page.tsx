@@ -9,11 +9,7 @@ import { usePairedDevice } from "@/hooks/use-paired-device";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useSetStaffPinMutation, useStaffListQuery } from "@/hooks/use-staff";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
-import type { TMembershipRole } from "@/interface";
-import { describeRequestError, ROUTES, SCOPE_ALL_VALUE, useScopeStore } from "@/lib";
-
-/** Roles that may register a till for their business. */
-const PAIRING_ROLES: TMembershipRole[] = ["owner", "business_administrator", "manager"];
+import { canPairTerminal, describeRequestError, ROUTES, SCOPE_ALL_VALUE, useScopeStore } from "@/lib";
 
 /**
  * An owner or manager turns this browser into a till: picks the branch, names the terminal, and
@@ -108,7 +104,7 @@ export default function DevicePairPage() {
       branches={branchList}
       defaultBranchId={defaultBranchId}
       pairedDevice={pairedDevice}
-      canPair={!!membership && PAIRING_ROLES.includes(membership.role)}
+      canPair={canPairTerminal(profile.data?.authorities)}
       requirePin={requirePin}
       onPair={handlePair}
       pending={claimDevice.isPending}
