@@ -17,6 +17,8 @@ export interface ActivityFeedCardProps {
   role?: TMembershipRole;
   authorities?: IAuthority[];
   items?: IActivityItem[];
+  isLoading?: boolean;
+  isError?: boolean;
   className?: string;
 }
 
@@ -24,6 +26,8 @@ export function ActivityFeedCard({
   role = "owner",
   authorities,
   items = [],
+  isLoading = false,
+  isError = false,
   className,
 }: ActivityFeedCardProps) {
   // If user does not have permission to manage catalog prices or admin, filter out price changes (confidential)
@@ -56,10 +60,12 @@ export function ActivityFeedCard({
               <Inbox className="size-5 text-mint" aria-hidden="true" />
             </div>
             <p className="font-heading text-sm font-bold text-foreground">
-              No recent activity
+              {isLoading ? "Loading activity…" : isError ? "Activity could not be loaded" : "No recent activity"}
             </p>
             <p className="mt-1 text-xs text-muted-foreground max-w-xs">
-              Events from registers, shifts, and catalog edits will appear here.
+              {isError
+                ? "Check your connection and refresh the page."
+                : "Events from registers, shifts, and catalog edits will appear here."}
             </p>
           </div>
         ) : (

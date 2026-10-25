@@ -225,20 +225,19 @@ function DashboardPageContent() {
     }));
   }, [lowStockQuery.data]);
 
-  const auditLogsQuery = useAuditLogsQuery(
-    {
-      per_page: 15,
-      branch_id: branchId && branchId !== SCOPE_ALL_VALUE ? branchId : undefined,
-    },
-    Boolean(businessId),
-  );
+  // The feed shares the Audit Logs query. Every view of the audit log is itself logged, so a
+  // small page can be all "viewed" entries: fetch a wider page and trim after filtering.
+  const auditLogsQuery = useAuditLogsQuery({ per_page: 50 }, Boolean(businessId));
 
   const activityItems: IActivityItem[] = useMemo(() => {
     const rawItems = auditLogsQuery.data?.items ?? [];
+    const scopedBranchId = branchId && branchId !== SCOPE_ALL_VALUE ? branchId : null;
     return rawItems
       .filter((entry: IAuditEntry) => entry.action !== "audit.logs.viewed")
+      .filter((entry: IAuditEntry) => !scopedBranchId || !entry.branch_id || entry.branch_id === scopedBranchId)
+      .slice(0, 10)
       .map(mapAuditEntryToActivityItem);
-  }, [auditLogsQuery.data]);
+  }, [auditLogsQuery.data, branchId]);
 
   const todaySummary: ITodaySummary = useMemo(
     () => summarizeDailySales(dailySalesQuery.data),
@@ -488,6 +487,8 @@ function DashboardPageContent() {
       onRangePresetSelect={(key) => setRangePreset(toServerRangePreset(key))}
       lowStockItems={lowStockItems}
       activityItems={activityItems}
+      activityLoading={auditLogsQuery.isLoading}
+      activityError={auditLogsQuery.isError}
       tasks={tasks}
       showSetup={
         profile.data?.authorities && profile.data.authorities.length > 0

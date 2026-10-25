@@ -60,6 +60,8 @@ export interface DashboardHomeProps {
   onRangePresetSelect: (presetKey: string) => void;
   lowStockItems?: ILowStockItem[];
   activityItems?: IActivityItem[];
+  activityLoading?: boolean;
+  activityError?: boolean;
   tasks: ISetupTask[];
   /** Show the setup checklist (people who run the business, not branch-bound staff). */
   showSetup: boolean;
@@ -188,6 +190,8 @@ export function DashboardHome({
   onRangePresetSelect,
   lowStockItems = DEFAULT_LOW_STOCK_ITEMS,
   activityItems = [],
+  activityLoading = false,
+  activityError = false,
   tasks,
   showSetup,
   isFresh = false,
@@ -521,6 +525,8 @@ export function DashboardHome({
                 role={role}
                 authorities={authorities}
                 items={activityItems}
+                isLoading={activityLoading}
+                isError={activityError}
               />
             </div>
           </motion.div>

@@ -5,6 +5,7 @@ import {
   isAfter,
   isBefore,
   parseISO,
+  startOfMonth,
 } from "date-fns";
 import {
   Calendar as CalendarIcon,
@@ -117,6 +118,14 @@ export function DatePicker({
       setMonth(parsedRange.from);
     }
   }, [parsedSingleDate, parsedRange?.from]);
+
+  const monthBounds = useMemo(
+    () => ({
+      ...(minDate ? { startMonth: startOfMonth(parseISO(minDate)) } : {}),
+      ...(maxDate ? { endMonth: startOfMonth(parseISO(maxDate)) } : {}),
+    }),
+    [minDate, maxDate],
+  );
 
   const disabledDays = useMemo(() => {
     const matchers: Array<(date: Date) => boolean> = [];
@@ -231,6 +240,7 @@ export function DatePicker({
           month={month}
           onMonthChange={setMonth}
           disabled={disabledDays}
+          {...monthBounds}
         />
       ) : (
         <Calendar
@@ -249,6 +259,7 @@ export function DatePicker({
           month={month}
           onMonthChange={setMonth}
           disabled={disabledDays}
+          {...monthBounds}
         />
       )}
 

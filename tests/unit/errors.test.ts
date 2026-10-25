@@ -5,6 +5,7 @@ import {
   getErrorMessage,
   getFieldErrors,
   isForbiddenError,
+  isTechnicalMessage,
   mapLoginError,
 } from "@/lib/errors";
 
@@ -149,7 +150,7 @@ test.describe("describeRequestError", () => {
       describeRequestError(axiosError(422, { message: "Invalid", recovery_hint: "Check the plot number." })),
     ).toBe("Check the plot number.");
     expect(describeRequestError(axiosError(422, { message: "Invalid" }))).toBe("Invalid");
-    expect(describeRequestError(axiosError(422))).toContain("Check them and try again");
+    expect(describeRequestError(axiosError(422))).toContain("Check the details and try again");
   });
 });
 
@@ -160,5 +161,22 @@ test.describe("isForbiddenError", () => {
     expect(isForbiddenError({ response: { status: 500 } })).toBe(false);
     expect(isForbiddenError(new Error("network"))).toBe(false);
     expect(isForbiddenError(undefined)).toBe(false);
+  });
+});
+
+test.describe("technical messages never reach users", () => {
+  test("stack traces, SQL, class names and status lines are recognised as technical", () => {
+    expect(isTechnicalMessage("SQLSTATE[08006] connection failed")).toBe(true);
+    expect(isTechnicalMessage("App\\Modules\\Pos\\Exception: nope")).toBe(true);
+    expect(isTechnicalMessage("Request failed with status code 500")).toBe(true);
+    expect(isTechnicalMessage("{\"message\":\"x\"}")).toBe(true);
+    expect(isTechnicalMessage("That PIN did not work.")).toBe(false);
+  });
+
+  test("a technical backend message is replaced by plain copy", () => {
+    const technical = axiosError(500, { message: "SQLSTATE[HY000]: General error" });
+    expect(describeRequestError(technical)).toContain("Try again in a minute");
+    expect(getErrorMessage({ response: { data: { message: "Request failed with status code 500" } } }, "Could not save.")).toBe("Could not save.");
+    expect(describeRequestError(axiosError(422, { message: "Validation failed for [sale]" }))).toContain("Check the details");
   });
 });

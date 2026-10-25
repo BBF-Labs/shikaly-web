@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
 import { DayPicker, getDefaultClassNames } from "react-day-picker";
 
 import { buttonVariants } from "@/components/ui/button";
@@ -20,6 +20,9 @@ function Calendar({
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
+      captionLayout="dropdown"
+      startMonth={new Date(2000, 0)}
+      endMonth={new Date(new Date().getFullYear() + 2, 11)}
       className={cn("p-2", className)}
       classNames={{
         root: cn(defaultClassNames.root, "w-full"),
@@ -29,7 +32,16 @@ function Calendar({
           defaultClassNames.month_caption,
           "relative flex h-8 items-center justify-center font-heading text-sm font-bold text-foreground"
         ),
-        caption_label: cn(defaultClassNames.caption_label, "text-sm font-bold"),
+        caption_label: cn(
+          defaultClassNames.caption_label,
+          "flex items-center gap-1 text-sm font-bold [&>svg]:size-3.5 [&>svg]:opacity-60"
+        ),
+        dropdowns: cn(defaultClassNames.dropdowns, "flex items-center justify-center gap-1.5"),
+        dropdown_root: cn(
+          defaultClassNames.dropdown_root,
+          "relative inline-flex h-8 items-center rounded-[8px] border-[1.5px] border-border px-2 hover:border-ink has-focus-visible:border-ink"
+        ),
+        dropdown: cn(defaultClassNames.dropdown, "absolute inset-0 size-full cursor-pointer opacity-0"),
         nav: cn(
           defaultClassNames.nav,
           "absolute inset-x-0 flex items-center justify-between"
@@ -86,6 +98,12 @@ function Calendar({
         Chevron: ({ orientation, className: chevronClassName, ...chevronProps }) => {
           if (orientation === "left") {
             return <ChevronLeft className={cn("size-4", chevronClassName)} {...chevronProps} />;
+          }
+          if (orientation === "down") {
+            return <ChevronDown className={cn("size-4", chevronClassName)} {...chevronProps} />;
+          }
+          if (orientation === "up") {
+            return <ChevronUp className={cn("size-4", chevronClassName)} {...chevronProps} />;
           }
           return <ChevronRight className={cn("size-4", chevronClassName)} {...chevronProps} />;
         },
