@@ -280,7 +280,14 @@ export const CUSTOMER_CART_ENDPOINTS = {
   cancel: (session: string) => `/v1/cart-sessions/${encodeURIComponent(session)}/cancel`,
 } as const;
 
+/** The short codes texted to customers; the web app resolves them and sends the person on. */
+export const SHORT_LINK_ENDPOINTS = {
+  base: "/v1/short-links/",
+  one: (key: string) => `/v1/short-links/${encodeURIComponent(key)}`,
+} as const;
+
 export const UNAUTHENTICATED_ENDPOINTS: string[] = [
+  SHORT_LINK_ENDPOINTS.base,
   SHOP_ENDPOINTS.base,
   CUSTOMER_CART_ENDPOINTS.base,
   DISPLAY_ENDPOINTS.base,
