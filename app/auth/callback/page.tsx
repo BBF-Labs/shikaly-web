@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
 import { getSafeRedirectUrl, ROUTES, useAuthStore } from "@/lib";
+import { googleExchangeRequest } from "@/services/auth.service";
 
 function CallbackHandler() {
   const router = useRouter();
@@ -18,31 +19,32 @@ function CallbackHandler() {
     processedRef.current = true;
 
     const error = searchParams.get("error");
-    const errorDescription = searchParams.get("error_description");
-    const accessToken = searchParams.get("access_token");
-    const refreshToken = searchParams.get("refresh_token");
-    const redirectParam = searchParams.get("redirect");
-    const safeRedirect = getSafeRedirectUrl(redirectParam);
+    const code = searchParams.get("code");
+    const safeRedirect = getSafeRedirectUrl(searchParams.get("redirect"));
+
+    const fail = (message: string) => {
+      toast.error(message);
+      router.replace(ROUTES.SIGN_IN);
+    };
 
     if (error) {
-      toast.error(errorDescription || `Sign in failed: ${error}`);
-      router.replace(ROUTES.SIGN_IN);
+      fail(error === "access_denied" ? "Google sign-in was cancelled." : "Google sign-in did not complete. Please try again.");
       return;
     }
 
-    if (accessToken) {
-      setTokens({
-        access_token: accessToken,
-        refresh_token: refreshToken || undefined,
-      });
-
-      toast.success("Signed in with Google successfully");
-      router.replace(safeRedirect || ROUTES.PORTAL);
+    if (!code) {
+      fail("Google sign-in did not complete. Please try again.");
       return;
     }
 
-    toast.error("Invalid authentication response received.");
-    router.replace(ROUTES.SIGN_IN);
+    window.history.replaceState(null, "", window.location.pathname);
+    googleExchangeRequest(code)
+      .then((tokens) => {
+        setTokens({ access_token: tokens.access_token, refresh_token: tokens.refresh_token });
+        toast.success("Signed in with Google successfully");
+        router.replace(safeRedirect || ROUTES.PORTAL);
+      })
+      .catch(() => fail("Google sign-in could not be completed. Please try again."));
   }, [router, searchParams, setTokens]);
 
   return (
