@@ -215,14 +215,12 @@ export async function issuePaymentLinkRequest({
   sendSmsTo,
   sendEmailTo,
   amountMinor,
-  allowedModes,
   idempotencyKey,
 }: {
   orderId: string;
   sendSmsTo?: string | null;
   sendEmailTo?: string | null;
   amountMinor?: number | null;
-  allowedModes?: string[];
   idempotencyKey: string;
 }): Promise<IPosPaymentLink> {
   const res = await Axios.post<IApiEnvelope<IPosPaymentLink>>(
@@ -231,7 +229,6 @@ export async function issuePaymentLinkRequest({
       ...(sendSmsTo ? { send_sms_to: sendSmsTo } : {}),
       ...(sendEmailTo ? { send_email_to: sendEmailTo } : {}),
       ...(amountMinor ? { amount_minor: amountMinor } : {}),
-      ...(allowedModes ? { allowed_modes: allowedModes } : {}),
     },
     { headers: { "Idempotency-Key": idempotencyKey } },
   );

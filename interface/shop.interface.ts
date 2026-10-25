@@ -6,6 +6,7 @@ export interface IShopCategory {
 export interface IShop {
   store_name: string;
   currency: string;
+  self_checkout: boolean;
   categories: IShopCategory[];
 }
 
@@ -24,35 +25,7 @@ export interface IShopProductsPage {
   has_more: boolean;
 }
 
-export interface IShopCartRequest {
-  lines: { product_id: string; quantity: number }[];
-  phone?: string;
-  note?: string;
-}
-
-export interface IShopCartSent {
-  pickup_code: string;
-  total_minor: number;
-  currency: string;
-  expires_at: string;
-}
-
-export interface ICustomerCartLine {
-  product_id: string;
-  name: string;
+export interface IShopCartLine {
+  product: IShopProduct;
   quantity: number;
-  total_minor: number;
-}
-
-export interface ICustomerCart {
-  id: string;
-  pickup_code: string;
-  item_count: number;
-  total_minor: number;
-  currency: string;
-  customer_phone: string | null;
-  note: string | null;
-  created_at: string | null;
-  expires_at: string;
-  lines: ICustomerCartLine[];
 }

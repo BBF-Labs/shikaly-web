@@ -4,7 +4,8 @@ import { usePushAlerts } from "@/hooks/use-push-alerts";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { SettingsView, type TSettingsTab } from "@/components/dashboard";
+import { PaymentOptionsCard, SettingsView, type TSettingsTab } from "@/components/dashboard";
+import { usePaymentOptionsQuery, useUpdatePaymentOptionsMutation } from "@/hooks/use-payment-options";
 import {
   useAuditCategoriesQuery,
   useAuditExportMutation,
@@ -47,6 +48,9 @@ export default function SettingsPage() {
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const role = membership?.role ?? "owner";
 
+  const canEditPayments = ["owner", "business_administrator"].includes(role);
+  const paymentOptions = usePaymentOptionsQuery(!!businessId);
+  const updatePaymentOptions = useUpdatePaymentOptionsMutation();
   const settingsQuery = useBusinessSettingsQuery(businessId || undefined);
   const updateSettingsMutation = useUpdateBusinessSettingsMutation();
   const updateBusinessMutation = useUpdateBusinessMutation();
@@ -163,6 +167,15 @@ export default function SettingsPage() {
 
   return (
     <SettingsView
+      paymentOptions={
+        <PaymentOptionsCard
+          options={paymentOptions.data}
+          canEdit={canEditPayments}
+          saving={updatePaymentOptions.isPending}
+          error={updatePaymentOptions.isError ? describeRequestError(updatePaymentOptions.error) : null}
+          onSave={(body) => updatePaymentOptions.mutate(body, { onSuccess: () => toast.success("Payment options saved") })}
+        />
+      }
       role={role}
       authorities={profile.data?.authorities}
       initialTab={initialTab}

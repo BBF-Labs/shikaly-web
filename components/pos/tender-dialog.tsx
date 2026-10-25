@@ -1,6 +1,6 @@
 "use client";
 
-import { Banknote, Check, CreditCard, Layers, Link2, MessageSquareText, Plus, RotateCcw, Smartphone, Trash2, Wallet } from "lucide-react";
+import { MonitorSmartphone, Banknote, Check, CreditCard, Layers, Link2, MessageSquareText, Plus, RotateCcw, Smartphone, Trash2, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -46,7 +46,6 @@ export interface ICheckoutLinkLeg {
   amount_minor: number | null;
   channel: "sms" | "email" | "screen";
   value: string;
-  modes?: string[];
 }
 
 export interface TenderDialogProps {
@@ -64,6 +63,8 @@ export interface TenderDialogProps {
   sentLinks?: ISentCheckoutLink[];
   screenAvailable?: boolean;
   screenShowing?: boolean;
+  /** Opens the customer screen setup when none is connected yet. */
+  onSetupScreen?: () => void;
   onVerifyLinks?: () => void;
   verifyingLinks?: boolean;
 }
@@ -88,6 +89,7 @@ export function TenderDialog({
   onConfirm,
   onSendLinks,
   screenShowing,
+  onSetupScreen,
   sentLinks = [],
   screenAvailable = false,
   onVerifyLinks,
@@ -155,7 +157,7 @@ export function TenderDialog({
             ? providerEnabled && promptReady
             : false);
   const linkValid =
-    linkChannel === "screen" ||
+    (linkChannel === "screen" && screenAvailable) ||
     (linkChannel === "sms" ? isValidWalletNumber(linkValue) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(linkValue.trim()));
   const [prevSentLinksCount, setPrevSentLinksCount] = useState(sentLinks.length);
   if (sentLinks.length !== prevSentLinksCount) {
@@ -572,21 +574,51 @@ export function TenderDialog({
                       </Button>
                     );
                   })}
-                  {onSendLinks && providerEnabled && !providerAlreadyAdded && (
-                    <Button
-                      type="button"
-                      role="radio"
-                      aria-checked={linkMode}
-                      variant={linkMode ? "forest" : "outline"}
-                      onClick={() => setLinkMode(true)}
-                      className={cn(
-                        "flex h-16 w-24 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-[12px] overflow-hidden whitespace-normal px-1 text-center text-xs font-bold leading-tight sm:w-28 sm:px-1.5 [&_svg]:size-5",
-                        !linkMode && "bg-white text-charcoal",
-                      )}
-                    >
-                      <Link2 aria-hidden="true" />
-                      Checkout link
-                    </Button>
+                  {onSendLinks && (
+                    <>
+                      <Button
+                        type="button"
+                        role="radio"
+                        aria-checked={linkMode && linkChannel !== "screen"}
+                        variant={linkMode && linkChannel !== "screen" ? "forest" : "outline"}
+                        disabled={!providerEnabled || providerAlreadyAdded}
+                        onClick={() => {
+                          setLinkMode(true);
+                          if (linkChannel === "screen") {
+                            setLinkChannel("sms");
+                            setLinkValue("");
+                          }
+                        }}
+                        className={cn(
+                          "flex h-16 w-24 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-[12px] overflow-hidden whitespace-normal px-1 text-center text-xs font-bold leading-tight sm:w-28 sm:px-1.5 [&_svg]:size-5",
+                          !(linkMode && linkChannel !== "screen") && "bg-white text-charcoal",
+                          (!providerEnabled || providerAlreadyAdded) && "cursor-not-allowed bg-sand text-stone/50 border-stone/20 pointer-events-none",
+                        )}
+                      >
+                        <Link2 aria-hidden="true" />
+                        Checkout link
+                      </Button>
+                      <Button
+                        type="button"
+                        role="radio"
+                        aria-checked={linkMode && linkChannel === "screen"}
+                        variant={linkMode && linkChannel === "screen" ? "forest" : "outline"}
+                        disabled={!providerEnabled || providerAlreadyAdded}
+                        onClick={() => {
+                          setLinkMode(true);
+                          setLinkChannel("screen");
+                          setLinkValue("");
+                        }}
+                        className={cn(
+                          "flex h-16 w-24 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-[12px] overflow-hidden whitespace-normal px-1 text-center text-xs font-bold leading-tight sm:w-28 sm:px-1.5 [&_svg]:size-5",
+                          !(linkMode && linkChannel === "screen") && "bg-white text-charcoal",
+                          (!providerEnabled || providerAlreadyAdded) && "cursor-not-allowed bg-sand text-stone/50 border-stone/20 pointer-events-none",
+                        )}
+                      >
+                        <MonitorSmartphone aria-hidden="true" />
+                        Customer screen
+                      </Button>
+                    </>
                   )}
                 </div>
                 {(providerBlock !== null || (mode === "split" && providerAlreadyAdded)) && (
@@ -597,8 +629,9 @@ export function TenderDialog({
 
                 {linkMode && (
                   <div className="flex flex-col gap-3">
+                    {linkChannel !== "screen" && (
                     <div role="radiogroup" aria-label="Send the link by" className="flex items-center gap-1 rounded-[12px] border-[1.5px] border-border bg-white p-1 dark:bg-card">
-                      {((screenAvailable ? ["sms", "email", "screen"] : ["sms", "email"]) as ("sms" | "email" | "screen")[]).map((channel) => (
+                      {(["sms", "email"] as const).map((channel) => (
                         <Button
                           key={channel}
                           type="button"
@@ -616,6 +649,18 @@ export function TenderDialog({
                         </Button>
                       ))}
                     </div>
+                    )}
+                    {linkChannel === "screen" && !screenAvailable && (
+                      <div className="flex flex-col gap-2 rounded-[12px] border-[1.5px] border-border bg-white p-3 dark:bg-card">
+                        <p className="text-sm font-semibold">No customer screen is connected yet.</p>
+                        <p className="text-xs text-stone">Connect a tablet or second screen, then come back to show this payment on it.</p>
+                        {onSetupScreen && (
+                          <Button type="button" variant="outline" size="sm" onClick={onSetupScreen} className="h-9 w-fit rounded-[10px]">
+                            Connect a customer screen
+                          </Button>
+                        )}
+                      </div>
+                    )}
                     {linkChannel !== "screen" && (
                       <>
                     <label htmlFor={linkPhoneId} className="text-sm font-semibold">
@@ -999,16 +1044,7 @@ export function TenderDialog({
                 >
                   <Plus className="size-4 mr-1.5" aria-hidden="true" />
                   {method === "cash" ? (
-                    currentTenderedMinor > activeRemainingMinor ? (
-                      <>
-                        Add {formatPrice(activeRemainingMinor)} Cash
-                        <span className="ml-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                          (Change: {formatPrice(currentTenderedMinor - activeRemainingMinor)})
-                        </span>
-                      </>
-                    ) : (
-                      <>Add {formatPrice(currentTenderedMinor > 0 ? currentTenderedMinor : activeRemainingMinor)} Cash</>
-                    )
+                    <>Add {formatPrice(Math.min(currentTenderedMinor > 0 ? currentTenderedMinor : activeRemainingMinor, activeRemainingMinor))} Cash</>
                   ) : method === "paystack_mobile_money" ? (
                     <>
                       Add{" "}
@@ -1040,11 +1076,6 @@ export function TenderDialog({
                 >
                   <Check className="size-5 mr-1.5" aria-hidden="true" />
                   {sentLinks.length > 0 ? (verifyingLinks ? "Checking payments…" : "Verify payments") : `Complete split sale (${formatPrice(totalMinor)})`}
-                  {splitTotals.changeDue > 0 && (
-                    <span className="ml-2 text-sm font-semibold opacity-95">
-                      · Change: {formatPrice(splitTotals.changeDue)}
-                    </span>
-                  )}
                 </Button>
               )}
             </div>

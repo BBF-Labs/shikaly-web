@@ -145,6 +145,7 @@ export default function PayoutsPage() {
 
       {providerCard}
 
+
       <PayoutsView
         settlementAccount={compliance.data.settlement_account}
         banks={banksQuery.data}

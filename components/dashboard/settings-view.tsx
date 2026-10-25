@@ -1,6 +1,6 @@
 "use client";
 
-import {
+import { CreditCard,
   AlertCircle,
   ArrowRight,
   Bell,
@@ -105,6 +105,8 @@ export interface SettingsViewProps {
   billing?: IBillingActions;
   billingUsage?: BillingUsage;
   notifications?: NotificationPreferencesPanelProps;
+  /** The payment options card: how customers pay on their own screen, including self-checkout. */
+  paymentOptions?: React.ReactNode;
 }
 
 const NO_BUSINESS_TYPES: IBusinessType[] = [];
@@ -134,6 +136,7 @@ export function SettingsView({
   billing,
   billingUsage,
   notifications = { rows: [], smsUsage: null },
+  paymentOptions,
 }: SettingsViewProps) {
   const { has } = useBusinessCapabilities();
   const taxSummary = summarizeTaxCodes(taxCodes);
@@ -398,6 +401,22 @@ export function SettingsView({
               </div>
             </Card>
           </section>
+
+          {/* Payments Section */}
+          {paymentOptions && (
+            <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
+              <div>
+                <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
+                  <CreditCard className="size-4 text-forest" />
+                  <span>Payments</span>
+                </h2>
+                <p className="mt-1 text-xs text-charcoal-muted">
+                  How customers can pay on their own screen, and whether they can order and check out there without a cashier.
+                </p>
+              </div>
+              {paymentOptions}
+            </section>
+          )}
 
           {/* Controls Section */}
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">

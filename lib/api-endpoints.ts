@@ -8,8 +8,10 @@ export const AUTH_ENDPOINTS = {
   verifySend: "/v1/auth/mfa/resend",
   /** Planned, not on the backend yet: checks the sign-up confirmation code. */
   verifyConfirm: "/v1/auth/verify",
-  /** Planned, not on the backend yet: a browser redirect to Google's consent screen, not an XHR. */
+  /** A browser redirect to Google's consent screen, not an XHR. */
   googleRedirect: "/v1/auth/oauth/google/redirect",
+  /** Swaps the one-time code from Google's callback for the signed-in session. */
+  googleExchange: "/v1/auth/oauth/google/exchange",
   passwordForgot: "/v1/auth/password/forgot",
   passwordResend: "/v1/auth/password/resend",
   passwordReset: "/v1/auth/password/reset",
@@ -239,24 +241,55 @@ export const DISPLAY_ENDPOINTS = {
   end: (session: string) => `/v1/pos/display/${encodeURIComponent(session)}`,
 } as const;
 
+export const CART_SESSION_ENDPOINTS = {
+  base: "/v1/pos/cart-sessions",
+  one: (session: string) => `/v1/pos/cart-sessions/${encodeURIComponent(session)}`,
+  ops: (session: string) => `/v1/pos/cart-sessions/${encodeURIComponent(session)}/ops`,
+  claim: (session: string) => `/v1/pos/cart-sessions/${encodeURIComponent(session)}/claim`,
+  release: (session: string) => `/v1/pos/cart-sessions/${encodeURIComponent(session)}/release`,
+  approve: (session: string) => `/v1/pos/cart-sessions/${encodeURIComponent(session)}/approve`,
+  startPayment: (session: string) => `/v1/pos/cart-sessions/${encodeURIComponent(session)}/payment/start`,
+  takeBack: (session: string) => `/v1/pos/cart-sessions/${encodeURIComponent(session)}/payment/take-back`,
+  complete: (session: string) => `/v1/pos/cart-sessions/${encodeURIComponent(session)}/complete`,
+  cancel: (session: string) => `/v1/pos/cart-sessions/${encodeURIComponent(session)}/cancel`,
+} as const;
+
+/** Per-shift choices a cashier makes, such as letting customers pay on their own screen. */
+export const SHIFT_SETTINGS_ENDPOINTS = {
+  one: (shift: string) => `/v1/pos/shift-settings/${encodeURIComponent(shift)}`,
+} as const;
+
+export const PAYMENT_OPTIONS_ENDPOINTS = {
+  options: "/v1/pos/payment-options",
+} as const;
+
 export const SHOP_ENDPOINTS = {
   base: "/v1/shop/",
   shop: (code: string) => `/v1/shop/${encodeURIComponent(code)}`,
   products: (code: string) => `/v1/shop/${encodeURIComponent(code)}/products`,
-  carts: (code: string) => `/v1/shop/${encodeURIComponent(code)}/carts`,
-  tillList: "/v1/pos/customer-carts",
-  accept: (id: string) => `/v1/pos/customer-carts/${encodeURIComponent(id)}/accept`,
-  dismiss: (id: string) => `/v1/pos/customer-carts/${encodeURIComponent(id)}/dismiss`,
+  cartSessions: (code: string) => `/v1/shop/${encodeURIComponent(code)}/cart-sessions`,
+} as const;
+
+/** The customer's side of a shared cart. The cart token, not a sign-in, is the credential. */
+export const CUSTOMER_CART_ENDPOINTS = {
+  base: "/v1/cart-sessions/",
+  one: (session: string) => `/v1/cart-sessions/${encodeURIComponent(session)}`,
+  ops: (session: string) => `/v1/cart-sessions/${encodeURIComponent(session)}/ops`,
+  submit: (session: string) => `/v1/cart-sessions/${encodeURIComponent(session)}/submit`,
+  pay: (session: string) => `/v1/cart-sessions/${encodeURIComponent(session)}/pay`,
+  cancel: (session: string) => `/v1/cart-sessions/${encodeURIComponent(session)}/cancel`,
 } as const;
 
 export const UNAUTHENTICATED_ENDPOINTS: string[] = [
   SHOP_ENDPOINTS.base,
+  CUSTOMER_CART_ENDPOINTS.base,
   DISPLAY_ENDPOINTS.base,
   PAY_ENDPOINTS.base,
   PUBLIC_DOCUMENT_ENDPOINTS.base,
   AUTH_ENDPOINTS.login,
   AUTH_ENDPOINTS.pinLogin,
   AUTH_ENDPOINTS.pinLoginStaff,
+  AUTH_ENDPOINTS.googleExchange,
   AUTH_ENDPOINTS.register,
   AUTH_ENDPOINTS.passwordReset,
   AUTH_ENDPOINTS.tokenRefresh,

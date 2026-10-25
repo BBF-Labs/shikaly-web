@@ -19,7 +19,9 @@ import {
   CartMobileBar,
   CartPanel,
   CheckoutLinkDialog,
-  CustomerCartsDialog,
+  WaitingListDialog,
+  ServingBanner,
+  type IWaitingEntry,
   DisplayControlBar,
   CustomerScreenDialog,
   ManagerPinDialog,
@@ -55,7 +57,6 @@ import { useTaxCodesQuery } from "@/hooks/use-reference";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useNetworkStatus } from "@/hooks/use-network-status";
 import { useNotificationFeed } from "@/hooks/use-notifications";
-import { useIdleLock } from "@/hooks/use-idle-lock";
 import { useOfflineQueue } from "@/hooks/use-offline-queue";
 import {
   useBarcodeLookupMutation,
@@ -80,7 +81,18 @@ import { useClaimDeviceMutation } from "@/hooks/use-devices";
 import { usePairedDevice } from "@/hooks/use-paired-device";
 import { PushPrompt } from "@/components/layout/push-prompt";
 import { usePendingPaymentActions } from "@/hooks/use-pending-payment-actions";
-import { useCustomerCartsQuery, useSettleCustomerCartMutation } from "@/hooks/use-customer-carts";
+import {
+  useApproveCartSessionMutation,
+  useCancelCartSessionMutation,
+  useCartSessionsQuery,
+  useClaimCartSessionMutation,
+  useCompleteCartSessionMutation,
+  useReleaseCartSessionMutation,
+  useStartCartPaymentMutation,
+  useTakeBackCartPaymentMutation,
+} from "@/hooks/use-cart-sessions";
+import { useServingCart } from "@/hooks/use-serving-cart";
+import { usePaymentOptionsQuery, useShiftSettingsQuery, useUpdateShiftSettingsMutation } from "@/hooks/use-payment-options";
 import { useTillDisplay } from "@/hooks/use-till-display";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { getPayLinkStatusRequest } from "@/services/pay.service";
@@ -92,7 +104,6 @@ import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type {
   IManagerApproval,
   IPosApprovalStamp,
-  ICustomerCart,
   IDisplayState,
   IDisplayTaxLine,
   IPosCheckoutRequest,
@@ -119,6 +130,7 @@ import {
   SEARCH,
   useAuthStore,
   useScopeStore,
+  can,
   buildOfflineSale,
   canQueueOffline,
   decideTenderOptions,
@@ -290,12 +302,6 @@ function PosSellScreen() {
   const heldCarts = useHeldCartsQuery(tillReady && online);
   const notificationFeed = useNotificationFeed(tillReady && online);
 
-  useIdleLock({
-    timeoutMs: 5 * 60 * 1000,
-    enabled: signedIn && tillReady,
-    onIdle: handleLockTill,
-  });
-
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "l") {
@@ -349,6 +355,24 @@ function PosSellScreen() {
     pairedDevice?.branch_id,
   );
   const products = useMemo(() => catalogue.data ?? [], [catalogue.data]);
+
+  // Waiting list: customers' shared carts, served live alongside the till's own sale.
+  const cartSessions = useCartSessionsQuery(tillReady && online);
+  const claimSession = useClaimCartSessionMutation();
+  const releaseSession = useReleaseCartSessionMutation();
+  const approveSession = useApproveCartSessionMutation();
+  const startSessionPayment = useStartCartPaymentMutation();
+  const takeBackSessionPayment = useTakeBackCartPaymentMutation();
+  const completeSession = useCompleteCartSessionMutation();
+  const cancelSession = useCancelCartSessionMutation();
+  const { serving, begin: beginServing, end: endServing, markStatus } = useServingCart({
+    cart,
+    dispatchCart: dispatch,
+    catalogue: products,
+    makeLineId: newLineId,
+    userId: profile.data?.id,
+  });
+  const canApproveCarts = can(profile.data?.authorities, "pos.carts.approve");
   const categories = useMemo(() => catalogueCategories(products), [products]);
   const results = useMemo(() => {
     const activeCategory = category === ALL_FILTER_VALUE ? null : category;
@@ -429,8 +453,6 @@ function PosSellScreen() {
   const { currency: displayCurrency } = useBusinessCurrency();
   const [customerScreenOpen, setCustomerScreenOpen] = useState(false);
   const [screenQrHidden, setScreenQrHidden] = useState(false);
-  const [screenMomo, setScreenMomo] = useState(false);
-  const [screenSplit, setScreenSplit] = useState(false);
   const [displayTaxLines, setDisplayTaxLines] = useState<IDisplayTaxLine[]>([]);
   const displayState = useMemo<IDisplayState>(() => {
     const lines = cart.lines.map((line) => ({ name: line.product.name, quantity: line.quantity, total_minor: lineTotal(line) }));
@@ -455,6 +477,9 @@ function PosSellScreen() {
     if (lines.length > 0) return { phase: "cart", ...snapshot };
     return { phase: "idle" };
   }, [cart.lines, totals, completed, linkSession, linkStates, screenQrHidden, tenderOpen, displayCurrency, displayTaxLines]);
+  const paymentOptionsQuery = usePaymentOptionsQuery(true);
+  const shiftSettings = useShiftSettingsQuery(policy.shiftsEnabled ? shift.data?.id : null);
+  const updateShiftSettings = useUpdateShiftSettingsMutation();
   const tillDisplay = useTillDisplay(
     pairedDevice?.device_id ?? (typeof window === "undefined" ? "" : getOrCreateBrowserTerminalId()),
     pairedDevice?.branch_id ?? branch?.id ?? null,
@@ -481,23 +506,6 @@ function PosSellScreen() {
     return () => window.clearTimeout(timer);
   }, [displayConnected, cart.lines, totals.cartDiscountMinor]);
   const [customerCartsOpen, setCustomerCartsOpen] = useState(false);
-  const customerCarts = useCustomerCartsQuery(true);
-  const settleCustomerCart = useSettleCustomerCartMutation();
-  const seenCartIds = useRef<Set<string> | null>(null);
-  useEffect(() => {
-    const open = customerCarts.data;
-    if (!open) return;
-    if (seenCartIds.current === null) {
-      seenCartIds.current = new Set(open.map((cart) => cart.id));
-      return;
-    }
-    for (const cart of open) {
-      if (!seenCartIds.current.has(cart.id)) {
-        seenCartIds.current.add(cart.id);
-        toast.info(`Customer cart ${cart.pickup_code} just arrived`);
-      }
-    }
-  }, [customerCarts.data]);
   const approval = useManagerApprovalMutation();
   const sendReceipt = useSendReceiptMutation();
   const receiptChannels = useReceiptChannelsQuery();
@@ -664,12 +672,12 @@ function PosSellScreen() {
     setMobileCartOpen(false);
     setHoldOpen(true);
   };
-  const handleHold = (reason: string) => {
+  const buildHoldPayload = (reason: string) => {
     const effectiveDeviceId =
       pairedDevice?.device_id ?? getOrCreateBrowserTerminalId();
     const effectiveBranchId = pairedDevice?.branch_id ?? branch?.id ?? "";
     const cleanReason = reason.trim();
-    const holdPayload = {
+    return {
       ...toHoldRequest(cart, cleanReason, totals, cleanReason),
       reason: cleanReason || undefined,
       label: cleanReason || undefined,
@@ -681,7 +689,9 @@ function PosSellScreen() {
           ? crypto.randomUUID()
           : undefined,
     };
-    holdCart.mutate(holdPayload, {
+  };
+  const handleHold = (reason: string) => {
+    holdCart.mutate(buildHoldPayload(reason), {
       onSuccess: (held) => {
         dispatch({ type: "clear" });
         setHoldOpen(false);
@@ -751,11 +761,29 @@ function PosSellScreen() {
       });
       return;
     }
-    setTenderError(null);
-    setTenderErrorCode(null);
-    setTenderKey((key) => key + 1);
-    payStartedAt.current = performance.now();
-    setTenderOpen(true);
+    const showTender = () => {
+      setTenderError(null);
+      setTenderErrorCode(null);
+      setTenderKey((key) => key + 1);
+      payStartedAt.current = performance.now();
+      setTenderOpen(true);
+    };
+    if (!serving) {
+      showTender();
+      return;
+    }
+    startSessionPayment.mutate(serving.id, {
+      onSuccess: () => {
+        markStatus("paying");
+        showTender();
+      },
+      onError: (error) =>
+        toast.error(
+          getErrorCode(error) === "CART_APPROVAL_REQUIRED"
+            ? "A pharmacist needs to approve this cart before it can be paid."
+            : describeRequestError(error),
+        ),
+    });
   };
 
   const finishSale = (sale: IPosSale, pendingSync: boolean) => {
@@ -769,6 +797,10 @@ function PosSellScreen() {
     setPrinterFailure(null);
     setSentMessage(null);
     dispatch({ type: "clear" });
+    if (serving) {
+      completeSession.mutate({ id: serving.id, orderId: pendingSync ? null : orderIdOf(sale) });
+      endServing();
+    }
   };
 
   const queueOffline = (
@@ -858,23 +890,148 @@ function PosSellScreen() {
     }
   };
 
-  const loadCustomerCart = (customerCart: ICustomerCart) => {
-    const missing: string[] = [];
-    for (const line of customerCart.lines) {
-      const product = products.find((candidate) => candidate.id === line.product_id);
-      if (!product) {
-        missing.push(line.name);
-        continue;
-      }
-      const existing = cart.lines.find((candidate) => candidate.product.id === product.id);
-      const lineId = existing?.lineId ?? newLineId();
-      if (!existing) dispatch({ type: "add", product, lineId });
-      dispatch({ type: "set_quantity", lineId, quantity: (existing?.quantity ?? 0) + line.quantity });
+  const [pendingEntry, setPendingEntry] = useState<IWaitingEntry | null>(null);
+  const waitingSessions = useMemo(
+    () => (cartSessions.data ?? []).filter((session) => session.id !== serving?.id),
+    [cartSessions.data, serving?.id],
+  );
+  const waitingCount = waitingSessions.filter((session) => session.status === "waiting" || session.status === "paid").length;
+  const waitingBusyKey = completeSession.isPending && completeSession.variables
+    ? `session:${completeSession.variables.id}`
+    : claimSession.isPending
+    ? `session:${claimSession.variables}`
+    : resumeCart.isPending
+      ? `held:${resumeCart.variables}`
+      : null;
+  const waitingEntries = useMemo<IWaitingEntry[]>(() => {
+    const myId = profile.data?.id;
+    const sessionEntries = waitingSessions.map<IWaitingEntry>((session) => {
+      const mine = session.claimed_by !== null && session.claimed_by === myId;
+      const paid = session.status === "paid";
+      const beingServed = session.status === "serving" || (session.status === "paying" && session.claimed_by !== null);
+      const payingOnline = session.status === "paying" && session.claimed_by === null;
+      const origin = session.source === "phone" ? "From their phone" : session.source === "counter_screen" ? "From the counter screen" : null;
+      return {
+        key: `session:${session.id}`,
+        kind: "session",
+        title: session.customer_name || session.customer_phone || (session.source === "counter_screen" ? "Counter screen" : "Customer"),
+        detail: [session.customer_name ? session.customer_phone : null, origin].filter(Boolean).join(" · "),
+        itemCount: session.item_count,
+        totalMinor: session.total_minor,
+        currency: session.currency,
+        createdAt: session.created_at,
+        badges: [
+          ...(session.needs_pharmacist ? [{ label: session.approved ? "Pharmacist approved" : "Needs pharmacist", tone: session.approved ? ("ok" as const) : ("warn" as const) }] : []),
+          ...(beingServed && !mine ? [{ label: "Being served", tone: "info" as const }] : []),
+          ...(paid ? [{ label: "Paid - prepare items", tone: "ok" as const }] : []),
+          ...(payingOnline ? [{ label: "Paying online", tone: "info" as const }] : []),
+        ],
+        actionLabel: paid ? "Handed over" : mine ? "Continue serving" : "Serve",
+        disabledReason: payingOnline ? "The customer is paying on their phone." : beingServed && !mine ? "A colleague is serving this cart." : null,
+        canDismiss: !paid && !payingOnline,
+      };
+    });
+    const heldEntries = (heldCarts.data ?? []).map<IWaitingEntry>((held) => ({
+      key: `held:${held.id}`,
+      kind: "held",
+      title: held.reason || held.label || held.reference || "Held sale",
+      detail: "Held sale",
+      itemCount: held.item_count,
+      totalMinor: held.total_minor,
+      currency: displayCurrency ?? "GHS",
+      createdAt: held.held_at,
+      badges: [{ label: "Held", tone: "info" as const }],
+      actionLabel: "Resume",
+      disabledReason: null,
+      canDismiss: false,
+    }));
+    return [...sessionEntries, ...heldEntries].sort((a, b) => Date.parse(a.createdAt ?? "") - Date.parse(b.createdAt ?? ""));
+  }, [waitingSessions, heldCarts.data, profile.data?.id, displayCurrency]);
+
+  const seenSessionIds = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const waiting = (cartSessions.data ?? []).filter((session) => session.status === "waiting" || session.status === "paid");
+    if (!cartSessions.data) return;
+    if (seenSessionIds.current === null) {
+      seenSessionIds.current = new Set(waiting.map((session) => session.id));
+      return;
     }
-    settleCustomerCart.mutate({ id: customerCart.id, action: "accept" });
-    setCustomerCartsOpen(false);
-    if (missing.length > 0) toast.warning(`Not found at this till: ${missing.join(", ")}`);
-    else toast.success(`Customer cart ${customerCart.pickup_code} loaded`);
+    for (const session of waiting) {
+      if (!seenSessionIds.current.has(session.id)) {
+        seenSessionIds.current.add(session.id);
+        toast.info(session.status === "paid" ? `${session.customer_name || "A customer"} paid online. Prepare their items.` : `${session.customer_name || "A customer"} is waiting to be served`);
+      }
+    }
+  }, [cartSessions.data]);
+
+  const openEntry = async (entry: IWaitingEntry) => {
+    if (entry.kind === "held") {
+      const held = (heldCarts.data ?? []).find((candidate) => `held:${candidate.id}` === entry.key);
+      if (held) handleResume(held);
+      setCustomerCartsOpen(false);
+      return;
+    }
+    const entryId = entry.key.slice("session:".length);
+    if (entry.actionLabel === "Handed over") {
+      try {
+        await completeSession.mutateAsync({ id: entryId });
+        toast.success("Marked as handed over");
+      } catch (error) {
+        toast.error(describeRequestError(error));
+      }
+      return;
+    }
+    try {
+      const session = await claimSession.mutateAsync(entryId);
+      beginServing(session);
+      setCompleted(null);
+      setCustomerCartsOpen(false);
+      toast.success(`Serving ${session.customer_name || "this customer"}`);
+    } catch (error) {
+      toast.error(describeRequestError(error));
+    }
+  };
+  const handleWaitingAct = (entry: IWaitingEntry) => {
+    if (entry.actionLabel !== "Handed over" && (cart.lines.length > 0 || serving)) {
+      setPendingEntry(entry);
+      return;
+    }
+    void openEntry(entry);
+  };
+  const switchSale = async () => {
+    const entry = pendingEntry;
+    if (!entry) return;
+    try {
+      if (serving) {
+        await releaseSession.mutateAsync(serving.id);
+        endServing();
+        dispatch({ type: "clear" });
+      } else {
+        await holdCart.mutateAsync(buildHoldPayload("Held to serve the next customer"));
+        dispatch({ type: "clear" });
+      }
+    } catch (error) {
+      toast.error(describeRequestError(error));
+      return;
+    }
+    setPendingEntry(null);
+    await openEntry(entry);
+  };
+  const putBackServing = () => {
+    if (!serving) return;
+    releaseSession.mutate(serving.id, {
+      onSuccess: () => {
+        endServing();
+        dispatch({ type: "clear" });
+        toast.success("Put back on the waiting list");
+      },
+      onError: (error) => toast.error(describeRequestError(error)),
+    });
+  };
+  const handleWaitingDismiss = (entry: IWaitingEntry) => {
+    if (entry.kind === "session") {
+      cancelSession.mutate(entry.key.slice("session:".length), { onError: (error) => toast.error(describeRequestError(error)) });
+    }
   };
 
   const handleSendLinks = (legs: ICheckoutLinkLeg[], payments: IPosPayment[], opts: { split: boolean }): Promise<boolean> => {
@@ -886,7 +1043,6 @@ function PosSellScreen() {
             sendSmsTo: leg.channel === "sms" ? leg.value : null,
             sendEmailTo: leg.channel === "email" ? leg.value : null,
             amountMinor: leg.amount_minor,
-            allowedModes: leg.modes,
             idempotencyKey: `${orderIdOf(linkSession.order)}-link-${linkSession.links.length + index}`,
           }),
         ),
@@ -913,6 +1069,30 @@ function PosSellScreen() {
     }
     return new Promise<boolean>((resolve) => {
       handleConfirmPayment(payments, { payByLink: true, legs, split: opts.split, done: resolve });
+    });
+  };
+
+  // With customer self-payment allowed and a customer screen on, Pay puts the payment options on that screen by itself.
+  const selfCheckoutOn = policy.shiftsEnabled ? !!shiftSettings.data?.self_checkout : !!paymentOptionsQuery.data?.self_checkout;
+  const autoOffered = useRef<string | null>(null);
+  const cartSignature = cart.lines.map((line) => `${line.product.id}:${line.quantity}`).join("|");
+  useEffect(() => {
+    if (!tenderOpen || linkSession || !tillDisplay.connected || !online || !selfCheckoutOn || tenderOptions.blockedBy !== null || cart.lines.length === 0) return;
+    if (autoOffered.current === cartSignature) return;
+    autoOffered.current = cartSignature;
+    setScreenQrHidden(false);
+    void handleSendLinks([{ amount_minor: null, channel: "screen", value: "" }], [], { split: false });
+    // handleSendLinks is rebuilt every render; opening the payment is the only trigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tenderOpen, linkSession, tillDisplay.connected, online, selfCheckoutOn, tenderOptions.blockedBy, cartSignature]);
+
+  const handleTakeBackToTill = () => {
+    if (!linkSession) return;
+    cancelLink.mutate(orderIdOf(linkSession.order), {
+      onSettled: () => {
+        setLinkSession(null);
+        openTender();
+      },
     });
   };
 
@@ -971,7 +1151,6 @@ function PosSellScreen() {
                   sendSmsTo: leg.channel === "sms" ? leg.value : null,
                   sendEmailTo: leg.channel === "email" ? leg.value : null,
                   amountMinor: leg.amount_minor,
-                  allowedModes: leg.modes,
                   idempotencyKey: `${idempotencyKey}-link-${index}`,
                 }),
               ),
@@ -1489,7 +1668,7 @@ function PosSellScreen() {
             onNotificationClick={notificationFeed.markRead}
             onMarkAllNotificationsRead={notificationFeed.markAllRead}
             onOpenCustomerCarts={() => setCustomerCartsOpen(true)}
-            customerCartCount={customerCarts.data?.length ?? 0}
+            customerCartCount={waitingCount}
             onOpenCustomerScreen={() => setCustomerScreenOpen(true)}
             customerScreenOn={tillDisplay.connected}
             onOpenHeld={() => {
@@ -1501,8 +1680,30 @@ function PosSellScreen() {
           />
         }
         banner={
-          tillDisplay.connected && !completed && (cart.lines.length > 0 || linkSession) ? (
+          <>
+          {serving && (
+            <ServingBanner
+              name={serving.customerName}
+              phone={serving.customerPhone}
+              source={serving.source}
+              needsPharmacist={serving.needsPharmacist}
+              approved={serving.approved}
+              canApprove={canApproveCarts}
+              approving={approveSession.isPending}
+              onApprove={() =>
+                approveSession.mutate(serving.id, {
+                  onSuccess: () => toast.success("Approved"),
+                  onError: (error) => toast.error(describeRequestError(error)),
+                })
+              }
+              onPutBack={putBackServing}
+            />
+          )}
+          {tillDisplay.connected && !completed ? (
             <DisplayControlBar
+              hasSale={cart.lines.length > 0 || !!linkSession}
+              selfCheckout={shiftSettings.data?.business_default ? { effective: shiftSettings.data.self_checkout } : null}
+              onToggleSelfCheckout={(next) => shift.data?.id && updateShiftSettings.mutate({ shiftId: shift.data.id, selfCheckout: next ? null : false }, { onError: (error) => toast.error(describeRequestError(error)) })}
               online={tillDisplay.online}
               qrActive={!!linkSession}
               qrHidden={screenQrHidden}
@@ -1510,15 +1711,11 @@ function PosSellScreen() {
               blockedReason={!online ? "This needs a connection" : tenderOptions.blockedBy !== null ? "Card and MoMo payments are not switched on for this business" : null}
               busy={checkout.isPending}
               cancelling={cancelLink.isPending}
-              momoAllowed={screenMomo}
-              splitAllowed={screenSplit}
-              onMomoAllowed={setScreenMomo}
-              onSplitAllowed={setScreenSplit}
               onSend={() => {
                 setScreenQrHidden(false);
-                void handleSendLinks([{ amount_minor: null, channel: "screen", value: "", modes: ["pay", ...(screenMomo ? ["manual_momo"] : []), ...(screenSplit ? ["split"] : [])] }], [], { split: false });
+                void handleSendLinks([{ amount_minor: null, channel: "screen", value: "" }], [], { split: false });
               }}
-              onTakeBack={() => setScreenQrHidden(true)}
+              onTakeBack={handleTakeBackToTill}
               onSendAgain={() => setScreenQrHidden(false)}
               onCancelSale={handleCancelLink}
             />
@@ -1530,7 +1727,8 @@ function PosSellScreen() {
               Offline. Keep selling: sales are saved on this till and sync when
               the connection returns. Refunds are paused.
             </p>
-          ) : null
+          ) : null}
+          </>
         }
         catalogue={
           <SellCatalogue
@@ -1680,17 +1878,26 @@ function PosSellScreen() {
           onCancel={() => {
             if (!linkSession) {
               setTenderOpen(false);
+              if (serving) takeBackSessionPayment.mutate(serving.id, { onSuccess: () => markStatus("serving") });
               return;
             }
             toast.info("Sale kept waiting for payment. It finishes when the customer pays.");
             setTenderOpen(false);
             setLinkSession(null);
             dispatch({ type: "clear" });
+            if (serving) {
+              completeSession.mutate({ id: serving.id, orderId: orderIdOf(linkSession.order) });
+              endServing();
+            }
           }}
           onConfirm={handleConfirmPayment}
           onSendLinks={handleSendLinks}
           screenAvailable={tillDisplay.connected}
           screenShowing={!!linkSession?.viaScreen && !screenQrHidden}
+          onSetupScreen={() => {
+            setTenderOpen(false);
+            setCustomerScreenOpen(true);
+          }}
           sentLinks={(linkSession?.links ?? []).map((link, index) => ({
             amountMinor: link.amountMinor,
             sentTo: link.textedTo,
@@ -1715,14 +1922,29 @@ function PosSellScreen() {
         />
       )}
 
-      <CustomerCartsDialog
+      <WaitingListDialog
         open={customerCartsOpen}
-        carts={customerCarts.data ?? []}
-        busy={settleCustomerCart.isPending}
+        entries={waitingEntries}
+        busyKey={waitingBusyKey}
         shopUrl={membership?.business_code && typeof window !== "undefined" ? `${window.location.origin}/shop/${encodeURIComponent(membership.business_code)}` : null}
-        onLoad={loadCustomerCart}
-        onDismiss={(customerCart) => settleCustomerCart.mutate({ id: customerCart.id, action: "dismiss" })}
+        onAct={handleWaitingAct}
+        onDismiss={handleWaitingDismiss}
         onClose={() => setCustomerCartsOpen(false)}
+      />
+
+      <ConfirmDialog
+        open={pendingEntry !== null}
+        onOpenChange={(next) => !next && setPendingEntry(null)}
+        title={serving ? "Put this customer back first?" : "Hold your current sale first?"}
+        description={
+          serving
+            ? "You are serving a customer. Their cart goes back on the waiting list with everything in it, then you start with the next one."
+            : "Your current sale is held, with everything in it, so you can pick it up again from the waiting list."
+        }
+        confirmLabel={serving ? "Put back and continue" : "Hold and continue"}
+        cancelLabel="Stay here"
+        onConfirm={() => void switchSale()}
+        isPending={holdCart.isPending || releaseSession.isPending}
       />
 
       <CustomerScreenDialog
@@ -1742,6 +1964,8 @@ function PosSellScreen() {
         onRemember={(name) => void tillDisplay.remember(name)}
         onForget={(screenId) => void tillDisplay.forget(screenId)}
         onDisconnect={() => void tillDisplay.stop()}
+        selfCheckout={shiftSettings.data ? { effective: shiftSettings.data.self_checkout, businessDefault: shiftSettings.data.business_default, overridden: shiftSettings.data.self_checkout_override !== null } : null}
+        onSelfCheckout={(next) => shift.data?.id && updateShiftSettings.mutate({ shiftId: shift.data.id, selfCheckout: next }, { onError: (error) => toast.error(describeRequestError(error)) })}
         onClose={() => setCustomerScreenOpen(false)}
       />
 

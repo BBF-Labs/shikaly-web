@@ -57,6 +57,7 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
   const sessionId = pairing?.session_id ?? null;
   const lastSent = useRef("");
   const startedFor = useRef<string | null>(null);
+  const popupRef = useRef<Window | null>(null);
 
   const start = useCallback(async () => {
     if (!deviceId) return;
@@ -90,7 +91,12 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
     const check = () =>
       getDisplayStatusRequest(sessionId)
         .then((next) => {
-          if (!cancelled) setStatus(next);
+          if (cancelled) return;
+          // A screen opened on this device is throttled once it is covered, so its server heartbeat can
+          // lapse while it is still showing the sale. The window itself is the better witness.
+          const popup = popupRef.current;
+          if (popup?.closed) popupRef.current = null;
+          setStatus(next.paired && !next.online && popup && !popup.closed ? { ...next, online: true } : next);
         })
         .catch((caught) => {
           if (cancelled || getErrorStatus(caught) !== 404) return;
@@ -156,6 +162,7 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
       // The screen disappears from the till either way.
     } finally {
       clearLastScreen(deviceId);
+      popupRef.current = null;
       postDisplaySync({ type: "close" });
       setPairing(null);
       setStatus(null);
@@ -167,7 +174,7 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
 
   const openHere = useCallback(() => {
     if (!pairing) return;
-    window.open(`${window.location.origin}/display#code=${pairing.code}`, "shikaly-customer-screen", "popup,width=1024,height=768");
+    popupRef.current = window.open(`${window.location.origin}/display#code=${pairing.code}`, "shikaly-customer-screen", "popup,width=1024,height=768");
   }, [pairing]);
 
   const paired = !!status?.paired;

@@ -65,6 +65,8 @@ identical requests and kept the loading state up for ~7s, so `makeQueryClient()`
 - **Mutations never retry** (`mutations.retry: false`, also the library default). A write is retried
   by the user, with the same `Idempotency-Key` where the endpoint takes one.
 
+User-facing error text never shows server internals: `describeRequestError`, `getErrorMessage` and the auth mappers pass the backend's `message`/`recovery_hint` through `userSafeMessage` (drops SQL, class names, status lines, JSON, anything over 220 chars) and fall back to plain copy. Don't render `error.message` directly in a toast or inline error.
+
 Errors are classified with the helpers in `lib/errors.ts` (`getErrorStatus`, `isForbiddenError`,
 `isNotFoundError`). Don't add a per-query `retry` to opt a 4xx out — it's already out; only override
 it to *loosen* the policy for a read that genuinely needs it (`usePublicPropertyQuery`'s `retry: false` is

@@ -36,3 +36,5 @@ export * from "./public-document.interface";
 export * from "./thermal.interface";
 export * from "./display.interface";
 export * from "./shop.interface";
+export * from "./payment-options.interface";
+export * from "./cart-session.interface";

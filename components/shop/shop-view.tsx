@@ -1,13 +1,12 @@
 "use client";
 
 import { Check, Minus, Plus, Search, ShoppingBag, Store, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { IShop, IShopCartSent, IShopProduct } from "@/interface";
-import type { IShopCartLine } from "@/hooks/use-shop";
-import { formatMoney } from "@/lib";
+import type { IShop, IShopCartLine, IShopProduct, TCartSessionStatus } from "@/interface";
+import { describeCartStatus, formatMoney } from "@/lib";
 import { cn } from "@/lib/utils";
 
 export interface ShopViewProps {
@@ -21,18 +20,35 @@ export interface ShopViewProps {
   lines: IShopCartLine[];
   totalMinor: number;
   itemCount: number;
+  status: TCartSessionStatus | null;
+  needsPharmacist: boolean;
+  approved: boolean;
+  /** True while the cashier is taking payment: nothing in the cart can change. */
+  locked: boolean;
+  canCancel: boolean;
+  /** The store lets customers pay on their own phone. */
+  selfCheckout: boolean;
+  paying: boolean;
+  /** Shows the "sent to the cashier" panel instead of the catalogue. */
+  showSent: boolean;
+  notice: string | null;
   sending: boolean;
   sendError: string | null;
-  sent: IShopCartSent | null;
   onSearch: (value: string) => void;
   onCategory: (id: string | null) => void;
   onLoadMore: () => void;
   onChange: (product: IShopProduct, delta: number) => void;
-  onSend: (details: { phone: string; note: string }) => void;
-  onNewCart: () => void;
+  onSend: (details: { name: string; phone: string; note: string }) => void;
+  onPay: (phone: string) => void;
+  onCancel: () => void;
+  onKeepShopping: () => void;
+  onDismissNotice: () => void;
 }
 
-function Stepper({ quantity, onChange }: { quantity: number; onChange: (delta: number) => void }) {
+function Stepper({ quantity, onChange, disabled = false }: { quantity: number; onChange: (delta: number) => void; disabled?: boolean }) {
+  if (disabled) {
+    return <p className="h-10 rounded-full bg-sand px-3 text-center text-sm font-extrabold leading-10 tabular-nums">{quantity}</p>;
+  }
   if (quantity === 0) {
     return (
       <Button type="button" variant="forest" onClick={() => onChange(1)} className="h-10 w-full rounded-full text-sm">
@@ -55,34 +71,37 @@ function Stepper({ quantity, onChange }: { quantity: number; onChange: (delta: n
 }
 
 export function ShopView(props: ShopViewProps) {
-  const { shop, products, loading, hasMore, loadingMore, search, category, lines, totalMinor, itemCount, sending, sendError, sent } = props;
+  const { shop, products, loading, hasMore, loadingMore, search, category, lines, totalMinor, itemCount, sending, sendError, status, needsPharmacist, approved, locked, canCancel, showSent, notice } = props;
   const [cartOpen, setCartOpen] = useState(false);
+  const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
   const money = (minor: number) => formatMoney(minor, shop.currency);
   const quantityOf = (id: string) => lines.find((line) => line.product.id === id)?.quantity ?? 0;
+  const statusText = describeCartStatus(status, needsPharmacist, approved);
+  const withCashier = status === "waiting" || status === "serving" || status === "paying" || status === "paid";
 
-  if (sent) {
-    return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-5 px-6 text-center">
-        <span className="grid size-16 place-items-center rounded-full border-[1.5px] border-ink bg-forest text-white shadow-[3px_3px_0_var(--ink)]">
-          <Check className="size-8" strokeWidth={3} aria-hidden="true" />
-        </span>
-        <div className="space-y-1.5">
-          <h1 className="text-2xl font-extrabold">Sent to the cashier</h1>
-          <p className="text-stone">Tell the cashier your pickup code. They&apos;ll get your items ready to pay.</p>
-        </div>
-        <p className="rounded-[1.25rem] border-[1.5px] border-ink bg-white px-8 py-5 font-display text-5xl font-extrabold tracking-wider shadow-[3px_3px_0_var(--ink)] dark:bg-card">{sent.pickup_code}</p>
-        <p className="text-sm text-stone">Total {formatMoney(sent.total_minor, sent.currency)}. The code works for 30 minutes.</p>
-        <Button type="button" variant="outline" onClick={props.onNewCart} className="h-12 rounded-full px-6">
-          Start a new cart
-        </Button>
-      </main>
-    );
-  }
+  // Where the cart stands is told once, then fades: the products and the cart bar stay in view.
+  const [banner, setBanner] = useState<string | null>(null);
+  useEffect(() => {
+    if (!status || !withCashier || !statusText) return;
+    setBanner(statusText);
+    const timer = window.setTimeout(() => setBanner(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [status, withCashier, statusText]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(props.onDismissNotice, 6000);
+    return () => window.clearTimeout(timer);
+  }, [notice, props.onDismissNotice]);
 
   return (
     <div className="min-h-dvh pb-28">
+      {banner && (
+        <p role="status" className="fixed left-1/2 top-4 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-[12px] border-[1.5px] border-ink bg-white px-4 py-3 text-center text-sm font-semibold shadow-[3px_3px_0_var(--ink)] dark:bg-card">
+          {banner}
+        </p>
+      )}
       <header className="sticky top-0 z-30 border-b border-[#E5DFD3]/70 bg-[#FAF7F2]/90 backdrop-blur-xl dark:border-border dark:bg-background/90">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-6 py-3 lg:px-12">
           <span className="grid size-10 shrink-0 place-items-center rounded-[12px] border-[1.5px] border-ink bg-white shadow-[3px_3px_0_var(--ink)] dark:bg-card">
@@ -93,6 +112,14 @@ export function ShopView(props: ShopViewProps) {
       </header>
 
       <main className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-6 lg:px-12">
+        {notice && (
+          <p role="status" className="flex items-center justify-between gap-3 rounded-[12px] bg-sand px-4 py-3 text-sm font-semibold">
+            <span>{notice}</span>
+            <button type="button" aria-label="Dismiss" onClick={props.onDismissNotice} className="grid size-7 place-items-center rounded-full hover:bg-white">
+              <X className="size-4" aria-hidden="true" />
+            </button>
+          </p>
+        )}
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-stone" aria-hidden="true" />
           <Input value={search} onChange={(event) => props.onSearch(event.target.value)} placeholder="Search items" aria-label="Search items" className="h-14 rounded-full pl-12 text-base" />
@@ -133,7 +160,7 @@ export function ShopView(props: ShopViewProps) {
                     <>
                       <button
                         type="button"
-                        disabled={!product.in_stock}
+                        disabled={!product.in_stock || locked}
                         onClick={() => props.onChange(product, 1)}
                         aria-label={`${product.name}, ${money(product.price_minor)}${product.in_stock ? "" : ", out of stock"}`}
                         className={cn(
@@ -143,7 +170,7 @@ export function ShopView(props: ShopViewProps) {
                         )}
                       >
                         <span className="flex items-center justify-between gap-1 truncate text-xs font-medium text-muted">
-                          <span className="truncate">{product.category ?? product.unit ?? "General"}</span>
+                          <span className="truncate">{product.category ?? "General"}</span>
                           {qty > 0 && <span className="shrink-0 rounded-full bg-forest px-1.5 text-[0.6875rem] font-extrabold text-white">{qty} in cart</span>}
                         </span>
                         <span className="my-1 line-clamp-2 text-sm font-semibold leading-snug">{product.name}</span>
@@ -152,7 +179,7 @@ export function ShopView(props: ShopViewProps) {
                           {!product.in_stock && <span className="rounded bg-ember/10 px-1.5 py-0.5 text-[11px] font-bold text-ember">Out of stock</span>}
                         </span>
                       </button>
-                      {qty > 0 && (
+                      {qty > 0 && !locked && (
                         <button
                           type="button"
                           aria-label={`Remove one ${product.name}`}
@@ -182,7 +209,7 @@ export function ShopView(props: ShopViewProps) {
           <Button type="button" variant="accent" onClick={() => setCartOpen(true)} className="mx-auto flex h-14 w-full max-w-xl items-center justify-between rounded-full px-6 text-base shadow-[3px_3px_0_var(--ink)]">
             <span className="flex items-center gap-2">
               <ShoppingBag className="size-5" aria-hidden="true" />
-              View cart · {itemCount}
+              {withCashier ? "With the cashier" : "View cart"} · {itemCount}
             </span>
             <span className="font-extrabold tabular-nums">{money(totalMinor)}</span>
           </Button>
@@ -206,7 +233,7 @@ export function ShopView(props: ShopViewProps) {
                     <p className="text-xs text-stone tabular-nums">{money(line.product.price_minor)} each</p>
                   </div>
                   <div className="w-28 shrink-0">
-                    <Stepper quantity={line.quantity} onChange={(delta) => props.onChange(line.product, delta)} />
+                    <Stepper quantity={line.quantity} disabled={locked} onChange={(delta) => props.onChange(line.product, delta)} />
                   </div>
                 </li>
               ))}
@@ -216,7 +243,8 @@ export function ShopView(props: ShopViewProps) {
               <span className="font-display text-2xl font-extrabold tabular-nums">{money(totalMinor)}</span>
             </div>
             <div className="flex flex-col gap-3">
-              <Input type="tel" inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Your phone number (optional)" aria-label="Your phone number (optional)" className="h-12 rounded-full" />
+              <Input value={name} maxLength={80} onChange={(event) => setName(event.target.value)} placeholder="Your name, so the cashier knows it is you" aria-label="Your name" className="h-12 rounded-full" />
+              <Input type="tel" inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder={props.selfCheckout ? "Your phone number (for payment and receipt)" : "Your phone number (optional)"} aria-label="Your phone number" className="h-12 rounded-full" />
               <Input value={note} maxLength={200} onChange={(event) => setNote(event.target.value)} placeholder="Note for the cashier (optional)" aria-label="Note for the cashier (optional)" className="h-12 rounded-full" />
             </div>
             {sendError && (
@@ -224,10 +252,39 @@ export function ShopView(props: ShopViewProps) {
                 {sendError}
               </p>
             )}
-            <Button type="button" variant="forest" pending={sending} onClick={() => props.onSend({ phone, note })} className="h-14 w-full rounded-full text-base">
-              Send to cashier
-            </Button>
-            <p className="text-center text-xs text-stone">You pay at the till. Nothing is charged by sending your cart.</p>
+            {withCashier ? (
+              <>
+                <p role="status" className="rounded-[12px] bg-sand p-4 text-center text-sm font-semibold">
+                  {statusText}
+                </p>
+                {props.selfCheckout && status === "paying" && (
+                  <Button type="button" variant="forest" pending={props.paying} onClick={() => props.onPay(phone)} className="h-14 w-full rounded-full text-base">
+                    Continue to pay
+                  </Button>
+                )}
+                {canCancel && (
+                  <Button type="button" variant="outline" onClick={() => { props.onCancel(); setCartOpen(false); }} className="h-12 w-full rounded-full">
+                    Cancel my cart
+                  </Button>
+                )}
+              </>
+            ) : (
+              <>
+                <Button type="button" variant="forest" pending={sending} disabled={lines.length === 0} onClick={() => props.onSend({ name, phone, note })} className="h-14 w-full rounded-full text-base">
+                  Send to cashier
+                </Button>
+                {props.selfCheckout && (
+                  needsPharmacist && !approved ? (
+                    <p className="text-center text-xs text-stone">Some items need a pharmacist. Send your cart to the cashier and you can pay online once they approve it.</p>
+                  ) : (
+                    <Button type="button" variant="outline" pending={props.paying} disabled={lines.length === 0 || phone.trim() === ""} onClick={() => props.onPay(phone)} className="h-14 w-full rounded-full text-base">
+                      Pay now
+                    </Button>
+                  )
+                )}
+                <p className="text-center text-xs text-stone">{props.selfCheckout ? "Enter your phone number to pay online and collect at the counter. Or send your cart and pay at the till." : "You pay at the till. Nothing is charged by sending your cart."}</p>
+              </>
+            )}
           </div>
         </div>
       )}

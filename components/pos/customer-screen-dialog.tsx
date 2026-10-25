@@ -26,11 +26,14 @@ export interface CustomerScreenDialogProps {
   onRemember: (name: string) => void;
   onForget: (screenId: string) => void;
   onDisconnect: () => void;
+  /** What customers may do on their own screen this shift; null while it loads or without a shift. */
+  selfCheckout?: { effective: boolean; businessDefault: boolean; overridden: boolean } | null;
+  onSelfCheckout?: (next: boolean | null) => void;
   onClose: () => void;
 }
 
 export function CustomerScreenDialog(props: CustomerScreenDialogProps) {
-  const { open, code, paired, online, pendingLabel, screens, canRemember, busy, error, displayUrl } = props;
+  const { open, code, paired, online, pendingLabel, screens, canRemember, busy, error, displayUrl, selfCheckout, onSelfCheckout } = props;
   const [name, setName] = useState("");
 
   return (
@@ -41,6 +44,9 @@ export function CustomerScreenDialog(props: CustomerScreenDialogProps) {
       description="Show customers their items, tax and total on a second screen."
       icon={<MonitorSmartphone className="text-ember" aria-hidden="true" />}
       size="md"
+      // Opening the screen on this device puts another window on top; clicking back onto the till
+      // lands on the backdrop and would dismiss this dialog before Done can be reached.
+      disablePointerDismissal
       footer={
         <>
           {paired && (
@@ -55,6 +61,18 @@ export function CustomerScreenDialog(props: CustomerScreenDialogProps) {
       }
     >
       <div className="flex flex-col gap-4">
+        {selfCheckout && selfCheckout.businessDefault && onSelfCheckout && (
+          <div className="flex flex-col gap-2 rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+            <label className="flex items-center justify-between gap-4">
+              <span className="min-w-0">
+                <span className="block text-sm font-bold">Customers can pay on their screen</span>
+                <span className="block text-xs text-stone">When nobody is serving their cart, customers can check out with card, MoMo or split payments. Cash is always paid at the till.</span>
+              </span>
+              <input type="checkbox" role="switch" checked={selfCheckout.effective} disabled={busy} onChange={(event) => onSelfCheckout(event.target.checked ? null : false)} className="size-5 shrink-0 accent-[var(--forest)]" />
+            </label>
+            <p className="text-xs text-stone">{selfCheckout.overridden ? "Turned off for this shift only." : "The store allows it. You can turn it off for this shift."}</p>
+          </div>
+        )}
         {pendingLabel && (
           <div className="flex flex-col gap-3 rounded-[12px] border-[1.5px] border-ember bg-ember-soft/40 p-4">
             <p className="text-sm font-bold">Allow this screen?</p>

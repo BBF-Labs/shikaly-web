@@ -54,7 +54,10 @@ export function useCustomerDisplay() {
   const [screen, setScreen] = useState<IScreenCredentials | null>(null);
   const [claim, setClaim] = useState<{ code: string; claim: string } | null>(null);
   const [storeName, setStoreName] = useState("");
+  const [shopCode, setShopCode] = useState<string | null>(null);
   const [taxMode, setTaxMode] = useState("inclusive");
+  const [selfCheckout, setSelfCheckout] = useState(false);
+  const [shiftId, setShiftId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ enabled: boolean; served_by: string | null }>({ enabled: false, served_by: null });
   const [state, setState] = useState<IDisplayState>({ phase: "idle" });
   const [ready, setReady] = useState(false);
@@ -73,7 +76,10 @@ export function useCustomerDisplay() {
 
   const apply = useCallback((snapshot: Partial<IDisplaySnapshot>) => {
     if (snapshot.store_name !== undefined) setStoreName(snapshot.store_name);
+    if (snapshot.shop_code !== undefined) setShopCode(snapshot.shop_code);
     if (snapshot.tax_pricing_mode) setTaxMode(snapshot.tax_pricing_mode);
+    if (snapshot.self_checkout !== undefined) setSelfCheckout(snapshot.self_checkout);
+    if (snapshot.shift_id !== undefined) setShiftId(snapshot.shift_id);
     if (snapshot.feedback) setFeedback(snapshot.feedback);
     if (snapshot.state) accept(snapshot.state);
     if (snapshot.enrol) {
@@ -268,5 +274,5 @@ export function useCustomerDisplay() {
 
   const connection: TDisplayConnection = !ready ? "loading" : token ? "connected" : claim ? "pending" : screen ? "standby" : "pairing";
 
-  return { connection, reconnecting, storeName, taxMode, state, feedback, submitFeedback, pair, pairing, pairError };
+  return { connection, reconnecting, storeName, shopCode, selfCheckout, shiftId, taxMode, state, feedback, submitFeedback, pair, pairing, pairError };
 }

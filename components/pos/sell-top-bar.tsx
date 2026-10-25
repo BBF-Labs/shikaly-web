@@ -180,9 +180,9 @@ export function SellTopBar({
             onClick={onOpenCustomerCarts}
             className="relative h-11 shrink-0 rounded-[12px] bg-forest-raised text-white hover:bg-white/15 hover:text-white font-semibold text-sm"
             icon={<ShoppingBasket className="size-4" aria-hidden="true" />}
-            title="Customer carts"
+            title="Waiting list"
           >
-            <span className="hidden sm:inline">Customer carts</span>
+            <span className="hidden sm:inline">Waiting</span>
             {customerCartCount > 0 && (
               <span className="ml-1 rounded-full bg-ember px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">{customerCartCount}</span>
             )}
