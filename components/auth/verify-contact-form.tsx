@@ -1,19 +1,25 @@
 "use client";
 
 import { FingerprintPattern, LockKeyhole } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 
 import type { TVerificationChannel } from "@/interface";
 import { otpSchema } from "@/lib";
 import { maskIdentifier } from "@/lib/utils";
 
-import { Button } from "@/components/ui/button";
 import { AuthHeading } from "./auth-heading";
 import { IconBadge } from "./icon-badge";
+import { PillButton } from "./pill-button";
 import { RequestErrorBanner } from "./notice-banner";
 import { OtpCodeInput } from "./otp-code-input";
 import { TextDivider } from "./text-divider";
 import { PromptLine, TextLink } from "./text-link";
+
+const EASE = [0.23, 1, 0.32, 1] as const;
+
+const resendLinkClass =
+  "rounded-sm font-semibold text-(--lp-ink) underline decoration-2 underline-offset-4 outline-none hover:text-(--lp-letter-ember) focus-visible:ring-2 focus-visible:ring-(--lp-ink) disabled:opacity-60";
 
 const CODE_LENGTH = 6;
 
@@ -51,6 +57,7 @@ export function VerifyContactForm({
 }: VerifyContactFormProps) {
   const [code, setCode] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
+  const reduceMotion = useReducedMotion();
 
   const submit = (value: string) => {
     const parsed = otpSchema.safeParse({ code: value });
@@ -66,15 +73,15 @@ export function VerifyContactForm({
     destinations?.email && destinations?.sms ? (
       <>
         We sent a 6-digit code to both{" "}
-        <span className="font-semibold text-charcoal">{maskIdentifier(destinations.email)}</span>{" "}
+        <span className="font-semibold text-(--lp-ink)">{maskIdentifier(destinations.email)}</span>{" "}
         and{" "}
-        <span className="font-semibold text-charcoal">{maskIdentifier(destinations.sms)}</span>.
+        <span className="font-semibold text-(--lp-ink)">{maskIdentifier(destinations.sms)}</span>.
         It works for 10 minutes.
       </>
     ) : destinations?.email || destinations?.sms ? (
       <>
         We sent a 6-digit code to{" "}
-        <span className="font-semibold text-charcoal">
+        <span className="font-semibold text-(--lp-ink)">
           {maskIdentifier((destinations?.email ?? destinations?.sms)!)}
         </span>. It works for 10 minutes.
       </>
@@ -90,8 +97,8 @@ export function VerifyContactForm({
 
       <AuthHeading
         align="center"
-        className="mt-6 sm:mt-8 w-full"
-        descriptionClassName="w-full text-stone leading-relaxed"
+        className="mt-6 w-full"
+        descriptionClassName="w-full leading-relaxed"
         title="One more quick check"
         description={description}
       />
@@ -118,43 +125,54 @@ export function VerifyContactForm({
             autoFocus
             aria-label="6-digit verification code"
           />
-          {validationError && <p className="font-body text-sm text-alert-ink">{validationError}</p>}
+          <AnimatePresence initial={false}>
+            {validationError && (
+              <motion.p
+                key="validation"
+                initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
+                transition={{ duration: 0.2, ease: EASE }}
+                className="text-[16px] text-(--lp-danger)"
+              >
+                {validationError}
+              </motion.p>
+            )}
+          </AnimatePresence>
         </div>
 
         <RequestErrorBanner error={error} />
 
-        <Button type="submit" variant="accent" arrow pending={pending} className="w-full">
+        <PillButton type="submit" arrow pending={pending}>
           Check and continue
-        </Button>
+        </PillButton>
 
-        <PromptLine className="text-sm">
+        <PromptLine>
           Didn&apos;t get a code?{" "}
           {resendIn > 0 ? (
-            <span className="font-semibold text-charcoal tabular-nums">
+            <span className="font-semibold text-(--lp-ink) tabular-nums">
               Send a new code in 0:{String(resendIn).padStart(2, "0")}
             </span>
           ) : (
             <span className="inline-flex flex-wrap items-center justify-center gap-1.5 font-semibold">
               Request new code via{" "}
-              <Button
+              <button
                 type="button"
-                variant="link"
                 onClick={() => onResend("sms")}
                 disabled={resendPending}
-                className="h-auto p-0 text-sm font-semibold text-ember hover:text-ember underline"
+                className={resendLinkClass}
               >
                 SMS
-              </Button>
-              <span className="text-stone">or</span>
-              <Button
+              </button>
+              <span className="text-(--lp-muted)">or</span>
+              <button
                 type="button"
-                variant="link"
                 onClick={() => onResend("email")}
                 disabled={resendPending}
-                className="h-auto p-0 text-sm font-semibold text-ember hover:text-ember underline"
+                className={resendLinkClass}
               >
                 Email
-              </Button>
+              </button>
             </span>
           )}
         </PromptLine>
@@ -162,32 +180,32 @@ export function VerifyContactForm({
 
       {(onPasskey || onBackupCode) && (
         <>
-          <TextDivider className="mt-6 mb-4">or try another way</TextDivider>
+          <TextDivider className="mt-7 mb-4">or try another way</TextDivider>
 
           <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
             {onPasskey && (
-              <Button
+              <PillButton
                 variant="outline"
-                size="default"
+                size="md"
                 icon={<FingerprintPattern />}
                 pending={passkeyPending}
                 onClick={onPasskey}
                 disabled={!passkeyAvailable && !onPasskey}
               >
                 Use passkey
-              </Button>
+              </PillButton>
             )}
             {onBackupCode && (
-              <Button variant="outline" size="default" onClick={onBackupCode}>
+              <PillButton variant="outline" size="md" onClick={onBackupCode}>
                 Use a backup code
-              </Button>
+              </PillButton>
             )}
           </div>
         </>
       )}
 
       {helpHref && (
-        <PromptLine className="mt-6 text-sm">
+        <PromptLine className="mt-7">
           Having trouble receiving your code?{" "}
           <TextLink href={helpHref}>Get help</TextLink>
         </PromptLine>

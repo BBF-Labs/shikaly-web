@@ -106,6 +106,7 @@ export default function RegisterPage() {
       panel={
         <AuthBrandPanel
           tone="forest"
+          scene="signup"
           eyebrow="Step 1 of 3"
           title={
             <>

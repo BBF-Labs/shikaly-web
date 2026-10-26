@@ -1,13 +1,20 @@
 "use client";
 
-import { MonitorCheck } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Delete, Lock, MonitorCheck, RefreshCw } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { PromptLine, TextLink } from "@/components/auth";
-import { Button } from "@/components/ui/button";
-import { PinUnlockPanel, PosKioskFrame, StaffPicker } from "@/components/pos";
+import {
+  AuthCard,
+  AuthCenteredLayout,
+  AuthHeading,
+  NoticeBanner,
+  PillButton,
+  PromptLine,
+  TextLink,
+} from "@/components/auth";
 import { useCashierPinLoginMutation, usePinLoginStaffQuery } from "@/hooks/use-auth";
 import type { IAuthTokens, IPinLoginStaff } from "@/interface";
 import { useCountdown } from "@/hooks/use-countdown";
@@ -16,7 +23,7 @@ import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useAllPairedDevices, usePairedDevice } from "@/hooks/use-paired-device";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
-import { cn } from "@/lib/utils";
+import { cn, formatCountdown, initialsFromName } from "@/lib/utils";
 import {
   clearSessionQueries,
   describeRequestError,
@@ -37,6 +44,246 @@ import {
   type TPinLockouts,
   canPairTerminal,
 } from "@/lib";
+
+const EASE = [0.23, 1, 0.32, 1] as const;
+const CLEAR_KEY = "clear";
+const DIGIT_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
+const KEY_BASE =
+  "flex h-16 items-center justify-center rounded-full text-[24px] font-semibold outline-none transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-(--lp-ink) disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100";
+const TEXT_BUTTON =
+  "rounded-sm font-semibold text-(--lp-ink) underline decoration-2 underline-offset-4 outline-none hover:text-(--lp-letter-ember) focus-visible:ring-2 focus-visible:ring-(--lp-ink)";
+
+function isTypingTarget(target: EventTarget | null) {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+  );
+}
+
+function keepFocus(event: React.MouseEvent) {
+  event.preventDefault();
+}
+
+function StaffStep({
+  description,
+  staff,
+  loading,
+  error,
+  onRetry,
+  onSelect,
+  footer,
+}: {
+  description: string;
+  staff: IPinLoginStaff[];
+  loading: boolean;
+  error: string | null;
+  onRetry: () => void;
+  onSelect: (member: IPinLoginStaff) => void;
+  footer: React.ReactNode;
+}) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <>
+      <AuthHeading align="center" title="Who's signing in?" description={description} descriptionClassName="max-w-md" />
+      <div aria-live="polite" aria-busy={loading}>
+        {loading ? (
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Loading staff">
+            {[0, 1, 2, 3].map((index) => (
+              <li key={index} className="h-20 animate-pulse rounded-[1.25rem] bg-(--lp-surface) motion-reduce:animate-none" />
+            ))}
+          </ul>
+        ) : error ? (
+          <AuthCard className="flex flex-col items-center gap-5 text-center">
+            <NoticeBanner live className="w-full text-left">
+              {error}
+            </NoticeBanner>
+            <PillButton variant="outline" size="md" className="sm:w-auto" icon={<RefreshCw />} onClick={onRetry}>
+              Try again
+            </PillButton>
+          </AuthCard>
+        ) : staff.length === 0 ? (
+          <AuthCard className="text-center text-[17px] text-(--lp-muted)">
+            No one at this branch has a PIN yet. Ask your manager to set one in Staff.
+          </AuthCard>
+        ) : (
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {staff.map((member, index) => (
+              <motion.li
+                key={member.user_id}
+                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, ease: EASE, delay: index * 0.04 }}
+              >
+                <button
+                  type="button"
+                  onClick={() => onSelect(member)}
+                  className="flex min-h-20 w-full items-center gap-3 rounded-[1.25rem] bg-(--lp-surface) p-4 text-left outline-none transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-(--lp-ink) motion-reduce:transition-none motion-reduce:active:scale-100"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="flex size-12 shrink-0 items-center justify-center rounded-full bg-(--lp-mint) text-[18px] font-semibold text-(--lp-mint-ink)"
+                  >
+                    {initialsFromName(member.display_name)}
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-[18px] font-semibold tracking-tight text-(--lp-ink)">
+                      {member.display_name}
+                    </span>
+                    <span className="truncate text-[16px] text-(--lp-muted)">{member.role_label}</span>
+                  </span>
+                </button>
+              </motion.li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className="flex flex-col items-center gap-2 text-[17px]">{footer}</div>
+    </>
+  );
+}
+
+function PinStep({
+  description,
+  pin,
+  maxLength,
+  minLength,
+  autoSubmit,
+  checking,
+  error,
+  lockedSeconds,
+  shakeSignal,
+  onKey,
+  onSubmit,
+  footer,
+}: {
+  description: string;
+  pin: string;
+  maxLength: number;
+  minLength: number;
+  autoSubmit: boolean;
+  checking: boolean;
+  error: string | null;
+  lockedSeconds: number;
+  shakeSignal: number;
+  onKey: (key: string) => void;
+  onSubmit: () => void;
+  footer: React.ReactNode;
+}) {
+  const locked = lockedSeconds > 0;
+  const disabled = checking || locked;
+
+  useEffect(() => {
+    if (disabled) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(event.target)) return;
+      if (/^\d$/.test(event.key)) onKey(event.key);
+      else if (event.key === "Backspace") onKey("backspace");
+      else if (event.key === "Escape" || event.key === "Delete") onKey(CLEAR_KEY);
+      else if (event.key === "Enter") {
+        if (event.target instanceof HTMLButtonElement) return;
+        onSubmit();
+      } else return;
+      event.preventDefault();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [disabled, onKey, onSubmit]);
+
+  const keyClass = cn(KEY_BASE, "bg-(--lp-surface) text-(--lp-ink)");
+  const utilityClass = cn(KEY_BASE, "bg-(--lp-raise) text-(--lp-muted)");
+
+  return (
+    <>
+      <AuthHeading align="center" title="Enter your PIN" description={description} descriptionClassName="max-w-md" />
+      <section aria-label="PIN entry" className="mx-auto flex w-full max-w-[22rem] flex-col gap-5">
+        <div
+          key={shakeSignal}
+          aria-hidden="true"
+          className={cn("flex justify-center gap-3.5", shakeSignal > 0 && "animate-shake motion-reduce:animate-none")}
+        >
+          {Array.from({ length: maxLength }, (_, index) => {
+            const filled = index < pin.length;
+            const optional = index >= minLength;
+            return (
+              <span
+                key={index}
+                className={cn(
+                  "size-4 rounded-full transition-[background-color,transform] duration-[120ms] ease-out motion-reduce:transition-none",
+                  filled
+                    ? "scale-110 bg-(--lp-ink)"
+                    : optional
+                      ? "bg-(--lp-surface) opacity-60"
+                      : "bg-(--lp-raise)",
+                  error && !filled && "bg-(--lp-danger)/30",
+                )}
+              />
+            );
+          })}
+        </div>
+        <p className="sr-only" aria-live="polite">
+          {pin.length} {pin.length === 1 ? "digit" : "digits"} entered
+        </p>
+
+        <div className="min-h-7 text-center" aria-live="assertive">
+          {locked ? (
+            <NoticeBanner>
+              Too many wrong PINs. Try again in {formatCountdown(lockedSeconds)}, or ask your manager.
+            </NoticeBanner>
+          ) : error ? (
+            <NoticeBanner>{error}</NoticeBanner>
+          ) : checking ? (
+            <p className="text-[17px] text-(--lp-muted)">Checking your PIN…</p>
+          ) : null}
+        </div>
+
+        <div role="group" aria-label="PIN keypad" className="grid grid-cols-3 gap-3">
+          {DIGIT_KEYS.map((digit) => (
+            <button
+              key={digit}
+              type="button"
+              disabled={disabled}
+              onMouseDown={keepFocus}
+              onClick={() => onKey(digit)}
+              className={keyClass}
+            >
+              {digit}
+            </button>
+          ))}
+          <button
+            type="button"
+            disabled={disabled}
+            aria-label="Clear PIN"
+            onMouseDown={keepFocus}
+            onClick={() => onKey(CLEAR_KEY)}
+            className={cn(utilityClass, "text-[17px]")}
+          >
+            Clear
+          </button>
+          <button type="button" disabled={disabled} onMouseDown={keepFocus} onClick={() => onKey("0")} className={keyClass}>
+            0
+          </button>
+          <button
+            type="button"
+            disabled={disabled}
+            aria-label="Delete last digit"
+            onMouseDown={keepFocus}
+            onClick={() => onKey("backspace")}
+            className={utilityClass}
+          >
+            <Delete className="size-6" aria-hidden="true" />
+          </button>
+        </div>
+
+        {!autoSubmit && (
+          <PillButton pending={checking} disabled={locked || pin.length < minLength} onClick={onSubmit} icon={locked ? <Lock /> : undefined}>
+            Unlock till
+          </PillButton>
+        )}
+      </section>
+      <div className="flex flex-col items-center gap-2 text-[17px]">{footer}</div>
+    </>
+  );
+}
 
 const NO_LOCKOUTS: TPinLockouts = {};
 
@@ -210,7 +457,7 @@ export default function CashierPinPage() {
   };
 
   const pairLink = (
-    <PromptLine className="text-sm">
+    <PromptLine>
       Owner or manager?{" "}
       <TextLink href={ROUTES.DEVICES} onClick={handleManageTill}>
         Pair this till
@@ -220,94 +467,74 @@ export default function CashierPinPage() {
   const emailLink = <TextLink href={ROUTES.SIGN_IN}>Sign in with email instead</TextLink>;
   const switchTillLink =
     allDevices.length > 1 ? (
-      <Button
-        type="button"
-        variant="link"
-        onClick={() => setShowTillPicker(true)}
-        className="h-auto p-0 font-semibold text-ember hover:text-ember/80 text-sm"
-      >
+      <button type="button" onClick={() => setShowTillPicker(true)} className={TEXT_BUTTON}>
         Switch till ({allDevices.length} paired)
-      </Button>
+      </button>
     ) : null;
 
   let content: React.ReactNode;
   if (!hydrated) {
-    content = <div className="h-136 w-full max-w-100 rounded-[1.75rem] bg-white/60" aria-hidden="true" />;
+    content = <div className="h-136 w-full rounded-[1.25rem] bg-(--lp-surface)" aria-hidden="true" />;
   } else if (showTillPicker && allDevices.length > 1) {
     content = (
-      <section className="w-full max-w-[25rem] rounded-[1.75rem] bg-card px-5 py-7 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:px-8 sm:py-9">
-        <div className="flex flex-col items-center gap-2 text-center">
-          <span
-            aria-hidden="true"
-            className="flex size-14 items-center justify-center rounded-2xl bg-mint text-mint-ink [&_svg]:size-6"
-          >
-            <MonitorCheck />
-          </span>
-          <h1 className="font-display text-[1.75rem] leading-tight font-extrabold tracking-tight">Select paired till</h1>
-          <p className="text-sm text-stone sm:text-base">Choose which business till you want to unlock.</p>
-        </div>
-        <ul className="mt-7 flex flex-col gap-2.5">
+      <>
+        <AuthHeading align="center" title="Select paired till" description="Choose which business till you want to unlock." descriptionClassName="max-w-md" />
+        <ul className="flex flex-col gap-3">
           {allDevices.map((d) => (
             <li key={d.device_id}>
-              <Button
+              <button
                 type="button"
-                variant="outline"
-                size="lg"
                 onClick={() => {
                   setSelectedBusinessId(d.business_id);
                   setShowTillPicker(false);
                   chooseStaff(null);
                 }}
                 className={cn(
-                  "flex min-h-16 w-full items-center justify-start gap-3 rounded-2xl px-4 text-left border-transparent hover:border-foreground/30 hover:bg-ember-soft/60",
-                  d.business_id === activeDevice?.business_id ? "bg-ember-soft/70 border-border" : "bg-sand",
+                  "flex min-h-20 w-full items-center gap-3 rounded-[1.25rem] p-4 text-left outline-none transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-(--lp-ink) motion-reduce:transition-none motion-reduce:active:scale-100",
+                  d.business_id === activeDevice?.business_id ? "bg-(--lp-mint) text-(--lp-mint-ink)" : "bg-(--lp-surface) text-(--lp-ink)",
                 )}
               >
-                <MonitorCheck className="size-5 shrink-0 text-ember" aria-hidden="true" />
-                <div className="flex flex-1 flex-col truncate">
-                  <span className="font-display text-base font-extrabold tracking-tight truncate">{d.business_name}</span>
-                  <span className="text-xs text-stone truncate">{d.branch_name} · {d.name}</span>
-                </div>
-              </Button>
+                <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-(--lp-raise) text-(--lp-ink)">
+                  <MonitorCheck className="size-6" />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-[18px] font-semibold tracking-tight">{d.business_name}</span>
+                  <span className="truncate text-[16px] opacity-70">
+                    {d.branch_name} · {d.name}
+                  </span>
+                </span>
+              </button>
             </li>
           ))}
         </ul>
-        <div className="mt-6 flex flex-col items-center gap-2 text-sm">
-          <Button
-            type="button"
-            variant="link"
-            onClick={() => setShowTillPicker(false)}
-            className="h-auto p-0 font-semibold text-stone hover:text-ink"
-          >
+        <div className="flex justify-center text-[17px]">
+          <button type="button" onClick={() => setShowTillPicker(false)} className={TEXT_BUTTON}>
             Cancel
-          </Button>
+          </button>
         </div>
-      </section>
+      </>
     );
   } else if (!target) {
     content = (
-      <section className="w-full max-w-[25rem] rounded-[1.75rem] border border-border bg-card px-5 py-7  sm:px-8 sm:py-9">
-        <div className="flex flex-col items-center gap-2 text-center">
-          <span
-            aria-hidden="true"
-            className="flex size-14 items-center justify-center rounded-2xl bg-mint text-mint-ink [&_svg]:size-6"
-          >
-            <MonitorCheck />
-          </span>
-          <h1 className="font-display text-[1.75rem] leading-tight font-extrabold tracking-tight">This till isn&apos;t paired</h1>
-          <p className="text-sm text-stone sm:text-base">
-            PIN sign-in only works on a paired till. Ask an owner or manager to pair this device.
-          </p>
-        </div>
-        <div className="mt-6 flex flex-col items-center gap-2 text-sm">
+      <AuthCard className="flex flex-col items-center gap-4 text-center">
+        <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full bg-(--lp-mint) text-(--lp-mint-ink)">
+          <MonitorCheck className="size-6" />
+        </span>
+        <h1 className="text-[clamp(1.75rem,3vw,2.25rem)] leading-tight font-semibold tracking-[-0.03em] text-(--lp-ink)">
+          This till isn&apos;t paired
+        </h1>
+        <p className="max-w-sm text-[18px] text-(--lp-muted)">
+          PIN sign-in only works on a paired till. Ask an owner or manager to pair this device.
+        </p>
+        <div className="mt-2 flex flex-col items-center gap-2 text-[17px]">
           {emailLink}
           {pairLink}
         </div>
-      </section>
+      </AuthCard>
     );
   } else if (!selectedStaff) {
     content = (
-      <StaffPicker
+      <StaffStep
         description={`${target.businessName} · ${target.branchName}`}
         staff={staffQuery.data ?? []}
         loading={staffQuery.isPending}
@@ -325,8 +552,7 @@ export default function CashierPinPage() {
     );
   } else {
     content = (
-      <PinUnlockPanel
-        title="Enter your PIN"
+      <PinStep
         description={`${selectedStaff.display_name} · ${target.terminalName} at ${target.branchName}`}
         pin={pin}
         maxLength={maxPinLength(pinLength)}
@@ -340,14 +566,9 @@ export default function CashierPinPage() {
         onSubmit={() => submit(pin)}
         footer={
           <>
-            <Button
-              type="button"
-              variant="link"
-              onClick={() => chooseStaff(null)}
-              className="h-auto p-0 font-semibold text-ember hover:text-ember/80 text-sm"
-            >
+            <button type="button" onClick={() => chooseStaff(null)} className={TEXT_BUTTON}>
               Not {selectedStaff.display_name}? Choose someone else
-            </Button>
+            </button>
             {emailLink}
             {switchTillLink}
           </>
@@ -356,13 +577,5 @@ export default function CashierPinPage() {
     );
   }
 
-  return (
-    <PosKioskFrame
-      branchName={target?.branchName}
-      terminalName={target?.terminalName}
-      className="items-center justify-center px-4 py-2 sm:py-3"
-    >
-      {content}
-    </PosKioskFrame>
-  );
+  return <AuthCenteredLayout>{content}</AuthCenteredLayout>;
 }

@@ -1,19 +1,30 @@
 "use client";
 
-import { CheckCircle2, ChevronRight, KeyRound, LoaderCircle, UserCheck } from "lucide-react";
-import Link from "next/link";
+import { CheckCircle2, LoaderCircle } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
 
-import { AuthCard, AuthCenteredLayout, AuthHeading, Eyebrow } from "@/components/auth";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  AuthCard,
+  AuthCenteredLayout,
+  AuthHeading,
+  FormField,
+  IconBadge,
+  PillButton,
+  PillButtonLink,
+  PromptLine,
+  TextInput,
+  TextLink,
+} from "@/components/auth";
 import { useAcceptInvitationMutation } from "@/hooks/use-staff";
 import { describeRequestError, ROUTES } from "@/lib";
 
+const EASE = [0.23, 1, 0.32, 1] as const;
+
 function AcceptInvitationContent() {
+  const reduceMotion = useReducedMotion();
   const router = useRouter();
   const searchParams = useSearchParams();
   const tokenFromUrl = searchParams.get("token") ?? "";
@@ -47,28 +58,28 @@ function AcceptInvitationContent() {
   if (isSuccess) {
     return (
       <AuthCenteredLayout>
-        <AuthCard className="border border-border ">
-          <div className="flex flex-col items-center text-center">
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-forest/10 text-forest border border-forest/20 mb-4">
-              <CheckCircle2 className="size-8" />
-            </div>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
-              Welcome to the Team!
-            </h1>
-            <p className="mt-2 text-sm text-muted-foreground max-w-sm">
-              Your staff invitation has been accepted. You can now log into your business account.
-            </p>
+        <AuthCard>
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, ease: EASE }}
+            className="flex flex-col items-center text-center"
+          >
+            <IconBadge>
+              <CheckCircle2 strokeWidth={1.75} />
+            </IconBadge>
+            <AuthHeading
+              align="center"
+              className="mt-6"
+              title="Welcome to the team"
+              description="Your staff invitation has been accepted. You can now sign in to your business account."
+            />
             <div className="mt-8 w-full">
-              <Link href={ROUTES.SIGN_IN} className="w-full">
-                <Button
-                  className="w-full h-11 border border-border  .5 transition-transform"
-                >
-                  Proceed to Sign In
-                  <ChevronRight className="ml-2 size-4" />
-                </Button>
-              </Link>
+              <PillButtonLink href={ROUTES.SIGN_IN} arrow>
+                Proceed to sign in
+              </PillButtonLink>
             </div>
-          </div>
+          </motion.div>
         </AuthCard>
       </AuthCenteredLayout>
     );
@@ -76,74 +87,50 @@ function AcceptInvitationContent() {
 
   return (
     <AuthCenteredLayout>
-      <AuthCard className="border border-border ">
-        <div className="mb-2">
-          <Eyebrow className="text-forest">Staff Onboarding</Eyebrow>
-        </div>
+      <AuthCard>
         <AuthHeading
-          title="Join Your Team"
+          title="Join your team"
           description="Accept your staff invitation to access business registers, POS, and inventory."
         />
 
-        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="staff-name" className="text-xs font-bold text-foreground">
-              Your Full Name
-            </Label>
-            <Input
+        <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
+          <FormField label="Your full name" htmlFor="staff-name">
+            <TextInput
               id="staff-name"
               type="text"
               placeholder="e.g. Ama Mensah"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="border border-border text-sm"
               disabled={acceptMutation.isPending}
             />
-          </div>
+          </FormField>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="invitation-token" className="text-xs font-bold text-foreground">
-              Invitation Token
-            </Label>
-            <Input
+          <FormField label="Invitation token" htmlFor="invitation-token">
+            <TextInput
               id="invitation-token"
               type="text"
               placeholder="Paste invitation token here"
               value={token}
               onChange={(e) => setToken(e.target.value)}
               required
-              className="font-mono text-xs border border-border"
+              className="font-mono"
               disabled={acceptMutation.isPending}
             />
-          </div>
+          </FormField>
 
-          <Button
+          <PillButton
             type="submit"
-            disabled={acceptMutation.isPending || !token.trim()}
-            className="mt-3 w-full h-11 border border-border  .5 transition-transform font-bold"
+            arrow
+            pending={acceptMutation.isPending}
+            disabled={!token.trim()}
+            className="mt-2"
           >
-            {acceptMutation.isPending ? (
-              <span className="flex items-center gap-2">
-                <LoaderCircle className="size-4 animate-spin" />
-                Verifying Invitation...
-              </span>
-            ) : (
-              <span className="flex items-center gap-2">
-                <UserCheck className="size-4" />
-                Accept Invitation & Join
-              </span>
-            )}
-          </Button>
+            {acceptMutation.isPending ? "Verifying invitation" : "Accept invitation and join"}
+          </PillButton>
 
-          <div className="mt-4 pt-4 border-t border-border/40 text-center">
-            <Link
-              href={ROUTES.SIGN_IN}
-              className="text-xs font-semibold text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5"
-            >
-              <KeyRound className="size-3.5" />
-              Already set up? Sign in to your account
-            </Link>
-          </div>
+          <PromptLine>
+            Already set up? <TextLink href={ROUTES.SIGN_IN}>Sign in to your account</TextLink>
+          </PromptLine>
         </form>
       </AuthCard>
     </AuthCenteredLayout>
@@ -154,8 +141,8 @@ export default function AcceptInvitationPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-sand-light dark:bg-background">
-          <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
+        <div className="flex min-h-dvh items-center justify-center bg-(--lp-bg)">
+          <LoaderCircle className="size-8 animate-spin text-(--lp-ink)" />
         </div>
       }
     >

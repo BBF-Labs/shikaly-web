@@ -158,7 +158,8 @@ function MfaContent() {
         isSignUp ? (
           <AuthBrandPanel
             tone="forest"
-            eyebrow="Step 2 of 3"
+            scene="verify"
+            eyebrow="Confirm it's you"
             title={
               <>
                 Let&apos;s make sure <br className="hidden lg:block" />
@@ -170,7 +171,8 @@ function MfaContent() {
           </AuthBrandPanel>
         ) : (
           <AuthBrandPanel
-            tone="ember"
+            tone="mint"
+            scene="verify"
             eyebrow="One more quick check"
             title={
               <>
@@ -180,7 +182,7 @@ function MfaContent() {
               </>
             }
           >
-            <p className="max-w-lg font-body text-base lg:text-lg leading-relaxed text-white/85">
+            <p className="max-w-lg text-[17px] leading-relaxed text-(--lp-mint-ink)/85 lg:text-lg">
               Kept safe with fingerprint sign-in, extra codes, and a list of every device you&apos;re
               signed in on.
             </p>
@@ -188,7 +190,7 @@ function MfaContent() {
         )
       }
     >
-      <div className="flex w-full flex-col gap-4 my-auto">
+      <div className="flex w-full flex-col gap-5 my-auto">
         <MfaForm
           factor={factor}
           onFactorChange={(next) => {
@@ -211,7 +213,7 @@ function MfaContent() {
           resendPending={sendVerification.isPending}
         />
 
-        <NoticeBanner className="px-4 py-2 sm:items-center sm:rounded-full sm:text-[0.8125rem] sm:font-semibold">
+        <NoticeBanner className="items-center">
           Too many wrong tries will pause sign-in on this account for a while.
         </NoticeBanner>
       </div>
@@ -223,8 +225,8 @@ export default function MfaPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-sand-light dark:bg-background">
-          <div className="size-8 animate-spin rounded-full border-2 border-forest border-t-transparent dark:border-mint" />
+        <div className="flex min-h-dvh items-center justify-center bg-(--lp-bg)">
+          <div className="size-8 animate-spin rounded-full border-2 border-(--lp-ink) border-t-transparent" />
         </div>
       }
     >

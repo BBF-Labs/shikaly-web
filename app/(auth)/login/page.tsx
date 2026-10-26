@@ -152,10 +152,11 @@ function LoginContent() {
       panel={
         <AuthBrandPanel
           tone="ember"
+          scene="signin"
           eyebrow="One account for everything"
           title={
             <>
-              One sign-in for Shikaly,{" "}
+              One sign‑in for Shikaly,{" "}
               <br className="hidden lg:block" />
               <span className="underline underline-offset-[0.12em]">Qz</span> and every{" "}
               <br className="hidden lg:block" />

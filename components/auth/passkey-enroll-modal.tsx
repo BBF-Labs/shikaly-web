@@ -1,16 +1,17 @@
 "use client";
 
-import { FingerprintPattern, KeyRound, ShieldCheck, Zap } from "lucide-react";
+import { FingerprintPattern, KeyRound, Zap } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+
+import { IconBadge } from "./icon-badge";
+import { PillButton } from "./pill-button";
 
 export interface PasskeyEnrollModalProps {
   open: boolean;
@@ -24,6 +25,19 @@ export interface PasskeyEnrollModalProps {
   cancelText?: string;
 }
 
+const BENEFITS = [
+  {
+    icon: Zap,
+    title: "Instant one-tap login",
+    body: "Unlock your cash register and store dashboard in seconds without typing passwords.",
+  },
+  {
+    icon: KeyRound,
+    title: "Phishing-resistant security",
+    body: "Passkeys can never be guessed, stolen in a data breach, or tricked by fake websites.",
+  },
+] as const;
+
 export function PasskeyEnrollModal({
   open,
   onOpenChange,
@@ -35,71 +49,59 @@ export function PasskeyEnrollModal({
   confirmText = "Set up passkey",
   cancelText = "Maybe later",
 }: PasskeyEnrollModalProps) {
+  const theme =
+    typeof document === "undefined"
+      ? undefined
+      : (document.querySelector(".lp")?.getAttribute("data-theme") ?? undefined);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md sm:rounded-[2rem] p-6 sm:p-7 border border-border/15 dark:border-border shadow-xl">
-        <div className="flex items-center gap-3">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-forest/10 text-forest dark:bg-mint/15 dark:text-mint">
-            <FingerprintPattern className="size-6" />
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/10 bg-sand/60 px-2.5 py-0.5 text-xs font-semibold text-ink dark:border-border dark:bg-card dark:text-foreground">
-            <ShieldCheck className="size-3.5 text-forest dark:text-mint" />
-            Recommended
-          </span>
-        </div>
+      <DialogContent
+        showClose={false}
+        data-theme={theme}
+        className="lp max-w-md gap-0 rounded-[1.25rem] border-0 bg-(--lp-bg) p-6 text-(--lp-ink) sm:p-8"
+      >
+        <IconBadge>
+          <FingerprintPattern strokeWidth={1.75} />
+        </IconBadge>
 
-        <DialogHeader className="gap-2 mt-2">
-          <DialogTitle className="text-xl sm:text-2xl font-bold font-heading text-ink dark:text-foreground tracking-tight">
+        <DialogHeader className="mt-6 gap-3">
+          <DialogTitle className="text-[1.75rem] leading-[1.05] font-semibold tracking-[-0.035em] text-(--lp-ink) sm:text-[2rem]">
             {title}
           </DialogTitle>
-          <DialogDescription className="text-sm sm:text-base text-stone dark:text-muted-foreground leading-relaxed">
+          <DialogDescription className="text-[17px] leading-relaxed text-(--lp-muted)">
             {description}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-2.5 py-2">
-          <div className="flex items-start gap-3 rounded-xl border border-border/10 bg-sand/30 p-3 dark:border-border dark:bg-card/60">
-            <Zap className="size-4.5 mt-0.5 text-forest dark:text-mint shrink-0" />
-            <div className="text-xs sm:text-sm text-ink/80 dark:text-foreground/80 leading-snug">
-              <span className="font-semibold text-ink dark:text-foreground block">
-                Instant one-tap login
-              </span>
-              Unlock your cash register and store dashboard in seconds without typing passwords.
-            </div>
-          </div>
+        <ul className="mt-6 flex flex-col gap-3">
+          {BENEFITS.map(({ icon: Icon, title: benefit, body }) => (
+            <li
+              key={benefit}
+              className="flex items-start gap-3 rounded-[0.75rem] bg-(--lp-surface) p-4"
+            >
+              <Icon className="mt-1 size-5 shrink-0 text-(--lp-ink)" aria-hidden="true" />
+              <div className="text-[17px] leading-snug text-(--lp-muted)">
+                <span className="block font-semibold text-(--lp-ink)">{benefit}</span>
+                {body}
+              </div>
+            </li>
+          ))}
+        </ul>
 
-          <div className="flex items-start gap-3 rounded-xl border border-border/10 bg-sand/30 p-3 dark:border-border dark:bg-card/60">
-            <KeyRound className="size-4.5 mt-0.5 text-forest dark:text-mint shrink-0" />
-            <div className="text-xs sm:text-sm text-ink/80 dark:text-foreground/80 leading-snug">
-              <span className="font-semibold text-ink dark:text-foreground block">
-                Phishing-resistant security
-              </span>
-              Passkeys can never be guessed, stolen in a data breach, or tricked by fake websites.
-            </div>
-          </div>
-        </div>
-
-        <DialogFooter className="flex-col-reverse sm:flex-row gap-2.5 pt-2">
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={pending}
-            onClick={onSkip}
-            className="w-full sm:w-auto text-stone hover:text-ink font-semibold"
-          >
-            {cancelText}
-          </Button>
-          <Button
-            type="button"
-            variant="accent"
+        <div className="mt-7 flex flex-col gap-3">
+          <PillButton
+            variant="primary"
             pending={pending}
             onClick={onEnroll}
             icon={<FingerprintPattern />}
-            className="w-full sm:w-auto font-bold"
           >
             {confirmText}
-          </Button>
-        </DialogFooter>
+          </PillButton>
+          <PillButton variant="outline" disabled={pending} onClick={onSkip}>
+            {cancelText}
+          </PillButton>
+        </div>
       </DialogContent>
     </Dialog>
   );
