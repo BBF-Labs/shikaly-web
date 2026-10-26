@@ -149,7 +149,7 @@ export function RefundDialog({
       onOpenChange={(next) => !next && onClose()}
       title="Return or refund"
       description="Find the receipt, then choose what's coming back."
-      icon={<RotateCcw className="text-ember" aria-hidden="true" />}
+      icon={<RotateCcw className="text-(--lp-ink)" aria-hidden="true" />}
       size="md"
       initialFocus={numberRef}
     >
@@ -159,7 +159,7 @@ export function RefundDialog({
           role="status"
         >
           <CheckCircle2 className="size-12 text-(--lp-ink)" aria-hidden="true" />
-          <p className="block min-w-0 max-w-full truncate font-display text-2xl font-semibold tracking-tight">
+          <p className="block min-w-0 max-w-full truncate text-2xl font-semibold tracking-tight">
             Refunded {formatPrice(result.amountMinor)}
           </p>
           <p className="text-sm text-(--lp-muted)">
@@ -251,7 +251,7 @@ export function RefundDialog({
                 placeholder="e.g. OSU-000101"
                 autoComplete="off"
                 disabled={!blocked.allowed}
-                className="h-12 min-w-0 flex-1 rounded-[1rem] font-mono text-base"
+                className="h-12 min-w-0 flex-1 rounded-full font-mono text-base"
               />
               <Button
                 type="submit"
@@ -276,14 +276,14 @@ export function RefundDialog({
 
           {receipt && (
             <>
-              <div className="rounded-[1rem] bg-card p-3">
-                <p className="px-1 pb-2 text-xs text-(--lp-muted)">
+              <div className="rounded-[1.25rem] bg-(--lp-surface) p-3">
+                <p className="px-1 pb-2 text-sm text-(--lp-muted)">
                   {receipt.receipt_number} ·{" "}
                   {formatDateTime(receipt.created_at)} ·{" "}
                   {formatPrice(receipt.total_minor)} · {receipt.cashier_name}
                 </p>
                 <ul
-                  className="flex flex-col divide-y divide-charcoal/5"
+                  className="flex flex-col"
                   aria-label="Items on this receipt"
                 >
                   {lines.map((line) => {
@@ -296,7 +296,7 @@ export function RefundDialog({
                       >
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold">{line.name}</p>
-                          <p className="text-xs text-(--lp-muted)">
+                          <p className="text-sm text-(--lp-muted)">
                             {line.quantity} ×{" "}
                             {formatPrice(line.unit_price_minor)}
                             {line.refunded_qty > 0 &&
@@ -318,11 +318,11 @@ export function RefundDialog({
                               }
                               disabled={quantity <= 0}
                               aria-label={`Return one less ${line.name}`}
-                              className="size-8 rounded-full bg-card text-(--lp-ink)"
+                              className="size-8 rounded-full bg-(--lp-surface) text-(--lp-ink)"
                             >
                               <Minus className="size-4" aria-hidden="true" />
                             </Button>
-                            <span className="min-w-8 text-center font-display text-lg font-semibold tabular-nums">
+                            <span className="min-w-8 text-center text-lg font-semibold tabular-nums">
                               {quantity}
                             </span>
                             <Button
@@ -334,13 +334,13 @@ export function RefundDialog({
                               }
                               disabled={quantity >= max}
                               aria-label={`Return one more ${line.name}`}
-                              className="size-8 rounded-full bg-card text-(--lp-ink)"
+                              className="size-8 rounded-full bg-(--lp-surface) text-(--lp-ink)"
                             >
                               <Plus className="size-4" aria-hidden="true" />
                             </Button>
                           </div>
                         ) : (
-                          <span className="text-xs font-semibold text-(--lp-muted)">
+                          <span className="text-sm font-semibold text-(--lp-muted)">
                             Refunded
                           </span>
                         )}
@@ -360,7 +360,7 @@ export function RefundDialog({
                       aria-pressed={reason === option}
                       variant={reason === option ? "dark" : "outline"}
                       onClick={() => setReason(option)}
-                      className="min-h-11 rounded-full px-4 text-sm font-semibold"
+                      className="min-h-12 rounded-full px-4 text-sm font-semibold"
                     >
                       {option}
                     </Button>
@@ -381,7 +381,7 @@ export function RefundDialog({
                       aria-checked={method === option}
                       variant={method === option ? "dark" : "outline"}
                       onClick={() => setMethod(option)}
-                      className="h-12 rounded-[1rem] text-sm font-semibold"
+                      className="h-12 rounded-full text-sm font-semibold"
                     >
                       {option === "cash" ? "Cash from the drawer" : "MoMo"}
                     </Button>
@@ -395,7 +395,7 @@ export function RefundDialog({
               {amountMinor > 0 &&
                 decision.allowed &&
                 decision.needsManagerPin && (
-                  <p className="flex items-center gap-2 rounded-[1rem] bg-mint px-4 py-3 text-sm font-medium text-mint-ink">
+                  <p className="flex items-center gap-2 rounded-[1.25rem] bg-(--lp-mint) px-4 py-3 text-sm font-medium text-(--lp-mint-ink)">
                     <ShieldCheck
                       className="size-4 shrink-0"
                       aria-hidden="true"
@@ -417,7 +417,7 @@ export function RefundDialog({
               <Button
                 variant="accent"
                 size="lg"
-                className="h-14 w-full rounded-[1rem] text-base font-semibold"
+                className="h-14 w-full rounded-full text-base font-semibold"
                 onClick={submit}
                 pending={submitPending}
                 disabled={selected.length === 0 || !reason || !decision.allowed}

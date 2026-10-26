@@ -114,13 +114,13 @@ export function SellSuccessView({
             <p className="text-sm font-medium opacity-75">
               Total
             </p>
-            <h2 className="mt-0.5 truncate font-display text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl">
+            <h2 className="mt-0.5 truncate text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl">
               {formatPrice(sale.total_minor)}
             </h2>
           </div>
 
           {pendingSync && (
-            <p className="flex items-center gap-2.5 rounded-[1rem] bg-(--lp-ink)/10 px-4 py-3 text-sm">
+            <p className="flex items-center gap-2.5 rounded-[1.25rem] bg-(--lp-ink)/10 px-4 py-3 text-sm">
               <CloudOff className="size-4 shrink-0" aria-hidden="true" />
               You&apos;re offline. The sale is queued and syncs automatically
               when connection returns.
@@ -129,19 +129,19 @@ export function SellSuccessView({
 
           {cash && (
             <dl className="grid grid-cols-2 gap-3 sm:gap-4">
-              <div className="rounded-[1rem] bg-(--lp-raise) p-4 sm:p-5 border border-white/10">
-                <dt className="text-xs font-semibold text-(--lp-muted)">
+              <div className="rounded-[1.25rem] bg-(--lp-raise) p-4 sm:p-5">
+                <dt className="text-sm font-semibold text-(--lp-muted)">
                   Cash received
                 </dt>
-                <dd className="block min-w-0 max-w-full truncate mt-1 font-display text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums">
+                <dd className="block min-w-0 max-w-full truncate mt-1 text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums">
                   {formatPrice(cash.tendered_minor ?? cash.amount_minor)}
                 </dd>
               </div>
-              <div className="rounded-[1rem] bg-mint p-4 sm:p-5 text-mint-ink border border-mint-ink/20">
-                <dt className="text-xs font-semibold">
+              <div className="rounded-[1.25rem] bg-(--lp-mint) p-4 sm:p-5 text-(--lp-mint-ink)">
+                <dt className="text-sm font-semibold">
                   Change due
                 </dt>
-                <dd className="block min-w-0 max-w-full truncate mt-1 font-display text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums">
+                <dd className="block min-w-0 max-w-full truncate mt-1 text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums">
                   {formatPrice(sale.change_minor)}
                 </dd>
               </div>
@@ -156,11 +156,11 @@ export function SellSuccessView({
               size="lg"
               onClick={onNewSale}
               aria-keyshortcuts="N"
-              className="h-14 flex-1 rounded-[1rem] text-base font-semibold border-0 .5 transition-all"
+              className="h-14 flex-1 rounded-full text-base font-semibold transition-[transform,background-color,color]"
               icon={<ShoppingCart className="size-5" aria-hidden="true" />}
             >
               New sale
-              <SellKbd className="hidden bg-white/20 text-white ring-white/30 lg:inline-flex">
+              <SellKbd className="hidden bg-(--lp-ink)/10 text-(--lp-ink) lg:inline-flex">
                 N
               </SellKbd>
             </Button>
@@ -170,7 +170,7 @@ export function SellSuccessView({
               size="lg"
               onClick={onPrint}
               aria-keyshortcuts="P"
-              className="h-14 flex-1 rounded-[1rem] text-base font-semibold bg-card text-(--lp-ink) border-0 .5 transition-all"
+              className="h-14 flex-1 rounded-full text-base font-semibold bg-(--lp-surface) text-(--lp-ink) transition-[transform,background-color,color]"
               icon={<Printer className="size-5" aria-hidden="true" />}
             >
               Print receipt
@@ -183,7 +183,7 @@ export function SellSuccessView({
                 size="lg"
                 onClick={onDownloadPdf}
                 disabled={isDownloadingPdf}
-                className="h-14 rounded-[1rem] px-5 text-base font-semibold bg-card text-(--lp-ink) border-0 .5 transition-all"
+                className="h-14 rounded-full px-5 text-base font-semibold bg-(--lp-surface) text-(--lp-ink) transition-[transform,background-color,color]"
                 icon={<FileDown className="size-5" aria-hidden="true" />}
               >
                 {isDownloadingPdf ? "PDF…" : "PDF"}
@@ -198,7 +198,7 @@ export function SellSuccessView({
 
         {/* Mobile receipt preview inline under share panel */}
         <div className="flex md:hidden flex-col items-center gap-2 pt-2">
-          <p className="text-xs font-semibold text-(--lp-muted) print:hidden">
+          <p className="text-sm font-semibold text-(--lp-muted) print:hidden">
             Receipt preview · 80 mm
           </p>
           <ReceiptPreview
@@ -212,13 +212,13 @@ export function SellSuccessView({
       {/* RIGHT COLUMN: Live 80mm Receipt Preview */}
       <section
         aria-label="Receipt preview"
-        className="hidden md:flex h-full min-h-0 flex-col items-center rounded-[1.25rem] bg-card border-0 p-4 sm:p-5 overflow-hidden print:hidden"
+        className="hidden md:flex h-full min-h-0 flex-col items-center rounded-[1.25rem] bg-(--lp-surface) p-4 sm:p-5 overflow-hidden print:hidden"
       >
-        <div className="flex w-full items-center justify-between pb-3 border-b border-charcoal/10">
-          <p className="font-display text-xs font-semibold text-(--lp-ink)">
+        <div className="flex w-full items-center justify-between pb-3">
+          <p className="text-sm font-semibold text-(--lp-ink)">
             Receipt preview
           </p>
-          <span className="rounded-full bg-(--lp-surface) px-2.5 py-0.5 text-xs font-semibold text-(--lp-muted)">
+          <span className="rounded-full bg-(--lp-surface) px-2.5 py-0.5 text-sm font-semibold text-(--lp-muted)">
             80 mm thermal
           </span>
         </div>

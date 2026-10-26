@@ -16,9 +16,9 @@ export function StuckPaymentsList({ shiftId, enabled, onResume }: { shiftId: str
   if (stuck.length === 0) return null;
 
   return (
-    <div className="mt-3 rounded-[1rem] border-0 bg-card p-3 text-left">
+    <div className="mt-3 rounded-[1.25rem] bg-(--lp-surface) p-3 text-left">
       <p className="text-sm font-semibold">Payments still waiting on this shift</p>
-      <p className="mb-2 text-xs text-(--lp-muted)">Cancel any that were abandoned before you close the shift.</p>
+      <p className="mb-2 text-sm text-(--lp-muted)">Cancel any that were abandoned before you close the shift.</p>
       <ul className="space-y-2">
         {stuck.map((order) => (
           <li key={order.id} className="flex items-center justify-between gap-3">
@@ -27,7 +27,7 @@ export function StuckPaymentsList({ shiftId, enabled, onResume }: { shiftId: str
             </span>
             <div className="flex shrink-0 items-center gap-2">
               {onResume && (
-                <Button size="sm" variant="forest" disabled={cancel.isPending} onClick={() => onResume(order.id)}>
+                <Button size="sm" variant="dark" disabled={cancel.isPending} onClick={() => onResume(order.id)}>
                   Resume
                 </Button>
               )}
@@ -43,7 +43,7 @@ export function StuckPaymentsList({ shiftId, enabled, onResume }: { shiftId: str
           </li>
         ))}
       </ul>
-      {cancel.isError ? <p className="mt-2 text-xs text-destructive">Could not cancel that payment. Try again.</p> : null}
+      {cancel.isError ? <p className="mt-2 text-sm text-destructive">Could not cancel that payment. Try again.</p> : null}
     </div>
   );
 }

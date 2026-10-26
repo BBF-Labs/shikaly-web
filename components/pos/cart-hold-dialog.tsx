@@ -61,15 +61,15 @@ export function CartHoldDialog({
       open={open}
       onOpenChange={(next) => !next && onCancel()}
       title="Hold this sale"
-      icon={<PauseCircle className="text-ember" aria-hidden="true" />}
+      icon={<PauseCircle className="text-(--lp-ink)" aria-hidden="true" />}
       initialFocus={inputRef}
     >
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1 rounded-[1rem] bg-(--lp-surface) p-4 border-0">
-          <div className="font-display text-lg font-semibold tracking-tight text-(--lp-ink)">
+        <div className="flex flex-col gap-1 rounded-[1.25rem] bg-(--lp-surface) p-4">
+          <div className="text-lg font-semibold tracking-tight text-(--lp-ink)">
             {itemCount} {itemCount === 1 ? "item" : "items"} · {formatPrice(totalMinor)}
           </div>
-          <p className="text-xs font-normal text-(--lp-muted) leading-relaxed">
+          <p className="text-sm font-normal text-(--lp-muted) leading-relaxed">
             Park this cart so you can serve the next customer.
           </p>
         </div>
@@ -86,7 +86,7 @@ export function CartHoldDialog({
             onChange={(event) => setReason(event.target.value)}
             placeholder="e.g. Stepped out for cash, price check, customer forgot phone…"
             maxLength={100}
-            className="h-12 rounded-[1rem] bg-card text-base border-border focus-visible:ring-forest"
+            className="h-12 rounded-full bg-(--lp-surface) text-base focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30"
           />
           <div className="flex flex-wrap gap-2 pt-1">
             {REASON_SUGGESTIONS.map((suggestion) => {
@@ -99,10 +99,10 @@ export function CartHoldDialog({
                     setReason(suggestion);
                     inputRef.current?.focus();
                   }}
-                  className={`h-9 rounded-full px-3 text-xs font-semibold transition-all border ${
+                  className={`h-12 rounded-full px-3 text-sm font-semibold transition-[transform,background-color,color] ${
                     active
-                      ? "bg-(--lp-ink) text-(--lp-bg) border-forest "
-                      : "bg-card text-(--lp-ink) border-border hover:bg-(--lp-surface) active:scale-95"
+                      ? "bg-(--lp-ink) text-(--lp-bg) "
+                      : "bg-(--lp-surface) text-(--lp-ink) hover:bg-(--lp-surface) active:scale-95"
                   }`}
                 >
                   {suggestion}

@@ -34,10 +34,10 @@ export function SellKeypad({ onKey, variant = "amount", disabled, label, classNa
           onClick={() => onKey(key)}
           aria-label={key === "backspace" ? "Delete last digit" : key === "clear" ? "Clear" : undefined}
           className={cn(
-            "h-13 sm:h-14 rounded-[1rem] font-display text-xl sm:text-2xl font-semibold",
+            "h-13 sm:h-14 rounded-full text-xl sm:text-2xl font-semibold",
             key === "backspace" || key === "clear"
-              ? "bg-(--lp-surface) text-base font-semibold text-(--lp-muted) hover:text-(--lp-ink) border-transparent hover:border-foreground/30"
-              : "bg-card text-(--lp-ink)",
+              ? "bg-(--lp-surface) text-base font-semibold text-(--lp-muted) hover:text-(--lp-ink)"
+              : "bg-(--lp-surface) text-(--lp-ink)",
           )}
         >
           {key === "backspace" ? <Delete className="size-6" aria-hidden="true" /> : key === "clear" ? "Clear" : key}

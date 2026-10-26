@@ -97,7 +97,7 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
               aria-invalid={reasonMissing || undefined}
               aria-describedby={reasonMissing ? `${reasonId}-error` : undefined}
               placeholder="Why is this being allowed?"
-              className="h-12 w-full rounded-[1rem] bg-card text-base"
+              className="h-12 w-full rounded-full bg-(--lp-surface) text-base"
             />
             {reasonMissing && (
               <p id={`${reasonId}-error`} className="text-sm text-alert-ink">
@@ -117,7 +117,7 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
                       setReasonMissing(false);
                       pinRef.current?.focus();
                     }}
-                    className="h-10 rounded-full bg-card px-3.5 text-sm font-medium text-(--lp-ink) hover:bg-(--lp-surface)"
+                    className="h-12 rounded-full bg-(--lp-surface) px-4 text-sm font-medium text-(--lp-ink) hover:bg-(--lp-surface)"
                   >
                     {suggestion}
                   </Button>
@@ -143,7 +143,7 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
             aria-invalid={!!error || undefined}
             aria-describedby={error ? `${pinId}-error` : `${pinId}-hint`}
             className={cn(
-              "h-16 w-full rounded-[1rem] bg-card text-center font-display text-3xl font-semibold tracking-[0.6em] text-(--lp-ink)",
+              "h-16 w-full rounded-full bg-(--lp-surface) text-center text-3xl font-semibold tracking-[0.6em] text-(--lp-ink)",
               error && "animate-shake motion-reduce:animate-none",
             )}
           />
@@ -152,7 +152,7 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
               <span id={`${pinId}-error`}>{error}</span>
             </NoticeBanner>
           ) : (
-            <p id={`${pinId}-hint`} className="text-xs text-(--lp-muted)">
+            <p id={`${pinId}-hint`} className="text-sm text-(--lp-muted)">
               Managers and owners only. 4 to 6 digits.
             </p>
           )}

@@ -61,9 +61,9 @@ export function SellDeviceGate({
         : undefined;
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-(--lp-bg) p-4 font-body text-(--lp-ink) dark:bg-background">
-      <div className="flex w-full max-w-md flex-col gap-5 rounded-[16px] border-0 bg-card p-6 text-center sm:p-8">
-        <span className="mx-auto flex size-16 items-center justify-center rounded-[1rem] border border-amber-500/20 bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
+    <main className="flex min-h-dvh items-center justify-center bg-(--lp-bg) p-4 font-body text-(--lp-ink)">
+      <div className="flex w-full max-w-md flex-col gap-5 rounded-[16px] bg-(--lp-surface) p-6 text-center sm:p-8">
+        <span className="mx-auto flex size-16 items-center justify-center rounded-[1.25rem] bg-(--lp-raise) text-(--lp-ink)">
           <MonitorSmartphone className="size-8" aria-hidden="true" />
         </span>
 
@@ -71,7 +71,7 @@ export function SellDeviceGate({
           <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
             Pair this device as a till
           </h1>
-          <p className="text-sm leading-relaxed text-(--lp-muted) dark:text-(--lp-muted)">
+          <p className="text-sm leading-relaxed text-(--lp-muted)">
             Sales, drawer floats, and offline queues in Shikaly must be bound to a registered till at {businessName}.
           </p>
         </div>
@@ -88,7 +88,7 @@ export function SellDeviceGate({
               This computer or tablet has not been registered as a till yet. Ask an owner, administrator, or manager to sign in and pair this browser.
             </NoticeBanner>
             <div className="flex flex-col gap-2">
-              <ButtonLink href={ROUTES.CASHIER_PIN_SIGN_IN} variant="forest" size="lg" className="w-full" arrow>
+              <ButtonLink href={ROUTES.CASHIER_PIN_SIGN_IN} variant="dark" size="lg" className="w-full" arrow>
                 Go to PIN sign-in
               </ButtonLink>
               {canBackOffice && (
@@ -117,7 +117,7 @@ export function SellDeviceGate({
                   if (val) setBranchId(val);
                 }}
               >
-                <SelectTrigger id="gate-pair-branch" className={cn("h-11 rounded-full border", branchError && "border-alert-ink")}>
+                <SelectTrigger id="gate-pair-branch" className={cn("h-12 rounded-full", branchError && "ring-2 ring-alert-ink")}>
                   <SelectValue placeholder={branches.length === 0 ? "Loading branches…" : "Choose a branch"}>
                     {selectedBranch ? `${selectedBranch.name}${selectedBranch.is_main ? " (main)" : ""}` : undefined}
                   </SelectValue>
@@ -140,7 +140,7 @@ export function SellDeviceGate({
                 onChange={(event) => setName(event.target.value)}
                 maxLength={40}
                 placeholder="e.g. Counter Till 1"
-                className="h-11 rounded-full border"
+                className="h-12 rounded-full"
               />
             </FormField>
 
@@ -156,16 +156,16 @@ export function SellDeviceGate({
                   onChange={(event) => setPin(event.target.value.replace(/\D/g, ""))}
                   autoComplete="off"
                   placeholder="e.g. 1234"
-                  className="h-11 rounded-full border font-mono"
+                  className="h-12 rounded-full font-mono"
                 />
-                <p className="mt-1 text-xs text-(--lp-muted)">You haven&apos;t set a PIN yet. You use it to sign in at a till.</p>
+                <p className="mt-1 text-sm text-(--lp-muted)">You haven&apos;t set a PIN yet. You use it to sign in at a till.</p>
               </FormField>
             )}
 
             <div className="mt-2 flex flex-col gap-2">
               <Button
                 type="submit"
-                variant="forest"
+                variant="dark"
                 size="lg"
                 pending={pending}
                 className="w-full"

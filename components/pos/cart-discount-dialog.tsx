@@ -75,7 +75,7 @@ export function CartDiscountDialog({ target, capPercent, exceedsCap, onCancel, o
       onOpenChange={(open) => !open && onCancel()}
       title={target ? `Discount · ${target.label}` : "Discount"}
       description={target ? `On ${formatPrice(target.baseMinor)}.` : undefined}
-      icon={<Percent className="text-ember" aria-hidden="true" />}
+      icon={<Percent className="text-(--lp-ink)" aria-hidden="true" />}
       initialFocus={bodyRef}
     >
       <div
@@ -85,7 +85,7 @@ export function CartDiscountDialog({ target, capPercent, exceedsCap, onCancel, o
         className="flex flex-col gap-4 outline-none"
         onKeyDown={handleKeyDown}
       >
-        <div role="radiogroup" aria-label="Discount type" className="grid grid-cols-2 gap-1 rounded-[1rem] bg-(--lp-surface) p-1">
+        <div role="radiogroup" aria-label="Discount type" className="grid grid-cols-2 gap-1 rounded-[1.25rem] bg-(--lp-surface) p-1">
           {(["percent", "amount"] as const).map((option) => (
             <Button
               key={option}
@@ -98,7 +98,7 @@ export function CartDiscountDialog({ target, capPercent, exceedsCap, onCancel, o
                 setValue(0);
               }}
               className={cn(
-                "h-11 rounded-full text-sm font-semibold",
+                "h-12 rounded-full text-sm font-semibold",
                 mode !== option && "text-(--lp-muted) hover:text-(--lp-ink)",
               )}
             >
@@ -107,8 +107,8 @@ export function CartDiscountDialog({ target, capPercent, exceedsCap, onCancel, o
           ))}
         </div>
 
-        <div className="flex items-baseline justify-between gap-3 rounded-[1rem] bg-card px-4 py-3" aria-live="polite">
-          <span className="block min-w-0 max-w-full truncate font-display text-4xl font-semibold tracking-tight tabular-nums">
+        <div className="flex items-baseline justify-between gap-3 rounded-[1.25rem] bg-(--lp-surface) px-4 py-3" aria-live="polite">
+          <span className="block min-w-0 max-w-full truncate text-4xl font-semibold tracking-tight tabular-nums">
             {mode === "percent" ? `${value}%` : formatPrice(value)}
           </span>
           <span className="text-sm text-(--lp-muted)">−{formatPrice(amount)}</span>
@@ -123,7 +123,7 @@ export function CartDiscountDialog({ target, capPercent, exceedsCap, onCancel, o
                 variant={value === percent ? "dark" : "outline"}
                 onClick={() => setValue(percent)}
                 aria-pressed={value === percent}
-                className="h-12 rounded-[1rem] text-base font-semibold"
+                className="h-12 rounded-full text-base font-semibold"
               >
                 {percent}%
               </Button>
@@ -134,7 +134,7 @@ export function CartDiscountDialog({ target, capPercent, exceedsCap, onCancel, o
         <SellKeypad label="Discount keypad" variant={mode === "amount" ? "amount" : "pin"} onKey={pressKey} />
 
         {overCap && capPercent !== null && (
-          <p role="status" className="rounded-[1rem] bg-(--lp-surface) px-4 py-3 text-sm font-medium text-(--lp-ink)">
+          <p role="status" className="rounded-[1.25rem] bg-(--lp-surface) px-4 py-3 text-sm font-medium text-(--lp-ink)">
             That takes the sale over your {capPercent}% discount limit. A manager will be asked for their PIN.
           </p>
         )}
