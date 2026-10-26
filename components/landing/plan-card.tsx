@@ -80,7 +80,7 @@ export function PlanCard({
   const defaultCta = isCurrentPlan
     ? "Active Plan"
     : onSelectPlan
-      ? `Switch to ${plan.name}`
+      ? `Switch to ${plan.name.replace(/\s*\(.*\)/, "")}`
       : plan.code === "enterprise"
         ? "Talk to sales"
         : plan.code === "flex"
@@ -109,12 +109,7 @@ export function PlanCard({
         <Button
           disabled
           variant="outline"
-          className={cn(
-            "w-full mb-6 opacity-75 cursor-default",
-            isPopular
-              ? "border-(--lp-ember-ink)/30 bg-transparent text-(--lp-ember-ink) hover:bg-transparent"
-              : "border-forest/40 text-forest dark:border-mint/40 dark:text-mint",
-          )}
+          className="mb-6 h-12 w-full cursor-default bg-(--lp-ink)/10 text-base text-(--lp-ink) opacity-100 disabled:opacity-100"
         >
           {resolvedCtaText}
         </Button>
@@ -127,9 +122,9 @@ export function PlanCard({
           type="button"
           onClick={() => onSelectPlan(plan)}
           disabled={disabled}
-          variant={isPopular ? "accent" : "outline"}
-          arrow={isPopular}
-          className="w-full mb-6"
+          variant="dark"
+          arrow
+          className="mb-6 h-12 w-full whitespace-normal text-base"
         >
           {resolvedCtaText}
         </Button>
@@ -139,9 +134,9 @@ export function PlanCard({
     return (
       <ButtonLink
         href={ctaHref ?? (plan.code === "enterprise" ? "#contact" : "/signup")}
-        variant={isPopular ? "accent" : "outline"}
-        arrow={isPopular}
-        className="w-full mb-6"
+        variant="dark"
+        arrow
+        className="mb-6 h-12 w-full whitespace-normal text-base"
       >
         {resolvedCtaText}
       </ButtonLink>

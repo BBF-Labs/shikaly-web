@@ -1,5 +1,7 @@
 "use client";
 
+import { cn } from "@/lib/utils";
+import { chipClass } from "./status-chip";
 import {
   Clock,
   Crown,
@@ -66,6 +68,13 @@ export interface BillingPanelProps {
 
 const UNLIMITED_FROM = 9999;
 
+const CHIP_TONES = {
+  success: "ok",
+  warning: "warn",
+  destructive: "danger",
+  muted: "neutral",
+} as const;
+
 const TONE_VARIANTS = {
   success: "success",
   warning: "warning",
@@ -86,21 +95,31 @@ function UsageGauge({
 }) {
   const unlimited = max >= UNLIMITED_FROM;
   const full = !unlimited && current >= max;
+  const percent = unlimited ? 0 : Math.min(100, (current / Math.max(max, 1)) * 100);
   return (
-    <div className="rounded-[1rem] border-0 bg-(--lp-surface) p-4">
-      <div className="mb-2 flex items-center justify-between text-xs">
-        <span className="flex items-center gap-1.5 font-semibold text-(--lp-ink)">
-          <Icon className="size-3.5 text-(--lp-ink)" />
+    <div className="rounded-[1rem] bg-(--lp-bg) p-4">
+      <div className="mb-3 flex items-center justify-between gap-2 text-[0.9375rem]">
+        <span className="flex items-center gap-2 font-medium">
+          <Icon className="size-4" />
           {label}
         </span>
-        <span className="font-mono font-semibold text-(--lp-ink)">
-          {current} / {unlimited ? "Unlimited" : max}
+        <span className="tabular-nums text-(--lp-muted)">
+          {current} of {unlimited ? "unlimited" : max}
         </span>
       </div>
-      <Progress
-        value={unlimited ? 0 : (current / Math.max(max, 1)) * 100}
-        className={full ? "h-1.5 [&>div]:bg-amber-500" : "h-1.5"}
-      />
+      <div
+        role="progressbar"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={unlimited ? undefined : max}
+        aria-valuenow={current}
+        className="h-2 overflow-hidden rounded-full bg-(--lp-raise)"
+      >
+        <div
+          className={cn("h-full rounded-full transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]", full ? "bg-(--lp-ember)" : "bg-(--lp-ink)")}
+          style={{ width: `${Math.max(percent, current > 0 ? 6 : 0)}%` }}
+        />
+      </div>
     </div>
   );
 }
@@ -289,20 +308,18 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
 
   return (
     <div className="space-y-8 py-2">
-      <Card className="rounded-[20px] border-0 bg-card p-6">
-        <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 md:flex-row md:items-center">
+      <Card className="rounded-[1.25rem] p-5 sm:p-6">
+        <div className="flex flex-col justify-between gap-4 pb-5 md:flex-row md:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h3 className="font-heading text-xl font-semibold text-(--lp-ink)">
-                {currentPlan?.name ?? effectiveCode ?? "Your plan"}
+              <h3 className="text-2xl font-semibold tracking-tight">
+                {currentPlan?.name ?? (effectiveCode ? `${effectiveCode.charAt(0).toUpperCase()}${effectiveCode.slice(1)} plan` : "Your plan")}
               </h3>
               {summary && (
-                <Badge variant={TONE_VARIANTS[summary.tone]}>
-                  {summary.label}
-                </Badge>
+                <span className={chipClass(CHIP_TONES[summary.tone])}>{summary.label}</span>
               )}
             </div>
-            <p className="mt-1 text-xs text-(--lp-muted)">
+            <p className="mt-1.5 text-[0.9375rem] text-(--lp-muted)">
               {(subscription &&
                 describeBillingDates(subscription, formatDate)) ??
                 "Pick a plan below to get started."}
@@ -313,8 +330,8 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
               {canResumeSubscription(subscription) && (
                 <Button
                   type="button"
-                  variant="forest"
-                  size="sm"
+                  variant="dark"
+                  className="h-10 px-4 text-sm"
                   pending={billing.resuming}
                   onClick={billing.resumeSubscription}
                 >
@@ -326,7 +343,7 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
+                  className="h-10 px-4 text-sm"
                   onClick={() => setConfirmCancel(true)}
                 >
                   Cancel plan
@@ -335,7 +352,7 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
             </div>
           )}
         </div>
-        <div className="grid grid-cols-1 gap-4 pt-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
           <UsageGauge icon={Store} label="Branches" {...usage.branches} />
           <UsageGauge icon={Laptop} label="Tills" {...usage.devices} />
           <UsageGauge icon={Users} label="Staff seats" {...usage.staff} />

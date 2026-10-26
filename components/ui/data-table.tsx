@@ -241,7 +241,7 @@ export function DataTable<T extends Record<string, any>>({
   }
 
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
+    <div className={cn("flex min-w-0 max-w-full flex-col gap-3", className)}>
       {/* Standalone Table Container matching ui.md §7 standards */}
       <div className="overflow-x-auto rounded-[1.25rem] bg-(--lp-surface,var(--bg-2)) p-2">
         <Table>

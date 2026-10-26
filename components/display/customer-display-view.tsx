@@ -147,8 +147,8 @@ export function CustomerDisplayView({ storeName, state: liveState, taxInclusive 
       </section>
 
       <section className="flex min-h-0 min-w-0 flex-col justify-start gap-5 overflow-y-auto border-t-[1.5px] border-border bg-(--lp-surface) p-8 sm:p-10 lg:max-h-dvh lg:justify-center lg:border-t-0 lg:border-l-[1.5px]" aria-label="Total">
-        <div className="min-w-0 rounded-[1rem] border-0 bg-(--lp-ink) px-6 py-6 text-white">
-          <p className="text-base text-white/70">{state.phase === "paying" ? "Amount to pay" : "Total"}</p>
+        <div className="min-w-0 rounded-[1rem] border-0 bg-(--lp-ember) px-6 py-6 text-(--lp-ember-ink)">
+          <p className="text-base opacity-80">{state.phase === "paying" ? "Amount to pay" : "Total"}</p>
           <p className={`mt-1 block min-w-0 max-w-full truncate font-display font-semibold tracking-tight tabular-nums ${state.handover ? "text-5xl" : "text-6xl"}`}>{money(total)}</p>
         </div>
         <dl className="flex flex-col gap-2 text-lg">
@@ -198,12 +198,12 @@ export function CustomerDisplayView({ storeName, state: liveState, taxInclusive 
               <button
                 type="button"
                 onClick={() => window.location.assign(`${state.pay_path}?return=%2Fdisplay`)}
-                className="flex items-center gap-4 rounded-[1rem] border-0 bg-forest p-4 text-left text-white transition-transform .5 motion-reduce:transition-none"
+                className="flex items-center gap-4 rounded-[1rem] border-0 bg-(--lp-ink) p-4 text-left text-white transition-transform .5 motion-reduce:transition-none"
               >
                 <CreditCard className="size-8 shrink-0" aria-hidden="true" />
                 <span>
                   <span className="block text-lg font-semibold">Pay on this screen</span>
-                  <span className="block text-sm text-white/80">Card or mobile money, right here.</span>
+                  <span className="block text-sm opacity-80">Card or mobile money, right here.</span>
                 </span>
               </button>
             )}

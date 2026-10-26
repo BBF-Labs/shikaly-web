@@ -19,17 +19,17 @@ export function DisplayPairForm({ pairing, error, onPair }: DisplayPairFormProps
   return (
     <div className="flex min-h-dvh items-center justify-center p-6">
       <form
-        className="flex w-full max-w-md flex-col items-center gap-5 rounded-[1.5rem] border-0 bg-card p-8 text-center"
+        className="flex w-full max-w-md flex-col items-center gap-5 rounded-[1.25rem] bg-(--lp-surface) p-8 text-center"
         onSubmit={(event) => {
           event.preventDefault();
           if (code.length === 6) onPair(code);
         }}
       >
-        <span className="grid size-14 place-items-center rounded-[1rem] border-0 bg-card">
-          <MonitorSmartphone className="size-7 text-ember" aria-hidden="true" />
+        <span className="grid size-14 place-items-center rounded-full bg-(--lp-mint) text-(--lp-mint-ink)">
+          <MonitorSmartphone className="size-7" aria-hidden="true" />
         </span>
         <div className="space-y-1.5">
-          <h1 className="text-2xl font-semibold">Connect this screen</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">Connect this screen</h1>
           <p className="text-sm text-(--lp-muted)">On the till, open Customer screen and type the 6-digit code it shows.</p>
         </div>
         <label htmlFor={codeId} className="sr-only">
@@ -42,14 +42,14 @@ export function DisplayPairForm({ pairing, error, onPair }: DisplayPairFormProps
           inputMode="numeric"
           autoComplete="one-time-code"
           placeholder="000000"
-          className="h-16 rounded-[1rem] text-center font-mono text-3xl tracking-[0.4em]"
+          className="h-16 rounded-full border-0 bg-(--lp-bg) text-center text-3xl tracking-[0.4em] tabular-nums"
         />
         {error && (
           <p role="alert" className="text-sm font-semibold text-alert-ink">
             {error}
           </p>
         )}
-        <Button type="submit" variant="forest" pending={pairing} disabled={code.length !== 6} className="h-12 w-full rounded-[1rem]">
+        <Button type="submit" variant="dark" pending={pairing} disabled={code.length !== 6} className="h-12 w-full text-base">
           Connect
         </Button>
       </form>

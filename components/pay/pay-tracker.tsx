@@ -83,9 +83,9 @@ export function PayTracker({ submitting, error, orders, detail, detailLoading, o
                   <h1 className="truncate text-xl font-semibold">{detail.store_name}</h1>
                 </div>
               </div>
-              <div className="min-w-0 rounded-[1rem] border-0 bg-(--lp-ink) px-5 py-5 text-white">
+              <div className="min-w-0 rounded-[1rem] border-0 bg-(--lp-ember) px-5 py-5 text-(--lp-ember-ink)">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm text-white/70">Order total</p>
+                  <p className="text-sm opacity-80">Order total</p>
                   <StatusPill status={detail.status} />
                 </div>
                 <p className="mt-1 block min-w-0 max-w-full truncate font-display text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
@@ -142,7 +142,7 @@ export function PayTracker({ submitting, error, orders, detail, detailLoading, o
       <div className="flex flex-1 flex-col gap-6">
         <BackButton label="Search again" onBack={onBack} />
         <div className="space-y-2">
-          <p className="inline-flex rounded-full bg-card px-3.5 py-1.5 text-[13px] font-semibold ring-1 ring-[#E5DFD3] dark:ring-border">{orders.length} orders found</p>
+          <p className="inline-flex rounded-full bg-card px-3.5 py-1.5 text-[13px] font-semibold">{orders.length} orders found</p>
           <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-5xl">Pick an order to track</h1>
         </div>
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -183,13 +183,13 @@ export function PayTracker({ submitting, error, orders, detail, detailLoading, o
     <div className="flex flex-1 flex-col justify-center gap-8">
       <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-8">
         <div className="space-y-7 lg:col-span-6">
-          <div className="inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-1.5 text-[13px] font-semibold ring-1 ring-[#E5DFD3] dark:ring-border">
+          <div className="inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-1.5 text-[13px] font-semibold">
             <PackageSearch className="size-4 text-ember" aria-hidden="true" />
             <span>Order tracking</span>
           </div>
           <h1 className="text-balance text-[40px] font-semibold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
             Where&apos;s your{" "}
-            <span className="inline-block -rotate-1 rounded-full bg-[#EA580C] px-5 py-0.5 text-white">order?</span>
+            <span className="inline-block -rotate-1 rounded-full bg-(--lp-ember) px-5 py-0.5 text-(--lp-ember-ink)">order?</span>
           </h1>
           <p className="max-w-xl text-base leading-relaxed text-(--lp-muted) sm:text-lg">
             Type your phone number or your order number to see where it stands, pay for it, or download your receipt.
@@ -226,11 +226,11 @@ export function PayTracker({ submitting, error, orders, detail, detailLoading, o
           </form>
 
           <ul className="flex flex-wrap gap-2 text-[13px] font-semibold">
-            <li className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 ring-1 ring-[#E5DFD3] dark:ring-border">
+            <li className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5">
               <Smartphone className="size-3.5 text-ember" aria-hidden="true" />
               The phone we texted your link to
             </li>
-            <li className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 ring-1 ring-[#E5DFD3] dark:ring-border">
+            <li className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5">
               <LockKeyhole className="size-3.5 text-ember" aria-hidden="true" />
               Private and secure
             </li>
@@ -240,7 +240,7 @@ export function PayTracker({ submitting, error, orders, detail, detailLoading, o
         <div className="hidden lg:col-span-6 lg:block" aria-hidden="true">
           <div className="relative mx-auto max-w-md">
             <div className="absolute inset-x-6 -bottom-4 h-10 rounded-full bg-(--lp-ink)/10 blur-2xl" />
-            <div className="relative rotate-1 rounded-[1.75rem] border-0 bg-card p-7">
+            <div className="relative rotate-1 rounded-[1.25rem] border-0 bg-card p-7">
               <div className="mb-6 flex items-center justify-between">
                 <span className="text-sm font-semibold">Order #SH-4F2A</span>
                 <span className="rounded-full bg-(--lp-surface) px-3 py-1 text-[11px] font-semibold text-ember">Waiting for payment</span>

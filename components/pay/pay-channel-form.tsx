@@ -67,7 +67,7 @@ export function PayChannelForm({ channels, submitting, error, payLabel, onSubmit
                   : "border-border bg-card ",
               )}
             >
-              <span className={cn("grid size-10 shrink-0 place-items-center rounded-[1rem]", active ? "bg-forest text-white" : "bg-(--lp-surface) text-(--lp-ink) ")}>
+              <span className={cn("grid size-10 shrink-0 place-items-center rounded-[1rem]", active ? "bg-(--lp-ink) text-(--lp-bg)" : "bg-(--lp-surface) text-(--lp-ink) ")}>
                 {option === "card" ? <CreditCard className="size-5" aria-hidden="true" /> : <Smartphone className="size-5" aria-hidden="true" />}
               </span>
               <span className="min-w-0 flex-1">

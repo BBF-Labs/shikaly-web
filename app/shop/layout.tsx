@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { AuthShell } from "@/components/auth/auth-shell";
+
 export const metadata: Metadata = {
   title: "Shop",
   referrer: "no-referrer",
@@ -7,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-dvh bg-[#FAF7F2] font-body text-foreground dark:bg-background">{children}</div>;
+  return <AuthShell variant="app">{children}</AuthShell>;
 }

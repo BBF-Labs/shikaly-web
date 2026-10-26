@@ -50,8 +50,8 @@ function Summary({ link, lines, expires }: Pick<PayLinkViewProps, "link" | "line
         </div>
       </div>
 
-      <div className="min-w-0 rounded-[1rem] border-0 bg-(--lp-ink) px-5 py-5 text-white">
-        <p className="text-sm text-white/70">{lines.fee ? "Total to pay" : "Amount due"}</p>
+      <div className="min-w-0 rounded-[1rem] border-0 bg-(--lp-ember) px-5 py-5 text-(--lp-ember-ink)">
+        <p className="text-sm opacity-80">{lines.fee ? "Total to pay" : "Amount due"}</p>
         <p className="mt-1 block min-w-0 max-w-full truncate font-display text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">{lines.total}</p>
       </div>
 

@@ -12,9 +12,9 @@ import { normalizeStoreCode } from "@/lib";
 const CODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{0,31}$/;
 
 const STEPS = [
-  { icon: QrCode, title: "Scan or enter the code", text: "Use the QR at the counter, or type the store's shop code below." },
-  { icon: ShoppingBasket, title: "Pick what you want", text: "Browse the store's products, search by name and add them to your cart." },
-  { icon: Smartphone, title: "Send it to the cashier", text: "You get a pickup code. Tell the cashier and your items are ready to pay for." },
+  { icon: QrCode, title: "Scan or enter the code", text: "Use the QR at the counter, or type the store's shop code.", tone: "bg-(--lp-green) text-(--lp-green-ink)" },
+  { icon: ShoppingBasket, title: "Pick what you want", text: "Browse the products, search by name and add them to your cart.", tone: "bg-(--lp-mint) text-(--lp-mint-ink)" },
+  { icon: Smartphone, title: "Send it to the cashier", text: "You get a pickup code. Tell the cashier and your items are ready to pay for.", tone: "bg-(--lp-black) text-(--lp-black-ink)" },
 ];
 
 const FEATURES = [
@@ -31,11 +31,12 @@ export default function ShopLandingPage() {
 
   return (
     <PayShell>
-      <section className="grid gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-center">
-        <div className="flex flex-col gap-5">
-          <p className="w-fit rounded-full bg-ember-soft px-3 py-1 text-xs font-bold uppercase tracking-wider text-ember">Shop on your phone</p>
-          <h1 className="text-balance font-display text-4xl font-extrabold tracking-tight sm:text-6xl">Build your cart before you reach the till.</h1>
-          <p className="max-w-xl text-lg text-stone">Pick your items from the store&apos;s own catalogue, send them to the cashier, and pay at the counter when you&apos;re ready.</p>
+      <section className="grid gap-2 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+        <div className="flex flex-col justify-between gap-8 rounded-[1.25rem] bg-(--lp-ember) p-6 text-(--lp-ember-ink) sm:p-10">
+          <h1 className="text-balance text-[clamp(2.25rem,6vw,4.5rem)] leading-none font-semibold tracking-[-0.035em]">Build your cart before you reach the till.</h1>
+          <p className="max-w-xl text-lg leading-snug sm:text-xl">
+            Pick your items from the store&apos;s own catalogue, send them to the cashier, and pay at the counter when you&apos;re ready.
+          </p>
         </div>
 
         <form
@@ -43,9 +44,9 @@ export default function ShopLandingPage() {
             event.preventDefault();
             if (valid) router.push(`/shop/${encodeURIComponent(normalized)}`);
           }}
-          className="flex flex-col gap-4 rounded-[1.5rem] border border-border bg-white p-6  dark:bg-card sm:p-8"
+          className="flex flex-col justify-center gap-4 rounded-[1.25rem] bg-(--lp-surface) p-6 sm:p-10"
         >
-          <label htmlFor={inputId} className="text-lg font-extrabold">
+          <label htmlFor={inputId} className="text-2xl font-semibold tracking-tight">
             Enter the store&apos;s shop code
           </label>
           <Input
@@ -56,38 +57,35 @@ export default function ShopLandingPage() {
             autoCapitalize="characters"
             autoComplete="off"
             spellCheck={false}
-            className="h-14 rounded-[12px] text-lg font-semibold uppercase tracking-wider"
+            className="h-14 rounded-full border-0 bg-(--lp-bg) px-5 text-lg font-semibold"
           />
-          <Button type="submit" variant="accent" size="lg" disabled={!valid} className="h-14 rounded-full text-base font-bold">
+          <Button type="submit" variant="dark" disabled={!valid} className="h-14 rounded-full text-base">
             Open the shop
             <ArrowRight aria-hidden="true" />
           </Button>
-          <p className="text-sm text-stone">You&apos;ll find the code on the sign at the counter, or scan the QR code instead.</p>
+          <p className="text-[0.9375rem] text-(--lp-muted)">You&apos;ll find the code on the sign at the counter, or scan the QR code instead.</p>
         </form>
       </section>
 
-      <section aria-label="How it works" className="mt-6 grid gap-4 sm:grid-cols-3">
-        {STEPS.map((step, index) => (
-          <div key={step.title} className="flex flex-col gap-3 rounded-[1.25rem] border border-border bg-white p-5 dark:bg-card">
-            <span className="flex items-center gap-3">
-              <span className="grid size-11 place-items-center rounded-[12px] border border-border bg-sand  dark:bg-muted">
-                <step.icon className="size-5 text-ember" aria-hidden="true" />
-              </span>
-              <span className="text-sm font-bold text-stone">Step {index + 1}</span>
-            </span>
-            <h2 className="text-lg font-extrabold">{step.title}</h2>
-            <p className="text-sm text-stone">{step.text}</p>
+      <section aria-label="How it works" className="grid gap-2 sm:grid-cols-3">
+        {STEPS.map((step) => (
+          <div key={step.title} className={`flex min-h-44 flex-col justify-between gap-6 rounded-[1.25rem] p-5 ${step.tone}`}>
+            <step.icon className="size-8" aria-hidden="true" />
+            <div>
+              <h2 className="text-xl font-semibold tracking-tight">{step.title}</h2>
+              <p className="mt-1 text-[0.9375rem] opacity-80">{step.text}</p>
+            </div>
           </div>
         ))}
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2">
+      <section className="grid gap-2 sm:grid-cols-2">
         {FEATURES.map((feature) => (
-          <div key={feature.title} className="flex items-start gap-4 rounded-[1.25rem] border border-dashed border-border p-5">
-            <feature.icon className="mt-0.5 size-6 shrink-0 text-ember" aria-hidden="true" />
+          <div key={feature.title} className="flex items-start gap-4 rounded-[1.25rem] bg-(--lp-surface) p-5">
+            <feature.icon className="mt-0.5 size-6 shrink-0" aria-hidden="true" />
             <div>
-              <h2 className="font-extrabold">{feature.title}</h2>
-              <p className="text-sm text-stone">{feature.text}</p>
+              <h2 className="font-semibold">{feature.title}</h2>
+              <p className="text-[0.9375rem] text-(--lp-muted)">{feature.text}</p>
             </div>
           </div>
         ))}

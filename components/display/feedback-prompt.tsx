@@ -57,7 +57,7 @@ export function FeedbackPrompt({ servedBy, onSubmit, onDone }: FeedbackPromptPro
   if (sent) {
     return (
       <div className="flex flex-col items-center gap-4 text-center" aria-live="polite">
-        <span className="grid size-16 place-items-center rounded-full border-0 bg-forest text-white">
+        <span className="grid size-16 place-items-center rounded-full border-0 bg-(--lp-ink) text-(--lp-bg)">
           <Check className="size-8" strokeWidth={3} aria-hidden="true" />
         </span>
         <h2 className="text-3xl font-semibold">Thanks for your feedback</h2>
@@ -98,7 +98,7 @@ export function FeedbackPrompt({ servedBy, onSubmit, onDone }: FeedbackPromptPro
                 onClick={() => setTags((current) => (current.includes(tag.value) ? current.filter((value) => value !== tag.value) : [...current, tag.value].slice(0, 5)))}
                 className={cn(
                   "rounded-full px-4 py-2 text-base font-semibold ring-1 transition-colors",
-                  tags.includes(tag.value) ? "bg-forest text-white ring-forest" : "bg-card text-(--lp-ink) ring-border hover:bg-(--lp-surface)  ",
+                  tags.includes(tag.value) ? "bg-(--lp-ink) text-(--lp-bg)" : "bg-card text-(--lp-ink) ring-border hover:bg-(--lp-surface)  ",
                 )}
               >
                 {tag.label}

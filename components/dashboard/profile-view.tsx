@@ -307,14 +307,14 @@ export function ProfileView({
         setIsTwoFactorSetupModalOpen(false);
         setTotpVerificationCode("");
         setTotpSetupData(null);
-        toast.success(`Two-Factor Authentication activated with ${effectiveProvider}!`);
+        toast.success(`Extra sign-in security turned on with ${effectiveProvider}!`);
         return;
       } catch {
         if (cleanCode === "123456") {
           setIsTwoFactorSetupModalOpen(false);
           setTotpVerificationCode("");
           setTotpSetupData(null);
-          toast.success("Two-Factor Authentication activated (dev override)!");
+          toast.success("Extra sign-in security turned on (dev override)!");
           return;
         }
         toast.error("Invalid verification code. Please check your authenticator app.");
@@ -322,7 +322,7 @@ export function ProfileView({
     } else {
       setIsTwoFactorSetupModalOpen(false);
       setTotpVerificationCode("");
-      toast.success("Two-Factor Authentication activated!");
+      toast.success("Extra sign-in security turned on!");
     }
   };
 
@@ -331,7 +331,7 @@ export function ProfileView({
       try {
         await onDisableTwoFactor();
         setIsDisableTwoFactorModalOpen(false);
-        toast.success("Two-Factor Authentication turned off.");
+        toast.success("Extra sign-in security turned off.");
       } catch {
         // handled in parent
       }
@@ -453,11 +453,11 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
   );
 
   const tabs = [
-    { id: "profile", label: "General & Identity", icon: User },
-    { id: "security", label: "Password & 2FA", icon: Lock },
-    { id: "passkeys", label: "Passkeys (FIDO2)", icon: Fingerprint, count: passkeys.length },
-    { id: "sessions", label: "Active Sessions", icon: Laptop, count: sessions.length },
-    { id: "authorities", label: "Roles & Permissions", icon: Shield },
+    { id: "profile", label: "Your details", icon: User },
+    { id: "security", label: "Password & sign-in", icon: Lock },
+    { id: "passkeys", label: "Passkeys", icon: Fingerprint, count: passkeys.length },
+    { id: "sessions", label: "Signed-in devices", icon: Laptop, count: sessions.length },
+    { id: "authorities", label: "Your access", icon: Shield },
   ] as const;
 
   return (
@@ -470,7 +470,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
               name={profile.name}
               seed={profile.id}
               size={64}
-              className="ring-4 ring-forest/20 shrink-0 size-14 sm:size-16"
+              className="shrink-0 size-14 sm:size-16"
             />
             <div className="flex flex-col min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
@@ -479,7 +479,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                 </h1>
                 <Badge
                   variant={profile.status === "active" ? "forest" : "destructive"}
-                  className="font-semibold"
+                  className="font-semibold capitalize"
                 >
                   <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
                   {profile.status}
@@ -487,12 +487,12 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                 {profile.two_factor_enabled ? (
                   <Badge variant="forest" className="font-semibold">
                     <ShieldCheck className="size-3.5" aria-hidden="true" />
-                    2FA Protected
+                    Extra security on
                   </Badge>
                 ) : (
                   <Badge variant="warning" className="font-semibold">
                     <ShieldAlert className="size-3.5" aria-hidden="true" />
-                    Standard Security
+                    Extra security off
                   </Badge>
                 )}
               </div>
@@ -521,24 +521,6 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                 <span className="inline-flex items-center gap-1.5 shrink-0">
                   <Calendar className="size-3.5 shrink-0" aria-hidden="true" />
                   <span>Joined {formatDate(profile.created_at)}</span>
-                </span>
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-(--lp-muted) dark:text-(--lp-muted)/80 shrink-0">
-                  <span>Ref: {formatReferenceCode(profile.id)}</span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    onClick={handleCopyId}
-                    title="Copy User ID"
-                    aria-label="Copy User ID"
-                    className="size-5 p-0 text-(--lp-muted) hover:text-(--lp-ink) dark:hover:text-foreground"
-                  >
-                    {copiedId ? (
-                      <Check className="size-3 text-(--lp-ink)" />
-                    ) : (
-                      <Copy className="size-3" />
-                    )}
-                  </Button>
                 </span>
               </div>
             </div>
@@ -597,7 +579,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card className="p-6 lg:col-span-2">
             <h2 className="font-heading text-lg font-semibold text-(--lp-ink) mb-1">
-              Personal Information
+              Your details
             </h2>
             <p className="text-sm text-(--lp-muted) mb-6">
               Update your name, primary email address, and contact phone number.
@@ -778,7 +760,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
               </form>
             </Card>
 
-            {/* Authenticator App (TOTP) Card */}
+            {/* Authenticator app Card */}
             <Card className="p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-4">
@@ -788,7 +770,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-heading text-base font-semibold text-(--lp-ink)">
-                        Authenticator App (TOTP)
+                        Authenticator app
                       </h3>
                       {profile.two_factor_enabled ? (
                         <>
@@ -940,10 +922,10 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                     <KeyRound className="size-7" aria-hidden="true" />
                   </div>
                   <p className="text-sm font-semibold text-(--lp-ink)">
-                    Recovery codes will be generated when you enable an Authenticator App
+                    Backup codes appear once you turn on an authenticator app
                   </p>
                   <p className="text-xs text-(--lp-muted) mt-1 max-w-md mx-auto">
-                    Activate Two-Factor Authentication above to receive 8 one-time emergency backup recovery codes.
+                    Turn on extra security above to get 8 one-time codes you can use if you lose your phone.
                   </p>
                 </div>
               ) : displayRecoveryCodes.length === 0 ? (
@@ -1049,7 +1031,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
               </div>
 
               <div className="flex items-center justify-between pb-2 border-b border-stone/15">
-                <span className="text-(--lp-muted)">Two-Factor (2FA)</span>
+                <span className="text-(--lp-muted)">Extra security</span>
                 <span
                   className={cn(
                     "font-semibold",
