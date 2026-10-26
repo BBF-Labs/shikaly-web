@@ -48,19 +48,19 @@ export function SidebarAccount({
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={`Account menu for ${name}`}
-          className="pressable flex w-full items-center gap-3 rounded-[1rem] p-2 text-left transition-colors hover:bg-(--lp-raise) focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 data-popup-open:bg-(--lp-raise)"
+          className="flex w-full cursor-pointer items-center gap-3 rounded-[1rem] p-2 text-left outline-none transition-[background-color,transform] duration-150 active:scale-[0.98] hover:bg-(--lp-raise) focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 data-popup-open:bg-(--lp-raise)"
         >
           <UserAvatar
             name={name}
             seed={seed}
-            size={34}
-            className="ring-1 ring-(--lp-raise) shrink-0"
+            size={36}
+            className="shrink-0"
           />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold leading-tight text-(--lp-ink)">
+            <span className="block truncate text-[0.9375rem] font-semibold leading-tight text-(--lp-ink)">
               {name}
             </span>
-            <span className="block truncate text-xs text-(--lp-muted)">
+            <span className="block truncate text-sm text-(--lp-muted)">
               {roleLabel} · My account
             </span>
           </span>
@@ -74,62 +74,40 @@ export function SidebarAccount({
           align="start"
           side="top"
           sideOffset={8}
-          className={cn(
-            MENU_STYLES.CONTENT,
-            "w-64 border-0 ",
-          )}
+          className={cn(MENU_STYLES.CONTENT, "w-72")}
         >
-          <div className="flex items-center gap-3 p-3">
-            <UserAvatar name={name} seed={seed} size={40} className="ring-1 ring-black/10" />
+          <div className="flex items-center gap-3 rounded-[1rem] bg-(--lp-surface) p-3">
+            <UserAvatar name={name} seed={seed} size={44} />
             <div className="flex min-w-0 flex-col">
-              <p className="truncate text-sm font-semibold text-(--lp-ink)">{name}</p>
-              {contact && <p className="truncate text-xs text-(--lp-muted)">{contact}</p>}
-              <span className="mt-1 w-fit rounded-full bg-mint px-2 py-0.5 text-[0.6875rem] font-semibold text-mint-ink">
-                {roleLabel}
-              </span>
+              <p className="truncate text-base font-semibold">{name}</p>
+              {contact && <p className="truncate text-sm text-(--lp-muted)">{contact}</p>}
+              <span className="mt-1 w-fit rounded-full bg-(--lp-mint) px-2.5 py-0.5 text-xs font-medium text-(--lp-mint-ink)">{roleLabel}</span>
             </div>
           </div>
 
-          <div aria-hidden="true" className="mx-2 my-1 h-px bg-(--lp-ink)/10" />
-
-          <DropdownMenuLinkItem
-            render={<Link href={ROUTES.PROFILE} onClick={onNavigate} />}
-            className={MENU_STYLES.ITEM}
-          >
-            <User className="size-4 text-(--lp-muted)" aria-hidden="true" />
-            Profile & Security
-          </DropdownMenuLinkItem>
-
-          <DropdownMenuLinkItem
-            render={<Link href={ROUTES.SETTINGS} onClick={onNavigate} />}
-            className={MENU_STYLES.ITEM}
-          >
-            <Settings className="size-4 text-(--lp-muted)" aria-hidden="true" />
-            Settings & Account
-          </DropdownMenuLinkItem>
-
-          {canManageStaff && (
-            <DropdownMenuLinkItem
-              render={<Link href={ROUTES.STAFF} onClick={onNavigate} />}
-              className={MENU_STYLES.ITEM}
-            >
-              <Users className="size-4 text-(--lp-muted)" aria-hidden="true" />
-              Staff & Shifts
+          <div className="mt-1 flex flex-col">
+            <DropdownMenuLinkItem render={<Link href={ROUTES.PROFILE} onClick={onNavigate} />} className={MENU_STYLES.ITEM}>
+              <User className="size-4" aria-hidden="true" />
+              Your profile
             </DropdownMenuLinkItem>
-          )}
 
-          <div aria-hidden="true" className="mx-2 my-1 h-px bg-(--lp-ink)/10" />
+            <DropdownMenuLinkItem render={<Link href={ROUTES.SETTINGS} onClick={onNavigate} />} className={MENU_STYLES.ITEM}>
+              <Settings className="size-4" aria-hidden="true" />
+              Settings
+            </DropdownMenuLinkItem>
 
-          <DropdownMenuItem
-            onClick={onSignOut}
-            className={cn(
-              MENU_STYLES.ITEM,
-              "font-semibold text-danger focus:bg-danger/10 focus:text-danger",
+            {canManageStaff && (
+              <DropdownMenuLinkItem render={<Link href={ROUTES.STAFF} onClick={onNavigate} />} className={MENU_STYLES.ITEM}>
+                <Users className="size-4" aria-hidden="true" />
+                Staff & shifts
+              </DropdownMenuLinkItem>
             )}
-          >
-            <LogOut className="size-4 text-danger" aria-hidden="true" />
-            Sign out
-          </DropdownMenuItem>
+
+            <DropdownMenuItem onClick={onSignOut} className={cn(MENU_STYLES.ITEM, "font-semibold")}>
+              <LogOut className="size-4" aria-hidden="true" />
+              Sign out
+            </DropdownMenuItem>
+          </div>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

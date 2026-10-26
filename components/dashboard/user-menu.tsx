@@ -46,7 +46,7 @@ export function UserMenu({
       <DropdownMenuTrigger
         aria-label={`Account menu for ${name}`}
         className={cn(
-          "pressable inline-flex shrink-0 items-center justify-center rounded-full transition-transform hover:scale-105 focus-visible:ring-4 focus-visible:ring-ember/30",
+          "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full outline-none transition-transform duration-150 active:scale-[0.95] focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30",
           compact
             ? "size-9 p-0"
             : "h-11 gap-2.5 p-1 pr-3 font-body text-(--lp-ink) hover:bg-card data-popup-open:bg-card",
@@ -57,7 +57,7 @@ export function UserMenu({
           name={name}
           seed={seed}
           size={compact ? 34 : 36}
-          className="ring-1 ring-black/10 dark:ring-white/20"
+          className=""
         />
         {!compact && (
           <>
@@ -73,46 +73,33 @@ export function UserMenu({
       <DropdownMenuContent
         align="end"
         sideOffset={8}
-        className={cn(
-          MENU_STYLES.CONTENT,
-          "w-60 border-0 ",
-        )}
+        className={cn(MENU_STYLES.CONTENT, "w-72")}
       >
-        <div className="flex items-center gap-3 px-3 pt-2.5 pb-3">
-          <UserAvatar name={name} seed={seed} size={40} className="ring-1 ring-black/10" />
+        <div className="flex items-center gap-3 rounded-[1rem] bg-(--lp-surface) p-3">
+          <UserAvatar name={name} seed={seed} size={44} />
           <div className="flex min-w-0 flex-col">
-            <p className="truncate text-sm font-semibold text-(--lp-ink)">{name}</p>
-            {contact && <p className="truncate text-xs text-(--lp-muted)">{contact}</p>}
-            <span className="mt-1 w-fit rounded-full bg-mint px-2 py-0.5 text-[0.6875rem] font-semibold text-mint-ink">
-              {roleLabel}
-            </span>
+            <p className="truncate text-base font-semibold">{name}</p>
+            {contact && <p className="truncate text-sm text-(--lp-muted)">{contact}</p>}
+            <span className="mt-1 w-fit rounded-full bg-(--lp-mint) px-2.5 py-0.5 text-xs font-medium text-(--lp-mint-ink)">{roleLabel}</span>
           </div>
         </div>
 
-        <div aria-hidden="true" className="mx-2 mb-1 h-px bg-(--lp-ink)/10" />
+        <div className="mt-1 flex flex-col">
+          <DropdownMenuLinkItem render={<Link href={ROUTES.PROFILE} />} className={MENU_STYLES.ITEM}>
+            <User className="size-4" aria-hidden="true" />
+            Your profile
+          </DropdownMenuLinkItem>
 
-        <DropdownMenuLinkItem render={<Link href={ROUTES.PROFILE} />} className={MENU_STYLES.ITEM}>
-          <User className="size-4 text-(--lp-muted)" aria-hidden="true" />
-          Profile & Security
-        </DropdownMenuLinkItem>
+          <DropdownMenuLinkItem render={<Link href={ROUTES.SETTINGS} />} className={MENU_STYLES.ITEM}>
+            <Settings className="size-4" aria-hidden="true" />
+            Settings
+          </DropdownMenuLinkItem>
 
-        <DropdownMenuLinkItem render={<Link href={ROUTES.SETTINGS} />} className={MENU_STYLES.ITEM}>
-          <Settings className="size-4 text-(--lp-muted)" aria-hidden="true" />
-          Settings
-        </DropdownMenuLinkItem>
-
-        <div aria-hidden="true" className="mx-2 my-1 h-px bg-(--lp-ink)/10" />
-
-        <DropdownMenuItem
-          onClick={onSignOut}
-          className={cn(
-            MENU_STYLES.ITEM,
-            "font-semibold text-danger focus:bg-danger/10 focus:text-danger",
-          )}
-        >
-          <LogOut className="size-4 text-danger" aria-hidden="true" />
-          Sign out
-        </DropdownMenuItem>
+          <DropdownMenuItem onClick={onSignOut} className={cn(MENU_STYLES.ITEM, "font-semibold")}>
+            <LogOut className="size-4" aria-hidden="true" />
+            Sign out
+          </DropdownMenuItem>
+        </div>
       </DropdownMenuContent>
     </DropdownMenu>
   );

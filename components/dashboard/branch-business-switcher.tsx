@@ -1,49 +1,70 @@
 "use client";
 
-import { chipClass } from "./status-chip";
+import { Check, ChevronsUpDown, Plus, Search, Store } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Search, Store } from "lucide-react";
-import Link from "next/link";
 
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { IBranch, IBusinessMembership } from "@/interface";
-import { ROUTES, SCOPE_ALL_VALUE } from "@/lib";
+import { SCOPE_ALL_VALUE } from "@/lib";
 import { cn, initialsFromName } from "@/lib/utils";
 
+import { chipClass } from "./status-chip";
+
 const ALL_BRANCHES_LABEL = "All branches";
+const SEARCH_FROM = 6;
 
 export interface BranchBusinessSwitcherProps {
-  /** Currently active business */
   business: IBusinessMembership;
-  /** All businesses the user has memberships in */
   businesses: IBusinessMembership[];
-  /** Branches of the active business */
+  /** The branches this person may switch between. */
   branches: IBranch[];
   /** Currently active branch id or SCOPE_ALL_VALUE */
   activeBranchId: string;
   onSelectBranch: (branchId: string) => void;
   onSelectBusiness: (businessId: string) => void;
-  /** Whether the user can view "All branches" aggregated */
+  /** Whether "All branches" is offered (owners and admins with more than one branch). */
   allowAll: boolean;
-  /** Whether the user's role is pinned to a single branch */
+  /** Pinned to one branch: nothing to switch. */
   isBranchBound?: boolean;
   onAddBranch?: () => void;
   onCreateBusiness?: () => void;
-  /** The plan's branch limit is reached; the add action opens the limit dialog instead. */
   branchLimitReached?: boolean;
   align?: "start" | "end" | "center";
   variant?: "header" | "sidebar";
   className?: string;
 }
 
-/**
- * Exact Branch & Business switcher modal/popover from the Shikaly UI reference (SRS §21.3 / Paylead kit).
- * Renders the `.store-btn` or `.ctx-btn` trigger and the tactile `.menu` card-pop dropdown with real-time search.
- */
+function Row({
+  selected,
+  onClick,
+  leading,
+  children,
+  trailing,
+}: {
+  selected?: boolean;
+  onClick: () => void;
+  leading: React.ReactNode;
+  children: React.ReactNode;
+  trailing?: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={selected ? "true" : undefined}
+      className={cn(
+        "flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-full py-1.5 pr-4 pl-2 text-left text-[0.9375rem] outline-none transition-[background-color,transform] duration-150 active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30",
+        selected ? "bg-(--lp-mint) font-semibold text-(--lp-mint-ink)" : "hover:bg-(--lp-surface)",
+      )}
+    >
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-(--lp-raise) text-sm font-semibold text-(--lp-ink)">{leading}</span>
+      <span className="min-w-0 flex-1 truncate">{children}</span>
+      {trailing}
+      {selected && <Check className="size-4 shrink-0" aria-hidden="true" />}
+    </button>
+  );
+}
+
 export function BranchBusinessSwitcher({
   business,
   businesses,
@@ -65,269 +86,178 @@ export function BranchBusinessSwitcher({
 
   const showingAll = allowAll && activeBranchId === SCOPE_ALL_VALUE;
   const activeBranch = branches.find((b) => b.id === activeBranchId);
-
-  // Exact reference logic: S.branch() === 'All branches' ? S.business() : S.branch()
-  const displayLabel = showingAll
-    ? business.name
-    : (activeBranch?.name ?? business.name);
+  const displayLabel = showingAll ? ALL_BRANCHES_LABEL : (activeBranch?.name ?? branches[0]?.name ?? business.name);
+  const canSwitchBranch = !isBranchBound && branches.length > 1;
+  const canSwitchBusiness = businesses.length > 1 || Boolean(onCreateBusiness);
+  const interactive = canSwitchBranch || canSwitchBusiness || Boolean(onAddBranch);
 
   const query = search.trim().toLowerCase();
+  const filteredBranches = useMemo(
+    () => (query ? branches.filter((b) => b.name.toLowerCase().includes(query) || b.region?.toLowerCase().includes(query)) : branches),
+    [branches, query],
+  );
+  const filteredBusinesses = useMemo(
+    () => (query ? businesses.filter((b) => b.name.toLowerCase().includes(query)) : businesses),
+    [businesses, query],
+  );
+  const showAllOption = allowAll && (!query || ALL_BRANCHES_LABEL.toLowerCase().includes(query));
+  const showSearch = branches.length + businesses.length >= SEARCH_FROM;
 
-  const filteredBranches = useMemo(() => {
-    if (!query) return branches;
-    return branches.filter(
-      (b) =>
-        b.name.toLowerCase().includes(query) ||
-        (b.region && b.region.toLowerCase().includes(query)) ||
-        (b.digital_address && b.digital_address.toLowerCase().includes(query)),
+  const trigger =
+    variant === "sidebar" ? (
+      <>
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-(--lp-ember) text-sm font-semibold text-(--lp-ember-ink)">
+          {initialsFromName(business.name || "Shikaly")}
+        </span>
+        <span className="min-w-0 flex-1 text-left">
+          <span className="block truncate text-[0.9375rem] font-semibold leading-tight">{business.name || "Shikaly"}</span>
+          <span className="block truncate text-sm text-(--lp-muted)">{displayLabel}</span>
+        </span>
+        {interactive && <ChevronsUpDown className="size-4 shrink-0 text-(--lp-muted)" aria-hidden="true" />}
+      </>
+    ) : (
+      <>
+        <Store className="size-4 shrink-0" aria-hidden="true" />
+        <span className="max-w-[7rem] truncate sm:max-w-[12rem] lg:max-w-[16rem]">{displayLabel}</span>
+        {interactive && <ChevronsUpDown className="size-3.5 shrink-0 text-(--lp-muted)" aria-hidden="true" />}
+      </>
     );
-  }, [branches, query]);
 
-  const filteredBusinesses = useMemo(() => {
-    if (!query) return businesses;
-    return businesses.filter(
-      (b) =>
-        b.name.toLowerCase().includes(query) ||
-        (b.business_code && b.business_code.toLowerCase().includes(query)) ||
-        (b.category && b.category.toLowerCase().includes(query)),
-    );
-  }, [businesses, query]);
+  const triggerClass =
+    variant === "sidebar"
+      ? "flex min-w-0 flex-1 items-center gap-3 rounded-[1rem] bg-(--lp-bg) p-2 text-(--lp-ink)"
+      : "inline-flex h-10 max-w-full min-w-0 items-center gap-2 rounded-full bg-(--lp-surface) px-4 text-[0.9375rem] font-medium text-(--lp-ink)";
 
-  const showAllBranchesOption =
-    allowAll && (!query || ALL_BRANCHES_LABEL.toLowerCase().includes(query));
+  if (!interactive) {
+    return <div className={cn(triggerClass, "cursor-default", className)}>{trigger}</div>;
+  }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      {variant === "sidebar" ? (
-        <PopoverTrigger
-          aria-label={`Store: ${business.name}. Change store or branch`}
-          className={cn(
-            "ctx-btn pressable flex min-w-0 flex-1 items-center gap-2.5 rounded-[0.75rem] border-0 bg-(--lp-bg) p-2 text-left transition-colors hover:bg-(--lp-raise) focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 data-[state=open]:bg-(--lp-raise) outline-none cursor-pointer",
-            className,
-          )}
-        >
-          <span className="ctx-av flex size-9 shrink-0 items-center justify-center rounded-[1rem] bg-(--lp-ember) font-display text-xs font-semibold text-(--lp-ember-ink)">
-            {initialsFromName(business.name || "Shikaly")}
-          </span>
-          <div className="min-w-0 flex-1 text-left">
-            <p className="truncate text-sm font-semibold leading-tight text-(--lp-ink)">
-              {business.name || "Shikaly Store"}
-            </p>
-            <p className="truncate text-[0.6875rem] text-(--lp-ink)">
-              {isBranchBound ? "🔒 " : ""}
-              {activeBranch?.name ??
-                (showingAll ? "All branches" : "Active store")}
-            </p>
-          </div>
-          <span className="text-xs text-(--lp-muted) pr-1" aria-hidden="true">
-            ⇅
-          </span>
-        </PopoverTrigger>
-      ) : (
-        <PopoverTrigger
-          aria-label={`Branch: ${displayLabel}. Change store or branch`}
-          className={cn(
-            "store-btn pressable inline-flex h-9 max-w-full min-w-0 items-center gap-1.5 sm:gap-2 rounded-[1rem] border border-transparent px-2 sm:px-3 font-body text-[0.85rem] font-semibold text-ink transition-colors hover:border-border hover:bg-bg-2 outline-none cursor-pointer",
-            className,
-          )}
-        >
-          <Store
-            className="size-4 shrink-0 text-ink"
-            aria-hidden="true"
-          />
-          <span className="truncate max-w-[85px] sm:max-w-[12rem] md:max-w-[14rem] lg:max-w-[18rem]">
-            {displayLabel}
-          </span>
-          <span className="text-xs text-ink-3 shrink-0" aria-hidden="true">
-            ⇅
-          </span>
-        </PopoverTrigger>
-      )}
+      <PopoverTrigger
+        aria-label={`${business.name}, ${displayLabel}. Change branch or business`}
+        className={cn(
+          triggerClass,
+          "cursor-pointer outline-none transition-[background-color,transform] duration-150 hover:bg-(--lp-raise) active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30",
+          className,
+        )}
+      >
+        {trigger}
+      </PopoverTrigger>
 
       <PopoverContent
         align={align}
         side="bottom"
         sideOffset={8}
-        className="menu w-[min(300px,calc(100vw-1.5rem))] rounded-[16px] border-0 bg-card p-1.5 font-body text-ink outline-none duration-150"
+        className="w-[min(22rem,calc(100vw-1.5rem))] rounded-[1.25rem] border-0 bg-(--lp-bg) p-2 text-(--lp-ink) shadow-[0_16px_40px_rgb(20_21_20/0.16)] outline-none"
       >
-        {/* Search businesses & branches (§21.3) */}
-        <div className="relative mb-1 flex items-center">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3"
-            aria-hidden="true"
-          />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search businesses…"
-            className="w-full rounded-full border-0 bg-card py-1.5 pl-9 pr-3 text-xs font-medium text-ink outline-none transition-all placeholder:text-ink-3 focus:border-border"
-          />
-        </div>
-
-        {/* Branch Context Section */}
-        {isBranchBound ? (
-          <div className="menu-note p-2 text-[0.8rem] text-ink-3">
-            You&apos;re assigned to{" "}
-            <b className="text-ink">
-              {activeBranch?.name ?? "your branch"}
-            </b>
-            . Ask a manager to move you.
+        {showSearch && (
+          <div className="relative mb-1">
+            <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-(--lp-muted)" aria-hidden="true" />
+            <input
+              type="text"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search"
+              aria-label="Search branches and businesses"
+              className="h-11 w-full rounded-full bg-(--lp-surface) pr-4 pl-10 text-[0.9375rem] outline-none placeholder:text-(--lp-muted) focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30"
+            />
           </div>
-        ) : (
-          <>
-            <div className="menu-h px-2.5 pt-2 pb-1 text-[0.62rem] font-semibold tracking-[0.08em] text-ink-3">
-              Branch
-            </div>
+        )}
 
-            <div className="flex max-h-48 flex-col gap-0.5 overflow-y-auto pr-0.5">
-              {showAllBranchesOption && (
-                <button
-                  type="button"
+        {canSwitchBranch ? (
+          <section aria-label="Branch">
+            <p className="px-3 pt-2 pb-1 text-sm text-(--lp-muted)">Branch</p>
+            <div className="flex max-h-56 flex-col gap-0.5 overflow-y-auto">
+              {showAllOption && (
+                <Row
+                  selected={showingAll}
+                  leading={<Store className="size-4" aria-hidden="true" />}
                   onClick={() => {
                     onSelectBranch(SCOPE_ALL_VALUE);
                     setOpen(false);
                   }}
-                  className={cn(
-                    "menu-i flex w-full items-center gap-2.5 rounded-[1rem] px-2.5 py-1.5 text-left text-[0.86rem] transition-colors hover:bg-bg-2",
-                    showingAll && "on font-semibold bg-bg-2/60",
-                  )}
                 >
-                  <span
-                    className="dot size-2 shrink-0 rounded-full"
-                    style={{
-                      background: showingAll
-                        ? "var(--accent, #f15a24)"
-                        : "var(--bg-3, #e6e2db)",
-                    }}
-                    aria-hidden="true"
-                  />
-                  <span>{ALL_BRANCHES_LABEL}</span>
-                </button>
+                  {ALL_BRANCHES_LABEL}
+                </Row>
               )}
+              {filteredBranches.map((branch) => (
+                <Row
+                  key={branch.id}
+                  selected={!showingAll && branch.id === activeBranchId}
+                  leading={initialsFromName(branch.name)}
+                  trailing={branch.is_main ? <span className={chipClass("neutral", "px-2.5 py-0.5 text-xs")}>Main</span> : undefined}
+                  onClick={() => {
+                    onSelectBranch(branch.id);
+                    setOpen(false);
+                  }}
+                >
+                  {branch.name}
+                </Row>
+              ))}
+            </div>
+          </section>
+        ) : (
+          <p className="px-3 py-2 text-[0.9375rem] text-(--lp-muted)">
+            {branches.length > 1 ? (
+              <>
+                You&apos;re working in <span className="font-semibold text-(--lp-ink)">{displayLabel}</span>. Ask a manager to move you.
+              </>
+            ) : (
+              <>
+                <span className="font-semibold text-(--lp-ink)">{displayLabel}</span> is your only branch.
+              </>
+            )}
+          </p>
+        )}
 
-              {filteredBranches.map((branch) => {
-                const isSelected = !showingAll && branch.id === activeBranchId;
-                return (
-                  <button
-                    key={branch.id}
-                    type="button"
-                    onClick={() => {
-                      onSelectBranch(branch.id);
-                      setOpen(false);
-                    }}
-                    className={cn(
-                      "menu-i flex w-full items-center gap-2.5 rounded-[1rem] px-2.5 py-1.5 text-left text-[0.86rem] transition-colors hover:bg-bg-2",
-                      isSelected && "on font-semibold bg-bg-2/60",
-                    )}
-                  >
-                    <span
-                      className="dot size-2 shrink-0 rounded-full"
-                      style={{
-                        background: isSelected
-                          ? "var(--accent, #f15a24)"
-                          : "var(--bg-3, #e6e2db)",
-                      }}
-                      aria-hidden="true"
-                    />
-                    <span className="truncate flex-1">{branch.name}</span>
-                    {branch.is_main && (
-                      <span className={chipClass("neutral", "ml-auto rounded-full bg-bg-2 px-2 py-0.5 text-[0.68rem] text-ink-2")}>
-                        Main
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+        {onAddBranch && (
+          <button
+            type="button"
+            onClick={() => {
+              onAddBranch();
+              setOpen(false);
+            }}
+            className="mt-1 flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-full px-4 text-left text-[0.9375rem] text-(--lp-muted) outline-none transition-colors hover:bg-(--lp-surface) hover:text-(--lp-ink) focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30"
+          >
+            <Plus className="size-4" aria-hidden="true" />
+            Add branch{branchLimitReached ? " · plan limit reached" : ""}
+          </button>
+        )}
 
-              {onAddBranch && (
+        {canSwitchBusiness && (
+          <section aria-label="Business" className="mt-2 border-t-0 pt-1">
+            <p className="px-3 pt-2 pb-1 text-sm text-(--lp-muted)">Business</p>
+            <div className="flex max-h-44 flex-col gap-0.5 overflow-y-auto">
+              {filteredBusinesses.map((b) => (
+                <Row
+                  key={b.id}
+                  selected={b.id === business.id}
+                  leading={initialsFromName(b.name)}
+                  onClick={() => {
+                    onSelectBusiness(b.id);
+                    setOpen(false);
+                  }}
+                >
+                  {b.name}
+                </Row>
+              ))}
+              {onCreateBusiness && (
                 <button
                   type="button"
                   onClick={() => {
-                    onAddBranch();
+                    onCreateBusiness();
                     setOpen(false);
                   }}
-                  className="menu-i muted flex w-full items-center gap-2.5 rounded-[1rem] px-2.5 py-1.5 text-left text-[0.86rem] text-ink-3 transition-colors hover:bg-bg-2"
+                  className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-full px-4 text-left text-[0.9375rem] text-(--lp-muted) outline-none transition-colors hover:bg-(--lp-surface) hover:text-(--lp-ink) focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30"
                 >
-                  ＋ Add branch
-                  {branchLimitReached ? " · plan limit reached" : ""}
+                  <Plus className="size-4" aria-hidden="true" />
+                  Create new business
                 </button>
               )}
             </div>
-          </>
+          </section>
         )}
-
-        {/* Separator */}
-        <div className="menu-sep my-1.5 h-px bg-bg-3" />
-
-        {/* Business Context Section */}
-        <div className="menu-h px-2.5 pt-1 pb-1 text-[0.62rem] font-semibold tracking-[0.08em] text-ink-3">
-          Business
-        </div>
-
-        <div className="flex max-h-44 flex-col gap-0.5 overflow-y-auto pr-0.5">
-          {filteredBusinesses.map((b) => {
-            const isCurrent = b.id === business.id;
-            return (
-              <button
-                key={b.id}
-                type="button"
-                onClick={() => {
-                  onSelectBusiness(b.id);
-                  setOpen(false);
-                }}
-                className={cn(
-                  "menu-i flex w-full items-center gap-2.5 rounded-[1rem] px-2.5 py-1.5 text-left text-[0.86rem] transition-colors hover:bg-bg-2",
-                  isCurrent && "on font-semibold bg-bg-2/60",
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  className="mini-av flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-(--lp-ink) text-[0.6rem] font-semibold text-(--lp-ink)"
-                >
-                  {initialsFromName(b.name)}
-                </span>
-                <span className="truncate flex-1">{b.name}</span>
-                {isCurrent && (
-                  <span className="ml-auto font-semibold text-(--lp-ink)">✓</span>
-                )}
-              </button>
-            );
-          })}
-
-          {onCreateBusiness ? (
-            <button
-              type="button"
-              onClick={() => {
-                onCreateBusiness();
-                setOpen(false);
-              }}
-              className="menu-i muted flex w-full items-center gap-2.5 rounded-[1rem] px-2.5 py-1.5 text-left text-[0.86rem] text-ink-3 transition-colors hover:bg-bg-2"
-            >
-              <span
-                aria-hidden="true"
-                className="mini-av flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-bg-2 text-[0.7rem] font-semibold text-ink"
-              >
-                ＋
-              </span>
-              <span>Create new business</span>
-            </button>
-          ) : (
-            <Link
-              href={ROUTES.PORTAL}
-              onClick={() => setOpen(false)}
-              className="menu-i muted flex w-full items-center gap-2.5 rounded-[1rem] px-2.5 py-1.5 text-left text-[0.86rem] text-ink-3 transition-colors hover:bg-bg-2"
-            >
-              <span
-                aria-hidden="true"
-                className="mini-av flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-bg-2 text-[0.7rem] font-semibold text-ink"
-              >
-                ＋
-              </span>
-              <span>Create new business</span>
-            </Link>
-          )}
-        </div>
       </PopoverContent>
     </Popover>
   );
