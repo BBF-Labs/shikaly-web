@@ -5,8 +5,7 @@ import { Suspense, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import {
-  AuthBrandPanel,
-  AuthSplitLayout,
+  AuthChapter,
   MfaForm,
   NoticeBanner,
   StepList,
@@ -153,42 +152,11 @@ function MfaContent() {
   };
 
   return (
-    <AuthSplitLayout
-      panel={
-        isSignUp ? (
-          <AuthBrandPanel
-            tone="forest"
-            scene="verify"
-            eyebrow="Confirm it's you"
-            title={
-              <>
-                Let&apos;s make sure <br className="hidden lg:block" />
-                it&apos;s really you.
-              </>
-            }
-          >
-            <StepList steps={[...ONBOARDING.STEPS]} current={1} />
-          </AuthBrandPanel>
-        ) : (
-          <AuthBrandPanel
-            tone="mint"
-            scene="verify"
-            eyebrow="One more quick check"
-            title={
-              <>
-                Protecting your <br className="hidden lg:block" />
-                business and <br className="hidden lg:block" />
-                every transaction.
-              </>
-            }
-          >
-            <p className="max-w-lg text-[17px] leading-relaxed text-(--lp-mint-ink)/85 lg:text-lg">
-              Kept safe with fingerprint sign-in, extra codes, and a list of every device you&apos;re
-              signed in on.
-            </p>
-          </AuthBrandPanel>
-        )
-      }
+    <AuthChapter
+      tone={isSignUp ? "green" : "mint"}
+      title={isSignUp ? "Let's make sure it's really you." : "Protecting your business and every transaction."}
+      aside={isSignUp ? <StepList steps={[...ONBOARDING.STEPS]} current={1} /> : undefined}
+      intro={isSignUp ? undefined : "Kept safe with fingerprint sign-in, extra codes, and a list of every device you're signed in on."}
     >
       <div className="flex w-full flex-col gap-5 my-auto">
         <MfaForm
@@ -217,7 +185,7 @@ function MfaContent() {
           Too many wrong tries will pause sign-in on this account for a while.
         </NoticeBanner>
       </div>
-    </AuthSplitLayout>
+    </AuthChapter>
   );
 }
 

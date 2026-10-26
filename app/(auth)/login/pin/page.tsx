@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 
 import {
   AuthCard,
-  AuthCenteredLayout,
+  AuthChapter,
   AuthHeading,
   NoticeBanner,
   PillButton,
@@ -49,7 +49,7 @@ const EASE = [0.23, 1, 0.32, 1] as const;
 const CLEAR_KEY = "clear";
 const DIGIT_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
 const KEY_BASE =
-  "flex h-16 items-center justify-center rounded-full text-[24px] font-semibold outline-none transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-(--lp-ink) disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100";
+  "flex h-14 items-center justify-center rounded-full text-[22px] font-semibold outline-none transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-(--lp-ink) disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100";
 const TEXT_BUTTON =
   "rounded-sm font-semibold text-(--lp-ink) underline decoration-2 underline-offset-4 outline-none hover:text-(--lp-letter-ember) focus-visible:ring-2 focus-visible:ring-(--lp-ink)";
 
@@ -195,7 +195,7 @@ function PinStep({
   return (
     <>
       <AuthHeading align="center" title="Enter your PIN" description={description} descriptionClassName="max-w-md" />
-      <section aria-label="PIN entry" className="mx-auto flex w-full max-w-[22rem] flex-col gap-5">
+      <section aria-label="PIN entry" className="mx-auto flex w-full max-w-[20rem] flex-col gap-3">
         <div
           key={shakeSignal}
           aria-hidden="true"
@@ -236,7 +236,7 @@ function PinStep({
           ) : null}
         </div>
 
-        <div role="group" aria-label="PIN keypad" className="grid grid-cols-3 gap-3">
+        <div role="group" aria-label="PIN keypad" className="grid grid-cols-3 gap-2.5">
           {DIGIT_KEYS.map((digit) => (
             <button
               key={digit}
@@ -545,7 +545,6 @@ export default function CashierPinPage() {
           <>
             {emailLink}
             {switchTillLink}
-            {pairLink}
           </>
         }
       />
@@ -577,5 +576,16 @@ export default function CashierPinPage() {
     );
   }
 
-  return <AuthCenteredLayout>{content}</AuthCenteredLayout>;
+  const title = !target
+    ? "This till isn't paired."
+    : selectedStaff
+      ? `Hi, ${selectedStaff.display_name.split(" ")[0]}.`
+      : `${target.terminalName} is locked.`;
+  const intro = target ? `${target.businessName} · ${target.branchName}` : "PIN sign-in only works on a paired till.";
+
+  return (
+    <AuthChapter tone="green" title={title} intro={intro}>
+      {content}
+    </AuthChapter>
+  );
 }

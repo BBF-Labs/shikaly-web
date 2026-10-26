@@ -1,5 +1,6 @@
 "use client";
 
+import { useTheme } from "next-themes";
 import { useEffect, useState, type ReactNode } from "react";
 
 import "@/components/landing/home/landing.css";
@@ -20,17 +21,31 @@ function readMode(): Mode {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function AuthShell({ children }: { children: ReactNode }) {
+export function AuthShell({ children, variant = "auth" }: { children: ReactNode; variant?: "auth" | "app" }) {
+  const { resolvedTheme } = useTheme();
   const [mode, setMode] = useState<Mode>("light");
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => setMode(readMode()));
+    const frame = requestAnimationFrame(() =>
+      setMode(resolvedTheme === "dark" || resolvedTheme === "light" ? resolvedTheme : readMode()),
+    );
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [resolvedTheme]);
+
+  useEffect(() => {
+    if (variant !== "app") return;
+    const classes = ["lp", "lp-app", ...(mode === "dark" ? ["dark"] : [])];
+    document.body.classList.add(...classes);
+    document.body.dataset.theme = mode;
+    return () => {
+      document.body.classList.remove("lp", "lp-app", "dark");
+      delete document.body.dataset.theme;
+    };
+  }, [variant, mode]);
 
   return (
     <div
-      className={cn("lp lp-auth min-h-dvh", mode === "dark" && "dark")}
+      className={cn("lp min-h-dvh", variant === "app" ? "lp-app" : "lp-auth", mode === "dark" && "dark")}
       data-theme={mode}
       style={{ colorScheme: mode }}
     >
