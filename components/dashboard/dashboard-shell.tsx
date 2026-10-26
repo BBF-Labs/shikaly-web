@@ -50,7 +50,8 @@ import type { IAuthority, INotificationItem, TMembershipRole } from "@/interface
 import {
   can,
   DRAWER_SHIFTS_CAPABILITY,
-  isBusinessAdmin,
+  canManageSettings,
+  canManageStaff,
   PUBLIC_INFO,
   ROUTES,
 } from "@/lib";
@@ -76,7 +77,6 @@ interface NavItem {
   icon: LucideIcon;
   /** Only built pages get one; the rest are announced as coming soon. */
   href?: string;
-  allowedRoles?: TMembershipRole[];
   requiredPermission?: string;
   /** Hidden unless the business type has this capability (`reference/business-types`). */
   requiresCapability?: string;
@@ -104,48 +104,24 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         icon: Boxes,
         href: ROUTES.INVENTORY,
         requiredPermission: "inventory.view",
-        allowedRoles: [
-          "owner",
-          "business_administrator",
-          "manager",
-          "stock_clerk",
-        ],
       },
       {
         label: "Stock Locations",
         icon: MapPin,
         href: ROUTES.INVENTORY_LOCATIONS,
         requiredPermission: "inventory.view",
-        allowedRoles: [
-          "owner",
-          "business_administrator",
-          "manager",
-          "stock_clerk",
-        ],
       },
       {
         label: "Stock Transfers",
         icon: ArrowLeftRight,
         href: ROUTES.INVENTORY_TRANSFERS,
         requiredPermission: "inventory.transfer",
-        allowedRoles: [
-          "owner",
-          "business_administrator",
-          "manager",
-          "stock_clerk",
-        ],
       },
       {
         label: "Barcode Labels",
         icon: Tag,
         href: ROUTES.LABELS,
         requiredPermission: "inventory.view",
-        allowedRoles: [
-          "owner",
-          "business_administrator",
-          "manager",
-          "stock_clerk",
-        ],
       },
     ],
   },
@@ -157,28 +133,24 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         icon: Users,
         href: ROUTES.STAFF,
         requiredPermission: "staff.view",
-        allowedRoles: ["owner", "business_administrator", "manager"],
       },
       {
         label: "Roles",
         icon: Shield,
         href: ROUTES.ROLES,
         requiredPermission: "roles.view",
-        allowedRoles: ["owner", "business_administrator"],
       },
       {
         label: "Permissions",
         icon: ShieldCheck,
         href: ROUTES.PERMISSIONS,
         requiredPermission: "roles.manage",
-        allowedRoles: ["owner", "business_administrator"],
       },
       {
         label: "Shifts & Rotation",
         icon: Calendar,
         href: ROUTES.SHIFTS,
         requiredPermission: "pos.shifts.view",
-        allowedRoles: ["owner", "business_administrator", "manager"],
         requiresCapability: DRAWER_SHIFTS_CAPABILITY,
       },
       {
@@ -186,7 +158,6 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         icon: CheckSquare,
         href: ROUTES.APPROVALS,
         requiredPermission: "approvals.view",
-        allowedRoles: ["owner", "business_administrator", "manager"],
       },
     ],
   },
@@ -198,56 +169,48 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         icon: Wallet,
         href: ROUTES.PAYOUTS,
         requiredPermission: "compliance.manage",
-        allowedRoles: ["owner", "business_administrator"],
       },
       {
         label: "Compliance",
         icon: ShieldCheck,
         href: ROUTES.COMPLIANCE,
         requiredPermission: "compliance.view",
-        allowedRoles: ["owner", "business_administrator"],
       },
       {
         label: "Reports",
         icon: BarChart3,
         href: ROUTES.REPORTS,
         requiredPermission: "reports.view",
-        allowedRoles: ["owner", "business_administrator", "manager"],
       },
       {
         label: "Customer feedback",
         icon: MessageSquareHeart,
         href: ROUTES.FEEDBACK,
         requiredPermission: "reports.view",
-        allowedRoles: ["owner", "business_administrator", "manager", "cashier"],
       },
       {
         label: "General Ledger",
         icon: BookOpen,
         href: ROUTES.LEDGER,
         requiredPermission: "ledger.view",
-        allowedRoles: ["owner", "business_administrator"],
       },
       {
         label: "Documents & Invoices",
         icon: FileText,
         href: ROUTES.DOCUMENTS,
         requiredPermission: "documents.view",
-        allowedRoles: ["owner", "business_administrator", "manager", "cashier"],
       },
       {
         label: "Devices & Printers",
         icon: Printer,
         href: ROUTES.DEVICES,
         requiredPermission: "sync.devices.manage",
-        allowedRoles: ["owner", "business_administrator", "manager"],
       },
       {
         label: "Settings",
         icon: Settings,
         href: ROUTES.SETTINGS,
         requiredPermission: "settings.view",
-        allowedRoles: ["owner", "business_administrator"],
       },
     ],
   },
@@ -366,7 +329,6 @@ export function DashboardShell({
       >
         <SidebarPanel
           pathname={pathname}
-          currentRole={role}
           authorities={authorities}
           businessName={businessName}
           sidebarBranchControl={sidebarBranchControl}
@@ -412,7 +374,6 @@ export function DashboardShell({
                 <SheetTitle className="sr-only">Menu</SheetTitle>
                 <SidebarPanel
                   pathname={pathname}
-                  currentRole={role}
                   authorities={authorities}
                   businessName={businessName}
                   sidebarBranchControl={sidebarBranchControl}
@@ -505,7 +466,6 @@ export function DashboardShell({
 
 function SidebarPanel({
   pathname,
-  currentRole,
   authorities,
   businessName,
   sidebarBranchControl,
@@ -520,7 +480,6 @@ function SidebarPanel({
   closeButton,
 }: {
   pathname: string;
-  currentRole: TMembershipRole;
   authorities?: IAuthority[];
   businessName?: string;
   sidebarBranchControl?: React.ReactNode;
@@ -541,22 +500,9 @@ function SidebarPanel({
 
   const { has } = useBusinessCapabilities();
   const isVisible = (item: NavItem) => {
-    if (item.requiresCapability && !has(item.requiresCapability)) {
-      return false;
-    }
-    if (authorities && authorities.length > 0) {
-      if (can(authorities, "*") || isBusinessAdmin(authorities)) {
-        return true;
-      }
-      if (item.requiredPermission) {
-        return can(authorities, item.requiredPermission);
-      }
-      if (item.allowedRoles) {
-        return item.allowedRoles.includes(currentRole);
-      }
-      return true;
-    }
-    return !item.allowedRoles || item.allowedRoles.includes(currentRole);
+    if (item.requiresCapability && !has(item.requiresCapability)) return false;
+    if (!item.requiredPermission) return true;
+    return can(authorities, item.requiredPermission);
   };
 
   const visibleGroups = NAV_GROUPS.map((group) => ({
@@ -810,7 +756,7 @@ function SidebarPanel({
         ) : (
           <>
             {/* Do more with Enterprise upsell nudge for owners & admins */}
-            {["owner", "business_administrator"].includes(currentRole) && (
+            {canManageSettings(authorities) && (
               <Link
                 href={`${ROUTES.SETTINGS}#plans`}
                 onClick={onNavigate}
@@ -830,7 +776,7 @@ function SidebarPanel({
               seed={userSeed}
               roleLabel={roleLabel}
               contact={userContact}
-              currentRole={currentRole}
+              canManageStaff={canManageStaff(authorities)}
               onSignOut={onSignOut}
               onNavigate={onNavigate}
             />

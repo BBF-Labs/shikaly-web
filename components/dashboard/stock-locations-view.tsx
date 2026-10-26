@@ -43,12 +43,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { can, isBusinessAdmin, ROUTES, type IPlanLimitGuard } from "@/lib";
+import { canAdjustStock, canManageSettings, ROUTES, type IPlanLimitGuard } from "@/lib";
 
 import { PlanLimitNote } from "./plan-limit-note";
 
 export interface StockLocationsViewProps {
-  role?: TMembershipRole;
   authorities?: IAuthority[];
   locations?: IStockLocation[];
   isLoading?: boolean;
@@ -61,7 +60,6 @@ export interface StockLocationsViewProps {
 }
 
 export function StockLocationsView({
-  role = "owner",
   authorities,
   locations = [],
   isLoading = false,
@@ -72,9 +70,7 @@ export function StockLocationsView({
   onCreateLocation,
   onArchiveLocation,
 }: StockLocationsViewProps) {
-  const isOwnerLike = authorities
-    ? isBusinessAdmin(authorities) || can(authorities, "inventory.adjust") || can(authorities, "settings.manage")
-    : role === "owner" || role === "business_administrator" || role === "manager";
+  const isOwnerLike = canAdjustStock(authorities) || canManageSettings(authorities);
   const isGhana = (countryCode?.toUpperCase() === "GH") || !!digitalAddressPattern;
 
   const [searchQuery, setSearchQuery] = useState("");

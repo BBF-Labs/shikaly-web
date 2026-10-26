@@ -51,10 +51,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { can, isBusinessAdmin, ROUTES } from "@/lib";
+import { canTransferStock, ROUTES } from "@/lib";
 
 export interface StockTransfersViewProps {
-  role?: TMembershipRole;
   authorities?: IAuthority[];
   transfers?: IStockTransfer[];
   locations?: IStockLocation[];
@@ -106,7 +105,6 @@ function formatLocationKind(kind?: string): string {
 }
 
 export function StockTransfersView({
-  role = "owner",
   authorities,
   transfers = [],
   locations = [],
@@ -128,9 +126,7 @@ export function StockTransfersView({
   statusFilter: controlledStatus,
   onStatusFilterChange,
 }: StockTransfersViewProps) {
-  const isOwnerLike = authorities
-    ? isBusinessAdmin(authorities) || can(authorities, "inventory.transfer")
-    : role === "owner" || role === "business_administrator" || role === "manager";
+  const isOwnerLike = canTransferStock(authorities);
 
   const [internalSearchQuery, setInternalSearchQuery] = useState("");
   const [internalStatusFilter, setInternalStatusFilter] = useState<string>("all");

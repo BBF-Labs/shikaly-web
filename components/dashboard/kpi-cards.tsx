@@ -2,7 +2,7 @@ import { Clock, ShieldAlert } from "lucide-react";
 
 import { KpiCard } from "@/components/ui/kpi-card";
 import type { IAuthority, TMembershipRole } from "@/interface";
-import { isBusinessAdmin } from "@/lib";
+import { canManagePayouts } from "@/lib";
 import { cn } from "@/lib/utils";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
@@ -13,7 +13,6 @@ export interface KpiCardsProps {
   transactionsChangePct: number;
   averageBasketMinor: number;
   basketChangePct: number;
-  role: TMembershipRole;
   authorities?: IAuthority[];
   nextPayoutMinor?: number;
   nextPayoutDate?: string;
@@ -29,7 +28,6 @@ export function KpiCards({
   transactionsChangePct,
   averageBasketMinor,
   basketChangePct,
-  role,
   authorities,
   nextPayoutMinor = 0,
   nextPayoutDate,
@@ -38,10 +36,7 @@ export function KpiCards({
   className,
 }: KpiCardsProps) {
   const { format: formatPrice } = useBusinessCurrency();
-  const isOwner =
-    authorities && authorities.length > 0
-      ? isBusinessAdmin(authorities)
-      : (role === "owner" || role === "business_administrator");
+  const isOwner = canManagePayouts(authorities);
 
   return (
     <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4", className)}>

@@ -10,7 +10,6 @@ import {
   DropdownMenuLinkItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { TMembershipRole } from "@/interface";
 import { ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +21,7 @@ export interface SidebarAccountProps {
   roleLabel: string;
   contact?: string | null;
   seed?: string;
-  currentRole: TMembershipRole;
+  canManageStaff: boolean;
   onSignOut: () => void;
   onNavigate?: () => void;
   className?: string;
@@ -36,12 +35,11 @@ export function SidebarAccount({
   roleLabel,
   contact,
   seed,
-  currentRole,
+  canManageStaff,
   onSignOut,
   onNavigate,
   className,
 }: SidebarAccountProps) {
-  const canManageStaff = ["owner", "business_administrator", "manager"].includes(currentRole);
 
   return (
     <div className={cn("relative w-full", className)}>

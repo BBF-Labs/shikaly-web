@@ -1,6 +1,6 @@
 import { Inbox } from "lucide-react";
 import type { IAuthority, TMembershipRole } from "@/interface";
-import { can, isBusinessAdmin } from "@/lib";
+import { canManagePrices } from "@/lib";
 import { cn } from "@/lib/utils";
 
 export interface IActivityItem {
@@ -13,7 +13,6 @@ export interface IActivityItem {
 }
 
 export interface ActivityFeedCardProps {
-  role?: TMembershipRole;
   authorities?: IAuthority[];
   items?: IActivityItem[];
   isLoading?: boolean;
@@ -22,7 +21,6 @@ export interface ActivityFeedCardProps {
 }
 
 export function ActivityFeedCard({
-  role = "owner",
   authorities,
   items = [],
   isLoading = false,
@@ -30,12 +28,7 @@ export function ActivityFeedCard({
   className,
 }: ActivityFeedCardProps) {
   // If user does not have permission to manage catalog prices or admin, filter out price changes (confidential)
-  const canSeePricing =
-    authorities && authorities.length > 0
-      ? can(authorities, "catalog.prices.manage") ||
-        can(authorities, "*") ||
-        isBusinessAdmin(authorities)
-      : (role === "owner" || role === "business_administrator");
+  const canSeePricing = canManagePrices(authorities);
 
   const feed = canSeePricing ? items : items.filter((x) => x.type !== "price");
 

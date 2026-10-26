@@ -1,3 +1,14 @@
+export const CAPABILITIES = {
+  DRAWER_SHIFTS: "drawer_shifts",
+  BATCH_EXPIRY: "batch_expiry",
+  EXPIRY_BLOCK: "expiry_block",
+  PRESCRIPTION_CLASSES: "prescription_classes",
+  VARIANTS: "variants",
+  SERIAL_NUMBERS: "serial_numbers",
+  WEIGHT_UNITS: "weight_units",
+  FAST_CASH: "fast_cash",
+} as const;
+
 export const CAPABILITY_LABELS: Record<string, string> = {
   batch_expiry: "Batch and expiry tracking",
   expiry_block: "Expired items need a manager override",

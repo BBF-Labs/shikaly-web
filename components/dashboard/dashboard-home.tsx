@@ -24,7 +24,8 @@ import {
   classifyDayRange,
   FADE_UP,
   formatDayISO,
-  isBusinessAdmin,
+  canManagePayouts,
+  isTillOnly,
   STAGGER_CONTAINER,
 } from "@/lib";
 import { cn } from "@/lib/utils";
@@ -53,7 +54,6 @@ export interface DashboardHomeProps {
   businessName: string;
   /** "All branches" or the branch in view. */
   scopeLabel: string;
-  role?: TMembershipRole;
   authorities?: IAuthority[];
   today: ITodaySummary;
   dateRange: DateRangeValue;
@@ -183,7 +183,6 @@ export function DashboardHome({
   greeting,
   businessName,
   scopeLabel,
-  role = "owner",
   authorities,
   today,
   dateRange,
@@ -231,19 +230,9 @@ export function DashboardHome({
     return <DashboardHomeSkeleton />;
   }
 
-  const canBackOffice =
-    authorities && authorities.length > 0
-      ? canAccessBackOffice(authorities)
-      : role !== "cashier";
-  const isCashier = !canBackOffice;
-  const isManager =
-    authorities && authorities.length > 0
-      ? !isBusinessAdmin(authorities)
-      : role === "manager";
-  const isOwner =
-    authorities && authorities.length > 0
-      ? isBusinessAdmin(authorities)
-      : (role === "owner" || role === "business_administrator");
+  const isCashier = isTillOnly(authorities);
+  const isOwner = canManagePayouts(authorities);
+  const isManager = !isOwner;
 
   // Cashier role: shift-focused view
   if (isCashier) {
@@ -482,7 +471,6 @@ export function DashboardHome({
               transactionsChangePct={0}
               averageBasketMinor={averageBasketMinor}
               basketChangePct={0}
-              role={role}
               authorities={authorities}
             />
           </motion.div>
@@ -512,8 +500,7 @@ export function DashboardHome({
             <div className="flex flex-col gap-6">
               <SyncOfflineCard {...sync} />
               <ActivityFeedCard
-                role={role}
-                authorities={authorities}
+                  authorities={authorities}
                 items={activityItems}
                 isLoading={activityLoading}
                 isError={activityError}

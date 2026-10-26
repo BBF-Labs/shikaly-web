@@ -8,6 +8,7 @@ export * from "./local-storage";
 export * from "./auth-store";
 export * from "./scope-store";
 export * from "./authorization";
+export * from "./access";
 export * from "./unwrap-array";
 export * from "./daily-sales";
 export * from "./dates";

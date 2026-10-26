@@ -224,7 +224,6 @@ export default function InventoryPage() {
 
   return (
     <InventoryView
-      role={role}
       authorities={profile.data?.authorities}
       businessType={membership?.category}
       categories={categoriesQuery.data}

@@ -35,7 +35,8 @@ import {
   canAccessBackOffice,
   getChecklistTaskRoute,
   humanizeAuditKey,
-  isBusinessAdmin,
+  canManagePayouts,
+  canSetUpBusiness,
   latestSyncTime,
   ROUTES,
   SCOPE_ALL_VALUE,
@@ -48,11 +49,6 @@ import {
 } from "@/lib";
 import type { DateRangeValue } from "@/components/ui/date-picker";
 import { formatDate, formatDateTime } from "@/lib/utils";
-
-/** Roles that see the Card & MoMo payouts card (they're the ones who can verify the business). */
-const PAYOUT_ROLES: TMembershipRole[] = ["owner", "business_administrator"];
-/** Branch-bound staff sell and count stock; setting the business up isn't theirs to do. */
-const SETUP_ROLES: TMembershipRole[] = ["owner", "business_administrator", "manager"];
 
 /** The task that opens payout verification. */
 const PAYOUTS_TASK_ID = "turn_on_payouts";
@@ -484,7 +480,6 @@ function DashboardPageContent() {
       dateLabel={formatDate(now.toISOString())}
       businessName={membership?.name ?? "Your shop"}
       scopeLabel={scopeLabel}
-      role={membership?.role ?? "owner"}
       authorities={profile.data?.authorities}
       today={todaySummary}
       trend={trendPoints}
@@ -499,18 +494,8 @@ function DashboardPageContent() {
       activityLoading={auditLogsQuery.isLoading}
       activityError={auditLogsQuery.isError}
       tasks={tasks}
-      showSetup={
-        profile.data?.authorities && profile.data.authorities.length > 0
-          ? canAccessBackOffice(profile.data.authorities)
-          : (!!membership && SETUP_ROLES.includes(membership.role))
-      }
-      showPayouts={
-        profile.data?.authorities && profile.data.authorities.length > 0
-          ? isBusinessAdmin(profile.data.authorities) ||
-            can(profile.data.authorities, "compliance.manage") ||
-            can(profile.data.authorities, "*")
-          : (!!membership && PAYOUT_ROLES.includes(membership.role))
-      }
+      showSetup={canSetUpBusiness(profile.data?.authorities)}
+      showPayouts={canManagePayouts(profile.data?.authorities)}
       isFresh={isFresh}
       onToggleViewMode={handleToggleViewMode}
       onToggleTaskDone={handleToggleTaskDone}

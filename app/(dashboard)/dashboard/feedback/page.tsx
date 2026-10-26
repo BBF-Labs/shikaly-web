@@ -1,19 +1,19 @@
 "use client";
 
+import { useAccess } from "@/hooks/use-access";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { FeedbackView } from "@/components/dashboard";
 import { useFeedbackReportQuery, useFeedbackSettingsQuery, useUpdateFeedbackSettingsMutation } from "@/hooks/use-feedback";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
-import { daysAgoISO, describeRequestError, formatDayISO, useScopeStore } from "@/lib";
+import { daysAgoISO, describeRequestError, formatDayISO, useScopeStore, canManageSettings } from "@/lib";
 
 export default function FeedbackPage() {
   const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
-  const businesses = useBusinessesQuery();
-  const role = businesses.data?.find((candidate) => candidate.id === businessId)?.role;
-  const canEdit = role === "owner" || role === "manager" || role === "business_administrator";
+  const { authorities } = useAccess();
+  const canEdit = canManageSettings(authorities);
   const [days, setDays] = useState<7 | 30 | 90>(30);
   const params = useMemo(
     () => ({ from: daysAgoISO(days), to: formatDayISO(new Date()), ...(branchId && branchId !== "all" ? { branch_id: branchId } : {}) }),

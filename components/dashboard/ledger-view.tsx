@@ -74,14 +74,13 @@ import {
   currencyExponent,
   formatDayISO,
   formatMoney,
-  isBusinessAdmin,
+  canPostLedger,
   majorToMinor,
   minorToMajor,
 } from "@/lib";
 import { formatReferenceCode } from "@/lib/utils";
 
 export interface LedgerViewProps {
-  role?: TMembershipRole;
   authorities?: IAuthority[];
   accounts?: ILedgerAccount[];
   trialBalance?: ITrialBalance;
@@ -148,7 +147,6 @@ function formatSourceType(sourceType: string): string {
 const NO_CURRENCIES: ICurrency[] = [];
 
 export function LedgerView({
-  role = "owner",
   authorities,
   accounts = [],
   trialBalance,
@@ -165,9 +163,7 @@ export function LedgerView({
   onClosePeriod,
   onExportCsv,
 }: LedgerViewProps) {
-  const isOwnerLike = authorities
-    ? isBusinessAdmin(authorities) || can(authorities, "ledger.post")
-    : role === "owner" || role === "business_administrator";
+  const isOwnerLike = canPostLedger(authorities);
 
   const [activeTab, setActiveTab] = useState<TLedgerTab>("accounts");
 

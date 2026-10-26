@@ -43,6 +43,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DataTable, type ColumnDef } from "@/components/ui/data-table";
+import type { IAuthority } from "@/interface";
 import type {
   IDocument,
   IDocumentSnapshot,
@@ -52,12 +53,12 @@ import type {
   TDocumentKind,
   TMembershipRole,
 } from "@/interface";
-import { downloadReceiptBlob, formatMoney, majorToMinor } from "@/lib";
+import { canGenerateDocuments, downloadReceiptBlob, formatMoney, majorToMinor } from "@/lib";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 
 export interface DocumentsViewProps {
-  role?: TMembershipRole;
+  authorities?: IAuthority[];
   documents?: IDocument[];
   summary?: IDocumentSummary;
   isLoading?: boolean;
@@ -103,7 +104,7 @@ function formatDocumentKind(kind: string): string {
 }
 
 export function DocumentsView({
-  role = "owner",
+  authorities,
   documents = [],
   summary,
   isLoading = false,
@@ -122,7 +123,7 @@ export function DocumentsView({
   onKindFilterChange,
 }: DocumentsViewProps) {
   const { currency, exponent, format: formatPrice } = useBusinessCurrency();
-  const isOwnerLike = role === "owner" || role === "business_administrator" || role === "manager";
+  const isOwnerLike = canGenerateDocuments(authorities);
 
   const [internalSearchQuery, setInternalSearchQuery] = useState("");
   const [internalKindFilter, setInternalKindFilter] = useState("all");

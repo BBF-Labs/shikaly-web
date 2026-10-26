@@ -1,5 +1,6 @@
 "use client";
 
+import { useAccess } from "@/hooks/use-access";
 import { usePushAlerts } from "@/hooks/use-push-alerts";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -38,6 +39,7 @@ import {
   describeRequestError,
   formatDayISO,
   summarizeSmsUsage,
+  canManagePayouts,
   useScopeStore,
 } from "@/lib";
 
@@ -46,9 +48,8 @@ export default function SettingsPage() {
   const businesses = useBusinessesQuery();
   const profile = useProfileQuery();
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
-  const role = membership?.role ?? "owner";
-
-  const canEditPayments = ["owner", "business_administrator"].includes(role);
+  const { authorities: accessList } = useAccess();
+  const canEditPayments = canManagePayouts(accessList);
   const paymentOptions = usePaymentOptionsQuery(!!businessId);
   const updatePaymentOptions = useUpdatePaymentOptionsMutation();
   const settingsQuery = useBusinessSettingsQuery(businessId || undefined);
@@ -176,7 +177,6 @@ export default function SettingsPage() {
           onSave={(body) => updatePaymentOptions.mutate(body, { onSuccess: () => toast.success("Payment options saved") })}
         />
       }
-      role={role}
       authorities={profile.data?.authorities}
       initialTab={initialTab}
       business={membership}

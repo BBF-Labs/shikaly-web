@@ -10,6 +10,7 @@ import {
   useGenerateDocumentMutation,
   useSendDocumentMutation,
 } from "@/hooks/use-documents";
+import { useProfileQuery } from "@/hooks/use-profile";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { IGenerateDocumentRequest } from "@/interface";
 import { describeRequestError, downloadReceiptBlob, useScopeStore } from "@/lib";
@@ -18,8 +19,7 @@ export default function DocumentsPage() {
   const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
   const businesses = useBusinessesQuery();
-  const membership = businesses.data?.find((candidate) => candidate.id === businessId);
-  const role = membership?.role ?? "owner";
+  const profile = useProfileQuery();
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -91,7 +91,7 @@ export default function DocumentsPage() {
 
   return (
     <DocumentsView
-      role={role}
+      authorities={profile.data?.authorities}
       documents={documentsQuery.data?.items ?? []}
       summary={documentsQuery.data?.summary}
       isLoading={businesses.isLoading || documentsQuery.isLoading}

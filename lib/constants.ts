@@ -197,7 +197,6 @@ export const ONBOARDING = {
  */
 export const PAYOUTS = {
   /** Roles that may verify the business and set where payouts land. */
-  ROLES: ["owner", "business_administrator"] as readonly TMembershipRole[],
   /** How often the status is re-read while a submission waits for review. */
   REVIEW_POLL_MS: 5000,
   /** Largest document the upload takes, and the file types it accepts. */

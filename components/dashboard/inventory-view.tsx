@@ -60,9 +60,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  can,
   formatDayISO,
-  isBusinessAdmin,
+  canAdjustStock,
+  canManageProducts,
+  canTransferStock,
   majorToMinor,
   normalizeCategoryName,
   ROUTES,
@@ -101,7 +102,6 @@ export interface IStockCountRow {
 }
 
 export interface InventoryViewProps {
-  role?: TMembershipRole;
   authorities?: IAuthority[];
   initialTab?: TInventoryTab;
   businessType?: string | null;
@@ -146,7 +146,6 @@ const DEFAULT_CATEGORIES: (string | { id?: string; name: string; slug?: string }
 const DEFAULT_BATCHES: IBatchRecord[] = [];
 
 export function InventoryView({
-  role = "owner",
   authorities,
   initialTab = "items",
   businessType = "retail",
@@ -275,25 +274,9 @@ export function InventoryView({
   const searchInputId = useId();
 
   // Role & permission evaluation
-  const isManagerLike = role === "manager" || role === "owner" || role === "business_administrator";
-  const isStockClerkLike = role === "stock_clerk";
-  const canReceiveStock =
-    authorities && authorities.length > 0
-      ? can(authorities, "inventory.adjust") ||
-        can(authorities, "inventory.transfer") ||
-        can(authorities, "*") ||
-        isBusinessAdmin(authorities)
-      : isManagerLike || isStockClerkLike;
-  const isManager =
-    authorities && authorities.length > 0
-      ? can(authorities, "catalog.products.manage") ||
-        can(authorities, "*") ||
-        isBusinessAdmin(authorities)
-      : isManagerLike;
-  const isCashier =
-    authorities && authorities.length > 0
-      ? !isManager && !canReceiveStock
-      : role === "cashier";
+  const canReceiveStock = canAdjustStock(authorities) || canTransferStock(authorities);
+  const isManager = canManageProducts(authorities);
+  const isCashier = !isManager && !canReceiveStock;
 
   // Handle URL hash changes
   useEffect(() => {

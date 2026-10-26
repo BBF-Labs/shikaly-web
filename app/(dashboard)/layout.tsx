@@ -47,9 +47,9 @@ import {
   clearSessionQueries,
   describeRequestError,
   getItem,
-  isBusinessAdmin,
   PasskeyError,
   resolveEffectiveScope,
+  seesAllBranches,
   usePlanLimitStore,
   ROUTES,
   SCOPE_ALL_VALUE,
@@ -61,27 +61,13 @@ import {
   useScopeStore,
 } from "@/lib";
 
-/** Roles that work in one branch and see it as a fixed badge. */
-const BRANCH_BOUND_ROLES: TMembershipRole[] = ["cashier", "stock_clerk"];
-/** Roles that may look across every branch at once. */
-const ALL_BRANCHES_ROLES: TMembershipRole[] = [
-  "owner",
-  "business_administrator",
-];
-
 function isBranchBound(membership: IBusinessMembership, userAuthorities?: IAuthority[]): boolean {
-  if (userAuthorities && userAuthorities.length > 0) {
-    const scope = resolveEffectiveScope(userAuthorities);
-    return scope.level === "branch" || !!membership.branch_id;
-  }
-  return BRANCH_BOUND_ROLES.includes(membership.role) || !!membership.branch_id;
+  if (!userAuthorities || userAuthorities.length === 0) return !!membership.branch_id;
+  return resolveEffectiveScope(userAuthorities).level === "branch" || !!membership.branch_id;
 }
 
-function canSeeAllBranches(membership: IBusinessMembership, userAuthorities?: IAuthority[]): boolean {
-  if (userAuthorities && userAuthorities.length > 0) {
-    return resolveEffectiveScope(userAuthorities).isAllBranches || can(userAuthorities, "*") || isBusinessAdmin(userAuthorities);
-  }
-  return ALL_BRANCHES_ROLES.includes(membership.role);
+function canSeeAllBranches(userAuthorities?: IAuthority[]): boolean {
+  return seesAllBranches(userAuthorities);
 }
 
 /**
@@ -93,7 +79,7 @@ function visibleBranchesFor(
   branches: IBranch[],
   userAuthorities?: IAuthority[],
 ): IBranch[] {
-  if (canSeeAllBranches(membership, userAuthorities)) return branches;
+  if (canSeeAllBranches(userAuthorities)) return branches;
   if (isBranchBound(membership, userAuthorities)) {
     const own = branches.filter((branch) => branch.id === membership.branch_id);
     return own.length > 0 ? own : branches.slice(0, 1);
@@ -121,7 +107,7 @@ function resolveBranchId(
   const visible = visibleBranchesFor(membership, branches, userAuthorities);
   if (visible.length === 1) return visible[0].id;
   if (isBranchBound(membership, userAuthorities)) return membership.branch_id ?? main?.id ?? "";
-  if (stored === SCOPE_ALL_VALUE && canSeeAllBranches(membership, userAuthorities)) return SCOPE_ALL_VALUE;
+  if (stored === SCOPE_ALL_VALUE && canSeeAllBranches(userAuthorities)) return SCOPE_ALL_VALUE;
   if (visible.some((branch) => branch.id === stored)) return stored;
   return visible.find((branch) => branch.is_main)?.id ?? visible[0]?.id ?? main?.id ?? "";
 }
@@ -225,9 +211,7 @@ export default function DashboardLayout({
 
   const userAuthorities = authorities.data ?? profile.data?.authorities;
   const hasAuthorities = Boolean(userAuthorities && userAuthorities.length > 0);
-  const backOfficeAllowed = hasAuthorities
-    ? canAccessBackOffice(userAuthorities)
-    : (membership ? (membership.role !== "cashier" && membership.role !== "stock_clerk") : true);
+  const backOfficeAllowed = canAccessBackOffice(userAuthorities);
 
   let redirectTo: string | null = null;
   if (hydrated && !isAuthenticated) redirectTo = ROUTES.SIGN_IN;
@@ -235,8 +219,6 @@ export default function DashboardLayout({
   else if (membership && membership.setup_complete === false)
     redirectTo = ROUTES.SIGN_UP_STORE;
   else if (membership && hasAuthorities && !backOfficeAllowed)
-    redirectTo = ROUTES.POS;
-  else if (membership && !hasAuthorities && (membership.role === "cashier" || membership.role === "stock_clerk"))
     redirectTo = ROUTES.POS;
 
   useIdleLock({
@@ -359,10 +341,10 @@ export default function DashboardLayout({
   };
 
   const switchableBranches = visibleBranchesFor(membership, branchList, userAuthorities);
-  const allowAllBranches = canSeeAllBranches(membership, userAuthorities) && switchableBranches.length > 1;
+  const allowAllBranches = canSeeAllBranches(userAuthorities) && switchableBranches.length > 1;
   const branchBound =
     isBranchBound(membership, userAuthorities) ||
-    (!canSeeAllBranches(membership, userAuthorities) && switchableBranches.length < branchList.length);
+    (!canSeeAllBranches(userAuthorities) && switchableBranches.length < branchList.length);
 
   const branchControl = (
     <BranchBusinessSwitcher

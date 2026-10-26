@@ -70,7 +70,7 @@ import {
 } from "@/components/ui/select";
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import type { IBillingActions } from "@/hooks/use-billing-actions";
-import { can, isBusinessAdmin, ROUTES, summarizeTaxCodes } from "@/lib";
+import { canManagePayouts, ROUTES, summarizeTaxCodes } from "@/lib";
 
 import { AuditLogPanel, type AuditLogPanelProps } from "./audit-log-panel";
 import { NotificationPreferencesPanel, type NotificationPreferencesPanelProps } from "./notification-preferences-panel";
@@ -80,7 +80,6 @@ import { cn, formatDate, formatReferenceCode } from "@/lib/utils";
 export type TSettingsTab = "biz" | "dev" | "audit" | "plans" | "notif";
 
 export interface SettingsViewProps {
-  role?: TMembershipRole;
   authorities?: IAuthority[];
   initialTab?: TSettingsTab;
   business?: IBusinessMembership;
@@ -114,7 +113,6 @@ const NO_BUSINESS_TYPES: IBusinessType[] = [];
 const NO_TAX_CODES: ITaxCode[] = [];
 
 export function SettingsView({
-  role = "owner",
   authorities,
   initialTab = "biz",
   business,
@@ -144,12 +142,7 @@ export function SettingsView({
   const [activeTab, setActiveTab] = useState<TSettingsTab>(initialTab);
   const [deviceToRevoke, setDeviceToRevoke] = useState<string | null>(null);
 
-  const canManageCompliance =
-    authorities && authorities.length > 0
-      ? isBusinessAdmin(authorities) ||
-        can(authorities, "compliance.manage") ||
-        can(authorities, "*")
-      : (role === "owner" || role === "business_administrator");
+  const canManageCompliance = canManagePayouts(authorities);
 
   // Business General Form State
   const [businessName, setBusinessName] = useState(business?.name ?? "");
