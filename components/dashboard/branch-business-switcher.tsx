@@ -87,7 +87,7 @@ export function BranchBusinessSwitcher({
   const showingAll = allowAll && activeBranchId === SCOPE_ALL_VALUE;
   const activeBranch = branches.find((b) => b.id === activeBranchId);
   const displayLabel = showingAll ? ALL_BRANCHES_LABEL : (activeBranch?.name ?? branches[0]?.name ?? business.name);
-  const canSwitchBranch = !isBranchBound && branches.length > 1;
+  const canSwitchBranch = branches.length > 1;
   const canSwitchBusiness = businesses.length > 1 || Boolean(onCreateBusiness);
   const interactive = canSwitchBranch || canSwitchBusiness || Boolean(onAddBranch);
 
@@ -199,7 +199,7 @@ export function BranchBusinessSwitcher({
           </section>
         ) : (
           <p className="px-3 py-2 text-[0.9375rem] text-(--lp-muted)">
-            {branches.length > 1 ? (
+            {isBranchBound ? (
               <>
                 You&apos;re working in <span className="font-semibold text-(--lp-ink)">{displayLabel}</span>. Ask a manager to move you.
               </>

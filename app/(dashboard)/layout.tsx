@@ -360,7 +360,9 @@ export default function DashboardLayout({
 
   const switchableBranches = visibleBranchesFor(membership, branchList, userAuthorities);
   const allowAllBranches = canSeeAllBranches(membership, userAuthorities) && switchableBranches.length > 1;
-  const branchBound = isBranchBound(membership, userAuthorities) || switchableBranches.length <= 1;
+  const branchBound =
+    isBranchBound(membership, userAuthorities) ||
+    (!canSeeAllBranches(membership, userAuthorities) && switchableBranches.length < branchList.length);
 
   const branchControl = (
     <BranchBusinessSwitcher
