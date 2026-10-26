@@ -61,17 +61,17 @@ export function SellDeviceGate({
         : undefined;
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-cream p-4 font-body text-charcoal dark:bg-background dark:text-foreground">
+    <main className="flex min-h-dvh items-center justify-center bg-(--lp-bg) p-4 font-body text-(--lp-ink) dark:bg-background dark:text-foreground">
       <div className="flex w-full max-w-md flex-col gap-5 rounded-[16px] border border-border bg-card p-6 text-center  dark:border-border dark:bg-card  sm:p-8">
-        <span className="mx-auto flex size-16 items-center justify-center rounded-[12px] border border-amber-500/20 bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
+        <span className="mx-auto flex size-16 items-center justify-center rounded-[1rem] border border-amber-500/20 bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
           <MonitorSmartphone className="size-8" aria-hidden="true" />
         </span>
 
         <div className="flex flex-col gap-2">
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink dark:text-foreground sm:text-3xl">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink dark:text-foreground sm:text-3xl">
             Pair this device as a till
           </h1>
-          <p className="text-sm leading-relaxed text-stone dark:text-muted-foreground">
+          <p className="text-sm leading-relaxed text-(--lp-muted) dark:text-muted-foreground">
             Sales, drawer floats, and offline queues in Shikaly must be bound to a registered till at {businessName}.
           </p>
         </div>
@@ -117,7 +117,7 @@ export function SellDeviceGate({
                   if (val) setBranchId(val);
                 }}
               >
-                <SelectTrigger id="gate-pair-branch" className={cn("h-11 rounded-[10px] border", branchError && "border-alert-ink")}>
+                <SelectTrigger id="gate-pair-branch" className={cn("h-11 rounded-full border", branchError && "border-alert-ink")}>
                   <SelectValue placeholder={branches.length === 0 ? "Loading branches…" : "Choose a branch"}>
                     {selectedBranch ? `${selectedBranch.name}${selectedBranch.is_main ? " (main)" : ""}` : undefined}
                   </SelectValue>
@@ -140,7 +140,7 @@ export function SellDeviceGate({
                 onChange={(event) => setName(event.target.value)}
                 maxLength={40}
                 placeholder="e.g. Counter Till 1"
-                className="h-11 rounded-[10px] border"
+                className="h-11 rounded-full border"
               />
             </FormField>
 
@@ -156,9 +156,9 @@ export function SellDeviceGate({
                   onChange={(event) => setPin(event.target.value.replace(/\D/g, ""))}
                   autoComplete="off"
                   placeholder="e.g. 1234"
-                  className="h-11 rounded-[10px] border font-mono tracking-widest"
+                  className="h-11 rounded-full border font-mono tracking-widest"
                 />
-                <p className="mt-1 text-xs text-stone">You haven&apos;t set a PIN yet. You use it to sign in at a till.</p>
+                <p className="mt-1 text-xs text-(--lp-muted)">You haven&apos;t set a PIN yet. You use it to sign in at a till.</p>
               </FormField>
             )}
 

@@ -21,7 +21,7 @@ export interface SellLayoutProps {
  */
 export function SellLayout({ topBar, catalogue, cart, mobileCart, success, banner, shortcutBar }: SellLayoutProps) {
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-cream font-body text-charcoal">
+    <div className="flex h-dvh flex-col overflow-hidden bg-(--lp-bg) font-body text-(--lp-ink)">
       {topBar}
       {banner}
       {success ?? (

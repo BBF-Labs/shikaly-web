@@ -34,30 +34,30 @@ export function StaffPicker({
   return (
     <section
       aria-labelledby="staff-picker-title"
-      className="w-full max-w-[25rem] rounded-[1.75rem] border border-border bg-card px-5 py-7  sm:px-8 sm:py-9"
+      className="w-full max-w-[25rem] rounded-[1.25rem] border border-border bg-card px-5 py-7  sm:px-8 sm:py-9"
     >
       <div className="flex flex-col items-center gap-2 text-center">
         <span
           aria-hidden="true"
-          className="flex size-14 items-center justify-center rounded-[12px] bg-mint text-mint-ink [&_svg]:size-6"
+          className="flex size-14 items-center justify-center rounded-[1rem] bg-mint text-mint-ink [&_svg]:size-6"
         >
           <Users />
         </span>
-        <h1 id="staff-picker-title" className="font-display text-[1.75rem] leading-tight font-extrabold tracking-tight">
+        <h1 id="staff-picker-title" className="font-display text-[1.75rem] leading-tight font-semibold tracking-tight">
           {title}
         </h1>
-        <p className="text-sm text-stone sm:text-base">{description}</p>
+        <p className="text-sm text-(--lp-muted) sm:text-base">{description}</p>
       </div>
 
       <div className="mt-7" aria-live="polite" aria-busy={loading}>
         {loading ? (
           <ul className="flex flex-col gap-2.5" aria-label="Loading staff">
             {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-              <li key={index} className="h-16 animate-pulse rounded-[12px] bg-sand motion-reduce:animate-none" />
+              <li key={index} className="h-16 animate-pulse rounded-[1rem] bg-(--lp-surface) motion-reduce:animate-none" />
             ))}
           </ul>
         ) : error ? (
-          <div className="flex flex-col items-center gap-3 rounded-[12px] bg-alert-soft px-4 py-5 text-center">
+          <div className="flex flex-col items-center gap-3 rounded-[1rem] bg-alert-soft px-4 py-5 text-center">
             <p className="text-sm font-semibold text-alert-ink">{error}</p>
             <Button
               type="button"
@@ -70,7 +70,7 @@ export function StaffPicker({
             </Button>
           </div>
         ) : staff.length === 0 ? (
-          <p className="rounded-[12px] bg-sand px-4 py-5 text-center text-sm text-stone">
+          <p className="rounded-[1rem] bg-(--lp-surface) px-4 py-5 text-center text-sm text-(--lp-muted)">
             No one at this branch has a PIN yet. Ask your manager to set one in Staff.
           </p>
         ) : (
@@ -81,21 +81,21 @@ export function StaffPicker({
                   type="button"
                   onClick={() => onSelect(member)}
                   className={cn(
-                    "pressable flex min-h-16 w-full items-center gap-3 rounded-[12px] border border-border bg-sand px-4 text-left outline-none",
+                    "pressable flex min-h-16 w-full items-center gap-3 rounded-[1rem] border border-border bg-(--lp-surface) px-4 text-left outline-none",
                     " transition-all .5 hover:bg-ember-soft/60 focus-visible:ring-4 focus-visible:ring-ember/30",
                   )}
                 >
                   <span
                     aria-hidden="true"
-                    className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-mint font-display text-sm font-extrabold text-mint-ink"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-mint font-display text-sm font-semibold text-mint-ink"
                   >
                     {initialsFromName(member.display_name)}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate font-display text-base font-extrabold tracking-tight">
+                    <span className="truncate font-display text-base font-semibold tracking-tight">
                       {member.display_name}
                     </span>
-                    <span className="truncate text-xs text-stone">{member.role_label}</span>
+                    <span className="truncate text-xs text-(--lp-muted)">{member.role_label}</span>
                   </span>
                 </button>
               </li>

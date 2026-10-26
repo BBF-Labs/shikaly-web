@@ -47,25 +47,25 @@ export function DisplayControlBar({ online, qrActive, qrHidden, canSend, blocked
           </label>
         )}
         {!qrActive && hasSale && (
-          <Button type="button" variant="forest" size="sm" disabled={!canSend || busy} title={blockedReason ?? undefined} onClick={onSend} className="h-9 rounded-[10px]">
+          <Button type="button" variant="forest" size="sm" disabled={!canSend || busy} title={blockedReason ?? undefined} onClick={onSend} className="h-9 rounded-full">
             <Send className="size-4" aria-hidden="true" />
             Send to customer screen
           </Button>
         )}
         {qrActive && !qrHidden && (
-          <Button type="button" variant="outline" size="sm" onClick={onTakeBack} className="h-9 rounded-[10px]">
+          <Button type="button" variant="outline" size="sm" onClick={onTakeBack} className="h-9 rounded-full">
             <EyeOff className="size-4" aria-hidden="true" />
             Take payment at the till
           </Button>
         )}
         {qrActive && qrHidden && (
-          <Button type="button" variant="outline" size="sm" onClick={onSendAgain} className="h-9 rounded-[10px]">
+          <Button type="button" variant="outline" size="sm" onClick={onSendAgain} className="h-9 rounded-full">
             <Eye className="size-4" aria-hidden="true" />
             Send again
           </Button>
         )}
         {qrActive && (
-          <Button type="button" variant="ghost" size="sm" disabled={cancelling} onClick={onCancelSale} className="h-9 rounded-[10px] text-alert-ink">
+          <Button type="button" variant="ghost" size="sm" disabled={cancelling} onClick={onCancelSale} className="h-9 rounded-full text-alert-ink">
             <X className="size-4" aria-hidden="true" />
             Cancel sale
           </Button>

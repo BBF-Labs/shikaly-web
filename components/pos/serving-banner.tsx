@@ -32,26 +32,26 @@ export function ServingBanner({ name, phone, source, needsPharmacist, approved, 
       </p>
       <div className="flex items-center gap-2">
         {needsPharmacist && approved && (
-          <span className="flex items-center gap-1.5 rounded-full bg-mint/30 px-3 py-1 text-xs font-bold text-forest">
+          <span className="flex items-center gap-1.5 rounded-full bg-mint/30 px-3 py-1 text-xs font-semibold text-(--lp-ink)">
             <ShieldCheck className="size-4" aria-hidden="true" />
             Pharmacist approved
           </span>
         )}
         {needsPharmacist && !approved && (
           <>
-            <span className="flex items-center gap-1.5 rounded-full bg-alert-soft px-3 py-1 text-xs font-bold text-alert-ink">
+            <span className="flex items-center gap-1.5 rounded-full bg-alert-soft px-3 py-1 text-xs font-semibold text-alert-ink">
               <ShieldAlert className="size-4" aria-hidden="true" />
               Needs a pharmacist
             </span>
             {canApprove && (
-              <Button type="button" size="sm" variant="forest" pending={approving} onClick={onApprove} className="h-9 rounded-[10px]">
+              <Button type="button" size="sm" variant="forest" pending={approving} onClick={onApprove} className="h-9 rounded-full">
                 Approve
               </Button>
             )}
           </>
         )}
         {source !== "till" && (
-          <Button type="button" size="sm" variant="outline" onClick={onPutBack} className="h-9 rounded-[10px]">
+          <Button type="button" size="sm" variant="outline" onClick={onPutBack} className="h-9 rounded-full">
             Put back on waiting list
           </Button>
         )}

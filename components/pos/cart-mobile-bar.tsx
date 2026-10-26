@@ -24,20 +24,20 @@ export function CartMobileBar({ totals, open, onOpenChange, onPay, children }: C
 
   return (
     <>
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-charcoal/5 bg-cream/95 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden print:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 bg-(--lp-bg)/95 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden print:hidden">
         <div className="flex items-center gap-2">
           <Button
             type="button"
             variant="outline"
             onClick={() => onOpenChange(true)}
             aria-label={`View sale: ${totals.itemCount} items, ${formatPrice(totals.totalMinor)}`}
-            className="flex h-14 min-w-0 flex-1 items-center justify-between gap-2 rounded-[14px] bg-card px-4 text-left font-normal"
+            className="flex h-16 min-w-0 flex-1 items-center justify-between gap-2 rounded-full border-0 bg-(--lp-surface) px-5 text-left font-normal"
           >
             <span className="flex min-w-0 flex-col leading-tight">
-              <span className="text-xs text-stone">
+              <span className="text-base text-(--lp-muted)">
                 {totals.itemCount} {totals.itemCount === 1 ? "item" : "items"}
               </span>
-              <span className="font-display text-lg font-extrabold tracking-tight tabular-nums">{formatPrice(totals.totalMinor)}</span>
+              <span className="text-xl font-semibold tracking-tight tabular-nums">{formatPrice(totals.totalMinor)}</span>
             </span>
             <ChevronUp className="size-5 shrink-0 text-stone" aria-hidden="true" />
           </Button>
@@ -46,7 +46,7 @@ export function CartMobileBar({ totals, open, onOpenChange, onPay, children }: C
             variant="accent"
             onClick={onPay}
             disabled={empty}
-            className="h-14 px-7 text-base font-bold"
+            className="h-16 px-8 text-lg font-semibold"
           >
             Pay
           </Button>
@@ -57,18 +57,18 @@ export function CartMobileBar({ totals, open, onOpenChange, onPay, children }: C
         <SheetContent
           side="bottom"
           showClose={false}
-          className="h-[88dvh] gap-0 rounded-t-[1.75rem] border-none bg-cream p-2 font-body text-charcoal md:hidden"
+          className="h-[88dvh] gap-0 rounded-t-[1.25rem] border-none bg-(--lp-bg) p-2 font-body text-(--lp-ink) md:hidden"
         >
           <SheetTitle className="sr-only">Current sale</SheetTitle>
           <div className="flex shrink-0 items-center justify-between px-2 pb-1">
-            <span className="h-1.5 w-12 rounded-full bg-charcoal/15" aria-hidden="true" />
+            <span className="h-1.5 w-12 rounded-full bg-(--lp-raise)" aria-hidden="true" />
             <SheetClose
               render={
                 <Button
                   variant="ghost"
                   size="icon"
                   aria-label="Close sale"
-                  className="size-11 rounded-[10px] text-stone hover:bg-card"
+                  className="size-12 rounded-full text-(--lp-muted) hover:bg-(--lp-surface)"
                 />
               }
             >

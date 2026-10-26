@@ -77,14 +77,14 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
       onOpenChange={(open) => !open && onCancel()}
       title={request?.title ?? "Manager approval"}
       description={request?.summary}
-      icon={<ShieldCheck className="text-forest" aria-hidden="true" />}
+      icon={<ShieldCheck className="text-(--lp-ink)" aria-hidden="true" />}
       initialFocus={request?.reasonRequired ? reasonRef : pinRef}
     >
       <form id="manager-pin-form" onSubmit={submit} className="flex flex-col gap-4">
         {request?.reasonRequired && (
           <div className="flex flex-col gap-2">
             <label htmlFor={reasonId} className="text-sm font-semibold">
-              Reason <span className="font-normal text-stone">(kept on record)</span>
+              Reason <span className="font-normal text-(--lp-muted)">(kept on record)</span>
             </label>
             <Input
               ref={reasonRef}
@@ -117,7 +117,7 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
                       setReasonMissing(false);
                       pinRef.current?.focus();
                     }}
-                    className="h-10 rounded-[10px] bg-card px-3.5 text-sm font-medium text-charcoal ring-1 ring-charcoal/10 hover:bg-sand"
+                    className="h-10 rounded-full bg-card px-3.5 text-sm font-medium text-(--lp-ink) ring-1 ring-charcoal/10 hover:bg-(--lp-surface)"
                   >
                     {suggestion}
                   </Button>
@@ -143,7 +143,7 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
             aria-invalid={!!error || undefined}
             aria-describedby={error ? `${pinId}-error` : `${pinId}-hint`}
             className={cn(
-              "h-16 w-full rounded-[12px] bg-card text-center font-display text-3xl font-extrabold tracking-[0.6em] text-charcoal",
+              "h-16 w-full rounded-[1rem] bg-card text-center font-display text-3xl font-semibold tracking-[0.6em] text-(--lp-ink)",
               error && "animate-shake motion-reduce:animate-none",
             )}
           />
@@ -152,7 +152,7 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
               <span id={`${pinId}-error`}>{error}</span>
             </NoticeBanner>
           ) : (
-            <p id={`${pinId}-hint`} className="text-xs text-stone">
+            <p id={`${pinId}-hint`} className="text-xs text-(--lp-muted)">
               Managers and owners only. 4 to 6 digits.
             </p>
           )}

@@ -38,15 +38,15 @@ function LinkRow({ link }: { link: ICheckoutLinkRow }) {
   };
 
   return (
-    <li className="flex flex-col gap-2 rounded-[12px] border border-border bg-card p-3 dark:bg-card">
+    <li className="flex flex-col gap-2 rounded-[1rem] border border-border bg-card p-3 dark:bg-card">
       <div className="flex items-center justify-between gap-3">
-        <span className="min-w-0 truncate text-sm font-bold">{link.sentTo}</span>
+        <span className="min-w-0 truncate text-sm font-semibold">{link.sentTo}</span>
         <span className="flex shrink-0 items-center gap-2">
-          <span className="font-display text-base font-extrabold tabular-nums">{link.amountLabel}</span>
+          <span className="font-display text-base font-semibold tabular-nums">{link.amountLabel}</span>
           <span
             className={cn(
-              "rounded-md px-1.5 py-0.5 text-[11px] font-bold",
-              link.status === "paid" ? "bg-mint text-mint-ink" : "bg-sand text-stone dark:bg-muted",
+              "rounded-md px-1.5 py-0.5 text-[11px] font-semibold",
+              link.status === "paid" ? "bg-mint text-mint-ink" : "bg-(--lp-surface) text-(--lp-muted) dark:bg-muted",
             )}
           >
             {link.status === "paid" ? "Paid" : link.status === "pending" ? "Paying" : "Waiting"}
@@ -54,8 +54,8 @@ function LinkRow({ link }: { link: ICheckoutLinkRow }) {
         </span>
       </div>
       <div className="flex items-center gap-2">
-        <Input readOnly value={link.url} aria-label="Checkout link" onFocus={(event) => event.currentTarget.select()} className="h-10 min-w-0 flex-1 rounded-[10px] font-mono text-xs" />
-        <Button type="button" variant="outline" onClick={() => void copy()} className="h-10 shrink-0 rounded-[10px]">
+        <Input readOnly value={link.url} aria-label="Checkout link" onFocus={(event) => event.currentTarget.select()} className="h-10 min-w-0 flex-1 rounded-full font-mono text-xs" />
+        <Button type="button" variant="outline" onClick={() => void copy()} className="h-10 shrink-0 rounded-full">
           {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
           {copied ? "Copied" : "Copy"}
         </Button>
@@ -77,7 +77,7 @@ export function CheckoutLinkDialog({ links, cancelling, onCancel, onClose }: Che
       icon={settledBad ? <TriangleAlert className="text-ember" aria-hidden="true" /> : <Link2 className="text-ember" aria-hidden="true" />}
       size="md"
       footer={
-        <Button type="button" variant="outline" onClick={settledBad ? onClose : onCancel} disabled={cancelling} className="h-12 rounded-[12px]">
+        <Button type="button" variant="outline" onClick={settledBad ? onClose : onCancel} disabled={cancelling} className="h-12 rounded-[1rem]">
           {settledBad ? "Back to cart" : "Cancel sale"}
         </Button>
       }
@@ -89,7 +89,7 @@ export function CheckoutLinkDialog({ links, cancelling, onCancel, onClose }: Che
           ))}
         </ul>
         {!settledBad && (
-          <p className="flex items-center gap-2 text-sm text-stone">
+          <p className="flex items-center gap-2 text-sm text-(--lp-muted)">
             <Clock className="size-4 shrink-0 text-ember" aria-hidden="true" />
             Waiting for the customer to open the link and pay.
           </p>

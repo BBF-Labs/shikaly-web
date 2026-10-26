@@ -39,8 +39,8 @@ export function PendingSalesPanel({ entries, online, syncing, onSyncNow, onRetry
     <section className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 sm:p-6">
       <header className="flex flex-wrap items-center gap-3">
         <div className="flex min-w-0 flex-1 flex-col">
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">Pending sales</h1>
-          <p className="text-sm text-stone">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">Pending sales</h1>
+          <p className="text-sm text-(--lp-muted)">
             Sales rung up while this till was offline. Each one is sent once; a failed or conflicting sale waits here for you.
           </p>
         </div>
@@ -58,7 +58,7 @@ export function PendingSalesPanel({ entries, online, syncing, onSyncNow, onRetry
       </header>
 
       {entries.length === 0 ? (
-        <div className="rounded-[16px] border border-border bg-card p-8 text-center text-sm text-stone ">
+        <div className="rounded-[16px] border border-border bg-card p-8 text-center text-sm text-(--lp-muted) ">
           Nothing is waiting. Every sale on this till has reached the server.
         </div>
       ) : (
@@ -76,18 +76,18 @@ export function PendingSalesPanel({ entries, online, syncing, onSyncNow, onRetry
                 )}
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-display text-base font-extrabold text-ink">{entry.preview.receipt_number}</p>
+                  <p className="font-display text-base font-semibold text-ink">{entry.preview.receipt_number}</p>
                   <Badge variant={copy.variant}>{copy.label}</Badge>
-                  <p className="ml-auto font-display text-base font-extrabold tabular-nums text-ink">
+                  <p className="ml-auto font-display text-base font-semibold tabular-nums text-ink">
                     {formatPrice(entry.preview.total_minor)}
                   </p>
                 </div>
-                <p className="text-xs text-stone">
+                <p className="text-xs text-(--lp-muted)">
                   {itemCount(entry)} {itemCount(entry) === 1 ? "item" : "items"} · rung up {formatDateTime(entry.queuedAt)}
                   {entry.attempts > 0 ? ` · tried ${entry.attempts} ${entry.attempts === 1 ? "time" : "times"}` : ""}
                 </p>
                 {showReason && (
-                  <p role="note" className="rounded-[10px] bg-sand p-3 text-sm text-charcoal">
+                  <p role="note" className="rounded-full bg-(--lp-surface) p-3 text-sm text-(--lp-ink)">
                     {entry.lastError}
                   </p>
                 )}

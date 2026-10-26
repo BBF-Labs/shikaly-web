@@ -60,8 +60,8 @@ function CountRow({
         <span
           aria-hidden="true"
           className={cn(
-            "inline-flex h-9 min-w-19 items-center justify-center rounded-lg px-2 font-display text-base font-extrabold tracking-tight",
-            denomination.kind === "note" ? "bg-mint text-mint-ink" : "rounded-[8px] bg-ember-soft text-charcoal",
+            "inline-flex h-9 min-w-19 items-center justify-center rounded-lg px-2 font-display text-base font-semibold tracking-tight",
+            denomination.kind === "note" ? "bg-mint text-mint-ink" : "rounded-full bg-ember-soft text-(--lp-ink)",
           )}
         >
           {denominationLabel(denomination.value_minor, currency, exponent)}
@@ -73,7 +73,7 @@ function CountRow({
           type="button"
           variant="outline"
           size="icon-sm"
-          className="size-11 rounded-[10px]"
+          className="size-11 rounded-full"
           disabled={disabled || quantity <= 0}
           aria-label={`One fewer ${name}`}
           onClick={() => onChange(quantity - 1)}
@@ -92,13 +92,13 @@ function CountRow({
           maxLength={String(MAX_DENOMINATION_QUANTITY).length}
           onChange={(event) => onChange(Number(event.target.value.replace(/\D/g, "") || "0"))}
           onFocus={(event) => event.target.select()}
-          className="h-11 w-16 rounded-[10px] bg-card text-center font-display text-xl font-extrabold tabular-nums sm:w-20 border border-border focus:border-border dark:bg-card dark:text-foreground"
+          className="h-11 w-16 rounded-full bg-card text-center font-display text-xl font-semibold tabular-nums sm:w-20 border border-border focus:border-border dark:bg-card dark:text-foreground"
         />
         <Button
           type="button"
           variant="outline"
           size="icon-sm"
-          className="size-11 rounded-[10px]"
+          className="size-11 rounded-full"
           disabled={disabled || quantity >= MAX_DENOMINATION_QUANTITY}
           aria-label={`One more ${name}`}
           onClick={() => onChange(quantity + 1)}
@@ -109,7 +109,7 @@ function CountRow({
       <p
         className={cn(
           "col-span-2 text-right text-sm tabular-nums sm:col-span-1",
-          lineTotal > 0 ? "font-semibold text-charcoal dark:text-foreground" : "text-stone/70 dark:text-muted-foreground",
+          lineTotal > 0 ? "font-semibold text-(--lp-ink) dark:text-foreground" : "text-(--lp-muted)/70 dark:text-muted-foreground",
         )}
       >
         {formatPrice(lineTotal)}
@@ -135,12 +135,12 @@ function CountGroup({
   const denominations = GHS_DENOMINATIONS.filter((denomination) => denomination.kind === kind);
   const subtotal = denominations.reduce((sum, d) => sum + lineTotalMinor(d, count[d.id] ?? 0), 0);
   return (
-    <Card className="rounded-[16px] border border-border bg-card p-5 shadow-xs dark:bg-card sm:p-6">
+    <Card className="rounded-[16px] border border-border bg-card p-5  dark:bg-card sm:p-6">
       <div className="flex items-baseline justify-between gap-3 border-b border-border pb-3">
-        <h2 id={`count-${kind}-title`} className="font-display text-xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
+        <h2 id={`count-${kind}-title`} className="font-display text-xl font-semibold tracking-tight text-(--lp-ink) dark:text-foreground">
           {title}
         </h2>
-        <p className="text-sm font-semibold tabular-nums text-stone dark:text-muted-foreground">{formatPrice(subtotal)}</p>
+        <p className="text-sm font-semibold tabular-nums text-(--lp-muted) dark:text-muted-foreground">{formatPrice(subtotal)}</p>
       </div>
       <ul className="divide-y divide-border">
         {denominations.map((denomination) => (
@@ -181,10 +181,10 @@ export function CashCountForm({
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 pt-6 pb-44 sm:px-6 sm:pt-8 sm:pb-40 lg:gap-6">
       <div className="flex flex-col gap-2">
         <Eyebrow className="text-ember">End of shift · {shiftLabel}</Eyebrow>
-        <h1 className="font-display text-[2rem] leading-[1.05] font-extrabold tracking-tight sm:text-[2.5rem]">
+        <h1 className="font-display text-[2rem] leading-[1.05] font-semibold tracking-tight sm:text-[2.5rem]">
           Count your cash drawer
         </h1>
-        <p className="flex max-w-2xl items-start gap-2 text-[0.9375rem] text-stone dark:text-muted-foreground">
+        <p className="flex max-w-2xl items-start gap-2 text-[0.9375rem] text-(--lp-muted) dark:text-muted-foreground">
           <EyeOff className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           Count every note and coin in the drawer, float included. This is a blind count: you&apos;ll see what
           the till expected once you submit.
@@ -195,9 +195,9 @@ export function CashCountForm({
         <CountGroup title="Notes" kind="note" count={count} disabled={locked} onQuantityChange={onQuantityChange} />
         <div className="flex flex-col gap-4 lg:gap-6">
           <CountGroup title="Coins" kind="coin" count={count} disabled={locked} onQuantityChange={onQuantityChange} />
-          <Card className="rounded-[16px] border border-border bg-card p-5 shadow-xs dark:bg-card sm:p-6">
-            <label htmlFor="cash-up-note" className="font-display text-xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              Note <span className="font-body text-sm font-semibold text-stone dark:text-muted-foreground">(optional)</span>
+          <Card className="rounded-[16px] border border-border bg-card p-5  dark:bg-card sm:p-6">
+            <label htmlFor="cash-up-note" className="font-display text-xl font-semibold tracking-tight text-(--lp-ink) dark:text-foreground">
+              Note <span className="font-body text-sm font-semibold text-(--lp-muted) dark:text-muted-foreground">(optional)</span>
             </label>
             <textarea
               id="cash-up-note"
@@ -207,7 +207,7 @@ export function CashCountForm({
               onChange={(event) => onNoteChange(event.target.value)}
               rows={3}
               placeholder="Anything your manager should know, e.g. a torn note set aside."
-              className="mt-3 w-full resize-none rounded-[12px] border border-border bg-paper p-3 text-sm text-charcoal dark:text-foreground outline-none placeholder:text-stone/70 focus:border-border dark:bg-card dark:focus:border-foreground disabled:opacity-60"
+              className="mt-3 w-full resize-none rounded-[1rem] border border-border bg-paper p-3 text-sm text-(--lp-ink) dark:text-foreground outline-none placeholder:text-(--lp-muted)/70 focus:border-border dark:bg-card dark:focus:border-foreground disabled:opacity-60"
             />
           </Card>
         </div>
@@ -216,8 +216,8 @@ export function CashCountForm({
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-white/95 dark:bg-card/95 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
           <div aria-live="polite">
-            <p className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">Counted so far</p>
-            <p className="font-display text-[1.875rem] leading-tight font-extrabold tracking-tight tabular-nums text-charcoal dark:text-foreground">
+            <p className="text-xs font-semibold tracking-wide text-(--lp-muted) uppercase dark:text-muted-foreground">Counted so far</p>
+            <p className="font-display text-[1.875rem] leading-tight font-semibold tracking-tight tabular-nums text-(--lp-ink) dark:text-foreground">
               {formatPrice(totalMinor)}
             </p>
           </div>

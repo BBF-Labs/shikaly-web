@@ -110,8 +110,8 @@ export function SellCatalogue({
           placeholder="Search or scan a barcode (scanner ready)"
           autoComplete="off"
           enterKeyHint="search"
-          leftIcon={<Search className="size-4 text-muted" aria-hidden="true" />}
-          className="h-12 w-full rounded-[12px] pr-28 text-sm font-medium [&::-webkit-search-cancel-button]:hidden"
+          leftIcon={<Search className="size-5 text-(--lp-muted)" aria-hidden="true" />}
+          className="h-12 w-full rounded-full pr-28 pl-12 text-base font-medium [&::-webkit-search-cancel-button]:hidden"
         />
         <div className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-2">
           {search ? (
@@ -124,7 +124,7 @@ export function SellCatalogue({
                 searchRef.current?.focus();
               }}
               aria-label="Clear search"
-              className="size-8 rounded-[8px] text-muted hover:bg-bg-2"
+              className="size-9 rounded-full text-(--lp-muted) hover:bg-(--lp-raise)"
             >
               <X className="size-4" aria-hidden="true" />
             </Button>
@@ -144,13 +144,13 @@ export function SellCatalogue({
             <Button
               key={category}
               type="button"
-              variant={active ? "forest" : "outline"}
+              variant={active ? "dark" : "outline"}
               size="sm"
               aria-pressed={active}
               onClick={() => onCategoryChange(category)}
               className={cn(
-                "h-9 shrink-0 px-3.5 text-xs font-bold whitespace-nowrap",
-                active && "bg-green-deep border-green-deep text-white",
+                "h-10 shrink-0 border-0 px-4 text-sm font-semibold whitespace-nowrap",
+                !active && "bg-(--lp-surface) text-(--lp-ink) hover:bg-(--lp-raise)",
               )}
             >
               {category === ALL_FILTER_VALUE ? "All" : category}
@@ -160,7 +160,7 @@ export function SellCatalogue({
       </div>
 
       {error && (
-        <div role="alert" className="flex items-center justify-between gap-3 rounded-[12px] bg-alert-soft px-4 py-3 text-sm font-medium text-alert-ink">
+        <div role="alert" className="flex items-center justify-between gap-3 rounded-[1rem] bg-(--lp-ember) px-4 py-3 text-base font-medium text-(--lp-ember-ink)">
           <span>{error}</span>
           {onRetry && (
             <Button
@@ -178,18 +178,18 @@ export function SellCatalogue({
 
       <div className="-mx-1 -mt-1 min-h-0 flex-1 overflow-y-auto px-1 pb-28 pt-1 md:pb-4">
         {loading ? (
-          <ul aria-label="Loading products" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
+          <ul aria-label="Loading products" className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 12 }, (_, index) => (
-              <li key={index} className="h-30 animate-pulse rounded-[12px] bg-white/70" />
+              <li key={index} className="h-36 animate-pulse rounded-[1.25rem] bg-(--lp-surface)" />
             ))}
           </ul>
         ) : products.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-[1.75rem] bg-white/60 px-6 py-12 text-center">
+          <div className="flex flex-col items-center gap-2 rounded-[1.25rem] bg-(--lp-surface) px-6 py-12 text-center">
             <PackageSearch className="size-8 text-stone" aria-hidden="true" />
-            <p className="font-display text-lg font-extrabold tracking-tight">
+            <p className="text-2xl font-semibold tracking-tight">
               {searching ? "Searching…" : "No products match"}
             </p>
-            <p className="max-w-xs text-sm text-stone">
+            <p className="max-w-xs text-base text-(--lp-muted)">
               {search ? "Check the spelling, or press Enter to look it up as a barcode." : "Nothing in this category yet."}
             </p>
           </div>
@@ -199,7 +199,7 @@ export function SellCatalogue({
             id="sell-product-grid"
             aria-label={search ? `Results for ${search}` : "Products"}
             onKeyDown={(event) => moveTileFocus(event, searchRef)}
-            className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4"
+            className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4"
           >
             {products.map((product) => (
               <li key={product.id}>
@@ -216,6 +216,20 @@ export function SellCatalogue({
       </div>
     </section>
   );
+}
+
+const TILE_TONES = [
+  "bg-(--lp-surface) text-(--lp-ink)",
+  "bg-(--lp-mint) text-(--lp-mint-ink)",
+  "bg-(--lp-black) text-(--lp-black-ink)",
+  "bg-(--lp-green) text-(--lp-green-ink)",
+  "bg-(--lp-ember) text-(--lp-ember-ink)",
+]
+
+function toneFor(category: string): string {
+  let hash = 0
+  for (const char of category) hash = (hash * 31 + char.charCodeAt(0)) % TILE_TONES.length
+  return TILE_TONES[hash]
 }
 
 function ProductTile({
@@ -237,6 +251,7 @@ function ProductTile({
     : Number((product as any).stock ?? (product as any).quantity_on_hand ?? (product as any).quantity ?? 0);
   const outOfStock = Number.isNaN(stock) || stock <= 0;
   const categoryLabel = product.category ?? "General";
+  const tone = toneFor(categoryLabel);
   const remainingStock = Math.max(0, stock - inCartQty);
   const isMaxInCart = !outOfStock && remainingStock <= 0;
 
@@ -249,52 +264,34 @@ function ProductTile({
       onClick={onAdd}
       aria-label={`${product.name}, ${formatPrice(product.price_minor)}${expired ? ", expired batch" : ""}${outOfStock ? ", out of stock" : isMaxInCart ? ", maximum in cart" : ""}`}
       className={cn(
-        "prod relative flex flex-col justify-between items-stretch w-full h-full min-h-28 rounded-[14px] bg-card border border-bg-3 p-3.5 text-left whitespace-normal font-normal transition-all hover:border-green      active:shadow-none active:scale-[0.98]",
-        inCartQty > 0 && "ring-2 ring-forest/30 border-forest bg-mint/5",
-        expired && "border-danger/40",
-        (outOfStock || isMaxInCart) &&
-          "opacity-50 cursor-not-allowed bg-sand/30   hover:shadow-none hover:border-bg-3 pointer-events-none",
+        "relative flex h-full min-h-32 w-full flex-col items-stretch justify-between rounded-[1.25rem] border-0 p-4 text-left font-normal whitespace-normal",
+        tone,
+        inCartQty > 0 && "ring-4 ring-(--lp-ink)",
+        expired && "ring-4 ring-(--lp-ember)",
+        (outOfStock || isMaxInCart) && "pointer-events-none opacity-45",
       )}
     >
-      <div className="flex items-center justify-between text-xs text-muted font-medium truncate gap-1">
+      <div className="flex items-center justify-between gap-2 text-sm opacity-75">
         <span className="truncate">{categoryLabel}</span>
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex shrink-0 items-center gap-1.5">
           {product.is_regulated && hasPrescriptionClasses && (
-            <span className="inline-flex items-center rounded-sm bg-mint px-1 py-0.2 text-[0.625rem] font-bold text-mint-ink">
-              Rx
-            </span>
+            <span className="rounded-full bg-(--lp-ink)/15 px-2 text-sm font-semibold">Rx</span>
           )}
           {inCartQty > 0 && (
-            <span className="inline-flex items-center rounded-full bg-forest px-1.5 py-0.2 text-[0.6875rem] font-extrabold text-white">
-              {inCartQty} in cart
+            <span className="rounded-full bg-(--lp-ink) px-2.5 py-0.5 text-sm font-semibold text-(--lp-bg)">
+              {inCartQty}
             </span>
           )}
         </div>
       </div>
 
-      <div className="font-semibold text-sm my-1 text-ink leading-snug line-clamp-2">
-        {product.name}
-      </div>
+      <div className="my-2 line-clamp-2 text-base leading-tight font-semibold">{product.name}</div>
 
-      <div className="flex items-center justify-between font-heading font-extrabold text-base text-ink mt-auto pt-1 border-t border-bg-3/40">
-        <span>{formatPrice(product.price_minor)}</span>
-        {outOfStock ? (
-          <span className="text-[11px] font-bold text-ember bg-ember/10 px-1.5 py-0.5 rounded">
-            Out of stock
-          </span>
-        ) : isMaxInCart ? (
-          <span className="text-[11px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">
-            Max in cart
-          </span>
-        ) : remainingStock <= 3 ? (
-          <span className="text-[11px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">
-            {remainingStock} left
-          </span>
-        ) : (
-          <span className="text-[11px] font-semibold text-stone bg-sand px-1.5 py-0.5 rounded">
-            {stock} in stock
-          </span>
-        )}
+      <div className="flex flex-col items-start gap-0.5">
+        <span className="text-xl font-semibold tracking-tight">{formatPrice(product.price_minor)}</span>
+        <span className="text-sm opacity-75">
+          {outOfStock ? "Out of stock" : isMaxInCart ? "Max in cart" : remainingStock <= 3 ? `${remainingStock} left` : `${stock} in stock`}
+        </span>
       </div>
     </Button>
   );

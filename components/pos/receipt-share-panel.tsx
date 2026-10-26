@@ -85,18 +85,18 @@ export function ReceiptSharePanel({
     <section
       aria-labelledby={`${fieldId}-title`}
       className={cn(
-        "flex flex-col gap-4 rounded-[1.75rem] border border-border bg-card p-5  sm:p-6 dark:bg-card",
+        "flex flex-col gap-4 rounded-[1.25rem] border border-border bg-card p-5  sm:p-6 dark:bg-card",
         className,
       )}
     >
       <div>
         <h3
           id={`${fieldId}-title`}
-          className="font-display text-xl font-extrabold tracking-tight"
+          className="font-display text-xl font-semibold tracking-tight"
         >
           Send the receipt
         </h3>
-        <p className="text-xs text-stone">
+        <p className="text-xs text-(--lp-muted)">
           Email or text the customer a link to their receipt.
         </p>
       </div>
@@ -107,7 +107,7 @@ export function ReceiptSharePanel({
             <div
               role="radiogroup"
               aria-label="Send the receipt by"
-              className="flex gap-1 rounded-[12px] border border-border bg-sand/40 p-1"
+              className="flex gap-1 rounded-[1rem] border border-border bg-(--lp-surface) p-1"
             >
               {offered.map((channel) => {
                 const Icon = CHANNELS[channel].icon;
@@ -122,10 +122,10 @@ export function ReceiptSharePanel({
                       setValue("");
                     }}
                     className={cn(
-                      "flex h-10 flex-1 items-center justify-center gap-2 rounded-[9px] text-sm font-bold transition-all",
+                      "flex h-10 flex-1 items-center justify-center gap-2 rounded-[9px] text-sm font-semibold transition-all",
                       active === channel
                         ? "border border-border bg-card text-ink "
-                        : "border border-transparent text-stone hover:text-ink",
+                        : "border border-transparent text-(--lp-muted) hover:text-ink",
                     )}
                   >
                     <Icon className="size-4" aria-hidden="true" />
@@ -139,7 +139,7 @@ export function ReceiptSharePanel({
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor={fieldId}
-              className="text-xs font-bold uppercase tracking-wider text-charcoal dark:text-foreground"
+              className="text-xs font-semibold uppercase tracking-wider text-(--lp-ink) dark:text-foreground"
             >
               {meta.field}
             </label>
@@ -162,7 +162,7 @@ export function ReceiptSharePanel({
                 aria-invalid={invalid || undefined}
                 aria-describedby={invalid ? `${fieldId}-error` : undefined}
                 className={cn(
-                  "h-12 w-full rounded-xl border border-border bg-sand/30 px-4 text-base focus:border-border focus:ring-0",
+                  "h-12 w-full rounded-xl border border-border bg-(--lp-surface) px-4 text-base focus:border-border focus:ring-0",
                   !isEmail && "font-mono",
                 )}
               />
@@ -172,7 +172,7 @@ export function ReceiptSharePanel({
                 size="lg"
                 disabled={!valid || sending || !canSendFromShikaly}
                 onClick={submit}
-                className="h-12 rounded-xl border border-border font-bold  transition-all .5  sm:px-6"
+                className="h-12 rounded-xl border border-border font-semibold  transition-all .5  sm:px-6"
                 icon={
                   sending ? (
                     <LoaderCircle
@@ -198,14 +198,14 @@ export function ReceiptSharePanel({
               </p>
             )}
             {!canSendFromShikaly && (
-              <p className="text-xs text-stone">
+              <p className="text-xs text-(--lp-muted)">
                 Sending is available once this sale has synced.
               </p>
             )}
           </div>
         </div>
       ) : (
-        <p className="rounded-xl bg-sand/40 px-4 py-3 text-sm text-stone">
+        <p className="rounded-xl bg-(--lp-surface) px-4 py-3 text-sm text-(--lp-muted)">
           Emailing and texting receipts isn&apos;t set up yet. Print the receipt
           or let the customer scan the code below.
         </p>
@@ -220,18 +220,18 @@ export function ReceiptSharePanel({
         </p>
       )}
 
-      <div className="flex items-center gap-3.5 rounded-[12px] border border-dashed border-charcoal/25 bg-sand/20 p-3.5">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-sand text-charcoal ">
+      <div className="flex items-center gap-3.5 rounded-[1rem] border border-dashed border-charcoal/25 bg-(--lp-surface)/20 p-3.5">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-(--lp-surface) text-(--lp-ink) ">
           <QrCode className="size-6" aria-hidden="true" />
         </span>
         <div className="min-w-0 text-xs">
-          <p className="text-sm font-bold text-charcoal">Customer link</p>
+          <p className="text-sm font-semibold text-(--lp-ink)">Customer link</p>
           {sale.receipt_url ? (
-            <p className="mt-0.5 break-all font-mono text-[11px] text-stone">
+            <p className="mt-0.5 break-all font-mono text-[11px] text-(--lp-muted)">
               {sale.receipt_url}
             </p>
           ) : (
-            <p className="mt-0.5 text-stone">
+            <p className="mt-0.5 text-(--lp-muted)">
               The link appears once this offline sale syncs.
             </p>
           )}
