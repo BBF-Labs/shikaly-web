@@ -3,7 +3,7 @@
 import { Banknote, Clock3, MapPin, MonitorSmartphone, UserRound } from "lucide-react";
 import { useEffect } from "react";
 
-import { Eyebrow, NoticeBanner } from "@/components/auth";
+import { NoticeBanner } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 import { formatMoneyAmount } from "@/lib";
@@ -37,12 +37,12 @@ export interface ShiftFloatFormProps {
 function FactRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="flex items-center gap-2.5">
-      <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-(--lp-raise) [&_svg]:size-4">
+      <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-(--lp-ember-ink)/10 [&_svg]:size-4.5">
         {icon}
       </span>
       <div className="min-w-0">
-        <dt className="text-[10px] sm:text-xs font-semibold text-(--lp-muted)">{label}</dt>
-        <dd className="truncate text-xs sm:text-sm font-semibold">{value}</dd>
+        <dt className="text-sm opacity-75">{label}</dt>
+        <dd className="truncate text-base font-semibold">{value}</dd>
       </div>
     </div>
   );
@@ -100,14 +100,13 @@ export function ShiftFloatForm({
 
   return (
     <div className="mx-auto my-auto grid w-full max-w-5xl gap-4 px-4 py-2 sm:px-6 sm:py-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-6">
-      <section aria-labelledby="float-title" className="flex flex-col justify-between gap-5 rounded-[1.25rem] bg-(--lp-ink) p-5 sm:p-6 lg:p-7 text-white">
+      <section aria-labelledby="float-title" className="flex flex-col justify-between gap-8 rounded-[1.25rem] bg-(--lp-ember) p-6 text-(--lp-ember-ink) sm:p-8">
         <div className="flex flex-col gap-2.5">
-          <h1 id="float-title" className="font-display text-2xl sm:text-[1.75rem] lg:text-3xl leading-tight font-semibold tracking-tight">
-            Count your opening float
+          <h1 id="float-title" className="text-balance text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.035em]">
+            Count the drawer.
           </h1>
-          <p className="max-w-sm text-sm leading-relaxed text-white/80">
-            Count the cash already in the drawer before your first sale. It&apos;s what your cash-up starts
-            from at the end of the shift.
+          <p className="max-w-sm text-lg leading-snug">
+            Count the cash already in it before your first sale. This is what your cash-up starts from at the end of the shift.
           </p>
         </div>
         <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
@@ -118,19 +117,19 @@ export function ShiftFloatForm({
         </dl>
       </section>
 
-      <section aria-label="Opening float" className="flex flex-col gap-3.5 rounded-[1.25rem] bg-card p-5 sm:p-6">
-        <div className="flex flex-col gap-1 rounded-[1rem] bg-(--lp-surface) px-5 py-3 sm:py-3.5">
-          <p id="float-amount-label" className="flex items-center gap-2 text-sm font-semibold text-(--lp-muted)">
+      <section aria-label="Opening float" className="flex flex-col gap-3 rounded-[1.25rem] bg-(--lp-surface) p-5 sm:p-6">
+        <div className="flex flex-col gap-1 rounded-[1rem] bg-(--lp-bg) px-5 py-3.5">
+          <p id="float-amount-label" className="flex items-center gap-2 text-base text-(--lp-muted)">
             <Banknote className="size-4" aria-hidden="true" />
             Cash in drawer
           </p>
           <output
             aria-labelledby="float-amount-label"
             aria-live="polite"
-            className="flex items-baseline gap-2 font-display font-semibold tracking-tight tabular-nums"
+            className="flex items-baseline gap-2 font-semibold tracking-tight tabular-nums"
           >
             <span className="text-lg text-(--lp-muted)">{currency ?? ""}</span>
-            <span className={cn("block min-w-0 max-w-full truncate text-3xl sm:text-4xl leading-none font-semibold", entry === "" && "text-(--lp-ink)/30")}>
+            <span className={cn("block min-w-0 max-w-full truncate text-4xl sm:text-5xl leading-none font-semibold", entry === "" && "text-(--lp-ink)/30")}>
               {displayAmount(entry, amountMinor, currency, exponent)}
             </span>
           </output>
@@ -144,12 +143,12 @@ export function ShiftFloatForm({
               <Button
                 key={major}
                 type="button"
-                variant="soft"
+                variant="outline"
                 disabled={pending}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => onAdd(amount)}
                 aria-label={`Add ${format(amount)}`}
-                className="h-10 sm:h-12 rounded-[1rem] px-1 sm:px-2 text-xs sm:text-sm font-semibold border border-mint-ink/20 whitespace-nowrap overflow-hidden"
+                className="h-12 overflow-hidden rounded-full border-0 bg-(--lp-bg) px-1 text-sm font-semibold whitespace-nowrap text-(--lp-ink) hover:bg-(--lp-raise) sm:px-2 sm:text-base"
               >
                 <span className="sm:hidden">+{major}</span>
                 <span className="hidden sm:inline">+ {fullLabel}</span>
@@ -173,19 +172,19 @@ export function ShiftFloatForm({
             size="sm"
             onClick={onClear}
             disabled={pending || entry === ""}
-            className="h-auto px-2.5 py-1 text-sm font-semibold text-(--lp-muted) hover:bg-(--lp-surface) hover:text-(--lp-ink) disabled:opacity-40"
+            className="h-10 px-3 text-sm font-medium text-(--lp-muted) hover:bg-(--lp-raise) hover:text-(--lp-ink) disabled:opacity-40"
           >
             Clear amount
           </Button>
-          <span className="text-xs sm:text-sm text-(--lp-muted)">No cash in drawer? Open with {format(0)}.</span>
+          <span className="text-sm text-(--lp-muted)">Empty drawer? Open with {format(0)}.</span>
         </div>
 
         {error && <NoticeBanner live>{error}</NoticeBanner>}
 
         <Button
-          variant="accent"
+          variant="dark"
           size="lg"
-          className="h-13 sm:h-14 w-full rounded-[1rem] text-sm sm:text-base font-semibold"
+          className="h-14 w-full text-lg font-semibold"
           pending={pending}
           onClick={onSubmit}
           arrow

@@ -3,7 +3,7 @@
 import { EyeOff, Minus, Plus } from "lucide-react";
 import { useState } from "react";
 
-import { Eyebrow, NoticeBanner } from "@/components/auth";
+import { NoticeBanner } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -55,13 +55,13 @@ function CountRow({
   const lineTotal = lineTotalMinor(denomination, quantity);
 
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-2.5 sm:grid-cols-[8rem_auto_minmax(0,1fr)]">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-[1rem] bg-(--lp-bg) p-2 pl-3 sm:grid-cols-[7rem_auto_minmax(0,1fr)]">
       <label htmlFor={inputId} className="flex items-center gap-2">
         <span
           aria-hidden="true"
           className={cn(
-            "inline-flex h-9 min-w-19 items-center justify-center rounded-lg px-2 font-display text-base font-semibold tracking-tight",
-            denomination.kind === "note" ? "bg-mint text-mint-ink" : "rounded-full bg-(--lp-surface) text-(--lp-ink)",
+            "inline-flex h-10 min-w-20 items-center justify-center rounded-full px-3 text-lg font-semibold tracking-tight",
+            denomination.kind === "note" ? "bg-(--lp-mint) text-(--lp-mint-ink)" : "bg-(--lp-raise) text-(--lp-ink)",
           )}
         >
           {denominationLabel(denomination.value_minor, currency, exponent)}
@@ -73,7 +73,7 @@ function CountRow({
           type="button"
           variant="outline"
           size="icon-sm"
-          className="size-11 rounded-full"
+          className="size-11 rounded-full border-0 bg-(--lp-surface)"
           disabled={disabled || quantity <= 0}
           aria-label={`One fewer ${name}`}
           onClick={() => onChange(quantity - 1)}
@@ -92,13 +92,13 @@ function CountRow({
           maxLength={String(MAX_DENOMINATION_QUANTITY).length}
           onChange={(event) => onChange(Number(event.target.value.replace(/\D/g, "") || "0"))}
           onFocus={(event) => event.target.select()}
-          className="h-11 w-16 rounded-full bg-card text-center font-display text-xl font-semibold tabular-nums sm:w-20 border-0 focus:border-border"
+          className="h-11 w-16 rounded-full border-0 bg-(--lp-surface) text-center text-xl font-semibold tabular-nums sm:w-20"
         />
         <Button
           type="button"
           variant="outline"
           size="icon-sm"
-          className="size-11 rounded-full"
+          className="size-11 rounded-full border-0 bg-(--lp-surface)"
           disabled={disabled || quantity >= MAX_DENOMINATION_QUANTITY}
           aria-label={`One more ${name}`}
           onClick={() => onChange(quantity + 1)}
@@ -108,8 +108,8 @@ function CountRow({
       </div>
       <p
         className={cn(
-          "col-span-2 text-right text-sm tabular-nums sm:col-span-1",
-          lineTotal > 0 ? "font-semibold text-(--lp-ink) " : "text-(--lp-muted)/70 dark:text-(--lp-muted)",
+          "col-span-2 pr-2 text-right text-base tabular-nums sm:col-span-1",
+          lineTotal > 0 ? "font-semibold text-(--lp-ink)" : "text-(--lp-muted)",
         )}
       >
         {formatPrice(lineTotal)}
@@ -135,14 +135,14 @@ function CountGroup({
   const denominations = GHS_DENOMINATIONS.filter((denomination) => denomination.kind === kind);
   const subtotal = denominations.reduce((sum, d) => sum + lineTotalMinor(d, count[d.id] ?? 0), 0);
   return (
-    <Card className="rounded-[16px] border-0 bg-card p-5 sm:p-6">
-      <div className="flex items-baseline justify-between gap-3 border-b border-border pb-3">
-        <h2 id={`count-${kind}-title`} className="font-display text-xl font-semibold tracking-tight text-(--lp-ink)">
+    <Card className="flex flex-col gap-2 rounded-[1.25rem] border-0 bg-(--lp-surface) p-4 sm:p-5">
+      <div className="flex items-baseline justify-between gap-3 px-2 pb-1">
+        <h2 id={`count-${kind}-title`} className="text-2xl font-semibold tracking-tight">
           {title}
         </h2>
-        <p className="text-sm font-semibold tabular-nums text-(--lp-muted) dark:text-(--lp-muted)">{formatPrice(subtotal)}</p>
+        <p className="text-base font-medium tabular-nums text-(--lp-muted)">{formatPrice(subtotal)}</p>
       </div>
-      <ul className="divide-y divide-border">
+      <ul className="flex flex-col gap-1.5">
         {denominations.map((denomination) => (
           <CountRow
             key={denomination.id}
@@ -179,24 +179,22 @@ export function CashCountForm({
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 pt-6 pb-44 sm:px-6 sm:pt-8 sm:pb-40 lg:gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
-          Count your cash drawer
-        </h1>
-        <p className="flex max-w-2xl items-start gap-2 text-[0.9375rem] text-(--lp-muted) dark:text-(--lp-muted)">
-          <EyeOff className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          Count every note and coin in the drawer, float included. This is a blind count: you&apos;ll see what
-          the till expected once you submit.
+      <header className="flex flex-col justify-between gap-6 rounded-[1.25rem] bg-(--lp-ember) p-6 text-(--lp-ember-ink) sm:p-8">
+        <h1 className="text-balance text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.035em]">Count the drawer.</h1>
+        <p className="flex max-w-2xl items-start gap-2 text-lg leading-snug">
+          <EyeOff className="mt-1 size-5 shrink-0" aria-hidden="true" />
+          Count every note and coin in it, float included. It&apos;s a blind count: you&apos;ll see what the till expected once you submit.
         </p>
-      </div>
+        <p className="text-base opacity-80">{shiftLabel}</p>
+      </header>
 
-      <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+      <div className="grid gap-2 lg:grid-cols-2">
         <CountGroup title="Notes" kind="note" count={count} disabled={locked} onQuantityChange={onQuantityChange} />
-        <div className="flex flex-col gap-4 lg:gap-6">
+        <div className="flex flex-col gap-2">
           <CountGroup title="Coins" kind="coin" count={count} disabled={locked} onQuantityChange={onQuantityChange} />
-          <Card className="rounded-[16px] border-0 bg-card p-5 sm:p-6">
-            <label htmlFor="cash-up-note" className="font-display text-xl font-semibold tracking-tight text-(--lp-ink)">
-              Note <span className="font-body text-sm font-semibold text-(--lp-muted) dark:text-(--lp-muted)">(optional)</span>
+          <Card className="rounded-[1.25rem] border-0 bg-(--lp-surface) p-4 sm:p-5">
+            <label htmlFor="cash-up-note" className="px-2 text-2xl font-semibold tracking-tight">
+              Note <span className="text-base font-normal text-(--lp-muted)">(optional)</span>
             </label>
             <textarea
               id="cash-up-note"
@@ -206,24 +204,24 @@ export function CashCountForm({
               onChange={(event) => onNoteChange(event.target.value)}
               rows={3}
               placeholder="Anything your manager should know, e.g. a torn note set aside."
-              className="mt-3 w-full resize-none rounded-[1rem] border-0 bg-paper p-3 text-sm text-(--lp-ink) outline-none placeholder:text-(--lp-muted)/70 focus:border-border dark:focus:border-foreground disabled:opacity-60"
+              className="mt-3 w-full resize-none rounded-[1rem] border-0 bg-(--lp-bg) p-3 text-base text-(--lp-ink) outline-none placeholder:text-(--lp-muted) focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 disabled:opacity-60"
             />
           </Card>
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-white/95 /95 backdrop-blur-md">
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
+      <div className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 rounded-[1.25rem] bg-(--lp-ink) p-3 pl-6 text-(--lp-bg) sm:flex-row sm:items-center sm:justify-between">
           <div aria-live="polite">
-            <p className="text-xs font-semibold text-(--lp-muted) dark:text-(--lp-muted)">Counted so far</p>
-            <p className="font-display text-[1.875rem] leading-tight font-semibold tracking-tight tabular-nums text-(--lp-ink)">
+            <p className="text-sm opacity-75">Counted so far</p>
+            <p className="text-3xl leading-tight font-semibold tracking-tight tabular-nums">
               {formatPrice(totalMinor)}
             </p>
           </div>
           <Button
-            variant="forest"
-            size="default"
-            className="sm:w-auto sm:min-w-56"
+            variant="accent"
+            size="lg"
+            className="h-14 sm:w-auto sm:min-w-56 text-lg"
             onClick={() => setConfirming(true)}
             disabled={locked}
             arrow

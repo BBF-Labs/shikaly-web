@@ -159,3 +159,24 @@ Always use the design system tokens:
    - Use `<Table>`, `<TableHeader className="bg-stone-50/50 dark:bg-muted/30">`, `<TableRow>`, `<TableHead>`, `<TableBody>`, `<TableCell>`.
    - Table rows use subtle hover feedback: `<TableRow className="transition-colors hover:bg-muted/40">`.
    - Empty states render cleanly inside a full-span `<TableCell colSpan={N}>` with an icon tile, title, and clear guidance.
+
+
+---
+
+## Charts (decision)
+
+- All charts come from `components/charts/` (trend, column and stacked column, ranked bars, waterfall, heatmap, meter,
+  sparkline, stat tile). No new chart is written inline and no pie or donut is used: part-to-whole is a stacked column or a
+  ranked list, magnitude is ranked bars, one number is a stat tile.
+- Colour by job. Categorical series use `--chart-1..3` (ember, blue, green, in that order, never cycled); the emphasis colour is
+  `--chart-1` on a quiet grey; sequential is one hue (`--chart-1` mixed into the surface). The palette was checked with the
+  dataviz `validate_palette.js` for light (surface `#f3ede4`) and dark (surface `#16201b`); re-run it if a token changes.
+- Every chart has a hover or focus tooltip (`ChartTooltip`), keyboard arrows, a "Table" toggle in `ChartCard`, a legend when
+  there are two or more series, and respects reduced motion. Text is always in ink tokens, never the series colour.
+- A comparison against the previous period is drawn dashed and thinner, never filled; no dual axes.
+
+## Optional features (decision)
+
+Cash drawers and shifts, batch and expiry tracking, prescription classes, variants, serial numbers and weight units are
+business capabilities (`useBusinessCapabilities`, `CAPABILITIES` in `lib/capabilities.ts`). A screen that mentions one of
+them renders it only when the capability is on; a business without a drawer never sees shift, float or cash-count wording.
