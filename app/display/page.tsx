@@ -11,11 +11,11 @@ import { useShopScreen } from "@/hooks/use-shop-screen";
 function Waiting({ title, message }: { title: string; message: string }) {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-4 p-8 text-center">
-      <span className="grid size-20 place-items-center rounded-full border border-border bg-white ">
-        <Monitor className="size-10 text-ember" aria-hidden="true" />
+      <span className="grid size-24 place-items-center rounded-full bg-(--lp-ember) text-(--lp-ember-ink)">
+        <Monitor className="size-10" aria-hidden="true" />
       </span>
-      <h1 className="text-3xl font-extrabold">{title}</h1>
-      <p className="max-w-md text-stone">{message}</p>
+      <h1 className="text-5xl font-semibold tracking-tight">{title}</h1>
+      <p className="max-w-lg text-xl text-(--lp-muted)">{message}</p>
     </div>
   );
 }
@@ -32,7 +32,7 @@ export default function CustomerDisplayPage() {
   return (
     <>
       {display.reconnecting && (
-        <p role="status" className="fixed top-3 left-1/2 z-50 -translate-x-1/2 rounded-full bg-charcoal px-4 py-1.5 text-sm font-semibold text-white shadow-lg">
+        <p role="status" className="fixed top-3 left-1/2 z-50 -translate-x-1/2 rounded-full bg-(--lp-ink) px-5 py-2 text-base font-semibold text-(--lp-bg)">
           Reconnecting…
         </p>
       )}

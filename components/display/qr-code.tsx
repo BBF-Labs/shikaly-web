@@ -18,7 +18,7 @@ export function QrCode({ value, size = 280, label }: { value: string; size?: num
 
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} width={size} height={size} alt={label} className="rounded-[1rem] border-0 bg-card p-2" />
+    <img src={src} width={size} height={size} alt={label} className="rounded-[1.25rem] bg-white p-2" />
   ) : (
     <div style={{ width: size, height: size }} className="rounded-[1rem] bg-(--lp-surface)" aria-hidden="true" />
   );

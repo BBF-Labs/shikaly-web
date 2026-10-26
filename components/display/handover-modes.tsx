@@ -30,14 +30,14 @@ function ShareRow({ share, currency }: { share: IPayShare; currency: string }) {
 
   const url = `${window.location.origin}${share.path}`;
   return (
-    <li className="flex items-center gap-4 rounded-[1rem] border-0 bg-card p-4">
+    <li className="flex items-center gap-4 rounded-[1.25rem] bg-(--lp-raise) p-4">
       <QrCode value={url} label="Scan to pay your share" size={96} />
       <div className="min-w-0 flex-1">
-        <p className="text-xl font-semibold tabular-nums">{formatMoney(share.amount_minor, currency)}</p>
+        <p className="text-2xl font-semibold tabular-nums">{formatMoney(share.amount_minor, currency)}</p>
         {paid ? (
-          <p className="font-semibold text-mint-ink">Paid</p>
+          <p className="inline-flex rounded-full bg-(--lp-mint) px-3 py-1 text-base font-semibold text-(--lp-mint-ink)">Paid</p>
         ) : (
-          <button type="button" onClick={() => window.location.assign(`${share.path}?return=%2Fdisplay`)} className="text-sm font-semibold underline">
+          <button type="button" onClick={() => window.location.assign(`${share.path}?return=%2Fdisplay`)} className="min-h-12 text-base font-semibold underline outline-none focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30">
             Pay on this screen
           </button>
         )}
@@ -121,7 +121,7 @@ export function HandoverModes({ payPath, currency, onShares }: { payPath: string
   if (shares) {
     return (
       <div className="flex flex-col gap-3" aria-label="Pay your share">
-        <p className="text-xl font-semibold">Each person pays their share</p>
+        <p className="text-2xl font-semibold">Each person pays their share</p>
         <ul className="flex flex-col gap-3">
           {shares.map((share) => (
             <ShareRow key={share.token} share={share} currency={currency} />
@@ -134,12 +134,12 @@ export function HandoverModes({ payPath, currency, onShares }: { payPath: string
   return (
     <>
       {modes.includes("manual_momo") && link?.manual_momo && (
-        <div className="rounded-[1rem] border-0 bg-card p-4">
-          <button type="button" onClick={() => setOpen(open === "momo" ? null : "momo")} className="flex w-full items-center gap-4 text-left" aria-expanded={open === "momo"}>
-            <Smartphone className="size-8 shrink-0 text-ember" aria-hidden="true" />
+        <div className="rounded-[1.25rem] bg-(--lp-raise) p-4">
+          <button type="button" onClick={() => setOpen(open === "momo" ? null : "momo")} className="flex min-h-14 w-full items-center gap-4 rounded-[1rem] text-left outline-none focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30" aria-expanded={open === "momo"}>
+            <Smartphone className="size-8 shrink-0" aria-hidden="true" />
             <span>
               <span className="block text-lg font-semibold">Pay with your own MoMo</span>
-              <span className="block text-sm text-(--lp-muted)">Send the money from your phone, then tell the cashier.</span>
+              <span className="block text-base text-(--lp-muted)">Send the money from your phone, then tell the cashier.</span>
             </span>
           </button>
           {open === "momo" && (
@@ -152,38 +152,38 @@ export function HandoverModes({ payPath, currency, onShares }: { payPath: string
               {claimed ? (
                 <p role="status" className="font-semibold">The cashier is confirming your payment…</p>
               ) : (
-                <Button type="button" variant="forest" disabled={busy} onClick={() => void claim()} className="h-12 rounded-[1rem] text-base">
+                <Button type="button" variant="dark" disabled={busy} onClick={() => void claim()} className="h-14 text-lg">
                   {busy ? "Telling the cashier…" : "I've paid"}
                 </Button>
               )}
-              {error && <p className="text-sm text-destructive">{error}</p>}
+              {error && <p className="text-base font-medium text-(--lp-ink)">{error}</p>}
             </div>
           )}
         </div>
       )}
       {modes.includes("split") && due > 0 && (
-        <div className="rounded-[1rem] border-0 bg-card p-4">
-          <button type="button" onClick={() => setOpen(open === "split" ? null : "split")} className="flex w-full items-center gap-4 text-left" aria-expanded={open === "split"}>
-            <Split className="size-8 shrink-0 text-ember" aria-hidden="true" />
+        <div className="rounded-[1.25rem] bg-(--lp-raise) p-4">
+          <button type="button" onClick={() => setOpen(open === "split" ? null : "split")} className="flex min-h-14 w-full items-center gap-4 rounded-[1rem] text-left outline-none focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30" aria-expanded={open === "split"}>
+            <Split className="size-8 shrink-0" aria-hidden="true" />
             <span>
               <span className="block text-lg font-semibold">Split the bill</span>
-              <span className="block text-sm text-(--lp-muted)">Share it equally between 2 to 6 people.</span>
+              <span className="block text-base text-(--lp-muted)">Share it equally between 2 to 6 people.</span>
             </span>
           </button>
           {open === "split" && (
             <div className="mt-4 flex flex-col gap-3">
               <div role="radiogroup" aria-label="Number of people" className="flex gap-2">
                 {[2, 3, 4, 5, 6].map((n) => (
-                  <Button key={n} type="button" role="radio" aria-checked={count === n} variant={count === n ? "forest" : "outline"} onClick={() => setCount(n)} className="h-12 flex-1 rounded-[1rem] text-lg">
+                  <Button key={n} type="button" role="radio" aria-checked={count === n} variant={count === n ? "dark" : "secondary"} onClick={() => setCount(n)} className="h-14 flex-1 text-xl">
                     {n}
                   </Button>
                 ))}
               </div>
               <p className="text-(--lp-muted)">About {money(Math.ceil(due / count))} each</p>
-              <Button type="button" variant="forest" disabled={busy} onClick={() => void split()} className="h-12 rounded-[1rem] text-base">
+              <Button type="button" variant="dark" disabled={busy} onClick={() => void split()} className="h-14 text-lg">
                 {busy ? "Splitting…" : `Split between ${count}`}
               </Button>
-              {error && <p className="text-sm text-destructive">{error}</p>}
+              {error && <p className="text-base font-medium text-(--lp-ink)">{error}</p>}
             </div>
           )}
         </div>
