@@ -1,7 +1,7 @@
 "use client";
 
-import { Star } from "lucide-react";
-import { useMemo } from "react";
+import { ChevronLeft, ChevronRight, Star } from "lucide-react";
+import { useMemo, useState } from "react";
 
 import { ChartCard, RankedBars, StatTile, type RankedBarRow } from "@/components/charts";
 import type { IFeedbackReport, IFeedbackSettings } from "@/interface";
@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 import { PillTabs } from "./pill-tabs";
 
 type TDays = 7 | 30 | 90;
+
+const PAGE_SIZE = 6;
 
 export interface FeedbackViewProps {
   report: IFeedbackReport | undefined;
@@ -58,8 +60,13 @@ function tagRows(recent: IFeedbackReport["recent"], names: Record<string, string
 }
 
 export function FeedbackView({ report, loading, days, settings, canEditSettings, savingSettings, onDays, onSettings }: FeedbackViewProps) {
+  const [page, setPage] = useState(1);
   const overall = report?.overall;
   const total = overall?.count ?? 0;
+  const recent = report?.recent ?? [];
+  const pageCount = Math.max(1, Math.ceil(recent.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pageItems = recent.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
   const happy = (overall?.distribution["5"] ?? 0) + (overall?.distribution["4"] ?? 0);
   const unhappy = (overall?.distribution["1"] ?? 0) + (overall?.distribution["2"] ?? 0);
 
@@ -91,7 +98,10 @@ export function FeedbackView({ report, loading, days, settings, canEditSettings,
         <PillTabs<`${TDays}`>
           label="Period"
           value={`${days}`}
-          onChange={(value) => onDays(Number(value) as TDays)}
+          onChange={(value) => {
+            setPage(1);
+            onDays(Number(value) as TDays);
+          }}
           options={[
             { value: "7", label: "7 days" },
             { value: "30", label: "30 days" },
@@ -156,7 +166,7 @@ export function FeedbackView({ report, loading, days, settings, canEditSettings,
             <section aria-label="Recent feedback" className="flex flex-col gap-3 rounded-[1.25rem] bg-(--lp-surface) p-4 sm:p-5">
               <h2 className="text-lg font-semibold tracking-tight">In their words</h2>
               <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                {report.recent.map((item, index) => (
+                {pageItems.map((item, index) => (
                   <li key={`${item.created_at}-${index}`} className="flex flex-col gap-2 rounded-[1rem] bg-(--lp-bg) p-4">
                     <div className="flex items-center justify-between gap-3">
                       <Stars value={item.rating} className={item.rating >= 4 ? "text-(--lp-ember)" : "text-(--lp-ink)"} />
@@ -178,6 +188,24 @@ export function FeedbackView({ report, loading, days, settings, canEditSettings,
                   </li>
                 ))}
               </ul>
+              {pageCount > 1 && (
+                <nav aria-label="Feedback pages" className="flex items-center justify-between gap-3 pt-1">
+                  <p className="text-sm text-(--lp-muted)">
+                    {(currentPage - 1) * PAGE_SIZE + 1} to {Math.min(currentPage * PAGE_SIZE, recent.length)} of {recent.length}
+                  </p>
+                  <div className="flex items-center gap-1">
+                    <button type="button" aria-label="Previous page" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)} className="grid size-10 cursor-pointer place-items-center rounded-full bg-(--lp-bg) outline-none transition-[transform,opacity] duration-150 active:scale-[0.95] focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 disabled:cursor-not-allowed disabled:opacity-40">
+                      <ChevronLeft className="size-4" aria-hidden="true" />
+                    </button>
+                    <span className="min-w-16 text-center text-sm tabular-nums">
+                      {currentPage} / {pageCount}
+                    </span>
+                    <button type="button" aria-label="Next page" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)} className="grid size-10 cursor-pointer place-items-center rounded-full bg-(--lp-bg) outline-none transition-[transform,opacity] duration-150 active:scale-[0.95] focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 disabled:cursor-not-allowed disabled:opacity-40">
+                      <ChevronRight className="size-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </nav>
+              )}
             </section>
           )}
         </>

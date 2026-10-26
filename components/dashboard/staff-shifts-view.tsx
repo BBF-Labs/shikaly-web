@@ -77,7 +77,8 @@ export function StaffShiftsView({
   onSelectActivityStaff,
 }: StaffShiftsViewProps) {
   const { hasDrawerShifts } = useBusinessCapabilities();
-  const [activeTab, setActiveTab] = useState<TStaffTab>(initialTab);
+  const [pickedTab, setActiveTab] = useState<TStaffTab>(initialTab);
+  const activeTab: TStaffTab = hasDrawerShifts ? pickedTab : "staff";
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const handleOpenInvite = () => {
@@ -186,9 +187,9 @@ export function StaffShiftsView({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">Staff &amp; Shifts</h1>
+          <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">{hasDrawerShifts ? "Staff & Shifts" : "Staff"}</h1>
           <p className="page-sub">
-            Manage your store roster, branch roles, cashier PINs, and shift reviews.
+            {hasDrawerShifts ? "Manage your store roster, branch roles, cashier PINs, and shift reviews." : "Manage your store roster, branch roles and cashier PINs."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

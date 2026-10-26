@@ -97,7 +97,7 @@ export function SidebarAccount({
             {canManageStaff && (
               <DropdownMenuLinkItem render={<Link href={ROUTES.STAFF} onClick={onNavigate} />} className={MENU_STYLES.ITEM}>
                 <Users className="size-4" aria-hidden="true" />
-                Staff & shifts
+                Staff
               </DropdownMenuLinkItem>
             )}
 
