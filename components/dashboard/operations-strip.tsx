@@ -3,16 +3,17 @@
 import { Boxes, CheckSquare, Laptop, Wifi, WifiOff } from "lucide-react";
 import Link from "next/link";
 
-import { useApprovalRequestsQuery } from "@/hooks/use-approvals";
-import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
-import { useShiftsQuery } from "@/hooks/use-shifts";
 import type { IAuthority } from "@/interface";
-import { canViewApprovals, canViewShifts, canViewStock, ROUTES } from "@/lib";
+import { canViewStock, ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 
 export interface OperationsStripProps {
   authorities?: IAuthority[];
   lowStockCount: number;
+  /** Null when the person may not see approvals. */
+  pendingApprovals: number | null;
+  /** Null when the business has no cash drawer or the person may not see shifts. */
+  openTills: number | null;
   online: boolean;
   pendingSync: number;
 }
@@ -44,15 +45,7 @@ function Block({ href, icon, label, value, note, attention }: { href?: string; i
 }
 
 /** What needs doing right now: stock, approvals, open tills and the sync queue. Each block shows only with its permission. */
-export function OperationsStrip({ authorities, lowStockCount, online, pendingSync }: OperationsStripProps) {
-  const { hasDrawerShifts } = useBusinessCapabilities();
-  const showApprovals = canViewApprovals(authorities);
-  const showShifts = hasDrawerShifts && canViewShifts(authorities);
-  const approvals = useApprovalRequestsQuery({ status: "pending" });
-  const shifts = useShiftsQuery({ status: "open" });
-  const pendingApprovals = approvals.data?.length ?? 0;
-  const openTills = (shifts.data ?? []).filter((shift) => shift.status === "open").length;
-
+export function OperationsStrip({ authorities, lowStockCount, pendingApprovals, openTills, online, pendingSync }: OperationsStripProps) {
   return (
     <section aria-label="Needs attention" className="grid grid-cols-2 gap-2 xl:grid-cols-4">
       {canViewStock(authorities) && (
@@ -65,7 +58,7 @@ export function OperationsStrip({ authorities, lowStockCount, online, pendingSyn
           attention={lowStockCount > 0}
         />
       )}
-      {showApprovals && (
+      {pendingApprovals !== null && (
         <Block
           href={ROUTES.APPROVALS}
           icon={<CheckSquare aria-hidden="true" />}
@@ -75,7 +68,7 @@ export function OperationsStrip({ authorities, lowStockCount, online, pendingSyn
           attention={pendingApprovals > 0}
         />
       )}
-      {showShifts && (
+      {openTills !== null && (
         <Block
           href={ROUTES.SHIFTS}
           icon={<Laptop aria-hidden="true" />}

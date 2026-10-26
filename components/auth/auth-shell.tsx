@@ -9,15 +9,7 @@ import { cn } from "@/lib/utils";
 
 type Mode = "light" | "dark";
 
-const THEME_KEY = "theme";
-
-function readMode(): Mode {
-  try {
-    const saved = window.localStorage.getItem(THEME_KEY);
-    if (saved === "dark" || saved === "light") return saved;
-  } catch {
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
+function systemMode(): Mode {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
@@ -27,7 +19,7 @@ export function AuthShell({ children, variant = "auth" }: { children: ReactNode;
 
   useEffect(() => {
     const frame = requestAnimationFrame(() =>
-      setMode(resolvedTheme === "dark" || resolvedTheme === "light" ? resolvedTheme : readMode()),
+      setMode(resolvedTheme === "dark" || resolvedTheme === "light" ? resolvedTheme : systemMode()),
     );
     return () => cancelAnimationFrame(frame);
   }, [resolvedTheme]);

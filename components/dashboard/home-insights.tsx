@@ -1,6 +1,6 @@
 "use client";
 
-import { addDays, differenceInCalendarDays, format as formatDate, parseISO } from "date-fns";
+import { addDays, format as formatDate, parseISO } from "date-fns";
 import { useMemo, useState } from "react";
 
 import {
@@ -18,21 +18,13 @@ import {
   type TrendSeries,
 } from "@/components/charts";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
-import { useFeedbackReportQuery } from "@/hooks/use-feedback";
-import {
-  useCashierPerformanceReportQuery,
-  useDailySalesReportQuery,
-  useSalesByHourQuery,
-  useSalesByProductQuery,
-  useStockValuationReportQuery,
-} from "@/hooks/use-reports";
-import type { IAuthority, IDailySalesReportItem, IDailySalesReportResponse, IReportFilterParams } from "@/interface";
-import { canViewSalesReports, minorToMajor, ROUTES, SCOPE_ALL_VALUE } from "@/lib";
+import type { THomeMetrics } from "@/hooks/use-home-metrics";
+import type { IAuthority, IDailySalesReportItem, IDailySalesReportResponse } from "@/interface";
+import { canViewSalesReports, minorToMajor, ROUTES } from "@/lib";
 
 import { PillTabs } from "./pill-tabs";
 
 const DAY_FORMAT = "yyyy-MM-dd";
-const MAX_WINDOW_DAYS = 62;
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const TOP_PRODUCTS = 5;
 
@@ -40,8 +32,7 @@ type TMetric = "revenue" | "orders" | "basket";
 
 export interface HomeInsightsProps {
   authorities?: IAuthority[];
-  branchId: string;
-  range: { from?: string; to?: string };
+  metrics: THomeMetrics;
   /** More than one branch is visible, so comparing them means something. */
   compareBranches: boolean;
 }
@@ -76,52 +67,11 @@ function perDay(rows: IDailySalesReportItem[]): Map<string, { sales: number; ord
   return map;
 }
 
-const customRange = (from: string, to: string, branchId: string): IReportFilterParams => ({
-  range_preset: "custom",
-  start_date: from,
-  end_date: to,
-  ...(branchId && branchId !== SCOPE_ALL_VALUE ? { branch_id: branchId } : {}),
-});
-
-export function HomeInsights({ authorities, branchId, range, compareBranches }: HomeInsightsProps) {
+export function HomeInsights({ authorities, metrics, compareBranches }: HomeInsightsProps) {
+  const { dates } = metrics;
   const { format: formatPrice, exponent, currency } = useBusinessCurrency();
   const [metric, setMetric] = useState<TMetric>("revenue");
   const allowed = canViewSalesReports(authorities);
-
-  const dates = useMemo(() => {
-    const to = range.to ? parseISO(range.to) : new Date();
-    const from = range.from ? parseISO(range.from) : to;
-    const days = Math.max(1, differenceInCalendarDays(to, from) + 1);
-    const windowDays = Math.min(MAX_WINDOW_DAYS, Math.max(days, 7));
-    const windowFrom = addDays(to, -(windowDays - 1));
-    const previousTo = addDays(from, -1);
-    const previousFrom = addDays(previousTo, -(days - 1));
-    const windowPreviousTo = addDays(windowFrom, -1);
-    const windowPreviousFrom = addDays(windowPreviousTo, -(windowDays - 1));
-    const f = (date: Date) => formatDate(date, DAY_FORMAT);
-    return {
-      days,
-      windowDays,
-      from: f(from),
-      to: f(to),
-      previousFrom: f(previousFrom),
-      previousTo: f(previousTo),
-      windowFrom: f(windowFrom),
-      windowPreviousFrom: f(windowPreviousFrom),
-      windowPreviousTo: f(windowPreviousTo),
-    };
-  }, [range.from, range.to]);
-
-  const now = useDailySalesReportQuery(customRange(dates.from, dates.to, branchId));
-  const before = useDailySalesReportQuery(customRange(dates.previousFrom, dates.previousTo, branchId));
-  const windowNow = useDailySalesReportQuery(customRange(dates.windowFrom, dates.to, branchId));
-  const windowBefore = useDailySalesReportQuery(customRange(dates.windowPreviousFrom, dates.windowPreviousTo, branchId));
-  const rangeParams = customRange(dates.from, dates.to, branchId);
-  const byProduct = useSalesByProductQuery(rangeParams, allowed);
-  const valuation = useStockValuationReportQuery(branchId && branchId !== SCOPE_ALL_VALUE ? branchId : undefined);
-  const staff = useCashierPerformanceReportQuery(rangeParams);
-  const byHour = useSalesByHourQuery(rangeParams, allowed);
-  const feedback = useFeedbackReportQuery({ from: dates.from, to: dates.to, ...(branchId && branchId !== SCOPE_ALL_VALUE ? { branch_id: branchId } : {}) });
 
   const money = useMemo(() => {
     const symbol = new Intl.NumberFormat("en", { style: "currency", currency: currency ?? "GHS", currencyDisplay: "narrowSymbol" })
@@ -131,8 +81,8 @@ export function HomeInsights({ authorities, branchId, range, compareBranches }: 
   }, [currency, exponent]);
 
   const series = useMemo(() => {
-    const current = perDay(rowsOf(windowNow.data));
-    const previous = perDay(rowsOf(windowBefore.data));
+    const current = perDay(rowsOf(metrics.windowSales));
+    const previous = perDay(rowsOf(metrics.previousWindowSales));
     const labels: string[] = [];
     const titles: string[] = [];
     const nowValues: number[] = [];
@@ -151,10 +101,10 @@ export function HomeInsights({ authorities, branchId, range, compareBranches }: 
       days.push({ cash: entry?.cash ?? 0, momo: entry?.momo ?? 0, card: entry?.card ?? 0 });
     }
     return { labels, titles, nowValues, prevValues, days };
-  }, [windowNow.data, windowBefore.data, dates, metric]);
+  }, [metrics.windowSales, metrics.previousWindowSales, dates, metric]);
 
   const sparks = useMemo(() => {
-    const current = perDay(rowsOf(windowNow.data));
+    const current = perDay(rowsOf(metrics.windowSales));
     const out = { revenue: [] as number[], orders: [] as number[], basket: [] as number[] };
     for (let index = 0; index < dates.windowDays; index += 1) {
       const entry = current.get(formatDate(addDays(parseISO(dates.windowFrom), index), DAY_FORMAT));
@@ -163,12 +113,12 @@ export function HomeInsights({ authorities, branchId, range, compareBranches }: 
       out.basket.push(entry && entry.orders > 0 ? Math.round(entry.sales / entry.orders) : 0);
     }
     return out;
-  }, [windowNow.data, dates]);
+  }, [metrics.windowSales, dates]);
 
   if (!allowed) return null;
 
-  const current = totalsOf(now.data);
-  const previous = totalsOf(before.data);
+  const current = totalsOf(metrics.sales);
+  const previous = totalsOf(metrics.previousSales);
   const against = dates.days === 1 ? "yesterday" : `the previous ${dates.days} days`;
   const periodLabel = dates.days === 1 ? "today" : `${dates.days} days`;
   const formatMetric = (value: number) => (metric === "orders" ? value.toLocaleString() : formatPrice(value));
@@ -179,7 +129,7 @@ export function HomeInsights({ authorities, branchId, range, compareBranches }: 
     { id: "before", label: "Before", color: "var(--lp-muted)", values: series.prevValues, dashed: true },
   ];
 
-  const rowsNow = rowsOf(now.data);
+  const rowsNow = rowsOf(metrics.sales);
   const gross = rowsNow.reduce((sum, row) => sum + (row.gross_sales_minor ?? 0), 0);
   const discounts = rowsNow.reduce((sum, row) => sum + (row.discount_minor ?? 0), 0);
   const tax = rowsNow.reduce((sum, row) => sum + (row.tax_minor ?? 0), 0);
@@ -190,10 +140,10 @@ export function HomeInsights({ authorities, branchId, range, compareBranches }: 
   const leadingMethod = (["cash", "momo", "card"] as const).reduce((top, key) => (mixTotals[key] > mixTotals[top] ? key : top), "cash");
   const METHOD_LABEL = { cash: "Cash", momo: "Mobile money", card: "Card" } as const;
 
-  const names = new Map((valuation.data ?? []).map((item) => [item.product_id, item.name]));
+  const names = new Map((metrics.stockValuation ?? []).map((item) => [item.product_id, item.name]));
   const productRows: RankedBarRow[] = (() => {
-    const items = [...(byProduct.data?.items ?? [])].sort((a, b) => b.sales_minor - a.sales_minor);
-    const total = byProduct.data?.total_sales_minor || items.reduce((sum, item) => sum + item.sales_minor, 0) || 1;
+    const items = [...(metrics.products?.items ?? [])].sort((a, b) => b.sales_minor - a.sales_minor);
+    const total = metrics.products?.total_sales_minor || items.reduce((sum, item) => sum + item.sales_minor, 0) || 1;
     const top: RankedBarRow[] = items.slice(0, TOP_PRODUCTS).map((item) => ({
       id: item.product_id,
       label: names.get(item.product_id) ?? "Product",
@@ -209,7 +159,7 @@ export function HomeInsights({ authorities, branchId, range, compareBranches }: 
     return top;
   })();
 
-  const staffRows: RankedBarRow[] = [...(staff.data ?? [])]
+  const staffRows: RankedBarRow[] = [...(metrics.staff ?? [])]
     .sort((a, b) => b.total_sales_minor - a.total_sales_minor)
     .slice(0, 6)
     .map((person) => {
@@ -223,13 +173,13 @@ export function HomeInsights({ authorities, branchId, range, compareBranches }: 
     });
 
   const branchRows: RankedBarRow[] =
-    !Array.isArray(now.data) && now.data?.branch_sales
-      ? [...now.data.branch_sales]
+    !Array.isArray(metrics.sales) && metrics.sales?.branch_sales
+      ? [...metrics.sales.branch_sales]
           .sort((a, b) => b.sales_minor - a.sales_minor)
           .map((branch) => ({ id: branch.branch_id, label: branch.branch_name ?? "Branch", value: branch.sales_minor, share: branch.share, detail: `${branch.orders_count} ${branch.orders_count === 1 ? "order" : "orders"}` }))
       : [];
 
-  const hourItems = byHour.data?.items ?? [];
+  const hourItems = metrics.hours?.items ?? [];
   const heat = (() => {
     if (hourItems.length === 0) return null;
     const hours = hourItems.map((item) => item.hour);
@@ -248,7 +198,7 @@ export function HomeInsights({ authorities, branchId, range, compareBranches }: 
     ? heat.values.flatMap((row, r) => row.map((value, c) => ({ value, r, c }))).reduce((top, cell) => (cell.value > top.value ? cell : top), { value: 0, r: 0, c: 0 })
     : null;
 
-  const rating = feedback.data?.overall;
+  const rating = metrics.rating;
   const trendHeadline = (
     <p className="text-[clamp(1.5rem,2.6vw,2.25rem)] leading-none font-semibold tracking-[-0.03em] tabular-nums">{formatMetric(series.nowValues.reduce((sum, value) => (metric === "basket" ? value : sum + value), 0) / (metric === "basket" ? Math.max(1, series.nowValues.filter((value) => value > 0).length) : 1))}</p>
   );

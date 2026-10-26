@@ -16,6 +16,7 @@ import {
 import { useAuditLogsQuery } from "@/hooks/use-audit";
 import { useLowStockQuery } from "@/hooks/use-inventory";
 import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useHomeMetrics } from "@/hooks/use-home-metrics";
 import { useNetworkStatus } from "@/hooks/use-network-status";
 import { useOfflineSync } from "@/hooks/use-offline-sync";
 import { useProfileQuery } from "@/hooks/use-profile";
@@ -178,6 +179,7 @@ function DashboardPageContent() {
     [rangePreset, dateRange, branchId],
   );
   const dailySalesQuery = useDailySalesReportQuery(dailySalesParams);
+  const homeMetrics = useHomeMetrics({ authorities: profile.data?.authorities, branchId, range: dateRange });
 
 
   const lowStockQuery = useLowStockQuery(
@@ -449,7 +451,7 @@ function DashboardPageContent() {
       authorities={profile.data?.authorities}
       today={todaySummary}
       dateRange={dateRange}
-      branchId={branchId}
+      metrics={homeMetrics}
       compareBranches={compareBranches}
       onDateRangeChange={(range) => {
         setDateRange(range ?? todayRange());

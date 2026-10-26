@@ -19,6 +19,7 @@ import { Skeleton } from "@/components/loader";
 import { Button } from "@/components/ui/button";
 import { RangePicker } from "@/components/ui/range-picker";
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
+import type { THomeMetrics } from "@/hooks/use-home-metrics";
 import { DatePicker, type DateRangeValue } from "@/components/ui/date-picker";
 import type { IAuthority, TMembershipRole } from "@/interface";
 import {
@@ -68,8 +69,7 @@ export interface DashboardHomeProps {
   authorities?: IAuthority[];
   today: ITodaySummary;
   dateRange: DateRangeValue;
-  /** The branch in view ("all" for every branch). */
-  branchId: string;
+  metrics: THomeMetrics;
   /** More than one branch is visible, so comparing them means something. */
   compareBranches: boolean;
   onDateRangeChange: (range: DateRangeValue | undefined) => void;
@@ -200,7 +200,7 @@ export function DashboardHome({
   authorities,
   today,
   dateRange,
-  branchId,
+  metrics,
   compareBranches,
   onDateRangeChange,
   onRangePresetSelect,
@@ -375,11 +375,11 @@ export function DashboardHome({
       )}
 
       <motion.div variants={item}>
-        <HomeInsights authorities={authorities} branchId={branchId} range={dateRange} compareBranches={compareBranches} />
+        <HomeInsights authorities={authorities} metrics={metrics} compareBranches={compareBranches} />
       </motion.div>
 
       <motion.div variants={item}>
-        <OperationsStrip authorities={authorities} lowStockCount={lowStockItems.length} online={sync.online} pendingSync={sync.pendingCount} />
+        <OperationsStrip authorities={authorities} lowStockCount={lowStockItems.length} pendingApprovals={metrics.pendingApprovals} openTills={metrics.openTills} online={sync.online} pendingSync={sync.pendingCount} />
       </motion.div>
 
       <motion.div variants={item} className="grid grid-cols-1 gap-2 xl:grid-cols-3">
