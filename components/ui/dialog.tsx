@@ -20,7 +20,7 @@ function DialogBackdrop({
     <DialogPrimitive.Backdrop
       data-slot="dialog-backdrop"
       className={cn(
-        "fixed inset-0 z-50 bg-black/50 backdrop-blur-sm transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0",
+        "fixed inset-0 z-50 bg-(--lp-ink,#141514)/40 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0",
         className
       )}
       {...props}
@@ -42,7 +42,7 @@ function DialogContent({
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[1.25rem] border border-border bg-card p-7 text-card-foreground  transition-all duration-200 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 dark:border-border",
+          "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[1.25rem] bg-(--lp-bg,var(--card)) p-6 text-(--lp-ink,var(--ink)) transition-[transform,opacity] duration-200 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 sm:p-7",
           className
         )}
         {...props}
@@ -51,7 +51,7 @@ function DialogContent({
         {showClose && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-[8px] border border-border text-stone hover:bg-stone/10 hover:text-charcoal focus-visible:ring-2 focus-visible:ring-accent outline-none transition-all active:scale-95 dark:text-muted-foreground dark:hover:bg-muted dark:hover:text-foreground"
+            className="absolute top-4 right-4 inline-flex size-9 items-center justify-center rounded-full bg-(--lp-surface,var(--bg-2)) text-(--lp-ink,var(--ink)) hover:bg-(--lp-raise,var(--bg-3)) focus-visible:ring-2 focus-visible:ring-(--lp-ink,var(--ink)) outline-none transition-[background-color,transform] active:scale-95"
             aria-label="Close"
           >
             <X className="size-4" />
@@ -67,7 +67,7 @@ function DialogIcon({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-icon"
       className={cn(
-        "size-12 rounded-full bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 inline-flex items-center justify-center shrink-0 mb-1 [&_svg]:size-6",
+        "size-12 rounded-full bg-(--lp-mint,var(--mint)) text-(--lp-mint-ink,var(--mint-ink)) inline-flex items-center justify-center shrink-0 mb-1 [&_svg]:size-6",
         className
       )}
       {...props}
