@@ -4,6 +4,8 @@ import { useAccess } from "@/hooks/use-access";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
+
 import { PayoutsAccessDenied, PayoutsLoadError, PayoutsSkeleton } from "@/components/compliance";
 import { PaymentProviderCard, PayoutsView } from "@/components/dashboard";
 import { useComplianceStatusQuery } from "@/hooks/use-compliance";
@@ -110,51 +112,31 @@ export default function PayoutsPage() {
     />
   );
 
-  if (isVerified) {
-    return (
-      <div className="flex flex-col gap-6">
-      {providerCard}
-      <PayoutsView
-        settlementAccount={compliance.data.settlement_account}
-        banks={banksQuery.data}
-        onResolveAccount={handleResolveAccount}
-        onSaveAccount={handleSaveAccount}
-        isSavingAccount={setupSubaccountMutation.isPending}
-      />
+  const view = (notice?: React.ReactNode) => (
+    <PayoutsView
+      notice={notice}
+      after={providerCard}
+      settlementAccount={compliance.data.settlement_account}
+      banks={banksQuery.data}
+      onResolveAccount={handleResolveAccount}
+      onSaveAccount={handleSaveAccount}
+      isSavingAccount={setupSubaccountMutation.isPending}
+    />
+  );
+
+  if (isVerified) return view();
+
+  return view(
+    <div className="flex flex-col items-start justify-between gap-3 rounded-[1.25rem] bg-(--lp-surface) p-4 sm:flex-row sm:items-center sm:p-5">
+      <div>
+        <p className="text-[0.9375rem] font-semibold">Verify your business to get automatic payouts</p>
+        <p className="text-sm text-(--lp-muted)">
+          Your verification is {compliance.data.status.replace("_", " ")}. Send your documents to switch on card and MoMo settlements.
+        </p>
       </div>
-    );
-  }
-
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="rounded-[1rem] border border-amber-500/20 bg-amber-500/10 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <p className="font-semibold text-sm text-(--lp-ink)">
-            Business verification required for automated payouts
-          </p>
-          <p className="text-xs text-(--lp-muted) mt-0.5">
-            Your verification status is currently &ldquo;{compliance.data.status.replace("_", " ")}&rdquo;. Submit documents in Compliance to unlock automated Paystack card and MoMo settlements.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => router.push(ROUTES.COMPLIANCE)}
-          className="rounded-[1rem] bg-(--lp-ink) text-white dark:bg-foreground dark:text-background px-4 py-2 text-xs font-semibold shrink-0 hover:opacity-90 transition-opacity"
-        >
-          Open Compliance
-        </button>
-      </div>
-
-      {providerCard}
-
-
-      <PayoutsView
-        settlementAccount={compliance.data.settlement_account}
-        banks={banksQuery.data}
-        onResolveAccount={handleResolveAccount}
-        onSaveAccount={handleSaveAccount}
-        isSavingAccount={setupSubaccountMutation.isPending}
-      />
-    </div>
+      <Button type="button" variant="dark" onClick={() => router.push(ROUTES.COMPLIANCE)} className="h-11 shrink-0 rounded-full px-5">
+        Open compliance
+      </Button>
+    </div>,
   );
 }

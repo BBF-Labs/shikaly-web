@@ -27,14 +27,14 @@ export function PaymentProviderCard({ providers, integratedOn, verified, saving,
   const selected = providers.find((provider) => provider.code === picked) ?? providers[0] ?? null;
 
   return (
-    <section className="flex flex-col gap-5 rounded-[1.25rem] border-0 bg-card p-5 sm:p-6">
+    <section className="flex flex-col gap-4 rounded-[1.25rem] bg-(--lp-surface) p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold">How customers pay you</h2>
+          <h2 className="text-lg font-semibold tracking-tight">How customers pay you</h2>
           <p className="text-sm text-(--lp-muted)">Choose who processes card and MoMo payments for your shop.</p>
         </div>
         {integratedOn && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1 text-xs font-semibold text-mint-ink">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-(--lp-mint) px-3 py-1 text-sm font-medium text-(--lp-mint-ink)">
             <Check className="size-3.5" aria-hidden="true" />
             Card and MoMo on
           </span>
@@ -52,15 +52,15 @@ export function PaymentProviderCard({ providers, integratedOn, verified, saving,
               aria-checked={active}
               onClick={() => setPicked(provider.code)}
               className={cn(
-                "flex min-w-0 flex-col gap-1 rounded-[1rem] border px-4 py-3 text-left transition-[transform,box-shadow] duration-150 .5 motion-reduce:transition-none",
-                active ? "border-border bg-(--lp-surface)  " : "border-border bg-card ",
+                "flex min-w-0 cursor-pointer flex-col gap-1 rounded-[1rem] px-4 py-3 text-left outline-none transition-[background-color,transform] duration-150 active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30",
+                active ? "bg-(--lp-ink) text-(--lp-bg)" : "bg-(--lp-bg) hover:bg-(--lp-raise)",
               )}
             >
               <span className="flex items-center justify-between gap-2">
-                <span className="truncate text-sm font-semibold">{provider.name}</span>
-                {provider.badge && <span className="shrink-0 rounded-full bg-(--lp-surface) px-2 py-0.5 text-[10px] font-semibold">{provider.badge}</span>}
+                <span className="truncate text-[0.9375rem] font-semibold">{provider.name}</span>
+                {provider.badge && <span className="shrink-0 rounded-full bg-(--lp-ember) px-2 py-0.5 text-xs font-medium text-(--lp-ember-ink)">{provider.badge}</span>}
               </span>
-              <span className="truncate text-xs text-(--lp-muted)">
+              <span className={cn("truncate text-sm", active ? "opacity-75" : "text-(--lp-muted)")}>
                 {provider.supported_channels.map((channel) => CHANNEL_LABELS[channel] ?? channel).join(" · ")}
                 {provider.fee ? ` · ${provider.fee}` : ""}
               </span>
@@ -70,16 +70,16 @@ export function PaymentProviderCard({ providers, integratedOn, verified, saving,
       </div>
 
       {verified ? (
-        <Button type="button" variant="forest" className="h-12 w-full rounded-[1rem] sm:w-fit" pending={saving} disabled={!selected} onClick={() => selected && onSave(selected.code)}>
+        <Button type="button" variant="dark" className="h-12 w-full rounded-full px-6 text-base sm:w-fit" pending={saving} disabled={!selected} onClick={() => selected && onSave(selected.code)}>
           {integratedOn ? "Save provider" : `Turn on card and MoMo with ${selected?.name ?? "this provider"}`}
         </Button>
       ) : (
-        <div className="flex flex-col gap-3 rounded-[1rem] bg-(--lp-surface) p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-[1rem] bg-(--lp-bg) p-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex min-w-0 items-start gap-2 text-sm">
-            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-ember" aria-hidden="true" />
+            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-(--lp-ember)" aria-hidden="true" />
             <span>Verify your business first. It only takes a few minutes and unlocks card and MoMo payments.</span>
           </p>
-          <Button type="button" variant="accent" className="h-11 shrink-0 rounded-[1rem]" onClick={onStartVerification}>
+          <Button type="button" variant="dark" className="h-11 shrink-0 rounded-full px-5" onClick={onStartVerification}>
             Start verification
           </Button>
         </div>
