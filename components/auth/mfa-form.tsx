@@ -176,7 +176,7 @@ export function MfaForm({
                     if (validationError) setValidationError(null);
                   }}
                   invalid={!!validationError}
-                  className="text-center font-display tracking-[0.2em] uppercase"
+                  className="text-center tracking-[0.2em] uppercase"
                   autoFocus
                 />
               </FormField>

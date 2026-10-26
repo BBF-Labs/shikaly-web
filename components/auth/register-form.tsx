@@ -107,7 +107,7 @@ export function RegisterForm({
           </span>
         }
         description={`Step ${step + 1} of ${STEP_FIELDS.length} · ${STEP_TITLES[step]}`}
-        descriptionClassName="w-full text-stone leading-relaxed"
+        descriptionClassName="w-full text-(--lp-muted) leading-relaxed"
       />
 
       <div className="mt-4 flex gap-1.5" aria-hidden="true">
@@ -140,7 +140,7 @@ export function RegisterForm({
                 id="name"
                 autoComplete="name"
                 placeholder="Ama Mensah"
-                className={cn(INPUT_CLASS, "bg-card")}
+                className={cn(INPUT_CLASS, "bg-(--lp-surface)")}
                 aria-invalid={!!errors.name}
                 {...register("name")}
               />
@@ -150,7 +150,7 @@ export function RegisterForm({
                 id="businessName"
                 autoComplete="organization"
                 placeholder="Your business name"
-                className={cn(INPUT_CLASS, "bg-card")}
+                className={cn(INPUT_CLASS, "bg-(--lp-surface)")}
                 aria-invalid={!!errors.businessName}
                 {...register("businessName")}
               />
@@ -167,7 +167,7 @@ export function RegisterForm({
                 inputMode="email"
                 autoComplete="email"
                 placeholder="you@yourbusiness.com"
-                className={cn(INPUT_CLASS, "bg-card")}
+                className={cn(INPUT_CLASS, "bg-(--lp-surface)")}
                 aria-invalid={!!errors.email}
                 {...register("email")}
               />
@@ -183,7 +183,7 @@ export function RegisterForm({
                 {...register("phone")}
               />
             </FormField>
-            <p className="font-body text-sm leading-normal text-stone">
+            <p className="font-body text-sm leading-normal text-(--lp-muted)">
               We&apos;ll send a 6-digit code to confirm it&apos;s really you.
             </p>
           </>
@@ -196,7 +196,7 @@ export function RegisterForm({
                 id="password"
                 autoComplete="new-password"
                 placeholder="At least 8 characters"
-                className={cn(INPUT_CLASS, "bg-card")}
+                className={cn(INPUT_CLASS, "bg-(--lp-surface)")}
                 aria-invalid={!!errors.password}
                 {...register("password")}
               />
@@ -208,12 +208,12 @@ export function RegisterForm({
               action={
                 hasTypedConfirmation ? (
                   passwordsMatch ? (
-                    <span className="inline-flex items-center gap-1 font-body text-xs font-semibold text-forest">
+                    <span className="inline-flex items-center gap-1 font-body text-sm font-semibold text-(--lp-ink)">
                       <Check className="size-3.5 stroke-[2.5]" aria-hidden />
                       Passwords match
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 font-body text-xs font-medium text-stone">
+                    <span className="inline-flex items-center gap-1 font-body text-sm font-medium text-(--lp-muted)">
                       Passwords don&apos;t match
                     </span>
                   )
@@ -224,13 +224,13 @@ export function RegisterForm({
                 id="passwordConfirmation"
                 autoComplete="new-password"
                 placeholder="Type it again"
-                className={cn(INPUT_CLASS, "bg-card")}
+                className={cn(INPUT_CLASS, "bg-(--lp-surface)")}
                 aria-invalid={!!errors.passwordConfirmation}
                 {...register("passwordConfirmation")}
               />
             </FormField>
             <PasswordStrengthMeter strength={scorePassword(password)} className="gap-1.5 py-0.5" />
-            <p className="font-body text-xs leading-normal text-stone">
+            <p className="font-body text-sm leading-normal text-(--lp-muted)">
               By continuing you agree to our <TextLink href="/terms">Terms</TextLink> &amp;{" "}
               <TextLink href="/privacy">Privacy Policy</TextLink>.
             </p>

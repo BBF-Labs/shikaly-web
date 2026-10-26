@@ -28,10 +28,10 @@ export function VerifyStepper({ current, completed, flagged = [], onSelect, clas
     <nav aria-label="Verification steps" className={className}>
       {/* Phones and tablets */}
       <div className="lg:hidden">
-        <p className="text-xs font-semibold text-(--lp-muted)">
+        <p className="text-sm font-semibold text-(--lp-muted)">
           Step {currentIndex + 1} of {VERIFY_STEP_IDS.length}
         </p>
-        <p className="mt-0.5 font-display text-lg font-semibold text-(--lp-ink)">{VERIFY_STEP_COPY[current].label}</p>
+        <p className="mt-0.5 text-lg font-semibold text-(--lp-ink)">{VERIFY_STEP_COPY[current].label}</p>
         <ol className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${VERIFY_STEP_IDS.length}, minmax(0, 1fr))` }}>
           {VERIFY_STEP_IDS.map((step, index) => (
             <li key={step}>
@@ -40,7 +40,7 @@ export function VerifyStepper({ current, completed, flagged = [], onSelect, clas
                 onClick={() => onSelect(step)}
                 aria-current={step === current ? "step" : undefined}
                 aria-label={`${VERIFY_STEP_COPY[step].label}${isDone(step) ? ", done" : ""}${isFlagged(step) ? ", needs changes" : ""}`}
-                className="group flex h-6 w-full items-center rounded-full outline-none focus-visible:ring-4 focus-visible:ring-ember/30"
+                className="group flex h-6 w-full items-center rounded-full outline-none focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30"
               >
                 <span
                   className={cn(
@@ -61,7 +61,7 @@ export function VerifyStepper({ current, completed, flagged = [], onSelect, clas
       </div>
 
       {/* Desktop */}
-      <ol className="hidden flex-col gap-1 rounded-[1.75rem] bg-card p-3 lg:flex">
+      <ol className="hidden flex-col gap-1 rounded-[1.25rem] bg-(--lp-surface) p-3 lg:flex">
         {VERIFY_STEP_IDS.map((step, index) => {
           const active = step === current;
           const done = isDone(step);
@@ -73,18 +73,18 @@ export function VerifyStepper({ current, completed, flagged = [], onSelect, clas
                 onClick={() => onSelect(step)}
                 aria-current={active ? "step" : undefined}
                 className={cn(
-                  "pressable flex w-full items-center gap-3 rounded-[1rem] px-3 py-2.5 text-left outline-none focus-visible:ring-4 focus-visible:ring-ember/25",
+                  "pressable flex w-full items-center gap-3 rounded-[1.25rem] px-3 py-2.5 text-left outline-none focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30",
                   active ? "bg-(--lp-surface)" : "hover:bg-(--lp-surface)",
                 )}
               >
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+                    "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
                     flaggedStep
                       ? "bg-alert-soft text-alert-ink"
                       : done
-                        ? "bg-mint text-mint-ink"
+                        ? "bg-(--lp-mint) text-(--lp-mint-ink)"
                         : active
                           ? "bg-ember text-white"
                           : "bg-(--lp-surface) text-(--lp-ink)",
@@ -102,7 +102,7 @@ export function VerifyStepper({ current, completed, flagged = [], onSelect, clas
                   <span className={cn("text-sm", active ? "font-semibold text-(--lp-ink)" : "font-medium text-(--lp-ink)/85")}>
                     {VERIFY_STEP_COPY[step].label}
                   </span>
-                  <span className={cn("text-xs", flaggedStep ? "text-alert-ink" : "text-(--lp-muted)")}>
+                  <span className={cn("text-sm", flaggedStep ? "text-alert-ink" : "text-(--lp-muted)")}>
                     {flaggedStep ? "Needs changes" : done ? "Done" : VERIFY_STEP_COPY[step].description}
                   </span>
                 </span>

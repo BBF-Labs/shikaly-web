@@ -14,7 +14,7 @@ export function PhoneInput({ dialCode, flag, className, invalid, ...props }: Pho
     <div className="relative">
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 z-10 flex items-center gap-1.5 border-r border-border pr-3 pl-3.5 font-body text-sm font-semibold text-charcoal sm:text-base"
+        className="pointer-events-none absolute inset-y-0 left-0 z-10 flex items-center gap-1.5 pr-3 pl-3.5 font-body text-sm font-semibold text-(--lp-ink) sm:text-base"
       >
         {flag && <span className="text-base leading-none">{flag}</span>}
         {dialCode}
@@ -24,7 +24,7 @@ export function PhoneInput({ dialCode, flag, className, invalid, ...props }: Pho
         inputMode="tel"
         autoComplete="tel-national"
         aria-invalid={invalid || undefined}
-        className={cn(flag ? "pl-25" : "pl-19", "bg-card", className)}
+        className={cn(flag ? "pl-25" : "pl-19", "bg-(--lp-surface)", className)}
         {...props}
       />
     </div>

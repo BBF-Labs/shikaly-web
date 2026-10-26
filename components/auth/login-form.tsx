@@ -85,7 +85,7 @@ export function LoginForm({
             autoComplete="username"
             placeholder="you@yourbusiness.com"
             aria-invalid={!!errors.identifier}
-            className="h-12 bg-card text-base"
+            className="h-12 bg-(--lp-surface) text-base"
             {...register("identifier")}
           />
         </FormField>
@@ -101,7 +101,7 @@ export function LoginForm({
             autoComplete="current-password"
             placeholder="Your password"
             aria-invalid={!!errors.password}
-            className="h-12 bg-card text-base"
+            className="h-12 bg-(--lp-surface) text-base"
             {...register("password")}
           />
         </FormField>
@@ -120,7 +120,7 @@ export function LoginForm({
         </Button>
       </form>
 
-      <p className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-body text-sm text-stone">
+      <p className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-body text-sm text-(--lp-muted)">
         <span>
           New to Shikaly? <TextLink href={signUpHref}>Create an account</TextLink>
         </span>

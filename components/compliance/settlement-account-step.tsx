@@ -133,7 +133,7 @@ export function SettlementAccountStep({
     >
       {!editing && current ? (
         <div className="flex flex-col gap-4">
-          <p className="text-xs font-semibold text-(--lp-muted)">On file</p>
+          <p className="text-sm font-semibold text-(--lp-muted)">On file</p>
           <SettlementAccountSummary account={current} className="bg-(--lp-bg)" />
           <button
             type="button"
@@ -142,7 +142,7 @@ export function SettlementAccountStep({
           >
             Use a different account
           </button>
-          <div className="mt-3 flex flex-col-reverse gap-3 border-t border-charcoal/5 pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-3 flex flex-col-reverse gap-3 pt-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:gap-4">
               <PillButton size="md" variant="outline" className="sm:w-auto" onClick={onBack}>
                 Back
@@ -159,7 +159,7 @@ export function SettlementAccountStep({
       ) : (
         <form noValidate onSubmit={submit("next")} className="flex flex-col gap-6">
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-xs font-semibold text-(--lp-ink) sm:text-sm">Pay me into</legend>
+            <legend className="mb-2 text-sm font-semibold text-(--lp-ink) sm:text-sm">Pay me into</legend>
             <div role="radiogroup" aria-label="Payout method" className="grid gap-2.5 sm:grid-cols-2">
               {METHODS.map(({ value, label, hint, icon: Icon }) => {
                 const active = method === value;
@@ -174,7 +174,7 @@ export function SettlementAccountStep({
                   >
                     <span
                       className={cn(
-                        "flex size-9 shrink-0 items-center justify-center rounded-[1rem]",
+                        "flex size-9 shrink-0 items-center justify-center rounded-[1.25rem]",
                         active ? "bg-ember text-white" : "bg-(--lp-surface) text-(--lp-ink)",
                       )}
                     >
@@ -182,7 +182,7 @@ export function SettlementAccountStep({
                     </span>
                     <span className="flex flex-col gap-0.5">
                       <span className="text-sm font-semibold text-(--lp-ink)">{label}</span>
-                      <span className="text-xs text-(--lp-muted)">{hint}</span>
+                      <span className="text-sm text-(--lp-muted)">{hint}</span>
                     </span>
                   </button>
                 );
@@ -214,7 +214,7 @@ export function SettlementAccountStep({
             </FormField>
           ) : (
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-xs font-semibold text-(--lp-ink) sm:text-sm">MoMo network</legend>
+              <legend className="mb-2 text-sm font-semibold text-(--lp-ink) sm:text-sm">MoMo network</legend>
               <div role="radiogroup" aria-label="MoMo network" className="grid grid-cols-3 gap-2">
                 {networks.map((network) => {
                   const active = momoNetwork === network.code;
@@ -226,8 +226,8 @@ export function SettlementAccountStep({
                       aria-checked={active}
                       onClick={() => setValue("momoNetwork", network.code, { shouldValidate: true, shouldDirty: true })}
                       className={cn(
-                        "pressable h-11 rounded-[1rem] bg-card px-2 text-sm font-semibold ring-1 outline-none focus-visible:ring-2 focus-visible:ring-ember",
-                        active ? "text-(--lp-ink) ring-2 ring-ember" : "text-(--lp-ink)/80 ring-charcoal/10 hover:ring-charcoal/25",
+                        "pressable h-11 rounded-[1.25rem] bg-(--lp-surface) px-2 text-sm font-semibold ring-1 outline-none focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30",
+                        active ? "text-(--lp-ink) ring-4 ring-(--lp-ink)/30" : "text-(--lp-ink)/80 hover:bg-(--lp-raise)",
                       )}
                     >
                       {network.name}
@@ -235,7 +235,7 @@ export function SettlementAccountStep({
                   );
                 })}
               </div>
-              {errors.momoNetwork && <p className="text-xs text-alert-ink sm:text-sm">{errors.momoNetwork.message}</p>}
+              {errors.momoNetwork && <p className="text-sm text-alert-ink sm:text-sm">{errors.momoNetwork.message}</p>}
             </fieldset>
           )}
 
@@ -266,8 +266,8 @@ export function SettlementAccountStep({
             </FormField>
           </div>
 
-          <p className="flex items-start gap-2.5 rounded-[1rem] bg-(--lp-surface) px-4 py-3 text-xs leading-relaxed text-(--lp-ink)/80">
-            <LockKeyhole className="mt-0.5 size-4 shrink-0 text-ember" aria-hidden="true" />
+          <p className="flex items-start gap-2.5 rounded-[1.25rem] bg-(--lp-surface) px-4 py-3 text-sm leading-relaxed text-(--lp-ink)/80">
+            <LockKeyhole className="mt-0.5 size-4 shrink-0 text-(--lp-ink)" aria-hidden="true" />
             To protect your money, saving a new account asks you to confirm it&apos;s you with your authenticator
             app or password.
           </p>

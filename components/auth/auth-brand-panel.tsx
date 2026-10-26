@@ -48,7 +48,7 @@ export function AuthBrandPanel({
 
       <div className="relative z-10 flex w-full min-w-0 flex-col gap-3 lg:gap-4">
         <p className={cn("w-fit rounded-full px-4 py-1.5 text-sm font-medium", colours.pill)}>{eyebrow}</p>
-        <h2 className="max-w-xl font-display text-[2rem] leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-5xl lg:text-[2.75rem] xl:text-6xl">
+        <h2 className="max-w-xl text-[2rem] leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-5xl lg:text-[2.75rem] xl:text-6xl">
           {title}
         </h2>
         {children && <div className="mt-1 hidden w-full min-w-0 md:block lg:mt-2">{children}</div>}

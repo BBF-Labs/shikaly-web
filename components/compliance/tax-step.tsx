@@ -99,7 +99,7 @@ export function TaxStep({ initial, notes = NO_NOTES, serverErrors, onBack, onSub
         </FormField>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-xs font-semibold text-(--lp-ink) sm:text-sm">Is the business registered for VAT?</legend>
+          <legend className="mb-2 text-sm font-semibold text-(--lp-ink) sm:text-sm">Is the business registered for VAT?</legend>
           <div role="radiogroup" aria-label="VAT registered" className="inline-flex w-full rounded-full bg-(--lp-surface) p-1 sm:w-72">
             {VAT_OPTIONS.map((option) => {
               const active = vatRegistered === option.value;
@@ -111,8 +111,8 @@ export function TaxStep({ initial, notes = NO_NOTES, serverErrors, onBack, onSub
                   aria-checked={active}
                   onClick={() => setValue("vatRegistered", option.value, { shouldDirty: true })}
                   className={cn(
-                    "pressable h-10 flex-1 rounded-full text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ember",
-                    active ? "bg-card text-(--lp-ink) " : "text-(--lp-muted) hover:text-(--lp-ink)",
+                    "pressable h-10 flex-1 rounded-full text-sm font-semibold outline-none focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30",
+                    active ? "bg-(--lp-surface) text-(--lp-ink) " : "text-(--lp-muted) hover:text-(--lp-ink)",
                   )}
                 >
                   {option.label}
@@ -120,7 +120,7 @@ export function TaxStep({ initial, notes = NO_NOTES, serverErrors, onBack, onSub
               );
             })}
           </div>
-          <p className="text-xs text-(--lp-muted)">
+          <p className="text-sm text-(--lp-muted)">
             Businesses with yearly sales above the tax authority threshold must register. You can add it later.
           </p>
         </fieldset>

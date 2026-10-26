@@ -38,7 +38,7 @@ export function VerifyWizardFrame({
       <div className="flex flex-col gap-2">
         <Link
           href={ROUTES.PAYOUTS}
-          className="pressable inline-flex w-fit items-center gap-1.5 rounded-full text-sm font-semibold text-(--lp-muted) outline-none hover:text-(--lp-ink) focus-visible:ring-4 focus-visible:ring-ember/30"
+          className="pressable inline-flex w-fit items-center gap-1.5 rounded-full text-sm font-semibold text-(--lp-muted) outline-none hover:text-(--lp-ink) focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Payouts
@@ -67,12 +67,12 @@ export function VerifyWizardFrame({
         {!single && (
           <aside className="flex flex-col gap-4 lg:sticky lg:top-6">
             <VerifyStepper current={current} completed={completed} flagged={flagged} onSelect={onSelectStep} />
-            <div className="hidden rounded-[1.75rem] bg-forest p-5 text-white lg:block">
+            <div className="hidden rounded-[1.25rem] bg-(--lp-black) p-5 text-white lg:block">
               <p className="flex items-center gap-2 text-sm font-semibold">
-                <span aria-hidden="true" className="size-2 rounded-full bg-mint" />
+                <span aria-hidden="true" className="size-2 rounded-full bg-(--lp-mint)" />
                 Cash &amp; MoMo stay live
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-(--lp-muted)">
+              <p className="mt-1 text-sm leading-relaxed text-(--lp-muted)">
                 Nothing here stops you selling. Verification only switches on card and automated MoMo payouts.
               </p>
             </div>
@@ -85,8 +85,8 @@ export function VerifyWizardFrame({
             </NoticeBanner>
           )}
           {children}
-          <p className="flex items-center justify-center gap-2 text-xs text-(--lp-muted) lg:justify-start">
-            <ShieldCheck className="size-4 text-mint-ink" aria-hidden="true" />
+          <p className="flex items-center justify-center gap-2 text-sm text-(--lp-muted) lg:justify-start">
+            <ShieldCheck className="size-4 text-(--lp-mint-ink)" aria-hidden="true" />
             Kept private. Only you and the Shikaly team reviewing your business can see these details.
           </p>
         </div>

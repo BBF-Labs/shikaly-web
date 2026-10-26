@@ -65,7 +65,7 @@ export function DocumentUpload({ id, label, hint, document, onUpload, error, dis
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <span id={`${id}-label`} className="text-xs font-semibold text-(--lp-ink) sm:text-sm">
+      <span id={`${id}-label`} className="text-sm font-semibold text-(--lp-ink) sm:text-sm">
         {label}
       </span>
       <input
@@ -95,19 +95,18 @@ export function DocumentUpload({ id, label, hint, document, onUpload, error, dis
           void handleFile(event.dataTransfer.files?.[0]);
         }}
         className={cn(
-          "pressable flex min-h-[4.5rem] cursor-pointer items-center gap-3 rounded-[1rem] px-3.5 py-3 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ember peer-disabled:cursor-not-allowed",
+          "pressable flex min-h-[4.5rem] cursor-pointer items-center gap-3 rounded-[1.25rem] px-3.5 py-3 transition-colors peer-focus-visible:ring-4 peer-focus-visible:ring-(--lp-ink)/30 peer-disabled:cursor-not-allowed",
           current
-            ? "bg-mint/45 ring-1 ring-mint-ink/15"
-            : "border-2 border-dashed bg-white/70 hover:bg-card",
-          !current && (shownError ? "border-alert-ink/50" : "border-charcoal/15"),
-          dragging && "border-ember bg-(--lp-surface)",
+            ? "bg-(--lp-mint)/45"
+            : "border-2 border-dashed bg-(--lp-surface) hover:bg-(--lp-surface)",
+          dragging && "bg-(--lp-raise)",
         )}
       >
         <span
           aria-hidden="true"
           className={cn(
-            "flex size-10 shrink-0 items-center justify-center rounded-[1rem]",
-            current ? "bg-card text-mint-ink" : "bg-(--lp-surface) text-(--lp-ink)",
+            "flex size-10 shrink-0 items-center justify-center rounded-[1.25rem]",
+            current ? "bg-(--lp-surface) text-(--lp-mint-ink)" : "bg-(--lp-surface) text-(--lp-ink)",
           )}
         >
           {pending ? (
@@ -124,19 +123,19 @@ export function DocumentUpload({ id, label, hint, document, onUpload, error, dis
           ) : current ? (
             <>
               <span className="truncate text-sm font-semibold text-(--lp-ink)">{current.file_name}</span>
-              <span className="text-xs text-(--lp-muted)">{formatFileSize(current.size_bytes)} · Uploaded</span>
+              <span className="text-sm text-(--lp-muted)">{formatFileSize(current.size_bytes)} · Uploaded</span>
             </>
           ) : (
             <>
               <span className="text-sm font-semibold text-(--lp-ink)">Choose a file or take a photo</span>
-              <span id={hintId} className="text-xs text-(--lp-muted)">
+              <span id={hintId} className="text-sm text-(--lp-muted)">
                 {hint ?? `JPG, PNG or PDF, up to ${maxMb} MB`}
               </span>
             </>
           )}
         </span>
         {current && !pending && (
-          <span className="shrink-0 rounded-full bg-card px-3 py-1 text-xs font-semibold text-ember">Replace</span>
+          <span className="shrink-0 rounded-full bg-(--lp-surface) px-3 py-1 text-sm font-semibold text-(--lp-ink)">Replace</span>
         )}
       </label>
       {current && (
@@ -146,7 +145,7 @@ export function DocumentUpload({ id, label, hint, document, onUpload, error, dis
       )}
       <span aria-live="polite" className="contents">
         {shownError && (
-          <span id={errorId} className="text-xs text-alert-ink sm:text-sm">
+          <span id={errorId} className="text-sm text-alert-ink sm:text-sm">
             {shownError}
           </span>
         )}

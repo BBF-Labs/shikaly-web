@@ -92,7 +92,7 @@ export function StepActions({
   pendingAction = "next",
 }: StepActionsProps) {
   return (
-    <div className="mt-7 flex flex-col-reverse gap-3 border-t border-charcoal/5 pt-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mt-7 flex flex-col-reverse gap-3 pt-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:gap-4">
         {onBack && (
           <PillButton size="md" variant="outline" className="sm:w-auto" onClick={onBack} disabled={pending}>
