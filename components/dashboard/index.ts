@@ -18,26 +18,14 @@ export type { DashboardLoadErrorProps } from "./dashboard-load-error";
 export { DashboardShell } from "./dashboard-shell";
 export type { DashboardShellProps } from "./dashboard-shell";
 export { DashboardSkeleton } from "./dashboard-skeleton";
-export { KpiCards } from "./kpi-cards";
-export type { KpiCardsProps } from "./kpi-cards";
 export { LowStockCard } from "./low-stock-card";
 export type { LowStockCardProps } from "./low-stock-card";
-export { PaymentMethodsChart } from "./payment-methods-chart";
-export type {
-  IPaymentMethodBreakdown,
-  PaymentMethodsChartProps,
-} from "./payment-methods-chart";
 export { PayoutsGateCard } from "./payouts-gate-card";
 export type { PayoutsGateCardProps } from "./payouts-gate-card";
 export { QuickActions } from "./quick-actions";
 export type { QuickActionsProps, TQuickActionId } from "./quick-actions";
 export { RestockDialog } from "./restock-dialog";
 export type { ILowStockItem, RestockDialogProps } from "./restock-dialog";
-export { SalesTrendChart } from "./sales-trend-chart";
-export type {
-  ISalesTrendPoint,
-  SalesTrendChartProps,
-} from "./sales-trend-chart";
 export { SetupChecklist } from "./setup-checklist";
 export type { ISetupTask, SetupChecklistProps } from "./setup-checklist";
 export { ShopReadyCard } from "./shop-ready-card";
@@ -47,8 +35,7 @@ export type {
   IDeviceSyncState,
   SyncOfflineCardProps,
 } from "./sync-offline-card";
-export { TodaySummary } from "./today-summary";
-export type { ITodaySummary, TodaySummaryProps } from "./today-summary";
+export type { ITodaySummary } from "./dashboard-home";
 export { UserAvatar } from "./user-avatar";
 export type { UserAvatarProps } from "./user-avatar";
 export { SidebarAccount } from "./sidebar-account";

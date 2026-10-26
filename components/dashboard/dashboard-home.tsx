@@ -42,19 +42,20 @@ import { CashierShiftCard } from "./cashier-shift-card";
 import { HomeInsights } from "./home-insights";
 import { OperationsStrip } from "./operations-strip";
 import { Panel } from "./panel";
-import { KpiCards } from "./kpi-cards";
 import { LowStockCard } from "./low-stock-card";
-import { PaymentMethodsChart, type IPaymentMethodBreakdown } from "./payment-methods-chart";
 import { QuickActions, type TQuickActionId } from "./quick-actions";
 import type { ILowStockItem } from "./restock-dialog";
-import { SalesTrendChart, type ISalesTrendPoint } from "./sales-trend-chart";
 import { SetupChecklist, type ISetupTask } from "./setup-checklist";
 import { SyncOfflineCard, type SyncOfflineCardProps } from "./sync-offline-card";
-import { type ITodaySummary } from "./today-summary";
+
+export interface ITodaySummary {
+  salesMinor: number;
+  orders: number;
+  cashMinor: number;
+  momoMinor: number;
+}
 
 export interface DashboardHomeProps {
-  /** Daily sales for the last 7 days, oldest first. */
-  trend?: ISalesTrendPoint[];
   isLoading?: boolean;
   firstName: string;
   /** "Good morning", from the page's clock. */
@@ -192,7 +193,6 @@ const DEFAULT_LOW_STOCK_ITEMS: ILowStockItem[] = [];
 
 export function DashboardHome({
   isLoading = false,
-  trend = [],
   firstName,
   greeting,
   businessName,
@@ -225,23 +225,6 @@ export function DashboardHome({
   const item = reduceMotion ? undefined : FADE_UP;
 
   const range = useMemo(() => classifyDayRange(dateRange), [dateRange]);
-
-  // Compute active range data from live props
-  const revenueMinor = today?.salesMinor ?? 0;
-  const transactions = today?.orders ?? 0;
-  const averageBasketMinor = transactions > 0 ? Math.round(revenueMinor / transactions) : 0;
-
-  const trendData: ISalesTrendPoint[] = trend;
-
-  const paymentMethods: IPaymentMethodBreakdown[] = useMemo(() => [
-    { name: "Cash", amountMinor: today?.cashMinor ?? 0, color: "#0b3e26" },
-    { name: "Mobile Money", amountMinor: today?.momoMinor ?? 0, color: "#f15a24" },
-    {
-      name: "Card",
-      amountMinor: Math.max(0, (today?.salesMinor ?? 0) - ((today?.cashMinor ?? 0) + (today?.momoMinor ?? 0))),
-      color: "#8b8f96",
-    },
-  ], [today]);
 
   if (isLoading) {
     return <DashboardHomeSkeleton />;
