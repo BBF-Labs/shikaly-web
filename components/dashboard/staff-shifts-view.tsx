@@ -1,5 +1,6 @@
 "use client";
 
+import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { chipClass, TABLE_CLASS } from "./status-chip";
 import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
 import {
@@ -75,6 +76,7 @@ export function StaffShiftsView({
   activeActivityStaffId,
   onSelectActivityStaff,
 }: StaffShiftsViewProps) {
+  const { hasDrawerShifts } = useBusinessCapabilities();
   const [activeTab, setActiveTab] = useState<TStaffTab>(initialTab);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
@@ -213,6 +215,7 @@ export function StaffShiftsView({
           <Users className={cn("size-4")} />
           <span>Staff members</span>
         </button>
+        {hasDrawerShifts && (
         <button
           type="button"
           onClick={() => setActiveTab("shifts")}
@@ -221,6 +224,7 @@ export function StaffShiftsView({
           <Calendar className={cn("size-4")} />
           <span>Shifts &amp; Rotation</span>
         </button>
+        )}
       </div>
 
       {/* TAB 1: STAFF MEMBERS */}
@@ -346,7 +350,7 @@ export function StaffShiftsView({
       )}
 
       {/* TAB 2: SHIFTS & ROTATION */}
-      {activeTab === "shifts" && (
+      {hasDrawerShifts && activeTab === "shifts" && (
         <div className="flex flex-col gap-8">
           {/* Shift Rotation */}
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">

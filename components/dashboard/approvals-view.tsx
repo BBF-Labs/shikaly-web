@@ -1,5 +1,6 @@
 "use client";
 
+import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
 import { cn } from "@/lib/utils";
@@ -110,6 +111,7 @@ export function ApprovalsView({
   onConfigurePolicy,
   onSubmitRequest,
 }: ApprovalsViewProps) {
+  const { hasDrawerShifts } = useBusinessCapabilities();
   const { currency, exponent, format: formatPrice } = useBusinessCurrency();
   const canDecide = canDecideApprovals(authorities);
   const canConfigure = canConfigureApprovals(authorities);
@@ -351,7 +353,7 @@ export function ApprovalsView({
                   <SelectItem value="price_override">Price Override</SelectItem>
                   <SelectItem value="discount_exceeded">Excess Discount</SelectItem>
                   <SelectItem value="stock_write_off">Stock Write-Off</SelectItem>
-                  <SelectItem value="drawer_reconciliation">Cash Drawer Float</SelectItem>
+                  {hasDrawerShifts && <SelectItem value="drawer_reconciliation">Cash Drawer Float</SelectItem>}
                   <SelectItem value="staff_pin_reset">Staff PIN Reset</SelectItem>
                 </SelectContent>
               </Select>
@@ -733,7 +735,7 @@ export function ApprovalsView({
                   <SelectItem value="order_refund">Order Refund</SelectItem>
                   <SelectItem value="discount_exceeded">Excess Discount</SelectItem>
                   <SelectItem value="stock_write_off">Stock Write-Off</SelectItem>
-                  <SelectItem value="drawer_reconciliation">Cash Drawer Float Override</SelectItem>
+                  {hasDrawerShifts && <SelectItem value="drawer_reconciliation">Cash Drawer Float Override</SelectItem>}
                   <SelectItem value="staff_pin_reset">Staff PIN Reset</SelectItem>
                 </SelectContent>
               </Select>

@@ -24,7 +24,7 @@ export function TodaySummary({ summary, scopeLabel, className }: TodaySummaryPro
   const tiles: { label: string; value: string; icon: LucideIcon; hint: string }[] = [
     { label: "Sales", value: formatPrice(summary.salesMinor), icon: TrendingUp, hint: "Total takings" },
     { label: "Orders", value: String(summary.orders), icon: ReceiptText, hint: "Receipts issued" },
-    { label: "Cash", value: formatPrice(summary.cashMinor), icon: Banknote, hint: "In the drawer" },
+    { label: "Cash", value: formatPrice(summary.cashMinor), icon: Banknote, hint: "Cash sales" },
     { label: "MoMo", value: formatPrice(summary.momoMinor), icon: Smartphone, hint: "Confirmed manually" },
   ];
   const empty = summary.orders === 0;

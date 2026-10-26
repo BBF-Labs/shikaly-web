@@ -1,5 +1,6 @@
 "use client";
 
+import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { chipClass } from "./status-chip";
 import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
@@ -127,7 +128,7 @@ export const DEFAULT_ROLES: RoleRecord[] = [
   {
     id: "role-manager",
     name: "Manager",
-    description: "Branch manager managing cashier shifts, blind cash-ups, inventory, and refunds.",
+    description: "Branch manager looking after cashiers, inventory, and refunds.",
     scope: "branch",
     isSystem: true,
     userCount: 0,
@@ -147,7 +148,7 @@ export const DEFAULT_ROLES: RoleRecord[] = [
   {
     id: "role-cashier",
     name: "Cashier",
-    description: "Register operator running the POS till, scanning barcodes, and float reconciliation.",
+    description: "Register operator running the POS till and scanning barcodes.",
     scope: "branch",
     isSystem: true,
     userCount: 0,
@@ -175,6 +176,7 @@ export function RolesPermissionsView({
   className,
   roles: initialRoles = DEFAULT_ROLES,
 }: RolesPermissionsViewProps) {
+  const { hasDrawerShifts } = useBusinessCapabilities();
   const [roles, setRoles] = useState<RoleRecord[]>(initialRoles);
   const [selectedRoleId, setSelectedRoleId] = useState<string>("role-manager");
   const [activeModuleTab, setActiveModuleTab] = useState<TModuleTab>("pos");
@@ -259,8 +261,12 @@ export function RolesPermissionsView({
   }, [roles, searchQuery, scopeFilter]);
 
   const displayedGroups = useMemo(() => {
-    if (activeModuleTab === "all") return PERMISSION_CATALOGUE;
-    return PERMISSION_CATALOGUE.filter((g) => g.module === activeModuleTab);
+    const groups = PERMISSION_CATALOGUE.map((group) => ({
+      ...group,
+      permissions: group.permissions.filter((permission) => hasDrawerShifts || !permission.key.startsWith("pos.shifts.")),
+    }));
+    if (activeModuleTab === "all") return groups;
+    return groups.filter((g) => g.module === activeModuleTab);
   }, [activeModuleTab]);
 
   const totalAssignedStaff = roles.reduce((sum, r) => sum + r.userCount, 0);

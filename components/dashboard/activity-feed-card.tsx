@@ -55,7 +55,7 @@ export function ActivityFeedCard({
             <p className="mt-1 max-w-xs text-base opacity-80">
               {isError
                 ? "Check your connection and refresh the page."
-                : "Events from registers, shifts, and catalog edits will appear here."}
+                : "Sales, stock and catalogue changes will appear here."}
             </p>
           </div>
         ) : (
