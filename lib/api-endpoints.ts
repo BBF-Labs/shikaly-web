@@ -448,3 +448,7 @@ export const UPDATE_ENDPOINTS = {
   withdrawRelease: (releaseId: string) =>
     `/v1/updates/releases/${releaseId}/withdraw`,
 } as const;
+
+export const CONTACT_ENDPOINTS = {
+  request: "/v1/contact-requests",
+} as const;
