@@ -60,10 +60,10 @@ export function SidebarStyleSelector({
             onMouseEnter={() => setHoveredId(opt.id)}
             onMouseLeave={() => setHoveredId(null)}
             className={cn(
-              "group w-full text-left rounded-xl sm:rounded-2xl p-4 sm:p-4.5 cursor-pointer transition-colors flex flex-col justify-between border-[1.5px]",
+              "group w-full text-left rounded-xl sm:rounded-2xl p-4 sm:p-4.5 cursor-pointer transition-colors flex flex-col justify-between border",
               isSelected
-                ? "bg-[#082a1a] text-white border-[#10251b] shadow-[4px_4px_0_var(--accent)]"
-                : "bg-white text-charcoal border-[#d9d5ce] hover:border-[#10251b] dark:bg-card dark:text-foreground dark:border-border",
+                ? "bg-[#082a1a] text-white border-border "
+                : "bg-card text-charcoal border-border hover:border-border dark:bg-card dark:text-foreground dark:border-border",
             )}
           >
             <div className="flex items-center gap-3.5 sm:gap-4 w-full">
@@ -72,7 +72,7 @@ export function SidebarStyleSelector({
                   "size-10 sm:size-11 rounded-xl grid place-items-center shrink-0 transition-colors shadow-xs group-hover:scale-105 duration-200",
                   isSelected
                     ? "bg-accent text-white"
-                    : "bg-[#f1eee8] dark:bg-muted text-charcoal dark:text-foreground",
+                    : "bg-bg-2 dark:bg-muted text-charcoal dark:text-foreground",
                 )}
               >
                 <Icon className="size-5 stroke-[2.2]" />
@@ -85,7 +85,7 @@ export function SidebarStyleSelector({
                 <p
                   className={cn(
                     "text-xs leading-normal truncate",
-                    isSelected ? "text-[#cfe0d6]" : "text-[#6b7570] dark:text-muted-foreground",
+                    isSelected ? "text-[#cfe0d6]" : "text-ink-3 dark:text-muted-foreground",
                   )}
                 >
                   {opt.desc}
@@ -95,10 +95,10 @@ export function SidebarStyleSelector({
               {/* Step 1 Check circle badge */}
               <span
                 className={cn(
-                  "size-5 sm:size-5.5 rounded-full border-[1.5px] grid place-items-center text-xs shrink-0 font-bold transition-all",
+                  "size-5 sm:size-5.5 rounded-full border grid place-items-center text-xs shrink-0 font-bold transition-all",
                   isSelected
                     ? "bg-accent border-accent text-white"
-                    : "border-[#d9d5ce] dark:border-stone-700 text-transparent group-hover:border-stone-400",
+                    : "border-border dark:border-stone-700 text-transparent group-hover:border-stone-400",
                 )}
               >
                 <Check className="size-3.5 stroke-3" />

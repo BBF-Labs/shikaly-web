@@ -33,7 +33,7 @@ export function PayoutsGateCard({ onStartVerification, className }: PayoutsGateC
         </div>
         <span
           aria-hidden="true"
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-ember"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-card text-ember"
         >
           <CreditCard className="size-5" />
         </span>

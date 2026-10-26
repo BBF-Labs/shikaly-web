@@ -97,7 +97,7 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
               aria-invalid={reasonMissing || undefined}
               aria-describedby={reasonMissing ? `${reasonId}-error` : undefined}
               placeholder="Why is this being allowed?"
-              className="h-12 w-full rounded-xl bg-white text-base"
+              className="h-12 w-full rounded-xl bg-card text-base"
             />
             {reasonMissing && (
               <p id={`${reasonId}-error`} className="text-sm text-alert-ink">
@@ -117,7 +117,7 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
                       setReasonMissing(false);
                       pinRef.current?.focus();
                     }}
-                    className="h-10 rounded-[10px] bg-white px-3.5 text-sm font-medium text-charcoal ring-1 ring-charcoal/10 hover:bg-sand"
+                    className="h-10 rounded-[10px] bg-card px-3.5 text-sm font-medium text-charcoal ring-1 ring-charcoal/10 hover:bg-sand"
                   >
                     {suggestion}
                   </Button>
@@ -143,7 +143,7 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
             aria-invalid={!!error || undefined}
             aria-describedby={error ? `${pinId}-error` : `${pinId}-hint`}
             className={cn(
-              "h-16 w-full rounded-[12px] bg-white text-center font-display text-3xl font-extrabold tracking-[0.6em] text-charcoal",
+              "h-16 w-full rounded-[12px] bg-card text-center font-display text-3xl font-extrabold tracking-[0.6em] text-charcoal",
               error && "animate-shake motion-reduce:animate-none",
             )}
           />

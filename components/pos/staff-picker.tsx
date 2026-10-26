@@ -34,7 +34,7 @@ export function StaffPicker({
   return (
     <section
       aria-labelledby="staff-picker-title"
-      className="w-full max-w-[25rem] rounded-[1.75rem] border-[1.5px] border-ink bg-white px-5 py-7 shadow-[3px_3px_0_var(--ink)] sm:px-8 sm:py-9"
+      className="w-full max-w-[25rem] rounded-[1.75rem] border border-border bg-card px-5 py-7  sm:px-8 sm:py-9"
     >
       <div className="flex flex-col items-center gap-2 text-center">
         <span
@@ -81,13 +81,13 @@ export function StaffPicker({
                   type="button"
                   onClick={() => onSelect(member)}
                   className={cn(
-                    "pressable flex min-h-16 w-full items-center gap-3 rounded-[12px] border-[1.5px] border-ink bg-sand px-4 text-left outline-none",
-                    "shadow-[3px_3px_0_var(--ink)] transition-all hover:-translate-y-0.5 hover:bg-ember-soft/60 focus-visible:ring-4 focus-visible:ring-ember/30",
+                    "pressable flex min-h-16 w-full items-center gap-3 rounded-[12px] border border-border bg-sand px-4 text-left outline-none",
+                    " transition-all .5 hover:bg-ember-soft/60 focus-visible:ring-4 focus-visible:ring-ember/30",
                   )}
                 >
                   <span
                     aria-hidden="true"
-                    className="flex size-10 shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink bg-mint font-display text-sm font-extrabold text-mint-ink"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-mint font-display text-sm font-extrabold text-mint-ink"
                   >
                     {initialsFromName(member.display_name)}
                   </span>

@@ -5,7 +5,7 @@ export function SellKbd({ children, className }: { children: React.ReactNode; cl
   return (
     <kbd
       className={cn(
-        "inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-white px-1.5 font-body text-[0.6875rem] font-bold text-charcoal shadow-[0_1px_0_rgb(29_30_27/0.18)] ring-1 ring-charcoal/10",
+        "inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-card px-1.5 font-body text-[0.6875rem] font-bold text-charcoal shadow-[0_1px_0_rgb(29_30_27/0.18)] ring-1 ring-charcoal/10",
         className,
       )}
     >

@@ -10,7 +10,7 @@ export interface SellSuspendedGateProps {
 export function SellSuspendedGate({ businessName, isOwnerOrManager }: SellSuspendedGateProps) {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-cream p-4 font-body text-charcoal">
-      <div className="flex w-full max-w-md flex-col gap-5 rounded-[16px] border-[1.5px] border-ink bg-white p-6 text-center shadow-[4px_4px_0_var(--ink)] sm:p-8">
+      <div className="flex w-full max-w-md flex-col gap-5 rounded-[16px] border border-border bg-card p-6 text-center  sm:p-8">
         <span className="mx-auto flex size-16 items-center justify-center rounded-[12px] bg-ember-soft text-ember border border-border">
           <ShieldAlert className="size-8" aria-hidden="true" />
         </span>

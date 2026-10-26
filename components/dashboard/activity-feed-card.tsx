@@ -56,7 +56,7 @@ export function ActivityFeedCard({
       <CardContent className="p-5 pt-0">
         {feed.length === 0 ? (
           <div className="flex flex-col items-center justify-center text-center py-8">
-            <div className="mb-3 grid size-12 shrink-0 aspect-square place-items-center rounded-[12px] bg-forest text-mint shadow-[3px_3px_0_var(--color-ember)] [&_svg]:size-5 [&_svg]:aspect-square [&_svg]:shrink-0">
+            <div className="mb-3 grid size-12 shrink-0 aspect-square place-items-center rounded-[12px] bg-forest text-mint  [&_svg]:size-5 [&_svg]:aspect-square [&_svg]:shrink-0">
               <Inbox className="size-5 text-mint" aria-hidden="true" />
             </div>
             <p className="font-heading text-sm font-bold text-foreground">

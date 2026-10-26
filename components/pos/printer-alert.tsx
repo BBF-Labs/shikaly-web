@@ -51,7 +51,7 @@ export function PrinterAlert({
       className={cn("flex flex-col gap-3 rounded-[12px] bg-alert-soft p-4 text-alert-ink ring-1 ring-alert-ink/15 print:hidden", className)}
     >
       <div className="flex items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-white">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-card">
           <Printer className="size-5" aria-hidden="true" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -106,7 +106,7 @@ export function PrinterAlert({
                   variant="outline"
                   disabled={printer.status !== "ready"}
                   onClick={() => onUsePrinter(printer.id)}
-                  className="flex min-h-12 w-full items-center justify-between gap-3 rounded-[12px] bg-white px-4 py-2 text-left font-normal text-charcoal"
+                  className="flex min-h-12 w-full items-center justify-between gap-3 rounded-[12px] bg-card px-4 py-2 text-left font-normal text-charcoal"
                 >
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-sm font-semibold">{printer.name}</span>

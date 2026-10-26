@@ -29,7 +29,7 @@ export function PaymentMethodsChart({
     <section
       aria-labelledby="payment-methods-title"
       className={cn(
-        "flex flex-col rounded-[1.25rem] border border-stone/20 bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)]",
+        "flex flex-col rounded-[1.25rem] border border-stone/20 bg-card p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)]",
         className,
       )}
     >

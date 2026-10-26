@@ -48,7 +48,7 @@ export interface DevicePairFormProps {
   onUnpair: () => void;
 }
 
-const CARD_CLASS = "rounded-[1.75rem] bg-white border border-stone/20 p-5 shadow-[0_1px_3px_rgba(29,30,27,0.06)] sm:p-8";
+const CARD_CLASS = "rounded-[1.75rem] bg-card border border-stone/20 p-5 shadow-[0_1px_3px_rgba(29,30,27,0.06)] sm:p-8";
 
 function PairedCard({
   device,
@@ -281,7 +281,7 @@ export function DevicePairForm({
                   type="submit"
                   variant="accent"
                   size="lg"
-                  className="h-12 sm:h-14 w-full rounded-[14px] text-sm sm:text-base font-bold shadow-[2px_2px_0_var(--ink,rgba(0,0,0,0.2))] active:translate-y-0.5 transition-all"
+                  className="h-12 sm:h-14 w-full rounded-[14px] text-sm sm:text-base font-bold  .5 transition-all"
                   pending={pending}
                   icon={<KeyRound aria-hidden="true" />}
                 >

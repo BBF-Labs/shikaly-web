@@ -62,7 +62,7 @@ export function CustomerScreenDialog(props: CustomerScreenDialogProps) {
     >
       <div className="flex flex-col gap-4">
         {selfCheckout && selfCheckout.businessDefault && onSelfCheckout && (
-          <div className="flex flex-col gap-2 rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+          <div className="flex flex-col gap-2 rounded-[12px] border border-border bg-card p-4 dark:bg-card">
             <label className="flex items-center justify-between gap-4">
               <span className="min-w-0">
                 <span className="block text-sm font-bold">Customers can pay on their screen</span>
@@ -74,7 +74,7 @@ export function CustomerScreenDialog(props: CustomerScreenDialogProps) {
           </div>
         )}
         {pendingLabel && (
-          <div className="flex flex-col gap-3 rounded-[12px] border-[1.5px] border-ember bg-ember-soft/40 p-4">
+          <div className="flex flex-col gap-3 rounded-[12px] border border-ember bg-ember-soft/40 p-4">
             <p className="text-sm font-bold">Allow this screen?</p>
             <p className="text-xs text-stone">{pendingLabel} wants to show your sales. It replaces the screen that is connected now.</p>
             <div className="flex gap-2">
@@ -89,7 +89,7 @@ export function CustomerScreenDialog(props: CustomerScreenDialogProps) {
         )}
 
         {paired ? (
-          <p className="flex items-center gap-2 rounded-[12px] border-[1.5px] border-border bg-white p-4 text-sm font-semibold dark:bg-card">
+          <p className="flex items-center gap-2 rounded-[12px] border border-border bg-card p-4 text-sm font-semibold dark:bg-card">
             <span className={online ? "size-2.5 rounded-full bg-forest" : "size-2.5 rounded-full bg-stone"} aria-hidden="true" />
             {online ? "Customer screen connected" : "Customer screen paired, waiting for it to come online"}
           </p>
@@ -100,7 +100,7 @@ export function CustomerScreenDialog(props: CustomerScreenDialogProps) {
                 <p className="text-sm font-bold">Your screens</p>
                 <ul className="flex flex-col gap-2">
                   {screens.map((screen) => (
-                    <li key={screen.id} className="flex items-center justify-between gap-3 rounded-[12px] border-[1.5px] border-border bg-white p-3 dark:bg-card">
+                    <li key={screen.id} className="flex items-center justify-between gap-3 rounded-[12px] border border-border bg-card p-3 dark:bg-card">
                       <span className="flex min-w-0 items-center gap-2 text-sm font-semibold">
                         <span className={screen.online ? "size-2.5 shrink-0 rounded-full bg-forest" : "size-2.5 shrink-0 rounded-full bg-stone"} aria-hidden="true" />
                         <span className="truncate">{screen.name}</span>
@@ -125,7 +125,7 @@ export function CustomerScreenDialog(props: CustomerScreenDialogProps) {
               Open on this device
             </Button>
 
-            <div className="flex flex-col items-center gap-2 rounded-[12px] border-[1.5px] border-border bg-sand/40 p-5 text-center dark:bg-muted/20">
+            <div className="flex flex-col items-center gap-2 rounded-[12px] border border-border bg-sand/40 p-5 text-center dark:bg-muted/20">
               <p className="text-sm text-stone">Or type this code on another screen</p>
               <p className="font-mono text-4xl font-extrabold tracking-[0.3em] tabular-nums">{code ?? "······"}</p>
               <p className="text-xs text-stone">Open {displayUrl}. The code stays the same until you end your shift.</p>

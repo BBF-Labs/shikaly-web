@@ -16,7 +16,7 @@ export interface PaymentOptionsCardProps {
 
 function Switch({ label, hint, checked, disabled, onChange }: { label: string; hint: string; checked: boolean; disabled: boolean; onChange: (next: boolean) => void }) {
   return (
-    <label className="flex items-center justify-between gap-4 rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+    <label className="flex items-center justify-between gap-4 rounded-[12px] border border-border bg-card p-4 dark:bg-card">
       <span className="min-w-0">
         <span className="block text-sm font-bold">{label}</span>
         <span className="block text-xs text-stone">{hint}</span>
@@ -46,7 +46,7 @@ export function PaymentOptionsCard({ options, canEdit, saving, error, onSave }: 
   const locked = !canEdit || saving || !options;
 
   return (
-    <section className="flex flex-col gap-4 rounded-[1.25rem] border-[1.5px] border-border bg-white p-5 shadow-[3px_3px_0_var(--ink)] dark:bg-card sm:p-6">
+    <section className="flex flex-col gap-4 rounded-[1.25rem] border border-border bg-card p-5  dark:bg-card sm:p-6">
       <div>
         <h2 className="font-heading text-lg font-extrabold">How customers pay on their screen</h2>
         <p className="text-sm text-stone">When you send a sale to the customer screen, the customer picks from these. Cash is always paid at the till.</p>

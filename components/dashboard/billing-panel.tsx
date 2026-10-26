@@ -87,7 +87,7 @@ function UsageGauge({
   const unlimited = max >= UNLIMITED_FROM;
   const full = !unlimited && current >= max;
   return (
-    <div className="rounded-xl border-[1.5px] border-border bg-sand/30 p-4 dark:bg-muted/30">
+    <div className="rounded-xl border border-border bg-sand/30 p-4 dark:bg-muted/30">
       <div className="mb-2 flex items-center justify-between text-xs">
         <span className="flex items-center gap-1.5 font-semibold text-charcoal dark:text-foreground">
           <Icon className="size-3.5 text-forest dark:text-mint" />
@@ -121,7 +121,7 @@ function InvoiceRow({
   downloading: boolean;
 }) {
   return (
-    <li className="flex flex-col gap-3 rounded-[12px] border-[1.5px] border-border bg-white p-4 transition-transform hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--ink)] sm:flex-row sm:items-center sm:justify-between dark:bg-card">
+    <li className="flex flex-col gap-3 rounded-[12px] border border-border bg-card p-4 transition-transform .5  sm:flex-row sm:items-center sm:justify-between dark:bg-card">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-sm font-bold text-charcoal dark:text-foreground">
@@ -222,7 +222,7 @@ function InvoiceDetailDialog({
                 </dd>
               </div>
             </dl>
-            <ul className="divide-y divide-border rounded-[12px] border-[1.5px] border-border">
+            <ul className="divide-y divide-border rounded-[12px] border border-border">
               {invoice.line_items.map((line, index) => (
                 <li
                   key={`${line.description}-${index}`}
@@ -289,7 +289,7 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
 
   return (
     <div className="space-y-8 py-2">
-      <Card className="rounded-[20px] border-[1.5px] border-border bg-white p-6 dark:bg-card">
+      <Card className="rounded-[20px] border border-border bg-card p-6 dark:bg-card">
         <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 md:flex-row md:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -348,7 +348,7 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
       </Card>
 
       {subscription?.status === "past_due" && openInvoice && canManage && (
-        <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border-[1.5px] border-destructive/40 bg-destructive/5 p-4 shadow-[2px_2px_0_var(--ink)] sm:flex-row sm:items-center">
+        <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-destructive/40 bg-destructive/5 p-4  sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
             <TriangleAlert
               className="mt-0.5 size-5 shrink-0 text-destructive"
@@ -377,7 +377,7 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
       )}
 
       {subscription?.is_downgrade_pending && (
-        <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border-[1.5px] border-amber-300 bg-amber-50/90 p-4 shadow-[2px_2px_0_var(--ink)] sm:flex-row sm:items-center dark:border-amber-700/60 dark:bg-amber-950/30">
+        <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50/90 p-4  sm:flex-row sm:items-center dark:border-amber-700/60 dark:bg-amber-950/30">
           <div className="flex items-start gap-3">
             <Clock
               className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400"
@@ -498,7 +498,7 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
             Loading invoices...
           </p>
         ) : billing.invoices.length === 0 ? (
-          <p className="rounded-[12px] border-[1.5px] border-dashed border-border py-8 text-center text-sm text-stone">
+          <p className="rounded-[12px] border border-dashed border-border py-8 text-center text-sm text-stone">
             {billing.invoiceFilter
               ? `No ${invoiceStatusLabel(billing.invoiceFilter).toLowerCase()} invoices.`
               : "No invoices yet. They appear when you subscribe or upgrade."}

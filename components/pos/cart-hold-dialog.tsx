@@ -86,7 +86,7 @@ export function CartHoldDialog({
             onChange={(event) => setReason(event.target.value)}
             placeholder="e.g. Stepped out for cash, price check, customer forgot phone…"
             maxLength={100}
-            className="h-12 rounded-[12px] bg-white text-base border-border focus-visible:ring-forest"
+            className="h-12 rounded-[12px] bg-card text-base border-border focus-visible:ring-forest"
           />
           <div className="flex flex-wrap gap-2 pt-1">
             {REASON_SUGGESTIONS.map((suggestion) => {
@@ -102,7 +102,7 @@ export function CartHoldDialog({
                   className={`h-9 rounded-[10px] px-3 text-xs font-semibold transition-all border ${
                     active
                       ? "bg-forest text-white border-forest shadow-sm"
-                      : "bg-white text-charcoal border-border hover:bg-sand active:scale-95"
+                      : "bg-card text-charcoal border-border hover:bg-sand active:scale-95"
                   }`}
                 >
                   {suggestion}

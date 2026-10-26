@@ -85,7 +85,7 @@ export function ReceiptSharePanel({
     <section
       aria-labelledby={`${fieldId}-title`}
       className={cn(
-        "flex flex-col gap-4 rounded-[1.75rem] border-[1.5px] border-border bg-white p-5 shadow-[3px_3px_0_var(--ink)] sm:p-6 dark:bg-card",
+        "flex flex-col gap-4 rounded-[1.75rem] border border-border bg-card p-5  sm:p-6 dark:bg-card",
         className,
       )}
     >
@@ -107,7 +107,7 @@ export function ReceiptSharePanel({
             <div
               role="radiogroup"
               aria-label="Send the receipt by"
-              className="flex gap-1 rounded-[12px] border-[1.5px] border-border bg-sand/40 p-1"
+              className="flex gap-1 rounded-[12px] border border-border bg-sand/40 p-1"
             >
               {offered.map((channel) => {
                 const Icon = CHANNELS[channel].icon;
@@ -124,8 +124,8 @@ export function ReceiptSharePanel({
                     className={cn(
                       "flex h-10 flex-1 items-center justify-center gap-2 rounded-[9px] text-sm font-bold transition-all",
                       active === channel
-                        ? "border-[1.5px] border-ink bg-white text-ink shadow-[2px_2px_0_var(--ink)]"
-                        : "border-[1.5px] border-transparent text-stone hover:text-ink",
+                        ? "border border-border bg-card text-ink "
+                        : "border border-transparent text-stone hover:text-ink",
                     )}
                   >
                     <Icon className="size-4" aria-hidden="true" />
@@ -162,7 +162,7 @@ export function ReceiptSharePanel({
                 aria-invalid={invalid || undefined}
                 aria-describedby={invalid ? `${fieldId}-error` : undefined}
                 className={cn(
-                  "h-12 w-full rounded-xl border-[1.5px] border-border bg-sand/30 px-4 text-base focus:border-ink focus:ring-0",
+                  "h-12 w-full rounded-xl border border-border bg-sand/30 px-4 text-base focus:border-border focus:ring-0",
                   !isEmail && "font-mono",
                 )}
               />
@@ -172,7 +172,7 @@ export function ReceiptSharePanel({
                 size="lg"
                 disabled={!valid || sending || !canSendFromShikaly}
                 onClick={submit}
-                className="h-12 rounded-xl border-[1.5px] border-ink font-bold shadow-[2px_2px_0_var(--ink)] transition-all hover:-translate-y-0.5 active:translate-y-0 sm:px-6"
+                className="h-12 rounded-xl border border-border font-bold  transition-all .5  sm:px-6"
                 icon={
                   sending ? (
                     <LoaderCircle
@@ -220,8 +220,8 @@ export function ReceiptSharePanel({
         </p>
       )}
 
-      <div className="flex items-center gap-3.5 rounded-[12px] border-[1.5px] border-dashed border-charcoal/25 bg-sand/20 p-3.5">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-border bg-sand text-charcoal shadow-[1px_1px_0_var(--ink)]">
+      <div className="flex items-center gap-3.5 rounded-[12px] border border-dashed border-charcoal/25 bg-sand/20 p-3.5">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-sand text-charcoal ">
           <QrCode className="size-6" aria-hidden="true" />
         </span>
         <div className="min-w-0 text-xs">

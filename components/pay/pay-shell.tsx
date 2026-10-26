@@ -19,7 +19,7 @@ export function PayShell({ children }: { children: React.ReactNode }) {
 
 export function PayCard({ children }: { children: React.ReactNode }) {
   return (
-    <section className="mx-auto flex w-full max-w-md flex-col gap-5 rounded-[1.25rem] border-[1.5px] border-border bg-white p-5 shadow-[3px_3px_0_var(--ink)] dark:bg-card">
+    <section className="mx-auto flex w-full max-w-md flex-col gap-5 rounded-[1.25rem] border border-border bg-card p-5  dark:bg-card">
       {children}
     </section>
   );

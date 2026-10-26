@@ -30,7 +30,7 @@ function ShareRow({ share, currency }: { share: IPayShare; currency: string }) {
 
   const url = `${window.location.origin}${share.path}`;
   return (
-    <li className="flex items-center gap-4 rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+    <li className="flex items-center gap-4 rounded-[12px] border border-border bg-card p-4 dark:bg-card">
       <QrCode value={url} label="Scan to pay your share" size={96} />
       <div className="min-w-0 flex-1">
         <p className="text-xl font-extrabold tabular-nums">{formatMoney(share.amount_minor, currency)}</p>
@@ -134,7 +134,7 @@ export function HandoverModes({ payPath, currency, onShares }: { payPath: string
   return (
     <>
       {modes.includes("manual_momo") && link?.manual_momo && (
-        <div className="rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+        <div className="rounded-[12px] border border-border bg-card p-4 dark:bg-card">
           <button type="button" onClick={() => setOpen(open === "momo" ? null : "momo")} className="flex w-full items-center gap-4 text-left" aria-expanded={open === "momo"}>
             <Smartphone className="size-8 shrink-0 text-ember" aria-hidden="true" />
             <span>
@@ -162,7 +162,7 @@ export function HandoverModes({ payPath, currency, onShares }: { payPath: string
         </div>
       )}
       {modes.includes("split") && due > 0 && (
-        <div className="rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+        <div className="rounded-[12px] border border-border bg-card p-4 dark:bg-card">
           <button type="button" onClick={() => setOpen(open === "split" ? null : "split")} className="flex w-full items-center gap-4 text-left" aria-expanded={open === "split"}>
             <Split className="size-8 shrink-0 text-ember" aria-hidden="true" />
             <span>

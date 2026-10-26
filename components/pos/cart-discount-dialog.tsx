@@ -107,7 +107,7 @@ export function CartDiscountDialog({ target, capPercent, exceedsCap, onCancel, o
           ))}
         </div>
 
-        <div className="flex items-baseline justify-between gap-3 rounded-[12px] bg-white px-4 py-3 ring-1 ring-charcoal/5" aria-live="polite">
+        <div className="flex items-baseline justify-between gap-3 rounded-[12px] bg-card px-4 py-3 ring-1 ring-charcoal/5" aria-live="polite">
           <span className="block min-w-0 max-w-full truncate font-display text-4xl font-extrabold tracking-tight tabular-nums">
             {mode === "percent" ? `${value}%` : formatPrice(value)}
           </span>

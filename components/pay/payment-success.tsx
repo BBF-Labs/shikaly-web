@@ -16,7 +16,7 @@ export function PaymentSuccess({ title = "Payment received", message, children }
 
   return (
     <div className="flex flex-col items-center gap-4 text-center" aria-live="polite">
-      <span className="grid size-16 place-items-center rounded-full border-[1.5px] border-ink bg-forest text-white shadow-[3px_3px_0_var(--ink)]">
+      <span className="grid size-16 place-items-center rounded-full border border-border bg-forest text-white ">
         <Check className="size-8" strokeWidth={3} aria-hidden="true" />
       </span>
       <div className="space-y-1.5">

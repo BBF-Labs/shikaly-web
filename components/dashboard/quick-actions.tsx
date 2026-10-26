@@ -29,7 +29,7 @@ export function QuickActions({ onAction, className }: QuickActionsProps) {
             <button
               type="button"
               onClick={() => onAction(id)}
-              className="pressable flex w-full flex-col items-start gap-3 rounded-[1.5rem] bg-white p-4 text-left shadow-[0_1px_2px_rgb(29_30_27/0.04)] outline-none hover:shadow-[0_6px_20px_rgb(29_30_27/0.08)] focus-visible:ring-4 focus-visible:ring-ember/25 sm:p-5"
+              className="pressable flex w-full flex-col items-start gap-3 rounded-[1.5rem] bg-card p-4 text-left shadow-[0_1px_2px_rgb(29_30_27/0.04)] outline-none hover:shadow-[0_6px_20px_rgb(29_30_27/0.08)] focus-visible:ring-4 focus-visible:ring-ember/25 sm:p-5"
             >
               <span className={cn("flex size-10 items-center justify-center rounded-full", tone)}>
                 <Icon className="size-[1.125rem]" aria-hidden="true" />

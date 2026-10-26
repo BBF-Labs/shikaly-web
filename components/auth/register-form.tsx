@@ -112,7 +112,7 @@ export function RegisterForm({
             id="name"
             autoComplete="name"
             placeholder="Ama Mensah"
-            className={cn(INPUT_CLASS, "bg-white")}
+            className={cn(INPUT_CLASS, "bg-card")}
             aria-invalid={!!errors.name}
             {...register("name")}
           />
@@ -123,7 +123,7 @@ export function RegisterForm({
             id="businessName"
             autoComplete="organization"
             placeholder="Your business name"
-            className={cn(INPUT_CLASS, "bg-white")}
+            className={cn(INPUT_CLASS, "bg-card")}
             aria-invalid={!!errors.businessName}
             {...register("businessName")}
           />
@@ -137,7 +137,7 @@ export function RegisterForm({
               inputMode="email"
               autoComplete="email"
               placeholder="you@yourbusiness.com"
-              className={cn(INPUT_CLASS, "bg-white")}
+              className={cn(INPUT_CLASS, "bg-card")}
               aria-invalid={!!errors.email}
               {...register("email")}
             />
@@ -162,7 +162,7 @@ export function RegisterForm({
               id="password"
               autoComplete="new-password"
               placeholder="At least 8 characters"
-              className={cn(INPUT_CLASS, "bg-white")}
+              className={cn(INPUT_CLASS, "bg-card")}
               aria-invalid={!!errors.password}
               {...register("password")}
             />
@@ -191,7 +191,7 @@ export function RegisterForm({
               id="passwordConfirmation"
               autoComplete="new-password"
               placeholder="Type it again"
-              className={cn(INPUT_CLASS, "bg-white")}
+              className={cn(INPUT_CLASS, "bg-card")}
               aria-invalid={!!errors.passwordConfirmation}
               {...register("passwordConfirmation")}
             />

@@ -61,7 +61,7 @@ export function VerifyStepper({ current, completed, flagged = [], onSelect, clas
       </div>
 
       {/* Desktop */}
-      <ol className="hidden flex-col gap-1 rounded-[1.75rem] bg-white p-3 shadow-[0_1px_2px_rgb(29_30_27/0.04)] lg:flex">
+      <ol className="hidden flex-col gap-1 rounded-[1.75rem] bg-card p-3 shadow-[0_1px_2px_rgb(29_30_27/0.04)] lg:flex">
         {VERIFY_STEP_IDS.map((step, index) => {
           const active = step === current;
           const done = isDone(step);

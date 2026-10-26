@@ -51,12 +51,12 @@ export function StoreSetupLocationStep({
 }: StoreSetupLocationStepProps) {
   return (
     <section>
-      <h1 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-[32px] tracking-tight text-[#10251b] mb-2 leading-tight">
+      <h1 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-[32px] tracking-tight text-ink mb-2 leading-tight">
         Where do you operate?
       </h1>
-      <p className="text-sm sm:text-base text-[#6b7570] mb-7 flex items-center gap-2 flex-wrap">
+      <p className="text-sm sm:text-base text-ink-3 mb-7 flex items-center gap-2 flex-wrap">
         <span>Detected from your connection.</span>
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#d9f2e3] text-[#1d7a4c]">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-mint text-ok">
           <MapPin className="w-3.5 h-3.5" />
           <span>{currentCountryObj?.name ?? "Your country"} detected</span>
         </span>
@@ -64,7 +64,7 @@ export function StoreSetupLocationStep({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-bold text-[#10251b]" htmlFor="country-select">
+          <label className="text-xs font-bold text-ink" htmlFor="country-select">
             Country
           </label>
           <Select
@@ -83,12 +83,12 @@ export function StoreSetupLocationStep({
             </SelectContent>
           </Select>
           {errors.countryCode && (
-            <p className="text-xs font-semibold text-[#c0392b]">{errors.countryCode.message}</p>
+            <p className="text-xs font-semibold text-danger">{errors.countryCode.message}</p>
           )}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-bold text-[#10251b]" htmlFor="region-select">
+          <label className="text-xs font-bold text-ink" htmlFor="region-select">
             Region
           </label>
           <Select
@@ -107,12 +107,12 @@ export function StoreSetupLocationStep({
             </SelectContent>
           </Select>
           {errors.region && (
-            <p className="text-xs font-semibold text-[#c0392b]">{errors.region.message}</p>
+            <p className="text-xs font-semibold text-danger">{errors.region.message}</p>
           )}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-bold text-[#10251b]" htmlFor="currency-select">
+          <label className="text-xs font-bold text-ink" htmlFor="currency-select">
             Operating currency
           </label>
           <Select
@@ -131,12 +131,12 @@ export function StoreSetupLocationStep({
             </SelectContent>
           </Select>
           {errors.currency && (
-            <p className="text-xs font-semibold text-[#c0392b]">{errors.currency.message}</p>
+            <p className="text-xs font-semibold text-danger">{errors.currency.message}</p>
           )}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-bold text-[#10251b]" htmlFor="city-input">
+          <label className="text-xs font-bold text-ink" htmlFor="city-input">
             City / town
           </label>
           <Input
@@ -145,12 +145,12 @@ export function StoreSetupLocationStep({
             {...register("city")}
           />
           {errors.city && (
-            <p className="text-xs font-semibold text-[#c0392b]">{errors.city.message}</p>
+            <p className="text-xs font-semibold text-danger">{errors.city.message}</p>
           )}
         </div>
 
         <div className="flex flex-col gap-1.5 sm:col-span-2">
-          <label className="text-xs font-bold text-[#10251b]" htmlFor="digital-addr-input">
+          <label className="text-xs font-bold text-ink" htmlFor="digital-addr-input">
             {currentCountryObj?.digital_address_pattern
               ? "Digital address / GhanaPost GPS (optional)"
               : "Store address (optional)"}
@@ -162,17 +162,17 @@ export function StoreSetupLocationStep({
             {...register("digitalAddress")}
           />
           {errors.digitalAddress && (
-            <p className="text-xs font-semibold text-[#c0392b]">{errors.digitalAddress.message}</p>
+            <p className="text-xs font-semibold text-danger">{errors.digitalAddress.message}</p>
           )}
         </div>
       </div>
 
       {/* Operative VAT & Price Card */}
-      <div className="rounded-xl sm:rounded-2xl bg-[#082a1a] text-white border-[1.5px] border-[#10251b] shadow-[4px_4px_0_#f15a24] p-4 sm:p-5 mt-5 flex flex-col gap-4">
+      <div className="rounded-xl sm:rounded-2xl bg-[#082a1a] text-white border border-border  p-4 sm:p-5 mt-5 flex flex-col gap-4">
         {/* Top Row: Shelf Price on left, Statutory Tax on right */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <span className="size-10 sm:size-11 rounded-xl bg-[#f15a24] text-white grid place-items-center shrink-0">
+            <span className="size-10 sm:size-11 rounded-xl bg-accent text-white grid place-items-center shrink-0">
               <Receipt className="w-5 h-5 stroke-2" />
             </span>
             <div>
@@ -194,7 +194,7 @@ export function StoreSetupLocationStep({
               <span className="text-[11px] font-medium text-[#cfe0d6]">
                 Statutory tax defaults
               </span>
-              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#f15a24]/20 text-[#f15a24] border border-[#f15a24]/30">
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-accent/20 text-accent border border-accent/30">
                 {selectedCurrency}
               </span>
             </div>
@@ -208,7 +208,7 @@ export function StoreSetupLocationStep({
         <div className="pt-3.5 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5 flex-wrap">
             <span className="inline-flex items-center gap-1.5 font-mono font-bold text-xs bg-black/30 border border-white/15 text-white px-2.5 py-1 rounded-lg shrink-0">
-              <ArrowLeftRight className="size-3 text-[#f15a24]" />
+              <ArrowLeftRight className="size-3 text-accent" />
               {fxSummary.rateBadge}
             </span>
             <span className="text-[#cfe0d6] leading-normal">
@@ -218,7 +218,7 @@ export function StoreSetupLocationStep({
             </span>
           </div>
 
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#f15a24] shrink-0 self-start sm:self-auto">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-accent shrink-0 self-start sm:self-auto">
             {fxSummary.isDomestic ? "Domestic tender" : "Mid-market benchmark"}
           </span>
         </div>

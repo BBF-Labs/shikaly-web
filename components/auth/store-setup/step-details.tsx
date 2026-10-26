@@ -49,21 +49,21 @@ export function StoreSetupDetailsStep({
   return (
     <section className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-[32px] tracking-tight text-[#10251b] mb-2 leading-tight">
+        <h1 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-[32px] tracking-tight text-ink mb-2 leading-tight">
           Business details
         </h1>
-        <p className="text-sm sm:text-base text-[#6b7570] leading-normal">
+        <p className="text-sm sm:text-base text-ink-3 leading-normal">
           Your business code, team size, primary contact, and first branch.
         </p>
       </div>
 
       {/* Business code */}
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-bold text-[#10251b]" htmlFor="bc-input">
+        <label className="text-xs font-bold text-ink" htmlFor="bc-input">
           Business code
         </label>
-        <div className="flex rounded-xl border-[1.5px] border-[#d9d5ce] bg-white transition-all focus-within:border-[#10251b] focus-within:shadow-[3px_3px_0_#10251b] overflow-hidden">
-          <span className="inline-flex items-center px-3.5 bg-[#f4efe6] border-r border-[#d9d5ce] font-mono text-xs font-bold text-[#10251b] select-none tracking-wider">
+        <div className="flex rounded-xl border border-border bg-card transition-all focus-within:border-border focus-within: overflow-hidden">
+          <span className="inline-flex items-center px-3.5 bg-[#f4efe6] border-r border-border font-mono text-xs font-bold text-ink select-none tracking-wider">
             SHKLY-
           </span>
           <Input
@@ -73,23 +73,23 @@ export function StoreSetupDetailsStep({
             spellCheck={false}
             maxLength={20}
             placeholder={businessCode || "STORECODE"}
-            className="w-full border-none shadow-none focus-visible:shadow-none bg-transparent px-3.5 py-2.5 text-sm font-mono uppercase font-bold text-[#10251b]"
+            className="w-full border-none shadow-none focus-visible:shadow-none bg-transparent px-3.5 py-2.5 text-sm font-mono uppercase font-bold text-ink"
             {...register("businessCode", {
               setValueAs: (v: string) => v.toUpperCase().replace(/^SHKLY-?/i, "").replace(/[^A-Z0-9-]/g, ""),
             })}
           />
         </div>
-        <p className="text-[11px] sm:text-xs text-[#6b7570]">
-          Permanent code for receipts &amp; cashier login: <span className="font-mono font-bold text-[#10251b]">SHKLY-{(businessCode?.replace(/^SHKLY-?/i, "") || "STORECODE").toUpperCase()}</span>
+        <p className="text-[11px] sm:text-xs text-ink-3">
+          Permanent code for receipts &amp; cashier login: <span className="font-mono font-bold text-ink">SHKLY-{(businessCode?.replace(/^SHKLY-?/i, "") || "STORECODE").toUpperCase()}</span>
         </p>
         {errors.businessCode && (
-          <p className="text-xs font-semibold text-[#c0392b]">{errors.businessCode.message}</p>
+          <p className="text-xs font-semibold text-danger">{errors.businessCode.message}</p>
         )}
       </div>
 
       {/* Staff size selection cards */}
       <div className="flex flex-col gap-2">
-        <span className="text-xs font-bold text-[#10251b]">
+        <span className="text-xs font-bold text-ink">
           Staff size
         </span>
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3" role="radiogroup" aria-label="Staff size">
@@ -104,16 +104,16 @@ export function StoreSetupDetailsStep({
                 variant={active ? "dark" : "outline"}
                 onClick={() => onStaffSizeChange(option.value)}
                 className={cn(
-                  "flex items-center gap-2.5 sm:gap-3 rounded-xl p-3 sm:p-3.5 h-auto text-left border-[1.5px] whitespace-normal font-normal",
+                  "flex items-center gap-2.5 sm:gap-3 rounded-xl p-3 sm:p-3.5 h-auto text-left border whitespace-normal font-normal",
                   active
-                    ? "bg-[#082a1a] text-white border-[#10251b]"
-                    : "bg-white text-[#10251b] border-[#d9d5ce]"
+                    ? "bg-[#082a1a] text-white border-border"
+                    : "bg-card text-ink border-border"
                 )}
               >
                 <div
                   className={cn(
                     "size-8 sm:size-9 shrink-0 rounded-xl flex items-center justify-center transition-colors",
-                    active ? "bg-[#f15a24] text-white" : "bg-[#f1eee8] text-[#10251b]"
+                    active ? "bg-accent text-white" : "bg-bg-2 text-ink"
                   )}
                 >
                   <Users className="size-4 stroke-2" aria-hidden="true" />
@@ -123,17 +123,17 @@ export function StoreSetupDetailsStep({
                     <span
                       className={cn(
                         "text-xs sm:text-sm font-bold leading-tight",
-                        active ? "text-white" : "text-[#10251b]"
+                        active ? "text-white" : "text-ink"
                       )}
                     >
                       {option.label}
                     </span>
                     <span
                       className={cn(
-                        "size-4 sm:size-4.5 rounded-full border-[1.5px] grid place-items-center text-xs shrink-0 font-bold transition-all",
+                        "size-4 sm:size-4.5 rounded-full border grid place-items-center text-xs shrink-0 font-bold transition-all",
                         active
-                          ? "bg-[#f15a24] border-[#f15a24] text-white"
-                          : "border-[#d9d5ce] text-transparent"
+                          ? "bg-accent border-accent text-white"
+                          : "border-border text-transparent"
                       )}
                     >
                       <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-3" />
@@ -142,7 +142,7 @@ export function StoreSetupDetailsStep({
                   <p
                     className={cn(
                       "text-[11px] sm:text-xs leading-tight truncate mt-0.5",
-                      active ? "text-[#cfe0d6]" : "text-[#6b7570]"
+                      active ? "text-[#cfe0d6]" : "text-ink-3"
                     )}
                   >
                     {option.hint}
@@ -157,11 +157,11 @@ export function StoreSetupDetailsStep({
       {/* Store contact: Phone & Email with Same as account toggle */}
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-[#10251b]">
+          <span className="text-xs font-bold text-ink">
             Store contact
           </span>
           {(userEmail || userPhone) && (
-            <label className="flex items-center gap-1.5 cursor-pointer select-none text-[#6b7570] hover:text-[#10251b] transition-colors">
+            <label className="flex items-center gap-1.5 cursor-pointer select-none text-ink-3 hover:text-ink transition-colors">
               <Checkbox
                 checked={sameAsAccount}
                 onChange={(e) => onToggleSameAsAccount(e.target.checked)}
@@ -174,13 +174,13 @@ export function StoreSetupDetailsStep({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-[#10251b]" htmlFor="phone-input">
+            <label className="text-xs font-bold text-ink" htmlFor="phone-input">
               Shop phone
             </label>
             <div className="relative">
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 flex items-center gap-1.5 border-r border-[#d9d5ce] pr-2.5 pl-3 text-xs sm:text-sm font-semibold text-[#10251b]"
+                className="pointer-events-none absolute inset-y-0 left-0 flex items-center gap-1.5 border-r border-border pr-2.5 pl-3 text-xs sm:text-sm font-semibold text-ink"
               >
                 {currentCountryObj?.flag && <span className="text-sm leading-none">{currentCountryObj.flag}</span>}
                 <span>{currentCountryObj?.dial_code ?? ""}</span>
@@ -196,7 +196,7 @@ export function StoreSetupDetailsStep({
                     : (phoneRule?.example ?? "")
                 }
                 className={cn(
-                  "w-full bg-white",
+                  "w-full bg-card",
                   currentCountryObj?.flag ? "pl-22 sm:pl-23" : "pl-16 sm:pl-18"
                 )}
                 {...register("phone")}
@@ -207,12 +207,12 @@ export function StoreSetupDetailsStep({
               />
             </div>
             {errors.phone && (
-              <p className="text-xs font-semibold text-[#c0392b]">{errors.phone.message}</p>
+              <p className="text-xs font-semibold text-danger">{errors.phone.message}</p>
             )}
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-[#10251b]" htmlFor="email-input">
+            <label className="text-xs font-bold text-ink" htmlFor="email-input">
               Shop email
             </label>
             <Input
@@ -220,7 +220,7 @@ export function StoreSetupDetailsStep({
               type="email"
               autoComplete="email"
               placeholder="shop@example.com"
-              className="w-full bg-white"
+              className="w-full bg-card"
               {...register("email")}
               onChange={(e) => {
                 void register("email").onChange(e);
@@ -228,11 +228,11 @@ export function StoreSetupDetailsStep({
               }}
             />
             {errors.email && (
-              <p className="text-xs font-semibold text-[#c0392b]">{errors.email.message}</p>
+              <p className="text-xs font-semibold text-danger">{errors.email.message}</p>
             )}
           </div>
         </div>
-        <p className="text-[11px] sm:text-xs text-[#6b7570]">
+        <p className="text-[11px] sm:text-xs text-ink-3">
           Used for checkout receipts, order updates, and branch alerts.
         </p>
       </div>
@@ -240,7 +240,7 @@ export function StoreSetupDetailsStep({
       {/* Main branch details */}
       <div className="flex flex-col gap-1.5 pt-1">
         <div className="flex items-center justify-between">
-          <label className="text-xs font-bold text-[#10251b]" htmlFor="main-branch-input">
+          <label className="text-xs font-bold text-ink" htmlFor="main-branch-input">
             Main branch name
           </label>
           <button
@@ -250,7 +250,7 @@ export function StoreSetupDetailsStep({
             onClick={() => onToggleIsMain(!isMain)}
             className="flex items-center gap-2 group cursor-pointer"
           >
-            <span className="text-xs font-medium text-[#6b7570] group-hover:text-[#10251b] transition-colors">
+            <span className="text-xs font-medium text-ink-3 group-hover:text-ink transition-colors">
               Set as main branch
             </span>
             <span
@@ -262,7 +262,7 @@ export function StoreSetupDetailsStep({
               <span
                 aria-hidden="true"
                 className={cn(
-                  "pointer-events-none inline-block size-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                  "pointer-events-none inline-block size-4 transform rounded-full bg-card shadow ring-0 transition duration-200 ease-in-out",
                   isMain ? "translate-x-4" : "translate-x-0"
                 )}
               />
@@ -271,11 +271,11 @@ export function StoreSetupDetailsStep({
         </div>
         <Input
           id="main-branch-input"
-          className="w-full bg-white"
+          className="w-full bg-card"
           placeholder="e.g. Main Branch"
           {...register("mainBranchName")}
         />
-        <p className="text-[11px] sm:text-xs text-[#6b7570]">
+        <p className="text-[11px] sm:text-xs text-ink-3">
           Your first branch is created as the designated Main Branch.
         </p>
       </div>

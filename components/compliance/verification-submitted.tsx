@@ -46,7 +46,7 @@ export function VerificationSubmitted({ compliance, onViewPayouts, onBackToDashb
           aria-hidden="true"
           className={cn(
             "flex size-14 items-center justify-center rounded-full",
-            approved ? "bg-white text-mint-ink" : "bg-forest-raised text-mint",
+            approved ? "bg-card text-mint-ink" : "bg-forest-raised text-mint",
           )}
         >
           <Icon className="size-7" />

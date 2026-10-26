@@ -12,7 +12,7 @@ export function PageHeaderSkeleton({ className }: PageHeaderSkeletonProps) {
     <div
       data-slot="page-header-skeleton"
       aria-hidden="true"
-      className={cn("flex flex-col gap-3 bg-white p-4 md:p-6", className)}
+      className={cn("flex flex-col gap-3 bg-card p-4 md:p-6", className)}
     >
       <Skeleton className="h-3 w-48" />
 

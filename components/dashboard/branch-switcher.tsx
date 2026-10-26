@@ -32,7 +32,7 @@ export function BranchSwitcher({ branches, activeBranchId, onSelect, allowAll, c
       <DropdownMenuTrigger
         aria-label={`Branch: ${label}. Change branch`}
         className={cn(
-          "pressable inline-flex h-10 max-w-full min-w-0 items-center gap-2 rounded-full bg-white px-3.5 font-body text-sm font-semibold text-charcoal shadow-[0_1px_2px_rgb(29_30_27/0.04)] ring-1 ring-charcoal/10 hover:bg-sand focus-visible:ring-4 focus-visible:ring-ember/30 data-[popup-open]:bg-sand",
+          "pressable inline-flex h-10 max-w-full min-w-0 items-center gap-2 rounded-full bg-card px-3.5 font-body text-sm font-semibold text-charcoal shadow-[0_1px_2px_rgb(29_30_27/0.04)] ring-1 ring-charcoal/10 hover:bg-sand focus-visible:ring-4 focus-visible:ring-ember/30 data-[popup-open]:bg-sand",
           className,
         )}
       >

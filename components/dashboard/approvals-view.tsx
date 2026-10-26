@@ -427,12 +427,12 @@ export function ApprovalsView({
 
           {/* Requests Content */}
           {isLoading ? (
-            <div className="rounded-[12px] border-[1.5px] border-border bg-white p-12 text-center text-stone dark:bg-card dark:text-muted-foreground shadow-xs">
+            <div className="rounded-[12px] border border-border bg-card p-12 text-center text-stone dark:bg-card dark:text-muted-foreground shadow-xs">
               <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-forest" />
               <span>Loading approval requests...</span>
             </div>
           ) : displayedRequests.length === 0 ? (
-            <div className="rounded-[12px] border-[1.5px] border-border bg-white p-12 text-center text-stone shadow-xs dark:bg-card dark:text-muted-foreground">
+            <div className="rounded-[12px] border border-border bg-card p-12 text-center text-stone shadow-xs dark:bg-card dark:text-muted-foreground">
               <CheckSquare className="size-8 mx-auto mb-2 text-stone/50" />
               <p className="font-semibold text-charcoal dark:text-foreground">
                 {activeTab === "pending" ? "No pending approvals" : "No decision history found"}
@@ -455,7 +455,7 @@ export function ApprovalsView({
                 return (
                   <div
                     key={req.id}
-                    className="rounded-[12px] border-[1.5px] border-border bg-white p-5 shadow-xs transition-all duration-150 hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none dark:bg-card dark:border-border dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)]"
+                    className="rounded-[12px] border border-border bg-card p-5 shadow-xs transition-all duration-150 hover:border-foreground/30      active:shadow-none dark:bg-card dark:border-border dark:hover:border-foreground "
                   >
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
                       <div className="flex flex-wrap items-center gap-2">

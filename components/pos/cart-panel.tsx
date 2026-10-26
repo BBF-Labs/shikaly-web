@@ -72,7 +72,7 @@ export function CartPanel({
     <section
       aria-label="Current sale"
       className={cn(
-        "flex h-full min-h-0 flex-1 flex-col rounded-[1.75rem] bg-white ring-1 ring-charcoal/5 dark:bg-card dark:ring-border print:hidden",
+        "flex h-full min-h-0 flex-1 flex-col rounded-[1.75rem] bg-card ring-1 ring-charcoal/5 dark:bg-card dark:ring-border print:hidden",
         className,
       )}
     >
@@ -306,7 +306,7 @@ function CartLineRow({
           size="icon-xs"
           onClick={onRemove}
           aria-label={`Remove ${line.product.name}`}
-          className="text-stone hover:text-danger hover:border-danger hover:shadow-[3px_3px_0_var(--color-danger,#ef4444)]"
+          className="text-stone hover:text-danger hover:border-danger "
         >
           <Trash2 className="size-3.5" aria-hidden="true" />
         </Button>

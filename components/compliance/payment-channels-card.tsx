@@ -91,7 +91,7 @@ function ChannelGroup({
               aria-hidden="true"
               className={cn(
                 "flex size-9 shrink-0 items-center justify-center rounded-xl",
-                live ? "bg-white text-mint-ink" : "bg-white/80 text-stone",
+                live ? "bg-card text-mint-ink" : "bg-white/80 text-stone",
               )}
             >
               <Icon className="size-4" />
@@ -101,7 +101,7 @@ function ChannelGroup({
               <span className="text-xs leading-relaxed text-stone">{description}</span>
             </span>
             {live ? (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[0.6875rem] font-semibold text-mint-ink">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-card px-2 py-0.5 text-[0.6875rem] font-semibold text-mint-ink">
                 <Check className="size-3" strokeWidth={3} aria-hidden="true" />
                 Live
               </span>

@@ -27,7 +27,7 @@ const MONOGRAM_TONES = [
 ] as const;
 
 const CARD_SURFACE =
-  "rounded-[1.75rem] bg-white shadow-[0_1px_2px_rgb(29_30_27/0.04)]";
+  "rounded-[1.75rem] bg-card shadow-[0_1px_2px_rgb(29_30_27/0.04)]";
 
 /** The same category always gets the same tone; a business without one falls back to its position. */
 function monogramTone(category: string | null, index: number) {
@@ -247,8 +247,8 @@ function BusinessCard({
       disabled={disabled}
       aria-busy={pending || undefined}
       className={cn(
-        "pressable group flex h-full min-h-56 w-full flex-col items-stretch justify-start gap-5 p-5 text-left outline-none sm:p-6 rounded-[1.75rem] border-stone-200/80 bg-white shadow-none font-normal",
-        "hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none",
+        "pressable group flex h-full min-h-56 w-full flex-col items-stretch justify-start gap-5 p-5 text-left outline-none sm:p-6 rounded-[1.75rem] border-stone-200/80 bg-card shadow-none font-normal",
+        "hover:border-foreground/30      active:shadow-none",
         "focus-visible:ring-4 focus-visible:ring-ember/30",
         "disabled:cursor-not-allowed",
         disabled && !pending && "opacity-60",
@@ -299,7 +299,7 @@ function BusinessCard({
           {pending ? (
             <LoaderCircle className="size-4 animate-spin" />
           ) : (
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+            <ArrowRight className="size-4 transition-transform group-.5 motion-reduce:transition-none" />
           )}
         </span>
       </div>
@@ -318,7 +318,7 @@ function AddBusinessCard({
 }) {
   const className = cn(
     "pressable group flex h-full min-h-56 w-full flex-col items-center justify-center gap-3 rounded-[1.75rem] border-2 border-dashed border-ember/40 bg-white/50 p-5 sm:p-6 text-center outline-none",
-    "hover:border-ember hover:bg-white focus-visible:ring-4 focus-visible:ring-ember/30",
+    "hover:border-ember hover:bg-card focus-visible:ring-4 focus-visible:ring-ember/30",
     "disabled:cursor-not-allowed disabled:opacity-60",
   );
   const content = (

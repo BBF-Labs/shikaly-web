@@ -276,7 +276,7 @@ export function RefundDialog({
 
           {receipt && (
             <>
-              <div className="rounded-[12px] bg-white p-3 ring-1 ring-charcoal/5">
+              <div className="rounded-[12px] bg-card p-3 ring-1 ring-charcoal/5">
                 <p className="px-1 pb-2 text-xs text-stone">
                   {receipt.receipt_number} ·{" "}
                   {formatDateTime(receipt.created_at)} ·{" "}
@@ -318,7 +318,7 @@ export function RefundDialog({
                               }
                               disabled={quantity <= 0}
                               aria-label={`Return one less ${line.name}`}
-                              className="size-8 rounded-[8px] bg-white text-charcoal ring-1 ring-charcoal/5"
+                              className="size-8 rounded-[8px] bg-card text-charcoal ring-1 ring-charcoal/5"
                             >
                               <Minus className="size-4" aria-hidden="true" />
                             </Button>
@@ -334,7 +334,7 @@ export function RefundDialog({
                               }
                               disabled={quantity >= max}
                               aria-label={`Return one more ${line.name}`}
-                              className="size-8 rounded-[8px] bg-white text-charcoal ring-1 ring-charcoal/5"
+                              className="size-8 rounded-[8px] bg-card text-charcoal ring-1 ring-charcoal/5"
                             >
                               <Plus className="size-4" aria-hidden="true" />
                             </Button>

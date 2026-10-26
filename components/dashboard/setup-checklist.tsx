@@ -42,7 +42,7 @@ export function SetupChecklist({
   return (
     <section
       aria-labelledby="setup-title"
-      className={cn("w-full max-w-full min-w-0 rounded-[1.75rem] bg-white p-4 sm:p-7 shadow-[0_1px_2px_rgb(29_30_27/0.04)]", className)}
+      className={cn("w-full max-w-full min-w-0 rounded-[1.75rem] bg-card p-4 sm:p-7 shadow-[0_1px_2px_rgb(29_30_27/0.04)]", className)}
     >
       <Eyebrow className="text-ember">First week</Eyebrow>
       <div className="mt-1.5 flex items-baseline justify-between gap-3">
@@ -84,7 +84,7 @@ export function SetupChecklist({
                     onSelect(task.id);
                   }
                 }}
-                className="group flex w-full items-center justify-between gap-3.5 rounded-2xl border-[1.5px] border-border/80 bg-sand/20 p-3 sm:p-3.5 transition-all hover:border-ink hover:bg-white hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none cursor-pointer outline-none focus-visible:ring-4 focus-visible:ring-accent/30"
+                className="group flex w-full items-center justify-between gap-3.5 rounded-2xl border border-border/80 bg-sand/20 p-3 sm:p-3.5 transition-all hover:border-foreground/30 hover:bg-card      active:shadow-none cursor-pointer outline-none focus-visible:ring-4 focus-visible:ring-accent/30"
               >
                 <button
                   type="button"
@@ -93,7 +93,7 @@ export function SetupChecklist({
                     onToggle?.(task.id);
                   }}
                   title="Mark incomplete"
-                  className="flex size-8 shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink bg-mint text-mint-ink shadow-[2px_2px_0_var(--ink)] transition-all hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 cursor-pointer"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-mint text-mint-ink  transition-all      cursor-pointer"
                 >
                   <Check className="size-4" strokeWidth={3} />
                 </button>
@@ -118,7 +118,7 @@ export function SetupChecklist({
                   >
                     Undo
                   </Button>
-                  <ArrowRight className="size-4 text-stone/60 group-hover:text-charcoal group-hover:translate-x-0.5 transition-all" aria-hidden="true" />
+                  <ArrowRight className="size-4 text-stone/60 group-hover:text-charcoal group-.5 transition-all" aria-hidden="true" />
                 </div>
               </div>
             ) : task.locked ? (
@@ -132,9 +132,9 @@ export function SetupChecklist({
                     onSelect(task.id);
                   }
                 }}
-                className="flex w-full items-center justify-between gap-3.5 rounded-2xl border-[1.5px] border-dashed border-stone/30 bg-sand/30 p-3 sm:p-3.5 opacity-75 cursor-not-allowed select-none outline-none"
+                className="flex w-full items-center justify-between gap-3.5 rounded-2xl border border-dashed border-stone/30 bg-sand/30 p-3 sm:p-3.5 opacity-75 cursor-not-allowed select-none outline-none"
               >
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-stone/40 bg-white/70 text-stone">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-dashed border-stone/40 bg-white/70 text-stone">
                   <Lock className="size-3.5" aria-hidden="true" />
                 </div>
 
@@ -163,7 +163,7 @@ export function SetupChecklist({
                     onSelect(task.id);
                   }
                 }}
-                className="group flex w-full items-center justify-between gap-3.5 rounded-2xl border-[1.5px] border-border bg-white p-3 sm:p-3.5 transition-all hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none cursor-pointer outline-none focus-visible:ring-4 focus-visible:ring-accent/30"
+                className="group flex w-full items-center justify-between gap-3.5 rounded-2xl border border-border bg-card p-3 sm:p-3.5 transition-all hover:border-foreground/30      active:shadow-none cursor-pointer outline-none focus-visible:ring-4 focus-visible:ring-accent/30"
               >
                 <button
                   type="button"
@@ -172,7 +172,7 @@ export function SetupChecklist({
                     onToggle?.(task.id);
                   }}
                   title="Click to mark as done"
-                  className="flex size-8 shrink-0 items-center justify-center rounded-full border-[1.5px] border-border bg-sand/40 text-charcoal transition-all hover:border-ink hover:bg-white hover:-translate-x-px hover:-translate-y-px hover:shadow-[2px_2px_0_var(--ink)] active:translate-x-0 active:translate-y-0 cursor-pointer"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-sand/40 text-charcoal transition-all hover:border-foreground/30 hover:bg-card      cursor-pointer"
                 >
                   <Check className="size-4 opacity-0 group-hover:opacity-40 hover:opacity-100 transition-opacity" />
                 </button>
@@ -184,7 +184,7 @@ export function SetupChecklist({
                   <span className="text-xs text-stone line-clamp-1">{task.description}</span>
                 </div>
 
-                <ArrowRight className="size-4 shrink-0 text-stone group-hover:text-charcoal group-hover:translate-x-0.5 transition-all" aria-hidden="true" />
+                <ArrowRight className="size-4 shrink-0 text-stone group-hover:text-charcoal group-.5 transition-all" aria-hidden="true" />
               </div>
             )}
           </li>
@@ -192,14 +192,14 @@ export function SetupChecklist({
       </ul>
 
       {allDone && (
-        <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-[#e6f7ec] border-[1.5px] border-ink p-4 shadow-[3px_3px_0_var(--ink)]">
+        <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-[#e6f7ec] border border-border p-4 ">
           <div className="flex items-center gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#0F5132] text-white border-[1.5px] border-[#072415] shadow-[2px_2px_0_#072415]">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#0F5132] text-white border border-[#072415] ">
               <Check className="size-4" strokeWidth={3} />
             </span>
             <div>
-              <p className="text-sm font-bold text-[#10251b]">All tasks complete!</p>
-              <p className="text-xs text-[#3f4a45]">Your store is fully set up. Ready to switch to the active sales dashboard?</p>
+              <p className="text-sm font-bold text-ink">All tasks complete!</p>
+              <p className="text-xs text-ink-2">Your store is fully set up. Ready to switch to the active sales dashboard?</p>
             </div>
           </div>
           {onCompleteAll && (

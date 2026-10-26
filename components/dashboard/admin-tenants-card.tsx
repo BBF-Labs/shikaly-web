@@ -189,7 +189,7 @@ export function AdminTenantsCard({
         </div>
 
         {/* Standalone Table Container */}
-        <div className="overflow-x-auto rounded-[1.25rem] border border-stone/20 bg-white dark:border-border dark:bg-card">
+        <div className="overflow-x-auto rounded-[1.25rem] border border-stone/20 bg-card dark:border-border dark:bg-card">
           <Table fill={false}>
               <TableHeader className="bg-stone-50/50 dark:bg-muted/30">
                 <TableRow>

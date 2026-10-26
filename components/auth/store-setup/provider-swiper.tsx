@@ -92,15 +92,15 @@ export function ProviderSwiper({
   const multiple = displayProviders.length > 1;
 
   return (
-    <div className="mt-4 p-4 sm:p-5 rounded-2xl bg-[#f1eee8] border-[1.5px] border-[#d9d5ce] flex flex-col gap-3">
+    <div className="mt-4 p-4 sm:p-5 rounded-2xl bg-bg-2 border border-border flex flex-col gap-3">
       {/* Swiper Header with Controls */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-[#10251b] uppercase tracking-wider">
+          <span className="text-xs font-bold text-ink uppercase tracking-wider">
             {multiple ? "Choose gateway" : "Payment gateway"}
           </span>
           {multiple && (
-            <span className="text-[11px] text-[#6b7570] font-medium hidden sm:inline">
+            <span className="text-[11px] text-ink-3 font-medium hidden sm:inline">
               (swipe or use arrows)
             </span>
           )}
@@ -115,7 +115,7 @@ export function ProviderSwiper({
               onClick={handlePrev}
               disabled={!canScrollLeft}
               aria-label="Previous provider"
-              className="size-7 rounded-lg border-[#d9d5ce] bg-white text-[#10251b]"
+              className="size-7 rounded-lg border-border bg-card text-ink"
             >
               <ChevronLeft className="size-4 stroke-[2.5]" />
             </Button>
@@ -126,7 +126,7 @@ export function ProviderSwiper({
               onClick={handleNext}
               disabled={!canScrollRight}
               aria-label="Next provider"
-              className="size-7 rounded-lg border-[#d9d5ce] bg-white text-[#10251b]"
+              className="size-7 rounded-lg border-border bg-card text-ink"
             >
               <ChevronRight className="size-4 stroke-[2.5]" />
             </Button>
@@ -153,10 +153,10 @@ export function ProviderSwiper({
                 scrollToIndex(i);
               }}
               className={cn(
-                "w-67.5 sm:w-72.5 shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 h-auto border-[1.5px] flex flex-col justify-between select-none relative whitespace-normal font-normal",
+                "w-67.5 sm:w-72.5 shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 h-auto border flex flex-col justify-between select-none relative whitespace-normal font-normal",
                 isProvSelected
-                  ? "bg-[#082a1a] text-white border-[#10251b]"
-                  : "bg-white text-[#10251b] border-[#d9d5ce]",
+                  ? "bg-[#082a1a] text-white border-border"
+                  : "bg-card text-ink border-border",
               )}
             >
               <div>
@@ -171,8 +171,8 @@ export function ProviderSwiper({
                         className={cn(
                           "px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider",
                           isProvSelected
-                            ? "bg-[#f15a24] text-white"
-                            : "bg-[#e6e2db] text-[#10251b]",
+                            ? "bg-accent text-white"
+                            : "bg-bg-3 text-ink",
                         )}
                       >
                         Popular
@@ -181,10 +181,10 @@ export function ProviderSwiper({
                   </div>
                   <span
                     className={cn(
-                      "size-5 rounded-full border-[1.5px] grid place-items-center text-xs shrink-0 font-bold",
+                      "size-5 rounded-full border grid place-items-center text-xs shrink-0 font-bold",
                       isProvSelected
-                        ? "bg-[#f15a24] border-[#f15a24] text-white"
-                        : "border-[#d9d5ce] text-transparent",
+                        ? "bg-accent border-accent text-white"
+                        : "border-border text-transparent",
                     )}
                   >
                     <Check className="w-3.5 h-3.5 stroke-3" />
@@ -192,14 +192,14 @@ export function ProviderSwiper({
                 </div>
 
                 {/* Rate Callout */}
-                <div className="text-lg sm:text-xl font-extrabold font-display tracking-tight text-[#f15a24] mb-1">
+                <div className="text-lg sm:text-xl font-extrabold font-display tracking-tight text-accent mb-1">
                   {prov.fee ?? ""}
                 </div>
 
                 <p
                   className={cn(
                     "text-xs leading-normal mb-3 font-medium",
-                    isProvSelected ? "text-[#cfe0d6]" : "text-[#6b7570]",
+                    isProvSelected ? "text-[#cfe0d6]" : "text-ink-3",
                   )}
                 >
                   {prov.badge}
@@ -212,7 +212,7 @@ export function ProviderSwiper({
                       <Check className="size-3.5 text-[#27ae60] shrink-0 mt-0.5" />
                       <span
                         className={
-                          isProvSelected ? "text-[#cfe0d6]" : "text-[#3f4a45]"
+                          isProvSelected ? "text-[#cfe0d6]" : "text-ink-2"
                         }
                       >
                         {p}
@@ -226,7 +226,7 @@ export function ProviderSwiper({
                         className={
                           isProvSelected
                             ? "text-[#cfe0d6]/70"
-                            : "text-[#6b7570]"
+                            : "text-ink-3"
                         }
                       >
                         {c}
@@ -254,7 +254,7 @@ export function ProviderSwiper({
               className={cn(
                 "h-1.5 rounded-full transition-all duration-200 cursor-pointer",
                 activeSlide === i
-                  ? "w-6 bg-[#f15a24]"
+                  ? "w-6 bg-accent"
                   : "w-1.5 bg-[#d9d5ce] hover:bg-[#10251b]",
               )}
             />

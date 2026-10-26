@@ -118,7 +118,7 @@ export function LowStockCard({
                       className="py-12 text-center text-stone dark:text-muted-foreground"
                     >
                       <div className="flex flex-col items-center justify-center text-center">
-                        <div className="mb-3 grid size-14 shrink-0 aspect-square place-items-center rounded-[12px] bg-forest text-mint shadow-[3px_3px_0_var(--color-ember)] [&_svg]:size-6 [&_svg]:aspect-square [&_svg]:shrink-0">
+                        <div className="mb-3 grid size-14 shrink-0 aspect-square place-items-center rounded-[12px] bg-forest text-mint  [&_svg]:size-6 [&_svg]:aspect-square [&_svg]:shrink-0">
                           <Package className="size-6 text-mint" aria-hidden="true" />
                         </div>
                         <h4 className="mt-1 mb-1 font-heading text-base font-bold tracking-tight text-foreground">

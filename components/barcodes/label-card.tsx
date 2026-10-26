@@ -220,7 +220,7 @@ export function LabelCard({
         aria-label={`Label: ${title}`}
         data-label-card=""
         className={cn(
-          "flex items-center justify-center bg-white",
+          "flex items-center justify-center bg-card",
           forPrint && "h-full w-full",
           className,
         )}
@@ -261,7 +261,7 @@ export function LabelCard({
       aria-label={`Label: ${title}`}
       data-label-card=""
       className={cn(
-        "bg-white",
+        "bg-card",
         forPrint && "h-full w-full overflow-hidden",
         className,
       )}

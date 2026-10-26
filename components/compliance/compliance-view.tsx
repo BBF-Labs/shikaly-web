@@ -151,7 +151,7 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
         <Card
           variant="forest"
           aria-labelledby="compliance-hero-title"
-          className="rounded-[1.75rem] p-6 sm:p-8 shadow-[6px_6px_0_#f15a24]"
+          className="rounded-[1.75rem] p-6 sm:p-8 "
         >
           <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1.5">
@@ -176,7 +176,7 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
                 size="sm"
                 variant="outline"
                 onClick={onVerify}
-                className="bg-white text-forest hover:bg-white/90 border-0"
+                className="bg-card text-forest hover:bg-white/90 border-0"
               >
                 <span>Review details</span>
                 <ArrowRight className="size-3.5" aria-hidden="true" />

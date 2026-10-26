@@ -38,15 +38,15 @@ export function StoreSetupCategoryStep({
 
   return (
     <section>
-      <h1 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-[32px] tracking-tight text-[#10251b] mb-2 leading-tight">
+      <h1 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-[32px] tracking-tight text-ink mb-2 leading-tight">
         What kind of business do you run?
       </h1>
-      <p className="text-sm sm:text-base text-[#6b7570] mb-7 leading-normal">
+      <p className="text-sm sm:text-base text-ink-3 mb-7 leading-normal">
         We&apos;ll switch on the right defaults. You can change this later.
       </p>
 
       {loading && displayCategories.length === 0 && (
-        <p className="text-sm text-[#6b7570]">Loading business types…</p>
+        <p className="text-sm text-ink-3">Loading business types…</p>
       )}
 
       <div className="flex flex-col gap-3" role="radiogroup" aria-label="Business kind">
@@ -64,15 +64,15 @@ export function StoreSetupCategoryStep({
               className={cn(
                 "w-full text-left rounded-xl sm:rounded-2xl p-3.5 sm:p-4 h-auto flex flex-col items-stretch whitespace-normal font-normal",
                 isSelected
-                  ? "bg-[#082a1a] text-white border-[#10251b]"
-                  : "bg-white text-[#10251b] border-[#d9d5ce]"
+                  ? "bg-[#082a1a] text-white border-border"
+                  : "bg-card text-ink border-border"
               )}
             >
               <div className="flex items-center gap-3 sm:gap-4 w-full">
                 <span
                   className={cn(
                     "size-9 sm:size-10 rounded-xl grid place-items-center shrink-0 transition-colors",
-                    isSelected ? "bg-[#f15a24] text-white" : "bg-[#f1eee8] text-[#10251b]"
+                    isSelected ? "bg-accent text-white" : "bg-bg-2 text-ink"
                   )}
                 >
                   <CatIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-2" />
@@ -82,7 +82,7 @@ export function StoreSetupCategoryStep({
                   <p
                     className={cn(
                       "text-xs leading-normal",
-                      isSelected ? "text-[#cfe0d6]" : "text-[#6b7570]"
+                      isSelected ? "text-[#cfe0d6]" : "text-ink-3"
                     )}
                   >
                     {catItem.desc}
@@ -90,10 +90,10 @@ export function StoreSetupCategoryStep({
                 </span>
                 <span
                   className={cn(
-                    "size-5 sm:size-5.5 rounded-full border-[1.5px] grid place-items-center text-xs shrink-0 font-bold",
+                    "size-5 sm:size-5.5 rounded-full border grid place-items-center text-xs shrink-0 font-bold",
                     isSelected
-                      ? "bg-[#f15a24] border-[#f15a24] text-white"
-                      : "border-[#d9d5ce] text-transparent"
+                      ? "bg-accent border-accent text-white"
+                      : "border-border text-transparent"
                   )}
                 >
                   <Check className="w-3.5 h-3.5 stroke-3" />
@@ -113,7 +113,7 @@ export function StoreSetupCategoryStep({
       </div>
 
       {error && (
-        <p className="mt-2 text-xs font-semibold text-[#c0392b]">
+        <p className="mt-2 text-xs font-semibold text-danger">
           {error}
         </p>
       )}

@@ -189,7 +189,7 @@ export default function StoreSetupPage() {
         </p>
         <button
           onClick={() => router.replace(ROUTES.SIGN_IN)}
-          className="rounded-lg border-[1.5px] border-ink bg-forest px-4 py-2 text-sm font-semibold text-sand-light shadow-[3px_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
+          className="rounded-lg border border-border bg-forest px-4 py-2 text-sm font-semibold text-sand-light  transition-transform .5 "
         >
           Back to sign in
         </button>

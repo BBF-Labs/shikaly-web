@@ -64,10 +64,10 @@ export function ColorThemeSelector({
               onSelect(isCustom ? customHex : theme.id);
             }}
             className={cn(
-              "w-full text-left rounded-xl sm:rounded-2xl p-4 cursor-pointer transition-all flex items-center justify-between border-[1.5px] min-h-[76px]",
+              "w-full text-left rounded-xl sm:rounded-2xl p-4 cursor-pointer transition-all flex items-center justify-between border min-h-[76px]",
               isSelected
-                ? "bg-[#082a1a] text-white border-[#10251b] shadow-[4px_4px_0_var(--accent)]"
-                : "bg-white text-charcoal border-[#d9d5ce] hover:border-[#10251b] dark:bg-card dark:text-foreground dark:border-border",
+                ? "bg-[#082a1a] text-white border-border "
+                : "bg-card text-charcoal border-border hover:border-border dark:bg-card dark:text-foreground dark:border-border",
             )}
           >
             <div className="flex items-center gap-3.5 w-full min-w-0">
@@ -84,7 +84,7 @@ export function ColorThemeSelector({
                   "size-9 sm:size-10 rounded-xl grid place-items-center shrink-0 transition-colors shadow-xs relative overflow-hidden",
                   isSelected
                     ? "bg-accent text-white"
-                    : "bg-[#f1eee8] dark:bg-muted text-charcoal dark:text-foreground",
+                    : "bg-bg-2 dark:bg-muted text-charcoal dark:text-foreground",
                   isCustom && "hover:opacity-90 cursor-pointer",
                 )}
                 style={!isSelected ? { borderLeft: `4px solid ${displayColor}` } : undefined}
@@ -113,7 +113,7 @@ export function ColorThemeSelector({
                         "inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 border text-xs font-mono font-bold uppercase transition-colors",
                         isSelected
                           ? "bg-black/25 border-white/20 text-white"
-                          : "bg-[#f1eee8] dark:bg-muted border-stone/20 text-charcoal dark:text-foreground",
+                          : "bg-bg-2 dark:bg-muted border-stone/20 text-charcoal dark:text-foreground",
                       )}
                     >
                       <span className="opacity-60 text-[10px]">#</span>
@@ -153,7 +153,7 @@ export function ColorThemeSelector({
                         "size-5.5 rounded-md border grid place-items-center shrink-0 transition-colors cursor-pointer",
                         isSelected
                           ? "bg-white/15 hover:bg-white/25 border-white/20 text-white"
-                          : "bg-[#f1eee8] hover:bg-[#e8e4dc] dark:bg-muted dark:hover:bg-stone-800 border-stone/20 text-charcoal dark:text-foreground",
+                          : "bg-bg-2 hover:bg-[#e8e4dc] dark:bg-muted dark:hover:bg-stone-800 border-stone/20 text-charcoal dark:text-foreground",
                       )}
                       title="Open color wheel picker"
                     >
@@ -164,7 +164,7 @@ export function ColorThemeSelector({
                   <p
                     className={cn(
                       "text-xs leading-normal truncate",
-                      isSelected ? "text-[#cfe0d6]" : "text-[#6b7570] dark:text-muted-foreground",
+                      isSelected ? "text-[#cfe0d6]" : "text-ink-3 dark:text-muted-foreground",
                     )}
                   >
                     {theme.desc}
@@ -175,10 +175,10 @@ export function ColorThemeSelector({
               {/* Selection Check Circle matching store setup step 1 */}
               <span
                 className={cn(
-                  "size-5 sm:size-5.5 rounded-full border-[1.5px] grid place-items-center text-xs shrink-0 font-bold",
+                  "size-5 sm:size-5.5 rounded-full border grid place-items-center text-xs shrink-0 font-bold",
                   isSelected
                     ? "bg-accent border-accent text-white"
-                    : "border-[#d9d5ce] dark:border-stone-700 text-transparent",
+                    : "border-border dark:border-stone-700 text-transparent",
                 )}
               >
                 <Check className="size-3.5 stroke-3" />

@@ -22,9 +22,9 @@ function OtpSlot({ char, isActive, hasFakeCaret, invalid }: SlotProps & { invali
     <div
       className={cn(
         "relative flex aspect-11/12 w-full items-center justify-center rounded-xl font-display text-2xl font-extrabold text-charcoal transition-colors sm:rounded-2xl",
-        char ? "border-[1.5px] border-ember bg-sand" : "bg-sand",
-        isActive && "border-2 border-charcoal bg-white",
-        invalid && "border-[1.5px] border-alert-ink",
+        char ? "border border-ember bg-sand" : "bg-sand",
+        isActive && "border-2 border-charcoal bg-card",
+        invalid && "border border-alert-ink",
       )}
     >
       {char}

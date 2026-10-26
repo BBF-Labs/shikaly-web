@@ -119,7 +119,7 @@ export function ShiftFloatForm({
         </dl>
       </section>
 
-      <section aria-label="Opening float" className="flex flex-col gap-3.5 rounded-[1.75rem] bg-white p-5 sm:p-6 shadow-md">
+      <section aria-label="Opening float" className="flex flex-col gap-3.5 rounded-[1.75rem] bg-card p-5 sm:p-6 shadow-md">
         <div className="flex flex-col gap-1 rounded-[12px] bg-sand px-5 py-3 sm:py-3.5">
           <p id="float-amount-label" className="flex items-center gap-2 text-sm font-semibold text-stone">
             <Banknote className="size-4" aria-hidden="true" />

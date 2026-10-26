@@ -27,7 +27,7 @@ export function PaymentProviderCard({ providers, integratedOn, verified, saving,
   const selected = providers.find((provider) => provider.code === picked) ?? providers[0] ?? null;
 
   return (
-    <section className="flex flex-col gap-5 rounded-[1.25rem] border-[1.5px] border-border bg-white p-5 shadow-[3px_3px_0_var(--ink)] dark:bg-card sm:p-6">
+    <section className="flex flex-col gap-5 rounded-[1.25rem] border border-border bg-card p-5  dark:bg-card sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-lg font-extrabold">How customers pay you</h2>
@@ -52,8 +52,8 @@ export function PaymentProviderCard({ providers, integratedOn, verified, saving,
               aria-checked={active}
               onClick={() => setPicked(provider.code)}
               className={cn(
-                "flex min-w-0 flex-col gap-1 rounded-[12px] border-[1.5px] px-4 py-3 text-left transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 motion-reduce:transition-none",
-                active ? "border-ink bg-sand/60 shadow-[3px_3px_0_var(--ink)] dark:bg-muted/30" : "border-border bg-white dark:bg-card",
+                "flex min-w-0 flex-col gap-1 rounded-[12px] border px-4 py-3 text-left transition-[transform,box-shadow] duration-150 .5 motion-reduce:transition-none",
+                active ? "border-border bg-sand/60  dark:bg-muted/30" : "border-border bg-card dark:bg-card",
               )}
             >
               <span className="flex items-center justify-between gap-2">

@@ -57,7 +57,7 @@ export function FeedbackPrompt({ servedBy, onSubmit, onDone }: FeedbackPromptPro
   if (sent) {
     return (
       <div className="flex flex-col items-center gap-4 text-center" aria-live="polite">
-        <span className="grid size-16 place-items-center rounded-full border-[1.5px] border-ink bg-forest text-white shadow-[3px_3px_0_var(--ink)]">
+        <span className="grid size-16 place-items-center rounded-full border border-border bg-forest text-white ">
           <Check className="size-8" strokeWidth={3} aria-hidden="true" />
         </span>
         <h2 className="text-3xl font-extrabold">Thanks for your feedback</h2>
@@ -98,7 +98,7 @@ export function FeedbackPrompt({ servedBy, onSubmit, onDone }: FeedbackPromptPro
                 onClick={() => setTags((current) => (current.includes(tag.value) ? current.filter((value) => value !== tag.value) : [...current, tag.value].slice(0, 5)))}
                 className={cn(
                   "rounded-full px-4 py-2 text-base font-bold ring-1 transition-colors",
-                  tags.includes(tag.value) ? "bg-forest text-white ring-forest" : "bg-white text-charcoal ring-border hover:bg-sand dark:bg-card dark:text-foreground",
+                  tags.includes(tag.value) ? "bg-forest text-white ring-forest" : "bg-card text-charcoal ring-border hover:bg-sand dark:bg-card dark:text-foreground",
                 )}
               >
                 {tag.label}
@@ -112,7 +112,7 @@ export function FeedbackPrompt({ servedBy, onSubmit, onDone }: FeedbackPromptPro
             placeholder="Anything else? (optional)"
             aria-label="Anything else? (optional)"
             rows={2}
-            className="w-full resize-none rounded-[12px] border-[1.5px] border-border bg-white p-3 text-base dark:bg-card"
+            className="w-full resize-none rounded-[12px] border border-border bg-card p-3 text-base dark:bg-card"
           />
         </>
       )}

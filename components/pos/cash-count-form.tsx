@@ -92,7 +92,7 @@ function CountRow({
           maxLength={String(MAX_DENOMINATION_QUANTITY).length}
           onChange={(event) => onChange(Number(event.target.value.replace(/\D/g, "") || "0"))}
           onFocus={(event) => event.target.select()}
-          className="h-11 w-16 rounded-[10px] bg-white text-center font-display text-xl font-extrabold tabular-nums sm:w-20 border-[1.5px] border-border focus:border-ink dark:bg-card dark:text-foreground"
+          className="h-11 w-16 rounded-[10px] bg-card text-center font-display text-xl font-extrabold tabular-nums sm:w-20 border border-border focus:border-border dark:bg-card dark:text-foreground"
         />
         <Button
           type="button"
@@ -135,7 +135,7 @@ function CountGroup({
   const denominations = GHS_DENOMINATIONS.filter((denomination) => denomination.kind === kind);
   const subtotal = denominations.reduce((sum, d) => sum + lineTotalMinor(d, count[d.id] ?? 0), 0);
   return (
-    <Card className="rounded-[16px] border-[1.5px] border-border bg-card p-5 shadow-xs dark:bg-card sm:p-6">
+    <Card className="rounded-[16px] border border-border bg-card p-5 shadow-xs dark:bg-card sm:p-6">
       <div className="flex items-baseline justify-between gap-3 border-b border-border pb-3">
         <h2 id={`count-${kind}-title`} className="font-display text-xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
           {title}
@@ -195,7 +195,7 @@ export function CashCountForm({
         <CountGroup title="Notes" kind="note" count={count} disabled={locked} onQuantityChange={onQuantityChange} />
         <div className="flex flex-col gap-4 lg:gap-6">
           <CountGroup title="Coins" kind="coin" count={count} disabled={locked} onQuantityChange={onQuantityChange} />
-          <Card className="rounded-[16px] border-[1.5px] border-border bg-card p-5 shadow-xs dark:bg-card sm:p-6">
+          <Card className="rounded-[16px] border border-border bg-card p-5 shadow-xs dark:bg-card sm:p-6">
             <label htmlFor="cash-up-note" className="font-display text-xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
               Note <span className="font-body text-sm font-semibold text-stone dark:text-muted-foreground">(optional)</span>
             </label>
@@ -207,7 +207,7 @@ export function CashCountForm({
               onChange={(event) => onNoteChange(event.target.value)}
               rows={3}
               placeholder="Anything your manager should know, e.g. a torn note set aside."
-              className="mt-3 w-full resize-none rounded-[12px] border-[1.5px] border-border bg-paper p-3 text-sm text-charcoal dark:text-foreground outline-none placeholder:text-stone/70 focus:border-ink dark:bg-card dark:focus:border-foreground disabled:opacity-60"
+              className="mt-3 w-full resize-none rounded-[12px] border border-border bg-paper p-3 text-sm text-charcoal dark:text-foreground outline-none placeholder:text-stone/70 focus:border-border dark:bg-card dark:focus:border-foreground disabled:opacity-60"
             />
           </Card>
         </div>

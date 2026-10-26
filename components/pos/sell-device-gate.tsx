@@ -62,7 +62,7 @@ export function SellDeviceGate({
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-cream p-4 font-body text-charcoal dark:bg-background dark:text-foreground">
-      <div className="flex w-full max-w-md flex-col gap-5 rounded-[16px] border-[1.5px] border-ink bg-white p-6 text-center shadow-[4px_4px_0_var(--ink)] dark:border-border dark:bg-card dark:shadow-[4px_4px_0_var(--border)] sm:p-8">
+      <div className="flex w-full max-w-md flex-col gap-5 rounded-[16px] border border-border bg-card p-6 text-center  dark:border-border dark:bg-card  sm:p-8">
         <span className="mx-auto flex size-16 items-center justify-center rounded-[12px] border border-amber-500/20 bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
           <MonitorSmartphone className="size-8" aria-hidden="true" />
         </span>
@@ -117,7 +117,7 @@ export function SellDeviceGate({
                   if (val) setBranchId(val);
                 }}
               >
-                <SelectTrigger id="gate-pair-branch" className={cn("h-11 rounded-[10px] border-[1.5px]", branchError && "border-alert-ink")}>
+                <SelectTrigger id="gate-pair-branch" className={cn("h-11 rounded-[10px] border", branchError && "border-alert-ink")}>
                   <SelectValue placeholder={branches.length === 0 ? "Loading branches…" : "Choose a branch"}>
                     {selectedBranch ? `${selectedBranch.name}${selectedBranch.is_main ? " (main)" : ""}` : undefined}
                   </SelectValue>
@@ -140,7 +140,7 @@ export function SellDeviceGate({
                 onChange={(event) => setName(event.target.value)}
                 maxLength={40}
                 placeholder="e.g. Counter Till 1"
-                className="h-11 rounded-[10px] border-[1.5px]"
+                className="h-11 rounded-[10px] border"
               />
             </FormField>
 
@@ -156,7 +156,7 @@ export function SellDeviceGate({
                   onChange={(event) => setPin(event.target.value.replace(/\D/g, ""))}
                   autoComplete="off"
                   placeholder="e.g. 1234"
-                  className="h-11 rounded-[10px] border-[1.5px] font-mono tracking-widest"
+                  className="h-11 rounded-[10px] border font-mono tracking-widest"
                 />
                 <p className="mt-1 text-xs text-stone">You haven&apos;t set a PIN yet. You use it to sign in at a till.</p>
               </FormField>
@@ -168,7 +168,7 @@ export function SellDeviceGate({
                 variant="forest"
                 size="lg"
                 pending={pending}
-                className="w-full shadow-[3px_3px_0_var(--ink)] hover:-translate-x-px hover:-translate-y-px"
+                className="w-full   "
               >
                 Pair this browser as till
               </Button>

@@ -380,14 +380,14 @@ export function DashboardShell({
 
       <div className="flex min-w-0 w-full max-w-full flex-col overflow-x-clip">
         {/* Topbar: Exact header matching UI + "Start selling" CTA */}
-        <header className="topbar sticky top-0 z-20 flex h-16 w-full max-w-full shrink-0 items-center justify-between gap-2 border-b border-[#e6e2db] bg-[#faf7f2]/90 px-3 backdrop-blur-md sm:gap-3 sm:px-6">
+        <header className="topbar sticky top-0 z-20 flex h-16 w-full max-w-full shrink-0 items-center justify-between gap-2 border-b border-border bg-bg/90 px-3 backdrop-blur-md sm:gap-3 sm:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             {/* Desktop rail collapse toggle */}
             <button
               type="button"
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
               aria-label="Toggle compact sidebar"
-              className="icon-btn pressable hidden lg:inline-grid size-9 shrink-0 place-items-center rounded-[10px] border border-transparent text-[#3f4a45] transition-colors hover:border-[#e6e2db] hover:bg-[#f1eee8] focus-visible:ring-4 focus-visible:ring-accent/30 cursor-pointer"
+              className="icon-btn pressable hidden lg:inline-grid size-9 shrink-0 place-items-center rounded-[10px] border border-transparent text-ink-2 transition-colors hover:border-border hover:bg-bg-2 focus-visible:ring-4 focus-visible:ring-accent/30 cursor-pointer"
               title={sidebarCollapsed ? "Expand sidebar" : "Compact sidebar"}
             >
               <PanelLeft className="size-4.5" aria-hidden="true" />
@@ -397,7 +397,7 @@ export function DashboardShell({
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger
                 aria-label="Toggle navigation menu"
-                className="icon-btn pressable inline-grid size-9 shrink-0 place-items-center rounded-[10px] border border-transparent text-[#3f4a45] transition-colors hover:border-[#e6e2db] hover:bg-[#f1eee8] focus-visible:ring-4 focus-visible:ring-accent/30 lg:hidden cursor-pointer"
+                className="icon-btn pressable inline-grid size-9 shrink-0 place-items-center rounded-[10px] border border-transparent text-ink-2 transition-colors hover:border-border hover:bg-bg-2 focus-visible:ring-4 focus-visible:ring-accent/30 lg:hidden cursor-pointer"
                 title="Toggle sidebar"
               >
                 <PanelLeft className="size-4.5" aria-hidden="true" />
@@ -443,7 +443,7 @@ export function DashboardShell({
           {/* Right cluster: Online chip, Start selling CTA, Notifications, User avatar */}
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             {/* Online / Offline status indicator chip */}
-            <span className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#d9f2e3] px-2.5 py-1 text-[0.72rem] font-bold text-[#1d7a4c]">
+            <span className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-mint px-2.5 py-1 text-[0.72rem] font-bold text-ok">
               <span
                 className="size-2 rounded-full bg-[#1d7a4c]"
                 aria-hidden="true"
@@ -672,7 +672,7 @@ function SidebarPanel({
                     className={cn(
                       "pressable flex size-10 items-center justify-center rounded-xl transition-all outline-none focus-visible:ring-4 focus-visible:ring-white/30",
                       active
-                        ? "bg-accent font-bold text-white shadow-[2px_2px_0_rgba(0,0,0,0.35)]"
+                        ? "bg-accent font-bold text-white "
                         : "text-[#cfe0d6] hover:bg-white/10 hover:text-white",
                     )}
                   >
@@ -870,7 +870,7 @@ function NavRow({
         className={cn(
           NAV_ROW_CLASS,
           active
-            ? "bg-accent font-bold text-white shadow-[3px_3px_0_rgba(0,0,0,0.35)]"
+            ? "bg-accent font-bold text-white "
             : "text-[#cfe0d6] hover:bg-white/10",
         )}
       >

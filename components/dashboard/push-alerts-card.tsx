@@ -25,7 +25,7 @@ export function PushAlertsCard({ state, busy, error, onEnable, onDisable }: Push
   const actionable = state === "off" || state === "on";
 
   return (
-    <div className="flex flex-col gap-3 rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-[12px] border border-border bg-card p-4 dark:bg-card sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-sand dark:bg-muted">
           <BellRing className="size-5 text-ember" aria-hidden="true" />

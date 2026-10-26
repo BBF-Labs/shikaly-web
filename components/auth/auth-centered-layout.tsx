@@ -30,7 +30,7 @@ export function AuthCard({ children, className }: { children: React.ReactNode; c
   return (
     <section
       className={cn(
-        "rounded-[1.75rem] bg-white px-5 py-9 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:px-11 sm:py-11",
+        "rounded-[1.75rem] bg-card px-5 py-9 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:px-11 sm:py-11",
         className,
       )}
     >

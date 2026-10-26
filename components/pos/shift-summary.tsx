@@ -85,7 +85,7 @@ function Row({
 }
 
 const CARD_CLASS =
-  "rounded-[1.75rem] bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6";
+  "rounded-[1.75rem] bg-card p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6";
 
 /**
  * C5: the shift's reconciliation once the blind count is in — counted against expected, the
@@ -280,7 +280,7 @@ export function ShiftSummary({
 
         {error && <NoticeBanner live>{error}</NoticeBanner>}
 
-        <div className="flex flex-col gap-3 rounded-[1.75rem] bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="flex flex-col gap-3 rounded-[1.75rem] bg-card p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Button
               variant="outline"

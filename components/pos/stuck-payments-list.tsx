@@ -16,7 +16,7 @@ export function StuckPaymentsList({ shiftId, enabled, onResume }: { shiftId: str
   if (stuck.length === 0) return null;
 
   return (
-    <div className="mt-3 rounded-xl border-[1.5px] border-border bg-card p-3 text-left">
+    <div className="mt-3 rounded-xl border border-border bg-card p-3 text-left">
       <p className="text-sm font-semibold">Payments still waiting on this shift</p>
       <p className="mb-2 text-xs text-muted-foreground">Cancel any that were abandoned before you close the shift.</p>
       <ul className="space-y-2">

@@ -252,7 +252,7 @@ export default function RolesPage() {
         </div>
 
         {/* 2. Staff Coverage */}
-        <div className="rounded-[12px] border-[1.5px] border-border bg-card p-5 shadow-xs sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
+        <div className="rounded-[12px] border border-border bg-card p-5 shadow-xs sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
           <div>
             <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
               Staff Allocated
@@ -270,7 +270,7 @@ export default function RolesPage() {
         </div>
 
         {/* 3. Custom Positions */}
-        <div className="rounded-[12px] border-[1.5px] border-border bg-card p-5 shadow-xs sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
+        <div className="rounded-[12px] border border-border bg-card p-5 shadow-xs sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
           <div>
             <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
               Custom Positions
@@ -280,7 +280,7 @@ export default function RolesPage() {
             </div>
           </div>
           <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-[#fbefd6] text-[#b7791f]">
+            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-warn/15 text-warn">
               <Sliders className="size-3.5" aria-hidden="true" />
               Tailored scopes
             </span>
@@ -288,7 +288,7 @@ export default function RolesPage() {
         </div>
 
         {/* 4. Permissions Matrix */}
-        <div className="rounded-[12px] border-[1.5px] border-border bg-card p-5 shadow-xs sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
+        <div className="rounded-[12px] border border-border bg-card p-5 shadow-xs sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
           <div>
             <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
               Permissions Mapped
@@ -385,7 +385,7 @@ export default function RolesPage() {
         {filteredRoles.map((role) => (
           <div
             key={role.id}
-            className="rounded-[12px] border-[1.5px] border-border bg-white dark:bg-card p-5 shadow-xs transition-all duration-150 hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none dark:border-border dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)] flex flex-col justify-between cursor-pointer"
+            className="rounded-[12px] border border-border bg-card dark:bg-card p-5 shadow-xs transition-all duration-150 hover:border-foreground/30      active:shadow-none dark:border-border dark:hover:border-foreground  flex flex-col justify-between cursor-pointer"
           >
             <div>
               <div className="flex items-start justify-between gap-2">
@@ -500,9 +500,9 @@ export default function RolesPage() {
                   type="button"
                   onClick={() => setNewRoleScope("branch")}
                   className={cn(
-                    "p-3 rounded-[12px] border-[1.5px] text-xs font-bold text-left transition-all cursor-pointer outline-none",
+                    "p-3 rounded-[12px] border text-xs font-bold text-left transition-all cursor-pointer outline-none",
                     newRoleScope === "branch"
-                      ? "border-ink bg-white text-ink shadow-[2px_2px_0_var(--ink)] dark:bg-card dark:text-foreground dark:border-foreground dark:shadow-[2px_2px_0_var(--foreground)]"
+                      ? "border-border bg-card text-ink  dark:bg-card dark:text-foreground dark:border-foreground "
                       : "border-border bg-stone/5 text-stone hover:border-stone-400 dark:border-border dark:bg-muted/20 dark:text-muted-foreground",
                   )}
                 >
@@ -515,9 +515,9 @@ export default function RolesPage() {
                   type="button"
                   onClick={() => setNewRoleScope("business")}
                   className={cn(
-                    "p-3 rounded-[12px] border-[1.5px] text-xs font-bold text-left transition-all cursor-pointer outline-none",
+                    "p-3 rounded-[12px] border text-xs font-bold text-left transition-all cursor-pointer outline-none",
                     newRoleScope === "business"
-                      ? "border-ink bg-white text-ink shadow-[2px_2px_0_var(--ink)] dark:bg-card dark:text-foreground dark:border-foreground dark:shadow-[2px_2px_0_var(--foreground)]"
+                      ? "border-border bg-card text-ink  dark:bg-card dark:text-foreground dark:border-foreground "
                       : "border-border bg-stone/5 text-stone hover:border-stone-400 dark:border-border dark:bg-muted/20 dark:text-muted-foreground",
                   )}
                 >
@@ -557,7 +557,7 @@ export default function RolesPage() {
                 value={newRoleDescription}
                 onChange={(e) => setNewRoleDescription(e.target.value)}
                 placeholder="Outline responsibilities and till access expectations…"
-                className="w-full px-3.5 py-2 text-xs rounded-[12px] border-[1.5px] border-border bg-white dark:bg-card text-ink dark:text-foreground outline-none transition-all placeholder:text-muted/60 hover:border-stone-400 focus-visible:border-ink focus-visible:shadow-[3px_3px_0_var(--ink)] dark:focus-visible:border-foreground dark:focus-visible:shadow-[3px_3px_0_var(--foreground)]"
+                className="w-full px-3.5 py-2 text-xs rounded-[12px] border border-border bg-card dark:bg-card text-ink dark:text-foreground outline-none transition-all placeholder:text-muted/60 hover:border-stone-400 focus-visible:border-border  dark:focus-visible:border-foreground "
               />
             </div>
 

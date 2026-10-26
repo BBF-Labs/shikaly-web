@@ -33,10 +33,10 @@ export function PublicDocumentView({ document, downloadState, onDownload }: Publ
 
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <div className="grid w-full flex-1 overflow-hidden rounded-[1.25rem] border-[1.5px] border-border bg-white shadow-[3px_3px_0_var(--ink)] dark:bg-card lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="grid w-full flex-1 overflow-hidden rounded-[1.25rem] border border-border bg-card  dark:bg-card lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <section aria-label="Receipt summary" className="flex min-w-0 flex-col justify-center gap-6 bg-sand/60 p-6 dark:bg-muted/20 sm:p-8 lg:border-r-[1.5px] lg:border-border lg:p-10">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-12 shrink-0 place-items-center rounded-[12px] border-[1.5px] border-ink bg-white font-display text-xl font-extrabold shadow-[3px_3px_0_var(--ink)] dark:bg-card">
+            <span className="grid size-12 shrink-0 place-items-center rounded-[12px] border border-border bg-card font-display text-xl font-extrabold  dark:bg-card">
               {(businessName.trim()[0] ?? "S").toUpperCase()}
             </span>
             <div className="min-w-0">
@@ -46,7 +46,7 @@ export function PublicDocumentView({ document, downloadState, onDownload }: Publ
           </div>
 
           {total && (
-            <div className="min-w-0 rounded-[12px] border-[1.5px] border-ink bg-charcoal px-5 py-5 text-white shadow-[3px_3px_0_var(--ink)]">
+            <div className="min-w-0 rounded-[12px] border border-border bg-charcoal px-5 py-5 text-white ">
               <p className="flex items-center gap-1.5 text-sm text-white/70">
                 {paid && <CircleCheck className="size-4 text-mint" aria-hidden="true" />}
                 {paid ? "Paid" : "Amount"}
@@ -95,7 +95,7 @@ export function PublicDocumentView({ document, downloadState, onDownload }: Publ
 
           <ul className="flex max-h-[24rem] flex-col gap-2 overflow-y-auto">
             {document.lines.map((line, index) => (
-              <li key={`${line.name}-${index}`} className="flex items-center justify-between gap-3 rounded-[12px] border-[1.5px] border-border bg-white px-3 py-2.5 text-sm dark:bg-card">
+              <li key={`${line.name}-${index}`} className="flex items-center justify-between gap-3 rounded-[12px] border border-border bg-card px-3 py-2.5 text-sm dark:bg-card">
                 <span className="min-w-0 flex-1 truncate">
                   <span className="font-semibold tabular-nums">{line.qty}×</span> {line.name}
                 </span>

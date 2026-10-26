@@ -124,7 +124,7 @@ export function ShiftsRotationView({
       {/* KPI Cards: Following barcode & label / reports page card design */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* 1. Active Shifts (Dark hero card with accent ring) */}
-        <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-forest p-5 text-white shadow-[3px_3px_0_var(--color-charcoal,#10251b)] sm:p-6 flex flex-col justify-between">
+        <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-forest p-5 text-white  sm:p-6 flex flex-col justify-between">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
@@ -146,7 +146,7 @@ export function ShiftsRotationView({
         </div>
 
         {/* 2. Reconciled Today */}
-        <div className="rounded-[1.75rem] border border-stone/15 bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
+        <div className="rounded-[1.75rem] border border-stone/15 bg-card p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
           <div>
             <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
               Reconciled Today
@@ -164,7 +164,7 @@ export function ShiftsRotationView({
         </div>
 
         {/* 3. Variance to Audit */}
-        <div className="rounded-[1.75rem] border border-stone/15 bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
+        <div className="rounded-[1.75rem] border border-stone/15 bg-card p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
           <div>
             <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
               Variance to Audit
@@ -178,7 +178,7 @@ export function ShiftsRotationView({
               className={cn(
                 "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold",
                 pendingAuditCount > 0
-                  ? "bg-[#fbefd6] text-[#b7791f]"
+                  ? "bg-warn/15 text-warn"
                   : "bg-mint text-mint-ink",
               )}
             >
@@ -189,7 +189,7 @@ export function ShiftsRotationView({
         </div>
 
         {/* 4. Scheduled Rotation */}
-        <div className="rounded-[1.75rem] border border-stone/15 bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
+        <div className="rounded-[1.75rem] border border-stone/15 bg-card p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
           <div>
             <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
               Branch Coverage
@@ -222,7 +222,7 @@ export function ShiftsRotationView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search shifts by cashier, branch or till…"
-            className="h-11 w-full min-w-0 rounded-full border border-charcoal/15 bg-white pr-4 pl-10 text-sm text-charcoal placeholder:text-stone/70 outline-none transition-all focus:border-charcoal focus:ring-1 focus:ring-charcoal dark:bg-card dark:border-border dark:text-foreground"
+            className="h-11 w-full min-w-0 rounded-full border border-charcoal/15 bg-card pr-4 pl-10 text-sm text-charcoal placeholder:text-stone/70 outline-none transition-all focus:border-charcoal focus:ring-1 focus:ring-charcoal dark:bg-card dark:border-border dark:text-foreground"
           />
         </div>
 

@@ -40,7 +40,7 @@ function Stars({ value }: { value: number }) {
 
 function Switch({ label, hint, checked, disabled, onChange }: { label: string; hint: string; checked: boolean; disabled: boolean; onChange: (next: boolean) => void }) {
   return (
-    <label className="flex items-center justify-between gap-4 rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+    <label className="flex items-center justify-between gap-4 rounded-[12px] border border-border bg-card p-4 dark:bg-card">
       <span className="min-w-0">
         <span className="block text-sm font-bold">{label}</span>
         <span className="block text-xs text-stone">{hint}</span>
@@ -58,7 +58,7 @@ export function FeedbackView({ report, loading, days, settings, canEditSettings,
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="grid size-12 place-items-center rounded-[12px] border-[1.5px] border-ink bg-white shadow-[3px_3px_0_var(--ink)] dark:bg-card">
+          <span className="grid size-12 place-items-center rounded-[12px] border border-border bg-card  dark:bg-card">
             <MessageSquareHeart className="size-6 text-ember" aria-hidden="true" />
           </span>
           <div>
@@ -68,7 +68,7 @@ export function FeedbackView({ report, loading, days, settings, canEditSettings,
         </div>
         <div className="flex gap-1 rounded-full bg-sand p-1 dark:bg-muted" role="group" aria-label="Period">
           {([7, 30, 90] as const).map((option) => (
-            <button key={option} type="button" aria-pressed={days === option} onClick={() => onDays(option)} className={cn("rounded-full px-4 py-1.5 text-sm font-bold", days === option ? "bg-white shadow-xs dark:bg-card" : "text-stone")}>
+            <button key={option} type="button" aria-pressed={days === option} onClick={() => onDays(option)} className={cn("rounded-full px-4 py-1.5 text-sm font-bold", days === option ? "bg-card shadow-xs dark:bg-card" : "text-stone")}>
               {option} days
             </button>
           ))}
@@ -82,16 +82,16 @@ export function FeedbackView({ report, loading, days, settings, canEditSettings,
       ) : (
         <>
           <section className="grid grid-cols-1 gap-4 md:grid-cols-3" aria-label="Summary">
-            <div className="rounded-[1.25rem] border-[1.5px] border-border bg-white p-5 dark:bg-card">
+            <div className="rounded-[1.25rem] border border-border bg-card p-5 dark:bg-card">
               <p className="text-sm text-stone">Average rating</p>
               <p className="mt-1 font-display text-4xl font-extrabold tabular-nums">{overall?.average ?? "—"}</p>
               {overall?.average ? <Stars value={overall.average} /> : null}
             </div>
-            <div className="rounded-[1.25rem] border-[1.5px] border-border bg-white p-5 dark:bg-card">
+            <div className="rounded-[1.25rem] border border-border bg-card p-5 dark:bg-card">
               <p className="text-sm text-stone">Ratings</p>
               <p className="mt-1 font-display text-4xl font-extrabold tabular-nums">{total}</p>
             </div>
-            <div className="flex flex-col gap-1.5 rounded-[1.25rem] border-[1.5px] border-border bg-white p-5 dark:bg-card">
+            <div className="flex flex-col gap-1.5 rounded-[1.25rem] border border-border bg-card p-5 dark:bg-card">
               {[5, 4, 3, 2, 1].map((star) => {
                 const count = overall?.distribution[String(star)] ?? 0;
                 return (
@@ -112,7 +112,7 @@ export function FeedbackView({ report, loading, days, settings, canEditSettings,
             {report && report.staff.length > 0 ? (
               <ul className="flex flex-col gap-2">
                 {report.staff.map((person) => (
-                  <li key={person.user_id} className="flex items-center justify-between gap-4 rounded-[12px] border-[1.5px] border-border bg-white px-4 py-3 dark:bg-card">
+                  <li key={person.user_id} className="flex items-center justify-between gap-4 rounded-[12px] border border-border bg-card px-4 py-3 dark:bg-card">
                     <span className="min-w-0 truncate font-bold">{person.name}</span>
                     <span className="flex shrink-0 items-center gap-3 text-sm">
                       <span className="text-stone tabular-nums">{person.count} ratings</span>
@@ -129,7 +129,7 @@ export function FeedbackView({ report, loading, days, settings, canEditSettings,
                 ))}
               </ul>
             ) : (
-              <p className="rounded-[12px] border-[1.5px] border-dashed border-border p-6 text-center text-sm text-stone">No ratings in this period yet.</p>
+              <p className="rounded-[12px] border border-dashed border-border p-6 text-center text-sm text-stone">No ratings in this period yet.</p>
             )}
           </section>
 
@@ -138,7 +138,7 @@ export function FeedbackView({ report, loading, days, settings, canEditSettings,
               <h2 className="text-lg font-extrabold">Recent feedback</h2>
               <ul className="flex flex-col gap-2">
                 {report.recent.map((item, index) => (
-                  <li key={`${item.created_at}-${index}`} className="flex flex-col gap-2 rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+                  <li key={`${item.created_at}-${index}`} className="flex flex-col gap-2 rounded-[12px] border border-border bg-card p-4 dark:bg-card">
                     <div className="flex items-center justify-between gap-3">
                       <Stars value={item.rating} />
                       <span className="text-xs text-stone">

@@ -19,13 +19,13 @@ export function DisplayPairForm({ pairing, error, onPair }: DisplayPairFormProps
   return (
     <div className="flex min-h-dvh items-center justify-center p-6">
       <form
-        className="flex w-full max-w-md flex-col items-center gap-5 rounded-[1.5rem] border-[1.5px] border-border bg-white p-8 text-center shadow-[3px_3px_0_var(--ink)] dark:bg-card"
+        className="flex w-full max-w-md flex-col items-center gap-5 rounded-[1.5rem] border border-border bg-card p-8 text-center  dark:bg-card"
         onSubmit={(event) => {
           event.preventDefault();
           if (code.length === 6) onPair(code);
         }}
       >
-        <span className="grid size-14 place-items-center rounded-[12px] border-[1.5px] border-ink bg-white shadow-[3px_3px_0_var(--ink)] dark:bg-card">
+        <span className="grid size-14 place-items-center rounded-[12px] border border-border bg-card  dark:bg-card">
           <MonitorSmartphone className="size-7 text-ember" aria-hidden="true" />
         </span>
         <div className="space-y-1.5">

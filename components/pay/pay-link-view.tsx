@@ -27,7 +27,7 @@ export interface PayLinkViewProps {
 function StatusIcon({ tone }: { tone: IPayStatusCopy["tone"] }) {
   const Icon = tone === "success" ? CircleCheck : tone === "pending" ? LoaderCircle : tone === "warning" ? Clock : CircleAlert;
   return (
-    <span className="grid size-14 place-items-center rounded-[12px] border-[1.5px] border-ink bg-white shadow-[3px_3px_0_var(--ink)] dark:bg-card">
+    <span className="grid size-14 place-items-center rounded-[12px] border border-border bg-card  dark:bg-card">
       <Icon
         className={tone === "pending" ? "size-7 animate-spin text-ember motion-reduce:animate-none" : "size-7 text-ember"}
         aria-hidden="true"
@@ -41,7 +41,7 @@ function Summary({ link, lines, expires }: Pick<PayLinkViewProps, "link" | "line
   return (
     <section aria-label="Order summary" className="flex min-w-0 flex-col justify-center gap-6 bg-sand/60 p-6 dark:bg-muted/20 sm:p-8 lg:border-r-[1.5px] lg:border-border lg:p-10">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="grid size-12 shrink-0 place-items-center rounded-[12px] border-[1.5px] border-ink bg-white font-display text-xl font-extrabold shadow-[3px_3px_0_var(--ink)] dark:bg-card">
+        <span className="grid size-12 shrink-0 place-items-center rounded-[12px] border border-border bg-card font-display text-xl font-extrabold  dark:bg-card">
           {initial}
         </span>
         <div className="min-w-0">
@@ -50,7 +50,7 @@ function Summary({ link, lines, expires }: Pick<PayLinkViewProps, "link" | "line
         </div>
       </div>
 
-      <div className="min-w-0 rounded-[12px] border-[1.5px] border-ink bg-charcoal px-5 py-5 text-white shadow-[3px_3px_0_var(--ink)]">
+      <div className="min-w-0 rounded-[12px] border border-border bg-charcoal px-5 py-5 text-white ">
         <p className="text-sm text-white/70">{lines.fee ? "Total to pay" : "Amount due"}</p>
         <p className="mt-1 block min-w-0 max-w-full truncate font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">{lines.total}</p>
       </div>
@@ -60,7 +60,7 @@ function Summary({ link, lines, expires }: Pick<PayLinkViewProps, "link" | "line
           <p className="text-xs font-semibold uppercase tracking-wider text-stone">Your order</p>
           <ul className="flex max-h-64 flex-col gap-2 overflow-y-auto">
             {link.items.map((item, index) => (
-              <li key={`${item.name}-${index}`} className="flex items-center justify-between gap-3 rounded-[12px] border-[1.5px] border-border bg-white px-3 py-2.5 text-sm dark:bg-card">
+              <li key={`${item.name}-${index}`} className="flex items-center justify-between gap-3 rounded-[12px] border border-border bg-card px-3 py-2.5 text-sm dark:bg-card">
                 <span className="min-w-0 flex-1 truncate">
                   <span className="font-semibold tabular-nums">{item.quantity}×</span> {item.name}
                 </span>
@@ -119,7 +119,7 @@ export function PayLinkView(props: PayLinkViewProps) {
 
   return (
     <div className="flex flex-1 flex-col gap-5">
-    <div className="grid w-full flex-1 overflow-hidden rounded-[1.25rem] border-[1.5px] border-border bg-white shadow-[3px_3px_0_var(--ink)] dark:bg-card lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <div className="grid w-full flex-1 overflow-hidden rounded-[1.25rem] border border-border bg-card  dark:bg-card lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <Summary
         link={link}
         lines={lines}

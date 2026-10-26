@@ -226,7 +226,7 @@ export function SettlementAccountStep({
                       aria-checked={active}
                       onClick={() => setValue("momoNetwork", network.code, { shouldValidate: true, shouldDirty: true })}
                       className={cn(
-                        "pressable h-11 rounded-xl bg-white px-2 text-sm font-semibold ring-1 outline-none focus-visible:ring-2 focus-visible:ring-ember",
+                        "pressable h-11 rounded-xl bg-card px-2 text-sm font-semibold ring-1 outline-none focus-visible:ring-2 focus-visible:ring-ember",
                         active ? "text-charcoal ring-2 ring-ember" : "text-charcoal/80 ring-charcoal/10 hover:ring-charcoal/25",
                       )}
                     >

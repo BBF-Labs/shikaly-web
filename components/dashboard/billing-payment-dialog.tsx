@@ -62,7 +62,7 @@ const CHANNELS: { value: TBillingChannel; label: string; hint: string }[] = [
 
 function AmountBanner({ label, amount, caption }: { label: string; amount: string; caption: string }) {
   return (
-    <div className="rounded-[1.5rem] border-[1.5px] border-ink bg-charcoal px-5 py-4 text-white shadow-[3px_3px_0_var(--ink)]">
+    <div className="rounded-[1.5rem] border border-border bg-charcoal px-5 py-4 text-white ">
       <p className="text-sm text-white/70">{label}</p>
       <p className="font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">{amount}</p>
       <p className="mt-1 text-xs text-white/60">{caption}</p>
@@ -118,7 +118,7 @@ function ChannelPicker({
           <div
             role="radiogroup"
             aria-label="Mobile money network"
-            className="flex items-center gap-1 rounded-[12px] border-[1.5px] border-border bg-white p-1 dark:bg-card"
+            className="flex items-center gap-1 rounded-[12px] border border-border bg-card p-1 dark:bg-card"
           >
             {MOMO_NETWORK_OPTIONS.map((option) => (
               <Button
@@ -210,7 +210,7 @@ function WaitingBody({
         amount={formatMoney(payment.amount_minor, payment.currency)}
         caption={`Invoice ${invoice.number} · ${invoice.plan_name}`}
       />
-      <div className="flex items-start gap-3 rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+      <div className="flex items-start gap-3 rounded-[12px] border border-border bg-card p-4 dark:bg-card">
         {expired ? (
           <Clock className="mt-0.5 size-5 shrink-0 text-amber-600" aria-hidden="true" />
         ) : (
@@ -231,7 +231,7 @@ function WaitingBody({
           <span
             role="timer"
             aria-label="Time left to pay"
-            className="shrink-0 rounded-md border-[1.5px] border-ink bg-sand px-2 py-1 font-mono text-sm font-bold tabular-nums text-charcoal"
+            className="shrink-0 rounded-md border border-border bg-sand px-2 py-1 font-mono text-sm font-bold tabular-nums text-charcoal"
           >
             {formatCountdown(secondsLeft)}
           </span>
@@ -294,7 +294,7 @@ export function BillingPaymentDialog({
               ["Tills", plan.devices_limit],
               ["Staff seats", plan.entitlements.max_staff ?? "—"],
             ].map(([label, value]) => (
-              <div key={String(label)} className="rounded-[10px] border-[1.5px] border-border bg-white px-2 py-2 dark:bg-card">
+              <div key={String(label)} className="rounded-[10px] border border-border bg-card px-2 py-2 dark:bg-card">
                 <dd className="font-display text-lg font-extrabold tabular-nums">{value}</dd>
                 <dt className="text-stone">{label}</dt>
               </div>
@@ -400,7 +400,7 @@ export function BillingPaymentDialog({
     description = `Invoice ${state.invoice.number} is paid.`;
     icon = <Check className="text-forest" aria-hidden="true" />;
     body = (
-      <div className={cn("rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card")}>
+      <div className={cn("rounded-[12px] border border-border bg-card p-4 dark:bg-card")}>
         <p className="text-sm font-bold text-charcoal dark:text-foreground">
           You're on the {state.invoice.plan_name} plan.
         </p>

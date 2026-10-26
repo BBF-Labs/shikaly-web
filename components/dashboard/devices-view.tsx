@@ -970,7 +970,7 @@ export function DevicesView({
                   key={devId || device.name}
                   className={cn(
                     "flex flex-col gap-3 p-4 border-stone/20 shadow-xs",
-                    isRevoked ? "bg-stone/5 opacity-70" : "bg-white",
+                    isRevoked ? "bg-stone/5 opacity-70" : "bg-card",
                   )}
                 >
                   <div className="flex items-start justify-between gap-2">

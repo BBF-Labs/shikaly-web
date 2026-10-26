@@ -47,9 +47,9 @@ function AcceptInvitationContent() {
   if (isSuccess) {
     return (
       <AuthCenteredLayout>
-        <AuthCard className="border-[1.5px] border-border shadow-[3px_3px_0_var(--ink)]">
+        <AuthCard className="border border-border ">
           <div className="flex flex-col items-center text-center">
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-forest/10 text-forest border-[1.5px] border-forest/20 mb-4">
+            <div className="flex size-14 items-center justify-center rounded-2xl bg-forest/10 text-forest border border-forest/20 mb-4">
               <CheckCircle2 className="size-8" />
             </div>
             <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
@@ -61,7 +61,7 @@ function AcceptInvitationContent() {
             <div className="mt-8 w-full">
               <Link href={ROUTES.SIGN_IN} className="w-full">
                 <Button
-                  className="w-full h-11 border-[1.5px] border-border shadow-[3px_3px_0_var(--ink)] hover:-translate-y-0.5 transition-transform"
+                  className="w-full h-11 border border-border  .5 transition-transform"
                 >
                   Proceed to Sign In
                   <ChevronRight className="ml-2 size-4" />
@@ -76,7 +76,7 @@ function AcceptInvitationContent() {
 
   return (
     <AuthCenteredLayout>
-      <AuthCard className="border-[1.5px] border-border shadow-[3px_3px_0_var(--ink)]">
+      <AuthCard className="border border-border ">
         <div className="mb-2">
           <Eyebrow className="text-forest">Staff Onboarding</Eyebrow>
         </div>
@@ -96,7 +96,7 @@ function AcceptInvitationContent() {
               placeholder="e.g. Ama Mensah"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="border-[1.5px] border-border text-sm"
+              className="border border-border text-sm"
               disabled={acceptMutation.isPending}
             />
           </div>
@@ -112,7 +112,7 @@ function AcceptInvitationContent() {
               value={token}
               onChange={(e) => setToken(e.target.value)}
               required
-              className="font-mono text-xs border-[1.5px] border-border"
+              className="font-mono text-xs border border-border"
               disabled={acceptMutation.isPending}
             />
           </div>
@@ -120,7 +120,7 @@ function AcceptInvitationContent() {
           <Button
             type="submit"
             disabled={acceptMutation.isPending || !token.trim()}
-            className="mt-3 w-full h-11 border-[1.5px] border-border shadow-[3px_3px_0_var(--ink)] hover:-translate-y-0.5 transition-transform font-bold"
+            className="mt-3 w-full h-11 border border-border  .5 transition-transform font-bold"
           >
             {acceptMutation.isPending ? (
               <span className="flex items-center gap-2">

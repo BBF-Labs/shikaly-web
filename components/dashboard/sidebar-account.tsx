@@ -76,7 +76,7 @@ export function SidebarAccount({
           sideOffset={8}
           className={cn(
             MENU_STYLES.CONTENT,
-            "w-64 border-[1.5px] border-[#10251b] shadow-[4px_4px_0_#10251b]",
+            "w-64 border border-border ",
           )}
         >
           <div className="flex items-center gap-3 p-3">

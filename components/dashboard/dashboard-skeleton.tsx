@@ -24,7 +24,7 @@ export function DashboardSkeleton() {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Skeleton className={`h-7 w-40 rounded-full ${BLOCK}`} />
-            <Skeleton className="hidden h-10 w-36 rounded-full bg-white sm:block" />
+            <Skeleton className="hidden h-10 w-36 rounded-full bg-card sm:block" />
           </div>
           <Skeleton className="h-11 w-36 rounded-full bg-ember-soft" />
         </div>
@@ -32,9 +32,9 @@ export function DashboardSkeleton() {
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-6">
             <Skeleton className="h-72 rounded-[1.75rem] bg-forest/15" />
-            <Skeleton className="h-48 rounded-[1.75rem] bg-white" />
+            <Skeleton className="h-48 rounded-[1.75rem] bg-card" />
           </div>
-          <Skeleton className="h-96 rounded-[1.75rem] bg-white" />
+          <Skeleton className="h-96 rounded-[1.75rem] bg-card" />
         </div>
       </div>
       <span className="sr-only">Loading your dashboard</span>

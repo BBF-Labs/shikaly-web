@@ -548,7 +548,7 @@ function PermissionsContent() {
             </div>
           </div>
           <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-[#fbefd6] text-[#b7791f]">
+            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-warn/15 text-warn">
               <Lock className="size-3.5" aria-hidden="true" />
               Requires manager/owner
             </span>
@@ -938,7 +938,7 @@ function PermissionsContent() {
       {/* Floating Batch Save Bar */}
       {dirtyRoleIds.size > 0 && (
         <div className="fixed bottom-6 inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
-          <Card className="pointer-events-auto flex items-center gap-4 rounded-[12px] border-[1.5px] border-border bg-card px-5 py-3 shadow-[4px_4px_0_var(--ink)] dark:border-foreground/30 dark:shadow-[4px_4px_0_var(--foreground)] animate-in fade-in slide-in-from-bottom-3 duration-200">
+          <Card className="pointer-events-auto flex items-center gap-4 rounded-[12px] border border-border bg-card px-5 py-3  dark:border-foreground/30  animate-in fade-in slide-in-from-bottom-3 duration-200">
             <div className="flex items-center gap-2">
               <span className="size-2 rounded-full bg-ember animate-pulse" />
               <span className="text-xs font-bold text-foreground">

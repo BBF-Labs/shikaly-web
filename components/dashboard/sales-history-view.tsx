@@ -451,7 +451,7 @@ export function SalesHistoryView({
       {/* Held Carts Modal */}
       {heldModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-[2rem] bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-lg rounded-[2rem] bg-card p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-charcoal/10 pb-4">
               <div className="flex items-center gap-2">
                 <PauseCircle className="size-5 text-ember" />
@@ -525,7 +525,7 @@ export function SalesHistoryView({
       {/* Receipt Detail Modal */}
       {selectedReceipt && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-[2rem] bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-[2rem] bg-card p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-charcoal/10 pb-4">
               <div>
                 <p className="font-mono text-xs font-bold text-ember">

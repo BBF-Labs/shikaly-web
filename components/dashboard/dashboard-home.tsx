@@ -116,7 +116,7 @@ export function DashboardHomeSkeleton() {
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="flex flex-col justify-between rounded-2xl border-[1.5px] border-border bg-card p-5 shadow-[3px_3px_0_var(--ink)]"
+            className="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 "
           >
             <div className="flex items-center justify-between">
               <Skeleton className="h-3.5 w-24 rounded" />
@@ -132,14 +132,14 @@ export function DashboardHomeSkeleton() {
 
       {/* 4. Charts */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 rounded-2xl border-[1.5px] border-border bg-card p-5 shadow-[3px_3px_0_var(--ink)] flex flex-col justify-between h-72">
+        <div className="lg:col-span-2 rounded-2xl border border-border bg-card p-5  flex flex-col justify-between h-72">
           <div>
             <Skeleton className="h-4 w-36 rounded" />
             <Skeleton className="mt-1 h-3 w-48 rounded" />
           </div>
           <Skeleton className="h-44 w-full rounded-xl" />
         </div>
-        <div className="rounded-2xl border-[1.5px] border-border bg-card p-5 shadow-[3px_3px_0_var(--ink)] flex flex-col justify-between h-72">
+        <div className="rounded-2xl border border-border bg-card p-5  flex flex-col justify-between h-72">
           <div>
             <Skeleton className="h-4 w-32 rounded" />
             <Skeleton className="mt-1 h-3 w-40 rounded" />
@@ -153,14 +153,14 @@ export function DashboardHomeSkeleton() {
 
       {/* 5. Bottom row */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 rounded-2xl border-[1.5px] border-border bg-card p-5 shadow-[3px_3px_0_var(--ink)] h-56">
+        <div className="lg:col-span-2 rounded-2xl border border-border bg-card p-5  h-56">
           <Skeleton className="h-4 w-32 rounded" />
           <div className="mt-4 space-y-3">
             <Skeleton className="h-10 w-full rounded-xl" />
             <Skeleton className="h-10 w-full rounded-xl" />
           </div>
         </div>
-        <div className="rounded-2xl border-[1.5px] border-border bg-card p-5 shadow-[3px_3px_0_var(--ink)] h-56">
+        <div className="rounded-2xl border border-border bg-card p-5  h-56">
           <Skeleton className="h-4 w-28 rounded" />
           <div className="mt-4 space-y-3">
             <Skeleton className="h-10 w-full rounded-xl" />
@@ -272,16 +272,16 @@ export function DashboardHome({
       >
         {/* 1. Welcome Card ("Your store is live") */}
         <motion.div variants={item} className="w-full max-w-full min-w-0">
-          <div className="card-dark relative isolate overflow-hidden rounded-[24px] bg-[#082a1a] p-5 text-white shadow-[4px_4px_0_#10251b] sm:p-10 w-full max-w-full">
+          <div className="card-dark relative isolate overflow-hidden rounded-[24px] bg-[#082a1a] p-5 text-white  sm:p-10 w-full max-w-full">
             {/* Accent decorative ring */}
             <span
               aria-hidden="true"
-              className="ring pointer-events-none absolute -top-16 -right-12 size-56 rounded-full border-2 border-accent opacity-60"
+              className="ring pointer-events-none absolute hidden sm:block -top-16 -right-12 size-56 rounded-full border-2 border-accent opacity-60"
             />
             {/* Rotated accent square from reference UI */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute size-12 rounded-[14px] bg-accent -rotate-8 shadow-sm"
+              className="pointer-events-none absolute hidden size-12 rounded-[14px] bg-accent -rotate-8 shadow-sm sm:block"
               style={{ right: 44, top: 40 }}
             />
 

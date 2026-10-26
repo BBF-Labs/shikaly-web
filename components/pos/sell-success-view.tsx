@@ -94,7 +94,7 @@ export function SellSuccessView({
           animate={{ opacity: 1, transform: "translateY(0px)" }}
           transition={{ duration: 0.35, ease: EASINGS.easeOut }}
           aria-live="polite"
-          className="flex flex-col gap-5 rounded-[1.75rem] bg-forest p-6 sm:p-8 text-white border-[1.5px] border-ink shadow-[3px_3px_0_var(--ink)] print:hidden"
+          className="flex flex-col gap-5 rounded-[1.75rem] bg-forest p-6 sm:p-8 text-white border border-border  print:hidden"
         >
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-mint-ink/20 bg-mint px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-mint-ink">
@@ -137,7 +137,7 @@ export function SellSuccessView({
                   {formatPrice(cash.tendered_minor ?? cash.amount_minor)}
                 </dd>
               </div>
-              <div className="rounded-[12px] bg-mint p-4 sm:p-5 text-mint-ink border border-mint-ink/20 shadow-[2px_2px_0_rgba(0,0,0,0.15)]">
+              <div className="rounded-[12px] bg-mint p-4 sm:p-5 text-mint-ink border border-mint-ink/20 ">
                 <dt className="text-xs font-bold uppercase tracking-wider">
                   Change due
                 </dt>
@@ -156,7 +156,7 @@ export function SellSuccessView({
               size="lg"
               onClick={onNewSale}
               aria-keyshortcuts="N"
-              className="h-14 flex-1 rounded-[14px] text-base font-bold border-[1.5px] border-ink shadow-[2px_2px_0_var(--ink)] hover:-translate-y-0.5 active:translate-y-0 transition-all"
+              className="h-14 flex-1 rounded-[14px] text-base font-bold border border-border  .5  transition-all"
               icon={<ShoppingCart className="size-5" aria-hidden="true" />}
             >
               New sale
@@ -170,7 +170,7 @@ export function SellSuccessView({
               size="lg"
               onClick={onPrint}
               aria-keyshortcuts="P"
-              className="h-14 flex-1 rounded-[14px] text-base font-bold bg-white text-charcoal border-[1.5px] border-ink shadow-[2px_2px_0_var(--ink)] hover:-translate-y-0.5 active:translate-y-0 transition-all"
+              className="h-14 flex-1 rounded-[14px] text-base font-bold bg-card text-charcoal border border-border  .5  transition-all"
               icon={<Printer className="size-5" aria-hidden="true" />}
             >
               Print receipt
@@ -183,7 +183,7 @@ export function SellSuccessView({
                 size="lg"
                 onClick={onDownloadPdf}
                 disabled={isDownloadingPdf}
-                className="h-14 rounded-[14px] px-5 text-base font-bold bg-white text-charcoal border-[1.5px] border-ink shadow-[2px_2px_0_var(--ink)] hover:-translate-y-0.5 active:translate-y-0 transition-all"
+                className="h-14 rounded-[14px] px-5 text-base font-bold bg-card text-charcoal border border-border  .5  transition-all"
                 icon={<FileDown className="size-5" aria-hidden="true" />}
               >
                 {isDownloadingPdf ? "PDF…" : "PDF"}
@@ -212,7 +212,7 @@ export function SellSuccessView({
       {/* RIGHT COLUMN: Live 80mm Receipt Preview */}
       <section
         aria-label="Receipt preview"
-        className="hidden md:flex h-full min-h-0 flex-col items-center rounded-[1.75rem] bg-white dark:bg-card border-[1.5px] border-border shadow-[3px_3px_0_var(--ink)] p-4 sm:p-5 overflow-hidden print:hidden"
+        className="hidden md:flex h-full min-h-0 flex-col items-center rounded-[1.75rem] bg-card dark:bg-card border border-border  p-4 sm:p-5 overflow-hidden print:hidden"
       >
         <div className="flex w-full items-center justify-between pb-3 border-b border-charcoal/10 dark:border-border">
           <p className="font-display text-xs font-extrabold tracking-wider uppercase text-charcoal dark:text-foreground">

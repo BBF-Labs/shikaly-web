@@ -64,7 +64,7 @@ export function CartHeldListDialog({
                 onClick={() => onResume(held)}
                 aria-label={`Resume ${held.label}, ${held.item_count} items, ${formatPrice(held.total_minor)}`}
                 className={cn(
-                  "flex min-h-18 w-full items-center justify-start gap-3 rounded-[14px] bg-white px-4 py-3 text-left font-normal",
+                  "flex min-h-18 w-full items-center justify-start gap-3 rounded-[14px] bg-card px-4 py-3 text-left font-normal",
                   resumingId === held.id && "border-ember ring-2 ring-ember",
                 )}
               >

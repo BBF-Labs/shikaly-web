@@ -347,7 +347,7 @@ export function SettingsView({
                 >
                   <span
                     className={cn(
-                      "pointer-events-none inline-block size-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                      "pointer-events-none inline-block size-5 transform rounded-full bg-card shadow ring-0 transition duration-200 ease-in-out",
                       vatRegistered ? "translate-x-5" : "translate-x-0",
                     )}
                   />
@@ -370,7 +370,7 @@ export function SettingsView({
                 >
                   <span
                     className={cn(
-                      "pointer-events-none inline-block size-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                      "pointer-events-none inline-block size-5 transform rounded-full bg-card shadow ring-0 transition duration-200 ease-in-out",
                       pricesIncludeTax ? "translate-x-5" : "translate-x-0",
                     )}
                   />
@@ -393,7 +393,7 @@ export function SettingsView({
                 >
                   <span
                     className={cn(
-                      "pointer-events-none inline-block size-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                      "pointer-events-none inline-block size-5 transform rounded-full bg-card shadow ring-0 transition duration-200 ease-in-out",
                       sendDigitalReceipts ? "translate-x-5" : "translate-x-0",
                     )}
                   />
@@ -444,7 +444,7 @@ export function SettingsView({
                   >
                     <span
                       className={cn(
-                        "pointer-events-none inline-block size-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                        "pointer-events-none inline-block size-5 transform rounded-full bg-card shadow ring-0 transition duration-200 ease-in-out",
                         expiredOverride ? "translate-x-5" : "translate-x-0",
                       )}
                     />

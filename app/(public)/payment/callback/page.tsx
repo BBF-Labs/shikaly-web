@@ -79,7 +79,7 @@ function PaymentCallback() {
 
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center gap-5 px-4 text-center">
-      <span className="grid size-14 place-items-center rounded-[12px] border-[1.5px] border-ink bg-white shadow-[3px_3px_0_var(--ink)] dark:bg-card">
+      <span className="grid size-14 place-items-center rounded-[12px] border border-border bg-white  dark:bg-card">
         <Icon
           className={
             settled === "pending"

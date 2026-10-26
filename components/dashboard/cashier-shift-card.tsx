@@ -31,7 +31,7 @@ export function CashierShiftCard({
   const { format: formatPrice } = useBusinessCurrency();
   return (
     <div className={cn("grid grid-cols-1 gap-6 lg:grid-cols-3", className)}>
-      <div className="flex flex-col justify-between rounded-[1.25rem] border border-stone/20 bg-white p-6 shadow-[0_1px_2px_rgb(29_30_27/0.04)] lg:col-span-2">
+      <div className="flex flex-col justify-between rounded-[1.25rem] border border-stone/20 bg-card p-6 shadow-[0_1px_2px_rgb(29_30_27/0.04)] lg:col-span-2">
         <div>
           <div className="flex items-center justify-between mb-5">
             <h3 className="font-display text-xl font-bold text-charcoal">My current shift</h3>
@@ -77,7 +77,7 @@ export function CashierShiftCard({
             <button
               type="button"
               onClick={onBackToTill}
-              className="inline-flex items-center gap-2 rounded-xl border-1.5 border-charcoal bg-forest px-5 py-2.5 text-sm font-bold text-white shadow-[2px_2px_0_var(--color-charcoal,#10251b)] hover:translate-x-[-1px] hover:translate-y-[-1px] transition"
+              className="inline-flex items-center gap-2 rounded-xl border-1.5 border-charcoal bg-forest px-5 py-2.5 text-sm font-bold text-white  hover:translate-x-[-1px] hover:translate-y-[-1px] transition"
             >
               <ShoppingCart className="size-4" aria-hidden="true" />
               Back to till
@@ -88,7 +88,7 @@ export function CashierShiftCard({
             <button
               type="button"
               onClick={onCloseShift}
-              className="inline-flex items-center gap-2 rounded-xl border border-stone/30 bg-white px-5 py-2.5 text-sm font-bold text-charcoal hover:bg-sand transition"
+              className="inline-flex items-center gap-2 rounded-xl border border-stone/30 bg-card px-5 py-2.5 text-sm font-bold text-charcoal hover:bg-sand transition"
             >
               Close shift &amp; cash up
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -98,7 +98,7 @@ export function CashierShiftCard({
       </div>
 
       {/* Receipt Series card */}
-      <div className="flex flex-col justify-between rounded-[1.25rem] border border-stone/20 bg-white p-6 shadow-[0_1px_2px_rgb(29_30_27/0.04)]">
+      <div className="flex flex-col justify-between rounded-[1.25rem] border border-stone/20 bg-card p-6 shadow-[0_1px_2px_rgb(29_30_27/0.04)]">
         <div>
           <h3 className="font-display text-lg font-bold text-charcoal mb-2">Receipt series</h3>
           <p className="text-xs text-stone mb-4">

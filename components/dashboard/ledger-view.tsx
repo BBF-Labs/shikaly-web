@@ -820,7 +820,7 @@ export function LedgerView({
         <div className="space-y-4">
           {/* Parity Status Banner */}
           <div
-            className={`flex items-center gap-3 rounded-[12px] border-[1.5px] p-4 shadow-xs ${
+            className={`flex items-center gap-3 rounded-[12px] border p-4 shadow-xs ${
               isTrialBalanced
                 ? "border-forest/40 bg-forest/5 text-forest dark:border-mint/40 dark:bg-mint/5 dark:text-mint"
                 : "border-destructive/40 bg-destructive/5 text-destructive"

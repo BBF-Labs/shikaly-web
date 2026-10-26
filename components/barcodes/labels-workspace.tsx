@@ -42,7 +42,7 @@ const PREVIEW_PAGES: Record<TLabelLayoutId, number> = { thermal: 24, a4: 3 };
 const SEARCH_INPUT_ID = "label-product-search";
 const START_POSITION_ID = "label-start-position";
 
-const CARD_CLASS = "rounded-[10px] border border-charcoal/10 bg-white p-4 sm:p-6 dark:bg-card dark:border-border";
+const CARD_CLASS = "rounded-[10px] border border-charcoal/10 bg-card p-4 sm:p-6 dark:bg-card dark:border-border";
 
 export interface LabelsWorkspaceProps {
   businessName: string;
@@ -188,7 +188,7 @@ export function LabelsWorkspace({
             />
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div role="group" aria-label="Show" className="flex items-center gap-1 rounded-[8px] border-[1.5px] border-border bg-white p-1 dark:border-border dark:bg-card">
+              <div role="group" aria-label="Show" className="flex items-center gap-1 rounded-[8px] border border-border bg-card p-1 dark:border-border dark:bg-card">
                 <FilterChip active={filter === "all"} onClick={() => onFilterChange("all")}>
                   All <span className="opacity-70">({all.length})</span>
                 </FilterChip>
@@ -224,7 +224,7 @@ export function LabelsWorkspace({
             ) : loading ? (
               <div aria-label="Loading products" className="flex flex-col gap-2">
                 {Array.from({ length: 6 }, (_, index) => (
-                  <Skeleton key={index} className="h-16 w-full rounded-[10px] border-[1.5px] border-border/40" />
+                  <Skeleton key={index} className="h-16 w-full rounded-[10px] border border-border/40" />
                 ))}
               </div>
             ) : visible.length === 0 ? (
@@ -301,7 +301,7 @@ export function LabelsWorkspace({
               </div>
             )}
 
-            <div className="mt-5 flex items-center justify-between gap-3 rounded-[8px] border-[1.5px] border-border bg-stone-50 px-4 py-3 dark:border-border dark:bg-muted/30">
+            <div className="mt-5 flex items-center justify-between gap-3 rounded-[8px] border border-border bg-stone-50 px-4 py-3 dark:border-border dark:bg-muted/30">
               <p className="text-sm text-foreground" aria-live="polite">
                 <span className="font-display text-lg font-extrabold">{total}</span>{" "}
                 {total === 1 ? "label" : "labels"}
@@ -317,7 +317,7 @@ export function LabelsWorkspace({
             </div>
 
             {selectedWithoutBarcode.length > 0 && (
-              <div className="mt-3 flex flex-col gap-3 rounded-[8px] border-[1.5px] border-ember/30 bg-ember-soft/40 p-4 sm:flex-row sm:items-center sm:justify-between dark:bg-ember-soft/10">
+              <div className="mt-3 flex flex-col gap-3 rounded-[8px] border border-ember/30 bg-ember-soft/40 p-4 sm:flex-row sm:items-center sm:justify-between dark:bg-ember-soft/10">
                 <p className="text-sm leading-relaxed text-charcoal dark:text-foreground">
                   <span className="font-semibold">
                     {selectedWithoutBarcode.length} selected {selectedWithoutBarcode.length === 1 ? "item has" : "items have"} no barcode.
@@ -375,7 +375,7 @@ export function LabelsWorkspace({
                 />
               ) : (
                 <div className="flex flex-col items-center gap-2 px-4 py-12 text-center">
-                  <div className="mb-1 grid size-14 shrink-0 aspect-square place-items-center rounded-[8px] bg-forest text-mint shadow-[3px_3px_0_var(--color-ember)] [&_svg]:size-6 [&_svg]:aspect-square [&_svg]:shrink-0">
+                  <div className="mb-1 grid size-14 shrink-0 aspect-square place-items-center rounded-[8px] bg-forest text-mint  [&_svg]:size-6 [&_svg]:aspect-square [&_svg]:shrink-0">
                     <Sticker className="size-6 text-mint" aria-hidden="true" />
                   </div>
                   <p className="mt-1 text-sm font-semibold text-charcoal dark:text-foreground">Nothing to preview yet</p>
@@ -410,7 +410,7 @@ function FilterChip({
       onClick={onClick}
       className={cn(
         "h-7 rounded-[8px] px-3 text-xs font-semibold transition-all duration-150",
-        active ? "border-[1.5px] border-forest shadow-none" : "text-stone hover:text-charcoal",
+        active ? "border border-forest shadow-none" : "text-stone hover:text-charcoal",
       )}
     >
       {children}
@@ -444,10 +444,10 @@ function ProductRow({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.18, ease: "easeOut" }}
       className={cn(
-        "group flex flex-col gap-2.5 rounded-[10px] border-[1.5px] p-3 transition-all duration-150 sm:flex-row sm:items-center sm:gap-3",
+        "group flex flex-col gap-2.5 rounded-[10px] border p-3 transition-all duration-150 sm:flex-row sm:items-center sm:gap-3",
         selected
-          ? "border-forest bg-forest/[0.04] shadow-[3px_3px_0_#072415] dark:border-mint dark:bg-mint/10 dark:shadow-[3px_3px_0_var(--color-mint)]"
-          : "border-border bg-white hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none dark:bg-card dark:border-border dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)]",
+          ? "border-forest bg-forest/[0.04]  dark:border-mint dark:bg-mint/10 "
+          : "border-border bg-card hover:border-foreground/30      active:shadow-none dark:bg-card dark:border-border dark:hover:border-foreground ",
       )}
     >
       <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -482,7 +482,7 @@ function ProductRow({
             size="xs"
             onClick={onGenerate}
             aria-label={`Generate a barcode for ${product.name}`}
-            className="h-7 rounded-[8px] border-[1.5px] px-2 text-xs font-semibold shadow-2xs transition-all duration-150 hover:-translate-y-0.5 active:translate-y-0"
+            className="h-7 rounded-[8px] border px-2 text-xs font-semibold shadow-2xs transition-all duration-150 .5 "
           >
             <Barcode className="size-3.5 mr-1" aria-hidden="true" />
             <span>Generate</span>
@@ -592,7 +592,7 @@ function EmptyProducts({ filter, searching }: { filter: TLabelFilter; searching:
       ? "Every product has a barcode."
       : "No products yet. Add products to get started.";
   return (
-    <p className="rounded-[10px] border-[1.5px] border-dashed border-border bg-stone-50/50 px-4 py-8 text-center text-sm text-stone dark:border-border dark:bg-muted/20 dark:text-muted-foreground">
+    <p className="rounded-[10px] border border-dashed border-border bg-stone-50/50 px-4 py-8 text-center text-sm text-stone dark:border-border dark:bg-muted/20 dark:text-muted-foreground">
       {message}
     </p>
   );

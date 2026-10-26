@@ -20,8 +20,8 @@ export function ThemeModeSelector({ className }: ThemeModeSelectorProps) {
       icon: Sun,
       preview: {
         bg: "bg-[#FAF7F2]",
-        cardBg: "bg-white",
-        text: "text-[#191A19]",
+        cardBg: "bg-card",
+        text: "text-ink",
         accent: "bg-accent",
         border: "border-stone/20",
       },
@@ -68,10 +68,10 @@ export function ThemeModeSelector({ className }: ThemeModeSelectorProps) {
             aria-checked={isSelected}
             onClick={() => setTheme(opt.id)}
             className={cn(
-              "w-full text-left rounded-xl sm:rounded-2xl p-4 cursor-pointer transition-all flex flex-col border-[1.5px]",
+              "w-full text-left rounded-xl sm:rounded-2xl p-4 cursor-pointer transition-all flex flex-col border",
               isSelected
-                ? "bg-[#082a1a] text-white border-[#10251b] shadow-[4px_4px_0_var(--accent)]"
-                : "bg-white text-charcoal border-[#d9d5ce] hover:border-[#10251b] dark:bg-card dark:text-foreground dark:border-border",
+                ? "bg-[#082a1a] text-white border-border "
+                : "bg-card text-charcoal border-border hover:border-border dark:bg-card dark:text-foreground dark:border-border",
             )}
           >
             {/* Visual Preview Window */}
@@ -103,7 +103,7 @@ export function ThemeModeSelector({ className }: ThemeModeSelectorProps) {
                   "size-8 rounded-lg grid place-items-center shrink-0 transition-colors shadow-2xs",
                   isSelected
                     ? "bg-accent text-white"
-                    : "bg-[#f1eee8] dark:bg-muted text-charcoal dark:text-foreground",
+                    : "bg-bg-2 dark:bg-muted text-charcoal dark:text-foreground",
                 )}
               >
                 <Icon className="size-4 stroke-[2.2]" />
@@ -118,10 +118,10 @@ export function ThemeModeSelector({ className }: ThemeModeSelectorProps) {
               {/* Selection Check Circle matching store setup step 1 */}
               <span
                 className={cn(
-                  "size-5 sm:size-5.5 rounded-full border-[1.5px] grid place-items-center text-xs shrink-0 font-bold",
+                  "size-5 sm:size-5.5 rounded-full border grid place-items-center text-xs shrink-0 font-bold",
                   isSelected
                     ? "bg-accent border-accent text-white"
-                    : "border-[#d9d5ce] dark:border-stone-700 text-transparent",
+                    : "border-border dark:border-stone-700 text-transparent",
                 )}
               >
                 <Check className="size-3.5 stroke-3" />
@@ -131,7 +131,7 @@ export function ThemeModeSelector({ className }: ThemeModeSelectorProps) {
             <p
               className={cn(
                 "text-xs leading-normal mt-2",
-                isSelected ? "text-[#cfe0d6]" : "text-[#6b7570] dark:text-muted-foreground",
+                isSelected ? "text-[#cfe0d6]" : "text-ink-3 dark:text-muted-foreground",
               )}
             >
               {opt.desc}

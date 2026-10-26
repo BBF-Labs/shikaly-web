@@ -841,7 +841,7 @@ export function StockTransfersView({
                       href={ROUTES.INVENTORY_LOCATIONS}
                       variant="outline"
                       size="sm"
-                      className="bg-white dark:bg-card text-xs h-7 px-2.5"
+                      className="bg-card dark:bg-card text-xs h-7 px-2.5"
                     >
                       Manage Stock Locations &rarr;
                     </ButtonLink>
@@ -928,7 +928,7 @@ export function StockTransfersView({
             </div>
 
             {/* Transfer Line Items Card Section */}
-            <div className="rounded-[14px] border-[1.5px] border-border bg-stone/5 dark:bg-muted/10 p-3.5 sm:p-4 space-y-3">
+            <div className="rounded-[14px] border border-border bg-stone/5 dark:bg-muted/10 p-3.5 sm:p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Boxes
@@ -953,7 +953,7 @@ export function StockTransfersView({
                   size="sm"
                   onClick={handleAddLine}
                   disabled={!canAddLine}
-                  className="h-8 gap-1.5 text-xs bg-white dark:bg-card"
+                  className="h-8 gap-1.5 text-xs bg-card dark:bg-card"
                 >
                   <Plus className="size-3.5" aria-hidden="true" />
                   <span>Add Product</span>
@@ -961,12 +961,12 @@ export function StockTransfersView({
               </div>
 
               {items.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-border bg-white dark:bg-card p-6 text-center text-xs text-stone dark:text-muted-foreground">
+                <div className="rounded-xl border border-dashed border-border bg-card dark:bg-card p-6 text-center text-xs text-stone dark:text-muted-foreground">
                   No inventory products found in stock. Make sure your product
                   catalog has items before creating transfers.
                 </div>
               ) : transferLines.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-border bg-white dark:bg-card p-6 text-center text-xs text-stone dark:text-muted-foreground">
+                <div className="rounded-xl border border-dashed border-border bg-card dark:bg-card p-6 text-center text-xs text-stone dark:text-muted-foreground">
                   No items added yet. Click &quot;Add Product&quot; to specify
                   products and quantities to transfer.
                 </div>
@@ -985,7 +985,7 @@ export function StockTransfersView({
                     return (
                       <div
                         key={idx}
-                        className="rounded-[10px] border-[1.5px] border-border bg-white dark:bg-card p-3 shadow-2xs space-y-2.5"
+                        className="rounded-[10px] border border-border bg-card dark:bg-card p-3 shadow-2xs space-y-2.5"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
                           {/* Product Select */}
@@ -1121,7 +1121,7 @@ export function StockTransfersView({
                       {transferLines.length}{" "}
                       {transferLines.length === 1 ? "item" : "items"}
                     </span>
-                    <span className="font-mono font-extrabold text-charcoal dark:text-foreground bg-white dark:bg-card px-2.5 py-1 rounded-[6px] border border-border">
+                    <span className="font-mono font-extrabold text-charcoal dark:text-foreground bg-card dark:bg-card px-2.5 py-1 rounded-[6px] border border-border">
                       {totalTransferUnits} total units
                     </span>
                   </div>

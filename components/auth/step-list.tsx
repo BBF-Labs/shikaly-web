@@ -19,7 +19,7 @@ export function StepList({ steps, current, className }: StepListProps) {
             aria-current={active ? "step" : undefined}
             className={cn(
               "flex items-start gap-3 sm:gap-3.5 xl:gap-4 rounded-xl xl:rounded-2xl px-3.5 py-3 sm:py-3.5 lg:py-2.5 xl:py-3.5 font-body text-sm sm:text-base lg:text-[0.9375rem] xl:text-base transition-all duration-200 ease-out w-full min-w-0",
-              active ? "bg-white font-semibold text-charcoal shadow-sm" : "bg-forest-raised text-white/90",
+              active ? "bg-card font-semibold text-charcoal shadow-sm" : "bg-forest-raised text-white/90",
             )}
           >
             <span

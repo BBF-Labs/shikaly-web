@@ -305,7 +305,7 @@ export function StoreSetupForm({
   };
 
   return (
-    <div className="min-h-screen bg-[#faf7f2] text-[#10251b] flex flex-col font-sans selection:bg-[#f15a24]/20 selection:text-[#f15a24]">
+    <div className="min-h-screen bg-bg text-ink flex flex-col font-sans selection:bg-accent/20 selection:text-accent">
       {/* Top Header with Shikaly Logo */}
       <StoreSetupHeader businessName={currentBusinessName || businessName} />
 

@@ -38,7 +38,7 @@ function LinkRow({ link }: { link: ICheckoutLinkRow }) {
   };
 
   return (
-    <li className="flex flex-col gap-2 rounded-[12px] border-[1.5px] border-border bg-white p-3 dark:bg-card">
+    <li className="flex flex-col gap-2 rounded-[12px] border border-border bg-card p-3 dark:bg-card">
       <div className="flex items-center justify-between gap-3">
         <span className="min-w-0 truncate text-sm font-bold">{link.sentTo}</span>
         <span className="flex shrink-0 items-center gap-2">

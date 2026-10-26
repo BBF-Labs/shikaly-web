@@ -12,7 +12,7 @@ const pillButtonVariants = cva(
         primary: "bg-ember text-white hover:bg-ember-hover focus-visible:ring-ember/30",
         dark: "bg-charcoal text-white hover:bg-charcoal/90 focus-visible:ring-charcoal/25",
         outline:
-          "border-[1.5px] border-charcoal bg-white text-charcoal hover:bg-sand focus-visible:ring-charcoal/15",
+          "border border-charcoal bg-card text-charcoal hover:bg-sand focus-visible:ring-charcoal/15",
         soft: "bg-mint text-mint-ink hover:bg-mint/70 focus-visible:ring-mint-ink/20",
       },
       size: {

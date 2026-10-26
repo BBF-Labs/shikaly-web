@@ -34,7 +34,7 @@ export function TodaySummary({ summary, scopeLabel, className }: TodaySummaryPro
     <section
       aria-labelledby="today-title"
       className={cn(
-        "rounded-[1.75rem] bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-7",
+        "rounded-[1.75rem] bg-card p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-7",
         className,
       )}
     >

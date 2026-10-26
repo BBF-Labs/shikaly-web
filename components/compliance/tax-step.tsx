@@ -112,7 +112,7 @@ export function TaxStep({ initial, notes = NO_NOTES, serverErrors, onBack, onSub
                   onClick={() => setValue("vatRegistered", option.value, { shouldDirty: true })}
                   className={cn(
                     "pressable h-10 flex-1 rounded-full text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ember",
-                    active ? "bg-white text-charcoal shadow-[0_1px_2px_rgb(29_30_27/0.08)]" : "text-stone hover:text-charcoal",
+                    active ? "bg-card text-charcoal shadow-[0_1px_2px_rgb(29_30_27/0.08)]" : "text-stone hover:text-charcoal",
                   )}
                 >
                   {option.label}

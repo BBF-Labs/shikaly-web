@@ -70,7 +70,7 @@ export function CameraScanner({ onDetected, onClose }: CameraScannerProps) {
     >
       {fallback ? (
         <div role="status" className="flex flex-col items-center gap-3 rounded-[1.25rem] bg-sand px-5 py-7 text-center">
-          <span className="flex size-12 items-center justify-center rounded-full bg-white text-ember shadow-[0_1px_2px_rgb(29_30_27/0.06)]">
+          <span className="flex size-12 items-center justify-center rounded-full bg-card text-ember shadow-[0_1px_2px_rgb(29_30_27/0.06)]">
             <CameraOff className="size-5" aria-hidden="true" />
           </span>
           <p className="font-display text-base font-extrabold tracking-tight">{fallback.title}</p>

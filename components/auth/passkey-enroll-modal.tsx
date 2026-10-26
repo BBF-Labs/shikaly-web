@@ -37,12 +37,12 @@ export function PasskeyEnrollModal({
 }: PasskeyEnrollModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md sm:rounded-[2rem] p-6 sm:p-7 border-[1.5px] border-ink/15 dark:border-border shadow-xl">
+      <DialogContent className="max-w-md sm:rounded-[2rem] p-6 sm:p-7 border border-border/15 dark:border-border shadow-xl">
         <div className="flex items-center gap-3">
           <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-forest/10 text-forest dark:bg-mint/15 dark:text-mint">
             <FingerprintPattern className="size-6" />
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-sand/60 px-2.5 py-0.5 text-xs font-semibold text-ink dark:border-border dark:bg-card dark:text-foreground">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/10 bg-sand/60 px-2.5 py-0.5 text-xs font-semibold text-ink dark:border-border dark:bg-card dark:text-foreground">
             <ShieldCheck className="size-3.5 text-forest dark:text-mint" />
             Recommended
           </span>
@@ -58,7 +58,7 @@ export function PasskeyEnrollModal({
         </DialogHeader>
 
         <div className="flex flex-col gap-2.5 py-2">
-          <div className="flex items-start gap-3 rounded-xl border border-ink/10 bg-sand/30 p-3 dark:border-border dark:bg-card/60">
+          <div className="flex items-start gap-3 rounded-xl border border-border/10 bg-sand/30 p-3 dark:border-border dark:bg-card/60">
             <Zap className="size-4.5 mt-0.5 text-forest dark:text-mint shrink-0" />
             <div className="text-xs sm:text-sm text-ink/80 dark:text-foreground/80 leading-snug">
               <span className="font-semibold text-ink dark:text-foreground block">
@@ -68,7 +68,7 @@ export function PasskeyEnrollModal({
             </div>
           </div>
 
-          <div className="flex items-start gap-3 rounded-xl border border-ink/10 bg-sand/30 p-3 dark:border-border dark:bg-card/60">
+          <div className="flex items-start gap-3 rounded-xl border border-border/10 bg-sand/30 p-3 dark:border-border dark:bg-card/60">
             <KeyRound className="size-4.5 mt-0.5 text-forest dark:text-mint shrink-0" />
             <div className="text-xs sm:text-sm text-ink/80 dark:text-foreground/80 leading-snug">
               <span className="font-semibold text-ink dark:text-foreground block">

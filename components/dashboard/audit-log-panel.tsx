@@ -181,7 +181,7 @@ export function AuditLogPanel({
                 {selected.reason && <AuditFact label="Reason" value={selected.reason} />}
                 {selected.offline && <AuditFact label="Recorded" value="While offline" />}
               </dl>
-              <div className="overflow-hidden rounded-xl border-[1.5px] border-border">
+              <div className="overflow-hidden rounded-xl border border-border">
                 {diff.length > 0 ? (
                   <table className="w-full text-left text-xs">
                     <thead className="bg-sand/50 text-[0.6875rem] font-bold uppercase tracking-wider text-charcoal-muted">

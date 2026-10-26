@@ -249,7 +249,7 @@ export function StaffShiftsView({
             </Button>
           </div>
 
-          <div className="overflow-hidden rounded-[1.75rem] border border-charcoal/10 bg-white shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
+          <div className="overflow-hidden rounded-[1.75rem] border border-charcoal/10 bg-card shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
             <div className="overflow-x-auto">
               <table className="tbl w-full text-left text-sm">
                 <thead>
@@ -357,7 +357,7 @@ export function StaffShiftsView({
                 Active roster across operating branches for this current week.
               </p>
             </div>
-            <div className="overflow-hidden rounded-[1.75rem] border border-charcoal/10 bg-white p-5 shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
+            <div className="overflow-hidden rounded-[1.75rem] border border-charcoal/10 bg-card p-5 shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-charcoal/10 bg-sand/30 text-xs font-semibold text-charcoal-muted uppercase">
@@ -410,7 +410,7 @@ export function StaffShiftsView({
                 Blind cash-ups closed with a counted cash variance requiring manager confirmation.
               </p>
             </div>
-            <div className="rounded-[1.75rem] border border-charcoal/10 bg-white p-5 shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
+            <div className="rounded-[1.75rem] border border-charcoal/10 bg-card p-5 shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
               <div className="py-4 text-center text-xs text-charcoal-muted">
                 All cashier till drawers are reconciled. No open cash variances requiring manager review.
               </div>
@@ -517,7 +517,7 @@ export function StaffShiftsView({
       {/* Edit Staff Modal */}
       {editMember && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-[1.75rem] border-[1.5px] border-border bg-white p-6 shadow-2xl dark:bg-card dark:shadow-[0_24px_64px_rgba(0,0,0,0.6)]">
+          <div className="w-full max-w-md rounded-[1.75rem] border border-border bg-card p-6 shadow-2xl dark:bg-card dark:shadow-[0_24px_64px_rgba(0,0,0,0.6)]">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-display text-base font-bold text-foreground">
@@ -547,7 +547,7 @@ export function StaffShiftsView({
                   placeholder="e.g. Senior Cashier"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className="mt-1.5 border-[1.5px] border-border"
+                  className="mt-1.5 border border-border"
                 />
               </div>
 
@@ -560,7 +560,7 @@ export function StaffShiftsView({
                     value={editRole}
                     onValueChange={(val) => val && setEditRole(val)}
                   >
-                    <SelectTrigger size="sm" className="border-[1.5px] border-border">
+                    <SelectTrigger size="sm" className="border border-border">
                       <SelectValue placeholder="Role" />
                     </SelectTrigger>
                     <SelectContent>
@@ -582,7 +582,7 @@ export function StaffShiftsView({
                     value={editBranchId || "all"}
                     onValueChange={(val) => setEditBranchId(val === "all" ? "" : (val ?? ""))}
                   >
-                    <SelectTrigger size="sm" className="border-[1.5px] border-border">
+                    <SelectTrigger size="sm" className="border border-border">
                       <SelectValue placeholder="Branch" />
                     </SelectTrigger>
                     <SelectContent>
@@ -622,7 +622,7 @@ export function StaffShiftsView({
       {/* Cashier PIN Modal */}
       {pinMember && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-[1.75rem] border-[1.5px] border-border bg-white p-6 shadow-2xl dark:bg-card dark:shadow-[0_24px_64px_rgba(0,0,0,0.6)]">
+          <div className="w-full max-w-sm rounded-[1.75rem] border border-border bg-card p-6 shadow-2xl dark:bg-card dark:shadow-[0_24px_64px_rgba(0,0,0,0.6)]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="flex size-9 items-center justify-center rounded-xl bg-forest/10 text-forest border border-forest/20">
@@ -662,7 +662,7 @@ export function StaffShiftsView({
                   placeholder="••••"
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value.replace(/[^0-9]/g, ""))}
-                  className="mt-1.5 font-mono text-center text-lg tracking-widest border-[1.5px] border-border"
+                  className="mt-1.5 font-mono text-center text-lg tracking-widest border border-border"
                   autoFocus
                   required
                 />
@@ -736,7 +736,7 @@ function StaffActivityModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-in fade-in">
-      <div className="w-full max-w-lg rounded-2xl border-[1.5px] border-border bg-card p-6 text-card-foreground shadow-2xl dark:shadow-[0_24px_64px_rgba(0,0,0,0.6)]">
+      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl dark:shadow-[0_24px_64px_rgba(0,0,0,0.6)]">
         <div className="flex items-center justify-between border-b border-border/50 pb-3">
           <div>
             <h3 className="font-display text-base font-bold text-foreground">
@@ -757,19 +757,19 @@ function StaffActivityModal({
 
         {summary && (
           <div className="mt-4 grid grid-cols-3 gap-2">
-            <div className="rounded-xl border-[1.5px] border-border/80 bg-background/50 p-2.5 text-center shadow-[2px_2px_0_var(--ink)]">
+            <div className="rounded-xl border border-border/80 bg-background/50 p-2.5 text-center ">
               <div className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">Sales</div>
               <div className="text-sm font-bold text-foreground mt-0.5">
                 {formatPrice(summary.sales_total_minor)}
               </div>
               <div className="text-[10px] text-muted-foreground">{summary.sales_count} orders</div>
             </div>
-            <div className="rounded-xl border-[1.5px] border-border/80 bg-background/50 p-2.5 text-center shadow-[2px_2px_0_var(--ink)]">
+            <div className="rounded-xl border border-border/80 bg-background/50 p-2.5 text-center ">
               <div className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">Shifts</div>
               <div className="text-sm font-bold text-foreground mt-0.5">{summary.shifts_count}</div>
               <div className="text-[10px] text-muted-foreground">Completed</div>
             </div>
-            <div className="rounded-xl border-[1.5px] border-border/80 bg-background/50 p-2.5 text-center shadow-[2px_2px_0_var(--ink)]">
+            <div className="rounded-xl border border-border/80 bg-background/50 p-2.5 text-center ">
               <div className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">Voids/Refunds</div>
               <div className="text-sm font-bold text-foreground mt-0.5">{summary.voids_count + summary.refunds_count}</div>
               <div className="text-[10px] text-muted-foreground">{summary.voids_count} void / {summary.refunds_count} ref</div>

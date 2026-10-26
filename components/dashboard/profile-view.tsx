@@ -972,7 +972,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                         <div
                           key={idx}
                           className={cn(
-                            "group flex items-center justify-between p-2.5 sm:p-3 rounded-xl bg-white dark:bg-card border border-stone/15 dark:border-border shadow-xs hover:border-forest/40 dark:hover:border-emerald-500/40 transition-all",
+                            "group flex items-center justify-between p-2.5 sm:p-3 rounded-xl bg-card dark:bg-card border border-stone/15 dark:border-border shadow-xs hover:border-forest/40 dark:hover:border-emerald-500/40 transition-all",
                             copiedSingleIndex === idx && "border-forest dark:border-emerald-500 ring-1 ring-forest/30 dark:ring-emerald-500/30 bg-mint/5",
                           )}
                         >
@@ -1528,17 +1528,17 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                 {/* Step 1: QR Code */}
                 <div className="flex flex-col items-center justify-center p-3 bg-sand/30 dark:bg-muted/40 rounded-2xl border border-stone/15 dark:border-border">
                   {isSetupLoading ? (
-                    <div className="size-36 bg-white dark:bg-card rounded-xl flex flex-col items-center justify-center border border-stone/20 gap-2">
+                    <div className="size-36 bg-card dark:bg-card rounded-xl flex flex-col items-center justify-center border border-stone/20 gap-2">
                       <RefreshCw className="size-6 text-forest animate-spin" />
                       <span className="text-[11px] text-stone dark:text-muted-foreground font-medium">Fetching QR from server...</span>
                     </div>
                   ) : totpSetupData?.svg ? (
                     <div
-                      className="bg-white p-2.5 rounded-xl shadow-xs border border-stone/20 [&_svg]:size-36 [&_svg]:max-w-full [&_svg]:w-full [&_svg]:h-full"
+                      className="bg-card p-2.5 rounded-xl shadow-xs border border-stone/20 [&_svg]:size-36 [&_svg]:max-w-full [&_svg]:w-full [&_svg]:h-full"
                       dangerouslySetInnerHTML={{ __html: totpSetupData.svg }}
                     />
                   ) : (
-                    <div className="size-36 bg-white dark:bg-card rounded-xl flex items-center justify-center border border-stone/20">
+                    <div className="size-36 bg-card dark:bg-card rounded-xl flex items-center justify-center border border-stone/20">
                       <QrCode className="size-20 text-stone/50" />
                     </div>
                   )}
@@ -1546,12 +1546,12 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
 
                 {/* Step 2: Manual Key */}
                 {isSetupLoading ? (
-                  <div className="rounded-xl p-2 bg-white dark:bg-card border border-stone/15 dark:border-border animate-pulse space-y-1.5">
+                  <div className="rounded-xl p-2 bg-card dark:bg-card border border-stone/15 dark:border-border animate-pulse space-y-1.5">
                     <div className="h-3 w-32 bg-sand/60 rounded" />
                     <div className="h-6 w-full bg-sand/40 rounded" />
                   </div>
                 ) : totpSetupData?.secret ? (
-                  <div className="rounded-xl p-2 bg-white dark:bg-card border border-stone/15 dark:border-border space-y-1">
+                  <div className="rounded-xl p-2 bg-card dark:bg-card border border-stone/15 dark:border-border space-y-1">
                     <div className="flex items-center justify-between text-[11px]">
                       <span className="text-stone dark:text-muted-foreground font-medium">
                         Can&apos;t scan? Enter key manually:

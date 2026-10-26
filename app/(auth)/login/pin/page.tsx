@@ -235,7 +235,7 @@ export default function CashierPinPage() {
     content = <div className="h-136 w-full max-w-100 rounded-[1.75rem] bg-white/60" aria-hidden="true" />;
   } else if (showTillPicker && allDevices.length > 1) {
     content = (
-      <section className="w-full max-w-[25rem] rounded-[1.75rem] bg-white px-5 py-7 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:px-8 sm:py-9">
+      <section className="w-full max-w-[25rem] rounded-[1.75rem] bg-card px-5 py-7 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:px-8 sm:py-9">
         <div className="flex flex-col items-center gap-2 text-center">
           <span
             aria-hidden="true"
@@ -259,8 +259,8 @@ export default function CashierPinPage() {
                   chooseStaff(null);
                 }}
                 className={cn(
-                  "flex min-h-16 w-full items-center justify-start gap-3 rounded-2xl px-4 text-left border-transparent hover:border-ink hover:bg-ember-soft/60",
-                  d.business_id === activeDevice?.business_id ? "bg-ember-soft/70 border-ink" : "bg-sand",
+                  "flex min-h-16 w-full items-center justify-start gap-3 rounded-2xl px-4 text-left border-transparent hover:border-foreground/30 hover:bg-ember-soft/60",
+                  d.business_id === activeDevice?.business_id ? "bg-ember-soft/70 border-border" : "bg-sand",
                 )}
               >
                 <MonitorCheck className="size-5 shrink-0 text-ember" aria-hidden="true" />
@@ -286,7 +286,7 @@ export default function CashierPinPage() {
     );
   } else if (!target) {
     content = (
-      <section className="w-full max-w-[25rem] rounded-[1.75rem] border-[1.5px] border-ink bg-white px-5 py-7 shadow-[3px_3px_0_var(--ink)] sm:px-8 sm:py-9">
+      <section className="w-full max-w-[25rem] rounded-[1.75rem] border border-border bg-card px-5 py-7  sm:px-8 sm:py-9">
         <div className="flex flex-col items-center gap-2 text-center">
           <span
             aria-hidden="true"

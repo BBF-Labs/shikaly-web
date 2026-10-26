@@ -43,7 +43,7 @@ export default function ShopLandingPage() {
             event.preventDefault();
             if (valid) router.push(`/shop/${encodeURIComponent(normalized)}`);
           }}
-          className="flex flex-col gap-4 rounded-[1.5rem] border-[1.5px] border-ink bg-white p-6 shadow-[3px_3px_0_var(--ink)] dark:bg-card sm:p-8"
+          className="flex flex-col gap-4 rounded-[1.5rem] border border-border bg-white p-6  dark:bg-card sm:p-8"
         >
           <label htmlFor={inputId} className="text-lg font-extrabold">
             Enter the store&apos;s shop code
@@ -68,9 +68,9 @@ export default function ShopLandingPage() {
 
       <section aria-label="How it works" className="mt-6 grid gap-4 sm:grid-cols-3">
         {STEPS.map((step, index) => (
-          <div key={step.title} className="flex flex-col gap-3 rounded-[1.25rem] border-[1.5px] border-border bg-white p-5 dark:bg-card">
+          <div key={step.title} className="flex flex-col gap-3 rounded-[1.25rem] border border-border bg-white p-5 dark:bg-card">
             <span className="flex items-center gap-3">
-              <span className="grid size-11 place-items-center rounded-[12px] border-[1.5px] border-ink bg-sand shadow-[3px_3px_0_var(--ink)] dark:bg-muted">
+              <span className="grid size-11 place-items-center rounded-[12px] border border-border bg-sand  dark:bg-muted">
                 <step.icon className="size-5 text-ember" aria-hidden="true" />
               </span>
               <span className="text-sm font-bold text-stone">Step {index + 1}</span>
@@ -83,7 +83,7 @@ export default function ShopLandingPage() {
 
       <section className="grid gap-4 sm:grid-cols-2">
         {FEATURES.map((feature) => (
-          <div key={feature.title} className="flex items-start gap-4 rounded-[1.25rem] border-[1.5px] border-dashed border-border p-5">
+          <div key={feature.title} className="flex items-start gap-4 rounded-[1.25rem] border border-dashed border-border p-5">
             <feature.icon className="mt-0.5 size-6 shrink-0 text-ember" aria-hidden="true" />
             <div>
               <h2 className="font-extrabold">{feature.title}</h2>

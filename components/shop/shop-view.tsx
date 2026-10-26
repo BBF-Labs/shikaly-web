@@ -58,7 +58,7 @@ function Stepper({ quantity, onChange, disabled = false }: { quantity: number; o
     );
   }
   return (
-    <div className="flex h-10 items-center justify-between rounded-full border-[1.5px] border-ink bg-white px-1 dark:bg-card">
+    <div className="flex h-10 items-center justify-between rounded-full border border-border bg-card px-1 dark:bg-card">
       <button type="button" aria-label="Remove one" onClick={() => onChange(-1)} className="grid size-8 place-items-center rounded-full hover:bg-sand">
         <Minus className="size-4" aria-hidden="true" />
       </button>
@@ -98,13 +98,13 @@ export function ShopView(props: ShopViewProps) {
   return (
     <div className="min-h-dvh pb-28">
       {banner && (
-        <p role="status" className="fixed left-1/2 top-4 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-[12px] border-[1.5px] border-ink bg-white px-4 py-3 text-center text-sm font-semibold shadow-[3px_3px_0_var(--ink)] dark:bg-card">
+        <p role="status" className="fixed left-1/2 top-4 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-[12px] border border-border bg-card px-4 py-3 text-center text-sm font-semibold  dark:bg-card">
           {banner}
         </p>
       )}
       <header className="sticky top-0 z-30 border-b border-[#E5DFD3]/70 bg-[#FAF7F2]/90 backdrop-blur-xl dark:border-border dark:bg-background/90">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-6 py-3 lg:px-12">
-          <span className="grid size-10 shrink-0 place-items-center rounded-[12px] border-[1.5px] border-ink bg-white shadow-[3px_3px_0_var(--ink)] dark:bg-card">
+          <span className="grid size-10 shrink-0 place-items-center rounded-[12px] border border-border bg-card  dark:bg-card">
             <Store className="size-5 text-ember" aria-hidden="true" />
           </span>
           <h1 className="min-w-0 flex-1 truncate text-lg font-extrabold">{shop.store_name}</h1>
@@ -115,7 +115,7 @@ export function ShopView(props: ShopViewProps) {
         {notice && (
           <p role="status" className="flex items-center justify-between gap-3 rounded-[12px] bg-sand px-4 py-3 text-sm font-semibold">
             <span>{notice}</span>
-            <button type="button" aria-label="Dismiss" onClick={props.onDismissNotice} className="grid size-7 place-items-center rounded-full hover:bg-white">
+            <button type="button" aria-label="Dismiss" onClick={props.onDismissNotice} className="grid size-7 place-items-center rounded-full hover:bg-card">
               <X className="size-4" aria-hidden="true" />
             </button>
           </p>
@@ -135,7 +135,7 @@ export function ShopView(props: ShopViewProps) {
                 onClick={() => props.onCategory(item.id)}
                 className={cn(
                   "shrink-0 rounded-full px-4 py-2 text-sm font-bold ring-1 transition-colors",
-                  category === item.id ? "bg-ember text-white ring-ember" : "bg-white text-charcoal ring-[#E5DFD3] hover:bg-sand dark:bg-card dark:text-foreground dark:ring-border",
+                  category === item.id ? "bg-ember text-white ring-ember" : "bg-card text-charcoal ring-[#E5DFD3] hover:bg-sand dark:bg-card dark:text-foreground dark:ring-border",
                 )}
               >
                 {item.name}
@@ -164,7 +164,7 @@ export function ShopView(props: ShopViewProps) {
                         onClick={() => props.onChange(product, 1)}
                         aria-label={`${product.name}, ${money(product.price_minor)}${product.in_stock ? "" : ", out of stock"}`}
                         className={cn(
-                          "flex h-full min-h-28 w-full flex-col justify-between rounded-[14px] border border-bg-3 bg-white p-3.5 text-left transition-all hover:-translate-x-px hover:-translate-y-px hover:border-green hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:scale-[0.98] active:shadow-none dark:bg-card",
+                          "flex h-full min-h-28 w-full flex-col justify-between rounded-[14px] border border-bg-3 bg-card p-3.5 text-left transition-all   hover:border-green    active:scale-[0.98] active:shadow-none dark:bg-card",
                           qty > 0 && "border-forest bg-mint/5 ring-2 ring-forest/30",
                           !product.in_stock && "pointer-events-none cursor-not-allowed bg-sand/30 opacity-50",
                         )}
@@ -184,7 +184,7 @@ export function ShopView(props: ShopViewProps) {
                           type="button"
                           aria-label={`Remove one ${product.name}`}
                           onClick={() => props.onChange(product, -1)}
-                          className="absolute -right-2 -top-2 grid size-8 place-items-center rounded-full border-[1.5px] border-ink bg-white shadow-[2px_2px_0_var(--ink)] active:scale-95"
+                          className="absolute -right-2 -top-2 grid size-8 place-items-center rounded-full border border-border bg-card  active:scale-95"
                         >
                           <Minus className="size-4" aria-hidden="true" />
                         </button>
@@ -206,7 +206,7 @@ export function ShopView(props: ShopViewProps) {
 
       {itemCount > 0 && !cartOpen && (
         <div className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <Button type="button" variant="accent" onClick={() => setCartOpen(true)} className="mx-auto flex h-14 w-full max-w-xl items-center justify-between rounded-full px-6 text-base shadow-[3px_3px_0_var(--ink)]">
+          <Button type="button" variant="accent" onClick={() => setCartOpen(true)} className="mx-auto flex h-14 w-full max-w-xl items-center justify-between rounded-full px-6 text-base ">
             <span className="flex items-center gap-2">
               <ShoppingBag className="size-5" aria-hidden="true" />
               {withCashier ? "With the cashier" : "View cart"} · {itemCount}
@@ -227,7 +227,7 @@ export function ShopView(props: ShopViewProps) {
             </div>
             <ul className="flex flex-col gap-2">
               {lines.map((line) => (
-                <li key={line.product.id} className="flex items-center gap-3 rounded-[12px] border-[1.5px] border-border bg-white p-3 dark:bg-card">
+                <li key={line.product.id} className="flex items-center gap-3 rounded-[12px] border border-border bg-card p-3 dark:bg-card">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold">{line.product.name}</p>
                     <p className="text-xs text-stone tabular-nums">{money(line.product.price_minor)} each</p>

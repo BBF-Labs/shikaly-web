@@ -168,7 +168,7 @@ export function SellCatalogue({
               variant="outline"
               size="sm"
               onClick={onRetry}
-              className="min-h-9 bg-white"
+              className="min-h-9 bg-card"
             >
               Retry
             </Button>
@@ -249,11 +249,11 @@ function ProductTile({
       onClick={onAdd}
       aria-label={`${product.name}, ${formatPrice(product.price_minor)}${expired ? ", expired batch" : ""}${outOfStock ? ", out of stock" : isMaxInCart ? ", maximum in cart" : ""}`}
       className={cn(
-        "prod relative flex flex-col justify-between items-stretch w-full h-full min-h-28 rounded-[14px] bg-white border border-bg-3 p-3.5 text-left whitespace-normal font-normal transition-all hover:border-green hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none active:scale-[0.98]",
+        "prod relative flex flex-col justify-between items-stretch w-full h-full min-h-28 rounded-[14px] bg-card border border-bg-3 p-3.5 text-left whitespace-normal font-normal transition-all hover:border-green      active:shadow-none active:scale-[0.98]",
         inCartQty > 0 && "ring-2 ring-forest/30 border-forest bg-mint/5",
         expired && "border-danger/40",
         (outOfStock || isMaxInCart) &&
-          "opacity-50 cursor-not-allowed bg-sand/30 hover:translate-x-0 hover:translate-y-0 hover:shadow-none hover:border-bg-3 pointer-events-none",
+          "opacity-50 cursor-not-allowed bg-sand/30   hover:shadow-none hover:border-bg-3 pointer-events-none",
       )}
     >
       <div className="flex items-center justify-between text-xs text-muted font-medium truncate gap-1">

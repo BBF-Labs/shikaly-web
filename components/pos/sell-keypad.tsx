@@ -36,8 +36,8 @@ export function SellKeypad({ onKey, variant = "amount", disabled, label, classNa
           className={cn(
             "h-13 sm:h-14 rounded-[12px] font-display text-xl sm:text-2xl font-extrabold",
             key === "backspace" || key === "clear"
-              ? "bg-sand text-base font-semibold text-stone hover:text-charcoal border-transparent hover:border-ink"
-              : "bg-white text-charcoal",
+              ? "bg-sand text-base font-semibold text-stone hover:text-charcoal border-transparent hover:border-foreground/30"
+              : "bg-card text-charcoal",
           )}
         >
           {key === "backspace" ? <Delete className="size-6" aria-hidden="true" /> : key === "clear" ? "Clear" : key}

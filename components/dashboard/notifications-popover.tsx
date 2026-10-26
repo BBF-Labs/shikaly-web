@@ -76,7 +76,7 @@ export function NotificationsPopover({
       <PopoverTrigger
         aria-label="Notifications"
         className={cn(
-          "icon-btn relative inline-grid size-9 place-items-center rounded-[10px] border border-transparent text-[#3f4a45] transition-colors hover:border-[#e6e2db] hover:bg-[#f1eee8] focus-visible:ring-4 focus-visible:ring-[#f15a24]/30 cursor-pointer outline-none",
+          "icon-btn relative inline-grid size-9 place-items-center rounded-[10px] border border-transparent text-ink-2 transition-colors hover:border-border hover:bg-bg-2 focus-visible:ring-4 focus-visible:ring-[#f15a24]/30 cursor-pointer outline-none",
           className,
         )}
         title="Notifications"
@@ -84,7 +84,7 @@ export function NotificationsPopover({
         <Bell className="size-4.5" aria-hidden="true" />
         {unreadCount > 0 && (
           <span
-            className="bell-dot absolute top-2 right-2 size-2 rounded-full bg-[#f15a24] ring-1.5 ring-[#faf7f2]"
+            className="bell-dot absolute top-2 right-2 size-2 rounded-full bg-accent ring-1.5 ring-[#faf7f2]"
             aria-hidden="true"
           />
         )}
@@ -93,14 +93,14 @@ export function NotificationsPopover({
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="menu w-[min(320px,calc(100vw-1.5rem))] sm:w-[360px] rounded-[16px] border-[1.5px] border-[#10251b] bg-white p-0 font-body text-[#10251b] shadow-[4px_4px_0_#10251b] outline-none duration-150"
+        className="menu w-[min(320px,calc(100vw-1.5rem))] sm:w-[360px] rounded-[16px] border border-border bg-card p-0 font-body text-ink  outline-none duration-150"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#e6e2db] px-4 py-3">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-sm text-[#10251b]">Notifications</span>
+            <span className="font-bold text-sm text-ink">Notifications</span>
             {unreadCount > 0 && (
-              <span className="rounded-full bg-[#fff1eb] px-2 py-0.5 text-[0.6875rem] font-bold text-[#f15a24]">
+              <span className="rounded-full bg-[#fff1eb] px-2 py-0.5 text-[0.6875rem] font-bold text-accent">
                 {unreadCount} new
               </span>
             )}
@@ -110,7 +110,7 @@ export function NotificationsPopover({
             <button
               type="button"
               onClick={handleMarkAllRead}
-              className="pressable rounded text-xs font-bold text-[#f15a24] hover:underline"
+              className="pressable rounded text-xs font-bold text-accent hover:underline"
             >
               Mark all read
             </button>
@@ -120,7 +120,7 @@ export function NotificationsPopover({
         {/* Notification items list */}
         <div className="max-h-[22rem] divide-y divide-[#f1eee8] overflow-y-auto">
           {items.length === 0 ? (
-            <div className="p-6 text-center text-xs text-[#8c9490]">
+            <div className="p-6 text-center text-xs text-ink-3">
               No new notifications at this time.
             </div>
           ) : (
@@ -132,7 +132,7 @@ export function NotificationsPopover({
                   onClick={() => handleItemClick(item)}
                   className={cn(
                     "group flex flex-col gap-1.5 p-3.5 transition-colors cursor-pointer",
-                    item.read ? "bg-white hover:bg-[#faf7f2]" : "bg-[#faf7f2]/60 hover:bg-[#faf7f2]",
+                    item.read ? "bg-card hover:bg-bg" : "bg-bg/60 hover:bg-bg",
                     isCashMoMo && "bg-[#f0faf4]/40 hover:bg-[#f0faf4]",
                   )}
                 >
@@ -142,33 +142,33 @@ export function NotificationsPopover({
                       {isCashMoMo ? (
                         <span className="size-2 shrink-0 rounded-full bg-[#1d7a4c]" aria-hidden="true" />
                       ) : item.badgeTone === "warn" ? (
-                        <span className="size-2 shrink-0 rounded-full bg-[#f15a24]" aria-hidden="true" />
+                        <span className="size-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
                       ) : (
                         <span className="size-2 shrink-0 rounded-full bg-[#6b7570]" aria-hidden="true" />
                       )}
 
-                      <span className="truncate text-xs font-bold text-[#10251b]">
+                      <span className="truncate text-xs font-bold text-ink">
                         {item.title}
                       </span>
 
                       <span
                         className={cn(
                           "chip inline-flex shrink-0 items-center rounded-full px-1.5 py-0.2 text-[0.625rem] font-bold",
-                          item.badgeTone === "ok" && "bg-[#d9f2e3] text-[#1d7a4c]",
-                          item.badgeTone === "warn" && "bg-[#fff1eb] text-[#f15a24]",
-                          item.badgeTone === "neutral" && "bg-[#f1eee8] text-[#3f4a45]",
+                          item.badgeTone === "ok" && "bg-mint text-ok",
+                          item.badgeTone === "warn" && "bg-[#fff1eb] text-accent",
+                          item.badgeTone === "neutral" && "bg-bg-2 text-ink-2",
                         )}
                       >
                         {item.badge}
                       </span>
                     </div>
 
-                    <span className="shrink-0 text-[0.6875rem] text-[#8c9490]">
+                    <span className="shrink-0 text-[0.6875rem] text-ink-3">
                       {item.timestamp}
                     </span>
                   </div>
 
-                  <p className="text-[0.78rem] leading-relaxed text-[#59635e]">
+                  <p className="text-[0.78rem] leading-relaxed text-ink-2">
                     {item.description}
                   </p>
 
@@ -177,10 +177,10 @@ export function NotificationsPopover({
                       <Link
                         href={item.actionHref}
                         onClick={() => setOpen(false)}
-                        className="inline-flex items-center gap-1 text-[0.72rem] font-bold text-[#10251b] hover:text-[#f15a24]"
+                        className="inline-flex items-center gap-1 text-[0.72rem] font-bold text-ink hover:text-accent"
                       >
                         <span>{item.actionLabel}</span>
-                        <ChevronRight className="size-3 transition-transform group-hover:translate-x-0.5" />
+                        <ChevronRight className="size-3 transition-transform group-.5" />
                       </Link>
                     </div>
                   )}
@@ -191,8 +191,8 @@ export function NotificationsPopover({
         </div>
 
         {/* Footer note */}
-        <div className="flex items-center gap-1.5 border-t border-[#e6e2db] bg-[#faf7f2] px-4 py-2.5 text-[0.7rem] text-[#6b7570] rounded-b-[16px]">
-          <CheckCircle2 className="size-3.5 shrink-0 text-[#1d7a4c]" />
+        <div className="flex items-center gap-1.5 border-t border-border bg-bg px-4 py-2.5 text-[0.7rem] text-ink-3 rounded-b-[16px]">
+          <CheckCircle2 className="size-3.5 shrink-0 text-ok" />
           <span className="truncate">Card payouts switch on once verified</span>
         </div>
       </PopoverContent>

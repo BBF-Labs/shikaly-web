@@ -54,7 +54,7 @@ function SheetPage({
   );
   return (
     <div
-      className={cn(PAGE_CLASS, "grid bg-white")}
+      className={cn(PAGE_CLASS, "grid bg-card")}
       style={{
         width: `${layout.pageWidthMm}mm`,
         height: `${layout.pageHeightMm}mm`,
@@ -197,7 +197,7 @@ export function LabelSheet({
               </div>
             )}
 
-            <div className="mx-auto w-full max-w-full overflow-x-auto rounded-[14px] border-[1.5px] border-border bg-white p-3.5 shadow-sm dark:border-border dark:bg-card sm:p-4">
+            <div className="mx-auto w-full max-w-full overflow-x-auto rounded-[14px] border border-border bg-card p-3.5 shadow-sm dark:border-border dark:bg-card sm:p-4">
               <div
                 className="mx-auto grid w-fit gap-0"
                 style={{

@@ -90,7 +90,7 @@ export function LoginForm({
             autoComplete="username"
             placeholder="you@yourbusiness.com"
             aria-invalid={!!errors.identifier}
-            className="h-12 bg-white text-base"
+            className="h-12 bg-card text-base"
             {...register("identifier")}
           />
         </FormField>
@@ -106,7 +106,7 @@ export function LoginForm({
             autoComplete="current-password"
             placeholder="Your password"
             aria-invalid={!!errors.password}
-            className="h-12 bg-white text-base"
+            className="h-12 bg-card text-base"
             {...register("password")}
           />
         </FormField>

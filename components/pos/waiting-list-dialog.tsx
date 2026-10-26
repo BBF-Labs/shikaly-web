@@ -63,11 +63,11 @@ export function WaitingListDialog({ open, entries, busyKey, shopUrl, onAct, onDi
     >
       <div className="flex flex-col gap-5">
         {entries.length === 0 ? (
-          <p className="rounded-[12px] border-[1.5px] border-dashed border-border p-6 text-center text-sm text-stone">Nobody is waiting right now. New carts show up here by themselves.</p>
+          <p className="rounded-[12px] border border-dashed border-border p-6 text-center text-sm text-stone">Nobody is waiting right now. New carts show up here by themselves.</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {entries.map((entry) => (
-              <li key={entry.key} className="flex flex-col gap-3 rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+              <li key={entry.key} className="flex flex-col gap-3 rounded-[12px] border border-border bg-card p-4 dark:bg-card">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="flex items-center gap-2 font-display text-lg font-extrabold">

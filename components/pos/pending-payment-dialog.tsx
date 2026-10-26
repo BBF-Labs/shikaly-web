@@ -37,7 +37,7 @@ const FAILED_FALLBACK = "The payment didn't go through. The cart is untouched, s
 function LegRow({ leg, label, amount }: { leg: IPosPayment; label: string; amount: string }) {
   const settled = leg.status !== "pending";
   return (
-    <li className="flex items-center justify-between gap-3 rounded-[10px] border-[1.5px] border-border bg-white px-3 py-2 text-sm dark:bg-card">
+    <li className="flex items-center justify-between gap-3 rounded-[10px] border border-border bg-card px-3 py-2 text-sm dark:bg-card">
       <span className="flex items-center gap-2 font-semibold text-charcoal dark:text-foreground">
         {leg.method === "cash" ? (
           <Wallet className="size-4 text-forest" aria-hidden="true" />
@@ -98,7 +98,7 @@ function PendingBody({
 
   return (
     <div className="flex flex-col gap-4" aria-live="polite">
-      <div className="rounded-[12px] border-[1.5px] border-ink bg-charcoal px-5 py-4 text-white shadow-[3px_3px_0_var(--ink)]">
+      <div className="rounded-[12px] border border-border bg-charcoal px-5 py-4 text-white ">
         <p className="text-sm text-white/70">{recorded.length > 0 ? "Still to collect" : "Amount due"}</p>
         <p className="block min-w-0 max-w-full truncate font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">
           {format(payment.amount_minor)}
@@ -119,7 +119,7 @@ function PendingBody({
         </ul>
       )}
 
-      <div className="flex items-start gap-3 rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+      <div className="flex items-start gap-3 rounded-[12px] border border-border bg-card p-4 dark:bg-card">
         {expired ? (
           <Clock className="mt-0.5 size-5 shrink-0 text-amber-600" aria-hidden="true" />
         ) : (
@@ -144,7 +144,7 @@ function PendingBody({
           <span
             role="timer"
             aria-label="Time left to pay"
-            className="shrink-0 rounded-md border-[1.5px] border-ink bg-sand px-2 py-1 font-mono text-sm font-bold tabular-nums text-charcoal"
+            className="shrink-0 rounded-md border border-border bg-sand px-2 py-1 font-mono text-sm font-bold tabular-nums text-charcoal"
           >
             {formatCountdown(secondsLeft)}
           </span>

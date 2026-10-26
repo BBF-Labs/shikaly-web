@@ -58,7 +58,7 @@ export function PendingSalesPanel({ entries, online, syncing, onSyncNow, onRetry
       </header>
 
       {entries.length === 0 ? (
-        <div className="rounded-[16px] border-[1.5px] border-border bg-white p-8 text-center text-sm text-stone shadow-[3px_3px_0_var(--ink)]">
+        <div className="rounded-[16px] border border-border bg-card p-8 text-center text-sm text-stone ">
           Nothing is waiting. Every sale on this till has reached the server.
         </div>
       ) : (
@@ -71,7 +71,7 @@ export function PendingSalesPanel({ entries, online, syncing, onSyncNow, onRetry
               <li
                 key={entry.operationId}
                 className={cn(
-                  "flex flex-col gap-3 rounded-[16px] border-[1.5px] border-border bg-white p-4 shadow-[3px_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5",
+                  "flex flex-col gap-3 rounded-[16px] border border-border bg-card p-4  transition-transform .5",
                   entry.status === "failed" && "border-alert-ink",
                 )}
               >

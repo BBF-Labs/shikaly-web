@@ -31,7 +31,7 @@ export function CartMobileBar({ totals, open, onOpenChange, onPay, children }: C
             variant="outline"
             onClick={() => onOpenChange(true)}
             aria-label={`View sale: ${totals.itemCount} items, ${formatPrice(totals.totalMinor)}`}
-            className="flex h-14 min-w-0 flex-1 items-center justify-between gap-2 rounded-[14px] bg-white px-4 text-left font-normal"
+            className="flex h-14 min-w-0 flex-1 items-center justify-between gap-2 rounded-[14px] bg-card px-4 text-left font-normal"
           >
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="text-xs text-stone">
@@ -68,7 +68,7 @@ export function CartMobileBar({ totals, open, onOpenChange, onPay, children }: C
                   variant="ghost"
                   size="icon"
                   aria-label="Close sale"
-                  className="size-11 rounded-[10px] text-stone hover:bg-white"
+                  className="size-11 rounded-[10px] text-stone hover:bg-card"
                 />
               }
             >

@@ -11,7 +11,7 @@ import { useShopScreen } from "@/hooks/use-shop-screen";
 function Waiting({ title, message }: { title: string; message: string }) {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-4 p-8 text-center">
-      <span className="grid size-20 place-items-center rounded-full border-[1.5px] border-ink bg-white shadow-[3px_3px_0_var(--ink)]">
+      <span className="grid size-20 place-items-center rounded-full border border-border bg-white ">
         <Monitor className="size-10 text-ember" aria-hidden="true" />
       </span>
       <h1 className="text-3xl font-extrabold">{title}</h1>

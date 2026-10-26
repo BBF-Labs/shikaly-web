@@ -22,9 +22,9 @@ function AddonCard({ addon, canManage, pending, onBuy }: { addon: ISubscriptionA
   const until = addon.active_until ? new Date(addon.active_until).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : null;
 
   return (
-    <div className="flex w-[17rem] shrink-0 snap-start flex-col gap-4 rounded-[14px] border-[1.5px] border-border bg-white p-5 sm:w-80 dark:bg-card">
+    <div className="flex w-[17rem] shrink-0 snap-start flex-col gap-4 rounded-[14px] border border-border bg-card p-5 sm:w-80 dark:bg-card">
       <div className="flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-[12px] border-[1.5px] border-ink bg-sand shadow-[3px_3px_0_var(--ink)] dark:bg-muted">
+        <span className="grid size-11 shrink-0 place-items-center rounded-[12px] border border-border bg-sand  dark:bg-muted">
           <Icon className="size-5 text-ember" aria-hidden="true" />
         </span>
         <div className="min-w-0">
@@ -46,12 +46,12 @@ function AddonCard({ addon, canManage, pending, onBuy }: { addon: ISubscriptionA
         <p className="mt-auto rounded-[10px] bg-sand px-3 py-2 text-center text-xs font-bold text-stone dark:bg-muted">Coming soon</p>
       ) : canManage ? (
         <div className="mt-auto flex flex-col gap-3">
-          <div className="flex w-full items-center justify-between gap-2 rounded-[12px] border-[1.5px] border-border p-1.5">
-            <button type="button" aria-label="One fewer" disabled={quantity <= 1} onClick={() => setQuantity((value) => value - 1)} className="grid size-10 place-items-center rounded-[10px] border-[1.5px] border-border bg-white transition-all hover:-translate-y-0.5 hover:shadow-[2px_2px_0_var(--ink)] active:translate-y-0 active:shadow-none disabled:pointer-events-none disabled:opacity-40 dark:bg-card">
+          <div className="flex w-full items-center justify-between gap-2 rounded-[12px] border border-border p-1.5">
+            <button type="button" aria-label="One fewer" disabled={quantity <= 1} onClick={() => setQuantity((value) => value - 1)} className="grid size-10 place-items-center rounded-[10px] border border-border bg-card transition-all .5   active:shadow-none disabled:pointer-events-none disabled:opacity-40 dark:bg-card">
               <Minus className="size-4" aria-hidden="true" />
             </button>
             <span className="flex-1 text-center font-display text-xl font-extrabold tabular-nums" aria-live="polite">{quantity}</span>
-            <button type="button" aria-label="One more" disabled={quantity >= 10} onClick={() => setQuantity((value) => value + 1)} className="grid size-10 place-items-center rounded-[10px] border-[1.5px] border-border bg-white transition-all hover:-translate-y-0.5 hover:shadow-[2px_2px_0_var(--ink)] active:translate-y-0 active:shadow-none disabled:pointer-events-none disabled:opacity-40 dark:bg-card">
+            <button type="button" aria-label="One more" disabled={quantity >= 10} onClick={() => setQuantity((value) => value + 1)} className="grid size-10 place-items-center rounded-[10px] border border-border bg-card transition-all .5   active:shadow-none disabled:pointer-events-none disabled:opacity-40 dark:bg-card">
               <Plus className="size-4" aria-hidden="true" />
             </button>
           </div>

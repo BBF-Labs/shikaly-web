@@ -98,7 +98,7 @@ export function DocumentUpload({ id, label, hint, document, onUpload, error, dis
           "pressable flex min-h-[4.5rem] cursor-pointer items-center gap-3 rounded-2xl px-3.5 py-3 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ember peer-disabled:cursor-not-allowed",
           current
             ? "bg-mint/45 ring-1 ring-mint-ink/15"
-            : "border-2 border-dashed bg-white/70 hover:bg-white",
+            : "border-2 border-dashed bg-white/70 hover:bg-card",
           !current && (shownError ? "border-alert-ink/50" : "border-charcoal/15"),
           dragging && "border-ember bg-ember-soft",
         )}
@@ -107,7 +107,7 @@ export function DocumentUpload({ id, label, hint, document, onUpload, error, dis
           aria-hidden="true"
           className={cn(
             "flex size-10 shrink-0 items-center justify-center rounded-xl",
-            current ? "bg-white text-mint-ink" : "bg-sand text-charcoal",
+            current ? "bg-card text-mint-ink" : "bg-sand text-charcoal",
           )}
         >
           {pending ? (
@@ -136,7 +136,7 @@ export function DocumentUpload({ id, label, hint, document, onUpload, error, dis
           )}
         </span>
         {current && !pending && (
-          <span className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-semibold text-ember">Replace</span>
+          <span className="shrink-0 rounded-full bg-card px-3 py-1 text-xs font-semibold text-ember">Replace</span>
         )}
       </label>
       {current && (

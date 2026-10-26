@@ -63,7 +63,7 @@ export function StepUpDialog({ open, reason, onCancel, onConfirm, pending, error
         if (!next && !pending) onCancel();
       }}
     >
-      <DialogContent className="max-w-md gap-0 rounded-[1.75rem] border-none bg-white p-6 font-body text-charcoal shadow-[0_24px_60px_rgb(29_30_27/0.18)] sm:p-7">
+      <DialogContent className="max-w-md gap-0 rounded-[1.75rem] border-none bg-card p-6 font-body text-charcoal shadow-[0_24px_60px_rgb(29_30_27/0.18)] sm:p-7">
         <span
           aria-hidden="true"
           className="flex size-12 items-center justify-center rounded-full bg-ember-soft text-ember"
@@ -97,7 +97,7 @@ export function StepUpDialog({ open, reason, onCancel, onConfirm, pending, error
                   className={cn(
                     "pressable h-9 flex-1 rounded-full text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ember",
                     factor === tab.value
-                      ? "bg-white text-charcoal shadow-[0_1px_2px_rgb(29_30_27/0.08)]"
+                      ? "bg-card text-charcoal shadow-[0_1px_2px_rgb(29_30_27/0.08)]"
                       : "text-stone hover:text-charcoal",
                   )}
                 >

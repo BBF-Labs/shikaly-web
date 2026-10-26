@@ -14,7 +14,7 @@ export function SettlementAccountSummary({ account, className }: SettlementAccou
   const { providerName } = useSettlementProviders();
   const Icon = account.method === "bank" ? Landmark : Smartphone;
   return (
-    <div className={cn("flex items-center gap-3.5 rounded-2xl bg-white px-4 py-3.5 ring-1 ring-charcoal/5", className)}>
+    <div className={cn("flex items-center gap-3.5 rounded-2xl bg-card px-4 py-3.5 ring-1 ring-charcoal/5", className)}>
       <span
         aria-hidden="true"
         className="flex size-11 shrink-0 items-center justify-center rounded-full bg-sand text-charcoal"

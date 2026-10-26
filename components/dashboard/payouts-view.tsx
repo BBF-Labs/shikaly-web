@@ -233,19 +233,19 @@ export function PayoutsView({
         <Card variant="balance" className="p-7 md:p-8 flex flex-col justify-between min-h-75">
           {/* Two concentric curves at the top-right: one orange, one white */}
           <span
-            className="pointer-events-none absolute rounded-full border-[1.5px] border-white/70"
+            className="pointer-events-none absolute rounded-full border border-white/70"
             style={{ width: 236, height: 236, right: -60, top: -75 }}
             aria-hidden="true"
           />
           <span
-            className="pointer-events-none absolute rounded-full border-2 border-[#f15a24]"
+            className="pointer-events-none absolute rounded-full border-2 border-accent"
             style={{ width: 228, height: 228, right: -56, top: -71 }}
             aria-hidden="true"
           />
           <div className="relative z-10">
             <div className="flex justify-between items-start">
               <span className="text-sm font-medium text-emerald-100/75">Ready to withdraw</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#191A19] shadow-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-bold text-ink shadow-sm">
                 Verified
               </span>
             </div>
@@ -274,7 +274,7 @@ export function PayoutsView({
               size="sm"
               onClick={handleWithdraw}
               disabled={readyToWithdrawMinor === 0}
-              className="bg-[#f15a24] hover:bg-[#d84814] text-white border-0 disabled:opacity-50"
+              className="bg-accent hover:bg-[#d84814] text-white border-0 disabled:opacity-50"
             >
               Withdraw now
             </Button>

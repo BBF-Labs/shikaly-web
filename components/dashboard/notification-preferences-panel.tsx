@@ -115,7 +115,7 @@ export function NotificationPreferencesPanel({ push, rows, smsUsage, onSave }: N
 
       <div className="flex flex-col gap-4">
         {smsUsage && (
-          <Card className="flex flex-col gap-2.5 border-[1.5px] border-border p-4 shadow-[3px_3px_0_var(--ink)]">
+          <Card className="flex flex-col gap-2.5 border border-border p-4 ">
             <div className="flex items-center justify-between gap-3">
               <span className="flex items-center gap-2 text-sm font-semibold text-charcoal dark:text-foreground">
                 <MessageSquare className="size-4 text-forest" aria-hidden="true" />
@@ -142,7 +142,7 @@ export function NotificationPreferencesPanel({ push, rows, smsUsage, onSave }: N
           </Card>
         )}
 
-        <div className="overflow-hidden rounded-[12px] border-[1.5px] border-border bg-white shadow-xs dark:border-border dark:bg-card">
+        <div className="overflow-hidden rounded-[12px] border border-border bg-card shadow-xs dark:border-border dark:bg-card">
           {draft.length === 0 ? (
             <p className="px-5 py-8 text-center text-xs text-stone dark:text-muted-foreground">
               No notification types to configure yet.

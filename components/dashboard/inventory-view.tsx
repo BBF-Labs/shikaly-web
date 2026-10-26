@@ -832,7 +832,7 @@ export function InventoryView({
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Segmented view switcher with input-style border radius */}
-          <div className="flex items-center gap-1 rounded-[12px] border-[1.5px] border-border bg-white p-1 dark:border-border dark:bg-card">
+          <div className="flex items-center gap-1 rounded-[12px] border border-border bg-card p-1 dark:border-border dark:bg-card">
             <Button
               type="button"
               variant={activeTab === "items" ? "forest" : "ghost"}
@@ -973,7 +973,7 @@ export function InventoryView({
                     if (val) setCountReason(val as TStockAdjustmentReason);
                   }}
                 >
-                  <SelectTrigger id="count-reason" size="sm" className="mt-1 bg-white dark:bg-card">
+                  <SelectTrigger id="count-reason" size="sm" className="mt-1 bg-card dark:bg-card">
                     <SelectValue placeholder="Select reason" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1001,13 +1001,13 @@ export function InventoryView({
                       ? "Explanation note is required for this reason"
                       : "e.g. Q4 warehouse physical inventory audit"
                   }
-                  className="mt-1 bg-white dark:bg-card"
+                  className="mt-1 bg-card dark:bg-card"
                 />
               </div>
             </div>
           )}
 
-          <div className="overflow-x-auto rounded-[1.25rem] border border-stone/20 bg-white dark:border-border dark:bg-card">
+          <div className="overflow-x-auto rounded-[1.25rem] border border-stone/20 bg-card dark:border-border dark:bg-card">
             <Table>
               <TableHeader className="bg-stone-50/50 dark:bg-muted/30">
                 <TableRow>

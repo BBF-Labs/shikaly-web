@@ -49,7 +49,7 @@ export function UserMenu({
           "pressable inline-flex shrink-0 items-center justify-center rounded-full transition-transform hover:scale-105 focus-visible:ring-4 focus-visible:ring-ember/30",
           compact
             ? "size-9 p-0"
-            : "h-11 gap-2.5 p-1 pr-3 font-body text-charcoal hover:bg-white data-popup-open:bg-white",
+            : "h-11 gap-2.5 p-1 pr-3 font-body text-charcoal hover:bg-card data-popup-open:bg-card",
           className,
         )}
       >
@@ -75,7 +75,7 @@ export function UserMenu({
         sideOffset={8}
         className={cn(
           MENU_STYLES.CONTENT,
-          "w-60 border-[1.5px] border-[#10251b] shadow-[4px_4px_0_#10251b]",
+          "w-60 border border-border ",
         )}
       >
         <div className="flex items-center gap-3 px-3 pt-2.5 pb-3">

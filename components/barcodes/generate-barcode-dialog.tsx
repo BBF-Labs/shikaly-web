@@ -82,9 +82,9 @@ export function GenerateBarcodeDialog({
       </fieldset>
 
       {first && (
-        <div className="mt-4 rounded-[12px] border-[1.5px] border-border bg-stone-50 p-4 dark:border-border dark:bg-muted/30">
+        <div className="mt-4 rounded-[12px] border border-border bg-stone-50 p-4 dark:border-border dark:bg-muted/30">
           <p className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">Preview</p>
-          <div className="mx-auto mt-2 max-w-60 rounded-[8px] border border-border bg-white p-2">
+          <div className="mx-auto mt-2 max-w-60 rounded-[8px] border border-border bg-card p-2">
             <BarcodeSvg value={first} symbology={symbology} barHeight={34} />
           </div>
           <ul className="mt-3 flex flex-col gap-1.5 text-sm" aria-label="Codes to be saved">
