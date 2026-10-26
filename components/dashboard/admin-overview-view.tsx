@@ -1,21 +1,10 @@
 "use client";
 
-import {
-  Activity,
-  Building2,
-  CreditCard,
-  Layers,
-  LifeBuoy,
-  RefreshCw,
-  Shield,
-  ShieldCheck,
-  Terminal,
-} from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import React, { useMemo, useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { KpiCard } from "@/components/ui/kpi-card";
+import { StatTile } from "@/components/charts";
+import { Button } from "@/components/ui/button";
 import type {
   IAdminCreatePlanRequest,
   IAdminQueueHealth,
@@ -27,9 +16,9 @@ import type {
   ICurrency,
   ISubscriptionPlan,
 } from "@/interface";
-import { ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 
+import { PillTabs } from "./pill-tabs";
 import { AdminPlansCard } from "./admin-plans-card";
 import { AdminQueueHealthCard } from "./admin-queue-health-card";
 import { AdminSupportGrantsCard } from "./admin-support-grants-card";
@@ -101,182 +90,46 @@ export function AdminOverviewView({
 
   const isSystemHealthy = queuesHealth?.status === "healthy";
 
+  const busy = isLoadingTenants || isLoadingQueues || isLoadingGrants;
+
   return (
-    <div className="space-y-7 pb-10">
-      {/* Header Bar */}
-      <div className="flex flex-col gap-4 border-b border-border/60 pb-6 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-xs font-semibold text-(--lp-muted)">
-              System & Tenant Operations
-            </span>
-            <Badge variant="outline" className="gap-1 font-mono text-[10px] text-primary">
-              <Terminal className="size-2.5" aria-hidden="true" />
-              Platform Admin
-            </Badge>
-          </div>
-          <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
-            Platform Administration
-          </h1>
-          <p className="text-sm text-(--lp-muted)">
-            Supervise multi-tenant directory, monitor background worker queues, and manage timed support sessions.
-          </p>
+    <div className="flex flex-col gap-4 pb-10">
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.035em]">Platform administration</h1>
+          <p className="max-w-2xl text-[0.9375rem] text-(--lp-muted)">Every business on Shikaly, the plans they pay for, the health of the background workers and timed support access.</p>
         </div>
-
-        {/* Global Toolbar */}
-        <div className="flex flex-wrap items-center gap-2">
-          <ButtonLink
-            href={ROUTES.ROLES}
-            variant="outline"
-            size="sm"
-          >
-            <Shield className="size-3.5 text-(--lp-muted)" aria-hidden="true" />
-            <span>Roles</span>
-          </ButtonLink>
-
-          <ButtonLink
-            href={ROUTES.PERMISSIONS}
-            variant="outline"
-            size="sm"
-          >
-            <ShieldCheck className="size-3.5 text-(--lp-muted)" aria-hidden="true" />
-            <span>Permissions</span>
-          </ButtonLink>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onRefreshAll}
-            disabled={isLoadingTenants || isLoadingQueues || isLoadingGrants}
-          >
-            <RefreshCw
-              className={cn(
-                "size-3.5",
-                (isLoadingTenants || isLoadingQueues || isLoadingGrants) && "animate-spin"
-              )}
-              aria-hidden="true"
-            />
-            <span>Refresh</span>
-          </Button>
-        </div>
-      </div>
-
-      {/* KPI Metrics Row */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard
-          title="Total Businesses"
-          value={isLoadingTenants ? "…" : tenants.length}
-          subtext={`${activeTenantsCount} active · ${suspendedTenantsCount} suspended`}
-          icon={Building2}
-          variant="forest"
-        />
-
-        <KpiCard
-          title="System & Queues"
-          value={
-            isLoadingQueues
-              ? "…"
-              : isSystemHealthy
-                ? "Operational"
-                : "Degraded"
-          }
-          subtext={
-            queuesHealth
-              ? `Redis: ${queuesHealth.redis_connected ? "Online" : "Down"} · DB: ${queuesHealth.database_connected ? "Online" : "Down"}`
-              : "Connecting to telemetry…"
-          }
-          icon={Activity}
-          variant="default"
-        />
-
-        <KpiCard
-          title="Default Queue Jobs"
-          value={isLoadingQueues ? "…" : queuesHealth?.queues?.default ?? 0}
-          subtext={`${queuesHealth?.failed_jobs_count ?? 0} failed dead-letter jobs`}
-          icon={Layers}
-          variant="default"
-        />
-
-        <KpiCard
-          title="Active Support Grants"
-          value={isLoadingGrants ? "…" : activeGrantsCount}
-          subtext={`${supportGrants.length} total historical sessions`}
-          icon={LifeBuoy}
-          variant="default"
-        />
-      </div>
-
-      {/* Segmented Navigation Buttons */}
-      <div className="flex items-center gap-2 border-b border-border/60 pb-3">
-        <Button
-          variant={activeTab === "tenants" ? "forest" : "outline"}
-          size="sm"
-          onClick={() => setActiveTab("tenants")}
-          className="gap-2 text-xs font-semibold"
-        >
-          <Building2 className="size-3.5" aria-hidden="true" />
-          <span>Tenant Directory</span>
-          <Badge
-            variant={activeTab === "tenants" ? "secondary" : "outline"}
-            className="ml-1 px-1.5 py-0 text-[10px] font-mono"
-          >
-            {tenants.length}
-          </Badge>
+        <Button variant="outline" size="sm" onClick={onRefreshAll} disabled={busy} className="h-10 gap-2 self-start rounded-full px-4 lg:self-auto">
+          <RefreshCw className={cn("size-4", busy && "animate-spin")} aria-hidden="true" />
+          Refresh
         </Button>
+      </header>
 
-        <Button
-          variant={activeTab === "plans" ? "forest" : "outline"}
-          size="sm"
-          onClick={() => setActiveTab("plans")}
-          className="gap-2 text-xs font-semibold"
-        >
-          <CreditCard className="size-3.5" aria-hidden="true" />
-          <span>Plans & Pricing</span>
-          <Badge
-            variant={activeTab === "plans" ? "secondary" : "outline"}
-            className="ml-1 px-1.5 py-0 text-[10px] font-mono"
-          >
-            {plans.length}
-          </Badge>
-        </Button>
+      <section aria-label="Platform at a glance" className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <StatTile tone="ember" title="Businesses" value={isLoadingTenants ? "…" : tenants.length} note={`${activeTenantsCount} active, ${suspendedTenantsCount} suspended`} className="min-h-32" />
+        <StatTile
+          tone={isSystemHealthy || !queuesHealth ? "green" : "sand"}
+          title="System"
+          value={isLoadingQueues ? "…" : isSystemHealthy ? "Running well" : "Needs a look"}
+          note={queuesHealth ? `Cache ${queuesHealth.redis_connected ? "up" : "down"}, database ${queuesHealth.database_connected ? "up" : "down"}` : "Checking…"}
+          className="min-h-32"
+        />
+        <StatTile tone="mint" title="Jobs waiting" value={isLoadingQueues ? "…" : (queuesHealth?.queues?.default ?? 0)} note={`${queuesHealth?.failed_jobs_count ?? 0} failed`} className="min-h-32" />
+        <StatTile tone="sand" title="Support access" value={isLoadingGrants ? "…" : activeGrantsCount} note={`${activeGrantsCount === 1 ? "session" : "sessions"} open now, ${supportGrants.length} in total`} className="min-h-32" />
+      </section>
 
-        <Button
-          variant={activeTab === "queues" ? "forest" : "outline"}
-          size="sm"
-          onClick={() => setActiveTab("queues")}
-          className="gap-2 text-xs font-semibold"
-        >
-          <Activity className="size-3.5" aria-hidden="true" />
-          <span>Queue Pipelines</span>
-          {queuesHealth && (
-            <span
-              className={cn(
-                "size-2 rounded-full",
-                isSystemHealthy ? "bg-(--lp-green)" : "bg-destructive animate-pulse"
-              )}
-              aria-hidden="true"
-            />
-          )}
-        </Button>
-
-        <Button
-          variant={activeTab === "support" ? "forest" : "outline"}
-          size="sm"
-          onClick={() => setActiveTab("support")}
-          className="gap-2 text-xs font-semibold"
-        >
-          <LifeBuoy className="size-3.5" aria-hidden="true" />
-          <span>Support Grants</span>
-          {activeGrantsCount > 0 && (
-            <Badge
-              variant={activeTab === "support" ? "secondary" : "success"}
-              className="ml-1 px-1.5 py-0 text-[10px] font-mono"
-            >
-              {activeGrantsCount} live
-            </Badge>
-          )}
-        </Button>
-      </div>
+      <PillTabs<TAdminTab>
+        label="Admin sections"
+        value={activeTab}
+        onChange={setActiveTab}
+        className="max-w-full self-start overflow-x-auto"
+        options={[
+          { value: "tenants", label: `Businesses · ${tenants.length}` },
+          { value: "plans", label: `Plans and pricing · ${plans.length}` },
+          { value: "queues", label: "Queues" },
+          { value: "support", label: activeGrantsCount > 0 ? `Support access · ${activeGrantsCount} live` : "Support access" },
+        ]}
+      />
 
       {/* Tab Panels */}
       {activeTab === "tenants" && (

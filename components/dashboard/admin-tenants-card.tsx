@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import React, { useId, useMemo, useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -46,6 +45,8 @@ import {
 } from "@/components/ui/table";
 import type { IAdminTenant, ICreateSupportGrantRequest } from "@/interface";
 import { cn, formatDate } from "@/lib/utils";
+
+import { chipClass } from "./status-chip";
 
 export interface AdminTenantsCardProps {
   tenants: IAdminTenant[];
@@ -143,17 +144,17 @@ export function AdminTenantsCard({
         {/* Section Header on top */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-              Tenant Business Directory
+            <h2 className="font-heading text-xl font-semibold tracking-tight text-(--lp-ink) sm:text-2xl">
+              Businesses
             </h2>
             <p className="mt-1 text-xs text-(--lp-muted)">
-              Supervise registered businesses, monitor verification status, and manage platform lifecycle.
+              Everyone using Shikaly: their verification, status and support access.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline" className="font-mono text-xs">
+            <span className={chipClass("neutral", "text-xs")}>
               {filteredTenants.length} of {tenants.length} businesses
-            </Badge>
+            </span>
           </div>
         </div>
 
@@ -189,7 +190,7 @@ export function AdminTenantsCard({
         </div>
 
         {/* Standalone Table Container */}
-        <div className="overflow-x-auto rounded-[1.25rem] border-0 bg-card">
+        <div className="overflow-x-auto rounded-[1.25rem] border-0 bg-(--lp-surface)">
           <Table fill={false}>
               <TableHeader className="bg-(--lp-surface)">
                 <TableRow>
@@ -225,7 +226,7 @@ export function AdminTenantsCard({
                     <TableCell colSpan={7} className="h-48 text-center">
                       <div className="flex flex-col items-center justify-center gap-2">
                         <Building2 className="size-8 text-(--lp-muted)" aria-hidden="true" />
-                        <p className="text-sm font-semibold text-foreground">No tenant businesses found</p>
+                        <p className="text-sm font-semibold text-(--lp-ink)">No tenant businesses found</p>
                         <p className="text-xs text-(--lp-muted)">
                           {search.trim() ? "Try clearing search or filter query." : "No businesses are registered yet."}
                         </p>
@@ -245,19 +246,19 @@ export function AdminTenantsCard({
                       <TableRow key={tenant.id} className="transition-colors hover:bg-(--lp-surface)">
                         <TableCell className="py-3.5">
                           <div className="flex flex-col">
-                            <span className="font-semibold text-foreground">{tenant.name}</span>
-                            <span className="font-mono text-xs text-(--lp-muted)">
-                              {tenant.business_code} · {tenant.country_code}
+                            <span className="font-semibold text-(--lp-ink)">{tenant.name}</span>
+                            <span className="text-xs text-(--lp-muted)">
+                              {[tenant.business_code, tenant.country_code].filter(Boolean).join(" · ")}
                             </span>
                           </div>
                         </TableCell>
 
-                        <TableCell className="text-xs text-foreground capitalize">
+                        <TableCell className="text-xs text-(--lp-ink) capitalize">
                           {tenant.category} · <span className="font-mono">{tenant.base_currency}</span>
                         </TableCell>
 
                         <TableCell>
-                          <div className="inline-flex items-center gap-1.5 font-mono text-xs text-foreground">
+                          <div className="inline-flex items-center gap-1.5 text-xs text-(--lp-ink)">
                             <Smartphone className="size-3.5 text-(--lp-muted)" aria-hidden="true" />
                             <span>{tenant.device_count ?? 1}</span>
                           </div>
@@ -265,38 +266,38 @@ export function AdminTenantsCard({
 
                         <TableCell>
                           {isVerified ? (
-                            <Badge variant="success" className="gap-1 text-[11px]">
+                            <span className={chipClass("ok", "gap-1 text-sm")}>
                               <CheckCircle2 className="size-3" aria-hidden="true" />
                               Verified
-                            </Badge>
+                            </span>
                           ) : (
-                            <Badge variant="warning" className="gap-1 text-[11px]">
+                            <span className={chipClass("warn", "gap-1 text-sm")}>
                               <Clock className="size-3" aria-hidden="true" />
                               Pending KYC
-                            </Badge>
+                            </span>
                           )}
                         </TableCell>
 
                         <TableCell>
                           {isSuspended ? (
-                            <Badge variant="destructive" className="gap-1 text-[11px]">
+                            <span className={chipClass("danger", "gap-1 text-sm")}>
                               <ShieldAlert className="size-3" aria-hidden="true" />
                               Suspended
-                            </Badge>
+                            </span>
                           ) : isPending ? (
-                            <Badge variant="warning" className="gap-1 text-[11px]">
+                            <span className={chipClass("warn", "gap-1 text-sm")}>
                               <Clock className="size-3" aria-hidden="true" />
                               Pending
-                            </Badge>
+                            </span>
                           ) : (
-                            <Badge variant="success" className="gap-1 text-[11px]">
+                            <span className={chipClass("ok", "gap-1 text-sm")}>
                               <CheckCircle2 className="size-3" aria-hidden="true" />
                               Active
-                            </Badge>
+                            </span>
                           )}
                         </TableCell>
 
-                        <TableCell className="font-mono text-xs text-(--lp-muted)">
+                        <TableCell className="text-xs text-(--lp-muted)">
                           {formatDate(tenant.created_at)}
                         </TableCell>
 
@@ -305,10 +306,10 @@ export function AdminTenantsCard({
                             <Button
                               variant="outline"
                               size="sm"
-                              className="h-8 gap-1 text-xs"
+                              className="h-8 gap-1 text-xs rounded-full"
                               onClick={() => handleOpenGrant(tenant)}
                             >
-                              <LifeBuoy className="size-3.5 text-primary" aria-hidden="true" />
+                              <LifeBuoy className="size-3.5 text-(--lp-ink)" aria-hidden="true" />
                               <span>Support</span>
                             </Button>
 
@@ -316,7 +317,7 @@ export function AdminTenantsCard({
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className="h-8 gap-1 text-xs text-(--lp-ink) hover:text-(--lp-ink)"
+                                className="h-8 gap-1 text-xs text-(--lp-ink) hover:text-(--lp-ink) rounded-full"
                                 onClick={() => handleOpenReactivate(tenant)}
                               >
                                 <RotateCcw className="size-3.5" aria-hidden="true" />
@@ -326,7 +327,7 @@ export function AdminTenantsCard({
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className="h-8 gap-1 text-xs text-destructive hover:bg-destructive/10"
+                                className="h-8 gap-1 text-xs text-(--lp-ember) hover:bg-(--lp-raise) rounded-full"
                                 onClick={() => handleOpenSuspend(tenant)}
                               >
                                 <PowerOff className="size-3.5" aria-hidden="true" />
@@ -351,7 +352,7 @@ export function AdminTenantsCard({
             <DialogTitle className="flex items-center gap-2">
               {activeModal === "suspend" && (
                 <>
-                  <AlertTriangle className="size-5 text-destructive" aria-hidden="true" />
+                  <AlertTriangle className="size-5 text-(--lp-ember)" aria-hidden="true" />
                   Suspend {selectedTenant?.name}
                 </>
               )}
@@ -363,8 +364,8 @@ export function AdminTenantsCard({
               )}
               {activeModal === "grant" && (
                 <>
-                  <LifeBuoy className="size-5 text-primary" aria-hidden="true" />
-                  Issue Support Session
+                  <LifeBuoy className="size-5 text-(--lp-ink)" aria-hidden="true" />
+                  Open a support session
                 </>
               )}
             </DialogTitle>
@@ -374,14 +375,14 @@ export function AdminTenantsCard({
               {activeModal === "reactivate" &&
                 "Reactivating restores all till operations, catalog access, and staff logins immediately."}
               {activeModal === "grant" &&
-                `Issue a cryptographically timed support impersonation session into ${selectedTenant?.name}. All actions are audit-logged.`}
+                `Open a timed support session in ${selectedTenant?.name}. It ends by itself and everything you do is recorded.`}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
             {activeModal === "grant" && (
               <div className="space-y-1.5">
-                <Label htmlFor="support-duration">Session Duration</Label>
+                <Label htmlFor="support-duration">How long</Label>
                 <Select value={grantDuration} onValueChange={(val) => setGrantDuration(val ?? "60")}>
                   <SelectTrigger id="support-duration" className="w-full">
                     <SelectValue placeholder="Select duration" />
@@ -398,7 +399,7 @@ export function AdminTenantsCard({
 
             <div className="space-y-1.5">
               <Label htmlFor={reasonInputId}>
-                {activeModal === "grant" ? "Operational Reason & Ticket #" : "Mandatory Reason / Audit Note"}
+                {activeModal === "grant" ? "Reason or ticket number" : "Reason (recorded)"}
               </Label>
               <Input
                 id={reasonInputId}
@@ -430,7 +431,7 @@ export function AdminTenantsCard({
                   ? "Confirm Suspension"
                   : activeModal === "reactivate"
                     ? "Reactivate Business"
-                    : "Authorize Support Session"}
+                    : "Open session"}
             </Button>
           </DialogFooter>
         </DialogContent>
