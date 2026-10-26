@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Clock3, CloudOff, CloudUpload, LoaderCircle, Lock, LogOut, MonitorSmartphone, PauseCircle, ShoppingBasket, RotateCcw, Store, Wifi } from "lucide-react";
+import { ArrowLeft, Clock3, CloudUpload, LoaderCircle, Lock, LogOut, MonitorSmartphone, PauseCircle, ShoppingBasket, RotateCcw, Store, Wifi, WifiOff } from "lucide-react";
 
 import { NotificationsPopover } from "@/components/dashboard";
 import { BrandLockup } from "@/components/layout";
@@ -117,19 +117,20 @@ export function SellTopBar({
       <div className="flex w-full min-w-0 flex-wrap items-center gap-1.5 py-0.5 sm:gap-2 lg:w-auto">
         <span
           role="status"
+          aria-label={online ? (syncing ? "Syncing" : "Online") : "Offline"}
+          title={online ? (syncing ? "Syncing" : "Online") : "Offline: sales are saved on this till"}
           className={cn(
-            "inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-base font-semibold",
-            online ? "bg-(--lp-mint) text-(--lp-mint-ink)" : "bg-(--lp-ember) text-(--lp-ember-ink)",
+            "inline-flex h-11 shrink-0 items-center gap-2 rounded-full text-base font-semibold",
+            online ? "px-2" : "bg-(--lp-ember) px-4 text-(--lp-ember-ink)",
           )}
         >
           {syncing ? (
-            <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
+            <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
           ) : online ? (
-            <Wifi className="size-3.5" aria-hidden="true" />
+            <Wifi className="size-5" aria-hidden="true" />
           ) : (
-            <CloudOff className="size-3.5" aria-hidden="true" />
+            <WifiOff className="size-5" aria-hidden="true" />
           )}
-          {online ? (syncing ? "Syncing" : "Online") : "Offline"}
           {queuedCount > 0 && (
             <span className="hidden xl:inline">
               · {queuedCount} {queuedCount === 1 ? "sale" : "sales"} to sync

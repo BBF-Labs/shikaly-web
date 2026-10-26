@@ -1,6 +1,6 @@
 "use client";
 
-import { LoaderCircle, MonitorSmartphone } from "lucide-react";
+import { LoaderCircle, MonitorSmartphone, Wifi, WifiOff } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { BranchBadge } from "@/components/dashboard";
@@ -49,16 +49,14 @@ function ConnectionDot() {
   return (
     <span
       role="status"
+      aria-label={online ? "Online" : "Offline"}
+      title={online ? "Online" : "Offline: sales are saved on this till"}
       className={cn(
-        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold sm:h-9 sm:gap-2 sm:px-3",
-        online ? "bg-card text-mint-ink " : "bg-alert-soft text-alert-ink",
+        "grid size-9 shrink-0 place-items-center rounded-full",
+        online ? "text-(--lp-ink)" : "bg-(--lp-ember) text-(--lp-ember-ink)",
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn("size-2 rounded-full", online ? "bg-(--lp-ink) motion-safe:animate-pulse" : "bg-alert-ink")}
-      />
-      {online ? "Online" : "Offline"}
+      {online ? <Wifi className="size-5" aria-hidden="true" /> : <WifiOff className="size-5" aria-hidden="true" />}
     </span>
   );
 }

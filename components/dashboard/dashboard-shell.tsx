@@ -26,6 +26,8 @@ import {
   Users,
   UserCog,
   Wallet,
+  Wifi,
+  WifiOff,
   X,
   type LucideIcon,
   MessageSquareHeart,
@@ -43,6 +45,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useAppearance } from "@/hooks/use-appearance";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 import type { IAuthority, INotificationItem, TMembershipRole } from "@/interface";
 import {
   can,
@@ -315,6 +318,7 @@ export function DashboardShell({
     useAppearance();
   const [menuOpen, setMenuOpen] = useState(false);
   const roleLabel = ROLE_LABELS[role];
+  const online = useOnlineStatus();
 
   // Global F2 keyboard shortcut to jump straight to POS, matching UI reference "New sale (F2)"
   useEffect(() => {
@@ -440,13 +444,16 @@ export function DashboardShell({
 
           {/* Right cluster: Online chip, Start selling CTA, Notifications, User avatar */}
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-            {/* Online / Offline status indicator chip */}
-            <span className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-(--lp-mint) px-2.5 py-1 text-xs font-semibold text-(--lp-mint-ink)">
-              <span
-                className="size-2 rounded-full bg-(--lp-green)"
-                aria-hidden="true"
-              />
-              Online
+            <span
+              role="status"
+              aria-label={online ? "Online" : "Offline"}
+              title={online ? "Online" : "Offline: sales are saved on this device"}
+              className={cn(
+                "grid size-9 shrink-0 place-items-center rounded-full",
+                online ? "text-(--lp-ink)" : "bg-(--lp-ember) text-(--lp-ember-ink)",
+              )}
+            >
+              {online ? <Wifi className="size-5" aria-hidden="true" /> : <WifiOff className="size-5" aria-hidden="true" />}
             </span>
 
             {/* "Start selling" CTA button */}
