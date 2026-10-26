@@ -28,8 +28,11 @@ If a component exists under `@/components/ui/`, you **MUST** use it. Do not writ
   - `ghost`: Borderless, low-visual-weight interactive targets (e.g. table row actions).
   - `destructive` / `danger`: Irreversible destructive actions (delete, void, cancel).
   - `link`: Inline text link styling with button accessibility.
-- **Tactile 3D Feel**: Standard interactive buttons incorporate physical press-depth:
-  `shadow-[2px_2px_0_var(--color-charcoal)] hover:translate-y-[-1px] active:translate-y-[1px] active:shadow-none`.
+- **Flat feel (decision, replaces the old offset-shadow style)**: buttons are pill-shaped and flat, with a
+  colour change on hover and `active:scale-[0.97]` press feedback. No offset or hard shadows and no thick ink
+  borders anywhere in the app; separate surfaces with tone (`bg-card` on `bg-bg`, `ring-1 ring-border`).
+  Colours come from theme tokens (`text-ink`, `bg-bg-2`, `bg-card`, `border-border`), never raw hex, so the dark
+  theme works without per-component overrides.
 
 ### Form Controls & Inputs
 - **Text & Search Inputs**: Always use `Input` from `@/components/ui/input`.
