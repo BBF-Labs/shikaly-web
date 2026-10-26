@@ -16,7 +16,13 @@ import { ROUTES } from "@/lib";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { type ColumnDef, DataTable } from "@/components/ui/data-table";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -108,20 +114,15 @@ export function SalesHistoryView({
 }: SalesHistoryViewProps) {
   const { format: formatPrice } = useBusinessCurrency();
   const [internalSearchQuery, setInternalSearchQuery] = useState("");
-  const [internalFilterMethod, setInternalFilterMethod] =
-    useState<TSalesFilterMethod>("all");
+  const [internalFilterMethod, setInternalFilterMethod] = useState<TSalesFilterMethod>("all");
   const [heldModalOpen, setHeldModalOpen] = useState(false);
-  const [selectedReceipt, setSelectedReceipt] = useState<ISaleRecord | null>(
-    null,
-  );
+  const [selectedReceipt, setSelectedReceipt] = useState<ISaleRecord | null>(null);
 
   const searchInputId = useId();
 
   const isServerSide = currentPage !== undefined && onPageChange !== undefined;
-  const searchQuery =
-    controlledSearch !== undefined ? controlledSearch : internalSearchQuery;
-  const filterMethod =
-    controlledMethod !== undefined ? controlledMethod : internalFilterMethod;
+  const searchQuery = controlledSearch !== undefined ? controlledSearch : internalSearchQuery;
+  const filterMethod = controlledMethod !== undefined ? controlledMethod : internalFilterMethod;
 
   const handleSearchChange = (val: string) => {
     if (controlledSearch === undefined) {
@@ -142,8 +143,7 @@ export function SalesHistoryView({
       return initialSales;
     }
     return initialSales.filter((sale) => {
-      const matchesMethod =
-        filterMethod === "all" || sale.method === filterMethod;
+      const matchesMethod = filterMethod === "all" || sale.method === filterMethod;
       const q = searchQuery.toLowerCase().trim();
       const matchesSearch =
         !q ||
@@ -162,7 +162,7 @@ export function SalesHistoryView({
         accessorKey: "receiptNumber",
         sortable: true,
         cell: ({ row }) => (
-          <span className="font-mono font-semibold text-xs text-ink">
+          <span className="font-mono font-semibold text-sm text-(--lp-ink)">
             {row.receiptNumber}
           </span>
         ),
@@ -172,27 +172,21 @@ export function SalesHistoryView({
         header: "Time",
         accessorKey: "time",
         sortable: true,
-        cell: ({ row }) => (
-          <span className="text-muted text-xs">{row.time}</span>
-        ),
+        cell: ({ row }) => <span className="text-(--lp-muted) text-sm">{row.time}</span>,
       },
       {
         id: "cashier",
         header: "Cashier",
         accessorKey: "cashier",
         sortable: true,
-        cell: ({ row }) => (
-          <span className="font-medium text-ink">{row.cashier}</span>
-        ),
+        cell: ({ row }) => <span className="font-medium text-(--lp-ink)">{row.cashier}</span>,
       },
       {
         id: "itemsCount",
         header: "Items",
         accessorKey: "itemsCount",
         sortable: true,
-        cell: ({ row }) => (
-          <span className="text-muted text-xs">{row.itemsCount}</span>
-        ),
+        cell: ({ row }) => <span className="text-(--lp-muted) text-sm">{row.itemsCount}</span>,
       },
       {
         id: "method",
@@ -231,8 +225,8 @@ export function SalesHistoryView({
           return (
             <div
               className={cn(
-                "text-right font-heading font-semibold",
-                isVoided ? "text-muted line-through" : "text-ink",
+                "text-right font-semibold tracking-[-0.02em] font-semibold",
+                isVoided ? "text-(--lp-muted) line-through" : "text-(--lp-ink)",
               )}
             >
               {formatPrice(row.totalMinor)}
@@ -257,12 +251,9 @@ export function SalesHistoryView({
                   ? [
                       {
                         label: "Download PDF",
-                        icon: (
-                          <FileDown className="size-3.5" aria-hidden="true" />
-                        ),
+                        icon: <FileDown className="size-3.5" aria-hidden="true" />,
                         disabled: isDownloadingReceiptPdf,
-                        onSelect: () =>
-                          onDownloadReceiptPdf(sale.receiptNumber, sale.id),
+                        onSelect: () => onDownloadReceiptPdf(sale.receiptNumber, sale.id),
                       },
                     ]
                   : []),
@@ -285,9 +276,7 @@ export function SalesHistoryView({
                   size="sm"
                   disabled={isDownloadingReceiptPdf}
                   aria-label={`Download receipt ${sale.receiptNumber}`}
-                  onClick={() =>
-                    onDownloadReceiptPdf(sale.receiptNumber, sale.id)
-                  }
+                  onClick={() => onDownloadReceiptPdf(sale.receiptNumber, sale.id)}
                 >
                   <FileDown className="size-3.5" aria-hidden="true" />
                   PDF
@@ -297,9 +286,7 @@ export function SalesHistoryView({
                 <ReceiptSendPopover
                   channels={receiptChannels}
                   pending={isSendingReceipt}
-                  onSend={(channel, recipient) =>
-                    onSendReceipt(sale, channel, recipient)
-                  }
+                  onSend={(channel, recipient) => onSendReceipt(sale, channel, recipient)}
                 />
               )}
             </div>
@@ -325,7 +312,12 @@ export function SalesHistoryView({
         title="Sales"
         description="Every receipt issued across your tills and devices."
         actions={
-          <ButtonLink href={ROUTES.POS} onClick={onNewSale} variant="accent" className="h-10 px-4 text-sm">
+          <ButtonLink
+            href={ROUTES.POS}
+            onClick={onNewSale}
+            variant="accent"
+            className="h-10 px-4 text-sm"
+          >
             <Plus className="size-4" aria-hidden="true" />
             New sale
           </ButtonLink>
@@ -372,7 +364,9 @@ export function SalesHistoryView({
                       onClick={() => handleFilterChange(filter.value)}
                       className={cn(
                         "h-10 cursor-pointer rounded-full px-4 text-sm font-medium outline-none transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30",
-                        active ? "bg-(--lp-ink) text-(--lp-bg)" : "bg-(--lp-surface) text-(--lp-ink) hover:bg-(--lp-raise)",
+                        active
+                          ? "bg-(--lp-ink) text-(--lp-bg)"
+                          : "bg-(--lp-surface) text-(--lp-ink) hover:bg-(--lp-raise)",
                       )}
                     >
                       {filter.label}
@@ -389,7 +383,7 @@ export function SalesHistoryView({
                 <PauseCircle className="size-4" aria-hidden="true" />
                 Held carts
                 {heldCarts.length > 0 && (
-                  <span className="rounded-full bg-(--lp-ember) px-2 text-xs font-semibold text-(--lp-ember-ink)">
+                  <span className="rounded-full bg-(--lp-ember) px-2 text-sm font-semibold text-(--lp-ember-ink)">
                     {heldCarts.length}
                   </span>
                 )}
@@ -437,17 +431,28 @@ export function SalesHistoryView({
           </DialogHeader>
           <div className="flex flex-col gap-2">
             {heldCarts.length === 0 ? (
-              <p className="py-6 text-center text-[0.9375rem] text-(--lp-muted)">No held carts currently.</p>
+              <p className="py-6 text-center text-[0.9375rem] text-(--lp-muted)">
+                No held carts currently.
+              </p>
             ) : (
               heldCarts.map((cart) => (
-                <div key={cart.id} className="flex items-center justify-between gap-3 rounded-[1rem] bg-(--lp-surface) p-4">
+                <div
+                  key={cart.id}
+                  className="flex items-center justify-between gap-3 rounded-[1.25rem] bg-(--lp-surface) p-4"
+                >
                   <div className="min-w-0">
                     <p className="font-semibold">{cart.tillName}</p>
                     <p className="text-sm text-(--lp-muted)">
                       Held at {cart.heldAt} · {cart.itemsCount} items ·{" "}
-                      <span className="font-semibold text-(--lp-ink)">{formatPrice(cart.totalMinor)}</span>
+                      <span className="font-semibold text-(--lp-ink)">
+                        {formatPrice(cart.totalMinor)}
+                      </span>
                     </p>
-                    {cart.note && <p className="mt-1 text-sm text-(--lp-muted) italic">&ldquo;{cart.note}&rdquo;</p>}
+                    {cart.note && (
+                      <p className="mt-1 text-sm text-(--lp-muted) italic">
+                        &ldquo;{cart.note}&rdquo;
+                      </p>
+                    )}
                   </div>
                   <ButtonLink
                     href={ROUTES.POS}
@@ -465,7 +470,10 @@ export function SalesHistoryView({
         </DialogContent>
       </Dialog>
 
-      <Dialog open={selectedReceipt !== null} onOpenChange={(open) => !open && setSelectedReceipt(null)}>
+      <Dialog
+        open={selectedReceipt !== null}
+        onOpenChange={(open) => !open && setSelectedReceipt(null)}
+      >
         <DialogContent className="max-w-md">
           {selectedReceipt && (
             <>
@@ -477,7 +485,7 @@ export function SalesHistoryView({
               </DialogHeader>
 
               {selectedReceipt.items && (
-                <ul className="flex flex-col gap-1 rounded-[1rem] bg-(--lp-surface) p-4 text-[0.9375rem]">
+                <ul className="flex flex-col gap-1 rounded-[1.25rem] bg-(--lp-surface) p-4 text-[0.9375rem]">
                   {selectedReceipt.items.map((item, idx) => (
                     <li key={idx} className="flex justify-between gap-4">
                       <span>
@@ -507,7 +515,9 @@ export function SalesHistoryView({
                     <ReceiptSendPopover
                       channels={receiptChannels}
                       pending={isSendingReceipt}
-                      onSend={(channel, recipient) => onSendReceipt(selectedReceipt, channel, recipient)}
+                      onSend={(channel, recipient) =>
+                        onSendReceipt(selectedReceipt, channel, recipient)
+                      }
                     />
                   )}
                   {onDownloadReceiptPdf && (
@@ -515,7 +525,9 @@ export function SalesHistoryView({
                       type="button"
                       variant="outline"
                       disabled={isDownloadingReceiptPdf}
-                      onClick={() => onDownloadReceiptPdf(selectedReceipt.receiptNumber, selectedReceipt.id)}
+                      onClick={() =>
+                        onDownloadReceiptPdf(selectedReceipt.receiptNumber, selectedReceipt.id)
+                      }
                       className="h-10 gap-2 px-4 text-sm"
                     >
                       <FileDown className="size-4" aria-hidden="true" />
@@ -523,7 +535,12 @@ export function SalesHistoryView({
                     </Button>
                   )}
                 </div>
-                <Button type="button" variant="dark" onClick={() => setSelectedReceipt(null)} className="h-10 px-5 text-sm">
+                <Button
+                  type="button"
+                  variant="dark"
+                  onClick={() => setSelectedReceipt(null)}
+                  className="h-10 px-5 text-sm"
+                >
                   Close
                 </Button>
               </div>

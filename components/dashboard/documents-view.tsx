@@ -56,14 +56,17 @@ import type {
 import { canGenerateDocuments, downloadReceiptBlob, formatMoney, majorToMinor } from "@/lib";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
-
 export interface DocumentsViewProps {
   authorities?: IAuthority[];
   documents?: IDocument[];
   summary?: IDocumentSummary;
   isLoading?: boolean;
   onDownloadPdf?: (documentId: string, formattedNumber: string) => Promise<unknown>;
-  onSendDocument?: (documentId: string, channel: "email" | "sms" | "whatsapp", recipient: string) => Promise<unknown>;
+  onSendDocument?: (
+    documentId: string,
+    channel: "email" | "sms" | "whatsapp",
+    recipient: string,
+  ) => Promise<unknown>;
   onGenerateDocument?: (data: IGenerateDocumentRequest) => Promise<unknown>;
   isDownloadingPdf?: boolean;
   currentPage?: number;
@@ -171,7 +174,11 @@ export function DocumentsView({
   const orderNumberId = useId();
 
   // Metrics: offloaded strictly to backend aggregate summary
-  const totalCount = summary?.total_count ?? (summary ? summary.invoice_count + summary.receipt_count + summary.other_count : totalItems ?? documents.length);
+  const totalCount =
+    summary?.total_count ??
+    (summary
+      ? summary.invoice_count + summary.receipt_count + summary.other_count
+      : (totalItems ?? documents.length));
   const invoiceCount = summary?.invoice_count ?? 0;
   const receiptCount = summary?.receipt_count ?? 0;
   const otherCount = summary?.other_count ?? 0;
@@ -219,11 +226,9 @@ export function DocumentsView({
   const handleLineChange = (
     idx: number,
     field: "name" | "quantity" | "unit_price_major",
-    val: string | number
+    val: string | number,
   ) => {
-    setGenLines((prev) =>
-      prev.map((l, i) => (i === idx ? { ...l, [field]: val } : l))
-    );
+    setGenLines((prev) => prev.map((l, i) => (i === idx ? { ...l, [field]: val } : l)));
   };
 
   const handleOpenSend = (doc: IDocument) => {
@@ -245,7 +250,7 @@ export function DocumentsView({
     try {
       await onSendDocument(sendingDocument.id, sendChannel, sendRecipient.trim());
       toast.success(
-        `Document ${sendingDocument.formatted_number} dispatched via ${sendChannel.toUpperCase()}.`
+        `Document ${sendingDocument.formatted_number} dispatched via ${sendChannel.toUpperCase()}.`,
       );
       setSendingDocument(null);
     } catch {
@@ -305,7 +310,7 @@ export function DocumentsView({
         accessorKey: "formatted_number",
         sortable: true,
         cell: ({ row }) => (
-          <span className="font-mono text-xs font-semibold text-(--lp-ink)">
+          <span className="font-mono text-sm font-semibold text-(--lp-ink)">
             <span className="rounded border-0 bg-(--lp-raise) px-2 py-0.5">
               {row.formatted_number || `#DOC-${row.number}`}
             </span>
@@ -319,14 +324,14 @@ export function DocumentsView({
         cell: ({ row }) => {
           const badgeVariant =
             row.kind === "invoice"
-              ? "forest"
+              ? "default"
               : row.kind === "receipt"
                 ? "info"
                 : row.kind === "waybill"
                   ? "warning"
                   : "violet";
           return (
-            <Badge variant={badgeVariant} className="text-xs font-semibold">
+            <Badge variant={badgeVariant} className="text-sm font-semibold">
               {formatDocumentKind(row.kind)}
             </Badge>
           );
@@ -338,11 +343,7 @@ export function DocumentsView({
         cell: ({ row }) => {
           const snap = row.snapshot as IDocumentSnapshot | undefined;
           const customerName = snap?.customer_name || snap?.order_number || "Direct Customer";
-          return (
-            <span className="text-xs font-medium text-(--lp-ink)">
-              {customerName}
-            </span>
-          );
+          return <span className="text-sm font-medium text-(--lp-ink)">{customerName}</span>;
         },
       },
       {
@@ -354,7 +355,7 @@ export function DocumentsView({
           const snap = row.snapshot as IDocumentSnapshot | undefined;
           const totalMinor = snap?.total_minor ?? 0;
           return (
-            <span className="font-mono text-xs font-semibold text-(--lp-ink)">
+            <span className="font-mono text-sm font-semibold text-(--lp-ink)">
               {totalMinor > 0 ? formatMoney(totalMinor, snap?.currency ?? currency) : "—"}
             </span>
           );
@@ -364,10 +365,8 @@ export function DocumentsView({
         id: "issuedAt",
         header: "Issued At",
         cell: ({ row }) => {
-          const createdTime = row.created_at
-            ? new Date(row.created_at).toLocaleDateString()
-            : "—";
-          return <span className="text-xs text-(--lp-muted)">{createdTime}</span>;
+          const createdTime = row.created_at ? new Date(row.created_at).toLocaleDateString() : "—";
+          return <span className="text-sm text-(--lp-muted)">{createdTime}</span>;
         },
       },
       {
@@ -405,7 +404,7 @@ export function DocumentsView({
         ),
       },
     ],
-    [currency, isDownloadingPdf, onDownloadPdf, onSendDocument]
+    [currency, isDownloadingPdf, onDownloadPdf, onSendDocument],
   );
 
   return (
@@ -416,17 +415,17 @@ export function DocumentsView({
         description="Official tax invoices, waybills, receipts, and customer document dispatch."
         actions={
           <>
-          {isOwnerLike && (
-            <Button
-              variant="dark"
-              className="h-10 px-4 text-sm"
-              onClick={() => setIsGenerateOpen(true)}
-            >
-              <Plus className="size-4" aria-hidden="true" />
-              <span>Issue Document</span>
-            </Button>
-          )}
-        </>
+            {isOwnerLike && (
+              <Button
+                variant="dark"
+                className="h-10 px-4 text-sm"
+                onClick={() => setIsGenerateOpen(true)}
+              >
+                <Plus className="size-4" aria-hidden="true" />
+                <span>Issue Document</span>
+              </Button>
+            )}
+          </>
         }
       />
 
@@ -436,13 +435,17 @@ export function DocumentsView({
           tone="green"
           title="Tax invoices"
           value={invoiceCount}
-          subtext={totalInvoicedMinor > 0 ? `${formatPrice(totalInvoicedMinor)} invoiced` : "Issued"}
+          subtext={
+            totalInvoicedMinor > 0 ? `${formatPrice(totalInvoicedMinor)} invoiced` : "Issued"
+          }
         />
         <KpiCard
           tone="mint"
           title="Receipts & waybills"
           value={receiptCount + otherCount}
-          subtext={totalReceiptsMinor > 0 ? `${formatPrice(totalReceiptsMinor)} receipted` : "Issued"}
+          subtext={
+            totalReceiptsMinor > 0 ? `${formatPrice(totalReceiptsMinor)} receipted` : "Issued"
+          }
         />
       </div>
 
@@ -498,7 +501,7 @@ export function DocumentsView({
       <Dialog open={!!sendingDocument} onOpenChange={(open) => !open && setSendingDocument(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl font-semibold flex items-center gap-2">
+            <DialogTitle className="font-semibold tracking-[-0.02em] text-xl font-semibold flex items-center gap-2">
               <Share2 className="size-5 text-(--lp-ink)" />
               <span>Send {sendingDocument?.formatted_number}</span>
             </DialogTitle>
@@ -509,9 +512,7 @@ export function DocumentsView({
 
           <form onSubmit={handleConfirmSend} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-(--lp-ink)">
-                Delivery Channel *
-              </label>
+              <label className="text-sm font-semibold text-(--lp-ink)">Delivery Channel *</label>
               <Select
                 value={sendChannel}
                 onValueChange={(val) => setSendChannel(val as "sms" | "whatsapp" | "email")}
@@ -528,7 +529,7 @@ export function DocumentsView({
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor={sendRecipientId} className="text-xs font-semibold text-(--lp-ink)">
+              <label htmlFor={sendRecipientId} className="text-sm font-semibold text-(--lp-ink)">
                 {sendChannel === "email" ? "Recipient Email Address *" : "Recipient Phone Number *"}
               </label>
               <Input
@@ -549,11 +550,7 @@ export function DocumentsView({
               >
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                variant="forest"
-                disabled={isSending}
-              >
+              <Button type="submit" variant="dark" disabled={isSending}>
                 {isSending ? "Sending..." : "Dispatch Document"}
               </Button>
             </DialogFooter>
@@ -565,7 +562,7 @@ export function DocumentsView({
       <Dialog open={isGenerateOpen} onOpenChange={setIsGenerateOpen}>
         <DialogContent className="max-w-xl">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl font-semibold">
+            <DialogTitle className="font-semibold tracking-[-0.02em] text-xl font-semibold">
               Issue Official Document
             </DialogTitle>
             <DialogDescription>
@@ -576,9 +573,7 @@ export function DocumentsView({
           <form onSubmit={handleConfirmGenerate} className="space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-(--lp-ink)">
-                  Document Kind *
-                </label>
+                <label className="text-sm font-semibold text-(--lp-ink)">Document Kind *</label>
                 <Select value={genKind} onValueChange={(val) => setGenKind(val as TDocumentKind)}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
@@ -593,7 +588,7 @@ export function DocumentsView({
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor={orderNumberId} className="text-xs font-semibold text-(--lp-ink)">
+                <label htmlFor={orderNumberId} className="text-sm font-semibold text-(--lp-ink)">
                   Order / PO Reference
                 </label>
                 <Input
@@ -607,7 +602,7 @@ export function DocumentsView({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label htmlFor={customerNameId} className="text-xs font-semibold text-(--lp-ink)">
+                <label htmlFor={customerNameId} className="text-sm font-semibold text-(--lp-ink)">
                   Customer / Entity Name *
                 </label>
                 <Input
@@ -620,7 +615,7 @@ export function DocumentsView({
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor={customerPhoneId} className="text-xs font-semibold text-(--lp-ink)">
+                <label htmlFor={customerPhoneId} className="text-sm font-semibold text-(--lp-ink)">
                   Contact Phone / Email
                 </label>
                 <Input
@@ -635,15 +630,8 @@ export function DocumentsView({
             {/* Line items */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-(--lp-muted)">
-                  Document Line Items
-                </span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="xs"
-                  onClick={handleAddLine}
-                >
+                <span className="text-sm font-semibold text-(--lp-muted)">Document Line Items</span>
+                <Button type="button" variant="outline" size="xs" onClick={handleAddLine}>
                   <Plus className="size-3 mr-1" aria-hidden="true" />
                   <span>Add Line</span>
                 </Button>
@@ -653,7 +641,7 @@ export function DocumentsView({
                 {genLines.map((line, idx) => (
                   <div
                     key={idx}
-                    className="flex flex-col gap-2 rounded-[1rem] border-0 bg-stone/5 p-3 sm:flex-row sm:items-center"
+                    className="flex flex-col gap-2 rounded-[1.25rem] border-0 bg-(--lp-raise) p-3 sm:flex-row sm:items-center"
                   >
                     <div className="flex-1">
                       <Input
@@ -661,7 +649,7 @@ export function DocumentsView({
                         placeholder="Item name / description"
                         value={line.name}
                         onChange={(e) => handleLineChange(idx, "name", e.target.value)}
-                        className="text-xs"
+                        className="text-sm"
                       />
                     </div>
                     <div className="w-20">
@@ -670,8 +658,10 @@ export function DocumentsView({
                         min="1"
                         required
                         value={line.quantity}
-                        onChange={(e) => handleLineChange(idx, "quantity", parseInt(e.target.value, 10) || 1)}
-                        className="text-xs font-mono text-center"
+                        onChange={(e) =>
+                          handleLineChange(idx, "quantity", parseInt(e.target.value, 10) || 1)
+                        }
+                        className="text-sm font-mono text-center"
                       />
                     </div>
                     <div className="w-28">
@@ -683,7 +673,7 @@ export function DocumentsView({
                         placeholder={formatPrice(0)}
                         value={line.unit_price_major}
                         onChange={(e) => handleLineChange(idx, "unit_price_major", e.target.value)}
-                        className="text-xs font-mono text-right"
+                        className="text-sm font-mono text-right"
                       />
                     </div>
                     {genLines.length > 1 && (
@@ -702,7 +692,7 @@ export function DocumentsView({
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-[1rem] border-0 bg-stone/5 p-3 text-sm font-semibold">
+            <div className="flex items-center justify-between rounded-[1.25rem] border-0 bg-(--lp-raise) p-3 text-sm font-semibold">
               <span>Total Amount:</span>
               <span className="font-mono text-base text-(--lp-ink)">
                 {formatPrice(calculatedGenTotalMinor)}
@@ -718,11 +708,7 @@ export function DocumentsView({
               >
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                variant="forest"
-                disabled={isGenerating}
-              >
+              <Button type="submit" variant="dark" disabled={isGenerating}>
                 {isGenerating ? "Generating..." : "Generate Document"}
               </Button>
             </DialogFooter>

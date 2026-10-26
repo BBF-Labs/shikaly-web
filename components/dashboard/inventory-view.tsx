@@ -188,7 +188,8 @@ export function InventoryView({
   const isServerSideBatches = batchPage !== undefined && onBatchPageChange !== undefined;
 
   const searchQuery = controlledSearch !== undefined ? controlledSearch : internalSearchQuery;
-  const categoryFilter = controlledCategory !== undefined ? controlledCategory : internalCategoryFilter;
+  const categoryFilter =
+    controlledCategory !== undefined ? controlledCategory : internalCategoryFilter;
 
   const handleSearchChange = (val: string) => {
     if (controlledSearch === undefined) {
@@ -408,12 +409,13 @@ export function InventoryView({
     const payload: ICreateProductRequest = {
       name: newProductName.trim(),
       sku: newProductSku.trim() || undefined,
-      barcode: newProductAutoBarcode ? undefined : (newProductBarcode.trim() || undefined),
+      barcode: newProductAutoBarcode ? undefined : newProductBarcode.trim() || undefined,
       auto_generate_barcode: newProductAutoBarcode,
       category_name: normalizedCategory || undefined,
       category_id: newProductCategoryId || undefined,
       retail_price_minor: majorToMinor(priceNum, exponent),
-      cost_price_minor: costPriceNum !== undefined ? majorToMinor(costPriceNum, exponent) : undefined,
+      cost_price_minor:
+        costPriceNum !== undefined ? majorToMinor(costPriceNum, exponent) : undefined,
       low_stock_threshold: parseInt(newProductThreshold, 10) || 10,
       tracks_batches: tracksBatchExpiry ? newProductTracksBatches : undefined,
     };
@@ -449,7 +451,8 @@ export function InventoryView({
       return;
     }
     const costNum = receiveCostPriceGhs ? parseFloat(receiveCostPriceGhs) : null;
-    const noteText = [receiveSupplier.trim(), receiveInvoiceNo.trim()].filter(Boolean).join(" - ") || undefined;
+    const noteText =
+      [receiveSupplier.trim(), receiveInvoiceNo.trim()].filter(Boolean).join(" - ") || undefined;
     const batchNo = receiveBatchNo.trim() || uuidv4();
     const payload: IReceiveBatchRequest = {
       branch_id: "",
@@ -517,14 +520,12 @@ export function InventoryView({
         sortable: true,
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-[1rem] bg-(--lp-mint) text-(--lp-ink)">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-[1.25rem] bg-(--lp-mint) text-(--lp-ink)">
               <Package className="size-4" aria-hidden="true" />
             </div>
             <div>
               <p className="font-medium text-(--lp-ink)">{row.name}</p>
-              {row.category && (
-                <p className="text-xs text-(--lp-muted)">{row.category}</p>
-              )}
+              {row.category && <p className="text-sm text-(--lp-muted)">{row.category}</p>}
             </div>
           </div>
         ),
@@ -537,9 +538,11 @@ export function InventoryView({
           const isInternal = row.barcode.startsWith("2000");
           return (
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs text-(--lp-ink)">{row.barcode}</span>
+              <span className="font-mono text-sm text-(--lp-ink)">{row.barcode}</span>
               {isInternal && (
-                <Badge variant="outline" className="text-[0.625rem]">Internal</Badge>
+                <Badge variant="outline" className="text-[0.625rem]">
+                  Internal
+                </Badge>
               )}
             </div>
           );
@@ -562,9 +565,7 @@ export function InventoryView({
         accessorKey: "onHand",
         sortable: true,
         cell: ({ row }) => (
-          <span className="font-mono font-semibold text-(--lp-ink)">
-            {row.onHand}
-          </span>
+          <span className="font-mono font-semibold text-(--lp-ink)">{row.onHand}</span>
         ),
       },
       {
@@ -634,7 +635,7 @@ export function InventoryView({
         sortable: true,
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-[1rem] bg-(--lp-mint) text-(--lp-ink)">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-[1.25rem] bg-(--lp-mint) text-(--lp-ink)">
               <Package className="size-4" aria-hidden="true" />
             </div>
             <p className="font-medium text-(--lp-ink)">{row.itemName}</p>
@@ -646,7 +647,7 @@ export function InventoryView({
         header: "Batch No",
         accessorKey: "batchNumber",
         cell: ({ row }) => (
-          <span className="font-mono text-xs text-(--lp-ink)">{row.batchNumber}</span>
+          <span className="font-mono text-sm text-(--lp-ink)">{row.batchNumber}</span>
         ),
       },
       {
@@ -657,9 +658,9 @@ export function InventoryView({
         cell: ({ row }) => (
           <span
             className={cn(
-              "font-mono text-xs font-semibold",
+              "font-mono text-sm font-semibold",
               row.status === "expired" && "text-destructive",
-              row.status === "expiring_soon" && "text-amber-600 dark:text-amber-400",
+              row.status === "expiring_soon" && "text-(--lp-ember-ink) ",
               row.status === "sell_first" && "text-(--lp-ink)",
             )}
           >
@@ -673,9 +674,7 @@ export function InventoryView({
         accessorKey: "quantity",
         sortable: true,
         cell: ({ row }) => (
-          <span className="font-mono font-semibold text-(--lp-ink)">
-            {row.quantity}
-          </span>
+          <span className="font-mono font-semibold text-(--lp-ink)">{row.quantity}</span>
         ),
       },
       {
@@ -714,49 +713,49 @@ export function InventoryView({
         }
         actions={
           <>
-          {canReceiveStock && (
-            <Button
-              type="button"
-              variant="outline"
-              className="h-10 px-4 text-sm"
-              onClick={() => {
-                setReceiveStockOpen(true);
-              }}
-            >
-              <PackagePlus className="size-4" aria-hidden="true" />
-              <span>Receive Stock</span>
-            </Button>
-          )}
+            {canReceiveStock && (
+              <Button
+                type="button"
+                variant="outline"
+                className="h-10 px-4 text-sm"
+                onClick={() => {
+                  setReceiveStockOpen(true);
+                }}
+              >
+                <PackagePlus className="size-4" aria-hidden="true" />
+                <span>Receive Stock</span>
+              </Button>
+            )}
 
-          {isManager && (
-            <Button
-              type="button"
-              variant="outline"
-              className="h-10 px-4 text-sm"
-              onClick={() => {
-                setAdjustStockOpen(true);
-                onAdjustStock?.();
-              }}
-            >
-              <Sliders className="size-4" aria-hidden="true" />
-              <span>Adjust Stock</span>
-            </Button>
-          )}
+            {isManager && (
+              <Button
+                type="button"
+                variant="outline"
+                className="h-10 px-4 text-sm"
+                onClick={() => {
+                  setAdjustStockOpen(true);
+                  onAdjustStock?.();
+                }}
+              >
+                <Sliders className="size-4" aria-hidden="true" />
+                <span>Adjust Stock</span>
+              </Button>
+            )}
 
-          {isManager && (
-            <Button
-              type="button"
-              variant="dark"
-              className="h-10 px-4 text-sm"
-              onClick={() => {
-                setAddProductOpen(true);
-              }}
-            >
-              <Plus className="size-4" aria-hidden="true" />
-              <span>Add Product</span>
-            </Button>
-          )}
-            </>
+            {isManager && (
+              <Button
+                type="button"
+                variant="dark"
+                className="h-10 px-4 text-sm"
+                onClick={() => {
+                  setAddProductOpen(true);
+                }}
+              >
+                <Plus className="size-4" aria-hidden="true" />
+                <span>Add Product</span>
+              </Button>
+            )}
+          </>
         }
       />
 
@@ -764,8 +763,9 @@ export function InventoryView({
 
       {/* Role notice for Cashiers */}
       {isCashier && (
-        <div className="rounded-[1rem] bg-(--lp-surface) p-4 text-[0.9375rem] text-(--lp-muted)">
-          View only mode. Stock clerks can receive deliveries and print labels; manual adjustments and transfers require manager authority.
+        <div className="rounded-[1.25rem] bg-(--lp-surface) p-4 text-[0.9375rem] text-(--lp-muted)">
+          View only mode. Stock clerks can receive deliveries and print labels; manual adjustments
+          and transfers require manager authority.
         </div>
       )}
 
@@ -799,7 +799,9 @@ export function InventoryView({
             onChange={setActiveTab}
             options={[
               { value: "items", label: "Items" },
-              ...(tracksBatchExpiry ? [{ value: "batches" as const, label: "Batches & expiry" }] : []),
+              ...(tracksBatchExpiry
+                ? [{ value: "batches" as const, label: "Batches & expiry" }]
+                : []),
               { value: "count", label: "Stock count" },
             ]}
           />
@@ -821,7 +823,10 @@ export function InventoryView({
                 </div>
               )}
 
-              <Select value={stockStatusFilter} onValueChange={(val) => setStockStatusFilter(val ?? "all")}>
+              <Select
+                value={stockStatusFilter}
+                onValueChange={(val) => setStockStatusFilter(val ?? "all")}
+              >
                 <SelectTrigger className="w-32">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
@@ -833,8 +838,7 @@ export function InventoryView({
               </Select>
             </>
           )}
-
-                  </div>
+        </div>
       </div>
 
       {/* 3. TAB 1: ITEMS (Reusable DataTable with Server/Client Pagination) */}
@@ -878,29 +882,25 @@ export function InventoryView({
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-heading text-lg font-semibold text-(--lp-ink)">
+              <h2 className="font-semibold tracking-[-0.02em] text-lg font-semibold text-(--lp-ink)">
                 Blind Stock Verification
               </h2>
-              <p className="text-xs text-(--lp-muted)">
-                Enter counted on-hand units. Variances are automatically calculated and recorded for inventory audit review.
+              <p className="text-sm text-(--lp-muted)">
+                Enter counted on-hand units. Variances are automatically calculated and recorded for
+                inventory audit review.
               </p>
             </div>
             {isManager && (
-              <Button
-                type="button"
-                variant="forest"
-                size="sm"
-                onClick={handleApplyCount}
-              >
+              <Button type="button" variant="dark" size="sm" onClick={handleApplyCount}>
                 Submit Stock Count
               </Button>
             )}
           </div>
 
           {isManager && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-[1rem] border-0 bg-(--lp-surface)">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-[1.25rem] border-0 bg-(--lp-surface)">
               <div>
-                <label htmlFor="count-reason" className="text-xs font-semibold text-foreground">
+                <label htmlFor="count-reason" className="text-sm font-semibold text-foreground">
                   Adjustment Reason *
                 </label>
                 <Select
@@ -909,22 +909,25 @@ export function InventoryView({
                     if (val) setCountReason(val as TStockAdjustmentReason);
                   }}
                 >
-                  <SelectTrigger id="count-reason" size="sm" className="mt-1 bg-card">
+                  <SelectTrigger id="count-reason" size="sm" className="mt-1 bg-(--lp-surface)">
                     <SelectValue placeholder="Select reason" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="count">Physical count reconciliation</SelectItem>
                     <SelectItem value="adjustment">Discrepancy / General adjustment</SelectItem>
                     <SelectItem value="damage">Damaged or broken stock</SelectItem>
-                    {tracksBatchExpiry && <SelectItem value="expiry">Expired batch disposal</SelectItem>}
+                    {tracksBatchExpiry && (
+                      <SelectItem value="expiry">Expired batch disposal</SelectItem>
+                    )}
                     <SelectItem value="receipt">Stock receipt / Restock</SelectItem>
                     <SelectItem value="return">Customer return</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <label htmlFor="count-note" className="text-xs font-semibold text-foreground">
-                  Audit Note {["damage", "expiry", "adjustment"].includes(countReason) ? "*" : "(optional)"}
+                <label htmlFor="count-note" className="text-sm font-semibold text-foreground">
+                  Audit Note{" "}
+                  {["damage", "expiry", "adjustment"].includes(countReason) ? "*" : "(optional)"}
                 </label>
                 <Input
                   id="count-note"
@@ -937,13 +940,13 @@ export function InventoryView({
                       ? "Explanation note is required for this reason"
                       : "e.g. Q4 warehouse physical inventory audit"
                   }
-                  className="mt-1 bg-card"
+                  className="mt-1 bg-(--lp-surface)"
                 />
               </div>
             </div>
           )}
 
-          <div className="overflow-x-auto rounded-[1.25rem] border-0 bg-card">
+          <div className="overflow-x-auto rounded-[1.25rem] border-0 bg-(--lp-surface)">
             <Table>
               <TableHeader className="bg-(--lp-surface)">
                 <TableRow>
@@ -994,11 +997,7 @@ export function InventoryView({
                         <TableCell>
                           <Badge
                             variant={
-                              variance === 0
-                                ? "success"
-                                : variance > 0
-                                  ? "default"
-                                  : "destructive"
+                              variance === 0 ? "success" : variance > 0 ? "default" : "destructive"
                             }
                           >
                             {variance === 0 ? "Exact Match" : variance > 0 ? "Surplus" : "Shortage"}
@@ -1025,9 +1024,11 @@ export function InventoryView({
           </DialogHeader>
 
           <form onSubmit={handleSaveProduct}>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs font-semibold py-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm font-semibold py-2">
               <div className="sm:col-span-2">
-                <label htmlFor="inv-add-name" className="text-foreground">Product Name *</label>
+                <label htmlFor="inv-add-name" className="text-foreground">
+                  Product Name *
+                </label>
                 <Input
                   id="inv-add-name"
                   size="sm"
@@ -1041,7 +1042,9 @@ export function InventoryView({
               </div>
 
               <div>
-                <label htmlFor="inv-add-sku" className="text-foreground">SKU / Code</label>
+                <label htmlFor="inv-add-sku" className="text-foreground">
+                  SKU / Code
+                </label>
                 <Input
                   id="inv-add-sku"
                   size="sm"
@@ -1054,7 +1057,9 @@ export function InventoryView({
               </div>
 
               <div>
-                <label htmlFor="inv-add-category" className="text-foreground">Category</label>
+                <label htmlFor="inv-add-category" className="text-foreground">
+                  Category
+                </label>
                 <CategoryCombobox
                   id="inv-add-category"
                   value={newProductCategory}
@@ -1069,14 +1074,17 @@ export function InventoryView({
                 />
               </div>
 
-              <div className="sm:col-span-2 flex items-center justify-between rounded-[1rem] border-0 p-2.5 bg-(--lp-surface)">
+              <div className="sm:col-span-2 flex items-center justify-between rounded-[1.25rem] border-0 p-2.5 bg-(--lp-surface)">
                 <div className="flex items-center gap-2">
                   <Checkbox
                     id="inv-add-autobarcode"
                     checked={newProductAutoBarcode}
                     onChange={(e) => setNewProductAutoBarcode(e.target.checked)}
                   />
-                  <label htmlFor="inv-add-autobarcode" className="text-xs font-medium cursor-pointer">
+                  <label
+                    htmlFor="inv-add-autobarcode"
+                    className="text-sm font-medium cursor-pointer"
+                  >
                     Auto-generate unique GS1/EAN barcode
                   </label>
                 </div>
@@ -1084,7 +1092,9 @@ export function InventoryView({
 
               {!newProductAutoBarcode && (
                 <div className="sm:col-span-2">
-                  <label htmlFor="inv-add-barcode" className="text-foreground">Manual Barcode</label>
+                  <label htmlFor="inv-add-barcode" className="text-foreground">
+                    Manual Barcode
+                  </label>
                   <Input
                     id="inv-add-barcode"
                     size="sm"
@@ -1098,7 +1108,9 @@ export function InventoryView({
               )}
 
               <div>
-                <label htmlFor="inv-add-price" className="text-foreground">Retail Selling Price{currency ? ` (${currency})` : ""} *</label>
+                <label htmlFor="inv-add-price" className="text-foreground">
+                  Retail Selling Price{currency ? ` (${currency})` : ""} *
+                </label>
                 <Input
                   id="inv-add-price"
                   size="sm"
@@ -1114,7 +1126,9 @@ export function InventoryView({
               </div>
 
               <div>
-                <label htmlFor="inv-add-cost" className="text-foreground">Cost / Purchase Price{currency ? ` (${currency})` : ""}</label>
+                <label htmlFor="inv-add-cost" className="text-foreground">
+                  Cost / Purchase Price{currency ? ` (${currency})` : ""}
+                </label>
                 <Input
                   id="inv-add-cost"
                   size="sm"
@@ -1129,7 +1143,9 @@ export function InventoryView({
               </div>
 
               <div>
-                <label htmlFor="inv-add-threshold" className="text-foreground">Low Stock Alert Level</label>
+                <label htmlFor="inv-add-threshold" className="text-foreground">
+                  Low Stock Alert Level
+                </label>
                 <Input
                   id="inv-add-threshold"
                   size="sm"
@@ -1149,7 +1165,7 @@ export function InventoryView({
                     checked={newProductTracksBatches}
                     onChange={(e) => setNewProductTracksBatches(e.target.checked)}
                   />
-                  <label htmlFor="inv-add-batches" className="text-xs font-medium cursor-pointer">
+                  <label htmlFor="inv-add-batches" className="text-sm font-medium cursor-pointer">
                     Track batch numbers & expiries
                   </label>
                 </div>
@@ -1166,12 +1182,7 @@ export function InventoryView({
               >
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                variant="forest"
-                size="sm"
-                disabled={isAddingProduct}
-              >
+              <Button type="submit" variant="dark" size="sm" disabled={isAddingProduct}>
                 {isAddingProduct ? (
                   <>
                     <LoaderCircle className="size-4 animate-spin mr-1.5" aria-hidden="true" />
@@ -1199,9 +1210,11 @@ export function InventoryView({
           </DialogHeader>
 
           <form onSubmit={handleRecordStockReceipt}>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs font-semibold py-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm font-semibold py-2">
               <div className="sm:col-span-2">
-                <label htmlFor="inv-recv-product" className="text-foreground">Target Product *</label>
+                <label htmlFor="inv-recv-product" className="text-foreground">
+                  Target Product *
+                </label>
                 {(() => {
                   const targetId = receiveProductId || selectedProductId || (items[0]?.id ?? "");
                   const targetProd = items.find((it) => it.id === targetId);
@@ -1217,7 +1230,9 @@ export function InventoryView({
                     >
                       <SelectTrigger id="inv-recv-product" size="sm" className="mt-1">
                         <SelectValue placeholder="Select catalogue product">
-                          {targetProd ? `${targetProd.name} (${targetProd.barcode || "No barcode"}) · On Hand: ${targetProd.onHand}` : undefined}
+                          {targetProd
+                            ? `${targetProd.name} (${targetProd.barcode || "No barcode"}) · On Hand: ${targetProd.onHand}`
+                            : undefined}
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
@@ -1234,7 +1249,8 @@ export function InventoryView({
 
               <div>
                 <label htmlFor="inv-recv-batch" className="text-foreground">
-                  Batch Number <span className="text-xs font-normal text-(--lp-muted)">(optional)</span>
+                  Batch Number{" "}
+                  <span className="text-sm font-normal text-(--lp-muted)">(optional)</span>
                 </label>
                 <Input
                   id="inv-recv-batch"
@@ -1249,7 +1265,9 @@ export function InventoryView({
 
               {tracksBatchExpiry && (
                 <div>
-                  <label htmlFor="inv-recv-expiry" className="text-foreground">Expiry Date *</label>
+                  <label htmlFor="inv-recv-expiry" className="text-foreground">
+                    Expiry Date *
+                  </label>
                   <DatePicker
                     id="inv-recv-expiry"
                     mode="single"
@@ -1259,13 +1277,17 @@ export function InventoryView({
                     className="mt-1 w-full"
                     placeholder="Pick an expiry date"
                     value={receiveExpiresOn || undefined}
-                    onChange={(value) => setReceiveExpiresOn(typeof value === "string" ? value : "")}
+                    onChange={(value) =>
+                      setReceiveExpiresOn(typeof value === "string" ? value : "")
+                    }
                   />
                 </div>
               )}
 
               <div>
-                <label htmlFor="inv-recv-qty" className="text-foreground">Quantity Received *</label>
+                <label htmlFor="inv-recv-qty" className="text-foreground">
+                  Quantity Received *
+                </label>
                 <Input
                   id="inv-recv-qty"
                   size="sm"
@@ -1280,7 +1302,9 @@ export function InventoryView({
               </div>
 
               <div>
-                <label htmlFor="inv-recv-cost" className="text-foreground">Unit Cost Price{currency ? ` (${currency})` : ""}</label>
+                <label htmlFor="inv-recv-cost" className="text-foreground">
+                  Unit Cost Price{currency ? ` (${currency})` : ""}
+                </label>
                 <Input
                   id="inv-recv-cost"
                   size="sm"
@@ -1295,7 +1319,9 @@ export function InventoryView({
               </div>
 
               <div>
-                <label htmlFor="inv-recv-supplier" className="text-foreground">Supplier / Wholesaler</label>
+                <label htmlFor="inv-recv-supplier" className="text-foreground">
+                  Supplier / Wholesaler
+                </label>
                 <Input
                   id="inv-recv-supplier"
                   size="sm"
@@ -1308,7 +1334,9 @@ export function InventoryView({
               </div>
 
               <div>
-                <label htmlFor="inv-recv-po" className="text-foreground">Invoice / PO Number</label>
+                <label htmlFor="inv-recv-po" className="text-foreground">
+                  Invoice / PO Number
+                </label>
                 <Input
                   id="inv-recv-po"
                   size="sm"
@@ -1331,12 +1359,7 @@ export function InventoryView({
               >
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                variant="forest"
-                size="sm"
-                disabled={isReceivingStock}
-              >
+              <Button type="submit" variant="dark" size="sm" disabled={isReceivingStock}>
                 {isReceivingStock ? (
                   <>
                     <LoaderCircle className="size-4 animate-spin mr-1.5" aria-hidden="true" />
@@ -1357,14 +1380,17 @@ export function InventoryView({
           <DialogHeader>
             <DialogTitle>Record Stock Adjustment</DialogTitle>
             <DialogDescription>
-              Adjust on-hand inventory levels for breakages, damage, write-offs, or count reconciliation.
+              Adjust on-hand inventory levels for breakages, damage, write-offs, or count
+              reconciliation.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleRecordAdjustment}>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs font-semibold py-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm font-semibold py-2">
               <div className="sm:col-span-2">
-                <label htmlFor="inv-adj-product" className="text-foreground">Target Product *</label>
+                <label htmlFor="inv-adj-product" className="text-foreground">
+                  Target Product *
+                </label>
                 {(() => {
                   const targetId = adjustProductId || selectedProductId || (items[0]?.id ?? "");
                   const targetProd = items.find((it) => it.id === targetId);
@@ -1380,7 +1406,9 @@ export function InventoryView({
                     >
                       <SelectTrigger id="inv-adj-product" size="sm" className="mt-1">
                         <SelectValue placeholder="Select product">
-                          {targetProd ? `${targetProd.name} (${targetProd.barcode || "No barcode"}) · On Hand: ${targetProd.onHand}` : undefined}
+                          {targetProd
+                            ? `${targetProd.name} (${targetProd.barcode || "No barcode"}) · On Hand: ${targetProd.onHand}`
+                            : undefined}
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
@@ -1415,7 +1443,9 @@ export function InventoryView({
               </div>
 
               <div>
-                <label htmlFor="inv-adj-reason" className="text-foreground">Reason *</label>
+                <label htmlFor="inv-adj-reason" className="text-foreground">
+                  Reason *
+                </label>
                 <Select
                   value={adjustReason}
                   onValueChange={(val) => {
@@ -1427,7 +1457,9 @@ export function InventoryView({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="damage">Damaged or broken stock</SelectItem>
-                    {tracksBatchExpiry && <SelectItem value="expiry">Expired batch disposal</SelectItem>}
+                    {tracksBatchExpiry && (
+                      <SelectItem value="expiry">Expired batch disposal</SelectItem>
+                    )}
                     <SelectItem value="count">Physical count reconciliation</SelectItem>
                     <SelectItem value="adjustment">Discrepancy / General adjustment</SelectItem>
                     <SelectItem value="receipt">Stock receipt / Restock</SelectItem>
@@ -1463,12 +1495,7 @@ export function InventoryView({
               >
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                variant="destructive"
-                size="sm"
-                disabled={isAdjustingStock}
-              >
+              <Button type="submit" variant="destructive" size="sm" disabled={isAdjustingStock}>
                 {isAdjustingStock ? (
                   <>
                     <LoaderCircle className="size-4 animate-spin mr-1.5" aria-hidden="true" />
