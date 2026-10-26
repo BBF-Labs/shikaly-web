@@ -1,6 +1,5 @@
 import { Banknote, Check, CreditCard, Landmark, Lock, Smartphone, Zap, type LucideIcon } from "lucide-react";
 
-import { Eyebrow } from "@/components/auth";
 import type { TPaymentChannel } from "@/interface";
 import { cn } from "@/lib/utils";
 
@@ -58,7 +57,6 @@ export function PaymentChannelsCard({ channels, className }: PaymentChannelsCard
 
   return (
     <section aria-labelledby="channels-title" className={cn(COMPLIANCE_STYLES.CARD, className)}>
-      <Eyebrow className="text-ember">Ways to get paid</Eyebrow>
       <h2 id="channels-title" className={cn(COMPLIANCE_STYLES.CARD_TITLE, "mt-1.5")}>
         What&apos;s on right now
       </h2>
@@ -80,25 +78,25 @@ function ChannelGroup({
 }) {
   return (
     <div className="mt-5">
-      <p className="text-xs font-semibold tracking-wide text-stone uppercase">{title}</p>
+      <p className="text-xs font-semibold text-(--lp-muted)">{title}</p>
       <ul className="mt-2 flex flex-col gap-2">
         {channels.map(({ id, label, description, icon: Icon }) => (
           <li
             key={id}
-            className={cn("flex items-center gap-3 rounded-2xl px-3 py-3", live ? "bg-mint/45" : "bg-sand/70")}
+            className={cn("flex items-center gap-3 rounded-[1rem] px-3 py-3", live ? "bg-mint/45" : "bg-(--lp-surface)")}
           >
             <span
               aria-hidden="true"
               className={cn(
-                "flex size-9 shrink-0 items-center justify-center rounded-xl",
-                live ? "bg-card text-mint-ink" : "bg-white/80 text-stone",
+                "flex size-9 shrink-0 items-center justify-center rounded-[1rem]",
+                live ? "bg-card text-mint-ink" : "bg-white/80 text-(--lp-muted)",
               )}
             >
               <Icon className="size-4" />
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className={cn("text-sm font-semibold", live ? "text-charcoal" : "text-charcoal/80")}>{label}</span>
-              <span className="text-xs leading-relaxed text-stone">{description}</span>
+              <span className={cn("text-sm font-semibold", live ? "text-(--lp-ink)" : "text-(--lp-ink)/80")}>{label}</span>
+              <span className="text-xs leading-relaxed text-(--lp-muted)">{description}</span>
             </span>
             {live ? (
               <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-card px-2 py-0.5 text-[0.6875rem] font-semibold text-mint-ink">
@@ -106,7 +104,7 @@ function ChannelGroup({
                 Live
               </span>
             ) : (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-[0.6875rem] font-semibold text-stone">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-[0.6875rem] font-semibold text-(--lp-muted)">
                 <Lock className="size-3" aria-hidden="true" />
                 Locked
               </span>

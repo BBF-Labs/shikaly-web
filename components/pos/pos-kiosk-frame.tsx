@@ -51,7 +51,7 @@ function ConnectionDot() {
       role="status"
       className={cn(
         "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold sm:h-9 sm:gap-2 sm:px-3",
-        online ? "bg-card text-mint-ink ring-1 ring-charcoal/5" : "bg-alert-soft text-alert-ink",
+        online ? "bg-card text-mint-ink " : "bg-alert-soft text-alert-ink",
       )}
     >
       <span
@@ -86,7 +86,7 @@ export function KioskHeaderLink({ icon, children, className, ...props }: React.C
       variant="outline"
       size="sm"
       icon={icon}
-      className={cn("h-8 shrink-0 rounded-full bg-card px-3 text-xs sm:h-10 sm:rounded-[1rem] sm:px-3.5 sm:text-sm text-(--lp-ink) ring-1 ring-charcoal/10 hover:bg-(--lp-surface)", className)}
+      className={cn("h-8 shrink-0 rounded-full bg-card px-3 text-xs sm:h-10 sm:rounded-[1rem] sm:px-3.5 sm:text-sm text-(--lp-ink)  hover:bg-(--lp-surface)", className)}
       {...props}
     >
       {children}
@@ -110,7 +110,7 @@ export function KioskStatus({
     <div className="flex flex-1 items-center justify-center px-4 py-10">
       <section
         aria-busy={pending || undefined}
-        className="flex w-full max-w-100 flex-col items-center gap-3 rounded-[1.25rem] bg-card px-6 py-9 text-center shadow-[0_1px_2px_rgb(29_30_27/0.04)]"
+        className="flex w-full max-w-100 flex-col items-center gap-3 rounded-[1.25rem] bg-card px-6 py-9 text-center"
       >
         {pending && <LoaderCircle className="size-8 animate-spin text-ember" aria-hidden="true" />}
         <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">{title}</h1>
@@ -146,7 +146,7 @@ export function PosKioskFrame({ branchName, terminalName, actions, children, cla
             <div className="no-scrollbar order-3 flex w-full min-w-0 items-center gap-2 overflow-x-auto py-0.5 md:order-2 md:w-auto md:flex-1 md:justify-center lg:justify-start">
               {branchName && <BranchBadge branchName={branchName} className="h-8 shrink-0 text-xs sm:h-9 sm:text-sm" />}
               {terminalName && (
-                <span className="inline-flex h-8 shrink-0 max-w-full min-w-0 items-center gap-1.5 rounded-full bg-card px-2.5 text-xs font-semibold ring-1 ring-charcoal/5 sm:h-9 sm:gap-2 sm:px-3 sm:text-sm">
+                <span className="inline-flex h-8 shrink-0 max-w-full min-w-0 items-center gap-1.5 rounded-full bg-card px-2.5 text-xs font-semibold sm:h-9 sm:gap-2 sm:px-3 sm:text-sm">
                   <MonitorSmartphone className="size-3.5 shrink-0 text-(--lp-muted) sm:size-4" aria-hidden="true" />
                   <span className="truncate">{terminalName}</span>
                 </span>

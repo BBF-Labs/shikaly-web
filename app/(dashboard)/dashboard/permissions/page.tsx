@@ -1,5 +1,6 @@
 "use client";
 
+import { KpiCard } from "@/components/ui/kpi-card";
 import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "@/components/dashboard/pill-tabs";
 import { chipClass, ICON_TILE } from "@/components/dashboard/status-chip";
 import {
@@ -507,95 +508,11 @@ function PermissionsContent() {
         </p>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* 1. Total Capabilities */}
-        <Card
-          variant="forest"
-          className="relative isolate overflow-hidden p-5 text-white sm:p-6 flex flex-col justify-between"
-        >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
-          />
-          <div>
-            <div className="text-xs font-semibold text-(--lp-muted)">
-              Total Capabilities
-            </div>
-            <div className="mt-2 font-display text-3xl font-semibold tracking-tight">
-              {PERMISSION_CATALOG.length} permissions
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold bg-mint text-mint-ink">
-              <ShieldCheck className="size-3.5" aria-hidden="true" />
-              4 Core modules
-            </span>
-          </div>
-        </Card>
-
-        {/* 2. Critical Controls */}
-        <Card
-          variant="interactive"
-          className="p-5 sm:p-6 flex flex-col justify-between"
-        >
-          <div>
-            <div className="text-xs font-semibold text-(--lp-muted)">
-              Critical Controls
-            </div>
-            <div className="mt-2 font-display text-3xl font-semibold tracking-tight text-(--lp-ink)">
-              {criticalCount} critical
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold bg-warn/15 text-warn">
-              <Lock className="size-3.5" aria-hidden="true" />
-              Requires manager/owner
-            </span>
-          </div>
-        </Card>
-
-        {/* 3. Sensitive Actions */}
-        <Card
-          variant="interactive"
-          className="p-5 sm:p-6 flex flex-col justify-between"
-        >
-          <div>
-            <div className="text-xs font-semibold text-(--lp-muted)">
-              Sensitive Actions
-            </div>
-            <div className="mt-2 font-display text-3xl font-semibold tracking-tight text-(--lp-ink)">
-              {sensitiveCount} sensitive
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold bg-(--lp-raise) text-(--lp-muted) dark:text-(--lp-muted)">
-              <AlertTriangle className="size-3.5" aria-hidden="true" />
-              Discounts, costs &amp; PINs
-            </span>
-          </div>
-        </Card>
-
-        {/* 4. Active Roles */}
-        <Card
-          variant="interactive"
-          className="p-5 sm:p-6 flex flex-col justify-between"
-        >
-          <div>
-            <div className="text-xs font-semibold text-(--lp-muted)">
-              Configured Roles
-            </div>
-            <div className="mt-2 font-display text-3xl font-semibold tracking-tight text-(--lp-ink)">
-              5 System Roles
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold bg-mint text-mint-ink">
-              <Shield className="size-3.5" aria-hidden="true" />
-              Granular Matrix
-            </span>
-          </div>
-        </Card>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard tone="ember" title="Total capabilities" value={`${PERMISSION_CATALOG.length} permissions`} subtext="4 core modules" />
+        <KpiCard tone="green" title="Critical controls" value={`${criticalCount} critical`} subtext="Requires manager or owner" />
+        <KpiCard tone="mint" title="Sensitive actions" value={`${sensitiveCount} sensitive`} subtext="Discounts, costs and PINs" />
+        <KpiCard tone="sand" title="Configured roles" value="5 system roles" subtext="Granular matrix" />
       </div>
 
       {/* Toolbar */}

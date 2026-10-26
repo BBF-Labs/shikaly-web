@@ -16,10 +16,10 @@ export function PayoutsAccessDenied({ className }: { className?: string }) {
       <IconBadge>
         <LockKeyhole />
       </IconBadge>
-      <h1 id="denied-title" className="font-display text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl">
+      <h1 id="denied-title" className="font-display text-2xl font-semibold tracking-tight text-(--lp-ink) sm:text-3xl">
         Only the owner can set up payouts
       </h1>
-      <p className="text-sm leading-relaxed text-stone sm:text-base">
+      <p className="text-sm leading-relaxed text-(--lp-muted) sm:text-base">
         Verifying the business and choosing where money is paid are for the owner and business admins. Ask them if
         you need card or MoMo payouts switched on.
       </p>
@@ -46,10 +46,10 @@ export function PayoutsLoadError({ message, onRetry, retrying }: PayoutsLoadErro
       <IconBadge>
         <CloudOff />
       </IconBadge>
-      <h1 id="load-error-title" className="font-display text-2xl font-extrabold tracking-tight text-charcoal">
+      <h1 id="load-error-title" className="font-display text-2xl font-semibold tracking-tight text-(--lp-ink)">
         We couldn&apos;t load your payouts
       </h1>
-      <p role="alert" className="text-sm text-stone sm:text-base">
+      <p role="alert" className="text-sm text-(--lp-muted) sm:text-base">
         {message}
       </p>
       <PillButton size="md" className="sm:w-auto" onClick={onRetry} pending={retrying}>
@@ -65,8 +65,8 @@ export function PayoutsSkeleton({ variant = "overview" }: { variant?: "overview"
   return (
     <div role="status" aria-label="Loading payouts" className="flex flex-col gap-5 sm:gap-6">
       <div className="flex flex-col gap-2">
-        <div className="h-9 w-64 max-w-full animate-pulse rounded-xl bg-sand motion-reduce:animate-none" />
-        <div className="h-4 w-96 max-w-full animate-pulse rounded-lg bg-sand motion-reduce:animate-none" />
+        <div className="h-9 w-64 max-w-full animate-pulse rounded-[1rem] bg-(--lp-surface) motion-reduce:animate-none" />
+        <div className="h-4 w-96 max-w-full animate-pulse rounded-lg bg-(--lp-surface) motion-reduce:animate-none" />
       </div>
       {variant === "overview" ? (
         <div className="grid gap-5 sm:gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">

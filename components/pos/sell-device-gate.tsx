@@ -61,8 +61,8 @@ export function SellDeviceGate({
         : undefined;
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-(--lp-bg) p-4 font-body text-(--lp-ink) dark:bg-background dark:text-foreground">
-      <div className="flex w-full max-w-md flex-col gap-5 rounded-[16px] border border-border bg-card p-6 text-center  dark:border-border dark:bg-card  sm:p-8">
+    <main className="flex min-h-dvh items-center justify-center bg-(--lp-bg) p-4 font-body text-(--lp-ink) dark:bg-background">
+      <div className="flex w-full max-w-md flex-col gap-5 rounded-[16px] border-0 bg-card p-6 text-center sm:p-8">
         <span className="mx-auto flex size-16 items-center justify-center rounded-[1rem] border border-amber-500/20 bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
           <MonitorSmartphone className="size-8" aria-hidden="true" />
         </span>
@@ -71,7 +71,7 @@ export function SellDeviceGate({
           <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
             Pair this device as a till
           </h1>
-          <p className="text-sm leading-relaxed text-(--lp-muted) dark:text-muted-foreground">
+          <p className="text-sm leading-relaxed text-(--lp-muted) dark:text-(--lp-muted)">
             Sales, drawer floats, and offline queues in Shikaly must be bound to a registered till at {businessName}.
           </p>
         </div>
@@ -156,7 +156,7 @@ export function SellDeviceGate({
                   onChange={(event) => setPin(event.target.value.replace(/\D/g, ""))}
                   autoComplete="off"
                   placeholder="e.g. 1234"
-                  className="h-11 rounded-full border font-mono "
+                  className="h-11 rounded-full border font-mono"
                 />
                 <p className="mt-1 text-xs text-(--lp-muted)">You haven&apos;t set a PIN yet. You use it to sign in at a till.</p>
               </FormField>
@@ -168,7 +168,7 @@ export function SellDeviceGate({
                 variant="forest"
                 size="lg"
                 pending={pending}
-                className="w-full   "
+                className="w-full"
               >
                 Pair this browser as till
               </Button>

@@ -12,10 +12,10 @@ export const VERIFICATION_STATUS_LABELS: Record<TVerificationStatus, string> = {
 };
 
 const TONES: Record<TVerificationStatus, { chip: string; dot: string }> = {
-  not_started: { chip: "bg-sand text-charcoal", dot: "bg-stone" },
-  in_progress: { chip: "bg-ember-soft text-ember", dot: "bg-ember" },
-  submitted: { chip: "bg-sand text-charcoal", dot: "bg-forest" },
-  under_review: { chip: "bg-sand text-charcoal", dot: "bg-ember animate-pulse motion-reduce:animate-none" },
+  not_started: { chip: "bg-(--lp-surface) text-(--lp-ink)", dot: "bg-stone" },
+  in_progress: { chip: "bg-(--lp-surface) text-ember", dot: "bg-ember" },
+  submitted: { chip: "bg-(--lp-surface) text-(--lp-ink)", dot: "bg-forest" },
+  under_review: { chip: "bg-(--lp-surface) text-(--lp-ink)", dot: "bg-ember animate-pulse motion-reduce:animate-none" },
   needs_changes: { chip: "bg-alert-soft text-alert-ink", dot: "bg-alert-ink" },
   approved: { chip: "bg-mint text-mint-ink", dot: "bg-mint-ink" },
 };

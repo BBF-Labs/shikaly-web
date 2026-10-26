@@ -65,7 +65,7 @@ export function CartHoldDialog({
       initialFocus={inputRef}
     >
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1 rounded-[1rem] bg-(--lp-surface) p-4 border border-border">
+        <div className="flex flex-col gap-1 rounded-[1rem] bg-(--lp-surface) p-4 border-0">
           <div className="font-display text-lg font-semibold tracking-tight text-(--lp-ink)">
             {itemCount} {itemCount === 1 ? "item" : "items"} · {formatPrice(totalMinor)}
           </div>
@@ -101,7 +101,7 @@ export function CartHoldDialog({
                   }}
                   className={`h-9 rounded-full px-3 text-xs font-semibold transition-all border ${
                     active
-                      ? "bg-(--lp-ink) text-(--lp-bg) border-forest shadow-sm"
+                      ? "bg-(--lp-ink) text-(--lp-bg) border-forest "
                       : "bg-card text-(--lp-ink) border-border hover:bg-(--lp-surface) active:scale-95"
                   }`}
                 >

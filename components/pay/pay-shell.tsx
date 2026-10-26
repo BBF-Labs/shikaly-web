@@ -5,7 +5,7 @@ import { BrandLockup } from "@/components/layout";
 export function PayShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-[#FAF7F2] font-body text-foreground dark:bg-background">
-      <header className="sticky top-0 z-50 h-18 w-full border-b border-[#E5DFD3]/70 bg-[#FAF7F2]/90 backdrop-blur-xl dark:border-border dark:bg-background/90">
+      <header className="sticky top-0 z-50 h-18 w-full border-b border-[#E5DFD3]/70 bg-[#FAF7F2]/90 backdrop-blur-xl dark:bg-background/90">
         <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-6 lg:px-12">
           <BrandLockup size="md" />
         </div>
@@ -19,7 +19,7 @@ export function PayShell({ children }: { children: React.ReactNode }) {
 
 export function PayCard({ children }: { children: React.ReactNode }) {
   return (
-    <section className="mx-auto flex w-full max-w-md flex-col gap-5 rounded-[1.25rem] border border-border bg-card p-5  dark:bg-card">
+    <section className="mx-auto flex w-full max-w-md flex-col gap-5 rounded-[1.25rem] border-0 bg-card p-5">
       {children}
     </section>
   );
@@ -27,7 +27,7 @@ export function PayCard({ children }: { children: React.ReactNode }) {
 
 export function PayFooter() {
   return (
-    <p className="flex items-center justify-center gap-1.5 text-xs text-stone">
+    <p className="flex items-center justify-center gap-1.5 text-xs text-(--lp-muted)">
       <ShieldCheck className="size-3.5" aria-hidden="true" />
       Payments are encrypted and processed securely · Powered by Shikaly
     </p>

@@ -26,8 +26,8 @@ export function SellShiftGate({
 }: SellShiftGateProps) {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-(--lp-bg) p-4 font-body text-(--lp-ink)">
-      <div className="flex w-full max-w-md flex-col gap-5 rounded-[16px] border border-border bg-card p-6 text-center  sm:p-8">
-        <span className="mx-auto flex size-16 items-center justify-center rounded-[1rem] bg-ember-soft text-ember border border-border">
+      <div className="flex w-full max-w-md flex-col gap-5 rounded-[16px] border-0 bg-card p-6 text-center sm:p-8">
+        <span className="mx-auto flex size-16 items-center justify-center rounded-[1rem] bg-(--lp-surface) text-ember border-0">
           {state === "error" ? <TriangleAlert className="size-8" aria-hidden="true" /> : <KeyRound className="size-8" aria-hidden="true" />}
         </span>
         <div className="flex flex-col gap-2">

@@ -37,7 +37,7 @@ function describeDiscount(discount: TPosDiscount, formatPrice: (minor: number) =
 }
 
 const ICON_BUTTON =
-  "pressable inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] outline-none transition-all focus-visible:ring-4 focus-visible:ring-ember/30 disabled:opacity-40";
+  "pressable inline-flex size-10 shrink-0 items-center justify-center rounded-[1rem] outline-none transition-all focus-visible:ring-4 focus-visible:ring-ember/30 disabled:opacity-40";
 
 /** The right pane: the sale's lines, totals and the hold / pay actions. */
 export function CartPanel({

@@ -85,7 +85,7 @@ export function ReceiptSharePanel({
     <section
       aria-labelledby={`${fieldId}-title`}
       className={cn(
-        "flex flex-col gap-4 rounded-[1.25rem] border border-border bg-card p-5  sm:p-6 dark:bg-card",
+        "flex flex-col gap-4 rounded-[1.25rem] border-0 bg-card p-5  sm:p-6 ",
         className,
       )}
     >
@@ -107,7 +107,7 @@ export function ReceiptSharePanel({
             <div
               role="radiogroup"
               aria-label="Send the receipt by"
-              className="flex gap-1 rounded-[1rem] border border-border bg-(--lp-surface) p-1"
+              className="flex gap-1 rounded-[1rem] border-0 bg-(--lp-surface) p-1"
             >
               {offered.map((channel) => {
                 const Icon = CHANNELS[channel].icon;
@@ -124,7 +124,7 @@ export function ReceiptSharePanel({
                     className={cn(
                       "flex h-10 flex-1 items-center justify-center gap-2 rounded-[9px] text-sm font-semibold transition-all",
                       active === channel
-                        ? "border border-border bg-card text-ink "
+                        ? "border-0 bg-card text-ink "
                         : "border border-transparent text-(--lp-muted) hover:text-ink",
                     )}
                   >
@@ -139,7 +139,7 @@ export function ReceiptSharePanel({
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor={fieldId}
-              className="text-xs font-semibold text-(--lp-ink) dark:text-foreground"
+              className="text-xs font-semibold text-(--lp-ink)"
             >
               {meta.field}
             </label>
@@ -162,7 +162,7 @@ export function ReceiptSharePanel({
                 aria-invalid={invalid || undefined}
                 aria-describedby={invalid ? `${fieldId}-error` : undefined}
                 className={cn(
-                  "h-12 w-full rounded-xl border border-border bg-(--lp-surface) px-4 text-base focus:border-border focus:ring-0",
+                  "h-12 w-full rounded-[1rem] border-0 bg-(--lp-surface) px-4 text-base focus:border-border focus:ring-0",
                   !isEmail && "font-mono",
                 )}
               />
@@ -172,7 +172,7 @@ export function ReceiptSharePanel({
                 size="lg"
                 disabled={!valid || sending || !canSendFromShikaly}
                 onClick={submit}
-                className="h-12 rounded-xl border border-border font-semibold  transition-all .5  sm:px-6"
+                className="h-12 rounded-[1rem] border-0 font-semibold transition-all .5 sm:px-6"
                 icon={
                   sending ? (
                     <LoaderCircle
@@ -205,7 +205,7 @@ export function ReceiptSharePanel({
           </div>
         </div>
       ) : (
-        <p className="rounded-xl bg-(--lp-surface) px-4 py-3 text-sm text-(--lp-muted)">
+        <p className="rounded-[1rem] bg-(--lp-surface) px-4 py-3 text-sm text-(--lp-muted)">
           Emailing and texting receipts isn&apos;t set up yet. Print the receipt
           or let the customer scan the code below.
         </p>
@@ -214,14 +214,14 @@ export function ReceiptSharePanel({
       {sentMessage && (
         <p
           role="status"
-          className="rounded-xl border border-mint-ink/20 bg-mint px-4 py-2.5 text-sm font-semibold text-mint-ink"
+          className="rounded-[1rem] border border-mint-ink/20 bg-mint px-4 py-2.5 text-sm font-semibold text-mint-ink"
         >
           {sentMessage}
         </p>
       )}
 
       <div className="flex items-center gap-3.5 rounded-[1rem] border border-dashed border-charcoal/25 bg-(--lp-surface)/20 p-3.5">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-(--lp-surface) text-(--lp-ink) ">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-[1rem] border-0 bg-(--lp-surface) text-(--lp-ink)">
           <QrCode className="size-6" aria-hidden="true" />
         </span>
         <div className="min-w-0 text-xs">

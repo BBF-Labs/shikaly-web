@@ -116,7 +116,7 @@ export function LabelCard({
         style={{
           ...style.biz,
           fontWeight: "bold",
-          textTransform: "uppercase",
+          textTransform: "",
           textAlign: "left",
           lineHeight: 1.1,
           whiteSpace: "nowrap",

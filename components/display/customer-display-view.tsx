@@ -25,8 +25,8 @@ function Header({ storeName }: { storeName: string }) {
   const initial = (storeName.trim()[0] ?? "S").toUpperCase();
   return (
     <header className="flex items-center gap-3">
-      <span className="grid size-12 shrink-0 place-items-center rounded-[12px] border border-border bg-card font-display text-xl font-extrabold ">{initial}</span>
-      <p className="min-w-0 truncate text-xl font-extrabold">{storeName}</p>
+      <span className="grid size-12 shrink-0 place-items-center rounded-[1rem] border-0 bg-card font-display text-xl font-semibold">{initial}</span>
+      <p className="min-w-0 truncate text-xl font-semibold">{storeName}</p>
     </header>
   );
 }
@@ -105,11 +105,11 @@ export function CustomerDisplayView({ storeName, state: liveState, taxInclusive 
       <div className="flex min-h-dvh flex-col gap-8 p-8 sm:p-12">
         <Header storeName={storeName} />
         <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
-          <span className="grid size-24 place-items-center rounded-full border border-border bg-card ">
+          <span className="grid size-24 place-items-center rounded-full border-0 bg-card">
             <ShoppingBasket className="size-12 text-ember" aria-hidden="true" />
           </span>
-          <h1 className="text-balance text-4xl font-extrabold tracking-tight sm:text-6xl">Welcome to {storeName}</h1>
-          <p className="text-lg text-stone">Your items will show here as they are scanned.</p>
+          <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-6xl">Welcome to {storeName}</h1>
+          <p className="text-lg text-(--lp-muted)">Your items will show here as they are scanned.</p>
         </div>
       </div>
     );
@@ -136,37 +136,37 @@ export function CustomerDisplayView({ storeName, state: liveState, taxInclusive 
         <Header storeName={storeName} />
         <ul className="flex flex-1 flex-col gap-2.5 overflow-y-auto">
           {lines.map((line, index) => (
-            <li key={`${line.name}-${index}`} className="flex items-center justify-between gap-4 rounded-[12px] border border-border bg-card px-4 py-3.5 text-lg dark:bg-card">
+            <li key={`${line.name}-${index}`} className="flex items-center justify-between gap-4 rounded-[1rem] border-0 bg-card px-4 py-3.5 text-lg">
               <span className="min-w-0 flex-1 truncate">
-                <span className="font-bold tabular-nums">{line.quantity}×</span> {line.name}
+                <span className="font-semibold tabular-nums">{line.quantity}×</span> {line.name}
               </span>
-              <span className="shrink-0 font-bold tabular-nums">{money(line.total_minor)}</span>
+              <span className="shrink-0 font-semibold tabular-nums">{money(line.total_minor)}</span>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="flex min-h-0 min-w-0 flex-col justify-start gap-5 overflow-y-auto border-t-[1.5px] border-border bg-sand/60 p-8 sm:p-10 lg:max-h-dvh lg:justify-center lg:border-t-0 lg:border-l-[1.5px] dark:bg-muted/20" aria-label="Total">
-        <div className="min-w-0 rounded-[12px] border border-border bg-charcoal px-6 py-6 text-white ">
+      <section className="flex min-h-0 min-w-0 flex-col justify-start gap-5 overflow-y-auto border-t-[1.5px] border-border bg-(--lp-surface) p-8 sm:p-10 lg:max-h-dvh lg:justify-center lg:border-t-0 lg:border-l-[1.5px]" aria-label="Total">
+        <div className="min-w-0 rounded-[1rem] border-0 bg-(--lp-ink) px-6 py-6 text-white">
           <p className="text-base text-white/70">{state.phase === "paying" ? "Amount to pay" : "Total"}</p>
-          <p className={`mt-1 block min-w-0 max-w-full truncate font-display font-extrabold tracking-tight tabular-nums ${state.handover ? "text-5xl" : "text-6xl"}`}>{money(total)}</p>
+          <p className={`mt-1 block min-w-0 max-w-full truncate font-display font-semibold tracking-tight tabular-nums ${state.handover ? "text-5xl" : "text-6xl"}`}>{money(total)}</p>
         </div>
         <dl className="flex flex-col gap-2 text-lg">
           {state.totals?.subtotal_minor !== undefined && (
             <div className="flex justify-between gap-4">
-              <dt className="text-stone">Subtotal</dt>
+              <dt className="text-(--lp-muted)">Subtotal</dt>
               <dd className="font-semibold tabular-nums">{money(state.totals.subtotal_minor)}</dd>
             </div>
           )}
           {(state.totals?.discount_minor ?? 0) > 0 && (
             <div className="flex justify-between gap-4">
-              <dt className="text-stone">Discount</dt>
+              <dt className="text-(--lp-muted)">Discount</dt>
               <dd className="font-semibold tabular-nums">-{money(state.totals?.discount_minor ?? 0)}</dd>
             </div>
           )}
           {(state.tax_lines ?? []).map((tax) => (
             <div key={`${tax.name}-${tax.rate_bp}`} className="flex justify-between gap-4">
-              <dt className="min-w-0 truncate text-stone">
+              <dt className="min-w-0 truncate text-(--lp-muted)">
                 {tax.name} {tax.rate_bp / 100}%{taxInclusive ? " (included)" : ""}
               </dt>
               <dd className="shrink-0 font-semibold tabular-nums">{money(tax.amount_minor)}</dd>
@@ -176,21 +176,21 @@ export function CustomerDisplayView({ storeName, state: liveState, taxInclusive 
         {state.phase === "paying" && state.pay_url && !state.handover && (
           <div className="flex flex-col items-center gap-3 text-center">
             <QrCode value={state.pay_url} label="Scan to pay" size={240} />
-            <p className="text-lg font-bold">Scan to pay with card or mobile money</p>
+            <p className="text-lg font-semibold">Scan to pay with card or mobile money</p>
           </div>
         )}
         {state.phase === "paying" && state.pay_url && state.handover && (
           <div className="flex flex-col gap-3" aria-label="How would you like to pay?">
-            <p className="text-xl font-extrabold">How would you like to pay?</p>
+            <p className="text-xl font-semibold">How would you like to pay?</p>
             {!splitActive && (
-              <div className="flex items-center gap-4 rounded-[12px] border border-border bg-card p-4 dark:bg-card">
+              <div className="flex items-center gap-4 rounded-[1rem] border-0 bg-card p-4">
                 <QrCode value={state.pay_url} label="Scan to pay" size={120} />
                 <div className="min-w-0">
-                  <p className="flex items-center gap-2 text-lg font-bold">
+                  <p className="flex items-center gap-2 text-lg font-semibold">
                     <QrIcon className="size-5 text-ember" aria-hidden="true" />
                     Scan with your phone
                   </p>
-                  <p className="text-sm text-stone">Pay by card or mobile money on your own phone.</p>
+                  <p className="text-sm text-(--lp-muted)">Pay by card or mobile money on your own phone.</p>
                 </div>
               </div>
             )}
@@ -198,11 +198,11 @@ export function CustomerDisplayView({ storeName, state: liveState, taxInclusive 
               <button
                 type="button"
                 onClick={() => window.location.assign(`${state.pay_path}?return=%2Fdisplay`)}
-                className="flex items-center gap-4 rounded-[12px] border border-border bg-forest p-4 text-left text-white  transition-transform .5 motion-reduce:transition-none"
+                className="flex items-center gap-4 rounded-[1rem] border-0 bg-forest p-4 text-left text-white transition-transform .5 motion-reduce:transition-none"
               >
                 <CreditCard className="size-8 shrink-0" aria-hidden="true" />
                 <span>
-                  <span className="block text-lg font-bold">Pay on this screen</span>
+                  <span className="block text-lg font-semibold">Pay on this screen</span>
                   <span className="block text-sm text-white/80">Card or mobile money, right here.</span>
                 </span>
               </button>

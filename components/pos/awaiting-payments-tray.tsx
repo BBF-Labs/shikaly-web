@@ -41,7 +41,7 @@ export function AwaitingPaymentsTray({ shiftId, onResume }: { shiftId: string | 
         type="button"
         variant="outline"
         onClick={() => setOpen(true)}
-        className="fixed bottom-4 left-4 z-30 h-11 rounded-[1rem] border border-border bg-card  print:hidden"
+        className="fixed bottom-4 left-4 z-30 h-11 rounded-[1rem] border-0 bg-card print:hidden"
       >
         {waiting.length} awaiting payment
       </Button>

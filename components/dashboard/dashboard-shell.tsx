@@ -583,7 +583,7 @@ function SidebarPanel({
       >
         {sidebarCollapsed ? (
           <span
-            className="ctx-av flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-(--lp-ember) font-display text-xs font-semibold text-(--lp-ember-ink) shadow-xs"
+            className="ctx-av flex size-9 shrink-0 items-center justify-center rounded-[1rem] bg-(--lp-ember) font-display text-xs font-semibold text-(--lp-ember-ink)"
             title={businessName || "Active store"}
           >
             {initialsFromName(businessName || "Shikaly")}
@@ -591,11 +591,11 @@ function SidebarPanel({
         ) : (
           (sidebarBranchControl ?? (
             <div className="ctx-btn flex min-w-0 flex-1 items-center gap-2.5 rounded-[0.75rem] border-0 bg-(--lp-bg) p-2 transition-colors hover:bg-(--lp-raise)">
-              <span className="ctx-av flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-(--lp-ember) font-display text-xs font-semibold text-(--lp-ember-ink) shadow-xs">
+              <span className="ctx-av flex size-9 shrink-0 items-center justify-center rounded-[1rem] bg-(--lp-ember) font-display text-xs font-semibold text-(--lp-ember-ink)">
                 {initialsFromName(businessName || "Shikaly")}
               </span>
               <div className="min-w-0 flex-1 text-left">
-                <p className="truncate text-sm font-bold leading-tight text-(--lp-ink)">
+                <p className="truncate text-sm font-semibold leading-tight text-(--lp-ink)">
                   {businessName || "Shikaly Store"}
                 </p>
                 <p className="truncate text-[0.6875rem] text-(--lp-muted)">
@@ -616,7 +616,7 @@ function SidebarPanel({
             onNavigate?.();
             onStartSelling();
           }}
-          className="side-cta pressable mt-3 flex size-10 items-center justify-center rounded-xl bg-(--lp-ink) text-(--lp-bg) transition-colors hover:opacity-90 focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 cursor-pointer"
+          className="side-cta pressable mt-3 flex size-10 items-center justify-center rounded-[1rem] bg-(--lp-ink) text-(--lp-bg) transition-colors hover:opacity-90 focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 cursor-pointer"
           title="New sale (F2)"
         >
           <Plus className="size-5 shrink-0 text-(--lp-bg)" aria-hidden="true" />
@@ -666,7 +666,7 @@ function SidebarPanel({
                     onClick={onNavigate}
                     title={item.label}
                     className={cn(
-                      "pressable flex size-10 items-center justify-center rounded-xl transition-all outline-none focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30",
+                      "pressable flex size-10 items-center justify-center rounded-[1rem] transition-all outline-none focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30",
                       active
                         ? "bg-(--lp-ember) font-semibold text-(--lp-ember-ink)"
                         : "text-(--lp-ink) hover:bg-(--lp-raise) hover:text-(--lp-ink)",
@@ -683,7 +683,7 @@ function SidebarPanel({
                   type="button"
                   onClick={() => onComingSoon(item.label)}
                   title={`${item.label} (Soon)`}
-                  className="pressable flex size-10 items-center justify-center rounded-xl text-(--lp-muted) hover:bg-(--lp-raise) hover:text-(--lp-ink) transition-all outline-none"
+                  className="pressable flex size-10 items-center justify-center rounded-[1rem] text-(--lp-muted) hover:bg-(--lp-raise) hover:text-(--lp-ink) transition-all outline-none"
                 >
                   <Icon className="size-5 shrink-0" aria-hidden="true" />
                   <span className="sr-only">{item.label}</span>

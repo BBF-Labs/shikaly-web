@@ -93,14 +93,14 @@ export function TaxStep({ initial, notes = NO_NOTES, serverErrors, onBack, onSub
             maxLength={15}
             placeholder="C0012345678"
             invalid={!!errors.tin}
-            className="font-mono tracking-wide uppercase"
+            className="font-mono"
             {...register("tin")}
           />
         </FormField>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-xs font-semibold text-charcoal sm:text-sm">Is the business registered for VAT?</legend>
-          <div role="radiogroup" aria-label="VAT registered" className="inline-flex w-full rounded-full bg-sand p-1 sm:w-72">
+          <legend className="mb-2 text-xs font-semibold text-(--lp-ink) sm:text-sm">Is the business registered for VAT?</legend>
+          <div role="radiogroup" aria-label="VAT registered" className="inline-flex w-full rounded-full bg-(--lp-surface) p-1 sm:w-72">
             {VAT_OPTIONS.map((option) => {
               const active = vatRegistered === option.value;
               return (
@@ -112,7 +112,7 @@ export function TaxStep({ initial, notes = NO_NOTES, serverErrors, onBack, onSub
                   onClick={() => setValue("vatRegistered", option.value, { shouldDirty: true })}
                   className={cn(
                     "pressable h-10 flex-1 rounded-full text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ember",
-                    active ? "bg-card text-charcoal shadow-[0_1px_2px_rgb(29_30_27/0.08)]" : "text-stone hover:text-charcoal",
+                    active ? "bg-card text-(--lp-ink) " : "text-(--lp-muted) hover:text-(--lp-ink)",
                   )}
                 >
                   {option.label}
@@ -120,7 +120,7 @@ export function TaxStep({ initial, notes = NO_NOTES, serverErrors, onBack, onSub
               );
             })}
           </div>
-          <p className="text-xs text-stone">
+          <p className="text-xs text-(--lp-muted)">
             Businesses with yearly sales above the tax authority threshold must register. You can add it later.
           </p>
         </fieldset>
@@ -144,7 +144,7 @@ export function TaxStep({ initial, notes = NO_NOTES, serverErrors, onBack, onSub
                   maxLength={15}
                   placeholder="C0012345678"
                   invalid={!!errors.vatNumber}
-                  className="font-mono tracking-wide uppercase"
+                  className="font-mono"
                   {...register("vatNumber")}
                 />
               </FormField>

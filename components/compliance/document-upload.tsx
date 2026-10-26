@@ -65,7 +65,7 @@ export function DocumentUpload({ id, label, hint, document, onUpload, error, dis
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <span id={`${id}-label`} className="text-xs font-semibold text-charcoal sm:text-sm">
+      <span id={`${id}-label`} className="text-xs font-semibold text-(--lp-ink) sm:text-sm">
         {label}
       </span>
       <input
@@ -95,19 +95,19 @@ export function DocumentUpload({ id, label, hint, document, onUpload, error, dis
           void handleFile(event.dataTransfer.files?.[0]);
         }}
         className={cn(
-          "pressable flex min-h-[4.5rem] cursor-pointer items-center gap-3 rounded-2xl px-3.5 py-3 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ember peer-disabled:cursor-not-allowed",
+          "pressable flex min-h-[4.5rem] cursor-pointer items-center gap-3 rounded-[1rem] px-3.5 py-3 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ember peer-disabled:cursor-not-allowed",
           current
             ? "bg-mint/45 ring-1 ring-mint-ink/15"
             : "border-2 border-dashed bg-white/70 hover:bg-card",
           !current && (shownError ? "border-alert-ink/50" : "border-charcoal/15"),
-          dragging && "border-ember bg-ember-soft",
+          dragging && "border-ember bg-(--lp-surface)",
         )}
       >
         <span
           aria-hidden="true"
           className={cn(
-            "flex size-10 shrink-0 items-center justify-center rounded-xl",
-            current ? "bg-card text-mint-ink" : "bg-sand text-charcoal",
+            "flex size-10 shrink-0 items-center justify-center rounded-[1rem]",
+            current ? "bg-card text-mint-ink" : "bg-(--lp-surface) text-(--lp-ink)",
           )}
         >
           {pending ? (
@@ -120,16 +120,16 @@ export function DocumentUpload({ id, label, hint, document, onUpload, error, dis
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
           {pending ? (
-            <span className="text-sm font-semibold text-charcoal">Uploading…</span>
+            <span className="text-sm font-semibold text-(--lp-ink)">Uploading…</span>
           ) : current ? (
             <>
-              <span className="truncate text-sm font-semibold text-charcoal">{current.file_name}</span>
-              <span className="text-xs text-stone">{formatFileSize(current.size_bytes)} · Uploaded</span>
+              <span className="truncate text-sm font-semibold text-(--lp-ink)">{current.file_name}</span>
+              <span className="text-xs text-(--lp-muted)">{formatFileSize(current.size_bytes)} · Uploaded</span>
             </>
           ) : (
             <>
-              <span className="text-sm font-semibold text-charcoal">Choose a file or take a photo</span>
-              <span id={hintId} className="text-xs text-stone">
+              <span className="text-sm font-semibold text-(--lp-ink)">Choose a file or take a photo</span>
+              <span id={hintId} className="text-xs text-(--lp-muted)">
                 {hint ?? `JPG, PNG or PDF, up to ${maxMb} MB`}
               </span>
             </>

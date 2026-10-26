@@ -116,9 +116,9 @@ export function ReviewStep({
             const complete = compliance.steps[step];
             const rows = sectionRows(step, compliance, documents, providerName);
             return (
-              <li key={step} className="rounded-2xl bg-cream p-4 ring-1 ring-charcoal/5">
+              <li key={step} className="rounded-[1rem] bg-(--lp-bg) p-4">
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
+                  <h3 className="flex items-center gap-2 font-display text-base font-semibold text-(--lp-ink)">
                     <span
                       aria-hidden="true"
                       className={cn(
@@ -145,20 +145,20 @@ export function ReviewStep({
                   <dl className="mt-3 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
                     {rows.map((row) => (
                       <div key={`${row.term}-${row.detail}`} className="flex min-w-0 flex-col gap-0.5">
-                        <dt className="text-xs font-semibold tracking-wide text-stone uppercase">{row.term}</dt>
-                        <dd className="truncate text-sm font-medium text-charcoal">{row.detail}</dd>
+                        <dt className="text-xs font-semibold text-(--lp-muted)">{row.term}</dt>
+                        <dd className="truncate text-sm font-medium text-(--lp-ink)">{row.detail}</dd>
                       </div>
                     ))}
                   </dl>
                 ) : (
-                  <p className="mt-2 text-sm text-stone">Nothing saved yet.</p>
+                  <p className="mt-2 text-sm text-(--lp-muted)">Nothing saved yet.</p>
                 )}
               </li>
             );
           })}
         </ul>
 
-        <label className="mt-2 flex cursor-pointer items-start gap-3 rounded-2xl bg-sand/70 p-4 text-sm leading-relaxed text-charcoal">
+        <label className="mt-2 flex cursor-pointer items-start gap-3 rounded-[1rem] bg-(--lp-surface) p-4 text-sm leading-relaxed text-(--lp-ink)">
           <input
             type="checkbox"
             checked={confirmed}

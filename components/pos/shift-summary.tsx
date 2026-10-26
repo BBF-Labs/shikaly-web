@@ -38,7 +38,7 @@ const VARIANCE_STYLES: Record<
   { card: string; icon: React.ReactNode }
 > = {
   balanced: { card: "bg-mint text-mint-ink", icon: <CircleCheck /> },
-  over: { card: "bg-ember-soft text-(--lp-ink)", icon: <TrendingUp /> },
+  over: { card: "bg-(--lp-surface) text-(--lp-ink)", icon: <TrendingUp /> },
   short: { card: "bg-alert-soft text-alert-ink", icon: <TrendingDown /> },
 };
 
@@ -85,7 +85,7 @@ function Row({
 }
 
 const CARD_CLASS =
-  "rounded-[1.25rem] bg-card p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6";
+  "rounded-[1.25rem] bg-card p-5  sm:p-6";
 
 /**
  * C5: the shift's reconciliation once the blind count is in — counted against expected, the
@@ -120,9 +120,6 @@ export function ShiftSummary({
     <>
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6 sm:px-6 sm:py-8 lg:gap-6 print:hidden">
         <div className="flex flex-col gap-2">
-          <Eyebrow className="text-ember">
-            Shift summary · {cashierName}
-          </Eyebrow>
           <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
             Your cash-up is in
           </h1>
@@ -280,7 +277,7 @@ export function ShiftSummary({
 
         {error && <NoticeBanner live>{error}</NoticeBanner>}
 
-        <div className="flex flex-col gap-3 rounded-[1.25rem] bg-card p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="flex flex-col gap-3 rounded-[1.25rem] bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Button
               variant="outline"

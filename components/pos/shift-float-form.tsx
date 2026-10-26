@@ -41,7 +41,7 @@ function FactRow({ icon, label, value }: { icon: React.ReactNode; label: string;
         {icon}
       </span>
       <div className="min-w-0">
-        <dt className="text-[10px] sm:text-xs font-semibold text-(--lp-muted) ">{label}</dt>
+        <dt className="text-[10px] sm:text-xs font-semibold text-(--lp-muted)">{label}</dt>
         <dd className="truncate text-xs sm:text-sm font-semibold">{value}</dd>
       </div>
     </div>
@@ -102,7 +102,6 @@ export function ShiftFloatForm({
     <div className="mx-auto my-auto grid w-full max-w-5xl gap-4 px-4 py-2 sm:px-6 sm:py-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-6">
       <section aria-labelledby="float-title" className="flex flex-col justify-between gap-5 rounded-[1.25rem] bg-(--lp-ink) p-5 sm:p-6 lg:p-7 text-white">
         <div className="flex flex-col gap-2.5">
-          <Eyebrow className="text-ember-soft">Start of shift</Eyebrow>
           <h1 id="float-title" className="font-display text-2xl sm:text-[1.75rem] lg:text-3xl leading-tight font-semibold tracking-tight">
             Count your opening float
           </h1>
@@ -119,7 +118,7 @@ export function ShiftFloatForm({
         </dl>
       </section>
 
-      <section aria-label="Opening float" className="flex flex-col gap-3.5 rounded-[1.25rem] bg-card p-5 sm:p-6 shadow-md">
+      <section aria-label="Opening float" className="flex flex-col gap-3.5 rounded-[1.25rem] bg-card p-5 sm:p-6">
         <div className="flex flex-col gap-1 rounded-[1rem] bg-(--lp-surface) px-5 py-3 sm:py-3.5">
           <p id="float-amount-label" className="flex items-center gap-2 text-sm font-semibold text-(--lp-muted)">
             <Banknote className="size-4" aria-hidden="true" />
@@ -150,7 +149,7 @@ export function ShiftFloatForm({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => onAdd(amount)}
                 aria-label={`Add ${format(amount)}`}
-                className="h-10 sm:h-12 rounded-[1rem] px-1 sm:px-2 text-xs sm:text-sm font-semibold border border-mint-ink/20  whitespace-nowrap overflow-hidden"
+                className="h-10 sm:h-12 rounded-[1rem] px-1 sm:px-2 text-xs sm:text-sm font-semibold border border-mint-ink/20 whitespace-nowrap overflow-hidden"
               >
                 <span className="sm:hidden">+{major}</span>
                 <span className="hidden sm:inline">+ {fullLabel}</span>

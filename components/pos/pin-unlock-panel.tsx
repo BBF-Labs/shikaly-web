@@ -83,14 +83,14 @@ export function PinUnlockPanel({
   return (
     <section
       aria-labelledby="pin-title"
-      className="w-full max-w-92 rounded-[1rem] bg-card px-4 py-4.5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:px-6 sm:py-5"
+      className="w-full max-w-92 rounded-[1rem] bg-card px-4 py-4.5 sm:px-6 sm:py-5"
     >
       <div className="flex flex-col items-center gap-1.5 text-center">
         <span
           aria-hidden="true"
           className={cn(
             "flex size-10 items-center justify-center rounded-full [&_svg]:size-5 sm:size-11",
-            locked ? "bg-alert-soft text-alert-ink" : "bg-ember-soft text-ember",
+            locked ? "bg-alert-soft text-alert-ink" : "bg-(--lp-surface) text-ember",
           )}
         >
           {locked ? <Lock /> : <LockOpen />}
@@ -127,11 +127,11 @@ export function PinUnlockPanel({
 
       <div className="mt-2 min-h-7 text-center" aria-live="assertive">
         {locked ? (
-          <p className="rounded-xl bg-alert-soft px-3 py-1.5 text-xs font-semibold text-alert-ink">
+          <p className="rounded-[1rem] bg-alert-soft px-3 py-1.5 text-xs font-semibold text-alert-ink">
             Too many wrong PINs. Try again in {formatCountdown(lockedSeconds)}, or ask your manager.
           </p>
         ) : error ? (
-          <p className="rounded-xl bg-alert-soft px-3 py-1.5 text-xs font-semibold text-alert-ink">{error}</p>
+          <p className="rounded-[1rem] bg-alert-soft px-3 py-1.5 text-xs font-semibold text-alert-ink">{error}</p>
         ) : checking ? (
           <p className="py-1.5 text-xs font-semibold text-(--lp-muted)">Checking your PIN…</p>
         ) : null}

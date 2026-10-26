@@ -57,10 +57,10 @@ export function FeedbackPrompt({ servedBy, onSubmit, onDone }: FeedbackPromptPro
   if (sent) {
     return (
       <div className="flex flex-col items-center gap-4 text-center" aria-live="polite">
-        <span className="grid size-16 place-items-center rounded-full border border-border bg-forest text-white ">
+        <span className="grid size-16 place-items-center rounded-full border-0 bg-forest text-white">
           <Check className="size-8" strokeWidth={3} aria-hidden="true" />
         </span>
-        <h2 className="text-3xl font-extrabold">Thanks for your feedback</h2>
+        <h2 className="text-3xl font-semibold">Thanks for your feedback</h2>
       </div>
     );
   }
@@ -68,8 +68,8 @@ export function FeedbackPrompt({ servedBy, onSubmit, onDone }: FeedbackPromptPro
   return (
     <div className="flex w-full max-w-xl flex-col items-center gap-6 text-center">
       <div className="space-y-1.5">
-        <h2 className="text-3xl font-extrabold">{servedBy ? `How was your service from ${servedBy}?` : "How was your service today?"}</h2>
-        <p className="text-stone">Tap a star. It only takes a moment.</p>
+        <h2 className="text-3xl font-semibold">{servedBy ? `How was your service from ${servedBy}?` : "How was your service today?"}</h2>
+        <p className="text-(--lp-muted)">Tap a star. It only takes a moment.</p>
       </div>
       <div role="radiogroup" aria-label="Rating" className="flex gap-2">
         {[1, 2, 3, 4, 5].map((value) => (
@@ -97,8 +97,8 @@ export function FeedbackPrompt({ servedBy, onSubmit, onDone }: FeedbackPromptPro
                 aria-pressed={tags.includes(tag.value)}
                 onClick={() => setTags((current) => (current.includes(tag.value) ? current.filter((value) => value !== tag.value) : [...current, tag.value].slice(0, 5)))}
                 className={cn(
-                  "rounded-full px-4 py-2 text-base font-bold ring-1 transition-colors",
-                  tags.includes(tag.value) ? "bg-forest text-white ring-forest" : "bg-card text-charcoal ring-border hover:bg-sand dark:bg-card dark:text-foreground",
+                  "rounded-full px-4 py-2 text-base font-semibold ring-1 transition-colors",
+                  tags.includes(tag.value) ? "bg-forest text-white ring-forest" : "bg-card text-(--lp-ink) ring-border hover:bg-(--lp-surface)  ",
                 )}
               >
                 {tag.label}
@@ -112,7 +112,7 @@ export function FeedbackPrompt({ servedBy, onSubmit, onDone }: FeedbackPromptPro
             placeholder="Anything else? (optional)"
             aria-label="Anything else? (optional)"
             rows={2}
-            className="w-full resize-none rounded-[12px] border border-border bg-card p-3 text-base dark:bg-card"
+            className="w-full resize-none rounded-[1rem] border-0 bg-card p-3 text-base"
           />
         </>
       )}

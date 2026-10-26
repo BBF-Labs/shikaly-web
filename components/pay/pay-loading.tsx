@@ -7,7 +7,7 @@ export function PayLoading() {
       <div role="status" aria-label="Loading" className="flex flex-col gap-4">
         <Skeleton className="h-5 w-1/2" />
         <Skeleton className="h-16 w-full rounded-[1rem]" />
-        <Skeleton className="h-12 w-full rounded-[12px]" />
+        <Skeleton className="h-12 w-full rounded-[1rem]" />
       </div>
     </PayCard>
   );

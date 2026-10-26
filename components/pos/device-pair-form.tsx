@@ -48,7 +48,7 @@ export interface DevicePairFormProps {
   onUnpair: () => void;
 }
 
-const CARD_CLASS = "rounded-[1.25rem] bg-card border border-stone/20 p-5 shadow-[0_1px_3px_rgba(29,30,27,0.06)] sm:p-8";
+const CARD_CLASS = "rounded-[1.25rem] bg-card border-0 p-5  sm:p-8";
 
 function PairedCard({
   device,
@@ -168,7 +168,6 @@ export function DevicePairForm({
         >
           Back to Devices &amp; Printers
         </ButtonLink>
-        <Eyebrow className="text-ember">Tills</Eyebrow>
         <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           {pairedDevice && !isRepairing ? "Registered Counter Till" : "Pair this device as a till"}
         </h1>
@@ -281,7 +280,7 @@ export function DevicePairForm({
                   type="submit"
                   variant="accent"
                   size="lg"
-                  className="h-12 sm:h-14 w-full rounded-[1rem] text-sm sm:text-base font-semibold  .5 transition-all"
+                  className="h-12 sm:h-14 w-full rounded-[1rem] text-sm sm:text-base font-semibold .5 transition-all"
                   pending={pending}
                   icon={<KeyRound aria-hidden="true" />}
                 >

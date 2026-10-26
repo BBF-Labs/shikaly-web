@@ -32,7 +32,7 @@ function Stars({ value }: { value: number }) {
   return (
     <span className="inline-flex" aria-label={`${value} out of 5`}>
       {[1, 2, 3, 4, 5].map((star) => (
-        <Star key={star} className={cn("size-4", star <= Math.round(value) ? "fill-ember text-ember" : "text-border")} aria-hidden="true" />
+        <Star key={star} className={cn("size-4", star <= Math.round(value) ? "fill-ember text-(--lp-ink)" : "text-border")} aria-hidden="true" />
       ))}
     </span>
   );
@@ -59,7 +59,7 @@ export function FeedbackView({ report, loading, days, settings, canEditSettings,
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="grid size-12 place-items-center rounded-[1rem] border-0 bg-card">
-            <MessageSquareHeart className="size-6 text-ember" aria-hidden="true" />
+            <MessageSquareHeart className="size-6 text-(--lp-ink)" aria-hidden="true" />
           </span>
           <div>
             <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">Customer feedback</h1>
@@ -68,7 +68,7 @@ export function FeedbackView({ report, loading, days, settings, canEditSettings,
         </div>
         <div className="flex gap-1 rounded-full bg-(--lp-surface) p-1" role="group" aria-label="Period">
           {([7, 30, 90] as const).map((option) => (
-            <button key={option} type="button" aria-pressed={days === option} onClick={() => onDays(option)} className={cn("rounded-full px-4 py-1.5 text-sm font-semibold", days === option ? "bg-card  " : "text-(--lp-muted)")}>
+            <button key={option} type="button" aria-pressed={days === option} onClick={() => onDays(option)} className={cn("rounded-full px-4 py-1.5 text-sm font-semibold", days === option ? "bg-(--lp-ink) text-(--lp-bg)" : "text-(--lp-muted)")}>
               {option} days
             </button>
           ))}
@@ -82,13 +82,13 @@ export function FeedbackView({ report, loading, days, settings, canEditSettings,
       ) : (
         <>
           <section className="grid grid-cols-1 gap-4 md:grid-cols-3" aria-label="Summary">
-            <div className="rounded-[1.25rem] border-0 bg-card p-5">
-              <p className="text-sm text-(--lp-muted)">Average rating</p>
+            <div className="rounded-[1.25rem] bg-(--lp-ember) p-5 text-(--lp-ember-ink)">
+              <p className="text-sm opacity-80">Average rating</p>
               <p className="mt-1 font-display text-4xl font-semibold tabular-nums">{overall?.average ?? "—"}</p>
               {overall?.average ? <Stars value={overall.average} /> : null}
             </div>
-            <div className="rounded-[1.25rem] border-0 bg-card p-5">
-              <p className="text-sm text-(--lp-muted)">Ratings</p>
+            <div className="rounded-[1.25rem] bg-(--lp-green) p-5 text-(--lp-green-ink)">
+              <p className="text-sm opacity-80">Ratings</p>
               <p className="mt-1 font-display text-4xl font-semibold tabular-nums">{total}</p>
             </div>
             <div className="flex flex-col gap-1.5 rounded-[1.25rem] border-0 bg-card p-5">
@@ -98,7 +98,7 @@ export function FeedbackView({ report, loading, days, settings, canEditSettings,
                   <div key={star} className="flex items-center gap-2 text-xs">
                     <span className="w-3 font-semibold tabular-nums">{star}</span>
                     <span className="h-2 flex-1 overflow-hidden rounded-full bg-(--lp-surface)">
-                      <span className="block h-full rounded-full bg-ember" style={{ width: `${total > 0 ? (count / total) * 100 : 0}%` }} />
+                      <span className="block h-full rounded-full bg-(--lp-ink)" style={{ width: `${total > 0 ? (count / total) * 100 : 0}%` }} />
                     </span>
                     <span className="w-6 text-right tabular-nums text-(--lp-muted)">{count}</span>
                   </div>
@@ -129,7 +129,7 @@ export function FeedbackView({ report, loading, days, settings, canEditSettings,
                 ))}
               </ul>
             ) : (
-              <p className="rounded-[1rem] border border-dashed border-border p-6 text-center text-sm text-(--lp-muted)">No ratings in this period yet.</p>
+              <p className="rounded-[1rem] bg-(--lp-surface) p-6 text-center text-sm text-(--lp-muted)">No ratings in this period yet.</p>
             )}
           </section>
 

@@ -96,7 +96,7 @@ export function VerificationTimeline({ status, events, className }: Verification
                 aria-hidden="true"
                 className={cn(
                   "absolute top-8 bottom-0 left-[0.9375rem] w-0.5 rounded-full",
-                  stage.state === "done" ? "bg-mint-ink/30" : "bg-charcoal/10",
+                  stage.state === "done" ? "bg-mint-ink/30" : "bg-(--lp-ink)/10",
                 )}
               />
             )}
@@ -105,7 +105,7 @@ export function VerificationTimeline({ status, events, className }: Verification
               <p
                 className={cn(
                   "text-sm font-semibold",
-                  stage.state === "upcoming" ? "text-stone" : "text-charcoal",
+                  stage.state === "upcoming" ? "text-(--lp-muted)" : "text-(--lp-ink)",
                   stage.state === "attention" && "text-alert-ink",
                 )}
               >
@@ -114,8 +114,8 @@ export function VerificationTimeline({ status, events, className }: Verification
                   {stage.state === "done" ? ", done" : stage.state === "current" ? ", in progress" : ""}
                 </span>
               </p>
-              <p className="text-xs leading-relaxed text-stone">{stage.description}</p>
-              {stage.at && <p className="text-xs font-medium text-charcoal/70">{formatDateTime(stage.at)}</p>}
+              <p className="text-xs leading-relaxed text-(--lp-muted)">{stage.description}</p>
+              {stage.at && <p className="text-xs font-medium text-(--lp-ink)/70">{formatDateTime(stage.at)}</p>}
             </div>
           </li>
         );
@@ -141,7 +141,7 @@ function StageMark({ state }: { state: TStageState }) {
   }
   if (state === "current") {
     return (
-      <span aria-hidden="true" className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-ember-soft">
+      <span aria-hidden="true" className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-(--lp-surface)">
         <span className="absolute inset-0 animate-ping rounded-full bg-ember/20 motion-reduce:hidden" />
         <span className="size-2.5 rounded-full bg-ember" />
       </span>

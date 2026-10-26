@@ -63,17 +63,17 @@ export function StepUpDialog({ open, reason, onCancel, onConfirm, pending, error
         if (!next && !pending) onCancel();
       }}
     >
-      <DialogContent className="max-w-md gap-0 rounded-[1.75rem] border-none bg-card p-6 font-body text-charcoal shadow-[0_24px_60px_rgb(29_30_27/0.18)] sm:p-7">
+      <DialogContent className="max-w-md gap-0 rounded-[1.75rem] border-none bg-card p-6 font-body text-(--lp-ink) sm:p-7">
         <span
           aria-hidden="true"
-          className="flex size-12 items-center justify-center rounded-full bg-ember-soft text-ember"
+          className="flex size-12 items-center justify-center rounded-full bg-(--lp-surface) text-ember"
         >
           <ShieldCheck className="size-6" />
         </span>
-        <DialogTitle className="mt-4 font-display text-2xl font-extrabold tracking-tight text-charcoal">
+        <DialogTitle className="mt-4 font-display text-2xl font-semibold tracking-tight text-(--lp-ink)">
           Confirm it&apos;s you
         </DialogTitle>
-        <DialogDescription className="mt-1.5 text-sm leading-relaxed text-stone">
+        <DialogDescription className="mt-1.5 text-sm leading-relaxed text-(--lp-muted)">
           {reason} {FACTOR_PROMPTS[factor]}
         </DialogDescription>
 
@@ -86,7 +86,7 @@ export function StepUpDialog({ open, reason, onCancel, onConfirm, pending, error
           }}
         >
           {factor !== "recovery_code" && (
-            <div role="tablist" aria-label="How to confirm" className="flex rounded-full bg-sand p-1">
+            <div role="tablist" aria-label="How to confirm" className="flex rounded-full bg-(--lp-surface) p-1">
               {FACTOR_TABS.map((tab) => (
                 <button
                   key={tab.value}
@@ -97,8 +97,8 @@ export function StepUpDialog({ open, reason, onCancel, onConfirm, pending, error
                   className={cn(
                     "pressable h-9 flex-1 rounded-full text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ember",
                     factor === tab.value
-                      ? "bg-card text-charcoal shadow-[0_1px_2px_rgb(29_30_27/0.08)]"
-                      : "text-stone hover:text-charcoal",
+                      ? "bg-card text-(--lp-ink) "
+                      : "text-(--lp-muted) hover:text-(--lp-ink)",
                   )}
                 >
                   {tab.label}
@@ -145,7 +145,7 @@ export function StepUpDialog({ open, reason, onCancel, onConfirm, pending, error
                 onChange={(event) => setCode(event.target.value)}
                 invalid={!!error}
                 disabled={pending}
-                className="font-mono tracking-wide"
+                className="font-mono"
               />
             </FormField>
           )}

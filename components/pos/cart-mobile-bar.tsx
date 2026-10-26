@@ -39,7 +39,7 @@ export function CartMobileBar({ totals, open, onOpenChange, onPay, children }: C
               </span>
               <span className="text-xl font-semibold tracking-tight tabular-nums">{formatPrice(totals.totalMinor)}</span>
             </span>
-            <ChevronUp className="size-5 shrink-0 text-stone" aria-hidden="true" />
+            <ChevronUp className="size-5 shrink-0 text-(--lp-muted)" aria-hidden="true" />
           </Button>
           <Button
             type="button"

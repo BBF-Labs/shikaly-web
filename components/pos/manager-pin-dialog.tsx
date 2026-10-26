@@ -97,7 +97,7 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
               aria-invalid={reasonMissing || undefined}
               aria-describedby={reasonMissing ? `${reasonId}-error` : undefined}
               placeholder="Why is this being allowed?"
-              className="h-12 w-full rounded-xl bg-card text-base"
+              className="h-12 w-full rounded-[1rem] bg-card text-base"
             />
             {reasonMissing && (
               <p id={`${reasonId}-error`} className="text-sm text-alert-ink">
@@ -117,7 +117,7 @@ export function ManagerPinDialog({ request, onCancel, onSubmit, pending, error }
                       setReasonMissing(false);
                       pinRef.current?.focus();
                     }}
-                    className="h-10 rounded-full bg-card px-3.5 text-sm font-medium text-(--lp-ink) ring-1 ring-charcoal/10 hover:bg-(--lp-surface)"
+                    className="h-10 rounded-full bg-card px-3.5 text-sm font-medium text-(--lp-ink) hover:bg-(--lp-surface)"
                   >
                     {suggestion}
                   </Button>

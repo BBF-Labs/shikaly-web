@@ -38,7 +38,7 @@ function LinkRow({ link }: { link: ICheckoutLinkRow }) {
   };
 
   return (
-    <li className="flex flex-col gap-2 rounded-[1rem] border border-border bg-card p-3 dark:bg-card">
+    <li className="flex flex-col gap-2 rounded-[1rem] border-0 bg-card p-3">
       <div className="flex items-center justify-between gap-3">
         <span className="min-w-0 truncate text-sm font-semibold">{link.sentTo}</span>
         <span className="flex shrink-0 items-center gap-2">
@@ -46,7 +46,7 @@ function LinkRow({ link }: { link: ICheckoutLinkRow }) {
           <span
             className={cn(
               "rounded-md px-1.5 py-0.5 text-[11px] font-semibold",
-              link.status === "paid" ? "bg-mint text-mint-ink" : "bg-(--lp-surface) text-(--lp-muted) dark:bg-muted",
+              link.status === "paid" ? "bg-mint text-mint-ink" : "bg-(--lp-surface) text-(--lp-muted) ",
             )}
           >
             {link.status === "paid" ? "Paid" : link.status === "pending" ? "Paying" : "Waiting"}

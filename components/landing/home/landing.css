@@ -117,7 +117,9 @@
     --lp-letter-green: #3fa575;
   }
 }
-.lp[data-theme="dark"] {
+.lp[data-theme="dark"],
+.dark .lp-app,
+.dark .lp-auth {
     --lp-letter-ember: #f26b1d;
     --lp-black-ink: #f3f1ea;
     --lp-mint-ink: #d4efdf;
@@ -378,10 +380,14 @@ body:has(.lp[data-theme="light"]) {
     display: none;
   }
 }
-.lp[data-theme="dark"] .lp-logo-on-dark {
+.lp[data-theme="dark"] .lp-logo-on-dark,
+.dark .lp-app .lp-logo-on-dark,
+.dark .lp-auth .lp-logo-on-dark {
   display: flex;
 }
-.lp[data-theme="dark"] .lp-logo-on-light {
+.lp[data-theme="dark"] .lp-logo-on-light,
+.dark .lp-app .lp-logo-on-light,
+.dark .lp-auth .lp-logo-on-light {
   display: none;
 }
 

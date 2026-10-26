@@ -67,7 +67,7 @@ export function WaitingListDialog({ open, entries, busyKey, shopUrl, onAct, onDi
         ) : (
           <ul className="flex flex-col gap-3">
             {entries.map((entry) => (
-              <li key={entry.key} className="flex flex-col gap-3 rounded-[1rem] border border-border bg-card p-4 dark:bg-card">
+              <li key={entry.key} className="flex flex-col gap-3 rounded-[1rem] border-0 bg-card p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="flex items-center gap-2 font-display text-lg font-semibold">
@@ -111,7 +111,7 @@ export function WaitingListDialog({ open, entries, busyKey, shopUrl, onAct, onDi
         )}
 
         {shopUrl && (
-          <div className="flex flex-col items-center gap-3 rounded-[1rem] bg-(--lp-surface)/50 p-5 text-center dark:bg-muted/20">
+          <div className="flex flex-col items-center gap-3 rounded-[1rem] bg-(--lp-surface)/50 p-5 text-center">
             <QrCode value={shopUrl} label="Scan to open the shop" size={160} />
             <div>
               <p className="text-sm font-semibold">Let customers build their own cart</p>

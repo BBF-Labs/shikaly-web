@@ -251,7 +251,7 @@ export function RefundDialog({
                 placeholder="e.g. OSU-000101"
                 autoComplete="off"
                 disabled={!blocked.allowed}
-                className="h-12 min-w-0 flex-1 rounded-[1rem] font-mono text-base "
+                className="h-12 min-w-0 flex-1 rounded-[1rem] font-mono text-base"
               />
               <Button
                 type="submit"
@@ -276,7 +276,7 @@ export function RefundDialog({
 
           {receipt && (
             <>
-              <div className="rounded-[1rem] bg-card p-3 ring-1 ring-charcoal/5">
+              <div className="rounded-[1rem] bg-card p-3">
                 <p className="px-1 pb-2 text-xs text-(--lp-muted)">
                   {receipt.receipt_number} ·{" "}
                   {formatDateTime(receipt.created_at)} ·{" "}
@@ -318,7 +318,7 @@ export function RefundDialog({
                               }
                               disabled={quantity <= 0}
                               aria-label={`Return one less ${line.name}`}
-                              className="size-8 rounded-full bg-card text-(--lp-ink) ring-1 ring-charcoal/5"
+                              className="size-8 rounded-full bg-card text-(--lp-ink)"
                             >
                               <Minus className="size-4" aria-hidden="true" />
                             </Button>
@@ -334,7 +334,7 @@ export function RefundDialog({
                               }
                               disabled={quantity >= max}
                               aria-label={`Return one more ${line.name}`}
-                              className="size-8 rounded-full bg-card text-(--lp-ink) ring-1 ring-charcoal/5"
+                              className="size-8 rounded-full bg-card text-(--lp-ink)"
                             >
                               <Plus className="size-4" aria-hidden="true" />
                             </Button>

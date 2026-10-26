@@ -37,8 +37,8 @@ const FAILED_FALLBACK = "The payment didn't go through. The cart is untouched, s
 function LegRow({ leg, label, amount }: { leg: IPosPayment; label: string; amount: string }) {
   const settled = leg.status !== "pending";
   return (
-    <li className="flex items-center justify-between gap-3 rounded-full border border-border bg-card px-3 py-2 text-sm dark:bg-card">
-      <span className="flex items-center gap-2 font-semibold text-(--lp-ink) dark:text-foreground">
+    <li className="flex items-center justify-between gap-3 rounded-full border-0 bg-card px-3 py-2 text-sm">
+      <span className="flex items-center gap-2 font-semibold text-(--lp-ink)">
         {leg.method === "cash" ? (
           <Wallet className="size-4 text-(--lp-ink)" aria-hidden="true" />
         ) : leg.method === "paystack_mobile_money" || leg.method === "mobile_money_manual" || leg.method === "momo" ? (
@@ -49,12 +49,12 @@ function LegRow({ leg, label, amount }: { leg: IPosPayment; label: string; amoun
         {label}
       </span>
       <span className="flex items-center gap-2">
-        <span className="font-semibold tabular-nums text-(--lp-ink) dark:text-foreground">{amount}</span>
+        <span className="font-semibold tabular-nums text-(--lp-ink)">{amount}</span>
         <span
           className={cn(
             "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-semibold",
             settled
-              ? "border-forest/20 bg-(--lp-ink)/10 text-(--lp-ink) dark:border-mint/30 dark:text-mint"
+              ? "border-forest/20 bg-(--lp-ink)/10 text-(--lp-ink)"
               : "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300",
           )}
         >
@@ -98,7 +98,7 @@ function PendingBody({
 
   return (
     <div className="flex flex-col gap-4" aria-live="polite">
-      <div className="rounded-[1rem] border border-border bg-(--lp-ember) px-5 py-4 text-(--lp-ember-ink) ">
+      <div className="rounded-[1rem] border-0 bg-(--lp-ember) px-5 py-4 text-(--lp-ember-ink)">
         <p className="text-sm text-(--lp-ember-ink)/70">{recorded.length > 0 ? "Still to collect" : "Amount due"}</p>
         <p className="block min-w-0 max-w-full truncate font-display text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
           {format(payment.amount_minor)}
@@ -119,14 +119,14 @@ function PendingBody({
         </ul>
       )}
 
-      <div className="flex items-start gap-3 rounded-[1rem] border border-border bg-card p-4 dark:bg-card">
+      <div className="flex items-start gap-3 rounded-[1rem] border-0 bg-card p-4">
         {expired ? (
           <Clock className="mt-0.5 size-5 shrink-0 text-amber-600" aria-hidden="true" />
         ) : (
           <LoaderCircle className="mt-0.5 size-5 shrink-0 animate-spin text-ember motion-reduce:animate-none" aria-hidden="true" />
         )}
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 break-words text-sm font-semibold text-(--lp-ink) dark:text-foreground">
+          <p className="line-clamp-2 break-words text-sm font-semibold text-(--lp-ink)">
             {expired ? "The payment window has closed" : describePendingInstruction(payment, walletNumber)}
           </p>
           {payment.momo_prompt && !expired && (
@@ -144,7 +144,7 @@ function PendingBody({
           <span
             role="timer"
             aria-label="Time left to pay"
-            className="shrink-0 rounded-md border border-border bg-(--lp-surface) px-2 py-1 font-mono text-sm font-semibold tabular-nums text-(--lp-ink)"
+            className="shrink-0 rounded-md border-0 bg-(--lp-surface) px-2 py-1 font-mono text-sm font-semibold tabular-nums text-(--lp-ink)"
           >
             {formatCountdown(secondsLeft)}
           </span>
@@ -215,7 +215,7 @@ export function PendingPaymentDialog({
       }
     >
       {state.phase === "failed" ? (
-        <p className="text-sm font-semibold text-(--lp-ink) dark:text-foreground">{state.reason ?? FAILED_FALLBACK}</p>
+        <p className="text-sm font-semibold text-(--lp-ink)">{state.reason ?? FAILED_FALLBACK}</p>
       ) : state.phase === "waiting" || state.phase === "expired" ? (
         <div className="flex flex-col gap-3">
           <PendingBody

@@ -47,7 +47,6 @@ export function VerifyStepCard({
       aria-labelledby="step-title"
       className={cn(COMPLIANCE_STYLES.CARD, className)}
     >
-      <Eyebrow className="text-ember">{eyebrow}</Eyebrow>
       <h2
         id="step-title"
         ref={headingRef}
@@ -56,7 +55,7 @@ export function VerifyStepCard({
       >
         {title}
       </h2>
-      {description && <p className="mt-2 max-w-xl text-sm leading-relaxed text-stone">{description}</p>}
+      {description && <p className="mt-2 max-w-xl text-sm leading-relaxed text-(--lp-muted)">{description}</p>}
       {notes.length > 0 && (
         <NoticeBanner title="Our reviewer asked for changes" className="mt-4">
           <ul className="flex flex-col gap-0.5">

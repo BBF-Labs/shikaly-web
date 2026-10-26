@@ -81,12 +81,14 @@ export function SellTopBar({
           <span className="hidden xl:inline font-semibold text-sm">Back to office</span>
         </ButtonLink>
       )}
+      <div className="hidden shrink-0 sm:block">
       <span className="lp-logo-on-dark shrink-0 items-center">
         <BrandLockup inverse size="sm" href="" />
       </span>
       <span className="lp-logo-on-light shrink-0 items-center">
         <BrandLockup size="sm" href="" />
       </span>
+      </div>
 
       <div className="flex min-w-0 flex-1 flex-col leading-tight">
         <p className="truncate text-lg font-semibold tracking-tight sm:text-xl">

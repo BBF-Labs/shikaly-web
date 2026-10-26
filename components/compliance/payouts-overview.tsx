@@ -63,7 +63,7 @@ export function PayoutsOverview({ compliance, onVerify, onChangeAccount }: Payou
           <h1 className={COMPLIANCE_STYLES.PAGE_TITLE}>Card &amp; MoMo payouts</h1>
           <VerificationStatusBadge status={compliance.status} />
         </div>
-        <p className="max-w-2xl text-sm leading-relaxed text-stone sm:text-base">
+        <p className="max-w-2xl text-sm leading-relaxed text-(--lp-muted) sm:text-base">
           Selling never waits on this. Cash and manual MoMo work from day one; verifying your business
           switches on card and MoMo payments, paid straight into your account.
         </p>
@@ -81,31 +81,30 @@ export function PayoutsOverview({ compliance, onVerify, onChangeAccount }: Payou
 
         <motion.div variants={item} className="min-w-0">
           <section aria-labelledby="why-title" className={COMPLIANCE_STYLES.CARD}>
-            <Eyebrow className="text-ember">{approved ? "Verified" : "Before you start"}</Eyebrow>
             <h2 id="why-title" className={cn(COMPLIANCE_STYLES.CARD_TITLE, "mt-1.5")}>
               {approved ? "Your business is verified" : "What you'll need"}
             </h2>
             {approved ? (
-              <p className="mt-2 text-sm leading-relaxed text-stone">
+              <p className="mt-2 text-sm leading-relaxed text-(--lp-muted)">
                 {compliance.decided_at ? `Approved on ${formatDate(compliance.decided_at)}. ` : ""}
                 We&apos;ll ask you to check your details again if something changes.
               </p>
             ) : (
               <ul className="mt-4 flex flex-col gap-2">
                 {REQUIREMENTS.map(({ label, icon: Icon }) => (
-                  <li key={label} className="flex items-start gap-3 rounded-xl bg-sand/70 px-3 py-2.5 text-sm">
+                  <li key={label} className="flex items-start gap-3 rounded-[1rem] bg-(--lp-surface) px-3 py-2.5 text-sm">
                     <Icon className="mt-0.5 size-4 shrink-0 text-ember" aria-hidden="true" />
                     {label}
                   </li>
                 ))}
               </ul>
             )}
-            <div className="mt-5 rounded-2xl bg-cream p-4">
-              <p className="flex items-center gap-2 text-sm font-semibold text-charcoal">
+            <div className="mt-5 rounded-[1rem] bg-(--lp-bg) p-4">
+              <p className="flex items-center gap-2 text-sm font-semibold text-(--lp-ink)">
                 <ShieldCheck className="size-4 text-mint-ink" aria-hidden="true" />
                 Why we ask
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-stone">
+              <p className="mt-1 text-xs leading-relaxed text-(--lp-muted)">
                 We need to know who receives your card and MoMo takings. We use these details only to
                 verify your business, and only the owner and business admins can see them.
               </p>
@@ -121,12 +120,11 @@ function StatusHero({ compliance, onVerify, onChangeAccount }: PayoutsOverviewPr
   switch (compliance.status) {
     case "not_started":
       return (
-        <section aria-labelledby="status-title" className="rounded-[1.75rem] bg-ember-soft p-5 sm:p-7">
-          <Eyebrow className="text-ember">When you&apos;re ready</Eyebrow>
+        <section aria-labelledby="status-title" className="rounded-[1.75rem] bg-(--lp-surface) p-5 sm:p-7">
           <h2 id="status-title" className={cn(COMPLIANCE_STYLES.CARD_TITLE, "mt-1.5")}>
             Get paid by card and MoMo, automatically
           </h2>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-charcoal/80">
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-(--lp-ink)/80">
             Verify your business once and customers can pay by card or a MoMo prompt at the till, with the
             money settled straight to your bank or wallet.
           </p>
@@ -151,11 +149,10 @@ function StatusHero({ compliance, onVerify, onChangeAccount }: PayoutsOverviewPr
     case "under_review":
       return (
         <section aria-labelledby="status-title" className={COMPLIANCE_STYLES.CARD}>
-          <Eyebrow className="text-ember">Thanks, it&apos;s with us</Eyebrow>
           <h2 id="status-title" className={cn(COMPLIANCE_STYLES.CARD_TITLE, "mt-1.5")}>
             We&apos;re checking your details
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-stone">
+          <p className="mt-2 text-sm leading-relaxed text-(--lp-muted)">
             Keep selling as usual. We&apos;ll let you know by SMS and email as soon as payouts are on.
           </p>
           <VerificationTimeline className="mt-5" status={compliance.status} events={compliance.timeline ?? []} />
@@ -165,18 +162,17 @@ function StatusHero({ compliance, onVerify, onChangeAccount }: PayoutsOverviewPr
     case "needs_changes":
       return (
         <section aria-labelledby="status-title" className={cn(COMPLIANCE_STYLES.CARD, "ring-2 ring-alert-ink/15")}>
-          <Eyebrow className="text-alert-ink">Almost there</Eyebrow>
           <h2 id="status-title" className={cn(COMPLIANCE_STYLES.CARD_TITLE, "mt-1.5")}>
             A few things need fixing
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-stone">
+          <p className="mt-2 text-sm leading-relaxed text-(--lp-muted)">
             Our reviewer couldn&apos;t confirm everything. Fix these and send it back; the rest is kept.
           </p>
           <ul className="mt-4 flex flex-col gap-2">
             {(compliance.review_notes ?? []).map((note) => (
               <li
                 key={`${note.step}-${note.field ?? ""}-${note.message}`}
-                className="flex items-start gap-3 rounded-xl bg-alert-soft px-3 py-2.5 text-sm text-alert-ink"
+                className="flex items-start gap-3 rounded-[1rem] bg-alert-soft px-3 py-2.5 text-sm text-alert-ink"
               >
                 <PencilLine className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <span>
@@ -196,8 +192,7 @@ function StatusHero({ compliance, onVerify, onChangeAccount }: PayoutsOverviewPr
     case "verified" as any:
       return (
         <section aria-labelledby="status-title" className="rounded-[1.75rem] bg-mint p-5 text-mint-ink sm:p-7">
-          <Eyebrow className="text-mint-ink">Active</Eyebrow>
-          <h2 id="status-title" className="mt-1.5 font-display text-xl font-extrabold tracking-tight sm:text-2xl">
+          <h2 id="status-title" className="mt-1.5 font-display text-xl font-semibold tracking-tight sm:text-2xl">
             Payouts are on
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-mint-ink/85">
@@ -225,12 +220,11 @@ function ProgressHero({ compliance, onVerify }: Pick<PayoutsOverviewProps, "comp
 
   return (
     <section aria-labelledby="status-title" className={COMPLIANCE_STYLES.CARD}>
-      <Eyebrow className="text-ember">Pick up where you left off</Eyebrow>
       <div className="mt-1.5 flex items-baseline justify-between gap-3">
         <h2 id="status-title" className={COMPLIANCE_STYLES.CARD_TITLE}>
           Verification in progress
         </h2>
-        <p className="shrink-0 text-sm font-semibold text-stone">
+        <p className="shrink-0 text-sm font-semibold text-(--lp-muted)">
           {done} of {COMPLIANCE_SECTIONS.length} done
         </p>
       </div>
@@ -240,7 +234,7 @@ function ProgressHero({ compliance, onVerify }: Pick<PayoutsOverviewProps, "comp
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
-        className="mt-3 h-2 overflow-hidden rounded-full bg-sand"
+        className="mt-3 h-2 overflow-hidden rounded-full bg-(--lp-surface)"
       >
         <motion.div
           className="h-full rounded-full bg-ember"
@@ -253,7 +247,7 @@ function ProgressHero({ compliance, onVerify }: Pick<PayoutsOverviewProps, "comp
         {COMPLIANCE_SECTIONS.map((step) => {
           const complete = Boolean(compliance.steps?.[step]);
           return (
-            <li key={step} className="flex items-center gap-3 rounded-xl px-1 py-1.5 text-sm">
+            <li key={step} className="flex items-center gap-3 rounded-[1rem] px-1 py-1.5 text-sm">
               <span
                 aria-hidden="true"
                 className={cn(
@@ -263,7 +257,7 @@ function ProgressHero({ compliance, onVerify }: Pick<PayoutsOverviewProps, "comp
               >
                 {complete && <Check className="size-3" strokeWidth={3} />}
               </span>
-              <span className={complete ? "text-charcoal" : "text-stone"}>
+              <span className={complete ? "text-(--lp-ink)" : "text-(--lp-muted)"}>
                 {VERIFY_STEP_COPY[step].label}
                 <span className="sr-only">{complete ? ", done" : ", to do"}</span>
               </span>

@@ -423,7 +423,7 @@ export function StaffShiftsView({
 
       {/* Invite Staff Modal */}
       {inviteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-(--lp-ink)/40 p-4 ">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-(--lp-ink)/40 p-4">
           <div className="card w-full max-w-md p-6 animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between pb-4 border-b border-bg-3">
               <h3 className="font-heading text-lg font-semibold text-ink">Invite team member</h3>
@@ -518,7 +518,7 @@ export function StaffShiftsView({
 
       {/* Edit Staff Modal */}
       {editMember && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-(--lp-ink)/40 p-4 ">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-(--lp-ink)/40 p-4">
           <div className="w-full max-w-md rounded-[1.25rem] border-0 bg-card p-6 dark:">
             <div className="flex items-center justify-between">
               <div>
@@ -623,7 +623,7 @@ export function StaffShiftsView({
 
       {/* Cashier PIN Modal */}
       {pinMember && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-(--lp-ink)/40 p-4 ">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-(--lp-ink)/40 p-4">
           <div className="w-full max-w-sm rounded-[1.25rem] border-0 bg-card p-6 dark:">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">

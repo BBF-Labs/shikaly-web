@@ -185,7 +185,7 @@ export function SellCatalogue({
           </ul>
         ) : products.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-[1.25rem] bg-(--lp-surface) px-6 py-12 text-center">
-            <PackageSearch className="size-8 text-stone" aria-hidden="true" />
+            <PackageSearch className="size-8 text-(--lp-muted)" aria-hidden="true" />
             <p className="text-2xl font-semibold tracking-tight">
               {searching ? "Searching…" : "No products match"}
             </p>

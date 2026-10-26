@@ -25,7 +25,7 @@ export function ThermalPaper({
     <div
       id={id}
       className={cn(
-        "mx-auto bg-card shadow-[0_12px_32px_rgb(29_30_27/0.12)] [mask-image:linear-gradient(to_bottom,black_calc(100%-8px),transparent)]",
+        "mx-auto bg-card  [mask-image:linear-gradient(to_bottom,black_calc(100%-8px),transparent)]",
         className,
       )}
       style={{

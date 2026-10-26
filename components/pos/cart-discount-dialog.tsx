@@ -107,7 +107,7 @@ export function CartDiscountDialog({ target, capPercent, exceedsCap, onCancel, o
           ))}
         </div>
 
-        <div className="flex items-baseline justify-between gap-3 rounded-[1rem] bg-card px-4 py-3 ring-1 ring-charcoal/5" aria-live="polite">
+        <div className="flex items-baseline justify-between gap-3 rounded-[1rem] bg-card px-4 py-3" aria-live="polite">
           <span className="block min-w-0 max-w-full truncate font-display text-4xl font-semibold tracking-tight tabular-nums">
             {mode === "percent" ? `${value}%` : formatPrice(value)}
           </span>
@@ -134,7 +134,7 @@ export function CartDiscountDialog({ target, capPercent, exceedsCap, onCancel, o
         <SellKeypad label="Discount keypad" variant={mode === "amount" ? "amount" : "pin"} onKey={pressKey} />
 
         {overCap && capPercent !== null && (
-          <p role="status" className="rounded-[1rem] bg-ember-soft px-4 py-3 text-sm font-medium text-(--lp-ink)">
+          <p role="status" className="rounded-[1rem] bg-(--lp-surface) px-4 py-3 text-sm font-medium text-(--lp-ink)">
             That takes the sale over your {capPercent}% discount limit. A manager will be asked for their PIN.
           </p>
         )}

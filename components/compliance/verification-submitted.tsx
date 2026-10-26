@@ -3,7 +3,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { BadgeCheck, Hourglass, ShieldCheck } from "lucide-react";
 
-import { Eyebrow } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import type { IComplianceStatus } from "@/interface";
 import { FADE_UP, STAGGER_CONTAINER } from "@/lib";
@@ -51,13 +50,10 @@ export function VerificationSubmitted({ compliance, onViewPayouts, onBackToDashb
         >
           <Icon className="size-7" />
         </span>
-        <Eyebrow className={cn("mt-6", approved ? "text-mint-ink" : "text-mint")}>
-          {approved ? "Verified" : "Submitted"}
-        </Eyebrow>
         <h1
           id="submitted-title"
           role="status"
-          className="mt-2 font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-tight text-balance sm:text-4xl"
+          className="mt-2 font-display text-[1.875rem] leading-[1.1] font-semibold tracking-tight text-balance sm:text-4xl"
         >
           {approved ? "You're verified. Payouts are on." : "Thanks! We're reviewing your business."}
         </h1>
@@ -98,7 +94,7 @@ export function VerificationSubmitted({ compliance, onViewPayouts, onBackToDashb
           <VerificationStatusBadge status={compliance.status} />
         </div>
         <VerificationTimeline className="mt-5" status={compliance.status} events={compliance.timeline} />
-        <p className="mt-6 flex items-start gap-2 rounded-2xl bg-cream p-4 text-xs leading-relaxed text-stone">
+        <p className="mt-6 flex items-start gap-2 rounded-[1rem] bg-(--lp-bg) p-4 text-xs leading-relaxed text-(--lp-muted)">
           <ShieldCheck className="mt-px size-4 shrink-0 text-mint-ink" aria-hidden="true" />
           Your details are locked while we review them. If something needs fixing, we&apos;ll say exactly what and you
           can update just that part.

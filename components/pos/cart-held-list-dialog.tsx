@@ -72,7 +72,7 @@ export function CartHeldListDialog({
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="flex items-center gap-2">
                     {held.reference && (
-                      <span className="inline-flex shrink-0 items-center rounded-full bg-(--lp-surface) px-1.5 py-0.5 font-mono text-[11px] font-semibold text-ink border border-border">
+                      <span className="inline-flex shrink-0 items-center rounded-full bg-(--lp-surface) px-1.5 py-0.5 font-mono text-[11px] font-semibold text-ink border-0">
                         {held.reference}
                       </span>
                     )}

@@ -87,13 +87,13 @@ function UsageGauge({
   const unlimited = max >= UNLIMITED_FROM;
   const full = !unlimited && current >= max;
   return (
-    <div className="rounded-xl border border-border bg-sand/30 p-4 dark:bg-muted/30">
+    <div className="rounded-[1rem] border-0 bg-(--lp-surface) p-4">
       <div className="mb-2 flex items-center justify-between text-xs">
-        <span className="flex items-center gap-1.5 font-semibold text-charcoal dark:text-foreground">
+        <span className="flex items-center gap-1.5 font-semibold text-(--lp-ink)">
           <Icon className="size-3.5 text-(--lp-ink)" />
           {label}
         </span>
-        <span className="font-mono font-bold text-(--lp-ink)">
+        <span className="font-mono font-semibold text-(--lp-ink)">
           {current} / {unlimited ? "Unlimited" : max}
         </span>
       </div>
@@ -121,17 +121,17 @@ function InvoiceRow({
   downloading: boolean;
 }) {
   return (
-    <li className="flex flex-col gap-3 rounded-[12px] border border-border bg-card p-4 transition-transform .5  sm:flex-row sm:items-center sm:justify-between dark:bg-card">
+    <li className="flex flex-col gap-3 rounded-[1rem] border-0 bg-card p-4 transition-transform .5 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-sm font-bold text-charcoal dark:text-foreground">
+          <span className="font-mono text-sm font-semibold text-(--lp-ink)">
             {invoice.number}
           </span>
           <Badge variant={invoiceStatusVariant(invoice.status)}>
             {invoiceStatusLabel(invoice.status)}
           </Badge>
         </div>
-        <p className="mt-1 text-xs text-stone dark:text-muted-foreground">
+        <p className="mt-1 text-xs text-(--lp-muted)">
           {invoiceKindLabel(invoice.kind)} · {invoice.plan_name} ·{" "}
           {formatDate(invoice.period_start)} to {formatDate(invoice.period_end)}
         </p>
@@ -142,7 +142,7 @@ function InvoiceRow({
         )}
       </div>
       <div className="flex items-center gap-3">
-        <span className="font-mono text-base font-extrabold tabular-nums text-charcoal dark:text-foreground">
+        <span className="font-mono text-base font-semibold tabular-nums text-(--lp-ink)">
           {formatMoney(invoice.amount_minor, invoice.currency)}
         </span>
         <Button type="button" variant="outline" size="sm" onClick={onDetails}>
@@ -193,7 +193,7 @@ function InvoiceDetailDialog({
             </DialogHeader>
             <dl className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <dt className="text-stone">Status</dt>
+                <dt className="text-(--lp-muted)">Status</dt>
                 <dd className="mt-0.5">
                   <Badge variant={invoiceStatusVariant(invoice.status)}>
                     {invoiceStatusLabel(invoice.status)}
@@ -201,14 +201,14 @@ function InvoiceDetailDialog({
                 </dd>
               </div>
               <div>
-                <dt className="text-stone">Billing period</dt>
+                <dt className="text-(--lp-muted)">Billing period</dt>
                 <dd className="font-semibold">
                   {formatDate(invoice.period_start)} to{" "}
                   {formatDate(invoice.period_end)}
                 </dd>
               </div>
               <div>
-                <dt className="text-stone">
+                <dt className="text-(--lp-muted)">
                   {invoice.paid_at ? "Paid on" : "Due"}
                 </dt>
                 <dd className="font-semibold">
@@ -216,13 +216,13 @@ function InvoiceDetailDialog({
                 </dd>
               </div>
               <div>
-                <dt className="text-stone">Payment attempts</dt>
+                <dt className="text-(--lp-muted)">Payment attempts</dt>
                 <dd className="font-semibold tabular-nums">
                   {invoice.payment_attempts}
                 </dd>
               </div>
             </dl>
-            <ul className="divide-y divide-border rounded-[12px] border border-border">
+            <ul className="divide-y divide-border rounded-[1rem] border-0">
               {invoice.line_items.map((line, index) => (
                 <li
                   key={`${line.description}-${index}`}
@@ -234,7 +234,7 @@ function InvoiceDetailDialog({
                   </span>
                 </li>
               ))}
-              <li className="flex items-center justify-between gap-3 bg-sand/40 px-3 py-2 text-sm font-extrabold dark:bg-muted/30">
+              <li className="flex items-center justify-between gap-3 bg-(--lp-surface) px-3 py-2 text-sm font-semibold">
                 <span>Total</span>
                 <span className="font-mono tabular-nums">
                   {formatMoney(invoice.amount_minor, invoice.currency)}
@@ -289,11 +289,11 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
 
   return (
     <div className="space-y-8 py-2">
-      <Card className="rounded-[20px] border border-border bg-card p-6 dark:bg-card">
+      <Card className="rounded-[20px] border-0 bg-card p-6">
         <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 md:flex-row md:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h3 className="font-heading text-xl font-extrabold text-charcoal dark:text-foreground">
+              <h3 className="font-heading text-xl font-semibold text-(--lp-ink)">
                 {currentPlan?.name ?? effectiveCode ?? "Your plan"}
               </h3>
               {summary && (
@@ -302,7 +302,7 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
                 </Badge>
               )}
             </div>
-            <p className="mt-1 text-xs text-stone dark:text-muted-foreground">
+            <p className="mt-1 text-xs text-(--lp-muted)">
               {(subscription &&
                 describeBillingDates(subscription, formatDate)) ??
                 "Pick a plan below to get started."}
@@ -348,17 +348,17 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
       </Card>
 
       {subscription?.status === "past_due" && openInvoice && canManage && (
-        <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-destructive/40 bg-destructive/5 p-4  sm:flex-row sm:items-center">
+        <div className="flex flex-col items-start justify-between gap-3 rounded-[1rem] border border-destructive/40 bg-destructive/5 p-4 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
             <TriangleAlert
               className="mt-0.5 size-5 shrink-0 text-destructive"
               aria-hidden="true"
             />
             <div>
-              <p className="text-sm font-bold text-charcoal dark:text-foreground">
+              <p className="text-sm font-semibold text-(--lp-ink)">
                 Invoice {openInvoice.number} is unpaid
               </p>
-              <p className="text-xs text-stone">
+              <p className="text-xs text-(--lp-muted)">
                 Pay{" "}
                 {formatMoney(openInvoice.amount_minor, openInvoice.currency)}{" "}
                 now to keep your {openInvoice.plan_name} plan.
@@ -377,7 +377,7 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
       )}
 
       {subscription?.is_downgrade_pending && (
-        <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50/90 p-4  sm:flex-row sm:items-center dark:border-amber-700/60 dark:bg-amber-950/30">
+        <div className="flex flex-col items-start justify-between gap-3 rounded-[1rem] border border-amber-300 bg-amber-50/90 p-4 sm:flex-row sm:items-center dark:border-amber-700/60 dark:bg-amber-950/30">
           <div className="flex items-start gap-3">
             <Clock
               className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400"
@@ -414,11 +414,11 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
 
       <section>
         <div className="mb-6">
-          <h3 className="flex items-center gap-2 font-heading text-xl font-extrabold text-charcoal dark:text-foreground">
+          <h3 className="flex items-center gap-2 font-heading text-xl font-semibold text-(--lp-ink)">
             <Crown className="size-5 text-(--lp-ink)" aria-hidden="true" />
             Change plan
           </h3>
-          <p className="mt-0.5 text-xs text-stone dark:text-muted-foreground">
+          <p className="mt-0.5 text-xs text-(--lp-muted)">
             {canManage
               ? "Upgrades are charged now and start straight away. Downgrades start at the end of this period."
               : "Only people who can manage the subscription can change the plan."}
@@ -462,11 +462,11 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
       <section>
         <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <h3 className="flex items-center gap-2 font-heading text-xl font-extrabold text-charcoal dark:text-foreground">
+            <h3 className="flex items-center gap-2 font-heading text-xl font-semibold text-(--lp-ink)">
               <Receipt className="size-5 text-(--lp-ink)" aria-hidden="true" />
               Invoices
             </h3>
-            <p className="mt-0.5 text-xs text-stone dark:text-muted-foreground">
+            <p className="mt-0.5 text-xs text-(--lp-muted)">
               Billing history and anything still to pay.
             </p>
           </div>
@@ -494,11 +494,11 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
           </div>
         </div>
         {billing.invoicesLoading ? (
-          <p className="py-8 text-center text-sm text-stone">
+          <p className="py-8 text-center text-sm text-(--lp-muted)">
             Loading invoices...
           </p>
         ) : billing.invoices.length === 0 ? (
-          <p className="rounded-[12px] border border-dashed border-border py-8 text-center text-sm text-stone">
+          <p className="rounded-[1rem] border border-dashed border-border py-8 text-center text-sm text-(--lp-muted)">
             {billing.invoiceFilter
               ? `No ${invoiceStatusLabel(billing.invoiceFilter).toLowerCase()} invoices.`
               : "No invoices yet. They appear when you subscribe or upgrade."}

@@ -97,7 +97,7 @@ export function PrinterAlert({
 
       {alternatives.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <p className="text-xs font-semibold text-(--lp-ink)/70 ">Or print somewhere else</p>
+          <p className="text-xs font-semibold text-(--lp-ink)/70">Or print somewhere else</p>
           <ul className="flex flex-col gap-1.5">
             {alternatives.map((printer) => (
               <li key={printer.id}>

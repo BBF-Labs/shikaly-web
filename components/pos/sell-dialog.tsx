@@ -55,7 +55,7 @@ export function SellDialog({
         showClose={false}
         initialFocus={initialFocus}
         className={cn(
-          "top-auto bottom-0 left-0 flex max-h-[92dvh] w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-[1.75rem] rounded-b-none border-none bg-(--lp-bg) p-0 font-body text-(--lp-ink) shadow-[0_24px_60px_rgb(29_30_27/0.25)] ring-1 ring-charcoal/5",
+          "top-auto bottom-0 left-0 flex max-h-[92dvh] w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-[1.75rem] rounded-b-none border-none bg-(--lp-bg) p-0 font-body text-(--lp-ink)  ",
           "sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.25rem]",
           SIZE_CLASSES[size],
           className,
@@ -63,7 +63,7 @@ export function SellDialog({
       >
         <div className="flex shrink-0 items-start gap-3 px-5 pt-5 pb-3 sm:px-6 sm:pt-6">
           {icon && (
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-[1rem] bg-card text-(--lp-ink) ring-1 ring-charcoal/5 [&_svg]:size-5">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-[1rem] bg-card text-(--lp-ink) [&_svg]:size-5">
               {icon}
             </span>
           )}
