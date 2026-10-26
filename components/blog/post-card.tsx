@@ -11,14 +11,13 @@ export function PostMeta({
   className?: string;
 }) {
   return (
-    <p className={cn("text-sm text-[#555655]", className)}>
+    <p className={cn("text-[15px] opacity-80", className)}>
       {post.author} · {formatBlogDate(post.publishedAt)} · {post.readMinutes}{" "}
       min read
     </p>
   );
 }
 
-/** A post in the blog index; the featured post spans the grid and reads larger. */
 export function PostCard({
   post,
   featured = false,
@@ -30,7 +29,7 @@ export function PostCard({
     <Link
       href={`/blog/${post.slug}`}
       className={cn(
-        "group flex overflow-hidden rounded-3xl border-[1.5px] border-[#E5DFD3] bg-white transition-all hover:-translate-y-0.5 hover:border-[#0B3E26] hover:shadow-[3px_3px_0_#0B3E26]",
+        "lp-lift group flex min-h-11 overflow-hidden rounded-[1.25rem] bg-(--lp-surface) text-(--lp-ink)",
         featured ? "flex-col lg:col-span-2 lg:flex-row" : "flex-col",
       )}
     >
@@ -50,18 +49,18 @@ export function PostCard({
           featured && "justify-center lg:p-10",
         )}
       >
-        <p className="text-xs font-extrabold uppercase tracking-wider text-[#EA580C]">
+        <p className="w-fit rounded-full bg-(--lp-ember) px-3 py-0.5 text-[15px] font-medium text-(--lp-ember-ink)">
           {post.category}
         </p>
         <h2
           className={cn(
-            "font-extrabold leading-tight tracking-tight text-[#0B3E26]",
-            featured ? "text-3xl sm:text-4xl" : "text-xl",
+            "font-semibold leading-tight tracking-[-0.03em]",
+            featured ? "text-3xl sm:text-4xl" : "text-2xl",
           )}
         >
           {post.title}
         </h2>
-        <p className="text-[15px] leading-relaxed text-[#555655]">
+        <p className="text-[18px] leading-relaxed text-(--lp-muted)">
           {post.excerpt}
         </p>
         <PostMeta post={post} className="mt-auto pt-2" />

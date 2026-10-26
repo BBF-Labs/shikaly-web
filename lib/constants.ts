@@ -174,7 +174,7 @@ export const API_ERROR_CODES = {
 
 /** Public contact & support info. */
 export const PUBLIC_INFO = {
-  SUPPORT_EMAIL: "akwaaba@shikaly.app",
+  SUPPORT_EMAIL: "support@shikaly.app",
   PHONE_NUMBER: "+233599835538",
   PHONE_DISPLAY: "+233 59 983 5538",
   WHATSAPP_NUMBER: "233599835538",
