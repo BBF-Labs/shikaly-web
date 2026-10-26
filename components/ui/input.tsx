@@ -23,8 +23,8 @@ function Input({
       type={type}
       data-slot="input"
       className={cn(
-        "w-full min-w-0 border-[1.5px] border-border bg-white text-sm text-ink transition-all outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted/60 placeholder:font-normal hover:border-stone-400 focus-visible:border-ink focus-visible:shadow-[3px_3px_0_var(--ink)] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-card dark:border-border dark:text-foreground dark:focus-visible:border-foreground dark:focus-visible:shadow-[3px_3px_0_var(--foreground)] dark:aria-invalid:border-destructive/50",
-        size === "sm" ? "h-9 rounded-[10px] text-xs py-1.5" : "h-11 rounded-[12px] py-2",
+        "w-full min-w-0 border border-border bg-card text-sm text-ink transition-all outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted/60 placeholder:font-normal hover:border-foreground/30 focus-visible:border-foreground/60 focus-visible:ring-4 focus-visible:ring-accent/20  disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-card dark:border-border dark:text-foreground dark:focus-visible:border-foreground  dark:aria-invalid:border-destructive/50",
+        size === "sm" ? "h-9 rounded-full text-xs py-1.5" : "h-11 rounded-full py-2",
         pill ? "rounded-full" : "",
         leftIcon ? "pr-4 pl-11" : "px-3.5",
         rightIcon ? "pr-11" : "",

@@ -16,15 +16,13 @@ function Card({
       data-variant={variant}
       data-size={size}
       className={cn(
-        "rounded-[12px] transition-all",
-        variant === "default" &&
-          "border-[1.5px] border-border bg-card text-card-foreground shadow-xs dark:bg-card dark:border-border",
+        "rounded-[1.25rem] transition-[background-color,transform] duration-150 ease-out",
+        variant === "default" && "bg-card text-card-foreground ring-1 ring-border",
         (variant === "forest" || variant === "balance") &&
-          "relative overflow-hidden rounded-[12px] bg-[#092E1E] text-white shadow-[4px_4px_0_#f15a24]",
+          "relative overflow-hidden bg-green text-white dark:bg-green-2",
         variant === "interactive" &&
-          "border-[1.5px] border-border bg-card text-card-foreground shadow-xs hover:border-ink hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--ink)] dark:bg-card dark:border-border dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)]",
-        variant === "dashed" &&
-          "border-2 border-dashed border-border bg-card dark:bg-card dark:border-border",
+          "bg-card text-card-foreground ring-1 ring-border hover:bg-bg-2 active:scale-[0.99] dark:hover:bg-bg-3",
+        variant === "dashed" && "border-2 border-dashed border-border bg-card",
         className
       )}
       {...props}

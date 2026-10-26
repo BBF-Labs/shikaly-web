@@ -39,7 +39,7 @@ function Calendar({
         dropdowns: cn(defaultClassNames.dropdowns, "flex items-center justify-center gap-1.5"),
         dropdown_root: cn(
           defaultClassNames.dropdown_root,
-          "relative inline-flex h-8 items-center rounded-[8px] border-[1.5px] border-border px-2 hover:border-ink has-focus-visible:border-ink"
+          "relative inline-flex h-8 items-center rounded-[8px] border border-border px-2 hover:border-foreground/30 has-focus-visible:border-border"
         ),
         dropdown: cn(defaultClassNames.dropdown, "absolute inset-0 size-full cursor-pointer opacity-0"),
         nav: cn(
@@ -76,7 +76,7 @@ function Calendar({
         range_end: cn(defaultClassNames.range_end, "rounded-r-[8px]"),
         selected: cn(
           defaultClassNames.selected,
-          "bg-accent font-bold shadow-[2px_2px_0_var(--ink)] [&>button]:text-accent-foreground [&>button]:hover:bg-transparent [&>button]:hover:text-accent-foreground"
+          "bg-accent font-bold  [&>button]:text-accent-foreground [&>button]:hover:bg-transparent [&>button]:hover:text-accent-foreground"
         ),
         today: cn(defaultClassNames.today, "ring-1 ring-inset ring-accent [&>button]:font-extrabold"),
         outside: cn(

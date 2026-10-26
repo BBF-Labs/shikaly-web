@@ -181,31 +181,31 @@
 
   /* Shikaly reference tokens — bold, tactile UI (paylead-inspired) */
   --bg: #faf7f2;
-  --bg-2: #f1eee8;
-  --bg-3: #e6e2db;
-  --ink: #10251b;
-  --ink-2: #3f4a45;
-  --ink-3: #6b7570;
-  --ink-body: #10251b;
+  --bg-2: #f3ede4;
+  --bg-3: #e5dfd3;
+  --ink: #141514;
+  --ink-2: #3b3d3b;
+  --ink-3: #5b5f5c;
+  --ink-body: #141514;
   --ink-disabled: #98A2B3;
-  --muted: #6b7570;
-  --border: #d9d5ce;
-  --border-strong: #10251b;
-  --accent: #f15a24;
-  --accent-2: #ff7a45;
-  --accent-soft: #ffe7dc;
+  --muted: #5b5f5c;
+  --border: #e5dfd3;
+  --border-strong: #141514;
+  --accent: #ea580c;
+  --accent-2: #f26b1d;
+  --accent-soft: #fde4d1;
   --green: #0b3e26;
   --green-deep: #082a1a;
   --green-2: #14553a;
   --green-3: #1d6b4a;
-  --mint: #d9f2e3;
+  --mint: #ddf0e3;
   --side-ink: #cfe0d6;
   --side-muted: #7f9a8c;
   --ok: #1d7a4c;
   --warn: #b7791f;
   --danger: #c0392b;
-  --radius: 18px;
-  --pop: 3px 3px 0 var(--ink);
+  --radius: 1rem;
+  --pop: none;
 
   /* Account screens & legacy aliases */
   --cream: #faf7f2;
@@ -225,12 +225,30 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --bg: #0e1411;
+  --bg-2: #16201b;
+  --bg-3: #1f2d26;
+  --ink: #f3f1ea;
+  --ink-2: #cfd3cd;
+  --ink-3: #a4aca6;
+  --ink-body: #f3f1ea;
+  --border-strong: #f3f1ea;
+  --accent-soft: #3a1f10;
+  --mint: #204a39;
+  --mint-ink: #d4efdf;
+  --cream: #0e1411;
+  --sand: #16201b;
+  --charcoal: #f3f1ea;
+  --alert-soft: #3a1714;
+  --ok: #4cc38a;
+  --warn: #e0a64a;
+  --danger: #ff7a6b;
+  --background: #0e1411;
+  --foreground: #f3f1ea;
+  --card: #16201b;
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
+  --popover: #16201b;
+  --popover-foreground: #f3f1ea;
   --primary: var(--brand-base);
   --primary-foreground: var(--action-on);
   --secondary: oklch(0.269 0 0);

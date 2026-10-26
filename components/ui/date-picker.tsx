@@ -301,14 +301,14 @@ export function DatePicker({
       type="button"
       disabled={disabled}
       className={cn(
-        "group inline-flex items-center justify-between gap-2 border-[1.5px] border-border bg-white text-sm font-semibold text-ink transition-all outline-none",
-        "hover:border-ink hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--ink)] active:translate-y-0 active:shadow-none",
-        "focus-visible:border-ink focus-visible:shadow-[3px_3px_0_var(--ink)] disabled:pointer-events-none disabled:opacity-50",
+        "group inline-flex items-center justify-between gap-2 border border-border bg-card text-sm font-semibold text-ink transition-all outline-none",
+        "hover:border-foreground/30 .5   active:shadow-none",
+        "focus-visible:border-border  disabled:pointer-events-none disabled:opacity-50",
         size === "sm"
           ? "h-9 rounded-[10px] px-3 text-xs"
           : "h-11 rounded-[12px] px-3.5 text-sm",
         variant === "secondary" && "bg-bg-2 border-bg-3",
-        "dark:bg-card dark:border-border dark:text-foreground dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)]",
+        "dark:bg-card dark:border-border dark:text-foreground dark:hover:border-foreground ",
         className
       )}
     >
@@ -368,7 +368,7 @@ export function DatePicker({
       <PopoverTrigger render={triggerContent} />
       <PopoverContent
         align="start"
-        className="w-[min(92vw,22rem)] rounded-[12px] border-[1.5px] border-border bg-card p-4 shadow-[4px_4px_0_var(--ink)] dark:border-border"
+        className="w-[min(92vw,22rem)] rounded-[12px] border border-border bg-card p-4  dark:border-border"
       >
         {calendarBody}
       </PopoverContent>

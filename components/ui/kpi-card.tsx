@@ -33,8 +33,8 @@ export function KpiCard({
       className={cn(
         "relative isolate flex flex-col justify-between overflow-hidden rounded-[1.25rem] p-5 shadow-xs transition-all",
         isForest
-          ? "bg-forest text-white shadow-[3px_3px_0_var(--color-charcoal,#10251b)]"
-          : "border border-stone/20 bg-white shadow-[0_2px_8px_rgb(29_30_27/0.04)] dark:border-border dark:bg-card",
+          ? "bg-forest text-white "
+          : "border border-stone/20 bg-card shadow-[0_2px_8px_rgb(29_30_27/0.04)] dark:border-border dark:bg-card",
         className
       )}
       {...props}

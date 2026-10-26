@@ -222,11 +222,11 @@ export function DataTable<T extends Record<string, any>>({
     return (
       <section
         className={cn(
-          "flex flex-col items-center justify-center rounded-[1.375rem] border border-dashed border-stone/25 bg-white p-12 text-center dark:border-border dark:bg-card",
+          "flex flex-col items-center justify-center rounded-[1.375rem] border border-dashed border-stone/25 bg-card p-12 text-center dark:border-border dark:bg-card",
           className,
         )}
       >
-        <div className="mb-3 grid size-16 shrink-0 aspect-square place-items-center rounded-[12px] bg-forest text-mint shadow-[4px_4px_0_var(--color-ember)] [&_svg]:size-7 [&_svg]:aspect-square [&_svg]:shrink-0">
+        <div className="mb-3 grid size-16 shrink-0 aspect-square place-items-center rounded-[12px] bg-forest text-mint  [&_svg]:size-7 [&_svg]:aspect-square [&_svg]:shrink-0">
           {emptyIcon || <Inbox className="size-7 text-mint" aria-hidden="true" />}
         </div>
         <h3 className="mt-2 mb-1 font-heading text-xl font-bold tracking-tight text-charcoal sm:text-2xl dark:text-foreground">
@@ -243,7 +243,7 @@ export function DataTable<T extends Record<string, any>>({
   return (
     <div className={cn("flex flex-col gap-3", className)}>
       {/* Standalone Table Container matching ui.md §7 standards */}
-      <div className="overflow-x-auto rounded-[1.25rem] border border-stone/20 bg-white dark:border-border dark:bg-card">
+      <div className="overflow-x-auto rounded-[1.25rem] border border-stone/20 bg-card dark:border-border dark:bg-card">
         <Table>
           <TableHeader className="bg-stone-50/50 dark:bg-muted/30">
             <TableRow>
@@ -301,7 +301,7 @@ export function DataTable<T extends Record<string, any>>({
                   className="py-12 text-center text-stone dark:text-muted-foreground"
                 >
                   <div className="flex flex-col items-center justify-center text-center">
-                    <div className="mb-3 grid size-16 shrink-0 aspect-square place-items-center rounded-[12px] bg-forest text-mint shadow-[4px_4px_0_var(--color-ember)] [&_svg]:size-7 [&_svg]:aspect-square [&_svg]:shrink-0">
+                    <div className="mb-3 grid size-16 shrink-0 aspect-square place-items-center rounded-[12px] bg-forest text-mint  [&_svg]:size-7 [&_svg]:aspect-square [&_svg]:shrink-0">
                       {emptyIcon || <Inbox className="size-7 text-mint" aria-hidden="true" />}
                     </div>
                     <h3 className="mt-2 mb-1 font-heading text-xl font-bold tracking-tight text-charcoal dark:text-foreground">

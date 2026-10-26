@@ -27,7 +27,7 @@ export function OptionCard({
       className={cn(
         "pressable group flex w-full items-center gap-3.5 rounded-xl border p-4 text-left transition-all outline-none select-none cursor-pointer focus-visible:ring-4 focus-visible:ring-accent/30",
         selected
-          ? "border-2 border-charcoal bg-white shadow-[3px_3px_0_#10251b] dark:border-foreground dark:bg-muted/40 dark:shadow-[3px_3px_0_#fff]"
+          ? "border-2 border-charcoal bg-card  dark:border-foreground dark:bg-muted/40 "
           : "border border-stone/20 bg-stone/5 hover:border-stone/40 hover:bg-stone/10 dark:bg-muted/10 dark:border-border dark:hover:border-stone/50",
         className
       )}
