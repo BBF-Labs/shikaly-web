@@ -45,7 +45,7 @@ export function PayoutsGateCard({ onStartVerification, className }: PayoutsGateC
       <p className="mt-4 text-xs font-semibold text-(--lp-muted)">What you&apos;ll need</p>
       <ul className="mt-2 flex flex-col gap-2">
         {REQUIREMENTS.map(({ label, icon: Icon }) => (
-          <li key={label} className="flex items-center gap-3 rounded-[1rem] bg-white/70 px-3 py-2.5 text-sm">
+          <li key={label} className="flex items-center gap-3 rounded-[1rem] bg-(--lp-bg) px-3 py-2.5 text-sm">
             <Icon className="size-4 shrink-0 text-ember" aria-hidden="true" />
             {label}
           </li>

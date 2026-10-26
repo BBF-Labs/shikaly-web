@@ -94,24 +94,24 @@ export function SellSuccessView({
           animate={{ opacity: 1, transform: "translateY(0px)" }}
           transition={{ duration: 0.35, ease: EASINGS.easeOut }}
           aria-live="polite"
-          className="flex flex-col gap-5 rounded-[1.25rem] bg-(--lp-ink) p-6 sm:p-8 text-white border-0 print:hidden"
+          className="flex flex-col gap-5 rounded-[1.25rem] bg-(--lp-green) p-6 text-(--lp-green-ink) sm:p-8 print:hidden"
         >
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-mint-ink/20 bg-mint px-3 py-1 text-xs font-semibold text-mint-ink">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-(--lp-ink) px-3 py-1 text-sm font-semibold text-(--lp-bg)">
               <CheckCircle2 className="size-3.5" aria-hidden="true" />
               {pendingSync ? "Saved on this till" : "Paid"}
             </span>
-            <span className="rounded-full bg-(--lp-raise) px-3 py-1 font-mono text-xs font-semibold text-(--lp-muted)">
+            <span className="rounded-full bg-(--lp-ink)/10 px-3 py-1 text-sm font-semibold">
               {sale.receipt_number}
             </span>
             {durationMs !== null && !pendingSync && (
-              <span className="text-xs text-(--lp-muted)">
+              <span className="text-sm opacity-75">
                 done in {(durationMs / MS_PER_SECOND).toFixed(1)} s
               </span>
             )}
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-(--lp-muted)">
+            <p className="text-sm font-medium opacity-75">
               Total
             </p>
             <h2 className="mt-0.5 truncate font-display text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl">
@@ -120,7 +120,7 @@ export function SellSuccessView({
           </div>
 
           {pendingSync && (
-            <p className="flex items-center gap-2.5 rounded-[1rem] bg-(--lp-raise) px-4 py-3 text-sm border border-white/10">
+            <p className="flex items-center gap-2.5 rounded-[1rem] bg-(--lp-ink)/10 px-4 py-3 text-sm">
               <CloudOff className="size-4 shrink-0" aria-hidden="true" />
               You&apos;re offline. The sale is queued and syncs automatically
               when connection returns.

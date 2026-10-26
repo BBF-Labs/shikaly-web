@@ -44,7 +44,7 @@ export function AdminQueueHealthCard({
             className={cn(
               "flex size-10 shrink-0 items-center justify-center rounded-[1rem]",
               isHealthy
-                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400"
+                ? "bg-emerald-50 text-(--lp-ink)"
                 : "bg-destructive/10 text-destructive dark:bg-destructive/20"
             )}
           >
@@ -63,7 +63,7 @@ export function AdminQueueHealthCard({
                   <span
                     className={cn(
                       "size-1.5 rounded-full",
-                      isHealthy ? "bg-emerald-500 animate-pulse" : "bg-destructive animate-ping"
+                      isHealthy ? "bg-(--lp-green) animate-pulse" : "bg-destructive animate-ping"
                     )}
                     aria-hidden="true"
                   />
@@ -113,7 +113,7 @@ export function AdminQueueHealthCard({
                   <span
                     className={cn(
                       "size-2 rounded-full",
-                      redisOk ? "bg-emerald-500" : "bg-destructive"
+                      redisOk ? "bg-(--lp-green)" : "bg-destructive"
                     )}
                     aria-hidden="true"
                   />
@@ -123,7 +123,7 @@ export function AdminQueueHealthCard({
                 </div>
               )}
               {redisOk ? (
-                <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <CheckCircle2 className="size-4 text-(--lp-ink)" aria-hidden="true" />
               ) : (
                 <AlertOctagon className="size-4 text-destructive" aria-hidden="true" />
               )}
@@ -146,7 +146,7 @@ export function AdminQueueHealthCard({
                   <span
                     className={cn(
                       "size-2 rounded-full",
-                      dbOk ? "bg-emerald-500" : "bg-destructive"
+                      dbOk ? "bg-(--lp-green)" : "bg-destructive"
                     )}
                     aria-hidden="true"
                   />
@@ -156,7 +156,7 @@ export function AdminQueueHealthCard({
                 </div>
               )}
               {dbOk ? (
-                <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <CheckCircle2 className="size-4 text-(--lp-ink)" aria-hidden="true" />
               ) : (
                 <AlertOctagon className="size-4 text-destructive" aria-hidden="true" />
               )}
@@ -200,7 +200,7 @@ export function AdminQueueHealthCard({
                 <span
                   className={cn(
                     "font-heading text-xl font-semibold font-mono",
-                    failedJobsCount > 0 ? "text-destructive" : "text-emerald-600 dark:text-emerald-400"
+                    failedJobsCount > 0 ? "text-destructive" : "text-(--lp-ink)"
                   )}
                 >
                   {failedJobsCount}

@@ -316,7 +316,7 @@ export function AdminTenantsCard({
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className="h-8 gap-1 text-xs text-emerald-600 hover:text-emerald-700 dark:text-emerald-400"
+                                className="h-8 gap-1 text-xs text-(--lp-ink) hover:text-(--lp-ink)"
                                 onClick={() => handleOpenReactivate(tenant)}
                               >
                                 <RotateCcw className="size-3.5" aria-hidden="true" />
@@ -357,7 +357,7 @@ export function AdminTenantsCard({
               )}
               {activeModal === "reactivate" && (
                 <>
-                  <CheckCircle2 className="size-5 text-emerald-600" aria-hidden="true" />
+                  <CheckCircle2 className="size-5 text-(--lp-ink)" aria-hidden="true" />
                   Reactivate {selectedTenant?.name}
                 </>
               )}

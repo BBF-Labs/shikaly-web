@@ -252,7 +252,7 @@ export function AdminOverviewView({
             <span
               className={cn(
                 "size-2 rounded-full",
-                isSystemHealthy ? "bg-emerald-500" : "bg-destructive animate-pulse"
+                isSystemHealthy ? "bg-(--lp-green)" : "bg-destructive animate-pulse"
               )}
               aria-hidden="true"
             />

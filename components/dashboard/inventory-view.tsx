@@ -1001,7 +1001,7 @@ export function InventoryView({
                         <TableCell
                           className={cn(
                             "font-mono font-semibold",
-                            variance > 0 && "text-emerald-600 dark:text-emerald-400",
+                            variance > 0 && "text-(--lp-ink)",
                             variance < 0 && "text-destructive",
                             variance === 0 && "text-(--lp-muted)",
                           )}

@@ -65,7 +65,7 @@ export function VerificationSubmitted({ compliance, onViewPayouts, onBackToDashb
         {approved && compliance.settlement_account && (
           <SettlementAccountSummary className="mt-5" account={compliance.settlement_account} />
         )}
-        <div className="mt-auto flex flex-col gap-2.5 pt-7 sm:flex-row">
+        <div className="mt-auto flex flex-col flex-wrap gap-2.5 pt-7 sm:flex-row">
           <Button
             size="default"
             variant={approved ? "dark" : "accent"}
@@ -78,7 +78,7 @@ export function VerificationSubmitted({ compliance, onViewPayouts, onBackToDashb
           <Button
             size="default"
             variant="outline"
-            className={cn("sm:w-auto", !approved && "border-white/30 bg-transparent text-white hover:bg-forest-raised hover:text-white")}
+            className={cn("sm:w-auto", "bg-(--lp-bg)")}
             onClick={onBackToDashboard}
           >
             Back to dashboard

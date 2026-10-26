@@ -505,7 +505,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                     {profile.email_verified && (
                       <span title="Verified email" className="inline-flex shrink-0">
                         <CheckCircle2
-                          className="size-3 text-(--lp-ink) dark:text-emerald-400"
+                          className="size-3 text-(--lp-ink)"
                           aria-hidden="true"
                         />
                       </span>
@@ -672,7 +672,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
             <div className="space-y-3 text-sm">
               <div className="flex items-center justify-between pb-2 border-b border-stone/15">
                 <span className="text-(--lp-muted)">Account Status</span>
-                <span className="font-semibold text-(--lp-ink) dark:text-emerald-400 capitalize">
+                <span className="font-semibold text-(--lp-ink) capitalize">
                   {profile.status}
                 </span>
               </div>
@@ -782,7 +782,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
             <Card className="p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-4">
-                  <div className="size-11 rounded-[1rem] bg-(--lp-mint) flex items-center justify-center text-(--lp-ink) dark:text-emerald-400 shrink-0 mt-0.5">
+                  <div className="size-11 rounded-[1rem] bg-(--lp-mint) flex items-center justify-center text-(--lp-ink) shrink-0 mt-0.5">
                     <Smartphone className="size-5" />
                   </div>
                   <div>
@@ -798,7 +798,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                           </Badge>
                           {activeProviderDisplay && (
                             <Badge variant="outline" className="font-semibold">
-                              <Smartphone className="size-3 text-(--lp-ink) dark:text-emerald-400" />
+                              <Smartphone className="size-3 text-(--lp-ink)" />
                               {activeProviderDisplay}
                             </Badge>
                           )}
@@ -857,7 +857,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
             <Card className="p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="size-10 rounded-[1rem] bg-(--lp-mint) flex items-center justify-center text-(--lp-ink) dark:text-emerald-400">
+                  <div className="size-10 rounded-[1rem] bg-(--lp-mint) flex items-center justify-center text-(--lp-ink)">
                     <KeyRound className="size-5" />
                   </div>
                   <div>
@@ -975,7 +975,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                           key={idx}
                           className={cn(
                             "group flex items-center justify-between p-2.5 sm:p-3 rounded-[1rem] bg-card  border-0   hover:border-(--lp-ink) dark:hover:border-emerald-500/40 transition-all",
-                            copiedSingleIndex === idx && "border-forest dark:border-emerald-500 ring-1 ring-forest/30 dark:ring-emerald-500/30 bg-mint/5",
+                            copiedSingleIndex === idx && "border-forest ring-1 ring-forest/30 dark:ring-emerald-500/30 bg-mint/5",
                           )}
                         >
                           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -995,10 +995,10 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                               onClick={() => handleCopySingleCode(code, idx)}
                               title={`Copy code #${idx + 1}`}
                               aria-label={`Copy code #${idx + 1}`}
-                              className="size-7 p-0 text-(--lp-muted) hover:text-(--lp-ink) dark:hover:text-emerald-400 shrink-0 ml-2"
+                              className="size-7 p-0 text-(--lp-muted) hover:text-(--lp-ink) shrink-0 ml-2"
                             >
                               {copiedSingleIndex === idx ? (
-                                <Check className="size-3.5 text-(--lp-ink) dark:text-emerald-400" />
+                                <Check className="size-3.5 text-(--lp-ink)" />
                               ) : (
                                 <Copy className="size-3.5" />
                               )}
@@ -1029,7 +1029,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
           {/* Security Status Overview */}
           <Card className="p-6 bg-(--lp-surface) h-fit space-y-4">
             <div className="flex items-center gap-3">
-              <div className="size-10 rounded-[1rem] bg-(--lp-mint) flex items-center justify-center text-(--lp-ink) dark:text-emerald-400">
+              <div className="size-10 rounded-[1rem] bg-(--lp-mint) flex items-center justify-center text-(--lp-ink)">
                 <ShieldCheck className="size-5" />
               </div>
               <div>
@@ -1054,7 +1054,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   className={cn(
                     "font-semibold",
                     profile.two_factor_enabled
-                      ? "text-(--lp-ink) dark:text-emerald-400"
+                      ? "text-(--lp-ink)"
                       : "text-amber-700 dark:text-amber-400",
                   )}
                 >
@@ -1135,7 +1135,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                     className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-(--lp-surface) dark:hover:bg-(--lp-surface) transition-colors"
                   >
                     <div className="flex items-center gap-4">
-                      <div className="size-10 rounded-[1rem] bg-(--lp-mint) text-(--lp-ink) dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <div className="size-10 rounded-[1rem] bg-(--lp-mint) text-(--lp-ink) flex items-center justify-center shrink-0">
                         <Fingerprint className="size-5" />
                       </div>
                       <div>
@@ -1391,7 +1391,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogIcon>
-              <Fingerprint className="size-6 text-emerald-800 dark:text-emerald-300" />
+              <Fingerprint className="size-6 text-(--lp-ink)" />
             </DialogIcon>
             <DialogTitle>
               Enroll a New Passkey
@@ -1495,7 +1495,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
       <Dialog open={isTwoFactorSetupModalOpen} onOpenChange={setIsTwoFactorSetupModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogIcon className="bg-(--lp-mint) text-(--lp-ink) dark:bg-emerald-950/40 dark:text-emerald-400">
+            <DialogIcon className="bg-(--lp-mint) text-(--lp-ink)">
               <Smartphone className="size-6" />
             </DialogIcon>
             <DialogTitle>Set Up Authenticator App</DialogTitle>
@@ -1563,7 +1563,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                         variant="ghost"
                         size="xs"
                         onClick={handleCopySecret}
-                        className="h-auto p-0 font-semibold text-(--lp-ink) dark:text-emerald-400 hover:underline hover:bg-transparent"
+                        className="h-auto p-0 font-semibold text-(--lp-ink) hover:underline hover:bg-transparent"
                       >
                         {copiedSecret ? <Check className="size-3" /> : <Copy className="size-3" />}
                         {copiedSecret ? "Copied" : "Copy key"}
@@ -1584,7 +1584,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   Which authenticator app did you use?
                 </span>
                 <span className="text-[11px] text-(--lp-muted)">
-                  Auto-detected: <strong className="text-(--lp-ink) dark:text-emerald-400">{inferDeviceAuthenticator()}</strong>
+                  Auto-detected: <strong className="text-(--lp-ink)">{inferDeviceAuthenticator()}</strong>
                 </span>
               </div>
               <div className={cn("grid gap-2", totpProvider === "Other" ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1")}>

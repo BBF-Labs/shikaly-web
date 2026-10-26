@@ -49,7 +49,7 @@ export function ThemeModeSelector({ className }: ThemeModeSelectorProps) {
         cardBg: "bg-white/90 dark:bg-[#092E1E]",
         text: "text-(--lp-ink) dark:text-white",
         accent: "bg-accent",
-        border: "border-stone/20 dark:border-emerald-900/40",
+        border: "border-stone/20",
       },
     },
   ];
@@ -70,7 +70,7 @@ export function ThemeModeSelector({ className }: ThemeModeSelectorProps) {
             className={cn(
               "w-full text-left rounded-[1rem] sm:rounded-[1rem] p-4 cursor-pointer transition-all flex flex-col border",
               isSelected
-                ? "bg-[#082a1a] text-white border-border "
+                ? "bg-(--lp-ink) text-white border-border "
                 : "bg-card text-(--lp-ink) border-border hover:border-border   ",
             )}
           >
@@ -79,7 +79,7 @@ export function ThemeModeSelector({ className }: ThemeModeSelectorProps) {
               className={cn(
                 "w-full h-20 rounded-[1rem] mb-3 p-2 flex flex-col justify-between overflow-hidden border transition-all",
                 opt.preview.bg,
-                isSelected ? "border-white/20" : opt.preview.border,
+                isSelected ? "border-(--lp-raise)" : opt.preview.border,
               )}
             >
               <div className="flex items-center justify-between">
@@ -102,7 +102,7 @@ export function ThemeModeSelector({ className }: ThemeModeSelectorProps) {
                 className={cn(
                   "size-8 rounded-lg grid place-items-center shrink-0 transition-colors shadow-2xs",
                   isSelected
-                    ? "bg-accent text-white"
+                    ? "bg-(--lp-ink) text-(--lp-bg)"
                     : "bg-bg-2  text-(--lp-ink)",
                 )}
               >
@@ -120,7 +120,7 @@ export function ThemeModeSelector({ className }: ThemeModeSelectorProps) {
                 className={cn(
                   "size-5 sm:size-5.5 rounded-full border grid place-items-center text-xs shrink-0 font-semibold",
                   isSelected
-                    ? "bg-accent border-accent text-white"
+                    ? "bg-(--lp-ink) border-transparent text-(--lp-bg)"
                     : "border-border dark:border-stone-700 text-transparent",
                 )}
               >
@@ -131,7 +131,7 @@ export function ThemeModeSelector({ className }: ThemeModeSelectorProps) {
             <p
               className={cn(
                 "text-xs leading-normal mt-2",
-                isSelected ? "text-[#cfe0d6]" : "text-ink-3 dark:text-(--lp-muted)",
+                isSelected ? "text-(--lp-ink)" : "text-ink-3 dark:text-(--lp-muted)",
               )}
             >
               {opt.desc}

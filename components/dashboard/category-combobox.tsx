@@ -293,13 +293,13 @@ export function CategoryCombobox({
                   highlightedIndex === 0 &&
                     "bg-(--lp-surface) text-ink translate-x-0.5 ",
                   value === "all" &&
-                    "bg-emerald-50 text-green-3 font-semibold dark:bg-emerald-950/40 dark:text-emerald-300",
+                    "bg-emerald-50 text-green-3 font-semibold",
                 )}
               >
                 <Tag className="size-3 text-(--lp-muted) dark:text-(--lp-muted) shrink-0" />
                 <span className="truncate">{allLabel}</span>
                 {value === "all" && (
-                  <span className="absolute right-2 flex size-3.5 items-center justify-center text-green-3 dark:text-emerald-400">
+                  <span className="absolute right-2 flex size-3.5 items-center justify-center text-green-3">
                     <Check className="size-3.5" />
                   </span>
                 )}
@@ -317,12 +317,12 @@ export function CategoryCombobox({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => handleSelectCustom(normalizedCustom)}
                 className={cn(
-                  "relative flex h-auto w-full cursor-pointer justify-start items-center gap-2 rounded-[7px] py-1.5 pl-2.5 pr-7 text-xs font-semibold text-green-3 outline-none select-none transition-all duration-150 border-0 hover:bg-emerald-50 .5 dark:text-emerald-300 dark:hover:bg-emerald-950/40 shadow-none hover:shadow-none",
+                  "relative flex h-auto w-full cursor-pointer justify-start items-center gap-2 rounded-[7px] py-1.5 pl-2.5 pr-7 text-xs font-semibold text-green-3 outline-none select-none transition-all duration-150 border-0 hover:bg-emerald-50 .5 dark:hover:bg-emerald-950/40 shadow-none hover:shadow-none",
                   allVisibleItems[highlightedIndex]?.type === "custom" &&
-                    "bg-emerald-50 translate-x-0.5 dark:bg-emerald-950/40",
+                    "bg-emerald-50 translate-x-0.5",
                 )}
               >
-                <Plus className="size-3.5 shrink-0 text-green-3 dark:text-emerald-400" />
+                <Plus className="size-3.5 shrink-0 text-green-3" />
                 <span className="truncate">Use &quot;{normalizedCustom}&quot;</span>
               </Button>
             </div>
@@ -356,13 +356,13 @@ export function CategoryCombobox({
                         isHighlighted &&
                           "bg-(--lp-surface) text-ink translate-x-0.5 ",
                         isChecked &&
-                          "bg-emerald-50 text-green-3 font-semibold dark:bg-emerald-950/40 dark:text-emerald-300",
+                          "bg-emerald-50 text-green-3 font-semibold",
                       )}
                     >
                       <Store className="size-3 text-(--lp-muted) dark:text-(--lp-muted) shrink-0" />
                       <span className="truncate">{item.name}</span>
                       {isChecked && (
-                        <span className="absolute right-2 flex size-3.5 items-center justify-center text-green-3 dark:text-emerald-400">
+                        <span className="absolute right-2 flex size-3.5 items-center justify-center text-green-3">
                           <Check className="size-3.5" />
                         </span>
                       )}
@@ -401,13 +401,13 @@ export function CategoryCombobox({
                         isHighlighted &&
                           "bg-(--lp-surface) text-ink translate-x-0.5 ",
                         isChecked &&
-                          "bg-emerald-50 text-green-3 font-semibold dark:bg-emerald-950/40 dark:text-emerald-300",
+                          "bg-emerald-50 text-green-3 font-semibold",
                       )}
                     >
                       <Tag className="size-3 text-(--lp-muted) dark:text-(--lp-muted) shrink-0" />
                       <span className="truncate">{item.name}</span>
                       {isChecked && (
-                        <span className="absolute right-2 flex size-3.5 items-center justify-center text-green-3 dark:text-emerald-400">
+                        <span className="absolute right-2 flex size-3.5 items-center justify-center text-green-3">
                           <Check className="size-3.5" />
                         </span>
                       )}

@@ -342,7 +342,7 @@ export function TenderDialog({
         ref={bodyRef}
         tabIndex={-1}
         aria-label="Payment dialog"
-        className="flex w-full min-w-0 max-w-full flex-col gap-4 outline-none"
+        className="flex w-full min-w-0 max-w-full flex-col gap-4 outline-none focus:outline-none focus-visible:outline-none"
         onKeyDown={handleKeyDown}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-charcoal/10 pb-2">

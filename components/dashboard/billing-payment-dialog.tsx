@@ -62,10 +62,10 @@ const CHANNELS: { value: TBillingChannel; label: string; hint: string }[] = [
 
 function AmountBanner({ label, amount, caption }: { label: string; amount: string; caption: string }) {
   return (
-    <div className="rounded-[1.5rem] border-0 bg-(--lp-ink) px-5 py-4 text-white">
-      <p className="text-sm text-white/70">{label}</p>
+    <div className="rounded-[1rem] bg-(--lp-ember) px-5 py-4 text-(--lp-ember-ink)">
+      <p className="text-sm opacity-75">{label}</p>
       <p className="font-display text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">{amount}</p>
-      <p className="mt-1 text-xs text-white/60">{caption}</p>
+      <p className="mt-1 text-xs opacity-75">{caption}</p>
     </div>
   );
 }

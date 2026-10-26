@@ -1057,7 +1057,7 @@ export function StockTransfersView({
                         {currentItem && (
                           <div className="flex items-center justify-between text-[11px] pt-1 text-muted dark:text-(--lp-muted) border-t border-border/50">
                             <div className="flex items-center gap-1.5">
-                              <span className="inline-block size-1.5 rounded-full bg-emerald-500" />
+                              <span className="inline-block size-1.5 rounded-full bg-(--lp-green)" />
                               <span>Current system on-hand:</span>
                               <span className="font-mono font-semibold text-(--lp-ink)">
                                 {currentItem.onHand ?? 0} units

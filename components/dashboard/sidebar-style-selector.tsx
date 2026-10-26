@@ -62,7 +62,7 @@ export function SidebarStyleSelector({
             className={cn(
               "group w-full text-left rounded-[1rem] sm:rounded-[1rem] p-4 sm:p-4.5 cursor-pointer transition-colors flex flex-col justify-between border",
               isSelected
-                ? "bg-[#082a1a] text-white border-border "
+                ? "bg-(--lp-ink) text-white border-border "
                 : "bg-card text-(--lp-ink) border-border hover:border-border   ",
             )}
           >
@@ -71,7 +71,7 @@ export function SidebarStyleSelector({
                 className={cn(
                   "size-10 sm:size-11 rounded-[1rem] grid place-items-center shrink-0 transition-colors  group-hover:scale-105 duration-200",
                   isSelected
-                    ? "bg-accent text-white"
+                    ? "bg-(--lp-ink) text-(--lp-bg)"
                     : "bg-bg-2  text-(--lp-ink)",
                 )}
               >
@@ -85,7 +85,7 @@ export function SidebarStyleSelector({
                 <p
                   className={cn(
                     "text-xs leading-normal truncate",
-                    isSelected ? "text-[#cfe0d6]" : "text-ink-3 dark:text-(--lp-muted)",
+                    isSelected ? "text-(--lp-ink)" : "text-ink-3 dark:text-(--lp-muted)",
                   )}
                 >
                   {opt.desc}
@@ -97,7 +97,7 @@ export function SidebarStyleSelector({
                 className={cn(
                   "size-5 sm:size-5.5 rounded-full border grid place-items-center text-xs shrink-0 font-semibold transition-all",
                   isSelected
-                    ? "bg-accent border-accent text-white"
+                    ? "bg-(--lp-ink) border-transparent text-(--lp-bg)"
                     : "border-border dark:border-stone-700 text-transparent group-hover:border-stone-400",
                 )}
               >
@@ -119,7 +119,7 @@ export function SidebarStyleSelector({
                     className={cn(
                       "mt-3 pt-2.5 border-t text-xs truncate flex items-center gap-1.5",
                       isSelected
-                        ? "border-white/20 text-[#cfe0d6]"
+                        ? "border-(--lp-raise) text-(--lp-ink)"
                         : "border-stone/15  text-(--lp-ink)/80 dark:text-(--lp-muted)-300",
                     )}
                   >

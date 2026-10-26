@@ -42,8 +42,8 @@ export function ShopReadyCard({ businessName, onStartSelling, onAddProduct, clas
 
       <ul className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         {UNLOCKED.map(({ label, detail, icon: Icon }) => (
-          <li key={label} className="flex min-w-0 items-center gap-3 rounded-[1rem] bg-forest-raised px-3.5 py-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10">
+          <li key={label} className="flex min-w-0 items-center gap-3 rounded-[1rem] bg-(--lp-raise) px-3.5 py-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-(--lp-ink)/10">
               <Icon className="size-4" aria-hidden="true" />
             </span>
             <span className="flex min-w-0 flex-1 flex-col">

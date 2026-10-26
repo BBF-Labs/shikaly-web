@@ -437,88 +437,45 @@ export function ReportsView({
         />
       </div>
 
-      {/* Main Chart Section: Horizontal Bar Chart */}
-      <Card className="p-4 sm:p-6">
-        <div className="flex items-center justify-between pb-4">
-          <h2 className="font-heading text-base font-semibold text-ink">
+      <Card className="p-5 sm:p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4">
+          <h2 className="text-lg font-semibold tracking-tight">
             Sales by {breakdown === "branch" ? "branch" : breakdown === "product" ? "product" : breakdown === "method" ? "payment method" : "staff member"}
           </h2>
-          <span className="text-xs font-semibold text-muted">
-            {PRESET_LABELS[preset]}
-          </span>
+          <span className="text-sm text-(--lp-muted)">{PRESET_LABELS[preset]}</span>
         </div>
 
-        <div className="h-64 w-full">
-          {activeData.length === 0 ? (
-            <div className="flex h-full w-full flex-col items-center justify-center text-center text-xs text-muted">
-              No sales data recorded for this breakdown in the selected period.
-            </div>
-          ) : (
-            (() => {
-              const maxRevenue = Math.max(...activeData.map((d) => d.amountMinor), 0);
-              const symbol = currencySymbol(currency);
-              const formatXAxisTick = (v: number) =>
-                v === 0 ? `${symbol}0` : `${symbol}${formatCompactNumber(minorToMajor(v, exponent), maxRevenue < 1000 * 10 ** exponent ? 0 : 1)}`;
-              const formatYAxisTick = (name: string) => {
-                if (!name) return "";
-                const limit = isMobile ? 12 : 22;
-                return name.length > limit ? `${name.slice(0, limit - 1)}…` : name;
-              };
-
-              return (
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    layout="vertical"
-                    data={activeData}
-                    margin={{
-                      top: 10,
-                      right: isMobile ? 12 : 30,
-                      left: isMobile ? 0 : 15,
-                      bottom: 5,
-                    }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f0eee9" />
-                    <XAxis
-                      type="number"
-                      tickLine={false}
-                      axisLine={false}
-                      tick={{ fontSize: isMobile ? 10 : 11, fill: "#8b8f96" }}
-                      tickFormatter={formatXAxisTick}
-                      domain={[0, (dataMax: number) => Math.max(dataMax, 10 * 10 ** exponent)]}
-                      tickCount={isMobile ? 3 : 5}
+        {activeData.length === 0 ? (
+          <p className="py-12 text-center text-[0.9375rem] text-(--lp-muted)">
+            No sales data recorded for this breakdown in the selected period.
+          </p>
+        ) : (
+          <ol className="flex flex-col gap-2">
+            {(() => {
+              const maxRevenue = Math.max(...activeData.map((d) => d.amountMinor), 1);
+              return activeData.map((row, index) => (
+                <li key={`${row.name}-${index}`} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-center gap-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto]">
+                  <span className="truncate text-[0.9375rem] font-medium" title={row.name}>
+                    {row.name}
+                  </span>
+                  <span className="h-8 overflow-hidden rounded-full bg-(--lp-bg)">
+                    <span
+                      className={cn(
+                        "block h-full origin-left rounded-full transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:starting:scale-x-[0.04]",
+                        index === 0 ? "bg-(--lp-ember)" : "bg-(--lp-raise)",
+                      )}
+                      style={{ width: `${Math.max(3, (row.amountMinor / maxRevenue) * 100)}%`, transitionDelay: `${index * 30}ms` }}
                     />
-                    <YAxis
-                      type="category"
-                      dataKey="name"
-                      tickLine={false}
-                      axisLine={false}
-                      tick={{ fontSize: isMobile ? 11 : 12, fill: "#10251b" }}
-                      width={isMobile ? 85 : 140}
-                      tickFormatter={formatYAxisTick}
-                    />
-                    <Tooltip
-                      formatter={(value: unknown) => [formatPrice(Number(value)), "Revenue"]}
-                      contentStyle={{
-                        borderRadius: "1rem",
-                        border: "1.5px solid #d9d5ce",
-                        boxShadow: "3px 3px 0 #10251b",
-                        fontFamily: "var(--font-sans)",
-                      }}
-                    />
-                    <Bar dataKey="amountMinor" radius={[0, 8, 8, 0]}>
-                      {activeData.map((_, index) => (
-                        <Cell
-                          key={`cell-${index}`}
-                          fill={CHART_COLORS[index % CHART_COLORS.length]}
-                        />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              );
-            })()
-          )}
-        </div>
+                  </span>
+                  <span className="text-right text-[0.9375rem] tabular-nums">
+                    <span className="font-semibold">{formatPrice(row.amountMinor)}</span>
+                    <span className="ml-2 text-(--lp-muted)">{row.orders} orders · {row.share}%</span>
+                  </span>
+                </li>
+              ));
+            })()}
+          </ol>
+        )}
       </Card>
 
       {/* Breakdown Detailed Table with Pagination */}

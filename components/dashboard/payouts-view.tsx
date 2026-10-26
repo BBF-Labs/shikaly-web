@@ -254,7 +254,7 @@ export function PayoutsView({
             </div>
           </div>
 
-          <div className="relative z-10 mt-auto pt-6 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
+          <div className="relative z-10 mt-auto pt-6 border-t border-(--lp-raise) flex flex-wrap items-center justify-between gap-4">
             <p className="text-sm flex-1 min-w-50 text-(--lp-ember-ink)/85 leading-relaxed">
               {readyToWithdrawMinor > 0 ? "Next payout scheduled to " : "Future settlements deposit to "}
               <a
@@ -382,7 +382,7 @@ export function PayoutsView({
                   className={cn(
                     "inline-flex items-center px-2.5 py-0.5 rounded-[6px] text-xs font-semibold",
                     row.status === "paid" &&
-                      "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
+                      "bg-emerald-100 text-(--lp-ink)",
                     row.status === "processing" &&
                       "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
                     row.status === "failed" &&
@@ -503,8 +503,8 @@ export function PayoutsView({
                     <span>Resolving account name...</span>
                   </div>
                 ) : resolvedName ? (
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                    <CheckCircle2 className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-(--lp-ink)">
+                    <CheckCircle2 className="size-3.5 shrink-0 text-(--lp-ink)" />
                     <span>
                       Name found: <span className="font-semibold">{resolvedName}</span>
                     </span>

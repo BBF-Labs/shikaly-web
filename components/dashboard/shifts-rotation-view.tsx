@@ -332,7 +332,7 @@ export function ShiftsRotationView({
                         }
                         if (parsed.isZero) {
                           return (
-                            <span className="mono font-semibold text-xs text-emerald-600 dark:text-emerald-400">
+                            <span className="mono font-semibold text-xs text-(--lp-ink)">
                               Exact
                             </span>
                           );
@@ -345,7 +345,7 @@ export function ShiftsRotationView({
                           );
                         }
                         return (
-                          <span className="mono font-semibold text-xs text-emerald-600 dark:text-emerald-400">
+                          <span className="mono font-semibold text-xs text-(--lp-ink)">
                             {formatSigned(parsed.minor)}
                           </span>
                         );

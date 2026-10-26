@@ -66,7 +66,7 @@ export function ColorThemeSelector({
             className={cn(
               "w-full text-left rounded-[1rem] sm:rounded-[1rem] p-4 cursor-pointer transition-all flex items-center justify-between border min-h-[76px]",
               isSelected
-                ? "bg-[#082a1a] text-white border-border "
+                ? "bg-(--lp-ink) text-(--lp-bg) border-border "
                 : "bg-card text-(--lp-ink) border-border hover:border-border   ",
             )}
           >
@@ -83,7 +83,7 @@ export function ColorThemeSelector({
                 className={cn(
                   "size-9 sm:size-10 rounded-[1rem] grid place-items-center shrink-0 transition-colors  relative overflow-hidden",
                   isSelected
-                    ? "bg-accent text-white"
+                    ? "bg-(--lp-ink) text-(--lp-bg)"
                     : "bg-bg-2  text-(--lp-ink)",
                   isCustom && "hover:opacity-90 cursor-pointer",
                 )}
@@ -112,7 +112,7 @@ export function ColorThemeSelector({
                       className={cn(
                         "inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 border text-xs font-mono font-semibold transition-colors",
                         isSelected
-                          ? "bg-black/25 border-white/20 text-white"
+                          ? "bg-black/25 border-(--lp-raise) text-(--lp-bg)"
                           : "bg-bg-2  border-stone/20 text-(--lp-ink)",
                       )}
                     >
@@ -129,7 +129,7 @@ export function ColorThemeSelector({
                         className={cn(
                           "w-14 bg-transparent outline-none text-xs font-mono font-semibold ",
                           isSelected
-                            ? "text-white placeholder-white/40"
+                            ? "text-(--lp-ink) placeholder:text-(--lp-muted)"
                             : "text-(--lp-ink) placeholder-stone-400",
                         )}
                       />
@@ -152,7 +152,7 @@ export function ColorThemeSelector({
                       className={cn(
                         "size-5.5 rounded-md border grid place-items-center shrink-0 transition-colors cursor-pointer",
                         isSelected
-                          ? "bg-white/15 hover:bg-white/25 border-white/20 text-white"
+                          ? "bg-white/15 hover:bg-white/25 border-(--lp-raise) text-(--lp-bg)"
                           : "bg-bg-2 hover:bg-[#e8e4dc]  dark:hover:bg-stone-800 border-stone/20 text-(--lp-ink)",
                       )}
                       title="Open color wheel picker"
@@ -164,7 +164,7 @@ export function ColorThemeSelector({
                   <p
                     className={cn(
                       "text-xs leading-normal truncate",
-                      isSelected ? "text-[#cfe0d6]" : "text-ink-3 dark:text-(--lp-muted)",
+                      isSelected ? "text-(--lp-ink)" : "text-ink-3 dark:text-(--lp-muted)",
                     )}
                   >
                     {theme.desc}
@@ -177,7 +177,7 @@ export function ColorThemeSelector({
                 className={cn(
                   "size-5 sm:size-5.5 rounded-full border grid place-items-center text-xs shrink-0 font-semibold",
                   isSelected
-                    ? "bg-accent border-accent text-white"
+                    ? "bg-(--lp-ink) border-transparent text-(--lp-bg)"
                     : "border-border dark:border-stone-700 text-transparent",
                 )}
               >

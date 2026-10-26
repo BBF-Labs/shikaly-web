@@ -105,7 +105,7 @@ export function SyncOfflineCard({
               <span
                 className={cn(
                   "size-2 rounded-full shrink-0",
-                  device.status === "synced" && "bg-emerald-600",
+                  device.status === "synced" && "bg-(--lp-green)",
                   device.status === "queued" && "bg-amber-500",
                   device.status === "offline" && "bg-red-500",
                 )}

@@ -390,7 +390,7 @@ export function RolesPermissionsView({
                         className={cn(
                           "inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full",
                           active
-                            ? "bg-white/15 text-white"
+                            ? "bg-(--lp-ink)/10 text-(--lp-ink)"
                             : "bg-(--lp-raise) text-(--lp-muted)  ",
                         )}
                       >
@@ -398,7 +398,7 @@ export function RolesPermissionsView({
                         <span>System</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-accent text-white">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-(--lp-ink) text-(--lp-bg)">
                         Custom
                       </span>
                     )}
@@ -407,7 +407,7 @@ export function RolesPermissionsView({
                   <p
                     className={cn(
                       "text-xs leading-normal mt-1.5 line-clamp-2",
-                      active ? "text-[#cfe0d6]" : "text-(--lp-muted)",
+                      active ? "text-(--lp-ink)" : "text-(--lp-muted)",
                     )}
                   >
                     {role.description}
@@ -416,7 +416,7 @@ export function RolesPermissionsView({
                   <div
                     className={cn(
                       "mt-3 pt-2.5 border-t flex items-center justify-between text-[11px] font-medium",
-                      active ? "border-white/15 text-[#cfe0d6]" : "border-stone/10  text-(--lp-muted)",
+                      active ? "border-(--lp-raise) text-(--lp-ink)" : "border-stone/10  text-(--lp-muted)",
                     )}
                   >
                     <span className="capitalize">{role.scope} Scope</span>
@@ -578,7 +578,7 @@ export function RolesPermissionsView({
                           className={cn(
                             "size-5 rounded-md border grid place-items-center shrink-0 transition-colors mt-0.5",
                             active
-                              ? "bg-accent border-accent text-white"
+                              ? "bg-(--lp-ink) border-transparent text-(--lp-bg)"
                               : "border-stone/30  bg-card  text-transparent",
                           )}
                         >

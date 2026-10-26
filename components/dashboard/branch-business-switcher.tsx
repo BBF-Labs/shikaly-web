@@ -283,13 +283,13 @@ export function BranchBusinessSwitcher({
               >
                 <span
                   aria-hidden="true"
-                  className="mini-av flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-[#082a1a] text-[0.6rem] font-semibold text-(--lp-ink)"
+                  className="mini-av flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-(--lp-ink) text-[0.6rem] font-semibold text-(--lp-ink)"
                 >
                   {initialsFromName(b.name)}
                 </span>
                 <span className="truncate flex-1">{b.name}</span>
                 {isCurrent && (
-                  <span className="ml-auto font-semibold text-[#082a1a]">✓</span>
+                  <span className="ml-auto font-semibold text-(--lp-ink)">✓</span>
                 )}
               </button>
             );
