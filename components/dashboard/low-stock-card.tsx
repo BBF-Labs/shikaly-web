@@ -115,7 +115,7 @@ export function LowStockCard({
                       colSpan={5}
                       className="py-12 text-center text-(--lp-muted)"
                     >
-                      <div className="flex flex-col items-center justify-center text-center">
+                      <div className="sticky left-0 mx-auto flex w-[min(20rem,calc(100vw-8rem))] flex-col items-center justify-center text-center whitespace-normal">
                         <div className="mb-4 grid size-16 shrink-0 place-items-center rounded-full bg-(--lp-mint) text-(--lp-mint-ink)">
                           <Package className="size-7" aria-hidden="true" />
                         </div>
