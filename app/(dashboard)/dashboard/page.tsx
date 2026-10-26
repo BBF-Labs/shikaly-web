@@ -36,6 +36,7 @@ import {
   getChecklistTaskRoute,
   humanizeAuditKey,
   canManagePayouts,
+  seesAllBranches,
   canSetUpBusiness,
   latestSyncTime,
   ROUTES,
@@ -253,6 +254,7 @@ function DashboardPageContent() {
 
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const firstName = profile.data?.name.trim().split(/\s+/)[0] || "there";
+  const compareBranches = seesAllBranches(profile.data?.authorities) && (branches.data?.length ?? 0) > 1;
   const scopeLabel =
     branchId === SCOPE_ALL_VALUE
       ? "All branches"
@@ -484,6 +486,8 @@ function DashboardPageContent() {
       today={todaySummary}
       trend={trendPoints}
       dateRange={dateRange}
+      branchId={branchId}
+      compareBranches={compareBranches}
       onDateRangeChange={(range) => {
         setDateRange(range ?? todayRange());
         setRangePreset(range ? "custom" : "day");

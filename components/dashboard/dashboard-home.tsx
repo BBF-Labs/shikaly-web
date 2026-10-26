@@ -17,21 +17,31 @@ import {
 import { Cowrie } from "@/components/landing/home/cowrie";
 import { Skeleton } from "@/components/loader";
 import { Button } from "@/components/ui/button";
+import { RangePicker } from "@/components/ui/range-picker";
+import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { DatePicker, type DateRangeValue } from "@/components/ui/date-picker";
 import type { IAuthority, TMembershipRole } from "@/interface";
 import {
-  canAccessBackOffice,
-  classifyDayRange,
   FADE_UP,
-  formatDayISO,
-  canManagePayouts,
-  isTillOnly,
   STAGGER_CONTAINER,
+  canAccessBackOffice,
+  canManagePayouts,
+  canManageProducts,
+  canSell,
+  canViewSalesReports,
+  canViewSettings,
+  canViewStock,
+  classifyDayRange,
+  formatDayISO,
+  isTillOnly,
 } from "@/lib";
 import { cn } from "@/lib/utils";
 
 import { ActivityFeedCard, type IActivityItem } from "./activity-feed-card";
 import { CashierShiftCard } from "./cashier-shift-card";
+import { HomeInsights } from "./home-insights";
+import { OperationsStrip } from "./operations-strip";
+import { Panel } from "./panel";
 import { KpiCards } from "./kpi-cards";
 import { LowStockCard } from "./low-stock-card";
 import { PaymentMethodsChart, type IPaymentMethodBreakdown } from "./payment-methods-chart";
@@ -57,6 +67,10 @@ export interface DashboardHomeProps {
   authorities?: IAuthority[];
   today: ITodaySummary;
   dateRange: DateRangeValue;
+  /** The branch in view ("all" for every branch). */
+  branchId: string;
+  /** More than one branch is visible, so comparing them means something. */
+  compareBranches: boolean;
   onDateRangeChange: (range: DateRangeValue | undefined) => void;
   onRangePresetSelect: (presetKey: string) => void;
   lowStockItems?: ILowStockItem[];
@@ -186,6 +200,8 @@ export function DashboardHome({
   authorities,
   today,
   dateRange,
+  branchId,
+  compareBranches,
   onDateRangeChange,
   onRangePresetSelect,
   lowStockItems = DEFAULT_LOW_STOCK_ITEMS,
@@ -205,6 +221,7 @@ export function DashboardHome({
   sync,
 }: DashboardHomeProps) {
   const reduceMotion = useReducedMotion();
+  const { hasDrawerShifts } = useBusinessCapabilities();
   const item = reduceMotion ? undefined : FADE_UP;
 
   const range = useMemo(() => classifyDayRange(dateRange), [dateRange]);
@@ -231,8 +248,6 @@ export function DashboardHome({
   }
 
   const isCashier = isTillOnly(authorities);
-  const isOwner = canManagePayouts(authorities);
-  const isManager = !isOwner;
 
   // Cashier role: shift-focused view
   if (isCashier) {
@@ -243,10 +258,17 @@ export function DashboardHome({
         animate="visible"
         className="flex flex-col gap-6"
       >
-        <CashierShiftCard
-          onBackToTill={() => onQuickAction("new_sale")}
-          onCloseShift={onCloseShift}
-        />
+        {hasDrawerShifts ? (
+          <CashierShiftCard onBackToTill={() => onQuickAction("new_sale")} onCloseShift={onCloseShift} />
+        ) : (
+          <Panel tone="mint" className="flex flex-col items-start gap-4">
+            <h1 className="text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">{greeting}, {firstName}</h1>
+            <Button type="button" variant="dark" className="h-12 px-6 text-base" onClick={() => onQuickAction("new_sale")}>
+              <ShoppingCart className="size-4" aria-hidden="true" />
+              Start selling
+            </Button>
+          </Panel>
+        )}
       </motion.div>
     );
   }
@@ -319,196 +341,82 @@ export function DashboardHome({
     );
   }
 
-  // SCREEN 2: Active Store / Live Analytics Dashboard (has data or completed checklist)
-  const doneCount = tasks.filter((t) => t.done).length;
+  // SCREEN 2: the live dashboard. Every block below shows only with the permission it needs.
+  const showSales = canViewSalesReports(authorities);
+  const quickActions = [
+    canSell(authorities) && { id: "new_sale" as const, label: "New sale", icon: ShoppingCart, primary: true },
+    canManageProducts(authorities) && { id: "add_product" as const, label: "Add product", icon: PackagePlus },
+    canViewStock(authorities) && { id: "print_labels" as const, label: "Print labels", icon: Printer },
+  ].filter(Boolean) as { id: "new_sale" | "add_product" | "print_labels"; label: string; icon: typeof ShoppingCart; primary?: boolean }[];
 
   return (
     <motion.div
       variants={reduceMotion ? undefined : STAGGER_CONTAINER}
       initial={reduceMotion ? false : "hidden"}
       animate="visible"
-      className="flex flex-col gap-6 w-full max-w-full min-w-0"
+      className="flex w-full max-w-full min-w-0 flex-col gap-6"
     >
-      {/* 1. Page Header & Segmented Range Filter */}
-      <motion.div variants={item} className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="page-title text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-[2.5rem] leading-[1.05] mb-0">
+      <motion.header variants={item} className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0">
+          <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
             {greeting}, {firstName}
           </h1>
-          <p className="page-sub text-sm font-medium text-muted mt-1.5">
-            {businessName} · {scopeLabel} ·{" "}
-            {isOwner ? "Full view" : isManager ? "Operational view" : "Shift summary"}
+          <p className="mt-2 text-[0.9375rem] text-(--lp-muted)">
+            {businessName} · {scopeLabel}
           </p>
         </div>
+        {showSales && <RangePicker value={dateRange} onChange={onDateRangeChange} onPresetSelect={onRangePresetSelect} />}
+      </motion.header>
 
-        {/* Filters */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5">
-            <Calendar className="size-3.5 text-muted" aria-hidden="true" />
-            <DatePicker
-              mode="range"
-              className="h-10 px-4 text-sm"
-              value={dateRange}
-              maxDate={formatDayISO(new Date())}
-              placeholder="Pick a date range"
-              onChange={(value) => onDateRangeChange(typeof value === "object" ? value : undefined)}
-              onPresetSelect={onRangePresetSelect}
-            />
-          </div>
-        </div>
-      </motion.div>
-
-      {/* 2. Role-based Quick Actions Bar (Hidden for cashier) */}
-      {!isCashier && (
+      {quickActions.length > 0 && (
         <motion.div variants={item} className="flex flex-wrap gap-2">
-          {isOwner ? (
-            <>
-              <Button
-                type="button"
-                variant="accent"
-                className="h-10 px-4 text-sm"
-                onClick={() => onQuickAction("new_sale")}
-              >
-                <ShoppingCart className="size-3.5" aria-hidden="true" />
-                New sale
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="h-10 px-4 text-sm"
-                onClick={() => onQuickAction("add_product")}
-              >
-                <PackagePlus className="size-3.5 text-green" aria-hidden="true" />
-                Add product
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="h-10 px-4 text-sm"
-                onClick={() => onQuickAction("print_labels")}
-              >
-                <Printer className="size-3.5 text-green" aria-hidden="true" />
-                Print labels
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="h-10 px-4 text-sm"
-                onClick={() => onTaskSelect("reports")}
-              >
-                <FileText className="size-3.5 text-green" aria-hidden="true" />
-                Reports
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="h-10 px-4 text-sm"
-                onClick={onStartVerification}
-              >
-                <Wallet className="size-3.5 text-green" aria-hidden="true" />
-                Payouts
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button
-                type="button"
-                variant="accent"
-                className="h-10 px-4 text-sm"
-                onClick={() => onQuickAction("new_sale")}
-              >
-                <ShoppingCart className="size-3.5" aria-hidden="true" />
-                New sale
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="h-10 px-4 text-sm"
-                onClick={() => onQuickAction("receive_stock")}
-              >
-                <Boxes className="size-3.5 text-green" aria-hidden="true" />
-                Start stock count
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="h-10 px-4 text-sm"
-                onClick={() => onTaskSelect("adjust_stock")}
-              >
-                <RotateCcw className="size-3.5 text-green" aria-hidden="true" />
-                Adjust stock
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="h-10 px-4 text-sm"
-                onClick={() => onTaskSelect("rotation")}
-              >
-                <Users className="size-3.5 text-green" aria-hidden="true" />
-                Shift rotation
-              </Button>
-            </>
+          {quickActions.map(({ id, label, icon: Icon, primary }) => (
+            <Button key={id} type="button" variant={primary ? "accent" : "outline"} className="h-10 px-4 text-sm" onClick={() => onQuickAction(id)}>
+              <Icon className="size-4" aria-hidden="true" />
+              {label}
+            </Button>
+          ))}
+          {showSales && (
+            <Button type="button" variant="outline" className="h-10 px-4 text-sm" onClick={() => onTaskSelect("reports")}>
+              <FileText className="size-4" aria-hidden="true" />
+              Reports
+            </Button>
+          )}
+          {canManagePayouts(authorities) && (
+            <Button type="button" variant="outline" className="h-10 px-4 text-sm" onClick={onStartVerification}>
+              <Wallet className="size-4" aria-hidden="true" />
+              Payouts
+            </Button>
           )}
         </motion.div>
       )}
 
-      {/* 4. Cashier-only view */}
-      {isCashier ? (
+      <motion.div variants={item}>
+        <HomeInsights authorities={authorities} branchId={branchId} range={dateRange} compareBranches={compareBranches} />
+      </motion.div>
+
+      <motion.div variants={item}>
+        <OperationsStrip authorities={authorities} lowStockCount={lowStockItems.length} online={sync.online} pendingSync={sync.pendingCount} />
+      </motion.div>
+
+      <motion.div variants={item} className="grid grid-cols-1 gap-2 xl:grid-cols-3">
+        {canViewStock(authorities) && (
+          <div className="flex min-w-0 flex-col xl:col-span-2">
+            <LowStockCard items={lowStockItems} onViewInventory={onViewInventory} className="h-full flex-1" />
+          </div>
+        )}
+        <div className={canViewStock(authorities) ? "flex min-w-0 flex-col gap-2" : "flex min-w-0 flex-col gap-2 xl:col-span-3"}>
+          <SyncOfflineCard {...sync} />
+          {canViewSettings(authorities) && (
+            <ActivityFeedCard authorities={authorities} items={activityItems} isLoading={activityLoading} isError={activityError} />
+          )}
+        </div>
+      </motion.div>
+
+      {showSetup && (
         <motion.div variants={item}>
-          <CashierShiftCard
-            onBackToTill={() => onQuickAction("new_sale")}
-            onCloseShift={onCloseShift}
-          />
+          <SetupChecklist tasks={tasks} onSelect={onTaskSelect} onToggle={onToggleTaskDone} onCompleteAll={() => onToggleViewMode?.("active")} />
         </motion.div>
-      ) : (
-        <>
-          {/* 5. KPI Row */}
-          <motion.div variants={item}>
-            <KpiCards
-              revenueMinor={revenueMinor}
-              revenueChangePct={0}
-              transactions={transactions}
-              transactionsChangePct={0}
-              averageBasketMinor={averageBasketMinor}
-              basketChangePct={0}
-              authorities={authorities}
-            />
-          </motion.div>
-
-          {/* 6. Row 2: Sales Trend (2 cols) & Payment Methods (1 col) */}
-          <motion.div variants={item} className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <div className="lg:col-span-2">
-              <SalesTrendChart range="week" data={trendData} />
-            </div>
-            <div>
-              <PaymentMethodsChart
-                methods={paymentMethods}
-                title={isManager ? "Payment methods · branch" : "Payment methods"}
-              />
-            </div>
-          </motion.div>
-
-          {/* 7. Row 3: Low Stock (2 cols) & Sync/Offline + Activity (1 col) */}
-          <motion.div variants={item} className="grid grid-cols-1 gap-6 lg:grid-cols-3 items-stretch">
-            <div className="lg:col-span-2 flex flex-col min-h-0">
-              <LowStockCard
-                items={lowStockItems}
-                onViewInventory={onViewInventory}
-                className="h-full flex-1"
-              />
-            </div>
-            <div className="flex flex-col gap-6">
-              <SyncOfflineCard {...sync} />
-              <ActivityFeedCard
-                  authorities={authorities}
-                items={activityItems}
-                isLoading={activityLoading}
-                isError={activityError}
-              />
-            </div>
-          </motion.div>
-
-        </>
       )}
     </motion.div>
   );

@@ -51,7 +51,7 @@ export function Heatmap({ rowLabels, colLabels, values, format, describe, ariaLa
                   onFocus={() => setActive({ row, col })}
                   onBlur={() => setActive(null)}
                   className={cn(
-                    "aspect-[1/1] min-h-5 cursor-default rounded-[4px] outline-none transition-opacity duration-150 focus-visible:ring-2 focus-visible:ring-(--lp-ink)",
+                    "h-7 cursor-default rounded-[4px] outline-none transition-opacity duration-150 focus-visible:ring-2 focus-visible:ring-(--lp-ink)",
                     active && !isActive && "opacity-70",
                   )}
                   style={{ background: mix(value, max) }}

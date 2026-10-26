@@ -1,3 +1,4 @@
+import type { ISalesBreakdown } from "@/interface";
 import type {
   IApiEnvelope,
   ICashierPerformanceItem,
@@ -90,4 +91,10 @@ export async function rebuildDailySalesReportRequest(data: IRebuildReportRequest
 export async function getReportResultsRequest(reportId: string): Promise<unknown[]> {
   const res = await Axios.get<IApiEnvelope<unknown[]>>(REPORTS_ENDPOINTS.results(reportId));
   return unwrapArray(res.data);
+}
+
+/** `GET /v1/reports/sales-by-product|sales-by-hour/results`, keeping the totals the plain list request drops. */
+export async function getSalesBreakdownRequest<T>(reportId: string, params: IReportFilterParams): Promise<ISalesBreakdown<T>> {
+  const res = await Axios.get<IApiEnvelope<ISalesBreakdown<T>>>(REPORTS_ENDPOINTS.results(reportId), { params });
+  return res.data.data;
 }

@@ -51,7 +51,7 @@ export function RangePicker({ value, onChange, onPresetSelect, className }: Rang
         mode="range"
         size="sm"
         presets={false}
-        value={value}
+        value={activePreset === null ? value : undefined}
         maxDate={formatDayISO(new Date())}
         placeholder="Custom"
         onChange={(next) => onChange(typeof next === "object" ? next : undefined)}

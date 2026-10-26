@@ -8,6 +8,8 @@ export { Meter } from "./meter";
 export { RankedBars } from "./ranked-bars";
 export type { RankedBarRow } from "./ranked-bars";
 export { Sparkline } from "./sparkline";
+export { Waterfall } from "./waterfall";
+export type { WaterfallStep } from "./waterfall";
 export { StatTile } from "./stat-tile";
 export { TrendChart } from "./trend-chart";
 export type { TrendChartProps, TrendSeries } from "./trend-chart";
