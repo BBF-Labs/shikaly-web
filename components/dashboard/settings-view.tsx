@@ -1,5 +1,6 @@
 "use client";
 
+import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
 import { CreditCard,
   AlertCircle,
   ArrowRight,
@@ -69,7 +70,7 @@ import {
 } from "@/components/ui/select";
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import type { IBillingActions } from "@/hooks/use-billing-actions";
-import { can, isBusinessAdmin, ROUTES, summarizeTaxCodes } from "@/lib";
+import { canManagePayouts, ROUTES, summarizeTaxCodes } from "@/lib";
 
 import { AuditLogPanel, type AuditLogPanelProps } from "./audit-log-panel";
 import { NotificationPreferencesPanel, type NotificationPreferencesPanelProps } from "./notification-preferences-panel";
@@ -79,7 +80,6 @@ import { cn, formatDate, formatReferenceCode } from "@/lib/utils";
 export type TSettingsTab = "biz" | "dev" | "audit" | "plans" | "notif";
 
 export interface SettingsViewProps {
-  role?: TMembershipRole;
   authorities?: IAuthority[];
   initialTab?: TSettingsTab;
   business?: IBusinessMembership;
@@ -113,7 +113,6 @@ const NO_BUSINESS_TYPES: IBusinessType[] = [];
 const NO_TAX_CODES: ITaxCode[] = [];
 
 export function SettingsView({
-  role = "owner",
   authorities,
   initialTab = "biz",
   business,
@@ -143,12 +142,7 @@ export function SettingsView({
   const [activeTab, setActiveTab] = useState<TSettingsTab>(initialTab);
   const [deviceToRevoke, setDeviceToRevoke] = useState<string | null>(null);
 
-  const canManageCompliance =
-    authorities && authorities.length > 0
-      ? isBusinessAdmin(authorities) ||
-        can(authorities, "compliance.manage") ||
-        can(authorities, "*")
-      : (role === "owner" || role === "business_administrator");
+  const canManageCompliance = canManagePayouts(authorities);
 
   // Business General Form State
   const [businessName, setBusinessName] = useState(business?.name ?? "");
@@ -202,7 +196,7 @@ export function SettingsView({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Store settings</h1>
+          <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">Store settings</h1>
           <p className="mt-1 text-sm text-muted">Your business, staff, tills and how tax and receipts work.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -228,7 +222,7 @@ export function SettingsView({
       </div>
 
       {/* Tabs navigation */}
-      <div className="ptabs w-fit max-w-full self-start overflow-x-auto">
+      <div className={TAB_STRIP}>
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
           const Icon = tab.icon;
@@ -237,9 +231,9 @@ export function SettingsView({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={cn(active && "on")}
+              className={cn(TAB_BUTTON, active ? TAB_ON : TAB_OFF)}
             >
-              <Icon className={cn("size-3.5", active ? "text-accent" : "text-muted")} />
+              <Icon className={cn("size-4")} />
               <span>{tab.label}</span>
             </button>
           );
@@ -252,18 +246,18 @@ export function SettingsView({
           {/* Business Section */}
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
-              <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-                <Building2 className="size-4 text-forest" />
+              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-(--lp-ink)">
+                <Building2 className="size-4 text-(--lp-ink)" />
                 <span>Business</span>
               </h2>
-              <p className="mt-1 text-xs text-charcoal-muted">
+              <p className="mt-1 text-xs text-(--lp-ink)">
                 Name and code your staff use to sign in on a new till.
               </p>
             </div>
             <Card className="p-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="text-xs font-bold text-charcoal">Business name</label>
+                  <label className="text-xs font-semibold text-(--lp-ink)">Business name</label>
                   <Input
                     type="text"
                     value={businessName}
@@ -272,16 +266,16 @@ export function SettingsView({
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-charcoal">Business code</label>
+                  <label className="text-xs font-semibold text-(--lp-ink)">Business code</label>
                   <Input
                     type="text"
                     value={businessCode}
                     onChange={(e) => setBusinessCode(e.target.value.toUpperCase())}
-                    className="mt-1.5 font-mono font-bold"
+                    className="mt-1.5 font-mono font-semibold"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-charcoal">Category</label>
+                  <label className="text-xs font-semibold text-(--lp-ink)">Category</label>
                   <Select
                     value={category}
                     onValueChange={(val) => val && setCategory(val as string)}
@@ -301,15 +295,15 @@ export function SettingsView({
                   </Select>
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-charcoal">Subscription plan</label>
-                  <div className="mt-1.5 flex items-center justify-between rounded-xl border border-charcoal/15 bg-sand/30 px-3.5 py-2.5 text-sm font-semibold text-charcoal">
+                  <label className="text-xs font-semibold text-(--lp-ink)">Subscription plan</label>
+                  <div className="mt-1.5 flex items-center justify-between rounded-[1rem] border-0 bg-(--lp-surface) px-3.5 py-2.5 text-sm font-semibold text-(--lp-ink)">
                     <span className="capitalize">{billing?.plans.find((plan) => plan.code === (billing.subscription?.effective_plan_code ?? billing.subscription?.plan_code))?.name ?? "Your plan"}{billingUsage ? ` · ${billingUsage.branches.current} of ${billingUsage.branches.max < 9999 ? billingUsage.branches.max : "∞"} branches` : ""}</span>
                     <Button
                       type="button"
                       variant="link"
                       size="sm"
                       onClick={() => setActiveTab("plans")}
-                      className="h-auto p-0 text-xs font-bold text-ember hover:text-ember/80"
+                      className="h-auto p-0 text-xs font-semibold text-ember hover:text-ember/80"
                     >
                       Change plan
                     </Button>
@@ -322,11 +316,11 @@ export function SettingsView({
           {/* Tax & Receipts Section */}
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
-              <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-                <Receipt className="size-4 text-forest" />
+              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-(--lp-ink)">
+                <Receipt className="size-4 text-(--lp-ink)" />
                 <span>Tax &amp; receipts</span>
               </h2>
-              <p className="mt-1 text-xs text-charcoal-muted">
+              <p className="mt-1 text-xs text-(--lp-ink)">
                 Statutory taxes print as separate lines on every receipt according to your country&apos;s tax rules.
               </p>
             </div>
@@ -334,20 +328,20 @@ export function SettingsView({
               {/* VAT toggle */}
               <div className="flex items-center justify-between py-3 first:pt-0">
                 <div>
-                  <p className="text-sm font-bold text-charcoal">VAT registered</p>
-                  <p className="text-xs text-charcoal-muted">{taxSummary ? `Applies ${taxSummary}` : "Applies your statutory taxes"}</p>
+                  <p className="text-sm font-semibold text-(--lp-ink)">VAT registered</p>
+                  <p className="text-xs text-(--lp-ink)">{taxSummary ? `Applies ${taxSummary}` : "Applies your statutory taxes"}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setVatRegistered(!vatRegistered)}
                   className={cn(
                     "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                    vatRegistered ? "bg-forest" : "bg-sand-hover",
+                    vatRegistered ? "bg-forest" : "bg-(--lp-raise)",
                   )}
                 >
                   <span
                     className={cn(
-                      "pointer-events-none inline-block size-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                      "pointer-events-none inline-block size-5 transform rounded-full bg-card shadow ring-0 transition duration-200 ease-in-out",
                       vatRegistered ? "translate-x-5" : "translate-x-0",
                     )}
                   />
@@ -357,20 +351,20 @@ export function SettingsView({
               {/* Price include tax */}
               <div className="flex items-center justify-between py-3">
                 <div>
-                  <p className="text-sm font-bold text-charcoal">Prices include tax</p>
-                  <p className="text-xs text-charcoal-muted">Off = taxes added at checkout</p>
+                  <p className="text-sm font-semibold text-(--lp-ink)">Prices include tax</p>
+                  <p className="text-xs text-(--lp-ink)">Off = taxes added at checkout</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setPricesIncludeTax(!pricesIncludeTax)}
                   className={cn(
                     "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                    pricesIncludeTax ? "bg-forest" : "bg-sand-hover",
+                    pricesIncludeTax ? "bg-forest" : "bg-(--lp-raise)",
                   )}
                 >
                   <span
                     className={cn(
-                      "pointer-events-none inline-block size-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                      "pointer-events-none inline-block size-5 transform rounded-full bg-card shadow ring-0 transition duration-200 ease-in-out",
                       pricesIncludeTax ? "translate-x-5" : "translate-x-0",
                     )}
                   />
@@ -380,20 +374,20 @@ export function SettingsView({
               {/* Digital receipts */}
               <div className="flex items-center justify-between py-3 last:pb-0">
                 <div>
-                  <p className="text-sm font-bold text-charcoal">Send digital receipts by default</p>
-                  <p className="text-xs text-charcoal-muted">WhatsApp or SMS link automatically after every sale</p>
+                  <p className="text-sm font-semibold text-(--lp-ink)">Send digital receipts by default</p>
+                  <p className="text-xs text-(--lp-ink)">WhatsApp or SMS link automatically after every sale</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSendDigitalReceipts(!sendDigitalReceipts)}
                   className={cn(
                     "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                    sendDigitalReceipts ? "bg-forest" : "bg-sand-hover",
+                    sendDigitalReceipts ? "bg-forest" : "bg-(--lp-raise)",
                   )}
                 >
                   <span
                     className={cn(
-                      "pointer-events-none inline-block size-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                      "pointer-events-none inline-block size-5 transform rounded-full bg-card shadow ring-0 transition duration-200 ease-in-out",
                       sendDigitalReceipts ? "translate-x-5" : "translate-x-0",
                     )}
                   />
@@ -406,11 +400,11 @@ export function SettingsView({
           {paymentOptions && (
             <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
               <div>
-                <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-                  <CreditCard className="size-4 text-forest" />
+                <h2 className="flex items-center gap-2 font-display text-base font-semibold text-(--lp-ink)">
+                  <CreditCard className="size-4 text-(--lp-ink)" />
                   <span>Payments</span>
                 </h2>
-                <p className="mt-1 text-xs text-charcoal-muted">
+                <p className="mt-1 text-xs text-(--lp-ink)">
                   How customers can pay on their own screen, and whether they can order and check out there without a cashier.
                 </p>
               </div>
@@ -421,30 +415,30 @@ export function SettingsView({
           {/* Controls Section */}
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
-              <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-                <Shield className="size-4 text-forest" />
+              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-(--lp-ink)">
+                <Shield className="size-4 text-(--lp-ink)" />
                 <span>Controls</span>
               </h2>
-              <p className="mt-1 text-xs text-charcoal-muted">What actions require a manager PIN at the till.</p>
+              <p className="mt-1 text-xs text-(--lp-ink)">What actions require a manager PIN at the till.</p>
             </div>
             <Card className="flex flex-col divide-y divide-charcoal/10 p-6">
               {has("expiry_block") && (
                 <div className="flex items-center justify-between py-3 first:pt-0">
                   <div>
-                    <p className="text-sm font-bold text-charcoal">Sell expired items with override</p>
-                    <p className="text-xs text-charcoal-muted">Requires Manager PIN plus a recorded reason</p>
+                    <p className="text-sm font-semibold text-(--lp-ink)">Sell expired items with override</p>
+                    <p className="text-xs text-(--lp-ink)">Requires Manager PIN plus a recorded reason</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setExpiredOverride(!expiredOverride)}
                     className={cn(
                       "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                      expiredOverride ? "bg-forest" : "bg-sand-hover",
+                      expiredOverride ? "bg-forest" : "bg-(--lp-raise)",
                     )}
                   >
                     <span
                       className={cn(
-                        "pointer-events-none inline-block size-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                        "pointer-events-none inline-block size-5 transform rounded-full bg-card shadow ring-0 transition duration-200 ease-in-out",
                         expiredOverride ? "translate-x-5" : "translate-x-0",
                       )}
                     />
@@ -454,29 +448,29 @@ export function SettingsView({
 
               <div className="flex items-center justify-between py-3">
                 <div>
-                  <p className="text-sm font-bold text-charcoal">Offline refund cap</p>
-                  <p className="text-xs text-charcoal-muted">Maximum refund permitted without live sync</p>
+                  <p className="text-sm font-semibold text-(--lp-ink)">Offline refund cap</p>
+                  <p className="text-xs text-(--lp-ink)">Maximum refund permitted without live sync</p>
                 </div>
                 <Input
                   size="sm"
                   type="text"
                   value={offlineRefundCap}
                   onChange={(e) => setOfflineRefundCap(e.target.value)}
-                  className="w-32 text-right font-bold"
+                  className="w-32 text-right font-semibold"
                 />
               </div>
 
               <div className="flex items-center justify-between py-3 last:pb-0">
                 <div>
-                  <p className="text-sm font-bold text-charcoal">Cashier discount cap</p>
-                  <p className="text-xs text-charcoal-muted">Discounts above this percentage require manager PIN</p>
+                  <p className="text-sm font-semibold text-(--lp-ink)">Cashier discount cap</p>
+                  <p className="text-xs text-(--lp-ink)">Discounts above this percentage require manager PIN</p>
                 </div>
                 <Input
                   size="sm"
                   type="text"
                   value={discountCap}
                   onChange={(e) => setDiscountCap(e.target.value)}
-                  className="w-32 text-right font-bold"
+                  className="w-32 text-right font-semibold"
                 />
               </div>
             </Card>
@@ -489,11 +483,11 @@ export function SettingsView({
         <div className="flex flex-col gap-8">
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
-              <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-                <Laptop className="size-4 text-forest" />
+              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-(--lp-ink)">
+                <Laptop className="size-4 text-(--lp-ink)" />
                 <span>Tills &amp; devices</span>
               </h2>
-              <p className="mt-1 text-xs text-charcoal-muted">
+              <p className="mt-1 text-xs text-(--lp-ink)">
                 Each till issues receipts from its own series.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -518,7 +512,7 @@ export function SettingsView({
             <Card className="overflow-hidden p-0">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-charcoal/10 bg-sand/30 text-xs font-semibold text-charcoal-muted uppercase">
+                  <thead className="border-b border-charcoal/10 bg-(--lp-surface) text-xs font-semibold text-(--lp-ink)">
                     <tr>
                       <th className="px-5 py-3.5">Device</th>
                       <th className="px-5 py-3.5">Terminal Type</th>
@@ -530,7 +524,7 @@ export function SettingsView({
                   <tbody className="divide-y divide-charcoal/5">
                     {devices.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="px-5 py-8 text-center text-xs text-charcoal-muted">
+                        <td colSpan={5} className="px-5 py-8 text-center text-xs text-(--lp-ink)">
                           No synced devices paired yet. Click &ldquo;Pair new device&rdquo; to connect a till or mobile register.
                         </td>
                       </tr>
@@ -538,12 +532,12 @@ export function SettingsView({
                       devices.map((device) => {
                         const devId = (device as unknown as { id?: string }).id ?? device.device_id ?? "";
                         return (
-                          <tr key={devId || device.name} className="hover:bg-sand/20">
-                            <td className="px-5 py-4 font-medium text-charcoal">{device.name}</td>
-                            <td className="px-5 py-4 text-xs font-semibold text-charcoal">
+                          <tr key={devId || device.name} className="hover:bg-(--lp-surface)">
+                            <td className="px-5 py-4 font-medium text-(--lp-ink)">{device.name}</td>
+                            <td className="px-5 py-4 text-xs font-semibold text-(--lp-ink)">
                               {device.mode === "cloud" ? "Cloud Register" : "Dual-Mode Till"}
                             </td>
-                            <td className="px-5 py-4 text-charcoal-muted capitalize">{device.mode}</td>
+                            <td className="px-5 py-4 text-(--lp-ink) capitalize">{device.mode}</td>
                             <td className="px-5 py-4">
                               <span
                                 className={cn(
@@ -551,7 +545,7 @@ export function SettingsView({
                                   device.online
                                     ? device.pending_conflicts_count > 0
                                       ? "bg-amber-100 text-amber-700"
-                                      : "bg-mint/15 text-forest"
+                                      : "bg-mint/15 text-(--lp-ink)"
                                     : "bg-ember/15 text-ember",
                                 )}
                               >
@@ -589,11 +583,11 @@ export function SettingsView({
 
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
-              <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-                <Printer className="size-4 text-forest" />
+              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-(--lp-ink)">
+                <Printer className="size-4 text-(--lp-ink)" />
                 <span>Printers</span>
               </h2>
-              <p className="mt-1 text-xs text-charcoal-muted">
+              <p className="mt-1 text-xs text-(--lp-ink)">
                 If a printer fails, the sale completes automatically with a digital receipt.
               </p>
               <ButtonLink
@@ -610,12 +604,12 @@ export function SettingsView({
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between pb-3 border-b border-charcoal/10">
                   <div className="flex items-center gap-3">
-                    <span className="flex size-9 items-center justify-center rounded-xl bg-mint/20 text-forest">
+                    <span className="flex size-9 items-center justify-center rounded-[1rem] bg-mint/20 text-(--lp-ink)">
                       <Printer className="size-4" aria-hidden="true" />
                     </span>
                     <div>
-                      <div className="font-bold text-xs text-charcoal">Counter Printer (80 mm thermal)</div>
-                      <div className="text-[11px] text-charcoal-muted">ESC/POS USB · Auto-cut enabled</div>
+                      <div className="font-semibold text-xs text-(--lp-ink)">Counter Printer (80 mm thermal)</div>
+                      <div className="text-[11px] text-(--lp-ink)">ESC/POS USB · Auto-cut enabled</div>
                     </div>
                   </div>
                   <Badge variant="success" className="text-[10px]">
@@ -623,7 +617,7 @@ export function SettingsView({
                   </Badge>
                 </div>
                 <div className="flex items-center justify-between">
-                  <div className="text-xs text-charcoal-muted">
+                  <div className="text-xs text-(--lp-ink)">
                     Digital fallback via SMS/Email is active for all checkout lanes.
                   </div>
                   <Button
@@ -648,100 +642,8 @@ export function SettingsView({
 
   {/* TAB 3: AUDIT & SECURITY */}
       {activeTab === "audit" && (
-        <div className="flex flex-col gap-6 py-2">
-          {/* Cryptographic Chain Integrity Card */}
-          <section className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_1fr]">
-            <div>
-              <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-                <ShieldCheck className="size-4 text-forest" />
-                <span>Cryptographic Chain</span>
-              </h2>
-              <p className="mt-1 text-xs text-charcoal-muted leading-relaxed">
-                Every entry is sealed to the one before it, so any change to past records would be detected.
-              </p>
-            </div>
-
-            <Card className="flex flex-col gap-5 p-6 border-stone/20 shadow-sm">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-charcoal/10 pb-4">
-                <div className="flex items-center gap-3">
-                  <div
-                    className={cn(
-                      "flex size-10 shrink-0 items-center justify-center rounded-xl",
-                      auditVerification?.valid !== false ? "bg-mint/20 text-forest" : "bg-ember/20 text-ember",
-                    )}
-                  >
-                    <Lock className="size-5" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-display text-sm font-bold text-charcoal">Hash-Chain Status</span>
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold",
-                          auditVerification?.valid !== false ? "bg-mint/20 text-forest" : "bg-ember/20 text-ember",
-                        )}
-                      >
-                        {auditVerification?.valid !== false ? "Verified & Sealed" : "Tamper Detected"}
-                      </span>
-                    </div>
-                    <p className="text-xs text-charcoal-muted mt-0.5">
-                      {auditVerification?.total_entries ?? auditLogs.length} verified sequential entries
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {onVerifyAudit && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={onVerifyAudit}
-                      disabled={isVerifyingAudit}
-                    >
-                      <RefreshCw className={cn("size-3.5", isVerifyingAudit && "animate-spin text-forest")} />
-                      <span>{isVerifyingAudit ? "Verifying..." : "Verify Chain"}</span>
-                    </Button>
-                  )}
-                  {onExportAudit && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={onExportAudit}
-                      disabled={isExportingAudit}
-                    >
-                      <Download className="size-3.5" />
-                      <span>{isExportingAudit ? "Exporting..." : "Export JSON"}</span>
-                    </Button>
-                  )}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-xl bg-sand/60 p-3.5 border border-charcoal/5">
-                  <div className="flex items-center gap-1.5 text-[0.6875rem] font-bold uppercase tracking-wider text-charcoal-muted">
-                    <Hash className="size-3" />
-                    <span>Head Block Hash (SHA-256)</span>
-                  </div>
-                  <div className="mt-1 font-mono text-xs font-semibold text-charcoal break-all select-all">
-                    {auditVerification?.head_hash || (auditLogs[0]?.hash ?? "Genesis (Ready for first entry)")}
-                  </div>
-                </div>
-                <div className="rounded-xl bg-sand/60 p-3.5 border border-charcoal/5">
-                  <div className="flex items-center gap-1.5 text-[0.6875rem] font-bold uppercase tracking-wider text-charcoal-muted">
-                    <FileCheck2 className="size-3" />
-                    <span>Integrity Engine</span>
-                  </div>
-                  <div className="mt-1 text-xs text-charcoal font-medium">
-                    The database trigger <code className="font-mono text-forest font-bold">trg_aud_entries_append_only</code> blocks any edit or deletion of past entries.
-                  </div>
-                </div>
-              </div>
-            </Card>
-          </section>
-
-          {auditLog && <AuditLogPanel {...auditLog} />}
+        <div className="flex min-w-0 flex-col gap-6 py-2">
+          {auditLog && <AuditLogPanel {...auditLog} onExport={onExportAudit} isExporting={isExportingAudit} />}
         </div>
       )}
 

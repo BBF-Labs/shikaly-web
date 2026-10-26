@@ -69,15 +69,15 @@ export function CameraScanner({ onDetected, onClose }: CameraScannerProps) {
       description="Hold the barcode inside the frame. It reads on its own."
     >
       {fallback ? (
-        <div role="status" className="flex flex-col items-center gap-3 rounded-[1.25rem] bg-sand px-5 py-7 text-center">
-          <span className="flex size-12 items-center justify-center rounded-full bg-white text-ember shadow-[0_1px_2px_rgb(29_30_27/0.06)]">
+        <div role="status" className="flex flex-col items-center gap-3 rounded-[1.25rem] bg-(--lp-surface) px-5 py-7 text-center">
+          <span className="flex size-12 items-center justify-center rounded-full bg-card text-ember">
             <CameraOff className="size-5" aria-hidden="true" />
           </span>
-          <p className="font-display text-base font-extrabold tracking-tight">{fallback.title}</p>
-          <p className="max-w-xs text-sm leading-relaxed text-stone">{fallback.body}</p>
+          <p className="font-display text-base font-semibold tracking-tight">{fallback.title}</p>
+          <p className="max-w-xs text-sm leading-relaxed text-(--lp-muted)">{fallback.body}</p>
         </div>
       ) : (
-        <div className="relative aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-charcoal">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-(--lp-ink)">
           <video ref={videoRef} muted playsInline autoPlay className="absolute inset-0 size-full object-cover" />
           <ScanFrame scanning={status === "scanning"} />
           {status === "starting" && (
@@ -94,7 +94,7 @@ export function CameraScanner({ onDetected, onClose }: CameraScannerProps) {
               onClick={() => void toggleTorch()}
               aria-pressed={torchOn}
               aria-label={torchOn ? "Turn torch off" : "Turn torch on"}
-              className="absolute top-3 right-3 size-10 rounded-[10px] bg-black/50 text-white hover:bg-black/70"
+              className="absolute top-3 right-3 size-10 rounded-[1rem] bg-black/50 text-white hover:bg-black/70"
             >
               {torchOn ? <FlashlightOff className="size-5" aria-hidden="true" /> : <Flashlight className="size-5" aria-hidden="true" />}
             </Button>
@@ -104,7 +104,7 @@ export function CameraScanner({ onDetected, onClose }: CameraScannerProps) {
 
       <form onSubmit={submitManual} noValidate className="mt-5 flex flex-col gap-3">
         <div>
-          <label htmlFor={MANUAL_INPUT_ID} className="mb-1 block text-sm font-semibold text-charcoal">
+          <label htmlFor={MANUAL_INPUT_ID} className="mb-1 block text-sm font-semibold text-(--lp-ink)">
             Or type the code
           </label>
           <Input
@@ -118,7 +118,7 @@ export function CameraScanner({ onDetected, onClose }: CameraScannerProps) {
             autoComplete="off"
             spellCheck={false}
             placeholder="e.g. 4006381333931"
-            className="font-mono tracking-wide"
+            className="font-mono"
           />
           {manualError && (
             <p className="mt-1 text-xs text-destructive">{manualError}</p>
@@ -138,13 +138,13 @@ function ScanFrame({ scanning }: { scanning: boolean }) {
   const corner = "absolute size-7 border-ember";
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
-      <div className="relative h-[42%] w-[78%] rounded-xl shadow-[0_0_0_100vmax_rgb(0_0_0/0.35)]">
+      <div className="relative h-[42%] w-[78%] rounded-[1rem]">
         <span className={cn(corner, "top-0 left-0 rounded-tl-xl border-t-4 border-l-4")} />
         <span className={cn(corner, "top-0 right-0 rounded-tr-xl border-t-4 border-r-4")} />
         <span className={cn(corner, "bottom-0 left-0 rounded-bl-xl border-b-4 border-l-4")} />
         <span className={cn(corner, "right-0 bottom-0 rounded-br-xl border-r-4 border-b-4")} />
         {scanning && (
-          <span className="absolute inset-x-3 top-1/2 h-0.5 rounded-full bg-ember/90 shadow-[0_0_12px_rgb(238_106_0/0.9)] motion-safe:animate-pulse" />
+          <span className="absolute inset-x-3 top-1/2 h-0.5 rounded-full bg-ember/90 motion-safe:animate-pulse" />
         )}
       </div>
     </div>

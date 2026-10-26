@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 
-import { AuthBrandPanel, AuthSplitLayout, RegisterForm, StepList } from "@/components/auth";
+import { AuthChapter, RegisterForm, StepList } from "@/components/auth";
 import { useRegisterMutation } from "@/hooks/use-auth";
 import { useGeoDetectQuery } from "@/hooks/use-reference";
 import type { IMfaPending } from "@/interface";
@@ -102,21 +102,10 @@ export default function RegisterPage() {
   };
 
   return (
-    <AuthSplitLayout
-      panel={
-        <AuthBrandPanel
-          tone="forest"
-          eyebrow="Step 1 of 3"
-          title={
-            <>
-              Set up your business <br className="hidden lg:block" />
-              in minutes.
-            </>
-          }
-        >
-          <StepList steps={[...ONBOARDING.STEPS]} current={0} />
-        </AuthBrandPanel>
-      }
+    <AuthChapter
+      tone="green"
+      title="Set up your business in minutes."
+      aside={<StepList steps={[...ONBOARDING.STEPS]} current={0} />}
     >
       <RegisterForm
         onSubmit={handleSubmit}
@@ -128,6 +117,6 @@ export default function RegisterPage() {
         googleHref={`${CONFIG.API_BASE_URL}${AUTH_ENDPOINTS.googleRedirect}`}
         signInHref={ROUTES.SIGN_IN}
       />
-    </AuthSplitLayout>
+    </AuthChapter>
   );
 }

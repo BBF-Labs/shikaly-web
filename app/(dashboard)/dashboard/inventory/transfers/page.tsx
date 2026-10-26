@@ -154,7 +154,6 @@ export default function StockTransfersPage() {
 
   return (
     <StockTransfersView
-      role={role}
       authorities={profile.data?.authorities}
       transfers={transfersQuery.data?.items}
       locations={locationsQuery.data}

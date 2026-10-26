@@ -13,7 +13,6 @@ import {
 import React, { useId, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -50,6 +49,8 @@ import type {
   ISubscriptionPlan,
 } from "@/interface";
 import { formatMoney, majorToMinor } from "@/lib";
+
+import { chipClass } from "./status-chip";
 
 
 export interface AdminPlansCardProps {
@@ -236,7 +237,7 @@ export function AdminPlansCard({
       {/* Controls Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone dark:text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-(--lp-muted)" />
           <Input
             id={searchInputId}
             placeholder="Search plans by code or name..."
@@ -246,14 +247,14 @@ export function AdminPlansCard({
           />
         </div>
 
-        <Button variant="forest" size="sm" onClick={() => setIsCreateOpen(true)}>
+        <Button variant="dark" size="sm" onClick={() => setIsCreateOpen(true)}>
           <Plus className="size-4 mr-1.5" />
           <span>New Commercial Tier</span>
         </Button>
       </div>
 
       {/* Table Card */}
-      <div className="overflow-x-auto rounded-[1.25rem] border border-stone/20 bg-white dark:border-border dark:bg-card">
+      <div className="overflow-x-auto rounded-[1.25rem] border-0 bg-(--lp-surface)">
         <Table fill={false}>
           <TableHeader>
             <TableRow>
@@ -281,9 +282,9 @@ export function AdminPlansCard({
               <TableRow>
                 <TableCell colSpan={6} className="h-48 text-center">
                   <div className="flex flex-col items-center justify-center space-y-2">
-                    <Layers className="size-8 text-stone/40" />
-                    <p className="font-semibold text-charcoal dark:text-foreground">No plans found</p>
-                    <p className="text-xs text-stone dark:text-muted-foreground">
+                    <Layers className="size-8 text-(--lp-muted)" />
+                    <p className="font-semibold text-(--lp-ink)">No plans found</p>
+                    <p className="text-xs text-(--lp-muted)">
                       Create your commercial subscription tiers to govern merchant feature boundaries.
                     </p>
                   </div>
@@ -299,31 +300,31 @@ export function AdminPlansCard({
                   <TableRow key={plan.id}>
                     <TableCell>
                       <div>
-                        <div className="font-semibold text-charcoal dark:text-foreground">{plan.name}</div>
-                        <div className="font-mono text-xs text-stone dark:text-muted-foreground">{plan.code}</div>
+                        <div className="font-semibold text-(--lp-ink)">{plan.name}</div>
+                        <div className="text-xs text-(--lp-muted)">{plan.code}</div>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="capitalize text-xs font-medium">
+                      <span className={chipClass("neutral", "capitalize text-xs font-medium")}>
                         {plan.billing_cycle}
-                      </Badge>
+                      </span>
                     </TableCell>
                     <TableCell>
                       {plan.active ? (
-                        <Badge variant="forest" className="text-[10px]">Active</Badge>
+                        <span className={chipClass("ok", "text-xs")}>Active</span>
                       ) : (
-                        <Badge variant="secondary" className="text-[10px]">Inactive</Badge>
+                        <span className={chipClass("neutral", "text-xs")}>Inactive</span>
                       )}
                     </TableCell>
                     <TableCell>
-                      <div className="flex flex-wrap gap-1 text-[11px] font-mono text-stone dark:text-muted-foreground">
-                        <span className="rounded bg-sand/60 dark:bg-muted/60 px-1.5 py-0.5">
+                      <div className="flex flex-wrap gap-1 text-sm text-(--lp-muted)">
+                        <span className="rounded bg-(--lp-surface) px-1.5 py-0.5">
                           {maxBranches} {maxBranches === 1 ? "branch" : "branches"}
                         </span>
-                        <span className="rounded bg-sand/60 dark:bg-muted/60 px-1.5 py-0.5">
+                        <span className="rounded bg-(--lp-surface) px-1.5 py-0.5">
                           {maxWarehouses} {maxWarehouses === 1 ? "warehouse" : "warehouses"}
                         </span>
-                        <span className="rounded bg-sand/60 dark:bg-muted/60 px-1.5 py-0.5">
+                        <span className="rounded bg-(--lp-surface) px-1.5 py-0.5">
                           {leaseDays}d lease
                         </span>
                       </div>
@@ -332,16 +333,15 @@ export function AdminPlansCard({
                       <div className="flex flex-wrap items-center gap-1">
                         {plan.prices && plan.prices.length > 0 ? (
                           plan.prices.map((p) => (
-                            <Badge
+                            <span
                               key={p.id}
-                              variant="outline"
-                              className="font-mono text-[10px] border-border/80"
+                              className={chipClass("neutral", "text-sm")}
                             >
                               {p.currency} {formatMoney(p.price_minor, p.currency)}
-                            </Badge>
+                            </span>
                           ))
                         ) : (
-                          <span className="text-xs text-stone italic">No prices set</span>
+                          <span className="text-xs text-(--lp-muted) italic">No prices set</span>
                         )}
                       </div>
                     </TableCell>
@@ -372,7 +372,7 @@ export function AdminPlansCard({
                           variant="ghost"
                           size="xs"
                           onClick={() => setDeletingPlan(plan)}
-                          className="text-ember hover:text-ember"
+                          className="text-(--lp-ember) hover:text-(--lp-ember)"
                           title="Delete unused plan"
                         >
                           <Trash2 className="size-3" />
@@ -405,7 +405,7 @@ export function AdminPlansCard({
                   placeholder="e.g. enterprise-pro"
                   value={newCode}
                   onChange={(e) => setNewCode(e.target.value)}
-                  className="mt-1 text-xs font-mono"
+                  className="mt-1 text-xs"
                   required
                 />
               </div>
@@ -434,7 +434,7 @@ export function AdminPlansCard({
               </Select>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-1 border-t border-border/60">
+            <div className="grid grid-cols-2 gap-3 pt-1 border-t border-(--lp-raise)">
               <div>
                 <Label className="text-xs font-semibold">Max Branches</Label>
                 <Input
@@ -442,7 +442,7 @@ export function AdminPlansCard({
                   min="1"
                   value={newMaxBranches}
                   onChange={(e) => setNewMaxBranches(e.target.value)}
-                  className="mt-1 text-xs font-mono"
+                  className="mt-1 text-xs"
                 />
               </div>
               <div>
@@ -452,7 +452,7 @@ export function AdminPlansCard({
                   min="0"
                   value={newMaxWarehouses}
                   onChange={(e) => setNewMaxWarehouses(e.target.value)}
-                  className="mt-1 text-xs font-mono"
+                  className="mt-1 text-xs"
                 />
               </div>
             </div>
@@ -465,7 +465,7 @@ export function AdminPlansCard({
                   min="1"
                   value={newMaxDevices}
                   onChange={(e) => setNewMaxDevices(e.target.value)}
-                  className="mt-1 text-xs font-mono"
+                  className="mt-1 text-xs"
                 />
               </div>
               <div>
@@ -475,7 +475,7 @@ export function AdminPlansCard({
                   min="0"
                   value={newLeaseDays}
                   onChange={(e) => setNewLeaseDays(e.target.value)}
-                  className="mt-1 text-xs font-mono"
+                  className="mt-1 text-xs"
                 />
               </div>
             </div>
@@ -484,7 +484,7 @@ export function AdminPlansCard({
               <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)} disabled={isCreating}>
                 Cancel
               </Button>
-              <Button type="submit" variant="forest" disabled={isCreating}>
+              <Button type="submit" variant="dark" disabled={isCreating}>
                 {isCreating ? "Creating Tier..." : "Create Plan"}
               </Button>
             </DialogFooter>
@@ -541,7 +541,7 @@ export function AdminPlansCard({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-1 border-t border-border/60">
+            <div className="grid grid-cols-2 gap-3 pt-1 border-t border-(--lp-raise)">
               <div>
                 <Label className="text-xs font-semibold">Max Branches</Label>
                 <Input
@@ -549,7 +549,7 @@ export function AdminPlansCard({
                   min="1"
                   value={editMaxBranches}
                   onChange={(e) => setEditMaxBranches(e.target.value)}
-                  className="mt-1 text-xs font-mono"
+                  className="mt-1 text-xs"
                 />
               </div>
               <div>
@@ -559,7 +559,7 @@ export function AdminPlansCard({
                   min="0"
                   value={editMaxWarehouses}
                   onChange={(e) => setEditMaxWarehouses(e.target.value)}
-                  className="mt-1 text-xs font-mono"
+                  className="mt-1 text-xs"
                 />
               </div>
             </div>
@@ -572,7 +572,7 @@ export function AdminPlansCard({
                   min="1"
                   value={editMaxDevices}
                   onChange={(e) => setEditMaxDevices(e.target.value)}
-                  className="mt-1 text-xs font-mono"
+                  className="mt-1 text-xs"
                 />
               </div>
               <div>
@@ -582,7 +582,7 @@ export function AdminPlansCard({
                   min="0"
                   value={editLeaseDays}
                   onChange={(e) => setEditLeaseDays(e.target.value)}
-                  className="mt-1 text-xs font-mono"
+                  className="mt-1 text-xs"
                 />
               </div>
             </div>
@@ -591,7 +591,7 @@ export function AdminPlansCard({
               <Button type="button" variant="outline" onClick={() => setEditingPlan(null)} disabled={isUpdating}>
                 Cancel
               </Button>
-              <Button type="submit" variant="forest" disabled={isUpdating}>
+              <Button type="submit" variant="dark" disabled={isUpdating}>
                 {isUpdating ? "Saving Changes..." : "Save Changes"}
               </Button>
             </DialogFooter>
@@ -612,32 +612,32 @@ export function AdminPlansCard({
           <div className="space-y-4 py-2">
             {/* Existing Prices List */}
             <div>
-              <Label className="text-xs font-semibold text-stone">Configured Currencies</Label>
-              <div className="mt-2 divide-y divide-border/60 rounded-xl border border-border/80">
+              <Label className="text-xs font-semibold text-(--lp-muted)">Configured Currencies</Label>
+              <div className="mt-2 divide-y divide-(--lp-raise) rounded-[1rem] border-0/80">
                 {pricingPlan?.prices && pricingPlan.prices.length > 0 ? (
                   pricingPlan.prices.map((p) => (
                     <div key={p.id} className="flex items-center justify-between p-3 text-xs">
                       <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="font-mono font-bold">
+                        <span className={chipClass("neutral", "font-semibold")}>
                           {p.currency}
-                        </Badge>
-                        <span className="font-mono font-semibold text-charcoal dark:text-foreground">
+                        </span>
+                        <span className="font-semibold text-(--lp-ink)">
                           {formatMoney(p.price_minor, p.currency)}
                         </span>
-                        <span className="text-stone">({p.price_minor} minor units)</span>
+                        <span className="text-(--lp-muted)">({p.price_minor} minor units)</span>
                       </div>
                       <Button
                         variant="ghost"
                         size="xs"
                         onClick={() => handleDeletePrice(p.id)}
-                        className="text-ember hover:text-ember"
+                        className="text-(--lp-ember) hover:text-(--lp-ember)"
                       >
                         <Trash2 className="size-3.5" />
                       </Button>
                     </div>
                   ))
                 ) : (
-                  <div className="p-4 text-center text-xs text-stone italic">
+                  <div className="p-4 text-center text-xs text-(--lp-muted) italic">
                     No currency rates set yet for this plan tier.
                   </div>
                 )}
@@ -645,8 +645,8 @@ export function AdminPlansCard({
             </div>
 
             {/* Add or Update Price Form */}
-            <form onSubmit={handleUpsertPrice} className="rounded-xl bg-sand/30 dark:bg-muted/30 p-3 border border-border/60 space-y-3">
-              <div className="font-semibold text-xs text-charcoal dark:text-foreground">
+            <form onSubmit={handleUpsertPrice} className="rounded-[1rem] bg-(--lp-surface) p-3 border-0/60 space-y-3">
+              <div className="font-semibold text-xs text-(--lp-ink)">
                 Set Localized Price
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -674,14 +674,14 @@ export function AdminPlansCard({
                     placeholder="e.g. 150.00"
                     value={priceAmount}
                     onChange={(e) => setPriceAmount(e.target.value)}
-                    className="mt-1 text-xs font-mono"
+                    className="mt-1 text-xs"
                     required
                   />
                 </div>
               </div>
 
               <div className="flex justify-end pt-1">
-                <Button type="submit" variant="forest" size="xs" disabled={isUpsertingPrice}>
+                <Button type="submit" variant="dark" size="xs" disabled={isUpsertingPrice}>
                   {isUpsertingPrice ? "Saving..." : "Upsert Price"}
                 </Button>
               </div>

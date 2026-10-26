@@ -5,9 +5,9 @@ const SEGMENTS = [1, 2, 3] as const;
 
 const TONES: Record<TPasswordStrength, { bar: string; text: string }> = {
   0: { bar: "", text: "" },
-  1: { bar: "bg-alert-ink", text: "text-alert-ink" },
-  2: { bar: "bg-ember", text: "text-ember" },
-  3: { bar: "bg-forest", text: "text-forest" },
+  1: { bar: "bg-(--lp-danger)", text: "text-(--lp-danger)" },
+  2: { bar: "bg-(--lp-ember)", text: "text-(--lp-ink)" },
+  3: { bar: "bg-(--lp-green)", text: "text-(--lp-ink)" },
 };
 
 /** Three bars and a word for how strong the typed password is (`scorePassword`). */
@@ -26,7 +26,7 @@ export function PasswordStrengthMeter({
           <span
             key={segment}
             className={cn(
-              "h-1.5 rounded-full bg-charcoal/10 transition-colors",
+              "h-2 rounded-full bg-(--lp-raise) transition-colors",
               segment <= strength && tone.bar,
             )}
           />
@@ -34,7 +34,7 @@ export function PasswordStrengthMeter({
       </div>
       <p
         aria-live="polite"
-        className={cn("min-w-[7.5rem] font-body text-xs font-semibold", tone.text)}
+        className={cn("min-w-[7.5rem] text-[15px] font-medium", tone.text)}
       >
         {PASSWORD_STRENGTH_LABELS[strength]}
       </p>

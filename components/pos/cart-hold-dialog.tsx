@@ -65,19 +65,19 @@ export function CartHoldDialog({
       initialFocus={inputRef}
     >
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1 rounded-[14px] bg-sand/60 p-4 border border-border">
-          <div className="font-display text-lg font-extrabold tracking-tight text-charcoal">
+        <div className="flex flex-col gap-1 rounded-[1rem] bg-(--lp-surface) p-4 border-0">
+          <div className="font-display text-lg font-semibold tracking-tight text-(--lp-ink)">
             {itemCount} {itemCount === 1 ? "item" : "items"} · {formatPrice(totalMinor)}
           </div>
-          <p className="text-xs font-normal text-stone leading-relaxed">
+          <p className="text-xs font-normal text-(--lp-muted) leading-relaxed">
             Park this cart so you can serve the next customer.
           </p>
         </div>
 
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-2">
-          <label htmlFor={id} className="text-sm font-semibold text-charcoal">
-            Reason for hold <span className="font-normal text-stone">(optional)</span>
+          <label htmlFor={id} className="text-sm font-semibold text-(--lp-ink)">
+            Reason for hold <span className="font-normal text-(--lp-muted)">(optional)</span>
           </label>
           <Input
             ref={inputRef}
@@ -86,7 +86,7 @@ export function CartHoldDialog({
             onChange={(event) => setReason(event.target.value)}
             placeholder="e.g. Stepped out for cash, price check, customer forgot phone…"
             maxLength={100}
-            className="h-12 rounded-[12px] bg-white text-base border-border focus-visible:ring-forest"
+            className="h-12 rounded-[1rem] bg-card text-base border-border focus-visible:ring-forest"
           />
           <div className="flex flex-wrap gap-2 pt-1">
             {REASON_SUGGESTIONS.map((suggestion) => {
@@ -99,10 +99,10 @@ export function CartHoldDialog({
                     setReason(suggestion);
                     inputRef.current?.focus();
                   }}
-                  className={`h-9 rounded-[10px] px-3 text-xs font-semibold transition-all border ${
+                  className={`h-9 rounded-full px-3 text-xs font-semibold transition-all border ${
                     active
-                      ? "bg-forest text-white border-forest shadow-sm"
-                      : "bg-white text-charcoal border-border hover:bg-sand active:scale-95"
+                      ? "bg-(--lp-ink) text-(--lp-bg) border-forest "
+                      : "bg-card text-(--lp-ink) border-border hover:bg-(--lp-surface) active:scale-95"
                   }`}
                 >
                   {suggestion}

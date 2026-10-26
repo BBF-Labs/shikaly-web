@@ -54,7 +54,7 @@ function SheetPage({
   );
   return (
     <div
-      className={cn(PAGE_CLASS, "grid bg-white")}
+      className={cn(PAGE_CLASS, "grid bg-card")}
       style={{
         width: `${layout.pageWidthMm}mm`,
         height: `${layout.pageHeightMm}mm`,
@@ -151,7 +151,7 @@ export function LabelSheet({
               })}
             </div>
             {pages.length > shown.length && (
-              <p className="text-center text-xs text-stone">
+              <p className="text-center text-xs text-(--lp-muted)">
                 Showing first {shown.length} of {pages.length} labels on roll.
                 All labels print.
               </p>
@@ -161,7 +161,7 @@ export function LabelSheet({
           <div className="flex flex-col gap-3">
             {pages.length > 1 && (
               <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-semibold text-charcoal">
+                <span className="text-xs font-semibold text-(--lp-ink)">
                   Sheet {safeSheetIndex + 1} of {pages.length}
                 </span>
                 <div className="flex items-center gap-1">
@@ -197,7 +197,7 @@ export function LabelSheet({
               </div>
             )}
 
-            <div className="mx-auto w-full max-w-full overflow-x-auto rounded-[14px] border-[1.5px] border-border bg-white p-3.5 shadow-sm dark:border-border dark:bg-card sm:p-4">
+            <div className="mx-auto w-full max-w-full overflow-x-auto rounded-[1rem] border-0 bg-card p-3.5 sm:p-4">
               <div
                 className="mx-auto grid w-fit gap-0"
                 style={{
@@ -225,12 +225,12 @@ export function LabelSheet({
                         width: `${layout.labelWidthMm}mm`,
                         height: `${layout.labelHeightMm}mm`,
                       }}
-                      className="flex flex-col items-center justify-center rounded-lg border border-dashed border-charcoal/15 bg-sand/30 p-2 text-center"
+                      className="flex flex-col items-center justify-center rounded-lg border border-dashed border-charcoal/15 bg-(--lp-surface) p-2 text-center"
                     >
-                      <span className="font-mono text-[10px] font-medium text-stone/50">
+                      <span className="font-mono text-[10px] font-medium text-(--lp-muted)">
                         Slot {index + 1}
                       </span>
-                      <span className="text-[9px] text-stone/40">Blank</span>
+                      <span className="text-[9px] text-(--lp-muted)">Blank</span>
                     </div>
                   );
                 })}

@@ -225,14 +225,15 @@ export interface IRecoveryCodesResponse {
 }
 
 export interface IForgotPasswordRequest {
-  email: string;
+  identifier: string;
 }
 
 export interface IResetPasswordRequest {
-  token: string;
-  email: string;
+  identifier: string;
+  code: string;
   password: string;
   password_confirmation: string;
+  reset_ticket?: string;
 }
 
 

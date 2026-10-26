@@ -113,7 +113,7 @@ export function BusinessRegistrationStep({
     >
       <form noValidate onSubmit={submit("next")} className="flex flex-col gap-6">
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-xs font-semibold text-charcoal sm:text-sm">How is the business registered?</legend>
+          <legend className="mb-2 text-xs font-semibold text-(--lp-ink) sm:text-sm">How is the business registered?</legend>
           <div role="radiogroup" aria-label="Registration type" className="grid gap-2.5 sm:grid-cols-3">
             {PAYOUTS.REGISTRATION_TYPES.map((option) => {
               const Icon = TYPE_ICONS[option.value];
@@ -132,15 +132,15 @@ export function BusinessRegistrationStep({
                 >
                   <span
                     className={cn(
-                      "flex size-9 shrink-0 items-center justify-center rounded-xl",
-                      active ? "bg-ember text-white" : "bg-sand text-charcoal",
+                      "flex size-9 shrink-0 items-center justify-center rounded-[1rem]",
+                      active ? "bg-ember text-white" : "bg-(--lp-surface) text-(--lp-ink)",
                     )}
                   >
                     <Icon className="size-4" aria-hidden="true" />
                   </span>
                   <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="text-sm leading-tight font-semibold text-charcoal">{option.label}</span>
-                    <span className="text-xs leading-snug text-stone">{option.hint}</span>
+                    <span className="text-sm leading-tight font-semibold text-(--lp-ink)">{option.label}</span>
+                    <span className="text-xs leading-snug text-(--lp-muted)">{option.hint}</span>
                   </span>
                 </button>
               );
@@ -164,7 +164,7 @@ export function BusinessRegistrationStep({
             maxLength={20}
             placeholder={NUMBER_PLACEHOLDERS[registrationType ?? "company"]}
             invalid={!!errors.registrationNumber}
-            className="font-mono tracking-wide uppercase"
+            className="font-mono"
             {...register("registrationNumber")}
           />
         </FormField>

@@ -21,16 +21,16 @@ function OtpSlot({ char, isActive, hasFakeCaret, invalid }: SlotProps & { invali
   return (
     <div
       className={cn(
-        "relative flex aspect-11/12 w-full items-center justify-center rounded-xl font-display text-2xl font-extrabold text-charcoal transition-colors sm:rounded-2xl",
-        char ? "border-[1.5px] border-ember bg-sand" : "bg-sand",
-        isActive && "border-2 border-charcoal bg-white",
-        invalid && "border-[1.5px] border-alert-ink",
+        "relative flex aspect-11/12 w-full items-center justify-center rounded-[0.75rem] text-3xl font-semibold text-(--lp-ink) transition-colors",
+        char ? "bg-(--lp-raise)" : "bg-(--lp-surface)",
+        isActive && "ring-2 ring-(--lp-ink)",
+        invalid && "ring-2 ring-(--lp-danger)",
       )}
     >
       {char}
       {hasFakeCaret && (
         <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span className="h-6 w-px animate-caret-blink bg-charcoal" />
+          <span className="h-6 w-px animate-caret-blink bg-(--lp-ink)" />
         </span>
       )}
     </div>

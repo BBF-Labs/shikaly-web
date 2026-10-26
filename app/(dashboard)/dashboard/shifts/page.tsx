@@ -1,5 +1,8 @@
 "use client";
 
+import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "@/components/dashboard/pill-tabs";
+import { chipClass } from "@/components/dashboard/status-chip";
+import { KpiCard } from "@/components/ui/kpi-card";
 import {
   AlertCircle,
   CheckCircle2,
@@ -12,7 +15,6 @@ import {
 } from "lucide-react";
 import React, { useId, useMemo, useState } from "react";
 
-import { Eyebrow } from "@/components/auth";
 import { AlertBanner } from "@/components/ui/alert-banner";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -193,8 +195,8 @@ function ShiftsContent() {
         sortable: true,
         cell: ({ row }) => (
           <div>
-            <div className="font-medium text-ink dark:text-foreground">{row.cashierName}</div>
-            <div className="text-xs text-muted dark:text-muted-foreground mt-0.5">{row.branch}</div>
+            <div className="font-medium text-ink">{row.cashierName}</div>
+            <div className="text-xs text-muted dark:text-(--lp-muted) mt-0.5">{row.branch}</div>
           </div>
         ),
       },
@@ -202,32 +204,32 @@ function ShiftsContent() {
         id: "till",
         header: "Till",
         accessorKey: "tillName",
-        cell: ({ row }) => <span className="text-xs font-medium text-ink dark:text-foreground">{row.tillName}</span>,
+        cell: ({ row }) => <span className="text-xs font-medium text-ink">{row.tillName}</span>,
       },
       {
         id: "opened",
         header: "Opened",
         accessorKey: "openedAt",
-        cell: ({ row }) => <span className="font-mono text-xs text-muted dark:text-muted-foreground">{row.openedAt}</span>,
+        cell: ({ row }) => <span className="font-mono text-xs text-muted dark:text-(--lp-muted)">{row.openedAt}</span>,
       },
       {
         id: "openingFloat",
         header: "Opening Float",
         accessorKey: "openingFloatMinor",
-        cell: ({ row }) => <span className="font-mono text-xs text-muted dark:text-muted-foreground">{formatPrice(row.openingFloatMinor)}</span>,
+        cell: ({ row }) => <span className="font-mono text-xs text-muted dark:text-(--lp-muted)">{formatPrice(row.openingFloatMinor)}</span>,
       },
       {
         id: "expected",
         header: "Expected",
         accessorKey: "expectedCashMinor",
-        cell: ({ row }) => <span className="font-mono text-xs font-semibold text-ink dark:text-foreground">{formatPrice(row.expectedCashMinor)}</span>,
+        cell: ({ row }) => <span className="font-mono text-xs font-semibold text-ink">{formatPrice(row.expectedCashMinor)}</span>,
       },
       {
         id: "counted",
         header: "Counted",
         cell: ({ row }) => (
-          <span className="font-mono text-xs text-ink dark:text-foreground">
-            {row.countedCashMinor != null ? formatPrice(row.countedCashMinor) : <span className="text-muted dark:text-muted-foreground italic">In drawer</span>}
+          <span className="font-mono text-xs text-ink">
+            {row.countedCashMinor != null ? formatPrice(row.countedCashMinor) : <span className="text-muted dark:text-(--lp-muted) italic">In drawer</span>}
           </span>
         ),
       },
@@ -236,14 +238,14 @@ function ShiftsContent() {
         header: "Variance",
         cell: ({ row }) => {
           const parsed = describeVariance(row.varianceMinor);
-          if (!parsed) return <span className="text-muted dark:text-muted-foreground text-xs">—</span>;
+          if (!parsed) return <span className="text-muted dark:text-(--lp-muted) text-xs">—</span>;
           if (parsed.isZero) {
-            return <span className="font-mono font-bold text-xs text-emerald-600 dark:text-emerald-400">Exact</span>;
+            return <span className="font-mono font-semibold text-xs text-emerald-600 dark:text-emerald-400">Exact</span>;
           }
           if (parsed.isNegative) {
-            return <span className="font-mono font-bold text-xs text-red-600 dark:text-red-400">{formatSigned(parsed.minor)}</span>;
+            return <span className="font-mono font-semibold text-xs text-red-600 dark:text-red-400">{formatSigned(parsed.minor)}</span>;
           }
-          return <span className="font-mono font-bold text-xs text-emerald-600 dark:text-emerald-400">{formatSigned(parsed.minor)}</span>;
+          return <span className="font-mono font-semibold text-xs text-emerald-600 dark:text-emerald-400">{formatSigned(parsed.minor)}</span>;
         },
       },
       {
@@ -251,9 +253,9 @@ function ShiftsContent() {
         header: "Status",
         cell: ({ row }) => (
           <>
-            {row.status === "open" && <span className="chip chip-ok font-bold">Live shift</span>}
-            {row.status === "pending_review" && <span className="chip chip-warn font-bold">Audit needed</span>}
-            {row.status === "reviewed" && <span className="chip chip-neutral font-bold">Reconciled</span>}
+            {row.status === "open" && <span className={chipClass("ok")}>Live shift</span>}
+            {row.status === "pending_review" && <span className={chipClass("warn")}>Audit needed</span>}
+            {row.status === "reviewed" && <span className={chipClass("neutral")}>Reconciled</span>}
           </>
         ),
       },
@@ -270,7 +272,7 @@ function ShiftsContent() {
                 variant="accent"
                 size="sm"
                 onClick={() => setSelectedShift(row)}
-                className="text-xs font-bold"
+                className="text-xs font-semibold"
               >
                 Review count
               </Button>
@@ -280,7 +282,7 @@ function ShiftsContent() {
                 variant="outline"
                 size="sm"
                 onClick={() => setSelectedShift(row)}
-                className="text-xs font-bold"
+                className="text-xs font-semibold"
               >
                 Details
               </Button>
@@ -303,7 +305,7 @@ function ShiftsContent() {
     <div className="flex flex-col gap-6 w-full">
       {/* Toast Alert */}
       {toastMsg && (
-        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-2xl bg-charcoal px-4 py-3 text-sm font-semibold text-white shadow-xl animate-in fade-in slide-in-from-top-2">
+        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-[1rem] bg-(--lp-ink) px-4 py-3 text-sm font-semibold text-white animate-in fade-in slide-in-from-top-2">
           <CheckCircle2 className="size-4 text-mint" aria-hidden="true" />
           <span>{toastMsg}</span>
         </div>
@@ -311,99 +313,19 @@ function ShiftsContent() {
 
       {/* Page Header */}
       <div className="flex flex-col gap-1">
-        <Eyebrow className="text-ember">Staff &amp; Roles</Eyebrow>
-        <h1 className="font-display text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-4xl text-charcoal dark:text-foreground">
+        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           Shifts &amp; Rotation
         </h1>
-        <p className="max-w-xl text-sm leading-relaxed text-stone dark:text-muted-foreground sm:text-[0.9375rem]">
+        <p className="max-w-xl text-sm leading-relaxed text-(--lp-muted) sm:text-[0.9375rem]">
           Track cashier till shifts, opening floats, blind cash-up counts, and cash drawer reconciliations.
         </p>
       </div>
 
-      {/* KPI Cards: Following normalized card radius matching input boxes */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* 1. Active Shifts (Dark hero card with accent ring) */}
-        <div className="relative isolate overflow-hidden rounded-[12px] bg-forest p-5 text-white shadow-xs sm:p-6 flex flex-col justify-between transition-all duration-150 hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none dark:hover:shadow-[3px_3px_0_var(--foreground)]">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
-          />
-          <div>
-            <div className="text-xs font-semibold tracking-wide text-forest-muted uppercase">
-              Active Shifts
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight">
-              {activeShiftsCount} open tills
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-mint text-mint-ink">
-              <Clock className="size-3.5" aria-hidden="true" />
-              {formatPrice(totalFloatMinor)} float handled
-            </span>
-          </div>
-        </div>
-
-        {/* 2. Reconciled Today */}
-        <div className="rounded-[12px] border-[1.5px] border-border bg-white dark:bg-card p-5 shadow-xs sm:p-6 flex flex-col justify-between transition-all duration-150 hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)]">
-          <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
-              Reconciled Today
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              {reconciledTodayCount} {reconciledTodayCount === 1 ? "shift" : "shifts"}
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-mint text-mint-ink">
-              <CheckCircle2 className="size-3.5" aria-hidden="true" />
-              Exact match (0 variance)
-            </span>
-          </div>
-        </div>
-
-        {/* 3. Variance to Audit */}
-        <div className="rounded-[12px] border-[1.5px] border-border bg-white dark:bg-card p-5 shadow-xs sm:p-6 flex flex-col justify-between transition-all duration-150 hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)]">
-          <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
-              Variance to Audit
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              {formatSigned(totalVarianceMinor)}
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span
-              className={cn(
-                "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold",
-                pendingAuditCount > 0
-                  ? "bg-[#fbefd6] text-[#b7791f]"
-                  : "bg-mint text-mint-ink",
-              )}
-            >
-              <AlertCircle className="size-3.5" aria-hidden="true" />
-              {pendingAuditCount} awaiting review
-            </span>
-          </div>
-        </div>
-
-        {/* 4. Scheduled Rotation */}
-        <div className="rounded-[12px] border-[1.5px] border-border bg-white dark:bg-card p-5 shadow-xs sm:p-6 flex flex-col justify-between transition-all duration-150 hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)]">
-          <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
-              Branch Coverage
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              {branchCoverageCount} {branchCoverageCount === 1 ? "branch" : "branches"}
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-stone/10 text-stone dark:bg-muted dark:text-muted-foreground">
-              <Users className="size-3.5" aria-hidden="true" />
-              {branchCoverageCount > 0 ? "All shifts covered" : "No branch shifts"}
-            </span>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard tone="ember" title="Active shifts" value={`${activeShiftsCount} open tills`} subtext={`${formatPrice(totalFloatMinor)} float handled`} />
+        <KpiCard tone="green" title="Reconciled today" value={`${reconciledTodayCount} ${reconciledTodayCount === 1 ? "shift" : "shifts"}`} subtext="Exact match" />
+        <KpiCard tone="mint" title="Variance to audit" value={formatSigned(totalVarianceMinor)} subtext={`${pendingAuditCount} awaiting review`} />
+        <KpiCard tone="sand" title="Branch coverage" value={`${branchCoverageCount} ${branchCoverageCount === 1 ? "branch" : "branches"}`} subtext="All shifts covered" />
       </div>
 
       {/* Search & Filter Toolbar: Left-aligned actions and scrollable filters */}
@@ -422,14 +344,14 @@ function ShiftsContent() {
 
         {/* Filters and Left-aligned Buttons */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="seg max-w-full overflow-x-auto no-scrollbar">
+          <div className={cn(TAB_STRIP, "max-w-full overflow-x-auto no-scrollbar")}>
             <button
               type="button"
               onClick={() => {
                 setStatusFilter("all");
                 setPage(1);
               }}
-              className={cn(statusFilter === "all" && "on")}
+              className={cn(TAB_BUTTON, statusFilter === "all" ? TAB_ON : TAB_OFF)}
             >
               All shifts
             </button>
@@ -439,7 +361,7 @@ function ShiftsContent() {
                 setStatusFilter("open");
                 setPage(1);
               }}
-              className={cn(statusFilter === "open" && "on")}
+              className={cn(TAB_BUTTON, statusFilter === "open" ? TAB_ON : TAB_OFF)}
             >
               Open
             </button>
@@ -449,7 +371,7 @@ function ShiftsContent() {
                 setStatusFilter("pending_review");
                 setPage(1);
               }}
-              className={cn(statusFilter === "pending_review" && "on")}
+              className={cn(TAB_BUTTON, statusFilter === "pending_review" ? TAB_ON : TAB_OFF)}
             >
               Audit needed
             </button>
@@ -459,7 +381,7 @@ function ShiftsContent() {
                 setStatusFilter("reviewed");
                 setPage(1);
               }}
-              className={cn(statusFilter === "reviewed" && "on")}
+              className={cn(TAB_BUTTON, statusFilter === "reviewed" ? TAB_ON : TAB_OFF)}
             >
               Reconciled
             </button>
@@ -512,29 +434,29 @@ function ShiftsContent() {
         {selectedShift && (
           <DialogContent className="max-w-lg">
             <DialogHeader>
-              <DialogTitle className="font-heading text-lg font-bold text-charcoal dark:text-foreground">
+              <DialogTitle className="font-heading text-lg font-semibold text-(--lp-ink)">
                 Shift Reconciliation Audit
               </DialogTitle>
-              <DialogDescription className="text-xs text-stone dark:text-muted-foreground">
+              <DialogDescription className="text-xs text-(--lp-muted)">
                 Reference: {formatReferenceCode(selectedShift.id)} · {selectedShift.branch}
               </DialogDescription>
             </DialogHeader>
 
             <div className="mt-2 space-y-4 text-xs">
-              <Card className="grid grid-cols-2 gap-3 p-3.5 bg-sand/30 dark:bg-muted/30 border-border">
+              <Card className="grid grid-cols-2 gap-3 p-3.5 bg-(--lp-surface) border-border">
                 <div>
-                  <span className="text-stone dark:text-muted-foreground block text-[11px] font-semibold">
+                  <span className="text-(--lp-muted) block text-[11px] font-semibold">
                     Cashier on Register
                   </span>
-                  <span className="font-bold text-sm text-charcoal dark:text-foreground mt-0.5 block">
+                  <span className="font-semibold text-sm text-(--lp-ink) mt-0.5 block">
                     {selectedShift.cashierName}
                   </span>
                 </div>
                 <div>
-                  <span className="text-stone dark:text-muted-foreground block text-[11px] font-semibold">
+                  <span className="text-(--lp-muted) block text-[11px] font-semibold">
                     Till Terminal
                   </span>
-                  <span className="font-bold text-sm text-charcoal dark:text-foreground mt-0.5 block">
+                  <span className="font-semibold text-sm text-(--lp-ink) mt-0.5 block">
                     {selectedShift.tillName}
                   </span>
                 </div>
@@ -542,20 +464,20 @@ function ShiftsContent() {
 
               <Card className="divide-y divide-border overflow-hidden p-0">
                 <div className="p-3 flex justify-between items-center bg-card">
-                  <span className="font-medium text-stone dark:text-muted-foreground">Opening Float</span>
-                  <span className="font-mono font-bold text-charcoal dark:text-foreground">
+                  <span className="font-medium text-(--lp-muted)">Opening Float</span>
+                  <span className="font-mono font-semibold text-(--lp-ink)">
                     {formatPrice(selectedShift.openingFloatMinor)}
                   </span>
                 </div>
                 <div className="p-3 flex justify-between items-center bg-card">
-                  <span className="font-medium text-stone dark:text-muted-foreground">Expected Cash Sales</span>
-                  <span className="font-mono font-bold text-charcoal dark:text-foreground">
+                  <span className="font-medium text-(--lp-muted)">Expected Cash Sales</span>
+                  <span className="font-mono font-semibold text-(--lp-ink)">
                     {formatPrice(selectedShift.expectedCashMinor)}
                   </span>
                 </div>
                 <div className="p-3 flex justify-between items-center bg-card">
-                  <span className="font-medium text-stone dark:text-muted-foreground">Blind Counted Cash</span>
-                  <span className="font-mono font-bold text-charcoal dark:text-foreground">
+                  <span className="font-medium text-(--lp-muted)">Blind Counted Cash</span>
+                  <span className="font-mono font-semibold text-(--lp-ink)">
                     {selectedShift.countedCashMinor != null ? formatPrice(selectedShift.countedCashMinor) : "In progress"}
                   </span>
                 </div>
@@ -565,14 +487,14 @@ function ShiftsContent() {
                   
                   return (
                     <>
-                      <div className="p-3 flex justify-between items-center bg-sand/20 dark:bg-muted/20">
-                        <span className="font-bold text-charcoal dark:text-foreground">Cash Variance</span>
+                      <div className="p-3 flex justify-between items-center bg-(--lp-surface)">
+                        <span className="font-semibold text-(--lp-ink)">Cash Variance</span>
                         <span
                           className={cn(
-                            "font-mono font-black text-sm",
+                            "font-mono font-semibold text-sm",
                             isNegative
                               ? "text-destructive"
-                              : "text-forest dark:text-mint",
+                              : "text-(--lp-ink)",
                           )}
                         >
                           {parsed ? formatSigned(parsed.minor) : "Pending close"}
@@ -636,7 +558,7 @@ export default function ShiftsPage() {
   if (!resolved) {
     return (
       <div className="flex w-full justify-center py-24" role="status" aria-busy="true">
-        <LoaderCircle className="size-6 animate-spin text-stone" aria-label="Loading" />
+        <LoaderCircle className="size-6 animate-spin text-(--lp-muted)" aria-label="Loading" />
       </div>
     );
   }
@@ -644,9 +566,9 @@ export default function ShiftsPage() {
   if (!hasDrawerShifts) {
     return (
       <Card className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 p-8 text-center">
-        <Clock className="size-8 text-stone" aria-hidden="true" />
-        <h1 className="font-heading text-xl font-bold text-ink">Shifts are not used for this business type</h1>
-        <p className="text-sm text-stone">
+        <Clock className="size-8 text-(--lp-muted)" aria-hidden="true" />
+        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">Shifts are not used for this business type</h1>
+        <p className="text-sm text-(--lp-muted)">
           Your sales are recorded without a cash drawer, so there are no shifts to open, count or review.
         </p>
         <ButtonLink href={ROUTES.DASHBOARD} variant="outline" size="sm">

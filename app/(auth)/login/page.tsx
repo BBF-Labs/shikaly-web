@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { AuthBrandPanel, AuthSplitLayout, LoginForm } from "@/components/auth";
+import { AuthChapter, LoginForm } from "@/components/auth";
 import {
   useLoginMutation,
   usePasskeyLoginMutation,
@@ -148,27 +148,10 @@ function LoginContent() {
   }
 
   return (
-    <AuthSplitLayout
-      panel={
-        <AuthBrandPanel
-          tone="ember"
-          eyebrow="One account for everything"
-          title={
-            <>
-              One sign-in for Shikaly,{" "}
-              <br className="hidden lg:block" />
-              <span className="underline underline-offset-[0.12em]">Qz</span> and every{" "}
-              <br className="hidden lg:block" />
-              BetaForge app.
-            </>
-          }
-        >
-          <p className="max-w-lg font-body text-lg leading-relaxed text-white/85">
-            Kept safe with fingerprint sign-in, extra codes, and a list of every device you&apos;re
-            signed in on.
-          </p>
-        </AuthBrandPanel>
-      }
+    <AuthChapter
+      tone="ember"
+      title="Welcome back."
+      intro="One sign-in for Shikaly and every BetaForge app, kept safe with fingerprint sign-in and extra codes."
     >
       <LoginForm
         onSubmit={handleSubmit}
@@ -181,7 +164,7 @@ function LoginContent() {
         signUpHref={ROUTES.SIGN_UP}
         googleHref={`${CONFIG.API_BASE_URL}${AUTH_ENDPOINTS.googleRedirect}`}
       />
-    </AuthSplitLayout>
+    </AuthChapter>
   );
 }
 

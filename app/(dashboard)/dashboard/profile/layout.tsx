@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Profile & IAM Security",
+  title: "Your profile",
   robots: {
     index: false,
     follow: false,

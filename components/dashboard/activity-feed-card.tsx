@@ -1,7 +1,6 @@
 import { Inbox } from "lucide-react";
 import type { IAuthority, TMembershipRole } from "@/interface";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { can, isBusinessAdmin } from "@/lib";
+import { canManagePrices } from "@/lib";
 import { cn } from "@/lib/utils";
 
 export interface IActivityItem {
@@ -14,7 +13,6 @@ export interface IActivityItem {
 }
 
 export interface ActivityFeedCardProps {
-  role?: TMembershipRole;
   authorities?: IAuthority[];
   items?: IActivityItem[];
   isLoading?: boolean;
@@ -23,7 +21,6 @@ export interface ActivityFeedCardProps {
 }
 
 export function ActivityFeedCard({
-  role = "owner",
   authorities,
   items = [],
   isLoading = false,
@@ -31,72 +28,65 @@ export function ActivityFeedCard({
   className,
 }: ActivityFeedCardProps) {
   // If user does not have permission to manage catalog prices or admin, filter out price changes (confidential)
-  const canSeePricing =
-    authorities && authorities.length > 0
-      ? can(authorities, "catalog.prices.manage") ||
-        can(authorities, "*") ||
-        isBusinessAdmin(authorities)
-      : (role === "owner" || role === "business_administrator");
+  const canSeePricing = canManagePrices(authorities);
 
   const feed = canSeePricing ? items : items.filter((x) => x.type !== "price");
 
   return (
-    <Card className={cn("flex flex-col", className)}>
-      <CardHeader className="flex flex-row items-center justify-between p-5 pb-3">
-        <CardTitle className="font-heading text-base font-bold">
-          Recent activity
-        </CardTitle>
+    <section className={cn("flex flex-col rounded-[1.25rem] bg-(--lp-black) p-5 text-(--lp-black-ink) sm:p-6", className)}>
+      <div className="flex flex-row items-center justify-between gap-3 pb-4">
+        <h3 className="text-base font-medium opacity-80">Recent activity</h3>
         {feed.length > 0 && (
-          <span className="text-[11px] font-medium text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full">
+          <span className="rounded-full bg-(--lp-bg) px-3 py-1 text-base font-medium text-(--lp-ink)">
             {feed.length} events
           </span>
         )}
-      </CardHeader>
+      </div>
 
-      <CardContent className="p-5 pt-0">
+      <div>
         {feed.length === 0 ? (
           <div className="flex flex-col items-center justify-center text-center py-8">
-            <div className="mb-3 grid size-12 shrink-0 aspect-square place-items-center rounded-[12px] bg-forest text-mint shadow-[3px_3px_0_var(--color-ember)] [&_svg]:size-5 [&_svg]:aspect-square [&_svg]:shrink-0">
-              <Inbox className="size-5 text-mint" aria-hidden="true" />
+            <div className="mb-4 grid size-14 shrink-0 place-items-center rounded-full bg-(--lp-bg) text-(--lp-ink)">
+              <Inbox className="size-6" aria-hidden="true" />
             </div>
-            <p className="font-heading text-sm font-bold text-foreground">
+            <p className="text-lg font-semibold">
               {isLoading ? "Loading activity…" : isError ? "Activity could not be loaded" : "No recent activity"}
             </p>
-            <p className="mt-1 text-xs text-muted-foreground max-w-xs">
+            <p className="mt-1 max-w-xs text-base opacity-80">
               {isError
                 ? "Check your connection and refresh the page."
-                : "Events from registers, shifts, and catalog edits will appear here."}
+                : "Sales, stock and catalogue changes will appear here."}
             </p>
           </div>
         ) : (
           <div className="overflow-y-auto max-h-72 pr-1.5 overscroll-contain">
-            <ul className="flex flex-col gap-2.5 text-sm">
+            <ul className="flex flex-col gap-2">
               {feed.map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-start gap-3 p-2.5 rounded-xl border border-border/50 bg-muted/20 hover:bg-muted/50 transition-colors"
+                  className="flex items-start gap-3 rounded-[1rem] bg-(--lp-bg) p-3.5 text-(--lp-ink)"
                 >
                   <span
                     className={cn(
-                      "size-2 rounded-full shrink-0 mt-1.5",
-                      item.tone === "danger" && "bg-destructive",
-                      item.tone === "warn" && "bg-amber-500",
-                      item.tone === "neutral" && "bg-muted-foreground/60",
-                      item.tone === "ok" && "bg-emerald-600",
+                      "size-3 rounded-full shrink-0 mt-1.5",
+                      item.tone === "danger" && "bg-(--lp-ember)",
+                      item.tone === "warn" && "bg-(--lp-ember)",
+                      item.tone === "neutral" && "bg-(--lp-muted)",
+                      item.tone === "ok" && "bg-(--lp-green)",
                     )}
                     aria-hidden="true"
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="font-semibold text-xs text-foreground truncate">{item.title}</div>
-                    <div className="text-[11px] text-muted-foreground truncate">{item.detail}</div>
+                    <div className="text-sm font-semibold truncate">{item.title}</div>
+                    <div className="text-sm text-(--lp-muted) truncate">{item.detail}</div>
                   </div>
-                  <span className="text-[11px] text-muted-foreground shrink-0">{item.time}</span>
+                  <span className="text-sm text-(--lp-muted) shrink-0">{item.time}</span>
                 </li>
               ))}
             </ul>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }

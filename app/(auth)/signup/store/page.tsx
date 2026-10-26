@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { PasskeyEnrollModal, StoreSetupForm } from "@/components/auth";
+import { PasskeyEnrollModal, PillButton, StoreSetupForm } from "@/components/auth";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useProfileQuery, useRegisterPasskeyMutation } from "@/hooks/use-profile";
 import { useGeoDetectQuery, useReferenceData, useRegionsQuery } from "@/hooks/use-reference";
@@ -172,27 +172,24 @@ export default function StoreSetupPage() {
 
   if (!hydrated || !isAuthenticated || businesses.isLoading || profile.isLoading || geo.isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-sand-light dark:bg-background">
-        <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
+      <div className="flex min-h-screen items-center justify-center bg-(--lp-bg)">
+        <LoaderCircle className="size-8 animate-spin text-(--lp-muted)" aria-label="Loading" />
       </div>
     );
   }
 
   if (!business) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-sand-light p-6 text-center dark:bg-background">
-        <h2 className="text-xl font-bold tracking-tight text-ink dark:text-foreground">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-(--lp-bg) p-6 text-center">
+        <h2 className="text-[clamp(2rem,4vw,3.5rem)] leading-none font-semibold tracking-[-0.035em] text-(--lp-ink)">
           No business found
         </h2>
-        <p className="max-w-md text-sm text-ink-muted dark:text-muted-foreground">
+        <p className="max-w-md text-[18px] text-(--lp-muted)">
           We couldn&apos;t locate a business linked to your account. Please sign in again or contact support.
         </p>
-        <button
-          onClick={() => router.replace(ROUTES.SIGN_IN)}
-          className="rounded-lg border-[1.5px] border-ink bg-forest px-4 py-2 text-sm font-semibold text-sand-light shadow-[3px_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
-        >
+        <PillButton size="md" className="w-auto" onClick={() => router.replace(ROUTES.SIGN_IN)}>
           Back to sign in
-        </button>
+        </PillButton>
       </div>
     );
   }

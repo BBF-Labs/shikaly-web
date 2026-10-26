@@ -1,5 +1,6 @@
 "use client";
 
+import { useAccess } from "@/hooks/use-access";
 import { useRouter } from "next/navigation";
 
 import {
@@ -10,14 +11,15 @@ import {
 } from "@/components/compliance";
 import { useComplianceStatusQuery } from "@/hooks/use-compliance";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
-import { describeRequestError, isForbiddenError, PAYOUTS, ROUTES, useScopeStore } from "@/lib";
+import { describeRequestError, isForbiddenError, ROUTES, useScopeStore, canManagePayouts } from "@/lib";
 
 export default function CompliancePage() {
   const router = useRouter();
   const businessId = useScopeStore((state) => state.businessId);
   const businesses = useBusinessesQuery();
+  const { authorities } = useAccess();
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
-  const allowed = !!membership && PAYOUTS.ROLES.includes(membership.role);
+  const allowed = canManagePayouts(authorities);
   const compliance = useComplianceStatusQuery(businessId, allowed);
 
   if (membership && !allowed) return <PayoutsAccessDenied />;

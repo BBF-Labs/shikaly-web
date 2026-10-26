@@ -22,22 +22,22 @@ export function LabelDialog({ open, onClose, title, description, children, class
       <DialogContent
         showClose={false}
         className={cn(
-          "max-h-[calc(100dvh-2rem)] max-w-md gap-0 overflow-y-auto rounded-[1.75rem] border-none bg-white p-5 font-body text-charcoal shadow-[0_24px_64px_rgb(29_30_27/0.18)] sm:p-6",
+          "max-h-[calc(100dvh-2rem)] max-w-md gap-0 overflow-y-auto rounded-[1.75rem] border-none bg-card p-5 font-body text-(--lp-ink)  sm:p-6",
           className,
         )}
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-1">
-            <DialogTitle className="font-display text-xl font-extrabold tracking-tight text-charcoal">
+            <DialogTitle className="font-display text-xl font-semibold tracking-tight text-(--lp-ink)">
               {title}
             </DialogTitle>
             {description && (
-              <DialogDescription className="text-sm leading-relaxed text-stone">{description}</DialogDescription>
+              <DialogDescription className="text-sm leading-relaxed text-(--lp-muted)">{description}</DialogDescription>
             )}
           </div>
           <DialogClose
             aria-label="Close"
-            className="pressable -mt-1 -mr-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-sand text-charcoal outline-none hover:bg-charcoal/10 focus-visible:ring-4 focus-visible:ring-ember/30"
+            className="pressable -mt-1 -mr-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-(--lp-surface) text-(--lp-ink) outline-none hover:bg-(--lp-ink)/10 focus-visible:ring-4 focus-visible:ring-ember/30"
           >
             <X className="size-4" aria-hidden="true" />
           </DialogClose>

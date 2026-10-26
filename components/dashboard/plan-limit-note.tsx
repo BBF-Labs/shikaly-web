@@ -13,7 +13,7 @@ export function PlanLimitNote({ guard, className }: PlanLimitNoteProps) {
   return (
     <p
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-border bg-ember/10 px-2.5 py-1 text-xs font-semibold text-charcoal dark:text-foreground",
+        "inline-flex items-center gap-1.5 rounded-full border-0 bg-ember/10 px-2.5 py-1 text-xs font-semibold text-(--lp-ink)",
         className,
       )}
     >

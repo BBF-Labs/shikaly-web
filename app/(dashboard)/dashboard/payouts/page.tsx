@@ -1,7 +1,10 @@
 "use client";
 
+import { useAccess } from "@/hooks/use-access";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
 
 import { PayoutsAccessDenied, PayoutsLoadError, PayoutsSkeleton } from "@/components/compliance";
 import { PaymentProviderCard, PayoutsView } from "@/components/dashboard";
@@ -13,7 +16,7 @@ import {
 } from "@/hooks/use-payments";
 import { usePaymentProvidersQuery } from "@/hooks/use-reference";
 import { useBusinessesQuery, useUpdateBusinessMutation } from "@/hooks/use-tenancy";
-import { describeRequestError, isForbiddenError, PAYOUTS, ROUTES, useScopeStore } from "@/lib";
+import { describeRequestError, isForbiddenError, ROUTES, useScopeStore, canManagePayouts } from "@/lib";
 
 /**
  * Get paid (Payouts): Card and MoMo payout balances, recent settlement history,
@@ -23,8 +26,9 @@ export default function PayoutsPage() {
   const router = useRouter();
   const businessId = useScopeStore((state) => state.businessId);
   const businesses = useBusinessesQuery();
+  const { authorities } = useAccess();
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
-  const allowed = !!membership && PAYOUTS.ROLES.includes(membership.role);
+  const allowed = canManagePayouts(authorities);
   const compliance = useComplianceStatusQuery(businessId, allowed);
   const banksQuery = useBanksQuery("GH", allowed);
   const resolveBankMutation = useResolveBankMutation();
@@ -108,51 +112,31 @@ export default function PayoutsPage() {
     />
   );
 
-  if (isVerified) {
-    return (
-      <div className="flex flex-col gap-6">
-      {providerCard}
-      <PayoutsView
-        settlementAccount={compliance.data.settlement_account}
-        banks={banksQuery.data}
-        onResolveAccount={handleResolveAccount}
-        onSaveAccount={handleSaveAccount}
-        isSavingAccount={setupSubaccountMutation.isPending}
-      />
+  const view = (notice?: React.ReactNode) => (
+    <PayoutsView
+      notice={notice}
+      after={providerCard}
+      settlementAccount={compliance.data.settlement_account}
+      banks={banksQuery.data}
+      onResolveAccount={handleResolveAccount}
+      onSaveAccount={handleSaveAccount}
+      isSavingAccount={setupSubaccountMutation.isPending}
+    />
+  );
+
+  if (isVerified) return view();
+
+  return view(
+    <div className="flex flex-col items-start justify-between gap-3 rounded-[1.25rem] bg-(--lp-surface) p-4 sm:flex-row sm:items-center sm:p-5">
+      <div>
+        <p className="text-[0.9375rem] font-semibold">Verify your business to get automatic payouts</p>
+        <p className="text-sm text-(--lp-muted)">
+          Your verification is {compliance.data.status.replace("_", " ")}. Send your documents to switch on card and MoMo settlements.
+        </p>
       </div>
-    );
-  }
-
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <p className="font-bold text-sm text-charcoal dark:text-foreground">
-            Business verification required for automated payouts
-          </p>
-          <p className="text-xs text-stone dark:text-muted-foreground mt-0.5">
-            Your verification status is currently &ldquo;{compliance.data.status.replace("_", " ")}&rdquo;. Submit documents in Compliance to unlock automated Paystack card and MoMo settlements.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => router.push(ROUTES.COMPLIANCE)}
-          className="rounded-xl bg-charcoal text-white dark:bg-foreground dark:text-background px-4 py-2 text-xs font-bold shrink-0 shadow-sm hover:opacity-90 transition-opacity"
-        >
-          Open Compliance
-        </button>
-      </div>
-
-      {providerCard}
-
-
-      <PayoutsView
-        settlementAccount={compliance.data.settlement_account}
-        banks={banksQuery.data}
-        onResolveAccount={handleResolveAccount}
-        onSaveAccount={handleSaveAccount}
-        isSavingAccount={setupSubaccountMutation.isPending}
-      />
-    </div>
+      <Button type="button" variant="dark" onClick={() => router.push(ROUTES.COMPLIANCE)} className="h-11 shrink-0 rounded-full px-5">
+        Open compliance
+      </Button>
+    </div>,
   );
 }

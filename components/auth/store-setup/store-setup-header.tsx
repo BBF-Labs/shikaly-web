@@ -13,9 +13,9 @@ export interface StoreSetupHeaderProps {
 
 export function StoreSetupHeader({ businessName }: StoreSetupHeaderProps) {
   return (
-    <header className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#e6e2db] bg-[#faf7f2]">
+    <header className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-border bg-bg">
       <ShikalyLogo size="md" />
-      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#f1eee8] text-[#3f4a45]">
+      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-bg-2 text-ink-2">
         {businessName}
       </span>
     </header>
@@ -42,7 +42,7 @@ export function StoreSetupProgress({
           size="icon-sm"
           onClick={onBack}
           aria-label="Previous step"
-          className="size-8 sm:size-9 rounded-xl text-[#10251b] hover:bg-[#e6e2db] shrink-0 -ml-2"
+          className="size-8 sm:size-9 rounded-xl text-ink hover:bg-bg-3 shrink-0 -ml-2"
         >
           <ArrowLeft className="size-4 sm:size-5 stroke-[2.5]" />
         </Button>
@@ -53,13 +53,13 @@ export function StoreSetupProgress({
             key={s}
             className={cn(
               "flex-1 h-full rounded-full transition-colors duration-250",
-              s <= step ? "bg-[#10251b]" : "bg-[#e6e2db]"
+              s <= step ? "bg-[#10251b]" : "bg-bg-3"
             )}
           />
         ))}
       </div>
-      <span className="text-xs text-[#6b7570] shrink-0 font-medium select-none">
-        <b className="font-bold text-[#10251b]">{step}</b> of {totalSteps}
+      <span className="text-xs text-ink-3 shrink-0 font-medium select-none">
+        <b className="font-bold text-ink">{step}</b> of {totalSteps}
       </span>
     </div>
   );

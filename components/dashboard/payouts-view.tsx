@@ -1,24 +1,13 @@
 "use client";
 
-import {
-  ArrowUpRight,
-  CheckCircle2,
-  Clock,
-  CreditCard,
-  Landmark,
-  Loader2,
-  Smartphone,
-  Star,
-} from "lucide-react";
+import { CheckCircle2, CreditCard, Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import type { IBankItem, ISettlementAccount } from "@/interface";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { DataTable, type ColumnDef } from "@/components/ui/data-table";
 import { Input } from "@/components/ui/input";
-import { OptionCard } from "@/components/ui/option-card";
 import {
   Select,
   SelectContent,
@@ -26,7 +15,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { StatTile } from "@/components/charts";
 import { cn } from "@/lib/utils";
+
+import { PillTabs } from "./pill-tabs";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export interface PayoutRecord {
@@ -59,6 +51,10 @@ export interface PayoutsViewProps {
     accountName?: string;
   }) => Promise<unknown> | void;
   isSavingAccount?: boolean;
+  /** Shown under the header, before the balance: a verification prompt. */
+  notice?: React.ReactNode;
+  /** Shown last: settings that rarely change, like the card and MoMo provider. */
+  after?: React.ReactNode;
 }
 
 export function PayoutsView({
@@ -73,6 +69,8 @@ export function PayoutsView({
   onWithdraw,
   onSaveAccount,
   isSavingAccount = false,
+  notice,
+  after,
 }: PayoutsViewProps) {
   const { format: formatPrice } = useBusinessCurrency();
   const [historyFilter, setHistoryFilter] = useState<TFilterOption>("All");
@@ -215,318 +213,165 @@ export function PayoutsView({
     }
   }
 
+  const STATUS_LABEL = { paid: "Paid", processing: "Processing", failed: "Failed" } as const;
+  const STATUS_CLASS = {
+    paid: "bg-(--lp-mint) text-(--lp-mint-ink)",
+    processing: "bg-(--lp-raise) text-(--lp-ink)",
+    failed: "bg-(--lp-ember) text-(--lp-ember-ink)",
+  } as const;
+
   return (
-    <div className="flex flex-col gap-6">
-      {/* Page Header */}
-      <div>
-        <h1 className="font-heading text-3xl font-extrabold tracking-tight text-charcoal sm:text-4xl dark:text-foreground">
-          Get paid
-        </h1>
-        <p className="mt-1 text-sm text-stone dark:text-muted-foreground">
-          Card and MoMo payments settle from Paystack straight to you. Shikaly never holds your money.
-        </p>
-      </div>
+    <div className="flex flex-col gap-4">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.035em]">Get paid</h1>
+        <p className="max-w-2xl text-[0.9375rem] text-(--lp-muted)">Card and MoMo payments settle from Paystack straight to you. Shikaly never holds your money.</p>
+      </header>
 
-      {/* Top Grid: Ready to withdraw + Right Stats */}
-      <div className="grid lg:grid-cols-[1.6fr_1fr] gap-5 mb-2">
-        {/* Wallet / Amount Card: matching reference UI with signature orange hard shadow and dual concentric curves */}
-        <Card variant="balance" className="p-7 md:p-8 flex flex-col justify-between min-h-75">
-          {/* Two concentric curves at the top-right: one orange, one white */}
-          <span
-            className="pointer-events-none absolute rounded-full border-[1.5px] border-white/70"
-            style={{ width: 236, height: 236, right: -60, top: -75 }}
-            aria-hidden="true"
-          />
-          <span
-            className="pointer-events-none absolute rounded-full border-2 border-[#f15a24]"
-            style={{ width: 228, height: 228, right: -56, top: -71 }}
-            aria-hidden="true"
-          />
-          <div className="relative z-10">
-            <div className="flex justify-between items-start">
-              <span className="text-sm font-medium text-emerald-100/75">Ready to withdraw</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#191A19] shadow-sm">
-                Verified
-              </span>
-            </div>
-            <div className="font-heading text-5xl md:text-6xl font-extrabold tracking-tight my-7 text-white">
-              {formatPrice(readyToWithdrawMinor)}
-            </div>
+      {notice}
+
+      <section aria-label="Balance" className="grid grid-cols-1 gap-2 lg:grid-cols-[1.5fr_1fr]">
+        <div className="relative flex min-h-64 flex-col justify-between gap-8 overflow-hidden rounded-[1.25rem] bg-(--lp-ember) p-6 text-(--lp-ember-ink) sm:p-8">
+          <span aria-hidden="true" className="pointer-events-none absolute -top-24 -right-20 size-72 rounded-full border border-(--lp-ember-ink)/25" />
+          <span aria-hidden="true" className="pointer-events-none absolute -top-14 -right-10 size-56 rounded-full border border-(--lp-ember-ink)/25" />
+          <div className="relative flex flex-col gap-3">
+            <p className="text-base font-medium opacity-80">Ready to withdraw</p>
+            <p className="text-[clamp(2.5rem,6vw,4.25rem)] leading-none font-semibold tracking-[-0.04em] tabular-nums">{formatPrice(readyToWithdrawMinor)}</p>
           </div>
-
-          <div className="relative z-10 mt-auto pt-6 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-sm flex-1 min-w-50 text-white/85 leading-relaxed">
-              {readyToWithdrawMinor > 0 ? "Next payout scheduled to " : "Future settlements deposit to "}
+          <div className="relative flex flex-wrap items-end justify-between gap-4">
+            <p className="max-w-sm text-[0.9375rem] leading-snug">
+              {readyToWithdrawMinor > 0 ? "Next payout goes to " : "Future settlements go to "}
               <a
                 href="#settlement"
-                onClick={(e) => {
-                  e.preventDefault();
+                onClick={(event) => {
+                  event.preventDefault();
                   document.getElementById("settlement")?.scrollIntoView({ behavior: "smooth" });
                 }}
-                className="font-bold text-emerald-300 underline decoration-emerald-400/60 underline-offset-4 hover:text-white transition-colors cursor-pointer"
+                className="font-semibold underline underline-offset-4"
               >
                 {destinationSummary}
               </a>
               .
             </p>
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleWithdraw}
-              disabled={readyToWithdrawMinor === 0}
-              className="bg-[#f15a24] hover:bg-[#d84814] text-white border-0 disabled:opacity-50"
-            >
+            <Button type="button" variant="dark" onClick={handleWithdraw} disabled={readyToWithdrawMinor === 0} className="h-12 rounded-full px-6 text-base disabled:opacity-40">
               Withdraw now
             </Button>
           </div>
-        </Card>
-
-        {/* 3 Right Stat Cards using Lucide Icons (no emojis) */}
-        <div className="flex flex-col gap-3.5">
-          <Card variant="interactive" className="p-5">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-stone dark:text-muted-foreground mb-1">
-              <Clock className="size-3.5 text-stone dark:text-muted-foreground" aria-hidden="true" />
-              <span>Coming from sales</span>
-            </div>
-            <div className="font-heading text-2xl font-extrabold text-charcoal dark:text-foreground">
-              {formatPrice(comingFromSalesMinor)}
-            </div>
-            <div className="text-xs text-stone/80 dark:text-muted-foreground mt-1">
-              Settles next working day.
-            </div>
-          </Card>
-          <Card variant="interactive" className="p-5">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-stone dark:text-muted-foreground mb-1">
-              <ArrowUpRight className="size-3.5 text-stone dark:text-muted-foreground" aria-hidden="true" />
-              <span>Being sent to you</span>
-            </div>
-            <div className="font-heading text-2xl font-extrabold text-charcoal dark:text-foreground">
-              {formatPrice(beingSentMinor)}
-            </div>
-          </Card>
-          <Card variant="interactive" className="p-5">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-stone dark:text-muted-foreground mb-1">
-              <Star className="size-3.5 fill-current text-stone dark:text-muted-foreground" aria-hidden="true" />
-              <span>Earned all time</span>
-            </div>
-            <div className="font-heading text-2xl font-extrabold text-charcoal dark:text-foreground">
-              {formatPrice(earnedAllTimeMinor)}
-            </div>
-            <div className="text-xs text-stone/80 dark:text-muted-foreground mt-1">
-              Includes cash and manual MoMo.
-            </div>
-          </Card>
         </div>
-      </div>
 
-      <p className="text-xs text-stone dark:text-muted-foreground mb-4">
-        Payouts go to your verified bank or MoMo account. Paystack fees are shown on each payout.
-      </p>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1">
+          <StatTile tone="green" title="Coming from sales" value={formatPrice(comingFromSalesMinor)} note="Settles next working day" className="min-h-0 lg:flex-1" />
+          <StatTile tone="mint" title="Being sent to you" value={formatPrice(beingSentMinor)} note="On its way to your account" className="min-h-0 lg:flex-1" />
+          <StatTile tone="sand" title="Earned all time" value={formatPrice(earnedAllTimeMinor)} note="Includes cash and manual MoMo" className="min-h-0 lg:flex-1" />
+        </div>
+      </section>
 
-      {/* Payout History Section */}
-      <section>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-start mb-4">
-          <h2 className="text-2xl font-heading font-bold text-charcoal dark:text-foreground">
-            Payout history
-          </h2>
-          <div className="flex flex-wrap items-center gap-1.5 sm:ml-4">
-            {FILTER_OPTIONS.map((opt) => (
-              <Button
-                key={opt}
-                type="button"
-                size="sm"
-                variant={historyFilter === opt ? "default" : "outline"}
-                onClick={() => setHistoryFilter(opt)}
-                className="rounded-[10px]"
-              >
-                {opt}
-              </Button>
-            ))}
+      <section aria-label="Payout history" className="flex flex-col gap-3 rounded-[1.25rem] bg-(--lp-surface) p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold tracking-tight">Payout history</h2>
+            <p className="text-sm text-(--lp-muted)">Paystack fees are shown on each payout.</p>
           </div>
+          <PillTabs<TFilterOption>
+            label="Filter payouts"
+            value={historyFilter}
+            onChange={setHistoryFilter}
+            className="bg-(--lp-bg)"
+            options={FILTER_OPTIONS.map((option) => ({ value: option, label: option }))}
+          />
         </div>
 
         <DataTable
           columns={[
-            {
-              id: "reference",
-              header: "Reference",
-              cell: ({ row }) => (
-                <span className="font-mono font-bold text-xs text-ink dark:text-foreground">
-                  {row.reference}
-                </span>
-              ),
-            },
-            {
-              id: "date",
-              header: "Date & Time",
-              cell: ({ row }) => (
-                <span className="text-xs text-muted dark:text-muted-foreground">
-                  {row.date}
-                </span>
-              ),
-            },
-            {
-              id: "destination",
-              header: "Destination",
-              cell: ({ row }) => (
-                <span className="font-medium text-xs text-ink dark:text-foreground">
-                  {row.destination}
-                </span>
-              ),
-            },
+            { id: "reference", header: "Reference", cell: ({ row }) => <span className="font-mono text-sm font-semibold">{row.reference}</span> },
+            { id: "date", header: "Date and time", cell: ({ row }) => <span className="text-sm text-(--lp-muted)">{row.date}</span> },
+            { id: "destination", header: "Sent to", cell: ({ row }) => <span className="text-sm font-medium">{row.destination}</span> },
             {
               id: "status",
               header: "Status",
-              cell: ({ row }) => (
-                <span
-                  className={cn(
-                    "inline-flex items-center px-2.5 py-0.5 rounded-[6px] text-xs font-bold",
-                    row.status === "paid" &&
-                      "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
-                    row.status === "processing" &&
-                      "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
-                    row.status === "failed" &&
-                      "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300",
-                  )}
-                >
-                  {row.status === "paid"
-                    ? "Paid"
-                    : row.status === "processing"
-                      ? "Processing"
-                      : "Failed"}
-                </span>
-              ),
+              cell: ({ row }) => <span className={cn("inline-flex rounded-full px-3 py-1 text-sm font-medium", STATUS_CLASS[row.status])}>{STATUS_LABEL[row.status]}</span>,
             },
-            {
-              id: "fee",
-              header: "Fee",
-              headerClassName: "text-right",
-              className: "text-right font-mono text-xs text-muted dark:text-muted-foreground",
-              cell: ({ row }) => row.fee,
-            },
-            {
-              id: "net",
-              header: "Net Amount",
-              headerClassName: "text-right",
-              className: "text-right font-heading font-extrabold text-ink dark:text-foreground",
-              cell: ({ row }) => row.net,
-            },
+            { id: "fee", header: "Fee", headerClassName: "text-right", className: "text-right text-sm tabular-nums text-(--lp-muted)", cell: ({ row }) => row.fee },
+            { id: "net", header: "You get", headerClassName: "text-right", className: "text-right font-semibold tabular-nums", cell: ({ row }) => row.net },
           ]}
           data={filteredPayouts}
           pageSize={10}
           emptyTitle="No payouts yet"
-          emptyDescription={
-            historyFilter === "All"
-              ? "Once you're verified, every Paystack payout lands here."
-              : `No payouts currently marked as "${historyFilter}".`
-          }
-          emptyIcon={<CreditCard className="size-7 text-mint" aria-hidden="true" />}
+          emptyDescription={historyFilter === "All" ? "Once you're verified, every Paystack payout lands here." : `No payouts currently marked as "${historyFilter}".`}
+          emptyIcon={<CreditCard className="size-7" aria-hidden="true" />}
         />
       </section>
 
-      {/* Payout Account Section (Without Business Verification section) */}
-      <section
-        id="settlement"
-        className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 pt-6 border-t border-border scroll-mt-6"
-      >
-        <div>
-          <h3 className="font-heading font-bold text-lg text-ink dark:text-foreground">
-            Payout account
-          </h3>
-          <p className="mt-1 text-sm text-muted dark:text-muted-foreground leading-relaxed">
-            Where Paystack sends your money. The account name must match the owner or business.
-          </p>
+      <section id="settlement" aria-label="Payout account" className="flex scroll-mt-6 flex-col gap-4 rounded-[1.25rem] bg-(--lp-surface) p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold tracking-tight">Payout account</h2>
+            <p className="text-sm text-(--lp-muted)">Where Paystack sends your money. The account name must match the owner or the business.</p>
+          </div>
+          <PillTabs<"bank" | "momo">
+            label="Payout type"
+            value={payoutType}
+            onChange={(next) => {
+              setPayoutType(next);
+              setProvider(next === "bank" ? "GCB" : "MTN");
+            }}
+            className="bg-(--lp-bg)"
+            options={[
+              { value: "momo", label: "Mobile money" },
+              { value: "bank", label: "Bank account" },
+            ]}
+          />
         </div>
-        <Card variant="interactive" className="p-6">
-          <div className="text-sm font-bold mb-3 text-ink dark:text-foreground">
-            Payout type
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
-            <OptionCard
-              selected={payoutType === "bank"}
-              onClick={() => {
-                setPayoutType("bank");
-                setProvider("GCB Bank");
-              }}
-              icon={<Landmark className="size-5" />}
-              title="Bank account"
-              description="Ghana bank via GhIPSS"
-            />
-            <OptionCard
-              selected={payoutType === "momo"}
-              onClick={() => {
-                setPayoutType("momo");
-                setProvider("MTN");
-              }}
-              icon={<Smartphone className="size-5" />}
-              title="Mobile money"
-              description="MTN, Telecel or AirtelTigo"
-            />
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
-            <div>
-              <label className="text-xs font-semibold text-ink dark:text-foreground block mb-1.5">
-                Provider
-              </label>
-              <Select
-                value={provider}
-                onValueChange={(val) => val && setProvider(val as string)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select provider" />
-                </SelectTrigger>
-                <SelectContent>
-                  {availableProviders.map((prov) => (
-                    <SelectItem key={prov.code || prov.name} value={prov.code || prov.name}>
-                      {prov.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-xs font-semibold text-ink dark:text-foreground block mb-1.5">
-                {payoutType === "momo" ? "Phone Number" : "Account Number"}
-              </label>
-              <Input
-                value={accountNumber}
-                onChange={(e) => setAccountNumber(e.target.value)}
-                placeholder={payoutType === "momo" ? "0XX XXX XXXX" : "Account Number"}
-                className="font-mono"
-              />
-              {/* Debounced live auto-verification display */}
-              <div className="min-h-5 mt-1.5 flex items-center">
-                {isResolving ? (
-                  <div className="flex items-center gap-1.5 text-xs text-muted dark:text-muted-foreground">
-                    <Loader2 className="size-3.5 animate-spin text-ink dark:text-foreground" />
-                    <span>Resolving account name...</span>
-                  </div>
-                ) : resolvedName ? (
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                    <CheckCircle2 className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                    <span>
-                      Name found: <span className="font-bold tracking-wide">{resolvedName}</span>
-                    </span>
-                  </div>
-                ) : null}
-              </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium">{payoutType === "momo" ? "Network" : "Bank"}</label>
+            <Select value={provider} onValueChange={(value) => value && setProvider(value as string)}>
+              <SelectTrigger className="h-12 rounded-full bg-(--lp-bg) px-4 text-base">
+                <SelectValue placeholder="Select" />
+              </SelectTrigger>
+              <SelectContent>
+                {availableProviders.map((item) => (
+                  <SelectItem key={item.code || item.name} value={item.code || item.name}>
+                    {item.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium" htmlFor="payout-number">
+              {payoutType === "momo" ? "Phone number" : "Account number"}
+            </label>
+            <Input
+              id="payout-number"
+              value={accountNumber}
+              onChange={(event) => setAccountNumber(event.target.value)}
+              placeholder={payoutType === "momo" ? "0XX XXX XXXX" : "Account number"}
+              inputMode="numeric"
+              className="h-12 rounded-full border-0 bg-(--lp-bg) px-4 text-base tabular-nums"
+            />
+            <div className="min-h-5">
+              {isResolving ? (
+                <p className="flex items-center gap-1.5 text-sm text-(--lp-muted)">
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  Looking up the account name
+                </p>
+              ) : resolvedName ? (
+                <p className="flex items-center gap-1.5 text-sm font-medium">
+                  <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />
+                  {resolvedName}
+                </p>
+              ) : null}
             </div>
           </div>
+        </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2.5">
-            <Button
-              type="button"
-              variant="forest"
-              size="default"
-              disabled={isSavingAccount || isResolving}
-              onClick={handleSaveAccount}
-            >
-              {isSavingAccount ? "Saving..." : "Save payout account"}
-            </Button>
-          </div>
-        </Card>
+        <Button type="button" variant="dark" disabled={isSavingAccount || isResolving} onClick={handleSaveAccount} className="h-12 self-start rounded-full px-6 text-base">
+          {isSavingAccount ? "Saving…" : "Save payout account"}
+        </Button>
       </section>
+
+      {after}
     </div>
   );
 }

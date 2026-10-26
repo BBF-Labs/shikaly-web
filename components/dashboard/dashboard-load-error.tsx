@@ -19,10 +19,10 @@ export function DashboardLoadError({ message, onRetry, onSignOut, retrying }: Da
           <CloudOff />
         </IconBadge>
         <div className="flex flex-col gap-2">
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-(--lp-ink) sm:text-3xl">
             We couldn&apos;t open your shop
           </h1>
-          <p role="alert" className="font-body text-sm text-stone sm:text-base">
+          <p role="alert" className="font-body text-sm text-(--lp-muted) sm:text-base">
             {message}
           </p>
         </div>

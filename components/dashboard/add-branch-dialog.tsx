@@ -71,7 +71,7 @@ export function AddBranchDialog({
     <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display text-xl font-bold text-ink">
+          <DialogTitle className="font-display text-xl font-semibold text-ink">
             Add a branch
           </DialogTitle>
           <DialogDescription className="text-sm text-muted">
@@ -83,7 +83,7 @@ export function AddBranchDialog({
           <div>
             <label
               htmlFor="add-branch-name"
-              className="mb-1.5 block text-xs font-bold text-ink"
+              className="mb-1.5 block text-xs font-semibold text-ink"
             >
               Branch name
             </label>
@@ -102,7 +102,7 @@ export function AddBranchDialog({
             <div>
               <label
                 htmlFor="add-branch-region"
-                className="mb-1.5 block text-xs font-bold text-ink"
+                className="mb-1.5 block text-xs font-semibold text-ink"
               >
                 Region
               </label>
@@ -125,7 +125,7 @@ export function AddBranchDialog({
             <div>
               <label
                 htmlFor="add-branch-city"
-                className="mb-1.5 block text-xs font-bold text-ink"
+                className="mb-1.5 block text-xs font-semibold text-ink"
               >
                 City / town
               </label>
@@ -142,7 +142,7 @@ export function AddBranchDialog({
             <div>
               <label
                 htmlFor="add-branch-phone"
-                className="mb-1.5 block text-xs font-bold text-ink"
+                className="mb-1.5 block text-xs font-semibold text-ink"
               >
                 Phone (optional)
               </label>
@@ -157,7 +157,7 @@ export function AddBranchDialog({
             <div>
               <label
                 htmlFor="add-branch-email"
-                className="mb-1.5 block text-xs font-bold text-ink"
+                className="mb-1.5 block text-xs font-semibold text-ink"
               >
                 Email (optional)
               </label>

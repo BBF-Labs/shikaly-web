@@ -38,3 +38,5 @@ export { VerifyContactForm } from "./verify-contact-form";
 export type { VerifyContactFormProps } from "./verify-contact-form";
 export { PasskeyEnrollModal } from "./passkey-enroll-modal";
 export type { PasskeyEnrollModalProps } from "./passkey-enroll-modal";
+export { AuthChapter } from "./auth-chapter";
+export { AuthShell } from "./auth-shell";

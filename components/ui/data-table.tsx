@@ -222,17 +222,17 @@ export function DataTable<T extends Record<string, any>>({
     return (
       <section
         className={cn(
-          "flex flex-col items-center justify-center rounded-[1.375rem] border border-dashed border-stone/25 bg-white p-12 text-center dark:border-border dark:bg-card",
+          "flex flex-col items-center justify-center rounded-[1.25rem] bg-(--lp-surface,var(--bg-2)) p-12 text-center",
           className,
         )}
       >
-        <div className="mb-3 grid size-16 shrink-0 aspect-square place-items-center rounded-[12px] bg-forest text-mint shadow-[4px_4px_0_var(--color-ember)] [&_svg]:size-7 [&_svg]:aspect-square [&_svg]:shrink-0">
-          {emptyIcon || <Inbox className="size-7 text-mint" aria-hidden="true" />}
+        <div className="mb-3 grid size-14 shrink-0 place-items-center rounded-full bg-(--lp-mint,var(--mint)) text-(--lp-mint-ink,var(--mint-ink)) [&_svg]:size-6">
+          {emptyIcon || <Inbox className="size-6" aria-hidden="true" />}
         </div>
-        <h3 className="mt-2 mb-1 font-heading text-xl font-bold tracking-tight text-charcoal sm:text-2xl dark:text-foreground">
+        <h3 className="text-lg font-semibold tracking-tight">
           {emptyTitle}
         </h3>
-        <p className="mb-4 max-w-md text-sm text-stone dark:text-muted-foreground">
+        <p className="mb-4 max-w-md text-[0.9375rem] text-(--lp-muted,var(--muted))">
           {emptyDescription}
         </p>
         {emptyAction && <div className="mt-2">{emptyAction}</div>}
@@ -241,11 +241,11 @@ export function DataTable<T extends Record<string, any>>({
   }
 
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
+    <div className={cn("flex min-w-0 max-w-full flex-col gap-3", className)}>
       {/* Standalone Table Container matching ui.md §7 standards */}
-      <div className="overflow-x-auto rounded-[1.25rem] border border-stone/20 bg-white dark:border-border dark:bg-card">
+      <div className="overflow-x-auto rounded-[1.25rem] bg-(--lp-surface,var(--bg-2)) p-2">
         <Table>
-          <TableHeader className="bg-stone-50/50 dark:bg-muted/30">
+          <TableHeader>
             <TableRow>
               {columns.map((column, index) => {
                 const colKey = (column.accessorKey || column.id || String(index)) as string;
@@ -255,7 +255,7 @@ export function DataTable<T extends Record<string, any>>({
                   <TableHead
                     key={colKey}
                     className={cn(
-                      column.sortable && "cursor-pointer select-none hover:text-foreground",
+                      column.sortable && "cursor-pointer select-none hover:text-(--lp-ink,var(--ink))",
                       column.headerClassName,
                     )}
                     onClick={() => handleHeaderClick(column)}
@@ -263,11 +263,11 @@ export function DataTable<T extends Record<string, any>>({
                     <div className="flex items-center gap-1.5">
                       <span>{column.header}</span>
                       {column.sortable && (
-                        <span className="text-muted-foreground/60 transition-colors">
+                        <span className="text-(--lp-muted,var(--muted)) transition-colors">
                           {isSorted && sortDirection === "asc" ? (
-                            <ChevronUp className="size-3.5 text-forest dark:text-mint" aria-hidden="true" />
+                            <ChevronUp className="size-3.5 text-(--lp-ink,var(--ink))" aria-hidden="true" />
                           ) : isSorted && sortDirection === "desc" ? (
-                            <ChevronDown className="size-3.5 text-forest dark:text-mint" aria-hidden="true" />
+                            <ChevronDown className="size-3.5 text-(--lp-ink,var(--ink))" aria-hidden="true" />
                           ) : (
                             <div className="flex flex-col -space-y-1">
                               <ChevronUp className="size-2.5 opacity-40" aria-hidden="true" />
@@ -298,16 +298,16 @@ export function DataTable<T extends Record<string, any>>({
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className="py-12 text-center text-stone dark:text-muted-foreground"
+                  className="py-12 text-center text-(--lp-muted,var(--muted))"
                 >
                   <div className="flex flex-col items-center justify-center text-center">
-                    <div className="mb-3 grid size-16 shrink-0 aspect-square place-items-center rounded-[12px] bg-forest text-mint shadow-[4px_4px_0_var(--color-ember)] [&_svg]:size-7 [&_svg]:aspect-square [&_svg]:shrink-0">
-                      {emptyIcon || <Inbox className="size-7 text-mint" aria-hidden="true" />}
+                    <div className="mb-3 grid size-14 shrink-0 place-items-center rounded-full bg-(--lp-mint,var(--mint)) text-(--lp-mint-ink,var(--mint-ink)) [&_svg]:size-6">
+                      {emptyIcon || <Inbox className="size-6" aria-hidden="true" />}
                     </div>
-                    <h3 className="mt-2 mb-1 font-heading text-xl font-bold tracking-tight text-charcoal dark:text-foreground">
+                    <h3 className="text-lg font-semibold tracking-tight">
                       {emptyTitle}
                     </h3>
-                    <p className="mb-4 max-w-md text-sm text-stone dark:text-muted-foreground">
+                    <p className="mb-4 max-w-md text-[0.9375rem] text-(--lp-muted,var(--muted))">
                       {emptyDescription}
                     </p>
                     {emptyAction && <div className="mt-2">{emptyAction}</div>}
@@ -319,7 +319,7 @@ export function DataTable<T extends Record<string, any>>({
                 <TableRow
                   key={row.id || rowIndex}
                   className={cn(
-                    "transition-colors hover:bg-muted/40",
+                    "transition-colors",
                     onRowClick && "cursor-pointer",
                     rowClassName?.(row, rowIndex),
                   )}
@@ -353,12 +353,12 @@ export function DataTable<T extends Record<string, any>>({
 
       {/* Pagination Footer - All pagination controls grouped on the right */}
       {showPagination && !isLoading && totalItemsCount > 0 && (
-        <div className="flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between text-xs text-stone dark:text-muted-foreground">
+        <div className="flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between text-sm text-(--lp-muted,var(--muted))">
           {/* Entries summary on the left */}
           <div>
-            Showing <span className="font-semibold text-foreground">{startEntry}</span> to{" "}
-            <span className="font-semibold text-foreground">{endEntry}</span> of{" "}
-            <span className="font-semibold text-foreground">{totalItemsCount}</span> entries
+            Showing <span className="font-semibold text-(--lp-ink,var(--ink))">{startEntry}</span> to{" "}
+            <span className="font-semibold text-(--lp-ink,var(--ink))">{endEntry}</span> of{" "}
+            <span className="font-semibold text-(--lp-ink,var(--ink))">{totalItemsCount}</span> entries
           </div>
 
           {/* Pagination controls on the right */}
@@ -370,7 +370,7 @@ export function DataTable<T extends Record<string, any>>({
                   value={String(activePageSize)}
                   onValueChange={(val) => handlePageSizeChange(Number(val) || 10)}
                 >
-                  <SelectTrigger size="sm" className="h-8 w-18 text-xs">
+                  <SelectTrigger size="sm" className="h-9 w-18 text-sm">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -391,7 +391,7 @@ export function DataTable<T extends Record<string, any>>({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="size-8 p-0"
+                className="size-9 rounded-full p-0"
                 disabled={activePage <= 1}
                 onClick={() => handlePageChange(1)}
                 aria-label="First page"
@@ -402,7 +402,7 @@ export function DataTable<T extends Record<string, any>>({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="size-8 p-0"
+                className="size-9 rounded-full p-0"
                 disabled={activePage <= 1}
                 onClick={() => handlePageChange(activePage - 1)}
                 aria-label="Previous page"
@@ -442,7 +442,7 @@ export function DataTable<T extends Record<string, any>>({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="size-8 p-0"
+                className="size-9 rounded-full p-0"
                 disabled={activePage >= totalPages}
                 onClick={() => handlePageChange(activePage + 1)}
                 aria-label="Next page"
@@ -453,7 +453,7 @@ export function DataTable<T extends Record<string, any>>({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="size-8 p-0"
+                className="size-9 rounded-full p-0"
                 disabled={activePage >= totalPages}
                 onClick={() => handlePageChange(totalPages)}
                 aria-label="Last page"

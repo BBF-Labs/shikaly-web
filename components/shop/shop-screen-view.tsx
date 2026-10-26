@@ -5,7 +5,7 @@ import { ShopView } from "./shop-view";
 export function ShopScreenView({ screen }: { screen: IShopScreen }) {
   if (screen.loading) {
     return (
-      <p role="status" className="grid min-h-dvh place-items-center text-stone">
+      <p role="status" className="grid min-h-dvh place-items-center text-(--lp-muted)">
         Opening the shop…
       </p>
     );
@@ -14,8 +14,8 @@ export function ShopScreenView({ screen }: { screen: IShopScreen }) {
   if (screen.unavailable || !screen.view) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-2 px-6 text-center">
-        <h1 className="text-2xl font-extrabold">This shop isn&apos;t available</h1>
-        <p className="text-stone">Check the link or scan the code at the counter again.</p>
+        <h1 className="text-2xl font-semibold">This shop isn&apos;t available</h1>
+        <p className="text-(--lp-muted)">Check the link or scan the code at the counter again.</p>
       </main>
     );
   }

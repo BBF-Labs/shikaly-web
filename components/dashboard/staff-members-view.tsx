@@ -1,5 +1,7 @@
 "use client";
 
+import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
+import { chipClass } from "./status-chip";
 import {
   Calendar,
   CheckCircle2,
@@ -149,8 +151,8 @@ export function StaffMembersView({
         sortable: true,
         cell: ({ row }) => (
           <div>
-            <div className="font-medium text-ink dark:text-foreground">{row.name}</div>
-            <div className="mono text-xs text-muted dark:text-muted-foreground flex items-center gap-1 mt-0.5">
+            <div className="font-medium text-ink">{row.name}</div>
+            <div className="mono text-xs text-muted dark:text-(--lp-muted) flex items-center gap-1 mt-0.5">
               <Phone className="size-3" />
               <span>{row.phone}</span>
             </div>
@@ -163,7 +165,7 @@ export function StaffMembersView({
         accessorKey: "role",
         sortable: true,
         cell: ({ row }) => (
-          <span className="chip chip-neutral font-semibold">
+          <span className={chipClass("neutral")}>
             {row.role}
           </span>
         ),
@@ -174,7 +176,7 @@ export function StaffMembersView({
         accessorKey: "branch",
         sortable: true,
         cell: ({ row }) => (
-          <span className="text-ink dark:text-foreground font-medium">{row.branch}</span>
+          <span className="text-ink font-medium">{row.branch}</span>
         ),
       },
       {
@@ -184,12 +186,12 @@ export function StaffMembersView({
         headerClassName: "text-center",
         cell: ({ row }) =>
           row.pinSet ? (
-            <span className="chip chip-ok inline-flex items-center gap-1">
+            <span className={chipClass("ok")}>
               <CheckCircle2 className="size-3" />
               <span>Configured</span>
             </span>
           ) : (
-            <span className="chip chip-warn">Not set</span>
+            <span className={chipClass("warn")}>Not set</span>
           ),
       },
       {
@@ -199,9 +201,9 @@ export function StaffMembersView({
         sortable: true,
         cell: ({ row }) =>
           row.status === "active" ? (
-            <span className="chip chip-ok">Active</span>
+            <span className={chipClass("ok")}>Active</span>
           ) : (
-            <span className="chip chip-neutral">Invited</span>
+            <span className={chipClass("neutral")}>Invited</span>
           ),
       },
       {
@@ -238,7 +240,7 @@ export function StaffMembersView({
                     <Button
                       variant="ghost"
                       size="icon-xs"
-                      className="size-8 text-stone hover:text-charcoal"
+                      className="size-8 text-(--lp-muted) hover:text-(--lp-ink)"
                       aria-label={`Actions for ${member.name}`}
                     >
                       <MoreHorizontal className="size-4" />
@@ -273,7 +275,7 @@ export function StaffMembersView({
     <div className={cn("flex flex-col gap-6 w-full", className)}>
       {/* Toast Alert Banner */}
       {toastMsg && (
-        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-2xl bg-charcoal px-4 py-3 text-sm font-semibold text-white shadow-xl animate-in fade-in slide-in-from-top-2">
+        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-[1rem] bg-(--lp-ink) px-4 py-3 text-sm font-semibold text-white animate-in fade-in slide-in-from-top-2">
           <CheckCircle2 className="size-4 text-mint" aria-hidden="true" />
           <span>{toastMsg}</span>
         </div>
@@ -281,7 +283,7 @@ export function StaffMembersView({
 
       {/* Page Header */}
       <div>
-        <h1 className="font-heading text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           Staff Members
         </h1>
         <p className="mt-1 text-sm text-muted">
@@ -292,21 +294,21 @@ export function StaffMembersView({
       {/* KPI Cards: Following reports page / kpi-cards design */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* 1. Total Team (Dark hero card with accent ring) */}
-        <div className="relative isolate overflow-hidden rounded-[12px] bg-forest p-5 text-white shadow-xs sm:p-6 flex flex-col justify-between transition-all duration-150 hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none dark:hover:shadow-[3px_3px_0_var(--foreground)]">
+        <div className="relative isolate overflow-hidden rounded-[1rem] bg-(--lp-ember) p-5 text-(--lp-ember-ink) sm:p-6 flex flex-col justify-between transition-all duration-150 active:shadow-none">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
           />
           <div>
-            <div className="text-xs font-semibold tracking-wide text-forest-muted uppercase">
+            <div className="text-xs font-semibold text-(--lp-muted)">
               Total Team
             </div>
-            <div className="mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+            <div className="mt-2 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
               {members.length} members
             </div>
           </div>
           <div className="mt-3 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold bg-mint text-mint-ink">
+            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold bg-mint text-mint-ink">
               <Users className="size-3" aria-hidden="true" />
               {uniqueBranches.length > 0
                 ? `Across ${uniqueBranches.length} ${uniqueBranches.length === 1 ? "branch" : "branches"}`
@@ -316,17 +318,17 @@ export function StaffMembersView({
         </div>
 
         {/* 2. Cashiers on Duty */}
-        <div className="flex flex-col justify-between rounded-[12px] border-[1.5px] border-border bg-white dark:bg-card p-5 shadow-xs sm:p-6 transition-all duration-150 hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)]">
+        <div className="flex flex-col justify-between rounded-[1rem] border-0 bg-card p-5 sm:p-6 transition-all duration-150 hover:border-foreground/30 active:shadow-none dark:hover:border-foreground">
           <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-(--lp-muted)">
               Cashiers on Duty
             </div>
-            <div className="mt-2 font-display text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
+            <div className="mt-2 font-display text-2xl font-semibold tracking-tight text-(--lp-ink) sm:text-3xl">
               {activeCashiers} active
             </div>
           </div>
           <div className="mt-3 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold bg-mint text-mint-ink">
+            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold bg-mint text-mint-ink">
               <UserCheck className="size-3" aria-hidden="true" />
               All tills staffed
             </span>
@@ -334,17 +336,17 @@ export function StaffMembersView({
         </div>
 
         {/* 3. Cashier PINs Set */}
-        <div className="flex flex-col justify-between rounded-[12px] border-[1.5px] border-border bg-white dark:bg-card p-5 shadow-xs sm:p-6 transition-all duration-150 hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)]">
+        <div className="flex flex-col justify-between rounded-[1rem] border-0 bg-card p-5 sm:p-6 transition-all duration-150 hover:border-foreground/30 active:shadow-none dark:hover:border-foreground">
           <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-(--lp-muted)">
               Cashier PINs Set
             </div>
-            <div className="mt-2 font-display text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
+            <div className="mt-2 font-display text-2xl font-semibold tracking-tight text-(--lp-ink) sm:text-3xl">
               {pinsConfigured} / {members.length}
             </div>
           </div>
           <div className="mt-3 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold bg-[#fbefd6] text-[#b7791f]">
+            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold bg-warn/15 text-warn">
               <KeyRound className="size-3" aria-hidden="true" />
               Kiosk lock active
             </span>
@@ -352,17 +354,17 @@ export function StaffMembersView({
         </div>
 
         {/* 4. Pending Invites */}
-        <div className="flex flex-col justify-between rounded-[12px] border-[1.5px] border-border bg-white dark:bg-card p-5 shadow-xs sm:p-6 transition-all duration-150 hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)]">
+        <div className="flex flex-col justify-between rounded-[1rem] border-0 bg-card p-5 sm:p-6 transition-all duration-150 hover:border-foreground/30 active:shadow-none dark:hover:border-foreground">
           <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-(--lp-muted)">
               Pending Invites
             </div>
-            <div className="mt-2 font-display text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
+            <div className="mt-2 font-display text-2xl font-semibold tracking-tight text-(--lp-ink) sm:text-3xl">
               {pendingInvites} pending
             </div>
           </div>
           <div className="mt-3 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold bg-stone/10 text-stone dark:bg-muted dark:text-muted-foreground">
+            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold bg-(--lp-raise) text-(--lp-muted) dark:text-(--lp-muted)">
               <ShieldAlert className="size-3" aria-hidden="true" />
               Awaiting SMS code
             </span>
@@ -386,11 +388,11 @@ export function StaffMembersView({
 
         {/* Filters and Action Buttons beside Search */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="seg max-w-full overflow-x-auto no-scrollbar">
+          <div className={cn(TAB_STRIP, "max-w-full overflow-x-auto no-scrollbar")}>
             <button
               type="button"
               onClick={() => setBranchFilter("all")}
-              className={cn(branchFilter === "all" && "on")}
+              className={cn(TAB_BUTTON, branchFilter === "all" ? TAB_ON : TAB_OFF)}
             >
               All branches
             </button>
@@ -399,7 +401,7 @@ export function StaffMembersView({
                 key={b}
                 type="button"
                 onClick={() => setBranchFilter(b)}
-                className={cn(branchFilter === b && "on")}
+                className={cn(TAB_BUTTON, branchFilter === b ? TAB_ON : TAB_OFF)}
               >
                 {b}
               </button>
@@ -449,17 +451,17 @@ export function StaffMembersView({
       <Dialog open={inviteModalOpen} onOpenChange={setInviteModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-heading text-lg font-bold text-charcoal dark:text-foreground">
+            <DialogTitle className="font-heading text-lg font-semibold text-(--lp-ink)">
               Invite Staff Member
             </DialogTitle>
-            <DialogDescription className="text-xs text-stone dark:text-muted-foreground">
+            <DialogDescription className="text-xs text-(--lp-muted)">
               Sends an instant invitation with cashier till access.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleSendInvite} className="mt-2 flex flex-col gap-4">
             <div>
-              <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
                 Full Name
               </label>
               <Input
@@ -472,7 +474,7 @@ export function StaffMembersView({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
                 Phone Number (Ghana Mobile)
               </label>
               <Input
@@ -487,7 +489,7 @@ export function StaffMembersView({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+                <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
                   Store Role
                 </label>
                 <Select
@@ -506,7 +508,7 @@ export function StaffMembersView({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+                <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
                   Assigned Branch
                 </label>
                 <Select
@@ -529,7 +531,7 @@ export function StaffMembersView({
               </div>
             </div>
 
-            <div className="mt-2 pt-4 border-t border-stone/15 dark:border-border flex items-center justify-end gap-2">
+            <div className="mt-2 pt-4 border-t border-stone/15 flex items-center justify-end gap-2">
               <Button
                 type="button"
                 size="sm"

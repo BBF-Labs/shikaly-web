@@ -80,7 +80,7 @@ export function PlanCard({
   const defaultCta = isCurrentPlan
     ? "Active Plan"
     : onSelectPlan
-      ? `Switch to ${plan.name}`
+      ? `Switch to ${plan.name.replace(/\s*\(.*\)/, "")}`
       : plan.code === "enterprise"
         ? "Talk to sales"
         : plan.code === "flex"
@@ -109,12 +109,7 @@ export function PlanCard({
         <Button
           disabled
           variant="outline"
-          className={cn(
-            "w-full mb-6 opacity-75 cursor-default",
-            isPopular
-              ? "border-white/30 bg-white/10 text-white hover:bg-white/10"
-              : "border-forest/40 text-forest dark:border-mint/40 dark:text-mint",
-          )}
+          className="mb-6 h-12 w-full cursor-default bg-(--lp-ink)/10 text-base text-(--lp-ink) opacity-100 disabled:opacity-100"
         >
           {resolvedCtaText}
         </Button>
@@ -127,9 +122,9 @@ export function PlanCard({
           type="button"
           onClick={() => onSelectPlan(plan)}
           disabled={disabled}
-          variant={isPopular ? "accent" : "outline"}
-          arrow={isPopular}
-          className="w-full mb-6"
+          variant="dark"
+          arrow
+          className="mb-6 h-12 w-full whitespace-normal text-base"
         >
           {resolvedCtaText}
         </Button>
@@ -139,9 +134,9 @@ export function PlanCard({
     return (
       <ButtonLink
         href={ctaHref ?? (plan.code === "enterprise" ? "#contact" : "/signup")}
-        variant={isPopular ? "accent" : "outline"}
-        arrow={isPopular}
-        className="w-full mb-6"
+        variant="dark"
+        arrow
+        className="mb-6 h-12 w-full whitespace-normal text-base"
       >
         {resolvedCtaText}
       </ButtonLink>
@@ -155,14 +150,14 @@ export function PlanCard({
       className="flex w-full"
     >
       <Card
-        variant={isPopular ? "forest" : "default"}
+        variant="default"
         className={cn(
-          "p-6 sm:p-7 flex flex-col justify-between w-full rounded-[24px] transition-all",
+          "p-6 sm:p-7 flex flex-col justify-between w-full rounded-[1.25rem] transition-all",
           isPopular
-            ? "bg-[#092E1E] text-white shadow-[6px_6px_0_#f15a24]"
+            ? "bg-(--lp-ember,#092E1E) text-(--lp-ember-ink,#fff)"
             : isCurrentPlan
-              ? "border-[2px] border-forest dark:border-mint shadow-md"
-              : "border-[1.5px] border-border hover:border-charcoal/40 shadow-sm hover:shadow-md",
+              ? "bg-(--lp-mint,var(--card)) text-(--lp-mint-ink,var(--ink))"
+              : "bg-(--lp-surface,var(--card)) text-(--lp-ink,var(--ink))",
           className,
         )}
       >
@@ -172,7 +167,7 @@ export function PlanCard({
             <div
               className={cn(
                 "flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider",
-                isPopular ? "text-[#f15a24]" : "text-forest dark:text-mint",
+                isPopular ? "text-(--lp-ink)" : "text-(--lp-ink)",
               )}
             >
               <Icon className="size-4" />
@@ -186,7 +181,7 @@ export function PlanCard({
             ) : isPopular ? (
               <Badge
                 variant="secondary"
-                className="bg-[#f15a24] text-white border-transparent"
+                className="bg-(--lp-ink) text-(--lp-bg) border-transparent"
               >
                 Most Popular
               </Badge>
@@ -207,7 +202,7 @@ export function PlanCard({
                 <span
                   className={cn(
                     "text-xs sm:text-sm line-through font-semibold",
-                    isPopular ? "text-white/60" : "text-muted-foreground",
+                    isPopular ? "text-(--lp-ember-ink)/60" : "text-muted-foreground",
                   )}
                 >
                   {pricing.originalDisplay}
@@ -217,8 +212,8 @@ export function PlanCard({
                   className={cn(
                     "text-[10px] font-bold px-1.5 py-0.5",
                     isPopular
-                      ? "bg-[#EA580C] text-white border-transparent"
-                      : "bg-[#0F5132]/10 text-[#0F5132] border-[#0F5132]/20 dark:bg-mint/15 dark:text-mint",
+                      ? "bg-(--lp-ink) text-(--lp-bg) border-transparent"
+                      : "bg-(--lp-raise) text-(--lp-ink) border-transparent",
                   )}
                 >
                   Save {pricing.discountPercent ?? annualDiscountPercent}%
@@ -231,8 +226,8 @@ export function PlanCard({
                 className={cn(
                   "text-3xl sm:text-4xl font-extrabold tracking-tight font-heading",
                   isPopular
-                    ? "text-white"
-                    : "text-charcoal dark:text-foreground",
+                    ? "text-(--lp-ember-ink)"
+                    : "text-(--lp-ink)",
                 )}
               >
                 {pricing.display}
@@ -242,8 +237,8 @@ export function PlanCard({
                   className={cn(
                     "text-xs ml-1 font-medium",
                     isPopular
-                      ? "text-white/60"
-                      : "text-charcoal-muted dark:text-muted-foreground",
+                      ? "text-(--lp-ember-ink)/60"
+                      : "text-(--lp-muted)",
                   )}
                 >
                   {pricing.suffix}
@@ -256,8 +251,8 @@ export function PlanCard({
                 className={cn(
                   "text-[11px] font-medium mt-1 leading-tight",
                   isPopular
-                    ? "text-white/70"
-                    : "text-charcoal-muted dark:text-muted-foreground",
+                    ? "text-(--lp-ember-ink)/70"
+                    : "text-(--lp-muted)",
                 )}
               >
                 {pricing.billingSubtext}
@@ -269,8 +264,8 @@ export function PlanCard({
             className={cn(
               "text-xs mb-6 leading-relaxed",
               isPopular
-                ? "text-white/70"
-                : "text-charcoal-muted dark:text-muted-foreground",
+                ? "text-(--lp-ember-ink)/70"
+                : "text-(--lp-muted)",
             )}
           >
             {description}
@@ -284,8 +279,8 @@ export function PlanCard({
             className={cn(
               "space-y-3 text-xs",
               isPopular
-                ? "text-white/80"
-                : "text-charcoal-muted dark:text-muted-foreground",
+                ? "text-(--lp-ember-ink)/80"
+                : "text-(--lp-muted)",
             )}
           >
             {plan.features.slice(0, 6).map((feat, idx) => (
@@ -293,14 +288,14 @@ export function PlanCard({
                 <Check
                   className={cn(
                     "size-3.5 shrink-0 mt-0.5",
-                    isPopular ? "text-[#f15a24]" : "text-forest dark:text-mint",
+                    isPopular ? "text-(--lp-ink)" : "text-(--lp-ink)",
                   )}
                 />
                 <span
                   className={cn(
                     isPopular
-                      ? "text-white/90"
-                      : "text-charcoal dark:text-foreground",
+                      ? "text-(--lp-ember-ink)/90"
+                      : "text-(--lp-ink)",
                   )}
                 >
                   {humanizePlanFeature(feat)}

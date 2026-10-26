@@ -38,14 +38,14 @@ export function VerifyWizardFrame({
       <div className="flex flex-col gap-2">
         <Link
           href={ROUTES.PAYOUTS}
-          className="pressable inline-flex w-fit items-center gap-1.5 rounded-full text-sm font-semibold text-stone outline-none hover:text-charcoal focus-visible:ring-4 focus-visible:ring-ember/30"
+          className="pressable inline-flex w-fit items-center gap-1.5 rounded-full text-sm font-semibold text-(--lp-muted) outline-none hover:text-(--lp-ink) focus-visible:ring-4 focus-visible:ring-ember/30"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Payouts
         </Link>
         <h1 className={COMPLIANCE_STYLES.PAGE_TITLE}>{single ? "Settlement account" : "Verify your business"}</h1>
         {!single && (
-          <p className="max-w-2xl text-sm leading-relaxed text-stone sm:text-base">
+          <p className="max-w-2xl text-sm leading-relaxed text-(--lp-muted) sm:text-base">
             About 10 minutes. Every step is saved as you go, so you can stop and come back any time. Your till keeps
             working the whole while.
           </p>
@@ -72,7 +72,7 @@ export function VerifyWizardFrame({
                 <span aria-hidden="true" className="size-2 rounded-full bg-mint" />
                 Cash &amp; MoMo stay live
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-forest-muted">
+              <p className="mt-1 text-xs leading-relaxed text-(--lp-muted)">
                 Nothing here stops you selling. Verification only switches on card and automated MoMo payouts.
               </p>
             </div>
@@ -85,7 +85,7 @@ export function VerifyWizardFrame({
             </NoticeBanner>
           )}
           {children}
-          <p className="flex items-center justify-center gap-2 text-xs text-stone lg:justify-start">
+          <p className="flex items-center justify-center gap-2 text-xs text-(--lp-muted) lg:justify-start">
             <ShieldCheck className="size-4 text-mint-ink" aria-hidden="true" />
             Kept private. Only you and the Shikaly team reviewing your business can see these details.
           </p>

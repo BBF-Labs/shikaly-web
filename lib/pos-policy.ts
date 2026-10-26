@@ -1,4 +1,4 @@
-import type { IPosCartState, IPosCartTotals, IPosPolicy, IPosProduct, TMembershipRole } from "@/interface";
+import type { IPosCartState, IPosCartTotals, IPosPolicy, IPosProduct } from "@/interface";
 
 import { discountBps, percentToBps } from "./pos-cart";
 
@@ -14,13 +14,6 @@ export const POS_POLICY_DEFAULTS: IPosPolicy = {
   inclusiveTaxBps: 0,
 };
 
-/** Roles that may approve overrides (and so never need a second person's PIN for their own). */
-export const APPROVER_ROLES: readonly TMembershipRole[] = ["owner", "business_administrator", "manager"];
-
-export function canApprove(role: TMembershipRole | null | undefined): boolean {
-  return !!role && APPROVER_ROLES.includes(role);
-}
-
 /**
  * Whether the cart's discount needs a manager's PIN: it's above the cashier's cap and above what a
  * manager already approved for this sale. Approvers' own discounts never need one.
@@ -29,9 +22,9 @@ export function needsDiscountApproval(
   state: IPosCartState,
   totals: Pick<IPosCartTotals, "discountMinor" | "grossMinor">,
   policy: Pick<IPosPolicy, "cashierDiscountCapPercent">,
-  role: TMembershipRole | null | undefined,
+  isApprover: boolean,
 ): boolean {
-  if (canApprove(role) || totals.discountMinor <= 0) return false;
+  if (isApprover || totals.discountMinor <= 0) return false;
   const bps = discountBps(totals);
   const allowedBps = Math.max(percentToBps(policy.cashierDiscountCapPercent), state.discountApproval?.approvedBps ?? 0);
   return bps > allowedBps;
@@ -63,17 +56,17 @@ export type TRefundDecision =
 export function checkRefund({
   online,
   amountMinor,
-  role,
+  isApprover,
   policy,
   formatAmount,
 }: {
   online: boolean;
   amountMinor: number;
-  role: TMembershipRole | null | undefined;
+  isApprover: boolean;
   policy: Pick<IPosPolicy, "offlineRefundCapMinor">;
   formatAmount: (minor: number) => string;
 }): TRefundDecision {
-  if (online) return { allowed: true, needsManagerPin: !canApprove(role) };
+  if (online) return { allowed: true, needsManagerPin: !isApprover };
   if (policy.offlineRefundCapMinor <= 0) {
     return {
       allowed: false,

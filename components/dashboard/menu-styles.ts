@@ -1,10 +1,7 @@
-/**
- * The account screens' light popup for the dashboard's dropdowns, replacing the shadcn surface
- * (which follows the app's dark theme).
- */
+/** The dashboard's dropdowns: a flat cream card with pill-shaped rows. */
 export const MENU_STYLES = {
   CONTENT:
-    "min-w-64 max-w-[calc(100vw-2rem)] rounded-2xl border-none bg-white p-1.5 font-body text-charcoal shadow-[0_12px_32px_rgb(29_30_27/0.12)] ring-1 ring-charcoal/5",
-  ITEM: "gap-3 rounded-xl px-3 py-2.5 text-sm text-charcoal data-[highlighted]:bg-sand",
-  LABEL: "px-3 pt-2 pb-1.5 text-xs font-semibold tracking-wide text-stone uppercase",
+    "min-w-64 max-w-[calc(100vw-2rem)] rounded-[1.25rem] border-0 bg-(--lp-bg) p-2 font-body text-(--lp-ink) shadow-[0_16px_40px_rgb(20_21_20/0.16)]",
+  ITEM: "min-h-11 gap-3 rounded-full px-4 py-2 text-[0.9375rem] text-(--lp-ink) data-[highlighted]:bg-(--lp-surface)",
+  LABEL: "px-4 pt-2 pb-1.5 text-sm text-(--lp-muted)",
 } as const;

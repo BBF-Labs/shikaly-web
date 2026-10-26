@@ -93,11 +93,11 @@ export function NotificationPreferencesPanel({ push, rows, smsUsage, onSave }: N
     {push && <PushAlertsCard {...push} />}
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
       <div>
-        <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal dark:text-foreground">
-          <Bell className="size-4 text-forest" />
+        <h2 className="flex items-center gap-2 font-display text-base font-semibold text-(--lp-ink)">
+          <Bell className="size-4 text-(--lp-ink)" />
           <span>Notifications</span>
         </h2>
-        <p className="mt-1 text-xs leading-relaxed text-stone dark:text-muted-foreground">
+        <p className="mt-1 text-xs leading-relaxed text-(--lp-muted)">
           Choose how you hear about each event. In-app alerts are always free. SMS and email are off until you turn them on, so you only pay for what you want.
         </p>
         <Button
@@ -115,16 +115,16 @@ export function NotificationPreferencesPanel({ push, rows, smsUsage, onSave }: N
 
       <div className="flex flex-col gap-4">
         {smsUsage && (
-          <Card className="flex flex-col gap-2.5 border-[1.5px] border-border p-4 shadow-[3px_3px_0_var(--ink)]">
+          <Card className="flex flex-col gap-2.5 border-0 p-4">
             <div className="flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2 text-sm font-semibold text-charcoal dark:text-foreground">
-                <MessageSquare className="size-4 text-forest" aria-hidden="true" />
+              <span className="flex items-center gap-2 text-sm font-semibold text-(--lp-ink)">
+                <MessageSquare className="size-4 text-(--lp-ink)" aria-hidden="true" />
                 SMS this month
               </span>
               <span
                 className={cn(
-                  "text-sm font-bold",
-                  smsUsage.tone === "ok" && "text-charcoal dark:text-foreground",
+                  "text-sm font-semibold",
+                  smsUsage.tone === "ok" && "text-(--lp-ink)",
                   smsUsage.tone === "warning" && "text-amber-600",
                   smsUsage.tone === "full" && "text-ember",
                 )}
@@ -136,15 +136,15 @@ export function NotificationPreferencesPanel({ push, rows, smsUsage, onSave }: N
               aria-label="SMS used this month"
               segments={[{ value: smsUsage.percent, className: USAGE_BAR_CLASS[smsUsage.tone] }]}
             />
-            <p className="text-xs text-stone dark:text-muted-foreground">
+            <p className="text-xs text-(--lp-muted)">
               {USAGE_HINT[smsUsage.tone]} {smsUsage.period}
             </p>
           </Card>
         )}
 
-        <div className="overflow-hidden rounded-[12px] border-[1.5px] border-border bg-white shadow-xs dark:border-border dark:bg-card">
+        <div className="overflow-hidden rounded-[1rem] border-0 bg-card">
           {draft.length === 0 ? (
-            <p className="px-5 py-8 text-center text-xs text-stone dark:text-muted-foreground">
+            <p className="px-5 py-8 text-center text-xs text-(--lp-muted)">
               No notification types to configure yet.
             </p>
           ) : (
@@ -152,13 +152,13 @@ export function NotificationPreferencesPanel({ push, rows, smsUsage, onSave }: N
               {draft.map((row) => (
                 <li key={row.type} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
-                    <div className="font-semibold text-charcoal dark:text-foreground">{row.label}</div>
+                    <div className="font-semibold text-(--lp-ink)">{row.label}</div>
                     {row.description && (
-                      <div className="mt-0.5 text-xs text-stone dark:text-muted-foreground">{row.description}</div>
+                      <div className="mt-0.5 text-xs text-(--lp-muted)">{row.description}</div>
                     )}
                     {row.hasMinAmount && (
                       <div className="mt-3 flex max-w-xs flex-col gap-1">
-                        <label htmlFor={`min-amount-${row.type}`} className="text-xs font-semibold text-charcoal dark:text-foreground">
+                        <label htmlFor={`min-amount-${row.type}`} className="text-xs font-semibold text-(--lp-ink)">
                           Only tell me about sales of at least {currency ?? ""}
                         </label>
                         <Input

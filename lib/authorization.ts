@@ -67,16 +67,17 @@ export function canAccessBackOffice(
   authorities: IAuthority[] | undefined,
 ): boolean {
   if (!authorities || authorities.length === 0) return false;
-  return (
-    canAny(authorities, [
-      PERMISSIONS.ALL,
-      PERMISSIONS.DASHBOARD_VIEW,
-      PERMISSIONS.SETTINGS_VIEW,
-      PERMISSIONS.DEVICES_MANAGE,
-      PERMISSIONS.STAFF_VIEW,
-      PERMISSIONS.REPORTS_EXPORT,
-    ]) || isBusinessAdmin(authorities)
-  );
+  return canAny(authorities, [
+    PERMISSIONS.ALL,
+    PERMISSIONS.DASHBOARD_VIEW,
+    PERMISSIONS.SETTINGS_VIEW,
+    PERMISSIONS.DEVICES_MANAGE,
+    PERMISSIONS.STAFF_VIEW,
+    PERMISSIONS.REPORTS_EXPORT,
+    "inventory.view",
+    "ledger.view",
+    "approvals.view",
+  ]);
 }
 
 // Evaluates whether the caller holds permissions required to pair, register, or manage POS terminals and devices.
@@ -85,7 +86,7 @@ export function canPairTerminal(
   authorities: IAuthority[] | undefined,
 ): boolean {
   if (!authorities || authorities.length === 0) return false;
-  return can(authorities, PERMISSIONS.DEVICES_MANAGE) || isBusinessAdmin(authorities);
+  return can(authorities, PERMISSIONS.DEVICES_MANAGE);
 }
 
 /**
@@ -266,22 +267,4 @@ export function isPlatformOrSystemAdmin(
   });
 }
 
-/**
- * Evaluates whether the caller holds an administrative or ownership role within a business tenant.
- * Business admins must always route to the business portal and merchant dashboard, never the platform console.
- */
-export function isBusinessAdmin(authorities?: IAuthority[] | null): boolean {
-  if (!authorities || authorities.length === 0) return false;
-
-  return authorities.some((authority) => {
-    if (!authority.scope?.business_id) return false;
-    const roleLower = (authority.role ?? "").toLowerCase();
-    return (
-      roleLower === "owner" ||
-      roleLower.includes("admin") ||
-      roleLower.includes("business administrator") ||
-      roleLower.includes("manager")
-    );
-  });
-}
 

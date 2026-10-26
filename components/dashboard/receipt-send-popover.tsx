@@ -67,7 +67,7 @@ export function ReceiptSendPopover({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         className={cn(
-          "inline-flex h-8 items-center gap-1.5 rounded-[10px] border-[1.5px] border-border bg-white px-3 text-xs font-semibold text-ink transition-colors hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
+          "inline-flex h-8 items-center gap-1.5 rounded-[1rem] border-0 bg-card px-3 text-xs font-semibold text-ink transition-colors hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
           className,
         )}
       >
@@ -76,12 +76,12 @@ export function ReceiptSendPopover({
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="w-72 rounded-[14px] border-[1.5px] border-ink p-3 shadow-[3px_3px_0_var(--ink)]"
+        className="w-72 rounded-[1rem] border-0 p-3"
       >
         <div
           role="radiogroup"
           aria-label="Send receipt by"
-          className="mb-3 flex gap-1 rounded-[10px] bg-subtle p-1"
+          className="mb-3 flex gap-1 rounded-[1rem] bg-subtle p-1"
         >
           {channels.map((item) => {
             const Icon = CHANNEL_META[item].icon;
@@ -108,7 +108,7 @@ export function ReceiptSendPopover({
             );
           })}
         </div>
-        <label htmlFor={id} className="mb-1.5 block text-xs font-bold text-ink">
+        <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-ink">
           {active === "email" ? "Customer's email" : "Customer's phone"}
         </label>
         <Input

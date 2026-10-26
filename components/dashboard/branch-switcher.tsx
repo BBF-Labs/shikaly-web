@@ -32,7 +32,7 @@ export function BranchSwitcher({ branches, activeBranchId, onSelect, allowAll, c
       <DropdownMenuTrigger
         aria-label={`Branch: ${label}. Change branch`}
         className={cn(
-          "pressable inline-flex h-10 max-w-full min-w-0 items-center gap-2 rounded-full bg-white px-3.5 font-body text-sm font-semibold text-charcoal shadow-[0_1px_2px_rgb(29_30_27/0.04)] ring-1 ring-charcoal/10 hover:bg-sand focus-visible:ring-4 focus-visible:ring-ember/30 data-[popup-open]:bg-sand",
+          "pressable inline-flex h-10 max-w-full min-w-0 items-center gap-2 rounded-full bg-card px-3.5 font-body text-sm font-semibold text-(--lp-ink)   hover:bg-(--lp-surface) focus-visible:ring-4 focus-visible:ring-ember/30 data-[popup-open]:bg-(--lp-surface)",
           className,
         )}
       >
@@ -42,7 +42,7 @@ export function BranchSwitcher({ branches, activeBranchId, onSelect, allowAll, c
           <MapPin className="size-4 shrink-0 text-ember" aria-hidden="true" />
         )}
         <span className="truncate">{label}</span>
-        <ChevronDown className="size-4 shrink-0 text-stone" aria-hidden="true" />
+        <ChevronDown className="size-4 shrink-0 text-(--lp-muted)" aria-hidden="true" />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className={MENU_STYLES.CONTENT}>
@@ -98,7 +98,7 @@ function BranchOption({
       <span
         className={cn(
           "flex size-8 shrink-0 items-center justify-center rounded-full [&_svg]:size-4",
-          selected ? "bg-mint text-mint-ink" : "bg-sand text-stone",
+          selected ? "bg-mint text-mint-ink" : "bg-(--lp-surface) text-(--lp-muted)",
         )}
       >
         {icon}
@@ -107,15 +107,15 @@ function BranchOption({
         <span className="flex items-center gap-2">
           <span className="truncate font-semibold">{title}</span>
           {isMain && (
-            <span className="shrink-0 rounded-full bg-ember-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-ember">
+            <span className="shrink-0 rounded-full bg-(--lp-surface) px-2 py-0.5 text-[0.6875rem] font-semibold text-ember">
               Main
             </span>
           )}
         </span>
-        {detail && <span className="truncate text-xs text-stone">{detail}</span>}
+        {detail && <span className="truncate text-xs text-(--lp-muted)">{detail}</span>}
       </span>
       <Check
-        className={cn("size-4 shrink-0 text-forest", selected ? "opacity-100" : "opacity-0")}
+        className={cn("size-4 shrink-0 text-(--lp-ink)", selected ? "opacity-100" : "opacity-0")}
         aria-hidden="true"
       />
     </DropdownMenuItem>

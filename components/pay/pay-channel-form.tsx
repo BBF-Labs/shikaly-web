@@ -61,18 +61,18 @@ export function PayChannelForm({ channels, submitting, error, payLabel, onSubmit
               aria-checked={active}
               onClick={() => setPicked(option)}
               className={cn(
-                "flex min-w-0 items-center gap-3 rounded-[12px] border-[1.5px] px-4 py-3.5 text-left transition-[transform,box-shadow,border-color] duration-150 hover:-translate-y-0.5 motion-reduce:transition-none",
+                "flex min-w-0 items-center gap-3 rounded-[1rem] border px-4 py-3.5 text-left transition-[transform,box-shadow,border-color] duration-150 .5 motion-reduce:transition-none",
                 active
-                  ? "border-ink bg-sand/60 shadow-[3px_3px_0_var(--ink)] dark:bg-muted/30"
-                  : "border-border bg-white dark:bg-card",
+                  ? "border-border bg-(--lp-surface)  "
+                  : "border-border bg-card ",
               )}
             >
-              <span className={cn("grid size-10 shrink-0 place-items-center rounded-[10px]", active ? "bg-forest text-white" : "bg-sand text-charcoal dark:bg-muted")}>
+              <span className={cn("grid size-10 shrink-0 place-items-center rounded-[1rem]", active ? "bg-(--lp-ink) text-(--lp-bg)" : "bg-(--lp-surface) text-(--lp-ink) ")}>
                 {option === "card" ? <CreditCard className="size-5" aria-hidden="true" /> : <Smartphone className="size-5" aria-hidden="true" />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-bold">{CHANNEL_COPY[option].label}</span>
-                <span className="block truncate text-xs text-stone">{CHANNEL_COPY[option].hint}</span>
+                <span className="block truncate text-sm font-semibold">{CHANNEL_COPY[option].label}</span>
+                <span className="block truncate text-xs text-(--lp-muted)">{CHANNEL_COPY[option].hint}</span>
               </span>
               {option === "card" ? <CardSchemeLogos /> : <MobileMoneyNetworkLogos />}
             </button>
@@ -85,7 +85,7 @@ export function PayChannelForm({ channels, submitting, error, payLabel, onSubmit
           <div
             role="radiogroup"
             aria-label="Mobile money network"
-            className="flex items-center gap-1 rounded-[12px] border-[1.5px] border-border bg-white p-1 dark:bg-card"
+            className="flex items-center gap-1 rounded-[1rem] border-0 bg-card p-1"
           >
             {MOMO_NETWORK_OPTIONS.map((option) => (
               <Button
@@ -113,14 +113,14 @@ export function PayChannelForm({ channels, submitting, error, payLabel, onSubmit
             onChange={(event) => setPhone(event.target.value)}
             autoComplete="tel"
             placeholder="e.g. 024 123 4567"
-            className="h-12 rounded-[12px] font-mono text-base tracking-wide"
+            className="h-12 rounded-[1rem] font-mono text-base"
           />
         </div>
       )}
 
       <RequestErrorBanner error={error ? { title: "We couldn't start the payment", messages: [error] } : null} />
 
-      <Button type="submit" variant="accent" pending={submitting} disabled={!ready} className="h-12 rounded-[12px]">
+      <Button type="submit" variant="accent" pending={submitting} disabled={!ready} className="h-12 rounded-[1rem]">
         {payLabel}
       </Button>
     </form>

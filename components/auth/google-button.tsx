@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, ButtonLink } from "@/components/ui/button";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /** Google's four-colour "G". */
@@ -32,30 +32,22 @@ export function GoogleButton({
     setReady(true);
   }, []);
 
+  const base =
+    "lp-btn flex h-14 w-full items-center justify-center gap-3 rounded-full bg-(--lp-raise) text-[18px] font-medium text-(--lp-ink) outline-none hover:bg-(--lp-surface) focus-visible:ring-2 focus-visible:ring-(--lp-ink)";
+
   if (!ready) {
     return (
-      <Button
-        type="button"
-        variant="outline"
-        size="default"
-        disabled
-        icon={<GoogleMark />}
-        className={cn("w-full h-11 sm:h-12 text-[0.9375rem] font-semibold opacity-60 cursor-not-allowed", className)}
-      >
+      <span aria-disabled="true" className={cn(base, "cursor-not-allowed opacity-60", className)}>
+        <GoogleMark />
         {label}
-      </Button>
+      </span>
     );
   }
 
   return (
-    <ButtonLink
-      href={href}
-      variant="outline"
-      size="default"
-      icon={<GoogleMark />}
-      className={cn("w-full h-11 sm:h-12 text-[0.9375rem] font-semibold", className)}
-    >
+    <Link href={href} className={cn(base, className)}>
+      <GoogleMark />
       {label}
-    </ButtonLink>
+    </Link>
   );
 }

@@ -48,7 +48,7 @@ export interface DevicePairFormProps {
   onUnpair: () => void;
 }
 
-const CARD_CLASS = "rounded-[1.75rem] bg-white border border-stone/20 p-5 shadow-[0_1px_3px_rgba(29,30,27,0.06)] sm:p-8";
+const CARD_CLASS = "rounded-[1.25rem] bg-card border-0 p-5  sm:p-8";
 
 function PairedCard({
   device,
@@ -69,20 +69,20 @@ function PairedCard({
         </span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 id="paired-title" className="font-display text-xl sm:text-2xl font-extrabold tracking-tight">
+            <h2 id="paired-title" className="font-display text-xl sm:text-2xl font-semibold tracking-tight">
               This browser is {device.name}
             </h2>
-            <span className="inline-flex items-center rounded-md bg-mint/30 px-2.5 py-0.5 text-xs font-bold text-forest">
+            <span className="inline-flex items-center rounded-md bg-mint/30 px-2.5 py-0.5 text-xs font-semibold text-(--lp-ink)">
               Active Register
             </span>
           </div>
-          <p className="mt-1 text-xs sm:text-[0.9375rem] text-stone">
-            Paired to <strong className="text-charcoal">{device.branch_name}</strong>, {device.business_name}
+          <p className="mt-1 text-xs sm:text-[0.9375rem] text-(--lp-muted)">
+            Paired to <strong className="text-(--lp-ink)">{device.branch_name}</strong>, {device.business_name}
             {device.paired_at ? ` · ${formatDateTime(device.paired_at)}` : ""}.
           </p>
         </div>
       </div>
-      <p className="mt-5 rounded-[12px] bg-sand px-4 py-3 text-xs sm:text-sm">
+      <p className="mt-5 rounded-[1rem] bg-(--lp-surface) px-4 py-3 text-xs sm:text-sm">
         Cashiers unlock it with their PIN. To ring up sales or start a shift, lock the browser or open the till.
       </p>
       <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
@@ -163,16 +163,15 @@ export function DevicePairForm({
           href={ROUTES.DEVICES}
           variant="ghost"
           size="sm"
-          className="-ml-2 w-fit text-stone hover:text-charcoal gap-1.5 mb-1"
+          className="-ml-2 w-fit text-(--lp-muted) hover:text-(--lp-ink) gap-1.5 mb-1"
           icon={<ArrowLeft className="size-4" aria-hidden="true" />}
         >
           Back to Devices &amp; Printers
         </ButtonLink>
-        <Eyebrow className="text-ember">Tills</Eyebrow>
-        <h1 className="font-display text-2xl sm:text-[2rem] lg:text-[2.5rem] leading-[1.08] font-extrabold tracking-tight">
+        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           {pairedDevice && !isRepairing ? "Registered Counter Till" : "Pair this device as a till"}
         </h1>
-        <p className="max-w-2xl text-xs sm:text-[0.9375rem] text-stone leading-relaxed">
+        <p className="max-w-2xl text-xs sm:text-[0.9375rem] text-(--lp-muted) leading-relaxed">
           Use this on the computer or tablet at the counter. Once paired, cashiers at {businessName} sign
           in with a quick PIN instead of a password.
         </p>
@@ -191,7 +190,7 @@ export function DevicePairForm({
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-6">
           <section aria-labelledby="pair-form-title" className={CARD_CLASS}>
             <div className="flex items-center justify-between">
-              <h2 id="pair-form-title" className="flex items-center gap-2 font-display text-lg sm:text-xl font-extrabold tracking-tight">
+              <h2 id="pair-form-title" className="flex items-center gap-2 font-display text-lg sm:text-xl font-semibold tracking-tight">
                 <MonitorSmartphone className="size-5 text-ember" aria-hidden="true" />
                 {isRepairing ? "Re-pair this device" : "Till details"}
               </h2>
@@ -201,7 +200,7 @@ export function DevicePairForm({
                   variant="ghost"
                   size="sm"
                   onClick={() => setIsRepairing(false)}
-                  className="text-xs text-stone hover:text-charcoal"
+                  className="text-xs text-(--lp-muted) hover:text-(--lp-ink)"
                 >
                   Cancel re-pair
                 </Button>
@@ -249,7 +248,7 @@ export function DevicePairForm({
                     onChange={(event) => setName(event.target.value)}
                     autoComplete="off"
                     placeholder="e.g. Till 1 or Front Counter"
-                    className="h-11 sm:h-12 text-sm rounded-[12px]"
+                    className="h-11 sm:h-12 text-sm rounded-[1rem]"
                   />
                 </FormField>
 
@@ -268,9 +267,9 @@ export function DevicePairForm({
                     onChange={(event) => setPin(event.target.value.replace(/\D/g, ""))}
                     autoComplete="off"
                     placeholder="e.g. 1234"
-                    className="h-11 sm:h-12 rounded-[12px] font-mono tracking-widest text-base sm:text-lg"
+                    className="h-11 sm:h-12 rounded-[1rem] font-mono text-base sm:text-lg"
                   />
-                  <p className="text-xs text-stone mt-1.5 leading-relaxed break-words">
+                  <p className="text-xs text-(--lp-muted) mt-1.5 leading-relaxed break-words">
                     {requirePin ? "You haven't set a PIN yet. Choose 4–6 digits now. You use it to sign in at a till." : "PINs are tied to individual staff profiles. Leave blank to keep your existing PIN, or enter 4–6 digits to set or update your personal PIN."}
                   </p>
                 </FormField>
@@ -281,7 +280,7 @@ export function DevicePairForm({
                   type="submit"
                   variant="accent"
                   size="lg"
-                  className="h-12 sm:h-14 w-full rounded-[14px] text-sm sm:text-base font-bold shadow-[2px_2px_0_var(--ink,rgba(0,0,0,0.2))] active:translate-y-0.5 transition-all"
+                  className="h-12 sm:h-14 w-full rounded-[1rem] text-sm sm:text-base font-semibold .5 transition-all"
                   pending={pending}
                   icon={<KeyRound aria-hidden="true" />}
                 >
@@ -291,8 +290,8 @@ export function DevicePairForm({
             )}
           </section>
 
-          <section aria-labelledby="pair-how-title" className="rounded-[1.75rem] bg-forest p-5 text-white sm:p-8 flex flex-col justify-start">
-            <h2 id="pair-how-title" className="font-display text-lg sm:text-xl font-extrabold tracking-tight">
+          <section aria-labelledby="pair-how-title" className="rounded-[1.25rem] bg-(--lp-ink) p-5 text-white sm:p-8 flex flex-col justify-start">
+            <h2 id="pair-how-title" className="font-display text-lg sm:text-xl font-semibold tracking-tight">
               How it works
             </h2>
             <StepList

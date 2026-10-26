@@ -9,7 +9,6 @@ import {
 } from "date-fns";
 import {
   Calendar as CalendarIcon,
-  RotateCcw,
   X,
 } from "lucide-react";
 import * as React from "react";
@@ -28,6 +27,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import {
+  COMPACT_DATE_PRESETS,
   DATE_PRESET_OPTIONS,
   formatDayISO,
   presetDateRange,
@@ -43,7 +43,8 @@ export interface DatePickerProps {
   mode?: "single" | "range";
   value?: string | DateRangeValue;
   onChange?: (val: string | DateRangeValue | undefined) => void;
-  presets?: boolean;
+  /** "compact" (default for ranges): four quick ranges. "extended": every range, including "All dates". */
+  presets?: boolean | "compact" | "extended";
   onPresetSelect?: (preset: string) => void;
   minDate?: string;
   maxDate?: string;
@@ -60,7 +61,7 @@ export function DatePicker({
   mode = "single",
   value,
   onChange,
-  presets = true,
+  presets,
   onPresetSelect,
   minDate,
   maxDate,
@@ -72,6 +73,8 @@ export function DatePicker({
   id,
   name,
 }: DatePickerProps) {
+  const presetMode = presets === undefined ? (mode === "range" ? "compact" : false) : presets === true ? "compact" : presets;
+  const presetOptions = presetMode === "extended" ? DATE_PRESET_OPTIONS : presetMode === "compact" ? COMPACT_DATE_PRESETS : [];
   const [open, setOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -210,14 +213,14 @@ export function DatePicker({
 
   const calendarBody = (
     <div className="flex flex-col gap-3">
-      {presets && (
-        <div className="flex flex-wrap items-center gap-1 border-b border-border pb-2.5">
-          {DATE_PRESET_OPTIONS.map((opt) => (
+      {presetOptions.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {presetOptions.map((opt) => (
             <button
               key={opt.value}
               type="button"
               onClick={() => handlePresetSelect(opt.value)}
-              className="rounded-[6px] border border-border bg-stone/5 px-2 py-0.5 text-[11px] font-semibold text-charcoal transition-all hover:bg-stone/15 active:scale-95 dark:border-border dark:bg-muted/40 dark:text-foreground"
+              className="h-9 cursor-pointer rounded-full bg-(--lp-surface,var(--bg-2)) px-3.5 text-sm font-medium text-(--lp-ink,var(--ink)) outline-none transition-[background-color,transform] duration-150 hover:bg-(--lp-raise,var(--bg-3)) active:scale-[0.97] focus-visible:ring-4 focus-visible:ring-(--lp-ink,var(--ink))/30"
             >
               {opt.label}
             </button>
@@ -263,35 +266,15 @@ export function DatePicker({
         />
       )}
 
-      <div className="flex items-center justify-between border-t border-border pt-2 text-xs">
+      {hasValue && (
         <button
           type="button"
-          onClick={() => {
-            const today = new Date();
-            setMonth(today);
-            if (mode === "single") {
-              onChange?.(formatDayISO(today));
-              setOpen(false);
-            } else {
-              const todayIso = formatDayISO(today);
-              onChange?.({ from: todayIso, to: todayIso });
-            }
-          }}
-          className="inline-flex items-center gap-1 text-xs font-bold text-accent hover:underline"
+          onClick={handleClear}
+          className="h-10 cursor-pointer self-start rounded-full px-3 text-sm font-medium text-(--lp-muted,var(--muted)) outline-none transition-colors hover:bg-(--lp-surface,var(--bg-2)) hover:text-(--lp-ink,var(--ink)) focus-visible:ring-4 focus-visible:ring-(--lp-ink,var(--ink))/30"
         >
-          <RotateCcw className="size-3" />
-          <span>Today</span>
+          Clear
         </button>
-        {hasValue && (
-          <button
-            type="button"
-            onClick={handleClear}
-            className="text-xs font-semibold text-danger hover:underline"
-          >
-            Clear selection
-          </button>
-        )}
-      </div>
+      )}
     </div>
   );
 
@@ -301,27 +284,16 @@ export function DatePicker({
       type="button"
       disabled={disabled}
       className={cn(
-        "group inline-flex items-center justify-between gap-2 border-[1.5px] border-border bg-white text-sm font-semibold text-ink transition-all outline-none",
-        "hover:border-ink hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--ink)] active:translate-y-0 active:shadow-none",
-        "focus-visible:border-ink focus-visible:shadow-[3px_3px_0_var(--ink)] disabled:pointer-events-none disabled:opacity-50",
-        size === "sm"
-          ? "h-9 rounded-[10px] px-3 text-xs"
-          : "h-11 rounded-[12px] px-3.5 text-sm",
-        variant === "secondary" && "bg-bg-2 border-bg-3",
-        "dark:bg-card dark:border-border dark:text-foreground dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)]",
-        className
+        "group inline-flex cursor-pointer items-center justify-between gap-2 rounded-full bg-(--lp-surface,var(--card)) font-medium text-(--lp-ink,var(--ink)) outline-none transition-[background-color,transform] duration-150",
+        "hover:bg-(--lp-raise,var(--bg-2)) active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-(--lp-ink,var(--ink))/30 disabled:pointer-events-none disabled:opacity-50",
+        size === "sm" ? "h-10 px-4 text-sm" : "h-11 px-4 text-[0.9375rem]",
+        variant === "secondary" && "bg-(--lp-raise,var(--bg-2))",
+        className,
       )}
     >
       <div className="flex items-center gap-2 truncate">
-        <CalendarIcon className="size-4 shrink-0 text-stone dark:text-muted-foreground" />
-        <span
-          className={cn(
-            "truncate",
-            !hasValue && "text-muted/60 font-normal"
-          )}
-        >
-          {displayLabel}
-        </span>
+        <CalendarIcon className="size-4 shrink-0" aria-hidden="true" />
+        <span className={cn("truncate", !hasValue && "text-(--lp-muted,var(--muted)) font-normal")}>{displayLabel}</span>
       </div>
       {hasValue && (
         <span
@@ -334,10 +306,10 @@ export function DatePicker({
               handleClear(e as unknown as React.MouseEvent);
             }
           }}
-          className="ml-1 rounded-full p-0.5 text-stone/70 hover:bg-stone/20 hover:text-charcoal dark:hover:bg-muted dark:hover:text-foreground"
+          className="ml-1 grid size-6 place-items-center rounded-full text-(--lp-muted,var(--muted)) hover:bg-(--lp-raise,var(--bg-3)) hover:text-(--lp-ink,var(--ink))"
           aria-label="Clear date"
         >
-          <X className="size-3.5" />
+          <X className="size-3.5" aria-hidden="true" />
         </span>
       )}
     </button>
@@ -350,9 +322,9 @@ export function DatePicker({
           {triggerContent}
         </div>
         <Sheet open={open} onOpenChange={setOpen}>
-          <SheetContent side="bottom" className="p-5 pb-8 rounded-t-[20px]">
+          <SheetContent side="bottom" className="rounded-t-[1.25rem] bg-(--lp-bg,var(--card)) p-5 pb-8 text-(--lp-ink,var(--ink))">
             <SheetHeader className="mb-2 text-left">
-              <SheetTitle className="text-base font-extrabold font-heading">
+              <SheetTitle className="text-lg font-semibold">
                 {mode === "range" ? "Select Date Range" : "Select Date"}
               </SheetTitle>
             </SheetHeader>
@@ -368,7 +340,7 @@ export function DatePicker({
       <PopoverTrigger render={triggerContent} />
       <PopoverContent
         align="start"
-        className="w-[min(92vw,22rem)] rounded-[12px] border-[1.5px] border-border bg-card p-4 shadow-[4px_4px_0_var(--ink)] dark:border-border"
+        className="w-[min(92vw,22rem)] rounded-[1.25rem] border-0 bg-(--lp-bg,var(--card)) p-4 text-(--lp-ink,var(--ink)) shadow-[0_16px_40px_rgb(20_21_20/0.16)]"
       >
         {calendarBody}
       </PopoverContent>

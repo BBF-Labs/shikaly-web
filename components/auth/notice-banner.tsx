@@ -16,7 +16,7 @@ export function NoticeBanner({ title, children, live = false, className }: Notic
     <div
       role={live ? "alert" : undefined}
       className={cn(
-        "flex items-start gap-2.5 rounded-2xl bg-alert-soft px-4 py-3 font-body text-sm font-medium text-alert-ink",
+        "flex items-start gap-3 rounded-[0.75rem] bg-(--lp-danger)/12 px-4 py-3 text-[17px] font-medium text-(--lp-danger)",
         className,
       )}
     >

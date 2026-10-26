@@ -1,8 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Store } from "lucide-react";
-import { useEffect } from "react";
+import { ArrowLeft, Check, Store } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { registerSchema, scorePassword, type RegisterValues } from "@/lib";
@@ -34,8 +34,14 @@ export interface RegisterFormProps {
   signInHref: string;
 }
 
-const FIELD_GRID = "grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:gap-3 xl:gap-3.5";
-const INPUT_CLASS = "h-11 sm:h-12 lg:h-10.5 xl:h-11.5 text-sm sm:text-base";
+const INPUT_CLASS = "h-12 text-base";
+
+const STEP_FIELDS: (keyof RegisterValues)[][] = [
+  ["name", "businessName"],
+  ["email", "phone"],
+  ["password", "passwordConfirmation"],
+];
+const STEP_TITLES = ["About you", "How to reach you", "Secure it"];
 
 /**
  * The owner's sign-up: name, business, email, phone and a confirmed password, or Google.
@@ -54,6 +60,7 @@ export function RegisterForm({
     register,
     handleSubmit,
     setError,
+    trigger,
     control,
     formState: { errors },
   } = useForm<RegisterValues>({
@@ -67,6 +74,7 @@ export function RegisterForm({
       passwordConfirmation: "",
     },
   });
+  const [step, setStep] = useState(0);
   const password = useWatch({ control, name: "password" });
   const passwordConfirmation = useWatch({ control, name: "passwordConfirmation" });
 
@@ -78,7 +86,16 @@ export function RegisterForm({
     for (const [field, message] of Object.entries(fieldErrors)) {
       if (message) setError(field as keyof RegisterValues, { type: "server", message });
     }
+    const first = Object.keys(fieldErrors).find((field) => fieldErrors[field as keyof RegisterValues]);
+    const target = STEP_FIELDS.findIndex((fields) => fields.includes(first as keyof RegisterValues));
+    if (target >= 0) setStep(target);
   }, [fieldErrors, setError]);
+
+  const next = async () => {
+    if (await trigger(STEP_FIELDS[step])) setStep((current) => current + 1);
+  };
+
+  const last = step === STEP_FIELDS.length - 1;
 
   return (
     <div className="flex flex-col">
@@ -86,140 +103,167 @@ export function RegisterForm({
         title={
           <span className="inline-flex items-center gap-2.5 sm:gap-3">
             Create your account
-            <Store aria-hidden="true" className="size-6 sm:size-7 lg:size-6 xl:size-7" />
+            <Store aria-hidden="true" className="size-6 sm:size-7" />
           </span>
         }
-        description="Free to start. Sell for cash today, add card & MoMo anytime."
+        description={`Step ${step + 1} of ${STEP_FIELDS.length} · ${STEP_TITLES[step]}`}
         descriptionClassName="w-full text-stone leading-relaxed"
       />
 
-      <GoogleButton
-        href={googleHref}
-        className="mt-4 sm:mt-6 lg:mt-3.5 xl:mt-5 h-11 text-[0.9375rem] sm:h-12 sm:text-base lg:h-10.5 xl:h-12"
-      />
-
-      <TextDivider className="my-2.5 sm:my-3.5 lg:my-2 xl:my-2.5 text-xs sm:text-sm">
-        or sign up with your email
-      </TextDivider>
+      <div className="mt-4 flex gap-1.5" aria-hidden="true">
+        {STEP_FIELDS.map((_, i) => (
+          <span
+            key={i}
+            className={cn(
+              "h-1.5 flex-1 rounded-full transition-colors duration-200",
+              i <= step ? "bg-(--lp-ink)" : "bg-(--lp-raise)",
+            )}
+          />
+        ))}
+      </div>
 
       <form
         noValidate
-        onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-col gap-3 sm:gap-4 lg:gap-2.5 xl:gap-3.5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (last) void handleSubmit(onSubmit)(event);
+          else void next();
+        }}
+        className="mt-5 flex flex-col gap-4"
       >
-        <FormField label="Full name" htmlFor="name" error={errors.name?.message}>
-          <Input
-            id="name"
-            autoComplete="name"
-            placeholder="Ama Mensah"
-            className={cn(INPUT_CLASS, "bg-white")}
-            aria-invalid={!!errors.name}
-            {...register("name")}
-          />
-        </FormField>
+        {step === 0 && (
+          <>
+            <GoogleButton href={googleHref} className="h-12 text-base" />
+            <TextDivider className="text-sm">or sign up with your email</TextDivider>
+            <FormField label="Full name" htmlFor="name" error={errors.name?.message}>
+              <Input
+                id="name"
+                autoComplete="name"
+                placeholder="Ama Mensah"
+                className={cn(INPUT_CLASS, "bg-card")}
+                aria-invalid={!!errors.name}
+                {...register("name")}
+              />
+            </FormField>
+            <FormField label="Business name" htmlFor="businessName" error={errors.businessName?.message}>
+              <Input
+                id="businessName"
+                autoComplete="organization"
+                placeholder="Your business name"
+                className={cn(INPUT_CLASS, "bg-card")}
+                aria-invalid={!!errors.businessName}
+                {...register("businessName")}
+              />
+            </FormField>
+          </>
+        )}
 
-        <FormField label="Business name" htmlFor="businessName" error={errors.businessName?.message}>
-          <Input
-            id="businessName"
-            autoComplete="organization"
-            placeholder="Your business name"
-            className={cn(INPUT_CLASS, "bg-white")}
-            aria-invalid={!!errors.businessName}
-            {...register("businessName")}
-          />
-        </FormField>
+        {step === 1 && (
+          <>
+            <FormField label="Email" htmlFor="email" error={errors.email?.message}>
+              <Input
+                id="email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                placeholder="you@yourbusiness.com"
+                className={cn(INPUT_CLASS, "bg-card")}
+                aria-invalid={!!errors.email}
+                {...register("email")}
+              />
+            </FormField>
+            <FormField label="Phone number" htmlFor="phone" error={errors.phone?.message}>
+              <PhoneInput
+                id="phone"
+                dialCode={dialCode}
+                flag={flag}
+                placeholder="24 123 4567"
+                className={INPUT_CLASS}
+                invalid={!!errors.phone}
+                {...register("phone")}
+              />
+            </FormField>
+            <p className="font-body text-sm leading-normal text-stone">
+              We&apos;ll send a 6-digit code to confirm it&apos;s really you.
+            </p>
+          </>
+        )}
 
-        <div className={FIELD_GRID}>
-          <FormField label="Email" htmlFor="email" error={errors.email?.message}>
-            <Input
-              id="email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              placeholder="you@yourbusiness.com"
-              className={cn(INPUT_CLASS, "bg-white")}
-              aria-invalid={!!errors.email}
-              {...register("email")}
-            />
-          </FormField>
-
-          <FormField label="Phone number" htmlFor="phone" error={errors.phone?.message}>
-            <PhoneInput
-              id="phone"
-              dialCode={dialCode}
-              flag={flag}
-              placeholder="24 123 4567"
-              className={INPUT_CLASS}
-              invalid={!!errors.phone}
-              {...register("phone")}
-            />
-          </FormField>
-        </div>
-
-        <div className={FIELD_GRID}>
-          <FormField label="Password" htmlFor="password" error={errors.password?.message}>
-            <PasswordInput
-              id="password"
-              autoComplete="new-password"
-              placeholder="At least 8 characters"
-              className={cn(INPUT_CLASS, "bg-white")}
-              aria-invalid={!!errors.password}
-              {...register("password")}
-            />
-          </FormField>
-
-          <FormField
-            label="Confirm password"
-            htmlFor="passwordConfirmation"
-            error={errors.passwordConfirmation?.message}
-            action={
-              hasTypedConfirmation ? (
-                passwordsMatch ? (
-                  <span className="inline-flex items-center gap-1 font-body text-xs font-semibold text-forest">
-                    <Check className="size-3.5 stroke-[2.5]" aria-hidden />
-                    Passwords match
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 font-body text-xs font-medium text-stone">
-                    Passwords don&apos;t match
-                  </span>
-                )
-              ) : null
-            }
-          >
-            <PasswordInput
-              id="passwordConfirmation"
-              autoComplete="new-password"
-              placeholder="Type it again"
-              className={cn(INPUT_CLASS, "bg-white")}
-              aria-invalid={!!errors.passwordConfirmation}
-              {...register("passwordConfirmation")}
-            />
-          </FormField>
-        </div>
-
-        <PasswordStrengthMeter strength={scorePassword(password)} className="gap-1.5 py-0.5" />
-
-        <p className="font-body text-xs leading-normal text-stone">
-          By continuing you agree to our{" "}
-          <TextLink href="/terms">Terms</TextLink> &amp;{" "} {/* // * */}
-          <TextLink href="/privacy">Privacy Policy</TextLink>. We&apos;ll send a 6-digit code to verify. {/* // * */}
-        </p>
+        {step === 2 && (
+          <>
+            <FormField label="Password" htmlFor="password" error={errors.password?.message}>
+              <PasswordInput
+                id="password"
+                autoComplete="new-password"
+                placeholder="At least 8 characters"
+                className={cn(INPUT_CLASS, "bg-card")}
+                aria-invalid={!!errors.password}
+                {...register("password")}
+              />
+            </FormField>
+            <FormField
+              label="Confirm password"
+              htmlFor="passwordConfirmation"
+              error={errors.passwordConfirmation?.message}
+              action={
+                hasTypedConfirmation ? (
+                  passwordsMatch ? (
+                    <span className="inline-flex items-center gap-1 font-body text-xs font-semibold text-forest">
+                      <Check className="size-3.5 stroke-[2.5]" aria-hidden />
+                      Passwords match
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 font-body text-xs font-medium text-stone">
+                      Passwords don&apos;t match
+                    </span>
+                  )
+                ) : null
+              }
+            >
+              <PasswordInput
+                id="passwordConfirmation"
+                autoComplete="new-password"
+                placeholder="Type it again"
+                className={cn(INPUT_CLASS, "bg-card")}
+                aria-invalid={!!errors.passwordConfirmation}
+                {...register("passwordConfirmation")}
+              />
+            </FormField>
+            <PasswordStrengthMeter strength={scorePassword(password)} className="gap-1.5 py-0.5" />
+            <p className="font-body text-xs leading-normal text-stone">
+              By continuing you agree to our <TextLink href="/terms">Terms</TextLink> &amp;{" "}
+              <TextLink href="/privacy">Privacy Policy</TextLink>.
+            </p>
+          </>
+        )}
 
         <RequestErrorBanner error={error} />
 
-        <Button
-          type="submit"
-          variant="accent"
-          arrow
-          pending={pending}
-          className="h-11 text-[0.9375rem] sm:h-12 sm:text-base lg:h-10.5 xl:h-12 w-full"
-        >
-          Create account
-        </Button>
+        <div className="flex gap-3">
+          {step > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setStep((current) => current - 1)}
+              className="h-12 px-5 text-base"
+              aria-label="Back"
+            >
+              <ArrowLeft className="size-4" aria-hidden />
+            </Button>
+          )}
+          <Button
+            type="submit"
+            variant="accent"
+            arrow
+            pending={last ? pending : false}
+            className="h-12 flex-1 text-base"
+          >
+            {last ? "Create account" : "Continue"}
+          </Button>
+        </div>
       </form>
 
-      <PromptLine className="mt-3.5 sm:mt-5 lg:mt-3 xl:mt-4 text-xs sm:text-sm">
+      <PromptLine className="mt-5 text-sm">
         Already have a Shikaly account? <TextLink href={signInHref}>Sign in</TextLink>
       </PromptLine>
     </div>

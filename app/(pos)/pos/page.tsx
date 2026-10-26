@@ -1,5 +1,6 @@
 "use client";
 
+import { useAccess } from "@/hooks/use-access";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Suspense,
@@ -153,7 +154,6 @@ import {
   toHoldRequest,
   toLinePayloads,
   type TPosCartAction,
-  canApprove,
   checkRefund,
   needsDiscountApproval,
   needsExpiredOverride,
@@ -167,8 +167,7 @@ import {
   parsePrinterSimulation,
   printReceipt,
   type TPrinterStatus,
-  sumTaxBps,
-} from "@/lib";
+  sumTaxBps, canManagePayouts, canDecideApprovals } from "@/lib";
 import {
   ALL_FILTER_VALUE,
   formatDateTime,
@@ -264,6 +263,7 @@ function PosSellScreen() {
     () => sumTaxBps(taxCodes.data ?? []),
     [taxCodes.data],
   );
+  const access = useAccess();
   const role = membership?.role ?? null;
   const authorities = profile.data?.authorities;
   const canPair = canPairTerminal(authorities);
@@ -372,7 +372,7 @@ function PosSellScreen() {
     makeLineId: newLineId,
     userId: profile.data?.id,
   });
-  const canApproveCarts = can(profile.data?.authorities, "pos.carts.approve");
+  const canApproveCarts = can(profile.data?.authorities, "pos.carts.approve") || canDecideApprovals(profile.data?.authorities);
   const categories = useMemo(() => catalogueCategories(products), [products]);
   const results = useMemo(() => {
     const activeCategory = category === ALL_FILTER_VALUE ? null : category;
@@ -642,7 +642,7 @@ function PosSellScreen() {
   const discountWouldNeedApproval = (discount: TPosDiscount) => {
     if (!discountTarget) return false;
     const next = cartReducer(cart, discountActionFor(discountTarget, discount));
-    return needsDiscountApproval(next, computeCartTotals(next), policy, role);
+    return needsDiscountApproval(next, computeCartTotals(next), policy, canApproveCarts);
   };
 
   const handleApplyDiscount = (discount: TPosDiscount | null) => {
@@ -651,7 +651,7 @@ function PosSellScreen() {
     const next = cartReducer(cart, action);
     const nextTotals = computeCartTotals(next);
     setDiscountTarget(null);
-    if (discount && needsDiscountApproval(next, nextTotals, policy, role)) {
+    if (discount && needsDiscountApproval(next, nextTotals, policy, canApproveCarts)) {
       openApproval({
         kind: "discount",
         action,
@@ -753,7 +753,7 @@ function PosSellScreen() {
   const openTender = () => {
     if (cart.lines.length === 0) return;
     setMobileCartOpen(false);
-    if (needsDiscountApproval(cart, totals, policy, role)) {
+    if (needsDiscountApproval(cart, totals, policy, canApproveCarts)) {
       openApproval({
         kind: "discount",
         action: null,
@@ -1284,7 +1284,7 @@ function PosSellScreen() {
     checkRefund({
       online,
       amountMinor,
-      role,
+      isApprover: canApproveCarts,
       policy,
       formatAmount: formatPrice,
     });
@@ -1821,7 +1821,7 @@ function PosSellScreen() {
           key={`${discountTarget?.kind}-${discountTarget?.kind === "line" ? discountTarget.lineId : "cart"}`}
           target={discountTargetInfo}
           capPercent={
-            canApprove(role) ? null : policy.cashierDiscountCapPercent
+            canApproveCarts ? null : policy.cashierDiscountCapPercent
           }
           exceedsCap={discountWouldNeedApproval}
           onCancel={() => setDiscountTarget(null)}
@@ -1872,7 +1872,7 @@ function PosSellScreen() {
           providerBlock={tenderOptions.blockedBy}
           readinessHint={
             isIntegratedNotReady(tenderErrorCode ?? undefined)
-              ? { canManagePayouts: !!role && PAYOUTS.ROLES.includes(role) }
+              ? { canManagePayouts: canManagePayouts(access.authorities) }
               : null
           }
           onCancel={() => {

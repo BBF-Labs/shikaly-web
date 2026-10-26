@@ -88,7 +88,6 @@ export default function LedgerPage() {
 
   return (
     <LedgerView
-      role={role}
       authorities={profile.data?.authorities}
       accounts={accountsQuery.data ?? []}
       trialBalance={trialBalanceQuery.data}

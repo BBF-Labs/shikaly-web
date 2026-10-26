@@ -1,35 +1,28 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Building2, LoaderCircle, LogOut, Plus, RotateCw, Store } from "lucide-react";
+import { ArrowUpRight, Building2, LoaderCircle, LogOut, Plus, RotateCw, Store } from "lucide-react";
 import Link from "next/link";
 
-import { BrandLockup } from "@/components/layout";
 import type { IBusinessMembership } from "@/interface";
-import { FADE_UP, STAGGER_CONTAINER } from "@/lib";
 import { cn, humanize, initialsFromName } from "@/lib/utils";
 
-import { Button } from "@/components/ui/button";
+import { AuthCard, AuthCenteredLayout } from "./auth-centered-layout";
 import { AuthHeading } from "./auth-heading";
-import { Eyebrow } from "./eyebrow";
-import { IconBadge } from "./icon-badge";
 import { NoticeBanner } from "./notice-banner";
+import { PillButton } from "./pill-button";
 
 const SKELETON_COUNT = 3;
+const EASE = [0.23, 1, 0.32, 1] as const;
 
-/** Monogram tile colours, picked per business so the grid reads at a glance. */
 const MONOGRAM_TONES = [
-  "bg-forest text-white",
-  "bg-ember text-white",
-  "bg-mint text-mint-ink",
-  "bg-ember-soft text-ember",
-  "bg-forest-muted text-forest",
+  "bg-(--lp-ember) text-(--lp-ember-ink)",
+  "bg-(--lp-green) text-(--lp-green-ink)",
+  "bg-(--lp-mint) text-(--lp-mint-ink)",
 ] as const;
 
-const CARD_SURFACE =
-  "rounded-[1.75rem] bg-white shadow-[0_1px_2px_rgb(29_30_27/0.04)]";
+const PILL = "rounded-full bg-(--lp-raise) px-3 py-1 text-[16px] text-(--lp-ink)";
 
-/** The same category always gets the same tone; a business without one falls back to its position. */
 function monogramTone(category: string | null, index: number) {
   if (!category) return MONOGRAM_TONES[index % MONOGRAM_TONES.length];
   let hash = 0;
@@ -46,25 +39,19 @@ function branchLabel(count: number) {
 }
 
 export interface BusinessPortalProps {
-  /** The signed-in person's name; the greeting uses the first word. */
   personName?: string | null;
   businesses: IBusinessMembership[];
-  /** The business chosen last time, marked "Last used". */
   activeBusinessId?: string | null;
   onSelect: (business: IBusinessMembership) => void;
-  /** The business being opened, which shows a spinner and locks the grid. */
   pendingBusinessId?: string | null;
-  /** Where "Add new business" goes; when absent, `onAddBusiness` handles the click. */
   addBusinessHref?: string;
   onAddBusiness?: () => void;
   onSignOut: () => void;
   loading?: boolean;
-  /** Why the businesses couldn't be loaded. */
   error?: string | null;
   onRetry?: () => void;
 }
 
-/** The multi-business portal: one card per business the person belongs to, plus "Add new business". */
 export function BusinessPortal({
   personName,
   businesses,
@@ -82,59 +69,51 @@ export function BusinessPortal({
   const name = firstName(personName);
   const locked = !!pendingBusinessId;
 
-  const motionProps = reduceMotion
-    ? {}
-    : { initial: "hidden" as const, animate: "visible" as const, variants: STAGGER_CONTAINER };
-  const itemVariants = reduceMotion ? undefined : FADE_UP;
+  const itemMotion = (index: number) =>
+    reduceMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 8 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.24, ease: EASE, delay: index * 0.04 },
+        };
 
   let body: React.ReactNode;
   if (loading) {
     body = (
-      <div
-        role="status"
-        aria-label="Loading your businesses"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-      >
+      <div role="status" aria-label="Loading your businesses" className="flex flex-col gap-3">
         {Array.from({ length: SKELETON_COUNT }, (_, index) => (
-          <div key={index} className={cn(CARD_SURFACE, "flex flex-col gap-5 p-5 sm:p-6")}>
-            <div className="flex items-center gap-3">
-              <span className="size-12 animate-pulse rounded-2xl bg-sand motion-reduce:animate-none" />
-              <span className="h-5 w-16 animate-pulse rounded-full bg-sand motion-reduce:animate-none" />
+          <div
+            key={index}
+            className="flex items-center gap-4 rounded-[1.25rem] bg-(--lp-surface) p-5"
+          >
+            <span className="size-14 animate-pulse rounded-full bg-(--lp-raise) motion-reduce:animate-none" />
+            <div className="flex flex-1 flex-col gap-2">
+              <span className="h-5 w-3/5 animate-pulse rounded-full bg-(--lp-raise) motion-reduce:animate-none" />
+              <span className="h-4 w-2/5 animate-pulse rounded-full bg-(--lp-raise) motion-reduce:animate-none" />
             </div>
-            <span className="h-5 w-3/4 animate-pulse rounded-full bg-sand motion-reduce:animate-none" />
-            <span className="h-4 w-1/2 animate-pulse rounded-full bg-sand motion-reduce:animate-none" />
           </div>
         ))}
       </div>
     );
   } else if (error) {
     body = (
-      <div className={cn(CARD_SURFACE, "flex flex-col items-center gap-5 px-5 py-9 text-center sm:px-11")}>
+      <AuthCard className="flex flex-col items-center gap-5 text-center">
         <NoticeBanner live title="We couldn't load your businesses" className="w-full text-left">
           {error}
         </NoticeBanner>
         {onRetry && (
-          <Button
-            variant="outline"
-            size="default"
-            className="sm:w-auto"
-            icon={<RotateCw aria-hidden="true" />}
-            onClick={onRetry}
-          >
+          <PillButton variant="outline" size="md" className="sm:w-auto" icon={<RotateCw />} onClick={onRetry}>
             Try again
-          </Button>
+          </PillButton>
         )}
-      </div>
+      </AuthCard>
     );
   } else {
     body = (
-      <motion.ul
-        {...motionProps}
-        aria-label="Your businesses"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-      >
+      <ul aria-label="Your businesses" className="flex flex-col gap-3">
         {businesses.map((business, index) => (
-          <motion.li key={business.id} variants={itemVariants} className="flex h-full">
+          <motion.li key={business.id} {...itemMotion(index)}>
             <BusinessCard
               business={business}
               tone={monogramTone(business.category, index)}
@@ -146,78 +125,58 @@ export function BusinessPortal({
           </motion.li>
         ))}
         {(addBusinessHref || onAddBusiness) && (
-          <motion.li variants={itemVariants} className="flex h-full">
+          <motion.li {...itemMotion(businesses.length)}>
             <AddBusinessCard href={addBusinessHref} onClick={onAddBusiness} disabled={locked} />
           </motion.li>
         )}
-      </motion.ul>
+      </ul>
     );
   }
 
   const empty = !loading && !error && businesses.length === 0;
 
   return (
-    <div className="relative isolate min-h-dvh overflow-hidden bg-cream font-body">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 -right-36 -z-10 size-80 rounded-full bg-ember-soft sm:-top-52 sm:-right-40 sm:size-140"
+    <AuthCenteredLayout>
+      <AuthHeading
+        align="center"
+        title="Choose a business"
+        description={
+          empty
+            ? "You're not part of a business yet. Add one to get started."
+            : `${name ? `Welcome back, ${name}. ` : ""}Pick the business you want to work in. You can switch any time.`
+        }
+        descriptionClassName="max-w-md"
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-36 -left-36 -z-10 size-72 rounded-full bg-mint sm:-bottom-36 sm:-left-40 sm:size-104"
-      />
 
-      <header className="px-5 pt-6 sm:px-10 sm:pt-8 lg:px-20">
-        <BrandLockup size="md" />
-      </header>
-
-      <main className="flex flex-col items-center px-4 pt-8 pb-16 sm:px-8 sm:pt-12">
-        <div className="flex w-full max-w-5xl flex-col gap-8">
-          <div className="flex flex-col gap-3">
-            <Eyebrow className="text-ember">
-              {name ? `Welcome back, ${name}` : "Welcome back"}
-            </Eyebrow>
-            <AuthHeading
-              title="Choose a business"
-              description={
-                empty
-                  ? "You're not part of a business yet. Add one to get started."
-                  : "Pick the business you want to work in. You can switch any time."
-              }
-            />
-          </div>
-
-          {empty && (
-            <div className={cn(CARD_SURFACE, "flex flex-col items-center gap-4 px-5 py-9 text-center sm:px-11")}>
-              <IconBadge>
-                <Building2 />
-              </IconBadge>
-              <p className="font-display text-xl font-extrabold tracking-tight text-charcoal">
-                No businesses yet
-              </p>
-              <p className="max-w-sm text-sm text-stone sm:text-base">
-                When someone adds you to their business, or you create your own, it shows up here.
-              </p>
-            </div>
-          )}
-
-          {body}
-
-          <p className="text-center text-[0.9375rem] text-stone">
-            Not you?{" "}
-            <Button
-              type="button"
-              variant="link"
-              onClick={onSignOut}
-              className="h-auto p-0 inline-flex items-center gap-1 font-semibold text-ember hover:text-ember underline text-[0.9375rem]"
-            >
-              Sign out
-              <LogOut className="size-3.5" aria-hidden="true" />
-            </Button>
+      {empty && (
+        <AuthCard className="flex flex-col items-center gap-3 text-center">
+          <span
+            aria-hidden="true"
+            className="flex size-14 items-center justify-center rounded-full bg-(--lp-mint) text-(--lp-mint-ink)"
+          >
+            <Building2 className="size-6" />
+          </span>
+          <p className="text-[20px] font-semibold tracking-tight">No businesses yet</p>
+          <p className="max-w-sm text-[17px] text-(--lp-muted)">
+            When someone adds you to their business, or you create your own, it shows up here.
           </p>
-        </div>
-      </main>
-    </div>
+        </AuthCard>
+      )}
+
+      {body}
+
+      <p className="text-center text-[17px] text-(--lp-muted)">
+        Not you?{" "}
+        <button
+          type="button"
+          onClick={onSignOut}
+          className="inline-flex items-center gap-1.5 rounded-sm font-semibold text-(--lp-ink) underline decoration-2 underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-(--lp-ink)"
+        >
+          Sign out
+          <LogOut className="size-4" aria-hidden="true" />
+        </button>
+      </p>
+    </AuthCenteredLayout>
   );
 }
 
@@ -236,74 +195,60 @@ function BusinessCard({
   disabled: boolean;
   onSelect: (business: IBusinessMembership) => void;
 }) {
-  const details = [humanize(business.role), branchLabel(business.branch_count)];
-  if (business.category) details.push(humanize(business.category));
-
   return (
-    <Button
+    <button
       type="button"
-      variant="outline"
       onClick={() => onSelect(business)}
       disabled={disabled}
       aria-busy={pending || undefined}
       className={cn(
-        "pressable group flex h-full min-h-56 w-full flex-col items-stretch justify-start gap-5 p-5 text-left outline-none sm:p-6 rounded-[1.75rem] border-stone-200/80 bg-white shadow-none font-normal",
-        "hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none",
-        "focus-visible:ring-4 focus-visible:ring-ember/30",
-        "disabled:cursor-not-allowed",
+        "group flex w-full items-center gap-4 rounded-[1.25rem] bg-(--lp-surface) p-5 text-left outline-none",
+        "transition-transform duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
+        "focus-visible:ring-2 focus-visible:ring-(--lp-ink) disabled:cursor-not-allowed",
         disabled && !pending && "opacity-60",
-        lastUsed && "ring-2 ring-ember/40",
       )}
     >
-      <div className="flex w-full items-start justify-between gap-3">
-        <span
-          aria-hidden="true"
-          className={cn(
-            "flex size-12 shrink-0 items-center justify-center rounded-2xl font-display text-lg font-extrabold tracking-tight",
-            tone,
-          )}
-        >
-          {initialsFromName(business.name) || <Store className="size-5" />}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "flex size-14 shrink-0 items-center justify-center rounded-full text-[20px] font-semibold tracking-tight",
+          tone,
+        )}
+      >
+        {initialsFromName(business.name) || <Store className="size-6" />}
+      </span>
+
+      <span className="flex min-w-0 flex-1 flex-col gap-2">
+        <span className="truncate text-[20px] font-semibold tracking-tight text-(--lp-ink)">
+          {business.name}
         </span>
-        <div className="flex flex-wrap justify-end gap-1.5">
+        <span className="flex flex-wrap gap-1.5">
+          <span className={PILL}>{humanize(business.role)}</span>
+          <span className={PILL}>{branchLabel(business.branch_count)}</span>
           {lastUsed && (
-            <span className="rounded-full bg-mint px-2.5 py-1 text-xs font-semibold text-mint-ink">
+            <span className="rounded-full bg-(--lp-mint) px-3 py-1 text-[16px] font-medium text-(--lp-mint-ink)">
               Last used
             </span>
           )}
           {!business.setup_complete && (
-            <span className="rounded-full bg-ember-soft px-2.5 py-1 text-xs font-semibold text-ember">
+            <span className="rounded-full bg-(--lp-ember) px-3 py-1 text-[16px] font-medium text-(--lp-ember-ink)">
               Finish setup
             </span>
           )}
-        </div>
-      </div>
-
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <span className="truncate font-display text-xl font-extrabold tracking-tight text-charcoal">
-          {business.name}
         </span>
-        {business.business_code && (
-          <span className="w-fit rounded-md bg-sand px-2.5 py-0.5 font-sans text-xs font-bold tracking-wider text-stone">
-            {business.business_code}
-          </span>
+      </span>
+
+      <span
+        aria-hidden="true"
+        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-(--lp-raise) text-(--lp-ink)"
+      >
+        {pending ? (
+          <LoaderCircle className="size-5 animate-spin" />
+        ) : (
+          <ArrowUpRight className="size-5 transition-transform duration-200 ease-out motion-reduce:transition-none [@media(hover:hover)]:group-hover:rotate-45" />
         )}
-      </div>
-
-      <div className="mt-auto flex w-full items-end justify-between gap-3">
-        <span className="text-sm text-stone">{details.join(" · ")}</span>
-        <span
-          aria-hidden="true"
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sand text-charcoal transition-colors group-hover:bg-ember group-hover:text-white"
-        >
-          {pending ? (
-            <LoaderCircle className="size-4 animate-spin" />
-          ) : (
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
-          )}
-        </span>
-      </div>
-    </Button>
+      </span>
+    </button>
   );
 }
 
@@ -317,22 +262,22 @@ function AddBusinessCard({
   disabled: boolean;
 }) {
   const className = cn(
-    "pressable group flex h-full min-h-56 w-full flex-col items-center justify-center gap-3 rounded-[1.75rem] border-2 border-dashed border-ember/40 bg-white/50 p-5 sm:p-6 text-center outline-none",
-    "hover:border-ember hover:bg-white focus-visible:ring-4 focus-visible:ring-ember/30",
-    "disabled:cursor-not-allowed disabled:opacity-60",
+    "group flex w-full items-center gap-4 rounded-[1.25rem] bg-(--lp-raise) p-5 text-left outline-none",
+    "transition-transform duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
+    "focus-visible:ring-2 focus-visible:ring-(--lp-ink) disabled:cursor-not-allowed disabled:opacity-60",
   );
   const content = (
     <>
       <span
         aria-hidden="true"
-        className="flex size-12 items-center justify-center rounded-full bg-ember-soft text-ember transition-colors group-hover:bg-ember group-hover:text-white"
+        className="flex size-14 shrink-0 items-center justify-center rounded-full bg-(--lp-surface) text-(--lp-ink)"
       >
-        <Plus className="size-5" />
+        <Plus className="size-6 transition-transform duration-200 ease-out motion-reduce:transition-none [@media(hover:hover)]:group-hover:rotate-90" />
       </span>
-      <span className="font-display text-lg font-extrabold tracking-tight text-charcoal">
-        Add new business
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-[20px] font-semibold tracking-tight text-(--lp-ink)">Add new business</span>
+        <span className="text-[17px] text-(--lp-muted)">Run another store from the same account.</span>
       </span>
-      <span className="text-sm font-normal text-stone">Run another store from the same account.</span>
     </>
   );
 
@@ -344,8 +289,8 @@ function AddBusinessCard({
     );
   }
   return (
-    <Button type="button" variant="ghost" onClick={onClick} disabled={disabled} className={className}>
+    <button type="button" onClick={onClick} disabled={disabled} className={className}>
       {content}
-    </Button>
+    </button>
   );
 }

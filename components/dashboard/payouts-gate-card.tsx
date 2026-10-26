@@ -1,6 +1,5 @@
 import { CreditCard, FileText, Landmark, ShieldCheck, type LucideIcon } from "lucide-react";
 
-import { Eyebrow } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -22,32 +21,31 @@ export function PayoutsGateCard({ onStartVerification, className }: PayoutsGateC
   return (
     <section
       aria-labelledby="payouts-title"
-      className={cn("rounded-[1.75rem] bg-ember-soft p-5 text-charcoal sm:p-7", className)}
+      className={cn("rounded-[1.25rem] bg-(--lp-surface) p-5 text-(--lp-ink) sm:p-7", className)}
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <Eyebrow className="text-ember">When you&apos;re ready</Eyebrow>
-          <h2 id="payouts-title" className="mt-1.5 font-display text-xl font-extrabold tracking-tight sm:text-2xl">
+          <h2 id="payouts-title" className="mt-1.5 font-display text-xl font-semibold tracking-tight sm:text-2xl">
             Card &amp; MoMo payouts
           </h2>
         </div>
         <span
           aria-hidden="true"
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-ember"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-card text-ember"
         >
           <CreditCard className="size-5" />
         </span>
       </div>
 
-      <p className="mt-2 text-sm leading-relaxed text-charcoal/80">
+      <p className="mt-2 text-sm leading-relaxed text-(--lp-ink)/80">
         Verify your business once to take card and MoMo payments automatically, with
         your money settled straight into your bank account. You don&apos;t need this to start selling.
       </p>
 
-      <p className="mt-4 text-xs font-semibold tracking-wide text-stone uppercase">What you&apos;ll need</p>
+      <p className="mt-4 text-xs font-semibold text-(--lp-muted)">What you&apos;ll need</p>
       <ul className="mt-2 flex flex-col gap-2">
         {REQUIREMENTS.map(({ label, icon: Icon }) => (
-          <li key={label} className="flex items-center gap-3 rounded-xl bg-white/70 px-3 py-2.5 text-sm">
+          <li key={label} className="flex items-center gap-3 rounded-[1rem] bg-(--lp-bg) px-3 py-2.5 text-sm">
             <Icon className="size-4 shrink-0 text-ember" aria-hidden="true" />
             {label}
           </li>

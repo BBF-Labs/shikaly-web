@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { IExportCsvRequest, IRebuildReportRequest, IReportFilterParams } from "@/interface";
+import type { IExportCsvRequest, IRebuildReportRequest, IReportFilterParams, ISalesBreakdownProductItem, ISalesByHourItem } from "@/interface";
 import { queryKeys } from "@/lib";
 import {
   createExportJobRequest,
@@ -11,6 +11,7 @@ import {
   getDailySalesReportRequest,
   getExportJobRequest,
   getReportResultsRequest,
+  getSalesBreakdownRequest,
   getStockValuationReportRequest,
   listReportCatalogueRequest,
   rebuildDailySalesReportRequest,
@@ -96,5 +97,24 @@ export function useReportResultsQuery(reportId: string, enabled = true) {
     queryKey: queryKeys.reports.results(reportId),
     queryFn: () => getReportResultsRequest(reportId),
     enabled: enabled && !!reportId,
+  });
+}
+
+/** Revenue and units per product for a period (ids only; names come from the stock valuation list). */
+export function useSalesByProductQuery(params: IReportFilterParams, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.reports.results("sales-by-product", params as Record<string, unknown>),
+    queryFn: () => getSalesBreakdownRequest<ISalesBreakdownProductItem>("sales-by-product", params),
+    enabled,
+  });
+}
+
+/** Orders and revenue per weekday and hour for a period. */
+export function useSalesByHourQuery(params: IReportFilterParams, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.reports.results("sales-by-hour", params as Record<string, unknown>),
+    queryFn: () => getSalesBreakdownRequest<ISalesByHourItem>("sales-by-hour", params),
+    enabled,
+    retry: false,
   });
 }

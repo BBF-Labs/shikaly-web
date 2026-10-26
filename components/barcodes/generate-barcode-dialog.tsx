@@ -82,20 +82,20 @@ export function GenerateBarcodeDialog({
       </fieldset>
 
       {first && (
-        <div className="mt-4 rounded-[12px] border-[1.5px] border-border bg-stone-50 p-4 dark:border-border dark:bg-muted/30">
-          <p className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">Preview</p>
-          <div className="mx-auto mt-2 max-w-60 rounded-[8px] border border-border bg-white p-2">
+        <div className="mt-4 rounded-[1rem] border-0 bg-stone-50 p-4">
+          <p className="text-xs font-semibold text-(--lp-muted) dark:text-(--lp-muted)">Preview</p>
+          <div className="mx-auto mt-2 max-w-60 rounded-[8px] border-0 bg-card p-2">
             <BarcodeSvg value={first} symbology={symbology} barHeight={34} />
           </div>
           <ul className="mt-3 flex flex-col gap-1.5 text-sm" aria-label="Codes to be saved">
             {products.slice(0, LISTED_TARGETS).map((product, index) => (
               <li key={product.id} className="flex items-center justify-between gap-3">
                 <span className="min-w-0 truncate">{product.name}</span>
-                <span className="shrink-0 font-mono text-xs font-semibold text-charcoal">{previewCodes[index]}</span>
+                <span className="shrink-0 font-mono text-xs font-semibold text-(--lp-ink)">{previewCodes[index]}</span>
               </li>
             ))}
             {count > LISTED_TARGETS && (
-              <li className="text-xs text-stone">and {count - LISTED_TARGETS} more</li>
+              <li className="text-xs text-(--lp-muted)">and {count - LISTED_TARGETS} more</li>
             )}
           </ul>
         </div>

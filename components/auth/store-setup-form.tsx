@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Loader2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
 
@@ -19,15 +18,14 @@ import {
 } from "@/lib";
 import { cn } from "@/lib/utils";
 
-import { Button } from "@/components/ui/button";
+import { BrandLockup } from "@/components/layout";
 import { RequestErrorBanner } from "./notice-banner";
+import { PillButton } from "./pill-button";
 import {
   StoreSetupCategoryStep,
   StoreSetupDetailsStep,
-  StoreSetupHeader,
   StoreSetupLocationStep,
   StoreSetupPaymentStep,
-  StoreSetupProgress,
   type StoreSetupFormProps,
 } from "./store-setup";
 
@@ -288,33 +286,49 @@ export function StoreSetupForm({
   };
 
   const stepVariants = {
-    enter: (dir: number) => ({
-      opacity: 0,
-      x: shouldReduceMotion ? 0 : dir > 0 ? 20 : -20,
-    }),
+    enter: { opacity: 0, y: shouldReduceMotion ? 0 : 12 },
     center: {
       opacity: 1,
-      x: 0,
-      transition: { duration: 0.2, ease: EASINGS.easeOut },
+      y: 0,
+      transition: { duration: 0.25, ease: EASINGS.easeOut },
     },
-    exit: (dir: number) => ({
+    exit: {
       opacity: 0,
-      x: shouldReduceMotion ? 0 : dir > 0 ? -20 : 20,
+      y: shouldReduceMotion ? 0 : -12,
       transition: { duration: 0.15, ease: EASINGS.easeOut },
-    }),
+    },
   };
 
   return (
-    <div className="min-h-screen bg-[#faf7f2] text-[#10251b] flex flex-col font-sans selection:bg-[#f15a24]/20 selection:text-[#f15a24]">
-      {/* Top Header with Shikaly Logo */}
-      <StoreSetupHeader businessName={currentBusinessName || businessName} />
+    <div className="flex min-h-screen flex-col bg-(--lp-bg) text-(--lp-ink)">
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 pt-5 sm:px-8 sm:pt-7">
+        <BrandLockup size="md" />
+        <span className="max-w-[55%] truncate rounded-full bg-(--lp-surface) px-4 py-2 text-[16px] font-medium text-(--lp-ink)">
+          {currentBusinessName || businessName}
+        </span>
+      </header>
 
-      {/* Progress & Step Indicator */}
-      <StoreSetupProgress step={step} totalSteps={4} onBack={handleBack} />
+      <div
+        className="mx-auto mt-6 flex w-full max-w-5xl gap-2 px-4 sm:mt-8 sm:px-8"
+        role="progressbar"
+        aria-label="Setup progress"
+        aria-valuemin={1}
+        aria-valuemax={4}
+        aria-valuenow={step}
+        aria-valuetext={`Step ${step} of 4`}
+      >
+        {[1, 2, 3, 4].map((s) => (
+          <div key={s} className="h-1.5 flex-1 overflow-hidden rounded-full bg-(--lp-raise)">
+            <div
+              className="h-full rounded-full bg-(--lp-ember) transition-[width] duration-250 ease-out motion-reduce:transition-none"
+              style={{ width: s <= step ? "100%" : "0%" }}
+            />
+          </div>
+        ))}
+      </div>
 
-      {/* Main Content Form */}
-      <main className="max-w-2xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
-        <form
+      <form
+        className="mx-auto flex w-full max-w-5xl flex-1 flex-col"
           noValidate
           onSubmit={(e) => {
             if (step < 4) {
@@ -330,6 +344,7 @@ export function StoreSetupForm({
             }
           }}
         >
+          <div className="flex-1 px-4 pt-10 pb-10 sm:px-8 sm:pt-14">
           <RequestErrorBanner error={error} className="mb-6" />
 
           <div className="relative">
@@ -416,45 +431,45 @@ export function StoreSetupForm({
             </AnimatePresence>
           </div>
 
-          {/* Bottom Actions Bar */}
-          <div className="flex items-center justify-between mt-10 pt-4">
-            <Button
-              type="button"
-              variant="outline"
-              size="default"
-              onClick={handleBack}
-              disabled={step === 1}
-              className={cn("px-5 font-bold", step === 1 ? "invisible pointer-events-none" : "visible")}
-            >
-              Back
-            </Button>
+          </div>
 
-            {step < 4 ? (
-              <Button
-                key="continue"
+          <div className="sticky bottom-0 z-10 bg-(--lp-bg)/90 backdrop-blur">
+            <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-4 sm:justify-between sm:px-8">
+              <PillButton
                 type="button"
-                variant="accent"
-                size="default"
-                onClick={handleNext}
-                className="px-8 font-bold"
+                variant="outline"
+                size="md"
+                onClick={handleBack}
+                className={cn("flex-1 sm:w-auto sm:flex-none", step === 1 && "invisible pointer-events-none")}
+                disabled={step === 1}
               >
-                Continue
-              </Button>
-            ) : (
-              <Button
-                key="submit"
-                type="submit"
-                variant="accent"
-                size="default"
-                pending={pending}
-                className="px-8 font-bold"
-              >
-                Open my dashboard
-              </Button>
-            )}
+                Back
+              </PillButton>
+              {step < 4 ? (
+                <PillButton
+                  key="continue"
+                  type="button"
+                  size="md"
+                  arrow
+                  onClick={handleNext}
+                  className="flex-1 sm:w-auto sm:flex-none sm:min-w-44"
+                >
+                  Continue
+                </PillButton>
+              ) : (
+                <PillButton
+                  key="submit"
+                  type="submit"
+                  size="md"
+                  pending={pending}
+                  className="flex-1 sm:w-auto sm:flex-none sm:min-w-44"
+                >
+                  Open my dashboard
+                </PillButton>
+              )}
+            </div>
           </div>
         </form>
-      </main>
     </div>
   );
 }

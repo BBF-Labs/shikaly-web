@@ -1,5 +1,6 @@
 "use client";
 
+import { useAccess } from "@/hooks/use-access";
 import { useRouter } from "next/navigation";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useMemo, useState } from "react";
@@ -38,10 +39,9 @@ import {
   getErrorCode,
   getFieldErrors,
   isForbiddenError,
-  PAYOUTS,
+  
   ROUTES,
-  useScopeStore,
-} from "@/lib";
+  useScopeStore, canManagePayouts } from "@/lib";
 
 const NO_REVIEW_NOTES: IReviewNote[] = [];
 const STEP_PARAM = parseAsStringLiteral(VERIFY_STEP_IDS);
@@ -80,8 +80,9 @@ export default function PayoutsVerifyPage() {
   const router = useRouter();
   const businessId = useScopeStore((state) => state.businessId);
   const businesses = useBusinessesQuery();
+  const { authorities } = useAccess();
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
-  const allowed = !!membership && PAYOUTS.ROLES.includes(membership.role);
+  const allowed = canManagePayouts(authorities);
 
   const compliance = useComplianceStatusQuery(businessId, allowed);
   const documents = useComplianceDocumentsQuery(businessId, allowed);

@@ -1,6 +1,6 @@
 /** Surfaces shared by the payouts screens, matching the dashboard home's cards. */
 export const COMPLIANCE_STYLES = {
-  CARD: "rounded-[16px] border-[1.5px] border-border bg-card text-card-foreground p-5 shadow-xs transition-all duration-150 hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none dark:bg-card dark:border-border dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)] sm:p-7",
+  CARD: "rounded-[16px] border border-border bg-card text-card-foreground p-5 shadow-xs transition-all duration-150 hover:border-foreground/30      active:shadow-none dark:bg-card dark:border-border dark:hover:border-foreground  sm:p-7",
   CARD_TITLE: "font-heading text-xl font-extrabold tracking-tight text-charcoal dark:text-foreground sm:text-2xl",
   PAGE_TITLE:
     "font-heading text-[1.75rem] leading-tight font-extrabold tracking-tight text-balance text-charcoal dark:text-foreground sm:text-4xl",

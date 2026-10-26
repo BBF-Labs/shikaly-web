@@ -42,7 +42,7 @@ export function CreateBusinessDialog({
     <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display text-xl font-bold text-ink">
+          <DialogTitle className="font-display text-xl font-semibold text-ink">
             Create a new business
           </DialogTitle>
           <DialogDescription className="text-sm text-muted">
@@ -55,7 +55,7 @@ export function CreateBusinessDialog({
           <div>
             <label
               htmlFor="create-business-name"
-              className="mb-1.5 block text-xs font-bold text-ink"
+              className="mb-1.5 block text-xs font-semibold text-ink"
             >
               Business name
             </label>

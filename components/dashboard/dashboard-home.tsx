@@ -14,35 +14,49 @@ import {
   Wallet,
 } from "lucide-react";
 
+import { Cowrie } from "@/components/landing/home/cowrie";
 import { Skeleton } from "@/components/loader";
 import { Button } from "@/components/ui/button";
+import { RangePicker } from "@/components/ui/range-picker";
+import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
+import type { THomeMetrics } from "@/hooks/use-home-metrics";
 import { DatePicker, type DateRangeValue } from "@/components/ui/date-picker";
 import type { IAuthority, TMembershipRole } from "@/interface";
 import {
-  canAccessBackOffice,
-  classifyDayRange,
   FADE_UP,
-  formatDayISO,
-  isBusinessAdmin,
   STAGGER_CONTAINER,
+  canAccessBackOffice,
+  canManagePayouts,
+  canManageProducts,
+  canSell,
+  canViewSalesReports,
+  canViewSettings,
+  canViewStock,
+  classifyDayRange,
+  formatDayISO,
+  isTillOnly,
 } from "@/lib";
 import { cn } from "@/lib/utils";
 
 import { ActivityFeedCard, type IActivityItem } from "./activity-feed-card";
 import { CashierShiftCard } from "./cashier-shift-card";
-import { KpiCards } from "./kpi-cards";
+import { HomeInsights } from "./home-insights";
+import { OperationsStrip } from "./operations-strip";
+import { Panel } from "./panel";
 import { LowStockCard } from "./low-stock-card";
-import { PaymentMethodsChart, type IPaymentMethodBreakdown } from "./payment-methods-chart";
 import { QuickActions, type TQuickActionId } from "./quick-actions";
 import type { ILowStockItem } from "./restock-dialog";
-import { SalesTrendChart, type ISalesTrendPoint } from "./sales-trend-chart";
 import { SetupChecklist, type ISetupTask } from "./setup-checklist";
 import { SyncOfflineCard, type SyncOfflineCardProps } from "./sync-offline-card";
-import { type ITodaySummary } from "./today-summary";
+
+export interface ITodaySummary {
+  salesMinor: number;
+  orders: number;
+  cashMinor: number;
+  momoMinor: number;
+}
 
 export interface DashboardHomeProps {
-  /** Daily sales for the last 7 days, oldest first. */
-  trend?: ISalesTrendPoint[];
   isLoading?: boolean;
   firstName: string;
   /** "Good morning", from the page's clock. */
@@ -52,10 +66,12 @@ export interface DashboardHomeProps {
   businessName: string;
   /** "All branches" or the branch in view. */
   scopeLabel: string;
-  role?: TMembershipRole;
   authorities?: IAuthority[];
   today: ITodaySummary;
   dateRange: DateRangeValue;
+  metrics: THomeMetrics;
+  /** More than one branch is visible, so comparing them means something. */
+  compareBranches: boolean;
   onDateRangeChange: (range: DateRangeValue | undefined) => void;
   onRangePresetSelect: (presetKey: string) => void;
   lowStockItems?: ILowStockItem[];
@@ -96,7 +112,7 @@ export function DashboardHomeSkeleton() {
       {/* 1. Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <Skeleton className="h-9 w-64 rounded-xl" />
+          <Skeleton className="h-9 w-64 rounded-[1rem]" />
           <Skeleton className="mt-2 h-4 w-48 rounded-lg" />
         </div>
         <Skeleton className="h-9 w-44 rounded-full" />
@@ -116,7 +132,7 @@ export function DashboardHomeSkeleton() {
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="flex flex-col justify-between rounded-2xl border-[1.5px] border-border bg-card p-5 shadow-[3px_3px_0_var(--ink)]"
+            className="flex flex-col justify-between rounded-[1rem] border-0 bg-card p-5"
           >
             <div className="flex items-center justify-between">
               <Skeleton className="h-3.5 w-24 rounded" />
@@ -132,14 +148,14 @@ export function DashboardHomeSkeleton() {
 
       {/* 4. Charts */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 rounded-2xl border-[1.5px] border-border bg-card p-5 shadow-[3px_3px_0_var(--ink)] flex flex-col justify-between h-72">
+        <div className="lg:col-span-2 rounded-[1rem] border-0 bg-card p-5 flex flex-col justify-between h-72">
           <div>
             <Skeleton className="h-4 w-36 rounded" />
             <Skeleton className="mt-1 h-3 w-48 rounded" />
           </div>
-          <Skeleton className="h-44 w-full rounded-xl" />
+          <Skeleton className="h-44 w-full rounded-[1rem]" />
         </div>
-        <div className="rounded-2xl border-[1.5px] border-border bg-card p-5 shadow-[3px_3px_0_var(--ink)] flex flex-col justify-between h-72">
+        <div className="rounded-[1rem] border-0 bg-card p-5 flex flex-col justify-between h-72">
           <div>
             <Skeleton className="h-4 w-32 rounded" />
             <Skeleton className="mt-1 h-3 w-40 rounded" />
@@ -153,18 +169,18 @@ export function DashboardHomeSkeleton() {
 
       {/* 5. Bottom row */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 rounded-2xl border-[1.5px] border-border bg-card p-5 shadow-[3px_3px_0_var(--ink)] h-56">
+        <div className="lg:col-span-2 rounded-[1rem] border-0 bg-card p-5 h-56">
           <Skeleton className="h-4 w-32 rounded" />
           <div className="mt-4 space-y-3">
-            <Skeleton className="h-10 w-full rounded-xl" />
-            <Skeleton className="h-10 w-full rounded-xl" />
+            <Skeleton className="h-10 w-full rounded-[1rem]" />
+            <Skeleton className="h-10 w-full rounded-[1rem]" />
           </div>
         </div>
-        <div className="rounded-2xl border-[1.5px] border-border bg-card p-5 shadow-[3px_3px_0_var(--ink)] h-56">
+        <div className="rounded-[1rem] border-0 bg-card p-5 h-56">
           <Skeleton className="h-4 w-28 rounded" />
           <div className="mt-4 space-y-3">
-            <Skeleton className="h-10 w-full rounded-xl" />
-            <Skeleton className="h-10 w-full rounded-xl" />
+            <Skeleton className="h-10 w-full rounded-[1rem]" />
+            <Skeleton className="h-10 w-full rounded-[1rem]" />
           </div>
         </div>
       </div>
@@ -177,15 +193,15 @@ const DEFAULT_LOW_STOCK_ITEMS: ILowStockItem[] = [];
 
 export function DashboardHome({
   isLoading = false,
-  trend = [],
   firstName,
   greeting,
   businessName,
   scopeLabel,
-  role = "owner",
   authorities,
   today,
   dateRange,
+  metrics,
+  compareBranches,
   onDateRangeChange,
   onRangePresetSelect,
   lowStockItems = DEFAULT_LOW_STOCK_ITEMS,
@@ -205,44 +221,16 @@ export function DashboardHome({
   sync,
 }: DashboardHomeProps) {
   const reduceMotion = useReducedMotion();
+  const { hasDrawerShifts } = useBusinessCapabilities();
   const item = reduceMotion ? undefined : FADE_UP;
 
   const range = useMemo(() => classifyDayRange(dateRange), [dateRange]);
-
-  // Compute active range data from live props
-  const revenueMinor = today?.salesMinor ?? 0;
-  const transactions = today?.orders ?? 0;
-  const averageBasketMinor = transactions > 0 ? Math.round(revenueMinor / transactions) : 0;
-
-  const trendData: ISalesTrendPoint[] = trend;
-
-  const paymentMethods: IPaymentMethodBreakdown[] = useMemo(() => [
-    { name: "Cash", amountMinor: today?.cashMinor ?? 0, color: "#0b3e26" },
-    { name: "Mobile Money", amountMinor: today?.momoMinor ?? 0, color: "#f15a24" },
-    {
-      name: "Card",
-      amountMinor: Math.max(0, (today?.salesMinor ?? 0) - ((today?.cashMinor ?? 0) + (today?.momoMinor ?? 0))),
-      color: "#8b8f96",
-    },
-  ], [today]);
 
   if (isLoading) {
     return <DashboardHomeSkeleton />;
   }
 
-  const canBackOffice =
-    authorities && authorities.length > 0
-      ? canAccessBackOffice(authorities)
-      : role !== "cashier";
-  const isCashier = !canBackOffice;
-  const isManager =
-    authorities && authorities.length > 0
-      ? !isBusinessAdmin(authorities)
-      : role === "manager";
-  const isOwner =
-    authorities && authorities.length > 0
-      ? isBusinessAdmin(authorities)
-      : (role === "owner" || role === "business_administrator");
+  const isCashier = isTillOnly(authorities);
 
   // Cashier role: shift-focused view
   if (isCashier) {
@@ -253,10 +241,17 @@ export function DashboardHome({
         animate="visible"
         className="flex flex-col gap-6"
       >
-        <CashierShiftCard
-          onBackToTill={() => onQuickAction("new_sale")}
-          onCloseShift={onCloseShift}
-        />
+        {hasDrawerShifts ? (
+          <CashierShiftCard onBackToTill={() => onQuickAction("new_sale")} onCloseShift={onCloseShift} />
+        ) : (
+          <Panel tone="mint" className="flex flex-col items-start gap-4">
+            <h1 className="text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">{greeting}, {firstName}</h1>
+            <Button type="button" variant="dark" className="h-12 px-6 text-base" onClick={() => onQuickAction("new_sale")}>
+              <ShoppingCart className="size-4" aria-hidden="true" />
+              Start selling
+            </Button>
+          </Panel>
+        )}
       </motion.div>
     );
   }
@@ -272,36 +267,25 @@ export function DashboardHome({
       >
         {/* 1. Welcome Card ("Your store is live") */}
         <motion.div variants={item} className="w-full max-w-full min-w-0">
-          <div className="card-dark relative isolate overflow-hidden rounded-[24px] bg-[#082a1a] p-5 text-white shadow-[4px_4px_0_#10251b] sm:p-10 w-full max-w-full">
-            {/* Accent decorative ring */}
-            <span
-              aria-hidden="true"
-              className="ring pointer-events-none absolute -top-16 -right-12 size-56 rounded-full border-2 border-accent opacity-60"
+          <div className="relative isolate w-full max-w-full overflow-hidden rounded-[1.25rem] bg-(--lp-ember) p-6 text-(--lp-ember-ink) sm:p-8 lg:p-10">
+            <Cowrie
+              fill="var(--lp-mint)"
+              slit="var(--lp-ember)"
+              className="pointer-events-none absolute -right-16 -bottom-24 -z-10 hidden h-[130%] w-auto rotate-[14deg] sm:block"
             />
-            {/* Rotated accent square from reference UI */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute size-12 rounded-[14px] bg-accent -rotate-8 shadow-sm"
-              style={{ right: 44, top: 40 }}
-            />
-
-            <div>
-              <span className="chip bg-[#14553a] text-mint font-bold text-xs">
-                Welcome, {firstName}
-              </span>
-              <h2 className="mt-3 font-heading text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-[1.05]">
-                Your store is live.<br className="hidden sm:inline" /> Let&apos;s make <span className="text-accent">sales.</span>
-              </h2>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#cfe0d6]">
-                {businessName} ({scopeLabel}) can sell right now with cash and manual MoMo. Build your catalogue,
-                print receipts, and verify your business any time to turn on card and automatic payouts.
-              </p>
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-3">
+            <p className="text-lg font-medium">Welcome, {firstName}</p>
+            <h2 className="lp-display mt-3 text-[clamp(2rem,4vw,3.25rem)]">
+              Your store is live.<br />
+              Let&apos;s make sales.
+            </h2>
+            <p className="mt-4 max-w-[44ch] text-lg leading-snug">
+              {businessName} ({scopeLabel}) can sell right now with cash and manual MoMo. Add card and automatic payouts any time.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
               <Button
                 type="button"
-                variant="accent"
+                variant="dark"
+                className="h-12 px-6 text-base"
                 onClick={() => onQuickAction("new_sale")}
               >
                 <ShoppingCart className="size-4" aria-hidden="true" />
@@ -310,7 +294,7 @@ export function DashboardHome({
               <Button
                 type="button"
                 variant="outline"
-                className="border-white/40 bg-transparent text-white shadow-none hover:border-white hover:bg-white/10 dark:text-white"
+                className="h-12 px-6 text-base"
                 onClick={() => onQuickAction("add_product")}
               >
                 <PackagePlus className="size-4" aria-hidden="true" />
@@ -340,198 +324,82 @@ export function DashboardHome({
     );
   }
 
-  // SCREEN 2: Active Store / Live Analytics Dashboard (has data or completed checklist)
-  const doneCount = tasks.filter((t) => t.done).length;
+  // SCREEN 2: the live dashboard. Every block below shows only with the permission it needs.
+  const showSales = canViewSalesReports(authorities);
+  const quickActions = [
+    canSell(authorities) && { id: "new_sale" as const, label: "New sale", icon: ShoppingCart, primary: true },
+    canManageProducts(authorities) && { id: "add_product" as const, label: "Add product", icon: PackagePlus },
+    canViewStock(authorities) && { id: "print_labels" as const, label: "Print labels", icon: Printer },
+  ].filter(Boolean) as { id: "new_sale" | "add_product" | "print_labels"; label: string; icon: typeof ShoppingCart; primary?: boolean }[];
 
   return (
     <motion.div
       variants={reduceMotion ? undefined : STAGGER_CONTAINER}
       initial={reduceMotion ? false : "hidden"}
       animate="visible"
-      className="flex flex-col gap-6 w-full max-w-full min-w-0"
+      className="flex w-full max-w-full min-w-0 flex-col gap-6"
     >
-      {/* 1. Page Header & Segmented Range Filter */}
-      <motion.div variants={item} className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="page-title text-3xl font-extrabold tracking-tight text-ink sm:text-4xl lg:text-[2.5rem] leading-[1.05] mb-0">
+      <motion.header variants={item} className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0">
+          <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
             {greeting}, {firstName}
           </h1>
-          <p className="page-sub text-sm font-medium text-muted mt-1.5">
-            {businessName} · {scopeLabel} ·{" "}
-            {isOwner ? "Full view" : isManager ? "Operational view" : "Shift summary"}
+          <p className="mt-2 text-[0.9375rem] text-(--lp-muted)">
+            {businessName} · {scopeLabel}
           </p>
         </div>
+        {showSales && <RangePicker value={dateRange} onChange={onDateRangeChange} onPresetSelect={onRangePresetSelect} />}
+      </motion.header>
 
-        {/* Filters */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5">
-            <Calendar className="size-3.5 text-muted" aria-hidden="true" />
-            <DatePicker
-              mode="range"
-              size="sm"
-              value={dateRange}
-              maxDate={formatDayISO(new Date())}
-              placeholder="Pick a date range"
-              onChange={(value) => onDateRangeChange(typeof value === "object" ? value : undefined)}
-              onPresetSelect={onRangePresetSelect}
-            />
-          </div>
-        </div>
-      </motion.div>
-
-      {/* 2. Role-based Quick Actions Bar (Hidden for cashier) */}
-      {!isCashier && (
+      {quickActions.length > 0 && (
         <motion.div variants={item} className="flex flex-wrap gap-2">
-          {isOwner ? (
-            <>
-              <Button
-                type="button"
-                variant="accent"
-                size="sm"
-                onClick={() => onQuickAction("new_sale")}
-              >
-                <ShoppingCart className="size-3.5" aria-hidden="true" />
-                New sale
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => onQuickAction("add_product")}
-              >
-                <PackagePlus className="size-3.5 text-green" aria-hidden="true" />
-                Add product
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => onQuickAction("print_labels")}
-              >
-                <Printer className="size-3.5 text-green" aria-hidden="true" />
-                Print labels
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => onTaskSelect("reports")}
-              >
-                <FileText className="size-3.5 text-green" aria-hidden="true" />
-                Reports
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={onStartVerification}
-              >
-                <Wallet className="size-3.5 text-green" aria-hidden="true" />
-                Payouts
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button
-                type="button"
-                variant="accent"
-                size="sm"
-                onClick={() => onQuickAction("new_sale")}
-              >
-                <ShoppingCart className="size-3.5" aria-hidden="true" />
-                New sale
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => onQuickAction("receive_stock")}
-              >
-                <Boxes className="size-3.5 text-green" aria-hidden="true" />
-                Start stock count
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => onTaskSelect("adjust_stock")}
-              >
-                <RotateCcw className="size-3.5 text-green" aria-hidden="true" />
-                Adjust stock
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => onTaskSelect("rotation")}
-              >
-                <Users className="size-3.5 text-green" aria-hidden="true" />
-                Shift rotation
-              </Button>
-            </>
+          {quickActions.map(({ id, label, icon: Icon, primary }) => (
+            <Button key={id} type="button" variant={primary ? "accent" : "outline"} className="h-10 px-4 text-sm" onClick={() => onQuickAction(id)}>
+              <Icon className="size-4" aria-hidden="true" />
+              {label}
+            </Button>
+          ))}
+          {showSales && (
+            <Button type="button" variant="outline" className="h-10 px-4 text-sm" onClick={() => onTaskSelect("reports")}>
+              <FileText className="size-4" aria-hidden="true" />
+              Reports
+            </Button>
+          )}
+          {canManagePayouts(authorities) && (
+            <Button type="button" variant="outline" className="h-10 px-4 text-sm" onClick={onStartVerification}>
+              <Wallet className="size-4" aria-hidden="true" />
+              Payouts
+            </Button>
           )}
         </motion.div>
       )}
 
-      {/* 4. Cashier-only view */}
-      {isCashier ? (
+      <motion.div variants={item}>
+        <HomeInsights authorities={authorities} metrics={metrics} compareBranches={compareBranches} />
+      </motion.div>
+
+      <motion.div variants={item}>
+        <OperationsStrip authorities={authorities} lowStockCount={lowStockItems.length} pendingApprovals={metrics.pendingApprovals} openTills={metrics.openTills} online={sync.online} pendingSync={sync.pendingCount} />
+      </motion.div>
+
+      <motion.div variants={item} className="grid grid-cols-1 gap-2 xl:grid-cols-3">
+        {canViewStock(authorities) && (
+          <div className="flex min-w-0 flex-col xl:col-span-2">
+            <LowStockCard items={lowStockItems} onViewInventory={onViewInventory} className="h-full flex-1" />
+          </div>
+        )}
+        <div className={canViewStock(authorities) ? "flex min-w-0 flex-col gap-2" : "flex min-w-0 flex-col gap-2 xl:col-span-3"}>
+          <SyncOfflineCard {...sync} />
+          {canViewSettings(authorities) && (
+            <ActivityFeedCard authorities={authorities} items={activityItems} isLoading={activityLoading} isError={activityError} />
+          )}
+        </div>
+      </motion.div>
+
+      {showSetup && (
         <motion.div variants={item}>
-          <CashierShiftCard
-            onBackToTill={() => onQuickAction("new_sale")}
-            onCloseShift={onCloseShift}
-          />
+          <SetupChecklist tasks={tasks} onSelect={onTaskSelect} onToggle={onToggleTaskDone} onCompleteAll={() => onToggleViewMode?.("active")} />
         </motion.div>
-      ) : (
-        <>
-          {/* 5. KPI Row */}
-          <motion.div variants={item}>
-            <KpiCards
-              revenueMinor={revenueMinor}
-              revenueChangePct={0}
-              transactions={transactions}
-              transactionsChangePct={0}
-              averageBasketMinor={averageBasketMinor}
-              basketChangePct={0}
-              role={role}
-              authorities={authorities}
-            />
-          </motion.div>
-
-          {/* 6. Row 2: Sales Trend (2 cols) & Payment Methods (1 col) */}
-          <motion.div variants={item} className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <div className="lg:col-span-2">
-              <SalesTrendChart range="week" data={trendData} />
-            </div>
-            <div>
-              <PaymentMethodsChart
-                methods={paymentMethods}
-                title={isManager ? "Payment methods · branch" : "Payment methods"}
-              />
-            </div>
-          </motion.div>
-
-          {/* 7. Row 3: Low Stock (2 cols) & Sync/Offline + Activity (1 col) */}
-          <motion.div variants={item} className="grid grid-cols-1 gap-6 lg:grid-cols-3 items-stretch">
-            <div className="lg:col-span-2 flex flex-col min-h-0">
-              <LowStockCard
-                items={lowStockItems}
-                onViewInventory={onViewInventory}
-                className="h-full flex-1"
-              />
-            </div>
-            <div className="flex flex-col gap-6">
-              <SyncOfflineCard {...sync} />
-              <ActivityFeedCard
-                role={role}
-                authorities={authorities}
-                items={activityItems}
-                isLoading={activityLoading}
-                isError={activityError}
-              />
-            </div>
-          </motion.div>
-
-        </>
       )}
     </motion.div>
   );

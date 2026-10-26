@@ -37,9 +37,9 @@ const VARIANCE_STYLES: Record<
   TVariance,
   { card: string; icon: React.ReactNode }
 > = {
-  balanced: { card: "bg-mint text-mint-ink", icon: <CircleCheck /> },
-  over: { card: "bg-ember-soft text-charcoal", icon: <TrendingUp /> },
-  short: { card: "bg-alert-soft text-alert-ink", icon: <TrendingDown /> },
+  balanced: { card: "bg-(--lp-green) text-(--lp-green-ink)", icon: <CircleCheck /> },
+  over: { card: "bg-(--lp-black) text-(--lp-black-ink)", icon: <TrendingUp /> },
+  short: { card: "bg-(--lp-ember) text-(--lp-ember-ink)", icon: <TrendingDown /> },
 };
 
 function varianceHeadline(
@@ -74,18 +74,19 @@ function Row({
   return (
     <div
       className={cn(
-        "flex items-baseline justify-between gap-3 py-2.5",
+        "flex items-baseline justify-between gap-3 rounded-[0.75rem] px-3 py-2.5",
+        strong && "bg-(--lp-bg)",
         strong && "font-semibold",
       )}
     >
-      <dt className={cn(muted ? "text-stone" : "text-charcoal")}>{label}</dt>
+      <dt className={cn(muted ? "text-(--lp-muted)" : "text-(--lp-ink)")}>{label}</dt>
       <dd className="tabular-nums">{value}</dd>
     </div>
   );
 }
 
 const CARD_CLASS =
-  "rounded-[1.75rem] bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-6";
+  "rounded-[1.25rem] bg-(--lp-surface) p-5 sm:p-6";
 
 /**
  * C5: the shift's reconciliation once the blind count is in — counted against expected, the
@@ -120,10 +121,7 @@ export function ShiftSummary({
     <>
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6 sm:px-6 sm:py-8 lg:gap-6 print:hidden">
         <div className="flex flex-col gap-2">
-          <Eyebrow className="text-ember">
-            Shift summary · {cashierName}
-          </Eyebrow>
-          <h1 className="font-display text-[2rem] leading-[1.05] font-extrabold tracking-tight sm:text-[2.5rem]">
+          <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
             Your cash-up is in
           </h1>
         </div>
@@ -131,7 +129,7 @@ export function ShiftSummary({
         <section
           aria-label="Cash variance"
           className={cn(
-            "flex flex-col gap-4 rounded-[1.75rem] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8",
+            "flex flex-col gap-4 rounded-[1.25rem] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8",
             style.card,
           )}
           data-variance={variance}
@@ -139,12 +137,12 @@ export function ShiftSummary({
           <div className="flex items-start gap-4">
             <span
               aria-hidden="true"
-              className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white/70 [&_svg]:size-6"
+              className="flex size-12 shrink-0 items-center justify-center rounded-full bg-(--lp-ink)/10 [&_svg]:size-6"
             >
               {style.icon}
             </span>
             <div>
-              <p className="font-display text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-[2rem]">
+              <p className="text-[clamp(1.75rem,3vw,2.5rem)] leading-tight font-semibold tracking-[-0.03em]">
                 {varianceHeadline(
                   variance,
                   summary.cash_difference_minor,
@@ -157,19 +155,19 @@ export function ShiftSummary({
             </div>
           </div>
           <dl className="grid grid-cols-2 gap-3 sm:min-w-80">
-            <div className="rounded-[12px] bg-white/70 px-4 py-3">
-              <dt className="text-xs font-semibold tracking-wide uppercase opacity-80">
+            <div className="rounded-[1rem] bg-(--lp-ink)/10 px-4 py-3">
+              <dt className="text-sm opacity-75">
                 Expected
               </dt>
-              <dd className="font-display text-xl font-extrabold tabular-nums">
+              <dd className="text-2xl font-semibold tabular-nums">
                 {formatPrice(summary.expected_cash_minor)}
               </dd>
             </div>
-            <div className="rounded-[12px] bg-white/70 px-4 py-3">
-              <dt className="text-xs font-semibold tracking-wide uppercase opacity-80">
+            <div className="rounded-[1rem] bg-(--lp-ink)/10 px-4 py-3">
+              <dt className="text-sm opacity-75">
                 Counted
               </dt>
-              <dd className="font-display text-xl font-extrabold tabular-nums">
+              <dd className="text-2xl font-semibold tabular-nums">
                 {formatPrice(summary.counted_cash_minor)}
               </dd>
             </div>
@@ -180,11 +178,11 @@ export function ShiftSummary({
           <section aria-labelledby="cash-reconciliation" className={CARD_CLASS}>
             <h2
               id="cash-reconciliation"
-              className="font-display text-xl font-extrabold tracking-tight"
+              className="text-2xl font-semibold tracking-tight"
             >
               Cash in the drawer
             </h2>
-            <dl className="mt-2 divide-y divide-charcoal/5 text-[0.9375rem]">
+            <dl className="mt-2 flex flex-col gap-0.5 text-[1rem]">
               <Row
                 label="Opening float"
                 value={formatPrice(shift.opening_cash_minor)}
@@ -221,11 +219,11 @@ export function ShiftSummary({
           <section aria-labelledby="sales-by-tender" className={CARD_CLASS}>
             <h2
               id="sales-by-tender"
-              className="font-display text-xl font-extrabold tracking-tight"
+              className="text-2xl font-semibold tracking-tight"
             >
               Sales by tender
             </h2>
-            <dl className="mt-2 divide-y divide-charcoal/5 text-[0.9375rem]">
+            <dl className="mt-2 flex flex-col gap-0.5 text-[1rem]">
               {tenders.map((tender) => (
                 <Row
                   key={tender.method}
@@ -256,7 +254,7 @@ export function ShiftSummary({
         <section aria-labelledby="shift-times" className={CARD_CLASS}>
           <h2
             id="shift-times"
-            className="font-display text-xl font-extrabold tracking-tight"
+            className="text-2xl font-semibold tracking-tight"
           >
             Shift
           </h2>
@@ -266,12 +264,12 @@ export function ShiftSummary({
             <Row label="Terminal" value={terminalName} muted />
             <Row label="Branch" value={branchName} muted />
           </dl>
-          <p className="mt-1 text-xs text-stone">
+          <p className="mt-1 text-sm text-(--lp-muted)">
             {formatDateTime(shift.opened_at)} to{" "}
             {formatDateTime(summary.counted_at)}
           </p>
           {summary.note && (
-            <p className="mt-3 rounded-[12px] bg-sand px-4 py-3 text-sm">
+            <p className="mt-3 rounded-[1rem] bg-(--lp-surface) px-4 py-3 text-sm">
               <span className="font-semibold">Your note: </span>
               {summary.note}
             </p>
@@ -280,11 +278,11 @@ export function ShiftSummary({
 
         {error && <NoticeBanner live>{error}</NoticeBanner>}
 
-        <div className="flex flex-col gap-3 rounded-[1.75rem] bg-white p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="flex flex-col gap-3 rounded-[1.25rem] bg-(--lp-surface) p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Button
               variant="outline"
-              className="sm:w-auto"
+              className="h-12 px-5 text-base sm:w-auto"
               icon={<Printer aria-hidden="true" />}
               onClick={onPrint}
             >
@@ -292,8 +290,8 @@ export function ShiftSummary({
             </Button>
           </div>
           <Button
-            variant="accent"
-            className="sm:w-auto"
+            variant="dark"
+            className="h-12 px-6 text-base sm:w-auto"
             icon={<LogOut aria-hidden="true" />}
             pending={ending}
             onClick={onEndShift}
@@ -307,7 +305,7 @@ export function ShiftSummary({
         aria-label="Z-report preview"
         className="mx-auto w-full max-w-5xl px-4 pb-8 sm:px-6 print:hidden"
       >
-        <h2 className="mb-3 text-sm font-semibold text-stone">
+        <h2 className="mb-3 text-base font-medium text-(--lp-muted)">
           Z-report preview
         </h2>
         <ShiftSummarySlip

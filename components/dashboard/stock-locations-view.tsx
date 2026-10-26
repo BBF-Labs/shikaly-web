@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/dashboard/page-header";
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -22,6 +23,7 @@ import type {
   TMembershipRole,
 } from "@/interface";
 import { Badge } from "@/components/ui/badge";
+import { StockSubnav } from "./stock-subnav";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { type ColumnDef, DataTable } from "@/components/ui/data-table";
@@ -41,12 +43,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { can, isBusinessAdmin, ROUTES, type IPlanLimitGuard } from "@/lib";
+import { canAdjustStock, canManageSettings, ROUTES, type IPlanLimitGuard } from "@/lib";
 
 import { PlanLimitNote } from "./plan-limit-note";
 
 export interface StockLocationsViewProps {
-  role?: TMembershipRole;
   authorities?: IAuthority[];
   locations?: IStockLocation[];
   isLoading?: boolean;
@@ -59,7 +60,6 @@ export interface StockLocationsViewProps {
 }
 
 export function StockLocationsView({
-  role = "owner",
   authorities,
   locations = [],
   isLoading = false,
@@ -70,9 +70,7 @@ export function StockLocationsView({
   onCreateLocation,
   onArchiveLocation,
 }: StockLocationsViewProps) {
-  const isOwnerLike = authorities
-    ? isBusinessAdmin(authorities) || can(authorities, "inventory.adjust") || can(authorities, "settings.manage")
-    : role === "owner" || role === "business_administrator" || role === "manager";
+  const isOwnerLike = canAdjustStock(authorities) || canManageSettings(authorities);
   const isGhana = (countryCode?.toUpperCase() === "GH") || !!digitalAddressPattern;
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -179,12 +177,12 @@ export function StockLocationsView({
         sortable: true,
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest dark:bg-mint/10 dark:text-mint">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-[1rem] bg-(--lp-mint) text-(--lp-ink)">
               <Building2 className="size-4" aria-hidden="true" />
             </div>
             <div>
-              <p className="font-medium text-charcoal dark:text-foreground">{row.name}</p>
-              <p className="font-mono text-xs text-stone dark:text-muted-foreground">{row.code || "—"}</p>
+              <p className="font-medium text-(--lp-ink)">{row.name}</p>
+              <p className="font-mono text-xs text-(--lp-muted)">{row.code || "—"}</p>
             </div>
           </div>
         ),
@@ -226,7 +224,7 @@ export function StockLocationsView({
               <span>Default Store</span>
             </Badge>
           ) : (
-            <span className="text-xs text-stone dark:text-muted-foreground">Standard</span>
+            <span className="text-xs text-(--lp-muted)">Standard</span>
           ),
       },
       {
@@ -238,7 +236,7 @@ export function StockLocationsView({
               Sellable at Till
             </Badge>
           ) : (
-            <span className="text-xs text-stone dark:text-muted-foreground">Storage Only</span>
+            <span className="text-xs text-(--lp-muted)">Storage Only</span>
           ),
       },
       {
@@ -249,14 +247,14 @@ export function StockLocationsView({
             <span
               className={
                 isGhana && /^[A-Z]{2}-[0-9]{3,4}-[0-9]{4}$/i.test(row.digital_address)
-                  ? "font-mono text-xs font-medium text-charcoal dark:text-foreground"
-                  : "text-xs text-charcoal dark:text-foreground"
+                  ? "font-mono text-xs font-medium text-(--lp-ink)"
+                  : "text-xs text-(--lp-ink)"
               }
             >
               {row.digital_address}
             </span>
           ) : (
-            <span className="text-xs text-stone dark:text-muted-foreground">—</span>
+            <span className="text-xs text-(--lp-muted)">—</span>
           ),
       },
       {
@@ -270,7 +268,7 @@ export function StockLocationsView({
               variant="ghost"
               size="sm"
               onClick={() => setLocationToArchive(row)}
-              className="text-stone hover:text-destructive dark:text-muted-foreground"
+              className="text-(--lp-muted) hover:text-destructive dark:text-(--lp-muted)"
               aria-label={`Archive ${row.name}`}
             >
               <Trash2 className="size-4" aria-hidden="true" />
@@ -284,49 +282,23 @@ export function StockLocationsView({
   return (
     <div className="space-y-6">
       {/* 1. Header with Eyebrow, Title, Subtext, and CTA */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <span className="inline-block text-xs font-semibold uppercase tracking-wider text-forest dark:text-mint">
-            Inventory &amp; Warehousing
-          </span>
-          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-charcoal dark:text-foreground sm:text-3xl">
-            Stock Locations
-          </h1>
-          <p className="mt-1 text-sm text-stone dark:text-muted-foreground">
-            Manage physical storefronts, central warehouses, and reserve storage rooms.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+      <PageHeader
+        title="Stock Locations"
+        description="Manage physical storefronts, central warehouses, and reserve storage rooms."
+        actions={
+          <>
           {isOwnerLike && <PlanLimitNote guard={planLimit} />}
           {isOwnerLike && (
-            <Button variant="forest" size="sm" onClick={handleOpenCreateModal}>
+            <Button variant="dark" className="h-10 px-4 text-sm" onClick={handleOpenCreateModal}>
               <Plus className="size-4" aria-hidden="true" />
               <span>Add Location</span>
             </Button>
           )}
-        </div>
-      </div>
+        </>
+        }
+      />
 
-      {/* Quick Nav Sub-bar */}
-      <div className="flex items-center gap-2 overflow-x-auto border-b border-stone/15 pb-3 dark:border-border">
-        <ButtonLink href={ROUTES.INVENTORY} variant="outline" size="sm">
-          <Boxes className="size-4" aria-hidden="true" />
-          <span>Product Catalogue</span>
-        </ButtonLink>
-        <ButtonLink href={ROUTES.INVENTORY_LOCATIONS} variant="forest" size="sm">
-          <MapPin className="size-4" aria-hidden="true" />
-          <span>Stock Locations</span>
-        </ButtonLink>
-        <ButtonLink href={ROUTES.INVENTORY_TRANSFERS} variant="outline" size="sm">
-          <ArrowLeftRight className="size-4" aria-hidden="true" />
-          <span>Inter-Location Transfers</span>
-        </ButtonLink>
-        <ButtonLink href={ROUTES.LABELS} variant="outline" size="sm">
-          <Tag className="size-4" aria-hidden="true" />
-          <span>Barcode Labels</span>
-        </ButtonLink>
-      </div>
+      <StockSubnav active="locations" />
 
       {/* 2. Search & Filter Toolbar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -343,7 +315,7 @@ export function StockLocationsView({
             }
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            leftIcon={<Search className="size-4 text-stone dark:text-muted-foreground" aria-hidden="true" />}
+            leftIcon={<Search className="size-4 text-(--lp-muted)" aria-hidden="true" />}
           />
         </div>
 
@@ -396,7 +368,7 @@ export function StockLocationsView({
 
           <form onSubmit={handleSaveLocation} className="space-y-4 py-2">
             <div>
-              <label htmlFor={nameInputId} className="mb-1 block text-sm font-medium text-charcoal dark:text-foreground">
+              <label htmlFor={nameInputId} className="mb-1 block text-sm font-medium text-(--lp-ink)">
                 Name *
               </label>
               <Input
@@ -409,7 +381,7 @@ export function StockLocationsView({
             </div>
 
             <div>
-              <label htmlFor={codeInputId} className="mb-1 block text-sm font-medium text-charcoal dark:text-foreground">
+              <label htmlFor={codeInputId} className="mb-1 block text-sm font-medium text-(--lp-ink)">
                 Code (Optional)
               </label>
               <Input
@@ -418,13 +390,13 @@ export function StockLocationsView({
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
               />
-              <p className="mt-1 text-xs text-stone dark:text-muted-foreground">
+              <p className="mt-1 text-xs text-(--lp-muted)">
                 Leave blank to auto-generate from the location name.
               </p>
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-charcoal dark:text-foreground">
+              <label className="mb-1 block text-sm font-medium text-(--lp-ink)">
                 Location Kind *
               </label>
               <Select value={kind} onValueChange={(val) => setKind((val ?? "branch_store") as TLocationKind)}>
@@ -441,20 +413,20 @@ export function StockLocationsView({
             </div>
 
             <div>
-              <label htmlFor={addressInputId} className="mb-1 block text-sm font-medium text-charcoal dark:text-foreground">
+              <label htmlFor={addressInputId} className="mb-1 block text-sm font-medium text-(--lp-ink)">
                 {isGhana ? "Digital address / GhanaPost GPS (optional)" : "Location / Street address (optional)"}
               </label>
               <Input
                 id={addressInputId}
                 placeholder={isGhana ? "e.g. GA-183-9021" : "e.g. 14 Marina Road, Victoria Island"}
-                className={isGhana ? "font-mono uppercase" : undefined}
+                className={isGhana ? "font-mono " : undefined}
                 value={digitalAddress}
                 onChange={(e) => setDigitalAddress(e.target.value)}
               />
             </div>
 
             <div className="pt-2">
-              <label className="flex items-center gap-2 cursor-pointer text-sm text-charcoal dark:text-foreground">
+              <label className="flex items-center gap-2 cursor-pointer text-sm text-(--lp-ink)">
                 <Checkbox
                   checked={isSellable}
                   onChange={(e) => setIsSellable(e.target.checked)}

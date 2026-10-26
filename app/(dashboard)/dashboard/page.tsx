@@ -16,6 +16,7 @@ import {
 import { useAuditLogsQuery } from "@/hooks/use-audit";
 import { useLowStockQuery } from "@/hooks/use-inventory";
 import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useHomeMetrics } from "@/hooks/use-home-metrics";
 import { useNetworkStatus } from "@/hooks/use-network-status";
 import { useOfflineSync } from "@/hooks/use-offline-sync";
 import { useProfileQuery } from "@/hooks/use-profile";
@@ -35,7 +36,9 @@ import {
   canAccessBackOffice,
   getChecklistTaskRoute,
   humanizeAuditKey,
-  isBusinessAdmin,
+  canManagePayouts,
+  seesAllBranches,
+  canSetUpBusiness,
   latestSyncTime,
   ROUTES,
   SCOPE_ALL_VALUE,
@@ -48,11 +51,6 @@ import {
 } from "@/lib";
 import type { DateRangeValue } from "@/components/ui/date-picker";
 import { formatDate, formatDateTime } from "@/lib/utils";
-
-/** Roles that see the Card & MoMo payouts card (they're the ones who can verify the business). */
-const PAYOUT_ROLES: TMembershipRole[] = ["owner", "business_administrator"];
-/** Branch-bound staff sell and count stock; setting the business up isn't theirs to do. */
-const SETUP_ROLES: TMembershipRole[] = ["owner", "business_administrator", "manager"];
 
 /** The task that opens payout verification. */
 const PAYOUTS_TASK_ID = "turn_on_payouts";
@@ -181,34 +179,8 @@ function DashboardPageContent() {
     [rangePreset, dateRange, branchId],
   );
   const dailySalesQuery = useDailySalesReportQuery(dailySalesParams);
+  const homeMetrics = useHomeMetrics({ authorities: profile.data?.authorities, branchId, range: dateRange });
 
-  const trendParams = useMemo<IReportFilterParams>(() => {
-    const end = new Date();
-    const start = new Date();
-    start.setDate(end.getDate() - 6);
-    const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    return {
-      range_preset: "custom",
-      start_date: iso(start),
-      end_date: iso(end),
-      ...(branchId && branchId !== SCOPE_ALL_VALUE ? { branch_id: branchId } : {}),
-    };
-  }, [branchId]);
-  const trendQuery = useDailySalesReportQuery(trendParams);
-  const trendPoints = useMemo(() => {
-    const rows = Array.isArray(trendQuery.data) ? trendQuery.data : (trendQuery.data?.data ?? []);
-    const byDay = new Map<string, number>();
-    for (const row of rows) {
-      const day = String(row.date ?? row.day ?? "").slice(0, 10);
-      byDay.set(day, (byDay.get(day) ?? 0) + (row.total_minor ?? row.net_sales_minor ?? 0));
-    }
-    return Array.from({ length: 7 }, (_, index) => {
-      const date = new Date();
-      date.setDate(date.getDate() - (6 - index));
-      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-      return { label: date.toLocaleDateString("en-GB", { weekday: "short" }), todaySalesMinor: byDay.get(key) ?? 0 };
-    });
-  }, [trendQuery.data]);
 
   const lowStockQuery = useLowStockQuery(
     branchId && branchId !== SCOPE_ALL_VALUE ? branchId : undefined,
@@ -248,6 +220,7 @@ function DashboardPageContent() {
 
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const firstName = profile.data?.name.trim().split(/\s+/)[0] || "there";
+  const compareBranches = seesAllBranches(profile.data?.authorities) && (branches.data?.length ?? 0) > 1;
   const scopeLabel =
     branchId === SCOPE_ALL_VALUE
       ? "All branches"
@@ -475,11 +448,11 @@ function DashboardPageContent() {
       dateLabel={formatDate(now.toISOString())}
       businessName={membership?.name ?? "Your shop"}
       scopeLabel={scopeLabel}
-      role={membership?.role ?? "owner"}
       authorities={profile.data?.authorities}
       today={todaySummary}
-      trend={trendPoints}
       dateRange={dateRange}
+      metrics={homeMetrics}
+      compareBranches={compareBranches}
       onDateRangeChange={(range) => {
         setDateRange(range ?? todayRange());
         setRangePreset(range ? "custom" : "day");
@@ -490,18 +463,8 @@ function DashboardPageContent() {
       activityLoading={auditLogsQuery.isLoading}
       activityError={auditLogsQuery.isError}
       tasks={tasks}
-      showSetup={
-        profile.data?.authorities && profile.data.authorities.length > 0
-          ? canAccessBackOffice(profile.data.authorities)
-          : (!!membership && SETUP_ROLES.includes(membership.role))
-      }
-      showPayouts={
-        profile.data?.authorities && profile.data.authorities.length > 0
-          ? isBusinessAdmin(profile.data.authorities) ||
-            can(profile.data.authorities, "compliance.manage") ||
-            can(profile.data.authorities, "*")
-          : (!!membership && PAYOUT_ROLES.includes(membership.role))
-      }
+      showSetup={canSetUpBusiness(profile.data?.authorities)}
+      showPayouts={canManagePayouts(profile.data?.authorities)}
       isFresh={isFresh}
       onToggleViewMode={handleToggleViewMode}
       onToggleTaskDone={handleToggleTaskDone}

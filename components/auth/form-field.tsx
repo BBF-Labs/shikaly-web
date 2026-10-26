@@ -19,16 +19,16 @@ export function fieldErrorId(htmlFor: string): string {
 /** A label, its control and its error, stacked. */
 export function FormField({ label, htmlFor, error, action, children, className }: FormFieldProps) {
   return (
-    <div className={cn("flex flex-col gap-1.5 sm:gap-2", className)}>
+    <div className={cn("flex flex-col gap-2", className)}>
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor={htmlFor} className="font-body text-xs sm:text-sm font-semibold text-charcoal">
+        <label htmlFor={htmlFor} className="text-[16px] font-medium text-(--lp-ink)">
           {label}
         </label>
-        {action && <div className="text-xs sm:text-sm">{action}</div>}
+        {action && <div className="text-[16px]">{action}</div>}
       </div>
       {children}
       {error && (
-        <p id={fieldErrorId(htmlFor)} className="font-body text-xs sm:text-sm text-alert-ink">
+        <p id={fieldErrorId(htmlFor)} className="text-[16px] text-(--lp-danger)">
           {error}
         </p>
       )}
@@ -47,7 +47,7 @@ export function TextInput({
       aria-invalid={invalid || undefined}
       aria-describedby={invalid && props.id ? fieldErrorId(props.id) : undefined}
       className={cn(
-        "h-12 sm:h-12.5 lg:h-12 xl:h-12.5 w-full min-w-0 rounded-xl sm:rounded-2xl bg-white px-4 font-body text-sm sm:text-base text-charcoal shadow-[0_1px_2px_rgb(29_30_27/0.04)] ring-1 ring-inset ring-charcoal/10 transition-shadow outline-none placeholder:text-stone/80 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ember disabled:opacity-60 aria-invalid:ring-2 aria-invalid:ring-inset aria-invalid:ring-alert-ink/70",
+        "h-14 w-full min-w-0 rounded-[0.75rem] bg-(--lp-surface) px-4 text-[18px] text-(--lp-ink) transition-colors duration-150 outline-none placeholder:text-(--lp-muted) hover:bg-(--lp-raise) focus-visible:bg-(--lp-raise) focus-visible:ring-2 focus-visible:ring-(--lp-ink) disabled:opacity-60 aria-invalid:ring-2 aria-invalid:ring-(--lp-danger)",
         className,
       )}
       {...props}

@@ -10,7 +10,6 @@ import {
   meetsAccessRequirement,
   resolveEffectiveScope,
   effectiveScopeParams,
-  isBusinessAdmin,
   isPlatformOrSystemAdmin,
   SCOPE_ALL_VALUE,
 } from "@/lib";
@@ -176,7 +175,7 @@ test.describe("resolveEffectiveScope", () => {
   });
 });
 
-test.describe("isPlatformOrSystemAdmin & isBusinessAdmin separation", () => {
+test.describe("isPlatformOrSystemAdmin separation", () => {
   const BUSINESS_OWNER_AUTHORITY: IAuthority[] = [
     {
       id: "auth-owner",
@@ -218,11 +217,5 @@ test.describe("isPlatformOrSystemAdmin & isBusinessAdmin separation", () => {
     expect(isPlatformOrSystemAdmin({ authorities: [] })).toBe(false);
   });
 
-  test("isBusinessAdmin recognizes tenant owners and business admins", () => {
-    expect(isBusinessAdmin(BUSINESS_OWNER_AUTHORITY)).toBe(true);
-    expect(isBusinessAdmin(BUSINESS_ADMIN_AUTHORITY)).toBe(true);
-    expect(isBusinessAdmin(PLATFORM_ADMIN_AUTHORITY)).toBe(false);
-    expect(isBusinessAdmin(CASHIER_AUTHORITY)).toBe(false);
-  });
 });
 

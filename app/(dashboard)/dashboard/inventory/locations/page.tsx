@@ -59,7 +59,6 @@ export default function StockLocationsPage() {
 
   return (
     <StockLocationsView
-      role={role}
       authorities={profile.data?.authorities}
       countryCode={membership?.country_code ?? undefined}
       locations={locationsQuery.data}

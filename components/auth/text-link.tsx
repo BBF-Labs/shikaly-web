@@ -7,7 +7,7 @@ export function TextLink({ className, ...props }: React.ComponentProps<typeof Li
   return (
     <Link
       className={cn(
-        "rounded-sm font-body font-semibold text-ember underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ember/40",
+        "rounded-sm font-semibold text-(--lp-ink) underline decoration-2 underline-offset-4 outline-none hover:text-(--lp-letter-ember) focus-visible:ring-2 focus-visible:ring-(--lp-ink)",
         className,
       )}
       {...props}
@@ -24,7 +24,7 @@ export function PromptLine({
   className?: string;
 }) {
   return (
-    <p className={cn("text-center font-body text-[0.9375rem] text-stone", className)}>
+    <p className={cn("text-center text-[17px] text-(--lp-muted)", className)}>
       {children}
     </p>
   );

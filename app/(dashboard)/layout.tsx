@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { PasskeyEnrollModal } from "@/components/auth";
+import { AuthShell, PasskeyEnrollModal } from "@/components/auth";
 import {
   BranchBadge,
   BranchBusinessSwitcher,
@@ -47,9 +47,9 @@ import {
   clearSessionQueries,
   describeRequestError,
   getItem,
-  isBusinessAdmin,
   PasskeyError,
   resolveEffectiveScope,
+  seesAllBranches,
   usePlanLimitStore,
   ROUTES,
   SCOPE_ALL_VALUE,
@@ -61,25 +61,41 @@ import {
   useScopeStore,
 } from "@/lib";
 
-/** Roles that work in one branch and see it as a fixed badge. */
-const BRANCH_BOUND_ROLES: TMembershipRole[] = ["cashier", "stock_clerk"];
-/** Roles that may look across every branch at once. */
-const ALL_BRANCHES_ROLES: TMembershipRole[] = [
-  "owner",
-  "business_administrator",
-];
-
 function isBranchBound(membership: IBusinessMembership, userAuthorities?: IAuthority[]): boolean {
-  if (userAuthorities && userAuthorities.length > 0) {
-    const scope = resolveEffectiveScope(userAuthorities);
-    return scope.level === "branch" || !!membership.branch_id;
-  }
-  return BRANCH_BOUND_ROLES.includes(membership.role) || !!membership.branch_id;
+  if (!userAuthorities || userAuthorities.length === 0) return !!membership.branch_id;
+  return resolveEffectiveScope(userAuthorities).level === "branch" || !!membership.branch_id;
+}
+
+function canSeeAllBranches(userAuthorities?: IAuthority[]): boolean {
+  return seesAllBranches(userAuthorities);
 }
 
 /**
- * The branch the dashboard should show: a branch-bound person's own branch; otherwise the stored
- * choice when it's still valid, falling back to every branch (owners, admins) or the main branch.
+ * The branches this person may switch between: all of them for owners and admins, otherwise only the
+ * ones they're assigned to, unless a business-wide role gives them the rest.
+ */
+function visibleBranchesFor(
+  membership: IBusinessMembership,
+  branches: IBranch[],
+  userAuthorities?: IAuthority[],
+): IBranch[] {
+  if (canSeeAllBranches(userAuthorities)) return branches;
+  if (isBranchBound(membership, userAuthorities)) {
+    const own = branches.filter((branch) => branch.id === membership.branch_id);
+    return own.length > 0 ? own : branches.slice(0, 1);
+  }
+  const assigned = new Set(
+    (userAuthorities ?? []).map((authority) => authority.scope.branch_id).filter((id): id is string => !!id),
+  );
+  const businessWide = (userAuthorities ?? []).some((authority) => authority.scope.business_id !== null && authority.scope.branch_id === null);
+  if (assigned.size > 0 && !businessWide) return branches.filter((branch) => assigned.has(branch.id));
+  return branches;
+}
+
+/**
+ * The branch the dashboard should show. One branch means that branch. Owners and admins keep the
+ * last branch they used (or "all branches", when they last chose it) and start on the main branch;
+ * everyone else stays inside the branches they can see.
  */
 function resolveBranchId(
   membership: IBusinessMembership,
@@ -88,15 +104,12 @@ function resolveBranchId(
   userAuthorities?: IAuthority[],
 ): string {
   const main = branches.find((branch) => branch.is_main) ?? branches[0];
-  const allowAll = userAuthorities && userAuthorities.length > 0
-    ? resolveEffectiveScope(userAuthorities).isAllBranches || can(userAuthorities, "*") || isBusinessAdmin(userAuthorities)
-    : ALL_BRANCHES_ROLES.includes(membership.role);
-  const fallback = allowAll ? SCOPE_ALL_VALUE : (main?.id ?? "");
-
+  const visible = visibleBranchesFor(membership, branches, userAuthorities);
+  if (visible.length === 1) return visible[0].id;
   if (isBranchBound(membership, userAuthorities)) return membership.branch_id ?? main?.id ?? "";
-  if (stored === SCOPE_ALL_VALUE) return fallback;
-  if (branches.some((branch) => branch.id === stored)) return stored;
-  return fallback;
+  if (stored === SCOPE_ALL_VALUE && canSeeAllBranches(userAuthorities)) return SCOPE_ALL_VALUE;
+  if (visible.some((branch) => branch.id === stored)) return stored;
+  return visible.find((branch) => branch.is_main)?.id ?? visible[0]?.id ?? main?.id ?? "";
 }
 
 /**
@@ -198,9 +211,7 @@ export default function DashboardLayout({
 
   const userAuthorities = authorities.data ?? profile.data?.authorities;
   const hasAuthorities = Boolean(userAuthorities && userAuthorities.length > 0);
-  const backOfficeAllowed = hasAuthorities
-    ? canAccessBackOffice(userAuthorities)
-    : (membership ? (membership.role !== "cashier" && membership.role !== "stock_clerk") : true);
+  const backOfficeAllowed = canAccessBackOffice(userAuthorities);
 
   let redirectTo: string | null = null;
   if (hydrated && !isAuthenticated) redirectTo = ROUTES.SIGN_IN;
@@ -208,8 +219,6 @@ export default function DashboardLayout({
   else if (membership && membership.setup_complete === false)
     redirectTo = ROUTES.SIGN_UP_STORE;
   else if (membership && hasAuthorities && !backOfficeAllowed)
-    redirectTo = ROUTES.POS;
-  else if (membership && !hasAuthorities && (membership.role === "cashier" || membership.role === "stock_clerk"))
     redirectTo = ROUTES.POS;
 
   useIdleLock({
@@ -316,7 +325,7 @@ export default function DashboardLayout({
         onSuccess: (created) => {
           setCreateBusinessOpen(false);
           setBusinessId(created.id);
-          setBranchId(SCOPE_ALL_VALUE);
+          setBranchId("");
           queryClient.invalidateQueries();
           router.push(ROUTES.SIGN_UP_STORE);
         },
@@ -327,20 +336,21 @@ export default function DashboardLayout({
   const handleSelectBusiness = (newBusinessId: string) => {
     if (newBusinessId === businessId) return;
     setBusinessId(newBusinessId);
-    setBranchId(SCOPE_ALL_VALUE);
+    setBranchId("");
     queryClient.invalidateQueries();
   };
 
-  const allowAllBranches = userAuthorities && userAuthorities.length > 0
-    ? resolveEffectiveScope(userAuthorities).isAllBranches || can(userAuthorities, "*") || isBusinessAdmin(userAuthorities)
-    : ALL_BRANCHES_ROLES.includes(membership.role);
-  const branchBound = isBranchBound(membership, userAuthorities);
+  const switchableBranches = visibleBranchesFor(membership, branchList, userAuthorities);
+  const allowAllBranches = canSeeAllBranches(userAuthorities) && switchableBranches.length > 1;
+  const branchBound =
+    isBranchBound(membership, userAuthorities) ||
+    (!canSeeAllBranches(userAuthorities) && switchableBranches.length < branchList.length);
 
   const branchControl = (
     <BranchBusinessSwitcher
       business={membership}
       businesses={membershipList}
-      branches={branchList}
+      branches={switchableBranches}
       activeBranchId={branchId}
       onSelectBranch={setBranchId}
       onSelectBusiness={handleSelectBusiness}
@@ -360,7 +370,7 @@ export default function DashboardLayout({
     <BranchBusinessSwitcher
       business={membership}
       businesses={membershipList}
-      branches={branchList}
+      branches={switchableBranches}
       activeBranchId={branchId}
       onSelectBranch={setBranchId}
       onSelectBusiness={handleSelectBusiness}
@@ -377,7 +387,7 @@ export default function DashboardLayout({
   );
 
   return (
-    <>
+    <AuthShell variant="app">
       <DashboardShell
         businessName={membership.name}
         canSwitchBusiness={membershipList.length > 1}
@@ -439,6 +449,6 @@ export default function DashboardLayout({
         confirmText="Enable passkey"
         cancelText="Maybe later"
       />
-    </>
+    </AuthShell>
   );
 }

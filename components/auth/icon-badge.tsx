@@ -6,7 +6,7 @@ export function IconBadge({ children, className }: { children: React.ReactNode; 
     <span
       aria-hidden="true"
       className={cn(
-        "flex size-16 items-center justify-center rounded-full bg-ember-soft text-ember sm:size-[4.5rem] [&_svg]:size-7",
+        "flex size-16 items-center justify-center rounded-full bg-(--lp-ember) text-(--lp-ember-ink) [&_svg]:size-7",
         className,
       )}
     >

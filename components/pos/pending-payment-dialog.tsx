@@ -37,10 +37,10 @@ const FAILED_FALLBACK = "The payment didn't go through. The cart is untouched, s
 function LegRow({ leg, label, amount }: { leg: IPosPayment; label: string; amount: string }) {
   const settled = leg.status !== "pending";
   return (
-    <li className="flex items-center justify-between gap-3 rounded-[10px] border-[1.5px] border-border bg-white px-3 py-2 text-sm dark:bg-card">
-      <span className="flex items-center gap-2 font-semibold text-charcoal dark:text-foreground">
+    <li className="flex items-center justify-between gap-3 rounded-full border-0 bg-card px-3 py-2 text-sm">
+      <span className="flex items-center gap-2 font-semibold text-(--lp-ink)">
         {leg.method === "cash" ? (
-          <Wallet className="size-4 text-forest" aria-hidden="true" />
+          <Wallet className="size-4 text-(--lp-ink)" aria-hidden="true" />
         ) : leg.method === "paystack_mobile_money" || leg.method === "mobile_money_manual" || leg.method === "momo" ? (
           <Smartphone className="size-4 text-amber-600" aria-hidden="true" />
         ) : (
@@ -49,12 +49,12 @@ function LegRow({ leg, label, amount }: { leg: IPosPayment; label: string; amoun
         {label}
       </span>
       <span className="flex items-center gap-2">
-        <span className="font-bold tabular-nums text-charcoal dark:text-foreground">{amount}</span>
+        <span className="font-semibold tabular-nums text-(--lp-ink)">{amount}</span>
         <span
           className={cn(
-            "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-bold",
+            "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-semibold",
             settled
-              ? "border-forest/20 bg-forest/10 text-forest dark:border-mint/30 dark:text-mint"
+              ? "border-forest/20 bg-(--lp-ink)/10 text-(--lp-ink)"
               : "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300",
           )}
         >
@@ -98,12 +98,12 @@ function PendingBody({
 
   return (
     <div className="flex flex-col gap-4" aria-live="polite">
-      <div className="rounded-[12px] border-[1.5px] border-ink bg-charcoal px-5 py-4 text-white shadow-[3px_3px_0_var(--ink)]">
-        <p className="text-sm text-white/70">{recorded.length > 0 ? "Still to collect" : "Amount due"}</p>
-        <p className="block min-w-0 max-w-full truncate font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">
+      <div className="rounded-[1rem] border-0 bg-(--lp-ember) px-5 py-4 text-(--lp-ember-ink)">
+        <p className="text-sm text-(--lp-ember-ink)/70">{recorded.length > 0 ? "Still to collect" : "Amount due"}</p>
+        <p className="block min-w-0 max-w-full truncate font-display text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
           {format(payment.amount_minor)}
         </p>
-        <p className="mt-1 text-xs text-white/60">Sale #{order.order_number}</p>
+        <p className="mt-1 text-xs text-(--lp-ember-ink)/70">Sale #{order.order_number}</p>
       </div>
 
       {legs.length > 1 && (
@@ -119,20 +119,20 @@ function PendingBody({
         </ul>
       )}
 
-      <div className="flex items-start gap-3 rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+      <div className="flex items-start gap-3 rounded-[1rem] border-0 bg-card p-4">
         {expired ? (
           <Clock className="mt-0.5 size-5 shrink-0 text-amber-600" aria-hidden="true" />
         ) : (
           <LoaderCircle className="mt-0.5 size-5 shrink-0 animate-spin text-ember motion-reduce:animate-none" aria-hidden="true" />
         )}
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 break-words text-sm font-bold text-charcoal dark:text-foreground">
+          <p className="line-clamp-2 break-words text-sm font-semibold text-(--lp-ink)">
             {expired ? "The payment window has closed" : describePendingInstruction(payment, walletNumber)}
           </p>
           {payment.momo_prompt && !expired && (
-            <p className="mt-1 line-clamp-2 break-words text-sm text-stone" title={payment.momo_prompt.message}>{payment.momo_prompt.message}</p>
+            <p className="mt-1 line-clamp-2 break-words text-sm text-(--lp-muted)" title={payment.momo_prompt.message}>{payment.momo_prompt.message}</p>
           )}
-          <p className="mt-1 text-xs text-stone">
+          <p className="mt-1 text-xs text-(--lp-muted)">
             {expired
               ? "Checking with the provider to see if it was paid."
               : socketConnected
@@ -144,7 +144,7 @@ function PendingBody({
           <span
             role="timer"
             aria-label="Time left to pay"
-            className="shrink-0 rounded-md border-[1.5px] border-ink bg-sand px-2 py-1 font-mono text-sm font-bold tabular-nums text-charcoal"
+            className="shrink-0 rounded-md border-0 bg-(--lp-surface) px-2 py-1 font-mono text-sm font-semibold tabular-nums text-(--lp-ink)"
           >
             {formatCountdown(secondsLeft)}
           </span>
@@ -156,7 +156,7 @@ function PendingBody({
           type="button"
           variant="outline"
           onClick={() => openAuthorizationPage(url)}
-          className="h-12 w-full rounded-[12px]"
+          className="h-12 w-full rounded-[1rem]"
         >
           <ExternalLink className="size-4" aria-hidden="true" />
           Open the payment page
@@ -193,10 +193,10 @@ export function PendingPaymentDialog({
       footer={
         failed ? (
           <>
-            <Button type="button" variant="outline" onClick={onBackToCart} className="h-12 rounded-[12px]">
+            <Button type="button" variant="outline" onClick={onBackToCart} className="h-12 rounded-[1rem]">
               Back to cart
             </Button>
-            <Button type="button" variant="accent" onClick={onTryAnotherTender} className="h-12 rounded-[12px]">
+            <Button type="button" variant="accent" onClick={onTryAnotherTender} className="h-12 rounded-[1rem]">
               <RotateCcw className="size-4" aria-hidden="true" />
               Try another tender
             </Button>
@@ -207,7 +207,7 @@ export function PendingPaymentDialog({
             variant={state.phase === "expired" ? "accent" : "outline"}
             pending={cancelling}
             onClick={onCancel}
-            className="h-12 rounded-[12px]"
+            className="h-12 rounded-[1rem]"
           >
             {state.phase === "expired" ? "Check again" : "Cancel payment"}
           </Button>
@@ -215,7 +215,7 @@ export function PendingPaymentDialog({
       }
     >
       {state.phase === "failed" ? (
-        <p className="text-sm font-semibold text-charcoal dark:text-foreground">{state.reason ?? FAILED_FALLBACK}</p>
+        <p className="text-sm font-semibold text-(--lp-ink)">{state.reason ?? FAILED_FALLBACK}</p>
       ) : state.phase === "waiting" || state.phase === "expired" ? (
         <div className="flex flex-col gap-3">
           <PendingBody

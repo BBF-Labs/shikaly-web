@@ -1,5 +1,8 @@
 "use client";
 
+import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "@/components/dashboard/pill-tabs";
+import { chipClass } from "@/components/dashboard/status-chip";
+import { KpiCard } from "@/components/ui/kpi-card";
 import {
   CheckCircle2,
   Lock,
@@ -14,7 +17,6 @@ import {
 } from "lucide-react";
 import React, { useId, useMemo, useState } from "react";
 
-import { Eyebrow } from "@/components/auth";
 import { Button, ButtonLink } from "@/components/ui/button";
 import {
   Dialog,
@@ -75,7 +77,7 @@ export const INITIAL_ROLES: RoleRecord[] = [
   {
     id: "role-manager",
     name: "Manager",
-    description: "Branch manager overseeing cashier shifts, blind cash-ups, inventory, and refunds.",
+    description: "Branch manager looking after cashiers, inventory, and refunds.",
     scope: "branch",
     isSystem: true,
     userCount: 0,
@@ -91,17 +93,17 @@ export const INITIAL_ROLES: RoleRecord[] = [
       "pos.shifts.view",
       "reports.view",
     ],
-    capabilitiesPreview: ["Till Sales", "Blind Cash-Ups", "Price Overrides", "Stock Adjustments"],
+    capabilitiesPreview: ["Till Sales", "Price Overrides", "Stock Adjustments"],
   },
   {
     id: "role-cashier",
     name: "Cashier",
-    description: "Register operator running the POS till, scanning barcodes, and float reconciliation.",
+    description: "Register operator running the POS till and scanning barcodes.",
     scope: "branch",
     isSystem: true,
     userCount: 0,
     permissions: ["pos.checkout", "inventory.view"],
-    capabilitiesPreview: ["Point of Sale Checkout", "Barcode Scanning", "Shift Float Cash-Up"],
+    capabilitiesPreview: ["Point of Sale Checkout", "Barcode Scanning"],
   },
   {
     id: "role-stock-clerk",
@@ -210,7 +212,7 @@ export default function RolesPage() {
     <div className="flex flex-col gap-6 w-full">
       {/* Toast Alert */}
       {toastMsg && (
-        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-2xl bg-charcoal px-4 py-3 text-sm font-semibold text-white shadow-xl animate-in fade-in slide-in-from-top-2">
+        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-[1rem] bg-(--lp-ink) px-4 py-3 text-sm font-semibold text-white animate-in fade-in slide-in-from-top-2">
           <CheckCircle2 className="size-4 text-mint" aria-hidden="true" />
           <span>{toastMsg}</span>
         </div>
@@ -218,96 +220,19 @@ export default function RolesPage() {
 
       {/* Page Header */}
       <div className="flex flex-col gap-1">
-        <Eyebrow className="text-ember">Staff &amp; Roles</Eyebrow>
-        <h1 className="font-display text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-4xl text-charcoal dark:text-foreground">
+        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           Store Roles
         </h1>
-        <p className="max-w-xl text-sm leading-relaxed text-stone dark:text-muted-foreground sm:text-[0.9375rem]">
+        <p className="max-w-xl text-sm leading-relaxed text-(--lp-muted) sm:text-[0.9375rem]">
           Manage employee position titles, user assignments, store scope (business-wide or branch-level), and role templates.
         </p>
       </div>
 
-      {/* KPI Cards: Following normalized card radius matching input boxes */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* 1. Total Roles */}
-        <div className="relative isolate overflow-hidden rounded-[12px] bg-forest p-5 text-white shadow-xs sm:p-6 flex flex-col justify-between">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
-          />
-          <div>
-            <div className="text-xs font-semibold tracking-wide text-forest-muted uppercase">
-              Defined Roles
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight">
-              {roles.length} roles
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-mint text-mint-ink">
-              <ShieldCheck className="size-3.5" aria-hidden="true" />
-              Role-based access control
-            </span>
-          </div>
-        </div>
-
-        {/* 2. Staff Coverage */}
-        <div className="rounded-[12px] border-[1.5px] border-border bg-card p-5 shadow-xs sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
-          <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
-              Staff Allocated
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              {totalAssignedStaff} members
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-mint text-mint-ink">
-              <UserCheck className="size-3.5" aria-hidden="true" />
-              100% staff coverage
-            </span>
-          </div>
-        </div>
-
-        {/* 3. Custom Positions */}
-        <div className="rounded-[12px] border-[1.5px] border-border bg-card p-5 shadow-xs sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
-          <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
-              Custom Positions
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              {customRoleCount} custom
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-[#fbefd6] text-[#b7791f]">
-              <Sliders className="size-3.5" aria-hidden="true" />
-              Tailored scopes
-            </span>
-          </div>
-        </div>
-
-        {/* 4. Permissions Matrix */}
-        <div className="rounded-[12px] border-[1.5px] border-border bg-card p-5 shadow-xs sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
-          <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
-              Permissions Mapped
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              16 capabilities
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <ButtonLink
-              href={ROUTES.PERMISSIONS}
-              variant="outline"
-              size="xs"
-              arrow
-            >
-              View matrix
-            </ButtonLink>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard tone="ember" title="Defined roles" value={`${roles.length} roles`} subtext="Role-based access control" />
+        <KpiCard tone="green" title="Staff allocated" value={`${totalAssignedStaff} members`} subtext="100% staff coverage" />
+        <KpiCard tone="mint" title="Custom positions" value={`${customRoleCount} custom`} subtext="Tailored scopes" />
+        <KpiCard tone="sand" title="Permissions mapped" value="16 capabilities" subtext="View the matrix under Permissions" />
       </div>
 
       {/* Toolbar: Outside of card on the page background */}
@@ -326,25 +251,25 @@ export default function RolesPage() {
 
         {/* Left-aligned filters and buttons */}
         <div className="flex flex-wrap items-center gap-2 shrink-0 justify-start">
-          <div className="seg">
+          <div className={TAB_STRIP}>
             <button
               type="button"
               onClick={() => setScopeFilter("all")}
-              className={cn(scopeFilter === "all" && "on")}
+              className={cn(TAB_BUTTON, scopeFilter === "all" ? TAB_ON : TAB_OFF)}
             >
               All scopes
             </button>
             <button
               type="button"
               onClick={() => setScopeFilter("business")}
-              className={cn(scopeFilter === "business" && "on")}
+              className={cn(TAB_BUTTON, scopeFilter === "business" ? TAB_ON : TAB_OFF)}
             >
               Business
             </button>
             <button
               type="button"
               onClick={() => setScopeFilter("branch")}
-              className={cn(scopeFilter === "branch" && "on")}
+              className={cn(TAB_BUTTON, scopeFilter === "branch" ? TAB_ON : TAB_OFF)}
             >
               Branch
             </button>
@@ -385,43 +310,43 @@ export default function RolesPage() {
         {filteredRoles.map((role) => (
           <div
             key={role.id}
-            className="rounded-[12px] border-[1.5px] border-border bg-white dark:bg-card p-5 shadow-xs transition-all duration-150 hover:border-ink hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--ink)] active:translate-x-0 active:translate-y-0 active:shadow-none dark:border-border dark:hover:border-foreground dark:hover:shadow-[3px_3px_0_var(--foreground)] flex flex-col justify-between cursor-pointer"
+            className="rounded-[1rem] border-0 bg-card p-5 transition-all duration-150 hover:border-foreground/30 active:shadow-none dark:hover:border-foreground flex flex-col justify-between cursor-pointer"
           >
             <div>
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="font-heading text-lg font-bold text-charcoal dark:text-foreground">
+                  <h3 className="font-heading text-lg font-semibold text-(--lp-ink)">
                     {role.name}
                   </h3>
-                  <span className="text-[11px] text-stone dark:text-muted-foreground capitalize">
+                  <span className="text-[11px] text-(--lp-muted) capitalize">
                     {role.scope} Scope
                   </span>
                 </div>
                 {role.isSystem ? (
-                  <span className="chip chip-neutral font-bold inline-flex items-center gap-1">
+                  <span className={chipClass("neutral")}>
                     <Lock className="size-2.5" />
                     <span>System</span>
                   </span>
                 ) : (
-                  <span className="chip chip-ok font-bold">
+                  <span className={chipClass("ok")}>
                     Custom
                   </span>
                 )}
               </div>
 
-              <p className="text-xs text-stone dark:text-muted-foreground mt-2 line-clamp-2 leading-relaxed">
+              <p className="text-xs text-(--lp-muted) mt-2 line-clamp-2 leading-relaxed">
                 {role.description}
               </p>
 
-              <div className="mt-4 pt-3 border-t border-stone/10 dark:border-border">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-stone dark:text-muted-foreground block mb-1.5">
+              <div className="mt-4 pt-3 border-t border-stone/10">
+                <span className="text-[10px] font-semibold text-(--lp-muted) block mb-1.5">
                   Key Capabilities
                 </span>
                 <div className="flex flex-wrap gap-1">
                   {role.capabilitiesPreview.map((cap) => (
                     <span
                       key={cap}
-                      className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-sand/60 dark:bg-muted/40 text-charcoal dark:text-foreground"
+                      className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-(--lp-surface) text-(--lp-ink)"
                     >
                       {cap}
                     </span>
@@ -430,8 +355,8 @@ export default function RolesPage() {
               </div>
             </div>
 
-            <div className="mt-5 pt-3.5 border-t border-stone/10 dark:border-border flex items-center justify-between">
-              <span className="text-xs text-stone dark:text-muted-foreground flex items-center gap-1 font-medium">
+            <div className="mt-5 pt-3.5 border-t border-stone/10 flex items-center justify-between">
+              <span className="text-xs text-(--lp-muted) flex items-center gap-1 font-medium">
                 <Users className="size-3.5" />
                 <span>{role.userCount} assigned</span>
               </span>
@@ -441,7 +366,7 @@ export default function RolesPage() {
                   href={`${ROUTES.PERMISSIONS}?role=${role.id}`}
                   variant="outline"
                   size="sm"
-                  className="text-xs font-bold"
+                  className="text-xs font-semibold"
                 >
                   Permissions &rarr;
                 </ButtonLink>
@@ -468,17 +393,17 @@ export default function RolesPage() {
       <Dialog open={newRoleModalOpen} onOpenChange={setNewRoleModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-heading text-lg font-bold text-charcoal dark:text-foreground">
+            <DialogTitle className="font-heading text-lg font-semibold text-(--lp-ink)">
               Create Custom Role
             </DialogTitle>
-            <DialogDescription className="text-xs text-stone dark:text-muted-foreground mt-0.5">
+            <DialogDescription className="text-xs text-(--lp-muted) mt-0.5">
               Define a tailored position with granular permissions.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCreateRole} className="mt-2 flex flex-col gap-4">
             <div>
-              <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
                 Role Title
               </label>
               <Input
@@ -492,7 +417,7 @@ export default function RolesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
                 Role Scope
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -500,14 +425,14 @@ export default function RolesPage() {
                   type="button"
                   onClick={() => setNewRoleScope("branch")}
                   className={cn(
-                    "p-3 rounded-[12px] border-[1.5px] text-xs font-bold text-left transition-all cursor-pointer outline-none",
+                    "p-3 rounded-[1rem] border text-xs font-semibold text-left transition-all cursor-pointer outline-none",
                     newRoleScope === "branch"
-                      ? "border-ink bg-white text-ink shadow-[2px_2px_0_var(--ink)] dark:bg-card dark:text-foreground dark:border-foreground dark:shadow-[2px_2px_0_var(--foreground)]"
-                      : "border-border bg-stone/5 text-stone hover:border-stone-400 dark:border-border dark:bg-muted/20 dark:text-muted-foreground",
+                      ? "border-border bg-card text-ink    dark:border-foreground "
+                      : "border-border bg-stone/5 text-(--lp-muted) hover:border-stone-400   dark:text-(--lp-muted)",
                   )}
                 >
                   Branch Scope
-                  <span className="block text-[10px] font-normal text-stone dark:text-muted-foreground mt-0.5">
+                  <span className="block text-[10px] font-normal text-(--lp-muted) mt-0.5">
                     Limited to designated branch
                   </span>
                 </button>
@@ -515,14 +440,14 @@ export default function RolesPage() {
                   type="button"
                   onClick={() => setNewRoleScope("business")}
                   className={cn(
-                    "p-3 rounded-[12px] border-[1.5px] text-xs font-bold text-left transition-all cursor-pointer outline-none",
+                    "p-3 rounded-[1rem] border text-xs font-semibold text-left transition-all cursor-pointer outline-none",
                     newRoleScope === "business"
-                      ? "border-ink bg-white text-ink shadow-[2px_2px_0_var(--ink)] dark:bg-card dark:text-foreground dark:border-foreground dark:shadow-[2px_2px_0_var(--foreground)]"
-                      : "border-border bg-stone/5 text-stone hover:border-stone-400 dark:border-border dark:bg-muted/20 dark:text-muted-foreground",
+                      ? "border-border bg-card text-ink    dark:border-foreground "
+                      : "border-border bg-stone/5 text-(--lp-muted) hover:border-stone-400   dark:text-(--lp-muted)",
                   )}
                 >
                   Business Scope
-                  <span className="block text-[10px] font-normal text-stone dark:text-muted-foreground mt-0.5">
+                  <span className="block text-[10px] font-normal text-(--lp-muted) mt-0.5">
                     Store-wide across all outlets
                   </span>
                 </button>
@@ -530,7 +455,7 @@ export default function RolesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
                 Base Template
               </label>
               <Select
@@ -549,7 +474,7 @@ export default function RolesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
                 Description
               </label>
               <textarea
@@ -557,7 +482,7 @@ export default function RolesPage() {
                 value={newRoleDescription}
                 onChange={(e) => setNewRoleDescription(e.target.value)}
                 placeholder="Outline responsibilities and till access expectations…"
-                className="w-full px-3.5 py-2 text-xs rounded-[12px] border-[1.5px] border-border bg-white dark:bg-card text-ink dark:text-foreground outline-none transition-all placeholder:text-muted/60 hover:border-stone-400 focus-visible:border-ink focus-visible:shadow-[3px_3px_0_var(--ink)] dark:focus-visible:border-foreground dark:focus-visible:shadow-[3px_3px_0_var(--foreground)]"
+                className="w-full px-3.5 py-2 text-xs rounded-[1rem] border-0 bg-card text-ink outline-none transition-all placeholder:text-muted/60 hover:border-stone-400 focus-visible:border-border dark:focus-visible:border-foreground"
               />
             </div>
 

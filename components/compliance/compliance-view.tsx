@@ -14,7 +14,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import { Eyebrow } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { IComplianceStatus } from "@/interface";
@@ -45,7 +44,7 @@ export function ComplianceView({ compliance, onVerify }: ComplianceViewProps) {
       {/* Page Title & Actions Header */}
       <motion.div variants={item} className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-charcoal sm:text-4xl dark:text-foreground">
+          <h1 className="font-heading text-3xl font-semibold tracking-tight text-(--lp-ink) sm:text-4xl">
             Business Compliance
           </h1>
 
@@ -57,7 +56,7 @@ export function ComplianceView({ compliance, onVerify }: ComplianceViewProps) {
                 size="sm"
                 onClick={onVerify}
               >
-                <PencilLine className="size-3.5 text-stone dark:text-muted-foreground" aria-hidden="true" />
+                <PencilLine className="size-3.5 text-(--lp-muted)" aria-hidden="true" />
                 <span>Update filing</span>
               </Button>
             ) : compliance.status === "needs_changes" ? (
@@ -93,7 +92,7 @@ export function ComplianceView({ compliance, onVerify }: ComplianceViewProps) {
             )}
           </div>
         </div>
-        <p className="max-w-2xl text-sm leading-relaxed text-stone dark:text-muted-foreground sm:text-base">
+        <p className="max-w-2xl text-sm leading-relaxed text-(--lp-muted) sm:text-base">
           Confirm your business registration and tax details so we can switch on card and mobile money
           payments for you.
         </p>
@@ -120,13 +119,12 @@ export function ComplianceView({ compliance, onVerify }: ComplianceViewProps) {
         <Card variant="interactive" className="p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <Eyebrow className="text-stone dark:text-muted-foreground">Verification history</Eyebrow>
-              <h2 className="font-heading text-lg font-bold text-charcoal dark:text-foreground mt-1">
+              <h2 className="font-heading text-lg font-semibold text-(--lp-ink) mt-1">
                 Where things stand
               </h2>
             </div>
             {compliance.decided_at && (
-              <span className="text-xs text-stone dark:text-muted-foreground">
+              <span className="text-xs text-(--lp-muted)">
                 Last verified: {formatDate(compliance.decided_at)}
               </span>
             )}
@@ -151,21 +149,21 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
         <Card
           variant="forest"
           aria-labelledby="compliance-hero-title"
-          className="rounded-[1.75rem] p-6 sm:p-8 shadow-[6px_6px_0_#f15a24]"
+          className="rounded-[1.25rem] p-6 sm:p-8"
         >
           <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 border border-emerald-400/30 px-3 py-1 text-xs font-semibold text-emerald-300">
+              <div className="inline-flex items-center gap-2 rounded-full bg-(--lp-ink)/10 px-3 py-1 text-sm font-semibold">
                 <ShieldCheck className="size-3.5" />
                 Verified
               </div>
               <h2
                 id="compliance-hero-title"
-                className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-white"
+                className="text-2xl sm:text-3xl font-semibold tracking-tight"
               >
                 Your business is verified
               </h2>
-              <p className="max-w-2xl text-sm leading-relaxed text-emerald-100/85">
+              <p className="max-w-2xl text-sm leading-relaxed opacity-80">
                 We have checked your registration and tax details.
                 {compliance.decided_at ? ` Verified on ${formatDate(compliance.decided_at)}.` : ""}
               </p>
@@ -176,7 +174,7 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
                 size="sm"
                 variant="outline"
                 onClick={onVerify}
-                className="bg-white text-forest hover:bg-white/90 border-0"
+                className="bg-card text-(--lp-ink) hover:bg-white/90 border-0"
               >
                 <span>Review details</span>
                 <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -191,21 +189,20 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
         <Card
           variant="interactive"
           aria-labelledby="compliance-hero-title"
-          className="rounded-[1.75rem] border-2 border-red-500/30 bg-red-50/80 p-6 sm:p-7 dark:bg-red-950/20 dark:border-red-500/40"
+          className="rounded-[1.25rem] border-2 border-red-500/30 bg-red-50/80 p-6 sm:p-7 dark:bg-red-950/20 dark:border-red-500/40"
         >
           <div className="flex items-start gap-4">
-            <div className="size-10 rounded-xl bg-red-100 flex items-center justify-center shrink-0 dark:bg-red-900/40">
+            <div className="size-10 rounded-[1rem] bg-red-100 flex items-center justify-center shrink-0 dark:bg-red-900/40">
               <ShieldAlert className="size-5 text-red-600 dark:text-red-400" />
             </div>
             <div className="flex-1 min-w-0">
-              <Eyebrow className="text-red-600 dark:text-red-400">Action needed</Eyebrow>
               <h2
                 id="compliance-hero-title"
-                className="font-heading text-xl font-bold text-charcoal dark:text-foreground mt-1"
+                className="font-heading text-xl font-semibold text-(--lp-ink) mt-1"
               >
                 A few details need your attention
               </h2>
-              <p className="mt-1 text-sm text-stone dark:text-muted-foreground">
+              <p className="mt-1 text-sm text-(--lp-muted)">
                 We reviewed your details and need a few things fixed. Update them and send them back to us.
               </p>
 
@@ -213,11 +210,11 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
                 {(compliance.review_notes ?? []).map((note, index) => (
                   <li
                     key={`${note.step}-${note.field ?? index}`}
-                    className="flex items-start gap-2.5 rounded-xl bg-white/90 p-3 text-xs font-medium text-red-900 border border-red-200 dark:bg-red-950/40 dark:text-red-200 dark:border-red-900/60"
+                    className="flex items-start gap-2.5 rounded-[1rem] bg-white/90 p-3 text-xs font-medium text-red-900 border border-red-200 dark:bg-red-950/40 dark:text-red-200 dark:border-red-900/60"
                   >
                     <PencilLine className="size-4 shrink-0 text-red-600 dark:text-red-400 mt-0.5" />
                     <div>
-                      <span className="font-bold">
+                      <span className="font-semibold">
                         {reviewNoteSectionLabel(note)}
                         {reviewNoteSectionLabel(note) ? ":" : ""}
                       </span>{" "}
@@ -249,26 +246,25 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
         <Card
           variant="interactive"
           aria-labelledby="compliance-hero-title"
-          className="rounded-[1.75rem] border border-amber-500/30 bg-amber-50/70 p-6 sm:p-7 dark:bg-amber-950/20 dark:border-amber-500/40"
+          className="rounded-[1.25rem] border border-amber-500/30 bg-amber-50/70 p-6 sm:p-7 dark:bg-amber-950/20 dark:border-amber-500/40"
         >
           <div className="flex items-start gap-4">
-            <div className="size-10 rounded-xl bg-amber-100 flex items-center justify-center shrink-0 dark:bg-amber-900/40">
+            <div className="size-10 rounded-[1rem] bg-amber-100 flex items-center justify-center shrink-0 dark:bg-amber-900/40">
               <Clock className="size-5 text-amber-700 dark:text-amber-400" />
             </div>
             <div className="flex-1 min-w-0">
-              <Eyebrow className="text-amber-700 dark:text-amber-400">Review in progress</Eyebrow>
               <h2
                 id="compliance-hero-title"
-                className="font-heading text-xl font-bold text-charcoal dark:text-foreground mt-1"
+                className="font-heading text-xl font-semibold text-(--lp-ink) mt-1"
               >
                 We are checking your details
               </h2>
-              <p className="mt-1 text-sm text-stone dark:text-muted-foreground leading-relaxed">
+              <p className="mt-1 text-sm text-(--lp-muted) leading-relaxed">
                 Your registration certificate and tax details have been sent to us. Reviews usually take
                 1-2 business days.
               </p>
               {compliance.submitted_at && (
-                <p className="mt-2 text-xs font-semibold text-charcoal dark:text-foreground">
+                <p className="mt-2 text-xs font-semibold text-(--lp-ink)">
                   Submitted on {formatDate(compliance.submitted_at)}
                 </p>
               )}
@@ -285,19 +281,18 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
         <Card
           variant="interactive"
           aria-labelledby="compliance-hero-title"
-          className="rounded-[1.75rem] p-6 sm:p-7"
+          className="rounded-[1.25rem] p-6 sm:p-7"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <div>
-              <Eyebrow className="text-ember">In progress</Eyebrow>
               <h2
                 id="compliance-hero-title"
-                className="font-heading text-xl font-bold text-charcoal dark:text-foreground mt-1"
+                className="font-heading text-xl font-semibold text-(--lp-ink) mt-1"
               >
                 Finish verifying your business
               </h2>
             </div>
-            <p className="text-sm font-semibold text-stone dark:text-muted-foreground">
+            <p className="text-sm font-semibold text-(--lp-muted)">
               {done} of {COMPLIANCE_SECTIONS.length} sections completed
             </p>
           </div>
@@ -308,7 +303,7 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent}
-            className="mt-4 h-2 overflow-hidden rounded-full bg-sand dark:bg-muted"
+            className="mt-4 h-2 overflow-hidden rounded-full bg-(--lp-surface)"
           >
             <motion.div
               className="h-full rounded-full bg-ember"
@@ -319,7 +314,7 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
           </div>
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-xs text-stone dark:text-muted-foreground">
+            <p className="text-xs text-(--lp-muted)">
               Save as you go. You can exit and return at any time.
             </p>
             <button
@@ -341,16 +336,15 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
         <Card
           variant="interactive"
           aria-labelledby="compliance-hero-title"
-          className="rounded-[1.75rem] p-6 sm:p-7"
+          className="rounded-[1.25rem] p-6 sm:p-7"
         >
-          <Eyebrow className="text-ember">Get verified</Eyebrow>
           <h2
             id="compliance-hero-title"
-            className="font-heading text-xl sm:text-2xl font-bold text-charcoal dark:text-foreground mt-1"
+            className="font-heading text-xl sm:text-2xl font-semibold text-(--lp-ink) mt-1"
           >
             Verify your business to take card and mobile money payments
           </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-stone dark:text-muted-foreground">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-(--lp-muted)">
             Upload your business registration certificate and enter your tax ID (TIN). We use these
             details to switch on card and mobile money payments.
           </p>
@@ -364,7 +358,7 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
               <span>Start verification</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </button>
-            <span className="text-xs text-stone dark:text-muted-foreground">
+            <span className="text-xs text-(--lp-muted)">
               Takes about 10 minutes
             </span>
           </div>
@@ -397,14 +391,14 @@ function EntityRegistrationCard({
       <div>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-xl bg-forest/10 text-forest flex items-center justify-center dark:bg-emerald-950/60 dark:text-emerald-400">
+            <div className="size-9 rounded-[1rem] bg-(--lp-mint) text-(--lp-ink) flex items-center justify-center dark:bg-emerald-950/60 dark:text-emerald-400">
               <Building2 className="size-5" />
             </div>
             <div>
-              <h2 className="font-heading text-base font-bold text-charcoal dark:text-foreground">
+              <h2 className="font-heading text-base font-semibold text-(--lp-ink)">
                 Business registration
               </h2>
-              <span className="text-xs text-stone dark:text-muted-foreground">
+              <span className="text-xs text-(--lp-muted)">
                 How your business is registered
               </span>
             </div>
@@ -414,7 +408,7 @@ function EntityRegistrationCard({
               "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
               isComplete
                 ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                : "bg-stone/10 text-stone dark:bg-muted dark:text-muted-foreground",
+                : "bg-(--lp-raise) text-(--lp-muted)  dark:text-(--lp-muted)",
             )}
           >
             {isComplete ? (
@@ -428,16 +422,16 @@ function EntityRegistrationCard({
           </span>
         </div>
 
-        <div className="space-y-3.5 pt-2 border-t border-stone/10 dark:border-border">
+        <div className="space-y-3.5 pt-2 border-t border-stone/10">
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-stone dark:text-muted-foreground block">
+            <label className="text-[11px] font-semibold text-(--lp-muted) block">
               Registration number
             </label>
-            <div className="mt-1 font-mono text-sm font-bold text-charcoal dark:text-foreground">
+            <div className="mt-1 font-mono text-sm font-semibold text-(--lp-ink)">
               {reg?.registration_number ? (
                 reg.registration_number
               ) : (
-                <span className="text-stone/60 dark:text-muted-foreground font-sans font-normal text-xs">
+                <span className="text-(--lp-muted) dark:text-(--lp-muted) font-sans font-normal text-xs">
                   Not yet submitted
                 </span>
               )}
@@ -445,16 +439,16 @@ function EntityRegistrationCard({
           </div>
 
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-stone dark:text-muted-foreground block">
+            <label className="text-[11px] font-semibold text-(--lp-muted) block">
               Type of business
             </label>
-            <div className="mt-1 text-sm font-medium text-charcoal dark:text-foreground">
+            <div className="mt-1 text-sm font-medium text-(--lp-ink)">
               {typeLabel}
             </div>
           </div>
 
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-stone dark:text-muted-foreground block">
+            <label className="text-[11px] font-semibold text-(--lp-muted) block">
               Registration certificate
             </label>
             <div className="mt-1">
@@ -464,7 +458,7 @@ function EntityRegistrationCard({
                   Certificate uploaded
                 </div>
               ) : (
-                <div className="inline-flex items-center gap-1.5 rounded-lg bg-sand/60 px-2.5 py-1 text-xs font-medium text-stone dark:bg-muted/40 dark:text-muted-foreground">
+                <div className="inline-flex items-center gap-1.5 rounded-lg bg-(--lp-surface) px-2.5 py-1 text-xs font-medium text-(--lp-muted) dark:text-(--lp-muted)">
                   <FileText className="size-3.5" />
                   Certificate needed
                 </div>
@@ -474,11 +468,11 @@ function EntityRegistrationCard({
         </div>
       </div>
 
-      <div className="mt-5 pt-4 border-t border-stone/10 dark:border-border">
+      <div className="mt-5 pt-4 border-t border-stone/10">
         <button
           type="button"
           onClick={onVerify}
-          className="text-xs font-bold text-forest dark:text-emerald-400 hover:underline flex items-center gap-1"
+          className="text-xs font-semibold text-(--lp-ink) dark:text-emerald-400 hover:underline flex items-center gap-1"
         >
           {isComplete ? "Edit registration details" : "Add registration details"} &rarr;
         </button>
@@ -502,14 +496,14 @@ function TaxIdentityCard({
       <div>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-xl bg-forest/10 text-forest flex items-center justify-center dark:bg-emerald-950/60 dark:text-emerald-400">
+            <div className="size-9 rounded-[1rem] bg-(--lp-mint) text-(--lp-ink) flex items-center justify-center dark:bg-emerald-950/60 dark:text-emerald-400">
               <Landmark className="size-5" />
             </div>
             <div>
-              <h2 className="font-heading text-base font-bold text-charcoal dark:text-foreground">
+              <h2 className="font-heading text-base font-semibold text-(--lp-ink)">
                 Tax details
               </h2>
-              <span className="text-xs text-stone dark:text-muted-foreground">
+              <span className="text-xs text-(--lp-muted)">
                 Your tax ID and VAT
               </span>
             </div>
@@ -519,7 +513,7 @@ function TaxIdentityCard({
               "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
               isComplete
                 ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                : "bg-stone/10 text-stone dark:bg-muted dark:text-muted-foreground",
+                : "bg-(--lp-raise) text-(--lp-muted)  dark:text-(--lp-muted)",
             )}
           >
             {isComplete ? (
@@ -533,16 +527,16 @@ function TaxIdentityCard({
           </span>
         </div>
 
-        <div className="space-y-3.5 pt-2 border-t border-stone/10 dark:border-border">
+        <div className="space-y-3.5 pt-2 border-t border-stone/10">
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-stone dark:text-muted-foreground block">
+            <label className="text-[11px] font-semibold text-(--lp-muted) block">
               Tax ID (TIN)
             </label>
-            <div className="mt-1 font-mono text-sm font-bold text-charcoal dark:text-foreground">
+            <div className="mt-1 font-mono text-sm font-semibold text-(--lp-ink)">
               {tax?.tin ? (
                 tax.tin
               ) : (
-                <span className="text-stone/60 dark:text-muted-foreground font-sans font-normal text-xs">
+                <span className="text-(--lp-muted) dark:text-(--lp-muted) font-sans font-normal text-xs">
                   Not yet submitted
                 </span>
               )}
@@ -550,22 +544,22 @@ function TaxIdentityCard({
           </div>
 
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-stone dark:text-muted-foreground block">
+            <label className="text-[11px] font-semibold text-(--lp-muted) block">
               VAT
             </label>
-            <div className="mt-1 text-sm font-medium text-charcoal dark:text-foreground">
+            <div className="mt-1 text-sm font-medium text-(--lp-ink)">
               {tax?.vat_registered ? (
                 <div className="flex items-center gap-2">
                   <span className="inline-block size-2 rounded-full bg-emerald-500" />
                   <span>Registered for VAT</span>
                   {tax.vat_number && (
-                    <span className="font-mono text-xs text-stone dark:text-muted-foreground">
+                    <span className="font-mono text-xs text-(--lp-muted)">
                       ({tax.vat_number})
                     </span>
                   )}
                 </div>
               ) : (
-                <span className="text-stone dark:text-muted-foreground text-xs">
+                <span className="text-(--lp-muted) text-xs">
                   Not registered for VAT
                 </span>
               )}
@@ -575,7 +569,7 @@ function TaxIdentityCard({
         </div>
       </div>
 
-      <div className="mt-5 pt-4 border-t border-stone/10 dark:border-border flex justify-end">
+      <div className="mt-5 pt-4 border-t border-stone/10 flex justify-end">
         <Button
           type="button"
           variant="outline"

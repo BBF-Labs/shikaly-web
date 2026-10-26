@@ -1,5 +1,9 @@
 "use client";
 
+import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
+import { KpiCard } from "@/components/ui/kpi-card";
+import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "@/components/dashboard/pill-tabs";
+import { chipClass, ICON_TILE } from "@/components/dashboard/status-chip";
 import {
   AlertTriangle,
   Check,
@@ -14,7 +18,6 @@ import {
 import { useSearchParams } from "next/navigation";
 import React, { Suspense, useId, useMemo, useState } from "react";
 
-import { Eyebrow } from "@/components/auth";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -498,104 +501,19 @@ function PermissionsContent() {
     <div className="flex flex-col gap-6 w-full pb-16">
       {/* Header */}
       <div className="flex flex-col gap-1">
-        <Eyebrow className="text-ember">Staff &amp; Roles</Eyebrow>
-        <h1 className="font-display text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-4xl text-charcoal dark:text-foreground">
+        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           Permissions Matrix
         </h1>
-        <p className="max-w-xl text-sm leading-relaxed text-stone dark:text-muted-foreground sm:text-[0.9375rem]">
+        <p className="max-w-xl text-sm leading-relaxed text-(--lp-muted) sm:text-[0.9375rem]">
           Inspect and configure granular capabilities across Point of Sale, inventory, shifts, and financials. Click any role cell to toggle access.
         </p>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* 1. Total Capabilities */}
-        <Card
-          variant="forest"
-          className="relative isolate overflow-hidden p-5 text-white shadow-xs sm:p-6 flex flex-col justify-between"
-        >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
-          />
-          <div>
-            <div className="text-xs font-semibold tracking-wide text-forest-muted uppercase">
-              Total Capabilities
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight">
-              {PERMISSION_CATALOG.length} permissions
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-mint text-mint-ink">
-              <ShieldCheck className="size-3.5" aria-hidden="true" />
-              4 Core modules
-            </span>
-          </div>
-        </Card>
-
-        {/* 2. Critical Controls */}
-        <Card
-          variant="interactive"
-          className="p-5 shadow-xs sm:p-6 flex flex-col justify-between"
-        >
-          <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
-              Critical Controls
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              {criticalCount} critical
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-[#fbefd6] text-[#b7791f]">
-              <Lock className="size-3.5" aria-hidden="true" />
-              Requires manager/owner
-            </span>
-          </div>
-        </Card>
-
-        {/* 3. Sensitive Actions */}
-        <Card
-          variant="interactive"
-          className="p-5 shadow-xs sm:p-6 flex flex-col justify-between"
-        >
-          <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
-              Sensitive Actions
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              {sensitiveCount} sensitive
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-stone/10 text-stone dark:bg-muted dark:text-muted-foreground">
-              <AlertTriangle className="size-3.5" aria-hidden="true" />
-              Discounts, costs &amp; PINs
-            </span>
-          </div>
-        </Card>
-
-        {/* 4. Active Roles */}
-        <Card
-          variant="interactive"
-          className="p-5 shadow-xs sm:p-6 flex flex-col justify-between"
-        >
-          <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
-              Configured Roles
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              5 System Roles
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-mint text-mint-ink">
-              <Shield className="size-3.5" aria-hidden="true" />
-              Granular Matrix
-            </span>
-          </div>
-        </Card>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard tone="ember" title="Total capabilities" value={`${PERMISSION_CATALOG.length} permissions`} subtext="4 core modules" />
+        <KpiCard tone="green" title="Critical controls" value={`${criticalCount} critical`} subtext="Requires manager or owner" />
+        <KpiCard tone="mint" title="Sensitive actions" value={`${sensitiveCount} sensitive`} subtext="Discounts, costs and PINs" />
+        <KpiCard tone="sand" title="Configured roles" value="5 system roles" subtext="Granular matrix" />
       </div>
 
       {/* Toolbar */}
@@ -612,39 +530,39 @@ function PermissionsContent() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="seg max-w-full overflow-x-auto no-scrollbar">
+          <div className={cn(TAB_STRIP, "max-w-full overflow-x-auto no-scrollbar")}>
             <button
               type="button"
               onClick={() => setSelectedModule("all")}
-              className={cn(selectedModule === "all" && "on")}
+              className={cn(TAB_BUTTON, selectedModule === "all" ? TAB_ON : TAB_OFF)}
             >
               All modules
             </button>
             <button
               type="button"
               onClick={() => setSelectedModule("pos")}
-              className={cn(selectedModule === "pos" && "on")}
+              className={cn(TAB_BUTTON, selectedModule === "pos" ? TAB_ON : TAB_OFF)}
             >
               POS
             </button>
             <button
               type="button"
               onClick={() => setSelectedModule("inventory")}
-              className={cn(selectedModule === "inventory" && "on")}
+              className={cn(TAB_BUTTON, selectedModule === "inventory" ? TAB_ON : TAB_OFF)}
             >
               Inventory
             </button>
             <button
               type="button"
               onClick={() => setSelectedModule("staff")}
-              className={cn(selectedModule === "staff" && "on")}
+              className={cn(TAB_BUTTON, selectedModule === "staff" ? TAB_ON : TAB_OFF)}
             >
               Staff
             </button>
             <button
               type="button"
               onClick={() => setSelectedModule("financials")}
-              className={cn(selectedModule === "financials" && "on")}
+              className={cn(TAB_BUTTON, selectedModule === "financials" ? TAB_ON : TAB_OFF)}
             >
               Financials
             </button>
@@ -672,7 +590,7 @@ function PermissionsContent() {
 
       {/* Role Filter Sub-bar */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-        <span className="text-stone dark:text-muted-foreground font-semibold shrink-0">
+        <span className="text-(--lp-muted) font-semibold shrink-0">
           Filter by role:
         </span>
         {(
@@ -702,14 +620,14 @@ function PermissionsContent() {
       {selectedRole !== "all" && (
         <Card className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4">
           <div className="flex items-center gap-3">
-            <div className="flex size-9 items-center justify-center rounded-[12px] bg-forest/10 text-forest border border-forest/20 shrink-0">
+            <div className="flex size-9 items-center justify-center rounded-[1rem] bg-(--lp-mint) text-(--lp-ink) border border-forest/20 shrink-0">
               <Shield className="size-4" />
             </div>
             <div>
-              <div className="text-xs font-bold text-foreground">
+              <div className="text-xs font-semibold text-foreground">
                 Role View: {selectedRole.toUpperCase()}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-[11px] text-(--lp-muted)">
                 {selectedRole === "owner"
                   ? "Owner holds non-restrictable wildcard capabilities (*)."
                   : "Click any cell to toggle capabilities, then save changes."}
@@ -723,7 +641,7 @@ function PermissionsContent() {
       <Card className="overflow-hidden p-0" id="permissions-matrix">
         <div className="max-h-135 overflow-y-auto overflow-x-auto">
           <Table className="w-full text-left text-sm">
-            <TableHeader className="sticky top-0 z-10 bg-sand/30 dark:bg-muted/80 backdrop-blur-xs">
+            <TableHeader className="sticky top-0 z-10 bg-(--lp-surface) ">
               <TableRow>
                 <TableHead scope="col" className="w-[38%] min-w-70 pl-6 pr-4">
                   Capability &amp; Description
@@ -738,7 +656,7 @@ function PermissionsContent() {
                   scope="col"
                   className={cn(
                     "text-center min-w-17.5 px-3",
-                    selectedRole === "owner" && "bg-forest/10 font-bold"
+                    selectedRole === "owner" && "bg-(--lp-mint) font-semibold"
                   )}
                 >
                   Owner
@@ -747,7 +665,7 @@ function PermissionsContent() {
                   scope="col"
                   className={cn(
                     "text-center min-w-17.5 px-3",
-                    selectedRole === "admin" && "bg-forest/10 font-bold"
+                    selectedRole === "admin" && "bg-(--lp-mint) font-semibold"
                   )}
                 >
                   Admin
@@ -756,7 +674,7 @@ function PermissionsContent() {
                   scope="col"
                   className={cn(
                     "text-center min-w-17.5 px-3",
-                    selectedRole === "manager" && "bg-forest/10 font-bold"
+                    selectedRole === "manager" && "bg-(--lp-mint) font-semibold"
                   )}
                 >
                   Manager
@@ -765,7 +683,7 @@ function PermissionsContent() {
                   scope="col"
                   className={cn(
                     "text-center min-w-17.5 px-3",
-                    selectedRole === "cashier" && "bg-forest/10 font-bold"
+                    selectedRole === "cashier" && "bg-(--lp-mint) font-semibold"
                   )}
                 >
                   Cashier
@@ -774,7 +692,7 @@ function PermissionsContent() {
                   scope="col"
                   className={cn(
                     "text-center min-w-17.5 pl-3 pr-6",
-                    selectedRole === "stockClerk" && "bg-forest/10 font-bold"
+                    selectedRole === "stockClerk" && "bg-(--lp-mint) font-semibold"
                   )}
                 >
                   Stock Clerk
@@ -785,11 +703,11 @@ function PermissionsContent() {
               {filteredPermissions.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={8} className="py-12 px-6 text-center">
-                    <div className="empty border-0 p-0">
-                      <div className="tile-dark mb-3">
+                    <div className="flex flex-col items-center text-center">
+                      <div className={ICON_TILE}>
                         <ShieldAlert className="size-7" />
                       </div>
-                      <h3 className="font-heading text-xl font-bold text-ink">No capabilities found</h3>
+                      <h3 className="font-heading text-xl font-semibold text-ink">No capabilities found</h3>
                       <p className="text-sm text-muted mt-1">
                         No permissions matching &ldquo;{searchQuery}&rdquo;. Try another filter or search term.
                       </p>
@@ -798,31 +716,31 @@ function PermissionsContent() {
                 </TableRow>
               ) : (
                 filteredPermissions.map((perm) => (
-                  <TableRow key={perm.id} className="hover:bg-sand/15 dark:hover:bg-muted/30 transition-colors">
+                  <TableRow key={perm.id} className="hover:bg-(--lp-surface) dark:hover:bg-(--lp-surface) transition-colors">
                     <TableCell className="pl-6 pr-4 py-3.5 whitespace-normal">
-                      <div className="font-bold text-charcoal dark:text-foreground text-sm flex items-center gap-1.5">
+                      <div className="font-semibold text-(--lp-ink) text-sm flex items-center gap-1.5">
                         <span>{perm.name}</span>
                       </div>
-                      <p className="text-xs text-stone dark:text-muted-foreground mt-0.5 leading-snug">
+                      <p className="text-xs text-(--lp-muted) mt-0.5 leading-snug">
                         {perm.description}
                       </p>
                     </TableCell>
 
                     <TableCell className="text-center px-3 py-3.5">
-                      <span className="chip chip-neutral text-[11px] font-semibold uppercase tracking-wider">
+                      <span className={chipClass("neutral", "text-[11px]")}>
                         {perm.module}
                       </span>
                     </TableCell>
 
                     <TableCell className="text-center px-3 py-3.5">
                       {perm.riskLevel === "critical" ? (
-                        <span className="chip chip-warn text-[11px] font-bold">Critical</span>
+                        <span className={chipClass("warn", "text-[11px]")}>Critical</span>
                       ) : perm.riskLevel === "sensitive" ? (
-                        <span className="chip chip-warn text-[11px] font-semibold text-amber-700 bg-amber-50 dark:bg-amber-950/40 dark:text-amber-300">
+                        <span className={chipClass("warn", "text-[11px]  text-amber-700 bg-amber-50 dark:bg-amber-950/40 dark:text-amber-300")}>
                           Sensitive
                         </span>
                       ) : (
-                        <span className="chip chip-ok text-[11px] font-medium">Standard</span>
+                        <span className={chipClass("ok", "text-[11px] font-medium")}>Standard</span>
                       )}
                     </TableCell>
 
@@ -830,7 +748,7 @@ function PermissionsContent() {
                     <TableCell
                       className={cn(
                         "text-center px-3 py-3.5 cursor-not-allowed opacity-90",
-                        selectedRole === "owner" && "bg-forest/5"
+                        selectedRole === "owner" && "bg-(--lp-mint)"
                       )}
                       onClick={() => handleToggleRolePermission("owner", perm.key)}
                       title="Owner holds non-restrictable wildcard capabilities (*)"
@@ -844,7 +762,7 @@ function PermissionsContent() {
                     <TableCell
                       className={cn(
                         "text-center px-3 py-3.5 transition-colors cursor-pointer group",
-                        selectedRole === "admin" && "bg-forest/5"
+                        selectedRole === "admin" && "bg-(--lp-mint)"
                       )}
                       onClick={() => handleToggleRolePermission("admin", perm.key)}
                       title="Click to toggle Business Admin capability"
@@ -855,7 +773,7 @@ function PermissionsContent() {
                             <Check className="size-3.5 stroke-3" />
                           </span>
                         ) : (
-                          <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40 group-hover:bg-stone/20">
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-(--lp-raise) text-(--lp-muted) dark:text-(--lp-muted)/40 group-hover:bg-stone/20">
                             <X className="size-3" />
                           </span>
                         )}
@@ -866,7 +784,7 @@ function PermissionsContent() {
                     <TableCell
                       className={cn(
                         "text-center px-3 py-3.5 transition-colors cursor-pointer group",
-                        selectedRole === "manager" && "bg-forest/5"
+                        selectedRole === "manager" && "bg-(--lp-mint)"
                       )}
                       onClick={() => handleToggleRolePermission("manager", perm.key)}
                       title="Click to toggle Manager capability"
@@ -877,7 +795,7 @@ function PermissionsContent() {
                             <Check className="size-3.5 stroke-3" />
                           </span>
                         ) : (
-                          <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40 group-hover:bg-stone/20">
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-(--lp-raise) text-(--lp-muted) dark:text-(--lp-muted)/40 group-hover:bg-stone/20">
                             <X className="size-3" />
                           </span>
                         )}
@@ -888,7 +806,7 @@ function PermissionsContent() {
                     <TableCell
                       className={cn(
                         "text-center px-3 py-3.5 transition-colors cursor-pointer group",
-                        selectedRole === "cashier" && "bg-forest/5"
+                        selectedRole === "cashier" && "bg-(--lp-mint)"
                       )}
                       onClick={() => handleToggleRolePermission("cashier", perm.key)}
                       title="Click to toggle Cashier capability"
@@ -899,7 +817,7 @@ function PermissionsContent() {
                             <Check className="size-3.5 stroke-3" />
                           </span>
                         ) : (
-                          <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40 group-hover:bg-stone/20">
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-(--lp-raise) text-(--lp-muted) dark:text-(--lp-muted)/40 group-hover:bg-stone/20">
                             <X className="size-3" />
                           </span>
                         )}
@@ -910,7 +828,7 @@ function PermissionsContent() {
                     <TableCell
                       className={cn(
                         "text-center pl-3 pr-6 py-3.5 transition-colors cursor-pointer group",
-                        selectedRole === "stockClerk" && "bg-forest/5"
+                        selectedRole === "stockClerk" && "bg-(--lp-mint)"
                       )}
                       onClick={() => handleToggleRolePermission("stockClerk", perm.key)}
                       title="Click to toggle Stock Clerk capability"
@@ -921,7 +839,7 @@ function PermissionsContent() {
                             <Check className="size-3.5 stroke-3" />
                           </span>
                         ) : (
-                          <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40 group-hover:bg-stone/20">
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-(--lp-raise) text-(--lp-muted) dark:text-(--lp-muted)/40 group-hover:bg-stone/20">
                             <X className="size-3" />
                           </span>
                         )}
@@ -938,10 +856,10 @@ function PermissionsContent() {
       {/* Floating Batch Save Bar */}
       {dirtyRoleIds.size > 0 && (
         <div className="fixed bottom-6 inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
-          <Card className="pointer-events-auto flex items-center gap-4 rounded-[12px] border-[1.5px] border-border bg-card px-5 py-3 shadow-[4px_4px_0_var(--ink)] dark:border-foreground/30 dark:shadow-[4px_4px_0_var(--foreground)] animate-in fade-in slide-in-from-bottom-3 duration-200">
+          <Card className="pointer-events-auto flex items-center gap-4 rounded-[1rem] border-0 bg-card px-5 py-3 dark:border-foreground/30 animate-in fade-in slide-in-from-bottom-3 duration-200">
             <div className="flex items-center gap-2">
               <span className="size-2 rounded-full bg-ember animate-pulse" />
-              <span className="text-xs font-bold text-foreground">
+              <span className="text-xs font-semibold text-foreground">
                 Unsaved changes ({dirtyRoleIds.size} {dirtyRoleIds.size === 1 ? "role" : "roles"})
               </span>
             </div>
@@ -967,8 +885,13 @@ function PermissionsContent() {
 }
 
 export default function PermissionsPage() {
+  const { hasDrawerShifts } = useBusinessCapabilities();
+  const catalog = useMemo(
+    () => PERMISSION_CATALOG.filter((permission) => hasDrawerShifts || !permission.key.startsWith("pos.shifts.")),
+    [hasDrawerShifts],
+  );
   return (
-    <Suspense fallback={<div className="p-8 text-center text-sm text-stone">Loading permissions…</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-sm text-(--lp-muted)">Loading permissions…</div>}>
       <PermissionsContent />
     </Suspense>
   );

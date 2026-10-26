@@ -117,7 +117,9 @@
     --lp-letter-green: #3fa575;
   }
 }
-.lp[data-theme="dark"] {
+.lp[data-theme="dark"],
+.dark .lp-app,
+.dark .lp-auth {
     --lp-letter-ember: #f26b1d;
     --lp-black-ink: #f3f1ea;
     --lp-mint-ink: #d4efdf;
@@ -378,10 +380,14 @@ body:has(.lp[data-theme="light"]) {
     display: none;
   }
 }
-.lp[data-theme="dark"] .lp-logo-on-dark {
+.lp[data-theme="dark"] .lp-logo-on-dark,
+.dark .lp-app .lp-logo-on-dark,
+.dark .lp-auth .lp-logo-on-dark {
   display: flex;
 }
-.lp[data-theme="dark"] .lp-logo-on-light {
+.lp[data-theme="dark"] .lp-logo-on-light,
+.dark .lp-app .lp-logo-on-light,
+.dark .lp-auth .lp-logo-on-light {
   display: none;
 }
 
@@ -404,4 +410,100 @@ body:has(.lp[data-theme="light"]) {
   .lp-blink {
     animation: none;
   }
+}
+
+.lp-auth .font-display,
+.lp-auth .font-body,
+.lp-auth .font-heading,
+.lp-auth .font-sans,
+.lp-app .font-display,
+.lp-app .font-body,
+.lp-app .font-heading,
+.lp-app .font-sans {
+  font-family: "Albert Sans", system-ui, sans-serif !important;
+}
+
+.lp-auth,
+.lp-app {
+  --ember: var(--lp-ember);
+  --ember-hover: var(--lp-ember);
+  --ember-soft: var(--lp-surface);
+  --accent: var(--lp-ember);
+  --cream: var(--lp-bg);
+  --bg: var(--lp-bg);
+  --sand: var(--lp-surface);
+  --bg-2: var(--lp-surface);
+  --bg-3: var(--lp-raise);
+  --charcoal: var(--lp-ink);
+  --ink: var(--lp-ink);
+  --stone: var(--lp-muted);
+  --ink-3: var(--lp-muted);
+  --mint: var(--lp-mint);
+  --mint-ink: var(--lp-mint-ink);
+  --card: var(--lp-bg);
+  --border: var(--lp-raise);
+  --alert-ink: #b3261e;
+  background: var(--lp-bg);
+}
+.lp-auth.dark,
+.lp-app.dark {
+  --alert-ink: #ff8a7a;
+}
+.lp-auth .text-ember,
+.lp-app .text-ember {
+  color: var(--lp-letter-ember);
+}
+.lp-auth .bg-card,
+.lp-app .bg-card {
+  background-color: var(--lp-surface);
+}
+
+.lp-auth,
+.lp-app {
+  --lp-danger: #b3261e;
+}
+.lp-auth.dark,
+.lp-app.dark {
+  --lp-danger: #ff8a7a;
+}
+.lp-auth [data-slot="input"],
+.lp-auth [data-slot="select-trigger"] {
+  height: 3.5rem;
+  border-radius: 0.75rem;
+  border: 0;
+  background: var(--lp-surface);
+  color: var(--lp-ink);
+  font-size: 1.125rem;
+}
+
+.lp-app {
+  --green-2: var(--lp-muted);
+  --green-3: var(--lp-ink);
+  --forest: var(--lp-ink);
+  --forest-raised: var(--lp-muted);
+}
+.lp-app .bg-green-3,
+.lp-app .bg-forest,
+.lp-app .hover\:bg-green-2:hover {
+  color: var(--lp-bg);
+}
+
+
+/* Chart palette: validated with the dataviz validator against each surface (categorical, adjacent pairs). */
+.lp-app {
+  --chart-1: #e8590c;
+  --chart-2: #2a78d6;
+  --chart-3: #1f7a4d;
+  --chart-other: #9b9384;
+  --chart-ink: var(--lp-ink);
+  --chart-grid: rgb(20 21 20 / 0.1);
+  --chart-surface: var(--lp-surface);
+}
+.dark .lp-app,
+.lp-app.dark {
+  --chart-1: #e8641a;
+  --chart-2: #3987e5;
+  --chart-3: #3fa575;
+  --chart-other: #7d8a82;
+  --chart-grid: rgb(243 241 234 / 0.12);
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { FileCheck2 } from "lucide-react";
+import { Download, FileCheck2 } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,8 @@ export interface AuditLogPanelProps {
   onCategoryChange: (category: string) => void;
   onRangeChange: (range: DateRangeValue | undefined) => void;
   onPageChange: (page: number) => void;
+  onExport?: () => void;
+  isExporting?: boolean;
 }
 
 export function AuditLogPanel({
@@ -52,6 +54,8 @@ export function AuditLogPanel({
   onCategoryChange,
   onRangeChange,
   onPageChange,
+  onExport,
+  isExporting = false,
 }: AuditLogPanelProps) {
   const [selected, setSelected] = useState<IAuditEntry | null>(null);
   const categoryItems = [
@@ -68,7 +72,7 @@ export function AuditLogPanel({
         accessorKey: "server_time",
         sortable: true,
         cell: ({ row }) => (
-          <span className="whitespace-nowrap text-xs text-charcoal-muted">
+          <span className="whitespace-nowrap text-[0.9375rem] text-(--lp-muted)">
             {formatDateTime(row.server_time) || "—"}
           </span>
         ),
@@ -81,7 +85,7 @@ export function AuditLogPanel({
             type="button"
             variant="link"
             size="sm"
-            className="h-auto p-0 text-left text-xs font-semibold text-charcoal hover:underline"
+            className="h-auto whitespace-normal p-0 text-left text-[0.9375rem] font-medium text-(--lp-ink) hover:underline"
             onClick={(e) => {
               e.stopPropagation();
               setSelected(row);
@@ -96,8 +100,8 @@ export function AuditLogPanel({
         header: "Who",
         cell: ({ row }) => (
           <div>
-            <div className="text-xs font-semibold text-charcoal">{auditActorName(row)}</div>
-            <div className="text-[0.6875rem] text-charcoal-muted">{auditActorRole(row)}</div>
+            <div className="text-[0.9375rem] font-medium">{auditActorName(row)}</div>
+            <div className="text-sm text-(--lp-muted)">{auditActorRole(row)}</div>
           </div>
         ),
       },
@@ -105,7 +109,7 @@ export function AuditLogPanel({
         id: "about",
         header: "About",
         cell: ({ row }) => (
-          <span className="text-xs text-charcoal-muted">{auditTargetLabel(row)}</span>
+          <span className="text-[0.9375rem] text-(--lp-muted)">{auditTargetLabel(row)}</span>
         ),
       },
     ],
@@ -113,16 +117,24 @@ export function AuditLogPanel({
   );
 
   return (
-    <section className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_1fr]">
-      <div>
-        <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-          <FileCheck2 className="size-4 text-forest" />
-          <span>Activity log</span>
-        </h2>
-        <p className="mt-1 text-xs leading-relaxed text-charcoal-muted">
-          A permanent record of sales, refunds, stock changes, staff and settings updates. Entries can never be edited or removed.
-        </p>
-        <div className="mt-4 flex flex-col gap-3">
+    <section className="flex min-w-0 flex-col gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-xl font-semibold tracking-tight">Activity log</h2>
+          <p className="mt-1 max-w-prose text-[0.9375rem] text-(--lp-muted)">
+            Sales, refunds, stock changes, staff and settings updates. Entries can&apos;t be edited or removed.
+          </p>
+        </div>
+        {onExport && (
+          <Button type="button" variant="outline" onClick={onExport} disabled={isExporting} className="h-10 gap-2 px-4 text-sm">
+            <Download className="size-4" aria-hidden="true" />
+            {isExporting ? "Exporting…" : "Export"}
+          </Button>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="w-full sm:w-56">
           <Select
             value={category}
             items={categoryItems}
@@ -139,6 +151,8 @@ export function AuditLogPanel({
               ))}
             </SelectContent>
           </Select>
+        </div>
+        <div className="w-full sm:w-64">
           <DatePicker
             mode="range"
             size="sm"
@@ -161,7 +175,7 @@ export function AuditLogPanel({
         onRowClick={(row) => setSelected(row)}
         emptyTitle="No activity found"
         emptyDescription="No activity matches your current filters or date range yet."
-        emptyIcon={<FileCheck2 className="size-7 text-mint" />}
+        emptyIcon={<FileCheck2 />}
       />
 
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
@@ -174,17 +188,17 @@ export function AuditLogPanel({
                   {auditActorName(selected)} · {formatDateTime(selected.server_time)}
                 </DialogDescription>
               </DialogHeader>
-              <dl className="grid grid-cols-2 gap-3 text-xs">
+              <dl className="grid grid-cols-2 gap-3 text-[0.9375rem]">
                 {selected.branch_name && <AuditFact label="Branch" value={selected.branch_name} />}
                 {selected.device_name && <AuditFact label="Till" value={selected.device_name} />}
                 <AuditFact label="About" value={auditTargetLabel(selected)} />
                 {selected.reason && <AuditFact label="Reason" value={selected.reason} />}
                 {selected.offline && <AuditFact label="Recorded" value="While offline" />}
               </dl>
-              <div className="overflow-hidden rounded-xl border-[1.5px] border-border">
+              <div className="overflow-hidden rounded-[1rem] border-0">
                 {diff.length > 0 ? (
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-sand/50 text-[0.6875rem] font-bold uppercase tracking-wider text-charcoal-muted">
+                    <thead className="bg-(--lp-surface) text-[0.6875rem] font-semibold text-(--lp-ink)">
                       <tr>
                         <th className="px-3 py-2">Detail</th>
                         <th className="px-3 py-2">Before</th>
@@ -194,25 +208,17 @@ export function AuditLogPanel({
                     <tbody className="divide-y divide-charcoal/5">
                       {diff.map((row) => (
                         <tr key={row.key}>
-                          <td className="px-3 py-2 font-semibold text-charcoal">{row.label}</td>
-                          <td className="px-3 py-2 text-charcoal-muted">{row.before}</td>
-                          <td className="px-3 py-2 text-charcoal">{row.after}</td>
+                          <td className="px-3 py-2 font-semibold text-(--lp-ink)">{row.label}</td>
+                          <td className="px-3 py-2 text-(--lp-ink)">{row.before}</td>
+                          <td className="px-3 py-2 text-(--lp-ink)">{row.after}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 ) : (
-                  <p className="px-3 py-4 text-center text-xs text-charcoal-muted">No before and after details were recorded.</p>
+                  <p className="px-3 py-4 text-center text-xs text-(--lp-ink)">No before and after details were recorded.</p>
                 )}
               </div>
-              <details className="text-xs text-charcoal-muted">
-                <summary className="cursor-pointer font-semibold text-charcoal">Technical details</summary>
-                <dl className="mt-2 flex flex-col gap-2">
-                  <AuditFact label="Entry number" value={`#${selected.seq}`} />
-                  {selected.request_id && <AuditFact label="Request reference" value={selected.request_id} mono />}
-                  <AuditFact label="Seal (hash)" value={selected.hash} mono />
-                </dl>
-              </details>
             </>
           )}
         </DialogContent>
@@ -224,8 +230,8 @@ export function AuditLogPanel({
 function AuditFact({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
   return (
     <div>
-      <dt className="text-[0.6875rem] font-bold uppercase tracking-wider text-charcoal-muted">{label}</dt>
-      <dd className={mono ? "mt-0.5 break-all font-mono text-[0.6875rem] text-charcoal" : "mt-0.5 text-charcoal"}>{value}</dd>
+      <dt className="text-sm text-(--lp-muted)">{label}</dt>
+      <dd className={mono ? "mt-0.5 break-all font-mono text-[0.6875rem] text-(--lp-ink)" : "mt-0.5 text-(--lp-ink)"}>{value}</dd>
     </div>
   );
 }

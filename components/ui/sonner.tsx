@@ -24,19 +24,19 @@ const Toaster = ({
       toastOptions={{
         classNames: {
           toast:
-            "!rounded-[16px] !border-[1.5px] !border-[#10251b] !shadow-[4px_4px_0_#10251b] !font-body !text-sm !font-medium !p-4 !text-[#10251b] !bg-white",
-          title: "!font-bold !text-[#10251b]",
-          description: "!text-xs !text-[#59635e] !mt-0.5",
+            "!rounded-[16px] !border !border-border ! !font-body !text-sm !font-medium !p-4 !text-ink !bg-card",
+          title: "!font-bold !text-ink",
+          description: "!text-xs !text-ink-2 !mt-0.5",
           actionButton:
             "!rounded-[10px] !bg-[#10251b] !text-white !font-bold !px-3 !py-1.5",
           cancelButton:
-            "!rounded-[10px] !bg-[#f1eee8] !text-[#10251b] !font-bold !px-3 !py-1.5",
+            "!rounded-[10px] !bg-bg-2 !text-ink !font-bold !px-3 !py-1.5",
           closeButton:
-            "!border-[1.5px] !border-[#10251b] !bg-white !text-[#10251b] hover:!bg-[#f1eee8]",
-          success: "!bg-[#d9f2e3] !border-[#10251b] !text-[#10251b]",
-          error: "!bg-[#ffe8e8] !border-[#10251b] !text-[#10251b]",
-          info: "!bg-[#faf7f2] !border-[#10251b] !text-[#10251b]",
-          warning: "!bg-[#fff4e0] !border-[#10251b] !text-[#10251b]",
+            "!border !border-border !bg-card !text-ink hover:!bg-bg-2",
+          success: "!bg-mint !border-border !text-ink",
+          error: "!bg-[#ffe8e8] !border-border !text-ink",
+          info: "!bg-bg !border-border !text-ink",
+          warning: "!bg-[#fff4e0] !border-border !text-ink",
         },
       }}
       {...props}

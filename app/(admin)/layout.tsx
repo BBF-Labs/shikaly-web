@@ -1,21 +1,14 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  Building2,
-  LoaderCircle,
-  LogOut,
-  Shield,
-  ShieldCheck,
-  Terminal,
-} from "lucide-react";
+import { Building2, LoaderCircle, LogOut, Shield, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect } from "react";
 
+import { AuthShell } from "@/components/auth";
 import { ThemeToggle } from "@/components/dashboard";
 import { BrandLockup } from "@/components/layout";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useProfileQuery } from "@/hooks/use-profile";
@@ -26,7 +19,7 @@ import {
   useAuthStore,
   useScopeStore,
 } from "@/lib";
-import { initialsFromName } from "@/lib/utils";
+import { cn, initialsFromName } from "@/lib/utils";
 
 export default function AdminRouteGroupLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -65,105 +58,74 @@ export default function AdminRouteGroupLayout({ children }: { children: React.Re
     router.replace(ROUTES.SIGN_IN);
   };
 
-  // Guard: Not ready, unauthenticated, checking profile, or not a platform admin -> Clean loader, zero UI flash
   if (!hydrated || !isAuthenticated || profileQuery.isLoading || !isPlatformAdmin) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
-      </div>
+      <AuthShell variant="app">
+        <div role="status" aria-label="Loading" className="flex min-h-dvh items-center justify-center">
+          <LoaderCircle className="size-8 animate-spin text-(--lp-muted)" aria-hidden="true" />
+        </div>
+      </AuthShell>
     );
   }
 
-  // State 4: Fully verified platform admin -> Render console frame and content
+  const links = [
+    { href: ROUTES.ADMIN, label: "Businesses and queues", icon: Building2 },
+    { href: ROUTES.ROLES, label: "Roles", icon: Shield },
+    { href: ROUTES.PERMISSIONS, label: "Permissions", icon: ShieldCheck },
+  ];
+
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      {/* Top Console Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-border/70 bg-card/80 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-6">
-            <Link href={ROUTES.ADMIN} className="flex items-center gap-2.5 transition-opacity hover:opacity-90">
-              <BrandLockup />
-              <Badge variant="outline" className="gap-1 font-mono text-[10px] text-primary">
-                <Terminal className="size-2.5" aria-hidden="true" />
-                Console
-              </Badge>
-            </Link>
-
-            <nav className="hidden md:flex items-center gap-2">
-              <Button
-                variant={pathname === ROUTES.ADMIN ? "forest" : "outline"}
-                size="sm"
-                onClick={() => router.push(ROUTES.ADMIN)}
-              >
-                <Building2 className="size-3.5" aria-hidden="true" />
-                <span>Tenants & Queues</span>
-              </Button>
-
-              <Button
-                variant={pathname === ROUTES.ROLES ? "forest" : "outline"}
-                size="sm"
-                onClick={() => router.push(ROUTES.ROLES)}
-              >
-                <Shield className="size-3.5" aria-hidden="true" />
-                <span>IAM Roles</span>
-              </Button>
-
-              <Button
-                variant={pathname === ROUTES.PERMISSIONS ? "forest" : "outline"}
-                size="sm"
-                onClick={() => router.push(ROUTES.PERMISSIONS)}
-              >
-                <ShieldCheck className="size-3.5" aria-hidden="true" />
-                <span>Permissions Matrix</span>
-              </Button>
-            </nav>
-          </div>
-
-          {/* Right Action Cluster */}
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-1.5">
-              <Badge variant="success" className="gap-1 font-mono text-[11px] uppercase tracking-wider">
-                <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
-                Cluster Live
-              </Badge>
+    <AuthShell variant="app">
+      <div className="flex min-h-dvh flex-col bg-(--lp-bg) text-(--lp-ink)">
+        <header className="sticky top-0 z-40 bg-(--lp-bg)">
+          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-3">
+              <BrandLockup inverse size="md" href={ROUTES.ADMIN} wrapperClassName="lp-logo-on-dark" />
+              <BrandLockup size="md" href={ROUTES.ADMIN} wrapperClassName="lp-logo-on-light" />
+              <span className="hidden rounded-full bg-(--lp-ink) px-3 py-1 text-sm font-medium text-(--lp-bg) sm:inline">Platform admin</span>
             </div>
-
-            <ThemeToggle />
-
-            <div className="h-4 w-px bg-border/60" />
 
             <div className="flex items-center gap-2">
-              <div className="flex size-8 items-center justify-center rounded-full bg-forest text-xs font-bold text-mint font-mono shadow-xs">
-                {profile?.name ? initialsFromName(profile.name) : "SA"}
-              </div>
-              <div className="hidden lg:flex flex-col text-left">
-                <span className="text-xs font-semibold text-foreground leading-tight">
-                  {profile?.name ?? "Administrator"}
+              <ThemeToggle />
+              <span className="hidden items-center gap-2 rounded-full bg-(--lp-surface) py-1 pr-4 pl-1 sm:flex">
+                <span className="grid size-8 place-items-center rounded-full bg-(--lp-ember) text-sm font-semibold text-(--lp-ember-ink)">
+                  {profile?.name ? initialsFromName(profile.name) : "SA"}
                 </span>
-                <span className="font-mono text-[10px] text-stone dark:text-muted-foreground leading-tight">
-                  System Operator
-                </span>
-              </div>
+                <span className="max-w-40 truncate text-sm font-medium">{profile?.name ?? "Administrator"}</span>
+              </span>
+              <Button variant="outline" size="sm" onClick={handleSignOut} className="h-10 gap-1.5 rounded-full" aria-label="Sign out">
+                <LogOut className="size-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Sign out</span>
+              </Button>
             </div>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleSignOut}
-              className="h-8 gap-1 text-xs text-stone hover:text-foreground"
-              aria-label="Sign out"
-            >
-              <LogOut className="size-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Sign Out</span>
-            </Button>
           </div>
-        </div>
-      </header>
 
-      {/* Main Administrative Container */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-        {children}
-      </main>
-    </div>
+          <nav aria-label="Admin sections" className="mx-auto max-w-7xl overflow-x-auto px-4 pb-3 sm:px-6 lg:px-8">
+            <ul className="flex w-max gap-1 rounded-full bg-(--lp-surface) p-1">
+              {links.map(({ href, label, icon: Icon }) => {
+                const active = pathname === href;
+                return (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap outline-none transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30",
+                        active ? "bg-(--lp-ink) text-(--lp-bg)" : "hover:bg-(--lp-raise)",
+                      )}
+                    >
+                      <Icon className="size-4" aria-hidden="true" />
+                      {label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </header>
+
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+      </div>
+    </AuthShell>
   );
 }

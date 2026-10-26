@@ -1,5 +1,7 @@
 "use client";
 
+import { KpiCard } from "@/components/ui/kpi-card";
+import { PageHeader } from "@/components/dashboard/page-header";
 import {
   Bluetooth,
   CheckCircle2,
@@ -160,21 +162,21 @@ export function DevicesView({
         return (
           <div>
             <div className="flex items-center gap-2">
-              <span className={cn("font-bold text-foreground", isRevoked && "line-through text-muted-foreground")}>
+              <span className={cn("font-semibold text-foreground", isRevoked && "line-through text-(--lp-muted)")}>
                 {device.name}
               </span>
               {isThisBrowser && !isRevoked && (
-                <span className="inline-flex items-center gap-1 rounded-md bg-mint/30 px-2 py-0.5 text-[10px] font-bold text-forest dark:text-mint">
+                <span className="inline-flex items-center gap-1 rounded-md bg-mint/30 px-2 py-0.5 text-[10px] font-semibold text-(--lp-ink)">
                   This browser (Paired)
                 </span>
               )}
               {isRevoked && (
-                <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
+                <span className="inline-flex items-center gap-1 rounded-md bg-(--lp-surface) px-2 py-0.5 text-[10px] font-semibold text-(--lp-muted)">
                   Unpaired
                 </span>
               )}
             </div>
-            <div className="text-xs text-muted-foreground mt-0.5">
+            <div className="text-xs text-(--lp-muted) mt-0.5">
               {device.app_version ? `Version ${device.app_version}` : "Web Counter Register"}
             </div>
           </div>
@@ -194,7 +196,7 @@ export function DevicesView({
       id: "sync_mode",
       header: "Sync Mode",
       cell: ({ row: device }) => (
-        <span className="text-xs capitalize text-muted-foreground">
+        <span className="text-xs capitalize text-(--lp-muted)">
           {device.mode === "cloud" ? "Live Cloud Sync" : "Local Edge Lease"}
         </span>
       ),
@@ -210,8 +212,8 @@ export function DevicesView({
         );
         if (isRevoked) {
           return (
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-muted text-muted-foreground">
-              <span className="size-1.5 rounded-full bg-muted-foreground" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-(--lp-surface) text-(--lp-muted)">
+              <span className="size-1.5 rounded-full bg-(--lp-muted)" aria-hidden="true" />
               Unpaired
             </span>
           );
@@ -223,14 +225,14 @@ export function DevicesView({
               device.online
                 ? device.pending_conflicts_count > 0
                   ? "bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
-                  : "bg-mint/20 text-forest dark:text-mint"
+                  : "bg-mint/20 text-(--lp-ink)"
                 : "bg-ember/15 text-ember",
             )}
           >
             <span
               className={cn(
                 "size-1.5 rounded-full",
-                device.online ? "bg-forest dark:bg-mint" : "bg-ember",
+                device.online ? "bg-forest" : "bg-ember",
               )}
               aria-hidden="true"
             />
@@ -259,7 +261,7 @@ export function DevicesView({
           pairedDevice && (devId === pairedDevice.device_id || device.name === pairedDevice.name)
         );
         if (isRevoked) {
-          return <span className="text-xs text-muted-foreground italic">Unpaired</span>;
+          return <span className="text-xs text-(--lp-muted) italic">Unpaired</span>;
         }
         return (
           <Button
@@ -427,6 +429,14 @@ export function DevicesView({
     }
   };
 
+  const activeDeviceCount = (() => {
+    const live = devices.filter((d) => {
+      const flags = d as unknown as { is_revoked?: boolean; revoked_at?: string };
+      return !d.revoked && !flags.is_revoked && !flags.revoked_at;
+    }).length;
+    return live > 0 ? live : pairedDevice ? 1 : 0;
+  })();
+
   return (
     <main aria-labelledby={headingId} className="flex flex-col gap-8 pb-16">
       {/* Calibrated Test Receipt Print Portal */}
@@ -482,7 +492,7 @@ export function DevicesView({
               }
             `}</style>
             <div className="shk-test-receipt-slip">
-              <div className="text-center font-bold text-base mb-2">{businessName}</div>
+              <div className="text-center font-semibold text-base mb-2">{businessName}</div>
               <div className="text-center text-xs mb-3">HARDWARE TEST RECEIPT</div>
               <div className="border-t border-b border-dashed border-black py-1 my-2 text-[10px]">
                 <div>DATE: {new Date().toLocaleDateString()} {new Date().toLocaleTimeString()}</div>
@@ -490,15 +500,15 @@ export function DevicesView({
                 <div>PAPER: {defaultPaperWidth.toUpperCase()} THERMAL ESC/POS</div>
               </div>
               <div className="py-2 space-y-1">
-                <div className="flex justify-between font-bold">
+                <div className="flex justify-between font-semibold">
                   <span>1x Thermal Head Alignment</span>
                   <span>OK</span>
                 </div>
-                <div className="flex justify-between font-bold">
+                <div className="flex justify-between font-semibold">
                   <span>1x Code Page / ESC/POS Font</span>
                   <span>OK</span>
                 </div>
-                <div className="flex justify-between font-bold">
+                <div className="flex justify-between font-semibold">
                   <span>1x Auto-Cutter Function</span>
                   <span>OK</span>
                 </div>
@@ -514,27 +524,18 @@ export function DevicesView({
           document.body,
         )}
 
-      {/* Header Banner */}
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-stone/15 pb-6">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-forest">Hardware &amp; Peripherals</span>
-          <h1 id={headingId} className="mt-1 font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-charcoal">
-            Devices &amp; Printers
-          </h1>
-          <p className="mt-1.5 text-xs sm:text-sm text-charcoal-muted max-w-2xl leading-relaxed">
-            Configure counter tills, tablets, and 80 mm / 58 mm thermal receipt printers. If a hardware printer fails, sales complete uninterrupted with digital receipts.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+      <PageHeader
+        title="Devices & Printers"
+        description="Configure counter tills, tablets and thermal receipt printers. If a printer fails, sales complete with digital receipts."
+        actions={
+          <>
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            className="h-10 px-4 text-sm"
             onClick={() => handleExecuteTestPrint(printers[0])}
             disabled={isTestPrinting !== null}
             icon={<FileText className="size-3.5" aria-hidden="true" />}
-            className="flex-1 sm:flex-initial justify-center"
           >
             {isTestPrinting ? "Printing slip…" : "Test print"}
           </Button>
@@ -542,10 +543,9 @@ export function DevicesView({
           <Button
             type="button"
             variant="dark"
-            size="sm"
+            className="h-10 px-4 text-sm"
             onClick={() => setIsConnectOpen(true)}
             icon={<Plus className="size-3.5" aria-hidden="true" />}
-            className="flex-1 sm:flex-initial justify-center"
           >
             Connect printer
           </Button>
@@ -554,117 +554,64 @@ export function DevicesView({
           {planLimit?.reached && onPlanLimitReached ? (
             <Button
               type="button"
-              variant="forest"
-              size="sm"
+              variant="dark"
+              className="h-10 px-4 text-sm"
               onClick={onPlanLimitReached}
               icon={<Laptop className="size-3.5" aria-hidden="true" />}
-              className="w-full sm:w-auto justify-center"
             >
               Pair till
             </Button>
           ) : (
             <ButtonLink
               href={ROUTES.DEVICE_PAIR}
-              variant="forest"
-              size="sm"
+              variant="dark"
+              className="h-10 px-4 text-sm"
               icon={<Laptop className="size-3.5" aria-hidden="true" />}
-              className="w-full sm:w-auto justify-center"
             >
               Pair till
             </ButtonLink>
           )}
-        </div>
-      </header>
+          </>
+        }
+      />
 
-      {/* Hardware Health Overview KPI Grid */}
-      <section aria-label="Hardware Overview" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <Card className="flex flex-col p-3.5 sm:p-5 shadow-xs border-stone/20">
-          <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-charcoal-muted uppercase tracking-wider">
-            <span>This Browser</span>
-            <Laptop className="size-3.5 sm:size-4 text-forest shrink-0" aria-hidden="true" />
-          </div>
-          <div className="mt-1.5 sm:mt-2.5 font-display text-base sm:text-xl font-bold text-charcoal truncate">
-            {pairedDevice ? pairedDevice.name : "Not paired"}
-          </div>
-          <div className="mt-1 text-[11px] sm:text-xs text-charcoal-muted flex items-center gap-1.5 truncate">
-            {pairedDevice ? (
-              <>
-                <span className="size-2 rounded-full bg-forest shrink-0" aria-hidden="true" />
-                <span className="truncate">{pairedDevice.branch_name}</span>
-              </>
-            ) : (
-              <span className="truncate">Management mode</span>
-            )}
-          </div>
-        </Card>
 
-        <Card className="flex flex-col p-3.5 sm:p-5 shadow-xs border-stone/20">
-          <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-charcoal-muted uppercase tracking-wider">
-            <span>Printers Online</span>
-            <Printer className="size-3.5 sm:size-4 text-forest shrink-0" aria-hidden="true" />
-          </div>
-          <div className="mt-1.5 sm:mt-2.5 font-display text-base sm:text-xl font-bold text-charcoal truncate">
-            {printers.filter((p) => p.status === "ready").length} of {printers.length} ready
-          </div>
-          <div className="mt-1 text-[11px] sm:text-xs text-charcoal-muted truncate">
-            {defaultPaperWidth} thermal format
-          </div>
-        </Card>
-
-        <Card className="flex flex-col p-3.5 sm:p-5 shadow-xs border-stone/20">
-          <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-charcoal-muted uppercase tracking-wider">
-            <span>Synced Tills</span>
-            <MonitorSmartphone className="size-3.5 sm:size-4 text-forest shrink-0" aria-hidden="true" />
-          </div>
-          <div className="mt-1.5 sm:mt-2.5 font-display text-base sm:text-xl font-bold text-charcoal truncate">
-            {devices.filter((d) => !d.revoked && !(d as unknown as { is_revoked?: boolean; revoked_at?: string }).is_revoked && !(d as unknown as { is_revoked?: boolean; revoked_at?: string }).revoked_at).length > 0
-              ? devices.filter((d) => !d.revoked && !(d as unknown as { is_revoked?: boolean; revoked_at?: string }).is_revoked && !(d as unknown as { is_revoked?: boolean; revoked_at?: string }).revoked_at).length
-              : (pairedDevice ? 1 : 0)}{" "}
-            Active
-          </div>
-          <div className="mt-1 text-[11px] sm:text-xs text-charcoal-muted truncate">
-            Isolated series
-          </div>
-        </Card>
-
-        <Card className="flex flex-col p-3.5 sm:p-5 shadow-xs border-stone/20">
-          <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-charcoal-muted uppercase tracking-wider">
-            <span>Digital Backup</span>
-            <ShieldCheck className="size-3.5 sm:size-4 text-forest shrink-0" aria-hidden="true" />
-          </div>
-          <div className="mt-1.5 sm:mt-2.5 font-display text-base sm:text-xl font-bold text-charcoal truncate">
-            Zero-Loss Active
-          </div>
-          <div className="mt-1 text-[11px] sm:text-xs text-charcoal-muted truncate">
-            SMS / Email / PDF
-          </div>
-        </Card>
+      <section aria-label="Hardware overview" className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <KpiCard tone="ember" title="This browser" value={pairedDevice ? pairedDevice.name : "Not paired"} subtext={pairedDevice ? pairedDevice.branch_name : "Management mode"} />
+        <KpiCard tone="green" title="Printers online" value={`${printers.filter((p) => p.status === "ready").length} of ${printers.length} ready`} subtext={`${defaultPaperWidth} thermal format`} />
+        <KpiCard
+          tone="mint"
+          title="Synced tills"
+          value={`${activeDeviceCount} active`}
+          subtext="Isolated series"
+        />
+        <KpiCard tone="sand" title="Digital backup" value="Zero-loss active" subtext="SMS / Email / PDF" />
       </section>
 
       {/* CURRENT BROWSER STATUS CARD */}
       <section aria-labelledby="till-status-title">
         {pairedDevice ? (
-          <Card className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 p-4 sm:p-6 bg-mint/10 border-forest/20 shadow-xs">
+          <Card className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 p-4 sm:p-6 bg-mint/10 border-(--lp-ink)">
             <div className="flex flex-col gap-2.5 sm:gap-3">
               <div className="flex items-center gap-3">
-                <span className="flex size-10 sm:size-12 shrink-0 items-center justify-center rounded-2xl bg-mint text-mint-ink shadow-xs">
+                <span className="flex size-10 sm:size-12 shrink-0 items-center justify-center rounded-[1rem] bg-mint text-mint-ink">
                   <ShieldCheck className="size-5 sm:size-6" aria-hidden="true" />
                 </span>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h2 id="till-status-title" className="font-display text-base sm:text-lg lg:text-xl font-extrabold text-charcoal">
+                  <h2 id="till-status-title" className="font-display text-base sm:text-lg lg:text-xl font-semibold text-(--lp-ink)">
                     This browser is registered as {pairedDevice.name}
                   </h2>
-                  <Badge variant="success" className="font-bold text-[10px] sm:text-xs">
+                  <Badge variant="success" className="font-semibold text-[10px] sm:text-xs">
                     Active Till
                   </Badge>
                 </div>
               </div>
               <div className="w-full">
-                <p className="text-xs sm:text-sm text-charcoal-muted">
-                  Assigned to <strong className="text-charcoal">{pairedDevice.branch_name}</strong> ({businessName}). Paired on {formatDateTime(pairedDevice.paired_at)}.
+                <p className="text-xs sm:text-sm text-(--lp-ink)">
+                  Assigned to <strong className="text-(--lp-ink)">{pairedDevice.branch_name}</strong> ({businessName}). Paired on {formatDateTime(pairedDevice.paired_at)}.
                 </p>
-                <p className="mt-1.5 text-xs text-charcoal/80 flex items-center gap-1.5">
-                  <CheckCircle2 className="size-3.5 text-forest shrink-0" aria-hidden="true" />
+                <p className="mt-1.5 text-xs text-(--lp-ink)/80 flex items-center gap-1.5">
+                  <CheckCircle2 className="size-3.5 text-(--lp-ink) shrink-0" aria-hidden="true" />
                   <span>Cashiers unlock this screen using their secure 4–6 digit PIN code.</span>
                 </p>
               </div>
@@ -700,17 +647,17 @@ export function DevicesView({
             </div>
           </Card>
         ) : (
-          <Card className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 p-4 sm:p-6 bg-sand/40 border-stone/20 shadow-xs">
+          <Card className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 p-4 sm:p-6 bg-(--lp-surface) border-stone/20">
             <div className="flex flex-col gap-2 sm:gap-3">
               <div className="flex items-center gap-3">
-                <span className="flex size-10 sm:size-12 shrink-0 items-center justify-center rounded-2xl bg-stone/20 text-charcoal shadow-xs">
+                <span className="flex size-10 sm:size-12 shrink-0 items-center justify-center rounded-[1rem] bg-stone/20 text-(--lp-ink)">
                   <Laptop className="size-5 sm:size-6" aria-hidden="true" />
                 </span>
-                <h2 id="till-status-title" className="font-display text-base sm:text-lg lg:text-xl font-extrabold text-charcoal">
+                <h2 id="till-status-title" className="font-display text-base sm:text-lg lg:text-xl font-semibold text-(--lp-ink)">
                   Turn this browser into a counter till
                 </h2>
               </div>
-              <p className="text-xs sm:text-sm text-charcoal-muted max-w-xl">
+              <p className="text-xs sm:text-sm text-(--lp-ink) max-w-xl">
                 Pair this computer or tablet to your branch so cashiers can unlock the register with their PIN without needing your owner password.
               </p>
             </div>
@@ -731,11 +678,11 @@ export function DevicesView({
       {/* SECTION: THERMAL RECEIPT PRINTERS */}
       <section aria-labelledby="printers-section-title" className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_1fr]">
         <div>
-          <h2 id="printers-section-title" className="flex items-center gap-2 font-display text-lg font-bold text-charcoal">
-            <Printer className="size-5 text-forest" aria-hidden="true" />
+          <h2 id="printers-section-title" className="flex items-center gap-2 font-display text-lg font-semibold text-(--lp-ink)">
+            <Printer className="size-5 text-(--lp-ink)" aria-hidden="true" />
             <span>Thermal Receipt Printers</span>
           </h2>
-          <p className="mt-1.5 text-xs text-charcoal-muted leading-relaxed">
+          <p className="mt-1.5 text-xs text-(--lp-ink) leading-relaxed">
             Standard 80 mm and compact 58 mm printers. Connected via USB ESC/POS, Web Bluetooth, or local raw network TCP.
           </p>
         </div>
@@ -751,15 +698,15 @@ export function DevicesView({
               return (
                 <Card
                   key={printer.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 border-stone/20 shadow-xs hover:border-forest/30 transition-colors"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 border-stone/20 hover:border-forest/30 transition-colors"
                 >
                   <div className="flex flex-col gap-2.5">
                     <div className="flex items-center gap-3">
                       <span
                         className={cn(
-                          "flex size-10 sm:size-11 shrink-0 items-center justify-center rounded-2xl shadow-xs",
+                          "flex size-10 sm:size-11 shrink-0 items-center justify-center rounded-[1rem] ",
                           isReady
-                            ? "bg-mint/20 text-forest"
+                            ? "bg-mint/20 text-(--lp-ink)"
                             : isOffline
                               ? "bg-amber-100 text-amber-800"
                               : "bg-orange-100 text-orange-800",
@@ -777,9 +724,9 @@ export function DevicesView({
                       </span>
 
                       <div className="flex items-center gap-2 flex-wrap min-w-0">
-                        <h3 className="font-display text-base font-bold text-charcoal">{printer.name}</h3>
+                        <h3 className="font-display text-base font-semibold text-(--lp-ink)">{printer.name}</h3>
                         {printer.isDefault && (
-                          <Badge variant="forest" className="text-[10px] uppercase font-bold tracking-wider">
+                          <Badge variant="forest" className="text-[10px] font-semibold">
                             Default
                           </Badge>
                         )}
@@ -787,7 +734,7 @@ export function DevicesView({
                           className={cn(
                             "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold",
                             isReady
-                              ? "bg-mint/20 text-forest"
+                              ? "bg-mint/20 text-(--lp-ink)"
                               : isOffline
                                 ? "bg-amber-100 text-amber-800"
                                 : "bg-orange-100 text-orange-800",
@@ -806,9 +753,9 @@ export function DevicesView({
                     </div>
 
                     <div className="w-full flex flex-col gap-1.5 pt-0.5">
-                      <p className="text-xs text-charcoal-muted">{printer.detail}</p>
+                      <p className="text-xs text-(--lp-ink)">{printer.detail}</p>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-charcoal-muted">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-(--lp-ink)">
                         <span className="font-medium">Width: {printer.paperWidth}</span>
                         <span>Auto-cut: {printer.autoCut ? "Yes" : "No"}</span>
                         <span>Cash drawer kick: {printer.drawerKick ? "Yes" : "No"}</span>
@@ -860,15 +807,15 @@ export function DevicesView({
           </div>
 
           {/* Global Receipt Preferences Card */}
-          <Card className="p-6 border-stone/20 shadow-xs flex flex-col gap-4">
-            <h3 className="font-display text-sm font-bold text-charcoal flex items-center gap-2">
-              <Settings2 className="size-4 text-forest" aria-hidden="true" />
+          <Card className="p-6 border-stone/20 flex flex-col gap-4">
+            <h3 className="font-display text-sm font-semibold text-(--lp-ink) flex items-center gap-2">
+              <Settings2 className="size-4 text-(--lp-ink)" aria-hidden="true" />
               <span>Hardware Print Preferences</span>
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 items-end gap-4 pt-1">
               <div>
-                <label className="block text-xs font-bold text-charcoal mb-1.5">Standard Roll Width</label>
+                <label className="block text-xs font-semibold text-(--lp-ink) mb-1.5">Standard Roll Width</label>
                 <Select
                   value={defaultPaperWidth}
                   onValueChange={(val) => setDefaultPaperWidth(val as TPaperWidth)}
@@ -884,7 +831,7 @@ export function DevicesView({
               </div>
 
               <div className="pb-2.5">
-                <label className="flex items-center gap-2 text-xs font-semibold text-charcoal cursor-pointer whitespace-nowrap">
+                <label className="flex items-center gap-2 text-xs font-semibold text-(--lp-ink) cursor-pointer whitespace-nowrap">
                   <input
                     type="checkbox"
                     checked={autoCutGlobal}
@@ -896,7 +843,7 @@ export function DevicesView({
               </div>
 
               <div className="pb-2.5">
-                <label className="flex items-center gap-2 text-xs font-semibold text-charcoal cursor-pointer whitespace-nowrap">
+                <label className="flex items-center gap-2 text-xs font-semibold text-(--lp-ink) cursor-pointer whitespace-nowrap">
                   <input
                     type="checkbox"
                     checked={drawerKickGlobal}
@@ -914,11 +861,11 @@ export function DevicesView({
       {/* SECTION: REGISTERED TILLS & TERMINALS DIRECTORY */}
       <section aria-labelledby="tills-table-title" className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_1fr]">
         <div>
-          <h2 id="tills-table-title" className="flex items-center gap-2 font-display text-lg font-bold text-charcoal">
-            <Laptop className="size-5 text-forest" aria-hidden="true" />
+          <h2 id="tills-table-title" className="flex items-center gap-2 font-display text-lg font-semibold text-(--lp-ink)">
+            <Laptop className="size-5 text-(--lp-ink)" aria-hidden="true" />
             <span>Synced Tills &amp; Registers</span>
           </h2>
-          <p className="mt-1.5 text-xs text-charcoal-muted leading-relaxed">
+          <p className="mt-1.5 text-xs text-(--lp-ink) leading-relaxed">
             Registered point of sale terminals across all branches. Each device maintains an offline outbox and signs sales cryptographically.
           </p>
 
@@ -936,12 +883,12 @@ export function DevicesView({
         {/* Mobile cards view */}
         <div className="flex flex-col gap-3 sm:hidden">
           {isLoading ? (
-            <Card className="p-6 text-center text-xs text-charcoal-muted border-stone/20">
-              <RefreshCw className="size-4 animate-spin inline-block mr-2 text-forest" />
+            <Card className="p-6 text-center text-xs text-(--lp-ink) border-stone/20">
+              <RefreshCw className="size-4 animate-spin inline-block mr-2 text-(--lp-ink)" />
               Loading till registry…
             </Card>
           ) : devices.length === 0 ? (
-            <Card className="p-6 text-center text-xs text-charcoal-muted border-stone/20">
+            <Card className="p-6 text-center text-xs text-(--lp-ink) border-stone/20">
               {pairedDevice ? (
                 <div className="flex flex-col items-center gap-2">
                   <p>Currently 1 till registered ({pairedDevice.name}).</p>
@@ -969,35 +916,35 @@ export function DevicesView({
                 <Card
                   key={devId || device.name}
                   className={cn(
-                    "flex flex-col gap-3 p-4 border-stone/20 shadow-xs",
-                    isRevoked ? "bg-stone/5 opacity-70" : "bg-white",
+                    "flex flex-col gap-3 p-4 border-stone/20 ",
+                    isRevoked ? "bg-stone/5 opacity-70" : "bg-card",
                   )}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className={cn("font-bold text-sm text-charcoal", isRevoked && "line-through text-stone")}>
+                        <span className={cn("font-semibold text-sm text-(--lp-ink)", isRevoked && "line-through text-(--lp-muted)")}>
                           {device.name}
                         </span>
                         {isThisBrowser && !isRevoked && (
-                          <span className="inline-flex items-center rounded-md bg-mint/30 px-2 py-0.5 text-[10px] font-bold text-forest">
+                          <span className="inline-flex items-center rounded-md bg-mint/30 px-2 py-0.5 text-[10px] font-semibold text-(--lp-ink)">
                             This browser
                           </span>
                         )}
                         {isRevoked && (
-                          <span className="inline-flex items-center rounded-md bg-stone/20 px-2 py-0.5 text-[10px] font-bold text-stone">
+                          <span className="inline-flex items-center rounded-md bg-stone/20 px-2 py-0.5 text-[10px] font-semibold text-(--lp-muted)">
                             Unpaired
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-charcoal-muted mt-0.5">
+                      <div className="text-[11px] text-(--lp-ink) mt-0.5">
                         {device.app_version ? `Version ${device.app_version}` : "Web Counter Register"}
                       </div>
                     </div>
 
                     <div>
                       {isRevoked ? (
-                        <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-stone/20 text-stone">
+                        <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-stone/20 text-(--lp-muted)">
                           Unpaired
                         </span>
                       ) : (
@@ -1007,7 +954,7 @@ export function DevicesView({
                             device.online
                               ? device.pending_conflicts_count > 0
                                 ? "bg-amber-100 text-amber-800"
-                                : "bg-mint/20 text-forest"
+                                : "bg-mint/20 text-(--lp-ink)"
                               : "bg-ember/15 text-ember",
                           )}
                         >
@@ -1028,7 +975,7 @@ export function DevicesView({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs text-charcoal-muted border-t border-stone/10 pt-2.5">
+                  <div className="flex items-center justify-between text-xs text-(--lp-ink) border-t border-stone/10 pt-2.5">
                     <span>{device.mode === "cloud" ? "Cloud Register" : "Dual-Mode Terminal"}</span>
                     <span>{device.mode === "cloud" ? "Live Cloud Sync" : "Edge Lease"}</span>
                   </div>
@@ -1092,15 +1039,15 @@ export function DevicesView({
       <Dialog open={isConnectOpen} onOpenChange={setIsConnectOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl font-bold">Connect Thermal Printer</DialogTitle>
-            <DialogDescription className="text-xs text-charcoal-muted">
+            <DialogTitle className="font-display text-xl font-semibold">Connect Thermal Printer</DialogTitle>
+            <DialogDescription className="text-xs text-(--lp-ink)">
               Add a physical receipt or kitchen printer to your point-of-sale hardware setup.
             </DialogDescription>
           </DialogHeader>
 
           <div className="flex flex-col gap-4 py-3">
             <div>
-              <label htmlFor="printer-method" className="block text-xs font-bold text-charcoal mb-1.5">
+              <label htmlFor="printer-method" className="block text-xs font-semibold text-(--lp-ink) mb-1.5">
                 Connection Interface
               </label>
               <Select
@@ -1120,7 +1067,7 @@ export function DevicesView({
             </div>
 
             <div>
-              <label htmlFor="printer-name-input" className="block text-xs font-bold text-charcoal mb-1.5">
+              <label htmlFor="printer-name-input" className="block text-xs font-semibold text-(--lp-ink) mb-1.5">
                 Printer Name / Label
               </label>
               <Input
@@ -1133,7 +1080,7 @@ export function DevicesView({
             </div>
 
             <div>
-              <label htmlFor="printer-paper-input" className="block text-xs font-bold text-charcoal mb-1.5">
+              <label htmlFor="printer-paper-input" className="block text-xs font-semibold text-(--lp-ink) mb-1.5">
                 Thermal Paper Width
               </label>
               <Select
@@ -1153,7 +1100,7 @@ export function DevicesView({
             {newPrinterMethod === "network" && (
               <div className="grid grid-cols-3 gap-2">
                 <div className="col-span-2">
-                  <label htmlFor="printer-ip-input" className="block text-xs font-bold text-charcoal mb-1.5">
+                  <label htmlFor="printer-ip-input" className="block text-xs font-semibold text-(--lp-ink) mb-1.5">
                     Printer IP Address
                   </label>
                   <Input
@@ -1165,7 +1112,7 @@ export function DevicesView({
                   />
                 </div>
                 <div>
-                  <label htmlFor="printer-port-input" className="block text-xs font-bold text-charcoal mb-1.5">
+                  <label htmlFor="printer-port-input" className="block text-xs font-semibold text-(--lp-ink) mb-1.5">
                     Port
                   </label>
                   <Input
@@ -1186,12 +1133,12 @@ export function DevicesView({
                   variant="outline"
                   size="sm"
                   onClick={handleRequestPrinterAccess}
-                  icon={<Usb className="size-4 text-forest" aria-hidden="true" />}
-                  className="w-full justify-center h-10 font-bold"
+                  icon={<Usb className="size-4 text-(--lp-ink)" aria-hidden="true" />}
+                  className="w-full justify-center h-10 font-semibold"
                 >
                   Request USB Device Access
                 </Button>
-                <p className="text-xs text-charcoal-muted bg-sand/50 p-2.5 rounded-xl border border-charcoal/10">
+                <p className="text-xs text-(--lp-ink) bg-(--lp-surface) p-2.5 rounded-[1rem] border-0">
                   Select your thermal receipt printer from the browser&apos;s device picker. Epson TM, Star, Xprinter, and standard ESC/POS printers are supported.
                 </p>
               </div>
@@ -1204,12 +1151,12 @@ export function DevicesView({
                   variant="outline"
                   size="sm"
                   onClick={handleRequestPrinterAccess}
-                  icon={<Bluetooth className="size-4 text-forest" aria-hidden="true" />}
-                  className="w-full justify-center h-10 font-bold"
+                  icon={<Bluetooth className="size-4 text-(--lp-ink)" aria-hidden="true" />}
+                  className="w-full justify-center h-10 font-semibold"
                 >
                   Scan Bluetooth Printers
                 </Button>
-                <p className="text-xs text-charcoal-muted bg-sand/50 p-2.5 rounded-xl border border-charcoal/10">
+                <p className="text-xs text-(--lp-ink) bg-(--lp-surface) p-2.5 rounded-[1rem] border-0">
                   Turn on pairing on your mobile wireless printer, then click above to pair with this browser.
                 </p>
               </div>

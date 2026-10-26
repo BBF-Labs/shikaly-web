@@ -17,8 +17,8 @@ export function AuthSplitLayout({
   mainClassName,
 }: AuthSplitLayoutProps) {
   return (
-    <div className="min-h-dvh bg-cream font-body lg:h-dvh lg:max-h-dvh lg:overflow-hidden lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:gap-5 lg:p-4 xl:gap-6 xl:p-6">
-      <div className="p-3 sm:p-4 lg:h-full lg:overflow-hidden lg:p-0 w-full min-w-0">{panel}</div>
+    <div className="min-h-dvh bg-(--lp-bg) text-(--lp-ink) lg:h-dvh lg:max-h-dvh lg:overflow-hidden lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:gap-2 lg:p-2">
+      <div className="w-full min-w-0 p-2 lg:h-full lg:overflow-hidden lg:p-0">{panel}</div>
 
       <main
         className={cn(
@@ -29,7 +29,7 @@ export function AuthSplitLayout({
         <div className={cn("w-full max-w-md my-auto lg:max-w-lg xl:max-w-136", contentClassName)}>
           {children}
         </div>
-        <p className="mt-4 font-body text-xs text-stone lg:hidden shrink-0">
+        <p className="mt-4 shrink-0 text-sm text-(--lp-muted) lg:hidden">
           © {new Date().getFullYear()} {PUBLIC_INFO.COMPANY_NAME}
         </p>
       </main>

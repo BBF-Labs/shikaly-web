@@ -138,3 +138,24 @@ export interface IExportJobDetail {
   completed_at?: string | null;
   download_url?: string | null;
 }
+
+export interface ISalesBreakdownProductItem {
+  product_id: string;
+  quantity: number;
+  sales_minor: number;
+}
+
+export interface ISalesByHourItem {
+  /** 1 (Monday) to 7 (Sunday). */
+  weekday: number;
+  /** 0 to 23, in the business's time. */
+  hour: number;
+  orders: number;
+  sales_minor: number;
+}
+
+export interface ISalesBreakdown<T> {
+  dimension: string;
+  total_sales_minor: number;
+  items: T[];
+}

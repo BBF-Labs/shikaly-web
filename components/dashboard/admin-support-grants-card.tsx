@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import React, { useId, useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -43,6 +42,8 @@ import {
 } from "@/components/ui/table";
 import type { IAdminSupportGrant, ICreateSupportGrantRequest } from "@/interface";
 import { formatDate, formatReferenceCode } from "@/lib/utils";
+
+import { chipClass } from "./status-chip";
 
 export interface AdminSupportGrantsCardProps {
   grants: IAdminSupportGrant[];
@@ -102,40 +103,40 @@ export function AdminSupportGrantsCard({
         {/* Section Header on top */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest dark:bg-mint/10 dark:text-mint">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-[1rem] bg-(--lp-mint) text-(--lp-ink)">
               <LifeBuoy className="size-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                Timed Support Access Grants
+              <h2 className="font-heading text-xl font-semibold tracking-tight text-(--lp-ink) sm:text-2xl">
+                Support access
               </h2>
-              <p className="mt-1 text-xs text-stone dark:text-muted-foreground">
-                Cryptographically scoped impersonation sessions into merchant environments with strict audit trails.
+              <p className="mt-1 text-xs text-(--lp-muted)">
+                Timed sessions that let your team work inside a business. They end by themselves and are recorded.
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <Button
-              variant="forest"
+              variant="dark"
               size="sm"
               onClick={() => setCreateOpen(true)}
               className="h-8 gap-1.5 text-xs font-semibold"
             >
               <Plus className="size-3.5" aria-hidden="true" />
-              <span>New Grant</span>
+              <span>New session</span>
             </Button>
           </div>
         </div>
 
         {/* Standalone Table Container */}
-        <div className="overflow-x-auto rounded-[1.25rem] border border-stone/20 bg-white dark:border-border dark:bg-card">
+        <div className="overflow-x-auto rounded-[1.25rem] border-0 bg-(--lp-surface)">
           <Table fill={false}>
-              <TableHeader className="bg-stone-50/50 dark:bg-muted/30">
+              <TableHeader className="bg-(--lp-surface)">
                 <TableRow>
-                  <TableHead className="w-[200px]">Business ID</TableHead>
-                  <TableHead>Staff Operator</TableHead>
-                  <TableHead>Reason & Ticket</TableHead>
+                  <TableHead className="w-[200px]">Business</TableHead>
+                  <TableHead>Opened by</TableHead>
+                  <TableHead>Reason</TableHead>
                   <TableHead>Expires</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
@@ -157,9 +158,9 @@ export function AdminSupportGrantsCard({
                   <TableRow>
                     <TableCell colSpan={6} className="h-40 text-center">
                       <div className="flex flex-col items-center justify-center gap-2">
-                        <ShieldCheck className="size-8 text-stone/50" aria-hidden="true" />
-                        <p className="text-sm font-semibold text-foreground">No active support sessions</p>
-                        <p className="text-xs text-stone dark:text-muted-foreground">
+                        <ShieldCheck className="size-8 text-(--lp-muted)" aria-hidden="true" />
+                        <p className="text-sm font-semibold text-(--lp-ink)">No active support sessions</p>
+                        <p className="text-xs text-(--lp-muted)">
                           Support access grants will appear here when an authorized operator initiates customer assistance.
                         </p>
                       </div>
@@ -172,42 +173,42 @@ export function AdminSupportGrantsCard({
                     const isActive = !isRevoked && !isExpired;
 
                     return (
-                      <TableRow key={grant.id} className="transition-colors hover:bg-muted/40">
-                        <TableCell className="font-mono text-xs text-foreground">
+                      <TableRow key={grant.id} className="transition-colors hover:bg-(--lp-surface)">
+                        <TableCell className="text-xs text-(--lp-ink)">
                           {grant.business_name || formatReferenceCode(grant.business_id)}
                         </TableCell>
 
                         <TableCell>
-                          <div className="inline-flex items-center gap-1.5 text-xs text-foreground">
-                            <UserCheck className="size-3.5 text-stone" aria-hidden="true" />
+                          <div className="inline-flex items-center gap-1.5 text-xs text-(--lp-ink)">
+                            <UserCheck className="size-3.5 text-(--lp-muted)" aria-hidden="true" />
                             <span className="font-mono">{formatReferenceCode(grant.platform_user_id)}</span>
                           </div>
                         </TableCell>
 
-                        <TableCell className="text-xs text-foreground max-w-xs truncate">
+                        <TableCell className="text-xs text-(--lp-ink) max-w-xs truncate">
                           {grant.reason}
                         </TableCell>
 
-                        <TableCell className="font-mono text-xs text-stone dark:text-muted-foreground">
+                        <TableCell className="text-xs text-(--lp-muted)">
                           {formatDate(grant.expires_at)}
                         </TableCell>
 
                         <TableCell>
                           {isActive ? (
-                            <Badge variant="success" className="gap-1 text-[11px]">
+                            <span className={chipClass("ok", "gap-1 text-sm")}>
                               <Clock className="size-3" aria-hidden="true" />
                               Active
-                            </Badge>
+                            </span>
                           ) : isRevoked ? (
-                            <Badge variant="destructive" className="gap-1 text-[11px]">
+                            <span className={chipClass("danger", "gap-1 text-sm")}>
                               <XCircle className="size-3" aria-hidden="true" />
                               Revoked
-                            </Badge>
+                            </span>
                           ) : (
-                            <Badge variant="muted" className="gap-1 text-[11px]">
+                            <span className={chipClass("neutral", "gap-1 text-sm")}>
                               <History className="size-3" aria-hidden="true" />
                               Expired
-                            </Badge>
+                            </span>
                           )}
                         </TableCell>
 
@@ -216,7 +217,7 @@ export function AdminSupportGrantsCard({
                             <Button
                               variant="outline"
                               size="sm"
-                              className="h-8 gap-1 text-xs text-destructive hover:bg-destructive/10"
+                              className="h-8 gap-1 text-xs text-(--lp-ember) hover:bg-(--lp-raise) rounded-full"
                               onClick={() => setRevokeTarget(grant)}
                             >
                               <XCircle className="size-3.5" aria-hidden="true" />
@@ -238,11 +239,11 @@ export function AdminSupportGrantsCard({
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <LifeBuoy className="size-5 text-primary" aria-hidden="true" />
-              Issue Timed Support Grant
+              <LifeBuoy className="size-5 text-(--lp-ink)" aria-hidden="true" />
+              Open a support session
             </DialogTitle>
             <DialogDescription>
-              Grant temporary platform administrator access into a tenant account for live debugging or customer onboarding.
+              Give your team temporary access to a business to fix a problem or help them get started.
             </DialogDescription>
           </DialogHeader>
 
@@ -288,11 +289,11 @@ export function AdminSupportGrantsCard({
               Cancel
             </Button>
             <Button
-              variant="forest"
+              variant="dark"
               disabled={isSubmitting || !businessId.trim() || !reason.trim()}
               onClick={handleCreate}
             >
-              {isSubmitting ? "Issuing Grant…" : "Grant Timed Access"}
+              {isSubmitting ? "Opening…" : "Open session"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -302,7 +303,7 @@ export function AdminSupportGrantsCard({
       <Dialog open={revokeTarget !== null} onOpenChange={(open) => !open && setRevokeTarget(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-destructive">
+            <DialogTitle className="flex items-center gap-2 text-(--lp-ember)">
               <AlertTriangle className="size-5" aria-hidden="true" />
               Revoke Support Session Immediately
             </DialogTitle>
@@ -312,12 +313,12 @@ export function AdminSupportGrantsCard({
           </DialogHeader>
 
           {revokeTarget && (
-            <div className="rounded-lg border border-stone/20 bg-stone-50/50 p-3 text-xs dark:border-border dark:bg-muted/20">
-              <p className="font-semibold text-foreground">Session Details</p>
-              <p className="font-mono text-stone dark:text-muted-foreground mt-0.5">
+            <div className="rounded-lg border-0 bg-(--lp-surface) p-3 text-xs">
+              <p className="font-semibold text-(--lp-ink)">Session Details</p>
+              <p className="text-(--lp-muted) mt-0.5">
                 Business: {revokeTarget.business_id}
               </p>
-              <p className="text-stone dark:text-muted-foreground mt-0.5">
+              <p className="text-(--lp-muted) mt-0.5">
                 Reason: {revokeTarget.reason}
               </p>
             </div>

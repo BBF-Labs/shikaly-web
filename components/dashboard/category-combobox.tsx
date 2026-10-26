@@ -226,7 +226,7 @@ export function CategoryCombobox({
         autoComplete="off"
         leftIcon={
           <Tag
-            className="size-3.5 text-stone/70 dark:text-muted-foreground"
+            className="size-3.5 text-(--lp-muted) dark:text-(--lp-muted)"
             aria-hidden="true"
           />
         }
@@ -242,7 +242,7 @@ export function CategoryCombobox({
                 onChange(allowAll ? "all" : "", undefined);
                 inputRef.current?.focus();
               }}
-              className="size-7 rounded-[8px] text-stone hover:bg-stone/10 hover:text-charcoal dark:hover:text-foreground cursor-pointer outline-none transition-colors border-0 shadow-none"
+              className="size-7 rounded-[8px] text-(--lp-muted) hover:bg-(--lp-raise) hover:text-(--lp-ink) dark:hover:text-foreground cursor-pointer outline-none transition-colors border-0 shadow-none"
               aria-label="Clear category"
               title="Clear category"
             >
@@ -259,7 +259,7 @@ export function CategoryCombobox({
                 setOpen((prev) => !prev);
                 inputRef.current?.focus();
               }}
-              className="size-7 rounded-[8px] text-stone hover:bg-stone/10 hover:text-charcoal dark:hover:text-foreground cursor-pointer outline-none transition-colors border-0 shadow-none"
+              className="size-7 rounded-[8px] text-(--lp-muted) hover:bg-(--lp-raise) hover:text-(--lp-ink) dark:hover:text-foreground cursor-pointer outline-none transition-colors border-0 shadow-none"
               aria-label="Toggle category options"
             >
               <ChevronDown
@@ -277,7 +277,7 @@ export function CategoryCombobox({
         <div
           ref={dropdownRef}
           role="listbox"
-          className="absolute left-0 top-[calc(100%+6px)] z-50 max-h-64 w-full overflow-y-auto overflow-x-hidden rounded-[14px] border-[1.5px] border-ink bg-white p-1.5 text-ink shadow-[4px_4px_0_var(--ink)] outline-none dark:bg-card dark:border-border dark:text-foreground dark:shadow-[4px_4px_0_var(--foreground)]"
+          className="absolute left-0 top-[calc(100%+6px)] z-50 max-h-64 w-full overflow-y-auto overflow-x-hidden rounded-[1rem] border-0 bg-card p-1.5 text-ink outline-none"
         >
           {allowAll && (
             <div className="mb-1">
@@ -289,17 +289,17 @@ export function CategoryCombobox({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={handleSelectAll}
                 className={cn(
-                  "relative flex h-auto w-full cursor-pointer justify-start items-center gap-2 rounded-[7px] py-1.5 pl-2.5 pr-7 text-xs font-medium text-ink outline-none select-none transition-all duration-150 border-0 hover:bg-sand/80 hover:text-ink hover:translate-x-0.5 dark:text-foreground dark:hover:bg-muted/30 shadow-none hover:shadow-none",
+                  "relative flex h-auto w-full cursor-pointer justify-start items-center gap-2 rounded-[7px] py-1.5 pl-2.5 pr-7 text-xs font-medium text-ink outline-none select-none transition-all duration-150 border-0 hover:bg-(--lp-surface) hover:text-ink .5  dark:hover:bg-(--lp-surface) shadow-none hover:shadow-none",
                   highlightedIndex === 0 &&
-                    "bg-sand/80 text-ink translate-x-0.5 dark:bg-muted/30",
+                    "bg-(--lp-surface) text-ink translate-x-0.5 ",
                   value === "all" &&
-                    "bg-emerald-50 text-[#0F5132] font-semibold dark:bg-emerald-950/40 dark:text-emerald-300",
+                    "bg-emerald-50 text-green-3 font-semibold",
                 )}
               >
-                <Tag className="size-3 text-stone/50 dark:text-muted-foreground shrink-0" />
+                <Tag className="size-3 text-(--lp-muted) dark:text-(--lp-muted) shrink-0" />
                 <span className="truncate">{allLabel}</span>
                 {value === "all" && (
-                  <span className="absolute right-2 flex size-3.5 items-center justify-center text-[#0F5132] dark:text-emerald-400">
+                  <span className="absolute right-2 flex size-3.5 items-center justify-center text-green-3">
                     <Check className="size-3.5" />
                   </span>
                 )}
@@ -317,12 +317,12 @@ export function CategoryCombobox({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => handleSelectCustom(normalizedCustom)}
                 className={cn(
-                  "relative flex h-auto w-full cursor-pointer justify-start items-center gap-2 rounded-[7px] py-1.5 pl-2.5 pr-7 text-xs font-semibold text-[#0F5132] outline-none select-none transition-all duration-150 border-0 hover:bg-emerald-50 hover:translate-x-0.5 dark:text-emerald-300 dark:hover:bg-emerald-950/40 shadow-none hover:shadow-none",
+                  "relative flex h-auto w-full cursor-pointer justify-start items-center gap-2 rounded-[7px] py-1.5 pl-2.5 pr-7 text-xs font-semibold text-green-3 outline-none select-none transition-all duration-150 border-0 hover:bg-emerald-50 .5 dark:hover:bg-emerald-950/40 shadow-none hover:shadow-none",
                   allVisibleItems[highlightedIndex]?.type === "custom" &&
-                    "bg-emerald-50 translate-x-0.5 dark:bg-emerald-950/40",
+                    "bg-emerald-50 translate-x-0.5",
                 )}
               >
-                <Plus className="size-3.5 shrink-0 text-[#0F5132] dark:text-emerald-400" />
+                <Plus className="size-3.5 shrink-0 text-green-3" />
                 <span className="truncate">Use &quot;{normalizedCustom}&quot;</span>
               </Button>
             </div>
@@ -330,7 +330,7 @@ export function CategoryCombobox({
 
           {suggestedList.length > 0 && (
             <div className="mb-1">
-              <div className="px-2 py-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+              <div className="px-2 py-1 text-[10px] font-semibold text-(--lp-muted)">
                 Suggested for {displayBusinessType}
               </div>
               <div className="space-y-0.5">
@@ -352,17 +352,17 @@ export function CategoryCombobox({
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => handleSelect(item)}
                       className={cn(
-                        "relative flex h-auto w-full cursor-pointer justify-start items-center gap-2 rounded-[7px] py-1.5 pl-2.5 pr-7 text-xs font-medium text-ink outline-none select-none transition-all duration-150 border-0 hover:bg-sand/80 hover:text-ink hover:translate-x-0.5 dark:text-foreground dark:hover:bg-muted/30 shadow-none hover:shadow-none",
+                        "relative flex h-auto w-full cursor-pointer justify-start items-center gap-2 rounded-[7px] py-1.5 pl-2.5 pr-7 text-xs font-medium text-ink outline-none select-none transition-all duration-150 border-0 hover:bg-(--lp-surface) hover:text-ink .5  dark:hover:bg-(--lp-surface) shadow-none hover:shadow-none",
                         isHighlighted &&
-                          "bg-sand/80 text-ink translate-x-0.5 dark:bg-muted/30",
+                          "bg-(--lp-surface) text-ink translate-x-0.5 ",
                         isChecked &&
-                          "bg-emerald-50 text-[#0F5132] font-semibold dark:bg-emerald-950/40 dark:text-emerald-300",
+                          "bg-emerald-50 text-green-3 font-semibold",
                       )}
                     >
-                      <Store className="size-3 text-stone/50 dark:text-muted-foreground shrink-0" />
+                      <Store className="size-3 text-(--lp-muted) dark:text-(--lp-muted) shrink-0" />
                       <span className="truncate">{item.name}</span>
                       {isChecked && (
-                        <span className="absolute right-2 flex size-3.5 items-center justify-center text-[#0F5132] dark:text-emerald-400">
+                        <span className="absolute right-2 flex size-3.5 items-center justify-center text-green-3">
                           <Check className="size-3.5" />
                         </span>
                       )}
@@ -375,7 +375,7 @@ export function CategoryCombobox({
 
           {existingList.length > 0 && (
             <div className="mb-1">
-              <div className="px-2 py-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+              <div className="px-2 py-1 text-[10px] font-semibold text-(--lp-muted)">
                 Store Categories
               </div>
               <div className="space-y-0.5">
@@ -397,17 +397,17 @@ export function CategoryCombobox({
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => handleSelect(item)}
                       className={cn(
-                        "relative flex h-auto w-full cursor-pointer justify-start items-center gap-2 rounded-[7px] py-1.5 pl-2.5 pr-7 text-xs font-medium text-ink outline-none select-none transition-all duration-150 border-0 hover:bg-sand/80 hover:text-ink hover:translate-x-0.5 dark:text-foreground dark:hover:bg-muted/30 shadow-none hover:shadow-none",
+                        "relative flex h-auto w-full cursor-pointer justify-start items-center gap-2 rounded-[7px] py-1.5 pl-2.5 pr-7 text-xs font-medium text-ink outline-none select-none transition-all duration-150 border-0 hover:bg-(--lp-surface) hover:text-ink .5  dark:hover:bg-(--lp-surface) shadow-none hover:shadow-none",
                         isHighlighted &&
-                          "bg-sand/80 text-ink translate-x-0.5 dark:bg-muted/30",
+                          "bg-(--lp-surface) text-ink translate-x-0.5 ",
                         isChecked &&
-                          "bg-emerald-50 text-[#0F5132] font-semibold dark:bg-emerald-950/40 dark:text-emerald-300",
+                          "bg-emerald-50 text-green-3 font-semibold",
                       )}
                     >
-                      <Tag className="size-3 text-stone/50 dark:text-muted-foreground shrink-0" />
+                      <Tag className="size-3 text-(--lp-muted) dark:text-(--lp-muted) shrink-0" />
                       <span className="truncate">{item.name}</span>
                       {isChecked && (
-                        <span className="absolute right-2 flex size-3.5 items-center justify-center text-[#0F5132] dark:text-emerald-400">
+                        <span className="absolute right-2 flex size-3.5 items-center justify-center text-green-3">
                           <Check className="size-3.5" />
                         </span>
                       )}
@@ -419,7 +419,7 @@ export function CategoryCombobox({
           )}
 
           {filtered.length === 0 && !normalizedCustom && (
-            <div className="py-5 text-center text-xs text-muted-foreground">
+            <div className="py-5 text-center text-xs text-(--lp-muted)">
               No matching categories found. Type a name to create one.
             </div>
           )}

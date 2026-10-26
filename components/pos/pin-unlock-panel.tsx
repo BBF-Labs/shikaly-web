@@ -83,22 +83,22 @@ export function PinUnlockPanel({
   return (
     <section
       aria-labelledby="pin-title"
-      className="w-full max-w-92 rounded-[12px] bg-white px-4 py-4.5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:px-6 sm:py-5"
+      className="w-full max-w-92 rounded-[1rem] bg-card px-4 py-4.5 sm:px-6 sm:py-5"
     >
       <div className="flex flex-col items-center gap-1.5 text-center">
         <span
           aria-hidden="true"
           className={cn(
             "flex size-10 items-center justify-center rounded-full [&_svg]:size-5 sm:size-11",
-            locked ? "bg-alert-soft text-alert-ink" : "bg-ember-soft text-ember",
+            locked ? "bg-alert-soft text-alert-ink" : "bg-(--lp-surface) text-ember",
           )}
         >
           {locked ? <Lock /> : <LockOpen />}
         </span>
-        <h1 id="pin-title" className="font-display text-lg font-extrabold tracking-tight sm:text-xl">
+        <h1 id="pin-title" className="font-display text-lg font-semibold tracking-tight sm:text-xl">
           {title}
         </h1>
-        {description && <p className="text-xs text-stone sm:text-sm">{description}</p>}
+        {description && <p className="text-xs text-(--lp-muted) sm:text-sm">{description}</p>}
       </div>
 
       <div
@@ -114,7 +114,7 @@ export function PinUnlockPanel({
               key={index}
               className={cn(
                 "size-3.5 rounded-full transition-[background-color,transform] duration-150 sm:size-4",
-                filled ? "scale-110 bg-ember" : optional ? "border-2 border-dashed border-charcoal/20" : "bg-sand ring-2 ring-charcoal/10",
+                filled ? "scale-110 bg-ember" : optional ? "border-2 border-dashed border-charcoal/20" : "bg-(--lp-surface) ring-2 ring-charcoal/10",
                 error && !filled && "ring-alert-ink/40",
               )}
             />
@@ -127,13 +127,13 @@ export function PinUnlockPanel({
 
       <div className="mt-2 min-h-7 text-center" aria-live="assertive">
         {locked ? (
-          <p className="rounded-xl bg-alert-soft px-3 py-1.5 text-xs font-semibold text-alert-ink">
+          <p className="rounded-[1rem] bg-alert-soft px-3 py-1.5 text-xs font-semibold text-alert-ink">
             Too many wrong PINs. Try again in {formatCountdown(lockedSeconds)}, or ask your manager.
           </p>
         ) : error ? (
-          <p className="rounded-xl bg-alert-soft px-3 py-1.5 text-xs font-semibold text-alert-ink">{error}</p>
+          <p className="rounded-[1rem] bg-alert-soft px-3 py-1.5 text-xs font-semibold text-alert-ink">{error}</p>
         ) : checking ? (
-          <p className="py-1.5 text-xs font-semibold text-stone">Checking your PIN…</p>
+          <p className="py-1.5 text-xs font-semibold text-(--lp-muted)">Checking your PIN…</p>
         ) : null}
       </div>
 
@@ -150,7 +150,7 @@ export function PinUnlockPanel({
         <Button
           variant="accent"
           size="default"
-          className="mt-3 w-full h-11 rounded-[12px] font-bold text-sm sm:h-12 sm:text-base"
+          className="mt-3 w-full h-11 rounded-[1rem] font-semibold text-sm sm:h-12 sm:text-base"
           pending={checking}
           disabled={locked || pin.length < minLength}
           onClick={onSubmit}

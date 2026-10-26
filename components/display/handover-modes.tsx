@@ -30,10 +30,10 @@ function ShareRow({ share, currency }: { share: IPayShare; currency: string }) {
 
   const url = `${window.location.origin}${share.path}`;
   return (
-    <li className="flex items-center gap-4 rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+    <li className="flex items-center gap-4 rounded-[1rem] border-0 bg-card p-4">
       <QrCode value={url} label="Scan to pay your share" size={96} />
       <div className="min-w-0 flex-1">
-        <p className="text-xl font-extrabold tabular-nums">{formatMoney(share.amount_minor, currency)}</p>
+        <p className="text-xl font-semibold tabular-nums">{formatMoney(share.amount_minor, currency)}</p>
         {paid ? (
           <p className="font-semibold text-mint-ink">Paid</p>
         ) : (
@@ -121,7 +121,7 @@ export function HandoverModes({ payPath, currency, onShares }: { payPath: string
   if (shares) {
     return (
       <div className="flex flex-col gap-3" aria-label="Pay your share">
-        <p className="text-xl font-extrabold">Each person pays their share</p>
+        <p className="text-xl font-semibold">Each person pays their share</p>
         <ul className="flex flex-col gap-3">
           {shares.map((share) => (
             <ShareRow key={share.token} share={share} currency={currency} />
@@ -134,12 +134,12 @@ export function HandoverModes({ payPath, currency, onShares }: { payPath: string
   return (
     <>
       {modes.includes("manual_momo") && link?.manual_momo && (
-        <div className="rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+        <div className="rounded-[1rem] border-0 bg-card p-4">
           <button type="button" onClick={() => setOpen(open === "momo" ? null : "momo")} className="flex w-full items-center gap-4 text-left" aria-expanded={open === "momo"}>
             <Smartphone className="size-8 shrink-0 text-ember" aria-hidden="true" />
             <span>
-              <span className="block text-lg font-bold">Pay with your own MoMo</span>
-              <span className="block text-sm text-stone">Send the money from your phone, then tell the cashier.</span>
+              <span className="block text-lg font-semibold">Pay with your own MoMo</span>
+              <span className="block text-sm text-(--lp-muted)">Send the money from your phone, then tell the cashier.</span>
             </span>
           </button>
           {open === "momo" && (
@@ -147,12 +147,12 @@ export function HandoverModes({ payPath, currency, onShares }: { payPath: string
               <p className="text-lg">
                 Send <strong className="tabular-nums">{money(due)}</strong> to
               </p>
-              <p className="text-3xl font-extrabold tabular-nums tracking-wide">{link.manual_momo.number}</p>
-              {link.manual_momo.name && <p className="text-stone">{link.manual_momo.name}</p>}
+              <p className="text-3xl font-semibold tabular-nums">{link.manual_momo.number}</p>
+              {link.manual_momo.name && <p className="text-(--lp-muted)">{link.manual_momo.name}</p>}
               {claimed ? (
                 <p role="status" className="font-semibold">The cashier is confirming your payment…</p>
               ) : (
-                <Button type="button" variant="forest" disabled={busy} onClick={() => void claim()} className="h-12 rounded-[12px] text-base">
+                <Button type="button" variant="forest" disabled={busy} onClick={() => void claim()} className="h-12 rounded-[1rem] text-base">
                   {busy ? "Telling the cashier…" : "I've paid"}
                 </Button>
               )}
@@ -162,25 +162,25 @@ export function HandoverModes({ payPath, currency, onShares }: { payPath: string
         </div>
       )}
       {modes.includes("split") && due > 0 && (
-        <div className="rounded-[12px] border-[1.5px] border-border bg-white p-4 dark:bg-card">
+        <div className="rounded-[1rem] border-0 bg-card p-4">
           <button type="button" onClick={() => setOpen(open === "split" ? null : "split")} className="flex w-full items-center gap-4 text-left" aria-expanded={open === "split"}>
             <Split className="size-8 shrink-0 text-ember" aria-hidden="true" />
             <span>
-              <span className="block text-lg font-bold">Split the bill</span>
-              <span className="block text-sm text-stone">Share it equally between 2 to 6 people.</span>
+              <span className="block text-lg font-semibold">Split the bill</span>
+              <span className="block text-sm text-(--lp-muted)">Share it equally between 2 to 6 people.</span>
             </span>
           </button>
           {open === "split" && (
             <div className="mt-4 flex flex-col gap-3">
               <div role="radiogroup" aria-label="Number of people" className="flex gap-2">
                 {[2, 3, 4, 5, 6].map((n) => (
-                  <Button key={n} type="button" role="radio" aria-checked={count === n} variant={count === n ? "forest" : "outline"} onClick={() => setCount(n)} className="h-12 flex-1 rounded-[12px] text-lg">
+                  <Button key={n} type="button" role="radio" aria-checked={count === n} variant={count === n ? "forest" : "outline"} onClick={() => setCount(n)} className="h-12 flex-1 rounded-[1rem] text-lg">
                     {n}
                   </Button>
                 ))}
               </div>
-              <p className="text-stone">About {money(Math.ceil(due / count))} each</p>
-              <Button type="button" variant="forest" disabled={busy} onClick={() => void split()} className="h-12 rounded-[12px] text-base">
+              <p className="text-(--lp-muted)">About {money(Math.ceil(due / count))} each</p>
+              <Button type="button" variant="forest" disabled={busy} onClick={() => void split()} className="h-12 rounded-[1rem] text-base">
                 {busy ? "Splitting…" : `Split between ${count}`}
               </Button>
               {error && <p className="text-sm text-destructive">{error}</p>}
