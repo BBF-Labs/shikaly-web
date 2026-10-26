@@ -36,13 +36,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { canAdjustStock, canManageSettings, ROUTES, type IPlanLimitGuard } from "@/lib";
 
 import { PlanLimitNote } from "./plan-limit-note";
@@ -71,7 +65,7 @@ export function StockLocationsView({
   onArchiveLocation,
 }: StockLocationsViewProps) {
   const isOwnerLike = canAdjustStock(authorities) || canManageSettings(authorities);
-  const isGhana = (countryCode?.toUpperCase() === "GH") || !!digitalAddressPattern;
+  const isGhana = countryCode?.toUpperCase() === "GH" || !!digitalAddressPattern;
 
   const [searchQuery, setSearchQuery] = useState("");
   const [kindFilter, setKindFilter] = useState<string>("all");
@@ -153,10 +147,7 @@ export function StockLocationsView({
       const digitalAddress = (loc.digital_address ?? "").toLowerCase();
 
       const matchesSearch =
-        !query ||
-        name.includes(query) ||
-        code.includes(query) ||
-        digitalAddress.includes(query);
+        !query || name.includes(query) || code.includes(query) || digitalAddress.includes(query);
 
       const matchesKind =
         kindFilter === "all" ||
@@ -177,12 +168,12 @@ export function StockLocationsView({
         sortable: true,
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-[1rem] bg-(--lp-mint) text-(--lp-ink)">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-[1.25rem] bg-(--lp-mint) text-(--lp-ink)">
               <Building2 className="size-4" aria-hidden="true" />
             </div>
             <div>
               <p className="font-medium text-(--lp-ink)">{row.name}</p>
-              <p className="font-mono text-xs text-(--lp-muted)">{row.code || "—"}</p>
+              <p className="font-mono text-sm text-(--lp-muted)">{row.code || "—"}</p>
             </div>
           </div>
         ),
@@ -193,7 +184,10 @@ export function StockLocationsView({
         accessorKey: "kind",
         sortable: true,
         cell: ({ row }) => {
-          const kindLabels: Record<string, { label: string; variant: "default" | "success" | "outline" | "warning" }> = {
+          const kindLabels: Record<
+            string,
+            { label: string; variant: "default" | "success" | "outline" | "warning" }
+          > = {
             branch_store: { label: "Storefront", variant: "success" },
             distribution_center: { label: "Distribution Center", variant: "default" },
             warehouse: { label: "Warehouse", variant: "default" },
@@ -224,7 +218,7 @@ export function StockLocationsView({
               <span>Default Store</span>
             </Badge>
           ) : (
-            <span className="text-xs text-(--lp-muted)">Standard</span>
+            <span className="text-sm text-(--lp-muted)">Standard</span>
           ),
       },
       {
@@ -232,11 +226,11 @@ export function StockLocationsView({
         header: "POS Availability",
         cell: ({ row }) =>
           row.is_sellable ? (
-            <Badge variant="success" className="text-xs">
+            <Badge variant="success" className="text-sm">
               Sellable at Till
             </Badge>
           ) : (
-            <span className="text-xs text-(--lp-muted)">Storage Only</span>
+            <span className="text-sm text-(--lp-muted)">Storage Only</span>
           ),
       },
       {
@@ -247,14 +241,14 @@ export function StockLocationsView({
             <span
               className={
                 isGhana && /^[A-Z]{2}-[0-9]{3,4}-[0-9]{4}$/i.test(row.digital_address)
-                  ? "font-mono text-xs font-medium text-(--lp-ink)"
-                  : "text-xs text-(--lp-ink)"
+                  ? "font-mono text-sm font-medium text-(--lp-ink)"
+                  : "text-sm text-(--lp-ink)"
               }
             >
               {row.digital_address}
             </span>
           ) : (
-            <span className="text-xs text-(--lp-muted)">—</span>
+            <span className="text-sm text-(--lp-muted)">—</span>
           ),
       },
       {
@@ -268,7 +262,7 @@ export function StockLocationsView({
               variant="ghost"
               size="sm"
               onClick={() => setLocationToArchive(row)}
-              className="text-(--lp-muted) hover:text-destructive dark:text-(--lp-muted)"
+              className="text-(--lp-muted) hover:text-destructive"
               aria-label={`Archive ${row.name}`}
             >
               <Trash2 className="size-4" aria-hidden="true" />
@@ -287,14 +281,14 @@ export function StockLocationsView({
         description="Manage physical storefronts, central warehouses, and reserve storage rooms."
         actions={
           <>
-          {isOwnerLike && <PlanLimitNote guard={planLimit} />}
-          {isOwnerLike && (
-            <Button variant="dark" className="h-10 px-4 text-sm" onClick={handleOpenCreateModal}>
-              <Plus className="size-4" aria-hidden="true" />
-              <span>Add Location</span>
-            </Button>
-          )}
-        </>
+            {isOwnerLike && <PlanLimitNote guard={planLimit} />}
+            {isOwnerLike && (
+              <Button variant="dark" className="h-10 px-4 text-sm" onClick={handleOpenCreateModal}>
+                <Plus className="size-4" aria-hidden="true" />
+                <span>Add Location</span>
+              </Button>
+            )}
+          </>
         }
       />
 
@@ -309,9 +303,7 @@ export function StockLocationsView({
           <Input
             id={searchInputId}
             placeholder={
-              isGhana
-                ? "Search by name, code, or digital address..."
-                : "Search by name, code, or address..."
+              isGhana ? "Search by name, code, or digital address..." : "Search by name, code, or address..."
             }
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -345,10 +337,10 @@ export function StockLocationsView({
         pageSize={10}
         emptyTitle="No stock locations found"
         emptyDescription="Add your physical storefronts or central warehouses to track stock movements and inventory across sites."
-        emptyIcon={<Building2 className="size-7 text-mint" aria-hidden="true" />}
+        emptyIcon={<Building2 className="size-7 text-(--lp-mint)" aria-hidden="true" />}
         emptyAction={
           isOwnerLike ? (
-            <Button variant="forest" size="sm" onClick={handleOpenCreateModal}>
+            <Button variant="dark" size="sm" onClick={handleOpenCreateModal}>
               <Plus className="size-4" aria-hidden="true" />
               <span>Add First Location</span>
             </Button>
@@ -390,15 +382,13 @@ export function StockLocationsView({
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
               />
-              <p className="mt-1 text-xs text-(--lp-muted)">
+              <p className="mt-1 text-sm text-(--lp-muted)">
                 Leave blank to auto-generate from the location name.
               </p>
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-(--lp-ink)">
-                Location Kind *
-              </label>
+              <label className="mb-1 block text-sm font-medium text-(--lp-ink)">Location Kind *</label>
               <Select value={kind} onValueChange={(val) => setKind((val ?? "branch_store") as TLocationKind)}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select type" />
@@ -414,7 +404,9 @@ export function StockLocationsView({
 
             <div>
               <label htmlFor={addressInputId} className="mb-1 block text-sm font-medium text-(--lp-ink)">
-                {isGhana ? "Digital address / GhanaPost GPS (optional)" : "Location / Street address (optional)"}
+                {isGhana
+                  ? "Digital address / GhanaPost GPS (optional)"
+                  : "Location / Street address (optional)"}
               </label>
               <Input
                 id={addressInputId}
@@ -427,10 +419,7 @@ export function StockLocationsView({
 
             <div className="pt-2">
               <label className="flex items-center gap-2 cursor-pointer text-sm text-(--lp-ink)">
-                <Checkbox
-                  checked={isSellable}
-                  onChange={(e) => setIsSellable(e.target.checked)}
-                />
+                <Checkbox checked={isSellable} onChange={(e) => setIsSellable(e.target.checked)} />
                 <span>Allow POS tills to sell directly from this location</span>
               </label>
             </div>
@@ -444,11 +433,7 @@ export function StockLocationsView({
               >
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                variant="forest"
-                disabled={isSubmitting}
-              >
+              <Button type="submit" variant="dark" disabled={isSubmitting}>
                 {isSubmitting ? "Creating..." : "Create Location"}
               </Button>
             </DialogFooter>
@@ -457,16 +442,13 @@ export function StockLocationsView({
       </Dialog>
 
       {/* Archive Location Confirmation Modal */}
-      <Dialog
-        open={Boolean(locationToArchive)}
-        onOpenChange={(open) => !open && setLocationToArchive(null)}
-      >
+      <Dialog open={Boolean(locationToArchive)} onOpenChange={(open) => !open && setLocationToArchive(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Archive Stock Location</DialogTitle>
             <DialogDescription>
-              Are you sure you want to archive <strong>{locationToArchive?.name}</strong>? Locations
-              with active stock on hand cannot be archived until items are transferred.
+              Are you sure you want to archive <strong>{locationToArchive?.name}</strong>? Locations with
+              active stock on hand cannot be archived until items are transferred.
             </DialogDescription>
           </DialogHeader>
 
@@ -479,12 +461,7 @@ export function StockLocationsView({
             >
               Cancel
             </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={handleConfirmArchive}
-              disabled={isArchiving}
-            >
+            <Button type="button" variant="destructive" onClick={handleConfirmArchive} disabled={isArchiving}>
               {isArchiving ? "Archiving..." : "Archive Location"}
             </Button>
           </DialogFooter>

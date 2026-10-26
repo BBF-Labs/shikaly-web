@@ -1,10 +1,6 @@
 import { useMemo } from "react";
 
-import {
-  barcodeGeometry,
-  type IBarcodeGeometry,
-  type TBarcodeSymbology,
-} from "@/lib";
+import { barcodeGeometry, type IBarcodeGeometry, type TBarcodeSymbology } from "@/lib";
 import { cn } from "@/lib/utils";
 
 /** EAN guard bars run this many modules down into the digit band. */
@@ -27,10 +23,7 @@ export interface BarcodeSvgProps {
   style?: React.CSSProperties;
 }
 
-function safeGeometry(
-  value: string,
-  symbology: TBarcodeSymbology,
-): IBarcodeGeometry | null {
+function safeGeometry(value: string, symbology: TBarcodeSymbology): IBarcodeGeometry | null {
   try {
     return barcodeGeometry(value, symbology);
   } catch {
@@ -50,20 +43,14 @@ export function BarcodeSvg({
   className,
   style,
 }: BarcodeSvgProps) {
-  const geometry = useMemo(
-    () => safeGeometry(value, symbology),
-    [value, symbology],
-  );
+  const geometry = useMemo(() => safeGeometry(value, symbology), [value, symbology]);
 
   if (!geometry) {
     return (
       <div
         role="img"
         aria-label={`Can't draw barcode ${value}`}
-        className={cn(
-          "flex items-center justify-center rounded border border-dashed border-alert-ink/50 text-[0.6rem] text-alert-ink",
-          className,
-        )}
+        className={cn("flex items-center justify-center rounded text-sm text-(--lp-ember-ink)", className)}
       >
         Invalid barcode
       </div>
@@ -91,9 +78,7 @@ export function BarcodeSvg({
             x={bar.x}
             y={0}
             width={bar.width}
-            height={
-              bar.guard && showText ? barHeight + GUARD_EXTENSION : barHeight
-            }
+            height={bar.guard && showText ? barHeight + GUARD_EXTENSION : barHeight}
           />
         ))}
       </g>
@@ -107,11 +92,7 @@ export function BarcodeSvg({
           style={{ fontVariantNumeric: "tabular-nums" }}
         >
           {geometry.glyphs.map((glyph, index) => (
-            <text
-              key={`${glyph.x}-${index}`}
-              x={glyph.x}
-              y={barHeight + fontSize}
-            >
+            <text key={`${glyph.x}-${index}`} x={glyph.x} y={barHeight + fontSize}>
               {glyph.text}
             </text>
           ))}

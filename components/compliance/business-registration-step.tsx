@@ -113,7 +113,7 @@ export function BusinessRegistrationStep({
     >
       <form noValidate onSubmit={submit("next")} className="flex flex-col gap-6">
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-xs font-semibold text-(--lp-ink) sm:text-sm">How is the business registered?</legend>
+          <legend className="mb-2 text-sm font-semibold text-(--lp-ink) sm:text-sm">How is the business registered?</legend>
           <div role="radiogroup" aria-label="Registration type" className="grid gap-2.5 sm:grid-cols-3">
             {PAYOUTS.REGISTRATION_TYPES.map((option) => {
               const Icon = TYPE_ICONS[option.value];
@@ -132,7 +132,7 @@ export function BusinessRegistrationStep({
                 >
                   <span
                     className={cn(
-                      "flex size-9 shrink-0 items-center justify-center rounded-[1rem]",
+                      "flex size-9 shrink-0 items-center justify-center rounded-[1.25rem]",
                       active ? "bg-ember text-white" : "bg-(--lp-surface) text-(--lp-ink)",
                     )}
                   >
@@ -140,14 +140,14 @@ export function BusinessRegistrationStep({
                   </span>
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <span className="text-sm leading-tight font-semibold text-(--lp-ink)">{option.label}</span>
-                    <span className="text-xs leading-snug text-(--lp-muted)">{option.hint}</span>
+                    <span className="text-sm leading-snug text-(--lp-muted)">{option.hint}</span>
                   </span>
                 </button>
               );
             })}
           </div>
           {errors.registrationType && (
-            <p className="text-xs text-alert-ink sm:text-sm">{errors.registrationType.message}</p>
+            <p className="text-sm text-alert-ink sm:text-sm">{errors.registrationType.message}</p>
           )}
         </fieldset>
 

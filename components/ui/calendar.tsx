@@ -30,7 +30,7 @@ function Calendar({
         month: cn(defaultClassNames.month, "flex w-full flex-col gap-3"),
         month_caption: cn(
           defaultClassNames.month_caption,
-          "relative flex h-8 items-center justify-center font-heading text-sm font-bold text-foreground"
+          "relative flex h-8 items-center justify-center text-[0.9375rem] font-bold text-(--lp-ink,var(--ink))"
         ),
         caption_label: cn(
           defaultClassNames.caption_label,
@@ -39,7 +39,7 @@ function Calendar({
         dropdowns: cn(defaultClassNames.dropdowns, "flex items-center justify-center gap-1.5"),
         dropdown_root: cn(
           defaultClassNames.dropdown_root,
-          "relative inline-flex h-8 items-center rounded-[8px] border border-border px-2 hover:border-foreground/30 has-focus-visible:border-border"
+          "relative inline-flex h-8 items-center rounded-full bg-(--lp-raise,var(--bg-2)) px-2 has-focus-visible:ring-4 has-focus-visible:ring-(--lp-ink,var(--ink))/30"
         ),
         dropdown: cn(defaultClassNames.dropdown, "absolute inset-0 size-full cursor-pointer opacity-0"),
         nav: cn(
@@ -60,7 +60,7 @@ function Calendar({
         weekdays: cn(defaultClassNames.weekdays, "flex"),
         weekday: cn(
           defaultClassNames.weekday,
-          "text-stone dark:text-muted-foreground flex-1 font-bold text-[0.8rem] text-center"
+          "text-(--lp-muted,var(--muted)) flex-1 font-bold text-sm text-center"
         ),
         week: cn(defaultClassNames.week, "flex w-full mt-1"),
         day: cn(
@@ -70,26 +70,26 @@ function Calendar({
         day_button: cn(
           buttonVariants({ variant: "ghost" }),
           defaultClassNames.day_button,
-          "h-9 w-full p-0 font-semibold rounded-[8px] hover:bg-stone/10 dark:hover:bg-muted"
+          "h-9 w-full p-0 font-semibold rounded-full hover:bg-(--lp-raise,var(--bg-2))"
         ),
         range_start: cn(defaultClassNames.range_start, "rounded-l-[8px]"),
         range_end: cn(defaultClassNames.range_end, "rounded-r-[8px]"),
         selected: cn(
           defaultClassNames.selected,
-          "bg-accent font-bold  [&>button]:text-accent-foreground [&>button]:hover:bg-transparent [&>button]:hover:text-accent-foreground"
+          "bg-(--lp-ember,var(--accent)) font-bold rounded-full [&>button]:text-(--lp-ember-ink,var(--ink)) [&>button]:hover:bg-transparent"
         ),
-        today: cn(defaultClassNames.today, "ring-1 ring-inset ring-accent [&>button]:font-extrabold"),
+        today: cn(defaultClassNames.today, "ring-2 ring-inset ring-(--lp-ink,var(--ink))/30 rounded-full [&>button]:font-extrabold"),
         outside: cn(
           defaultClassNames.outside,
-          "text-stone/40 dark:text-muted-foreground/30 opacity-50"
+          "text-(--lp-muted,var(--muted)) opacity-50"
         ),
         disabled: cn(
           defaultClassNames.disabled,
-          "text-stone/30 opacity-30 cursor-not-allowed pointer-events-none"
+          "text-(--lp-muted,var(--muted)) opacity-30 cursor-not-allowed pointer-events-none"
         ),
         range_middle: cn(
           defaultClassNames.range_middle,
-          "!bg-accent/15 !shadow-none rounded-none [&&>button]:text-foreground"
+          "!bg-(--lp-ember,var(--accent))/20 rounded-none [&&>button]:text-(--lp-ink,var(--ink))"
         ),
         hidden: cn(defaultClassNames.hidden, "invisible"),
         ...classNames,

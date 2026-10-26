@@ -44,13 +44,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { canTransferStock, ROUTES } from "@/lib";
 
 export interface StockTransfersViewProps {
@@ -66,14 +60,9 @@ export interface StockTransfersViewProps {
     batchId?: string;
   }[];
   isLoading?: boolean;
-  onCreateTransfer?: (
-    data: ICreateStockTransferOrderRequest,
-  ) => Promise<unknown>;
+  onCreateTransfer?: (data: ICreateStockTransferOrderRequest) => Promise<unknown>;
   onDispatchTransfer?: (transferId: string) => Promise<unknown>;
-  onReceiveTransfer?: (
-    transferId: string,
-    body?: IReceiveStockTransferRequest,
-  ) => Promise<unknown>;
+  onReceiveTransfer?: (transferId: string, body?: IReceiveStockTransferRequest) => Promise<unknown>;
   onCancelTransfer?: (transferId: string, reason?: string) => Promise<unknown>;
   onDownloadWaybill?: (transfer: IStockTransfer) => void;
   isDownloadingWaybill?: boolean;
@@ -132,10 +121,8 @@ export function StockTransfersView({
   const [internalStatusFilter, setInternalStatusFilter] = useState<string>("all");
 
   const isServerSide = currentPage !== undefined && onPageChange !== undefined;
-  const searchQuery =
-    controlledSearch !== undefined ? controlledSearch : internalSearchQuery;
-  const statusFilter =
-    controlledStatus !== undefined ? controlledStatus : internalStatusFilter;
+  const searchQuery = controlledSearch !== undefined ? controlledSearch : internalSearchQuery;
+  const statusFilter = controlledStatus !== undefined ? controlledStatus : internalStatusFilter;
 
   const handleSearchChange = (val: string) => {
     if (controlledSearch === undefined) {
@@ -163,14 +150,12 @@ export function StockTransfersView({
   >([{ productId: "", batchId: "default", quantity: 1 }]);
 
   // Receive Transfer Modal State
-  const [transferToReceive, setTransferToReceive] =
-    useState<IStockTransfer | null>(null);
+  const [transferToReceive, setTransferToReceive] = useState<IStockTransfer | null>(null);
   const [receiveNotes, setReceiveNotes] = useState("");
   const [isReceiving, setIsReceiving] = useState(false);
 
   // Cancel Transfer Modal State
-  const [transferToCancel, setTransferToCancel] =
-    useState<IStockTransfer | null>(null);
+  const [transferToCancel, setTransferToCancel] = useState<IStockTransfer | null>(null);
   const [cancelReason, setCancelReason] = useState("");
   const [isCancelling, setIsCancelling] = useState(false);
 
@@ -204,10 +189,7 @@ export function StockTransfersView({
   }, [items.length, selectedProductIds.size]);
 
   const totalTransferUnits = useMemo(() => {
-    return transferLines.reduce(
-      (sum, line) => sum + (Number(line.quantity) || 0),
-      0,
-    );
+    return transferLines.reduce((sum, line) => sum + (Number(line.quantity) || 0), 0);
   }, [transferLines]);
 
   const handleOpenCreateModal = () => {
@@ -242,13 +224,9 @@ export function StockTransfersView({
   };
 
   const handleAddLine = () => {
-    const nextItem = items.find(
-      (item) => !selectedProductIds.has(item.productId || item.id),
-    );
+    const nextItem = items.find((item) => !selectedProductIds.has(item.productId || item.id));
     if (!nextItem) {
-      toast.info(
-        "All available products have already been added to this transfer order",
-      );
+      toast.info("All available products have already been added to this transfer order");
       return;
     }
     setTransferLines((prev) => [
@@ -265,18 +243,12 @@ export function StockTransfersView({
     setTransferLines((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleLineChange = (
-    index: number,
-    field: "productId" | "quantity",
-    val: string | number,
-  ) => {
+  const handleLineChange = (index: number, field: "productId" | "quantity", val: string | number) => {
     setTransferLines((prev) =>
       prev.map((line, i) => {
         if (i !== index) return line;
         if (field === "productId") {
-          const item = items.find(
-            (candidate) => (candidate.productId || candidate.id) === val,
-          );
+          const item = items.find((candidate) => (candidate.productId || candidate.id) === val);
           return {
             ...line,
             productId: String(val),
@@ -308,13 +280,9 @@ export function StockTransfersView({
       toast.error("Source and destination locations cannot be identical");
       return;
     }
-    const validLines = transferLines.filter(
-      (l) => l.productId && l.quantity > 0,
-    );
+    const validLines = transferLines.filter((l) => l.productId && l.quantity > 0);
     if (validLines.length === 0) {
-      toast.error(
-        "Please add at least one item with a quantity greater than zero",
-      );
+      toast.error("Please add at least one item with a quantity greater than zero");
       return;
     }
 
@@ -328,9 +296,7 @@ export function StockTransfersView({
     const seenProductIds = new Set<string>();
     for (const line of validLines) {
       if (seenProductIds.has(line.productId)) {
-        toast.error(
-          "Duplicate items detected in transfer order. Please consolidate line items.",
-        );
+        toast.error("Duplicate items detected in transfer order. Please consolidate line items.");
         return;
       }
       seenProductIds.add(line.productId);
@@ -379,10 +345,7 @@ export function StockTransfersView({
     if (!transferToCancel || !onCancelTransfer) return;
     setIsCancelling(true);
     try {
-      await onCancelTransfer(
-        transferToCancel.id,
-        cancelReason.trim() || undefined,
-      );
+      await onCancelTransfer(transferToCancel.id, cancelReason.trim() || undefined);
       setTransferToCancel(null);
     } catch {
       // Error is toasted by caller
@@ -413,8 +376,7 @@ export function StockTransfersView({
         sourceName.toLowerCase().includes(q) ||
         destName.toLowerCase().includes(q);
 
-      const statusMatches =
-        statusFilter === "all" || trf.status === statusFilter;
+      const statusMatches = statusFilter === "all" || trf.status === statusFilter;
       return refMatches && statusMatches;
     });
   }, [transfers, searchQuery, statusFilter, locationMap, isServerSide]);
@@ -428,18 +390,12 @@ export function StockTransfersView({
         sortable: true,
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-[1rem] bg-(--lp-mint) text-(--lp-ink)">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-[1.25rem] bg-(--lp-mint) text-(--lp-ink)">
               <Truck className="size-4" aria-hidden="true" />
             </div>
             <div>
-              <p className="font-mono text-sm font-semibold text-(--lp-ink)">
-                {row.reference_no}
-              </p>
-              {row.note && (
-                <p className="line-clamp-1 text-xs text-(--lp-muted)">
-                  {row.note}
-                </p>
-              )}
+              <p className="font-mono text-sm font-semibold text-(--lp-ink)">{row.reference_no}</p>
+              {row.note && <p className="line-clamp-1 text-sm text-(--lp-muted)">{row.note}</p>}
             </div>
           </div>
         ),
@@ -452,10 +408,7 @@ export function StockTransfersView({
             <span className="font-medium text-(--lp-ink)">
               {locationMap.get(row.source_location_id) || "Source"}
             </span>
-            <ArrowRight
-              className="size-3.5 text-(--lp-muted)"
-              aria-hidden="true"
-            />
+            <ArrowRight className="size-3.5 text-(--lp-muted)" aria-hidden="true" />
             <span className="font-medium text-(--lp-ink)">
               {locationMap.get(row.destination_location_id) || "Destination"}
             </span>
@@ -467,17 +420,11 @@ export function StockTransfersView({
         header: "Items & Quantity",
         cell: ({ row }) => {
           const lineCount = row.lines?.length || 0;
-          const totalQty =
-            row.lines?.reduce(
-              (sum, item) => sum + (item.quantity_dispatched || 0),
-              0,
-            ) || 0;
+          const totalQty = row.lines?.reduce((sum, item) => sum + (item.quantity_dispatched || 0), 0) || 0;
           return (
             <div className="text-sm">
-              <span className="font-mono font-medium text-(--lp-ink)">
-                {totalQty} units
-              </span>
-              <span className="ml-1 text-xs text-(--lp-muted)">
+              <span className="font-mono font-medium text-(--lp-ink)">{totalQty} units</span>
+              <span className="ml-1 text-sm text-(--lp-muted)">
                 ({lineCount} {lineCount === 1 ? "line" : "lines"})
               </span>
             </div>
@@ -494,8 +441,7 @@ export function StockTransfersView({
             TTransferStatus,
             {
               label: string;
-              variant:
-                "outline" | "info" | "success" | "warning" | "destructive";
+              variant: "outline" | "info" | "success" | "warning" | "destructive";
               icon: typeof Clock;
             }
           > = {
@@ -537,10 +483,8 @@ export function StockTransfersView({
         accessorKey: "created_at",
         sortable: true,
         cell: ({ row }) => (
-          <span className="font-mono text-xs text-(--lp-muted)">
-            {row.created_at
-              ? new Date(row.created_at).toLocaleDateString()
-              : "—"}
+          <span className="font-mono text-sm text-(--lp-muted)">
+            {row.created_at ? new Date(row.created_at).toLocaleDateString() : "—"}
           </span>
         ),
       },
@@ -561,9 +505,7 @@ export function StockTransfersView({
                     ? [
                         {
                           label: "Download waybill",
-                          icon: (
-                            <FileDown className="size-3.5" aria-hidden="true" />
-                          ),
+                          icon: <FileDown className="size-3.5" aria-hidden="true" />,
                           disabled: isDownloadingWaybill,
                           onSelect: () => onDownloadWaybill(row),
                         },
@@ -573,9 +515,7 @@ export function StockTransfersView({
                     ? [
                         {
                           label: "Dispatch",
-                          icon: (
-                            <Truck className="size-3.5" aria-hidden="true" />
-                          ),
+                          icon: <Truck className="size-3.5" aria-hidden="true" />,
                           onSelect: () => onDispatchTransfer(row.id),
                         },
                       ]
@@ -584,12 +524,7 @@ export function StockTransfersView({
                     ? [
                         {
                           label: "Receive",
-                          icon: (
-                            <CheckCircle2
-                              className="size-3.5"
-                              aria-hidden="true"
-                            />
-                          ),
+                          icon: <CheckCircle2 className="size-3.5" aria-hidden="true" />,
                           onSelect: () => {
                             setReceiveNotes("");
                             setTransferToReceive(row);
@@ -597,14 +532,11 @@ export function StockTransfersView({
                         },
                       ]
                     : []),
-                  ...((row.status === "draft" || row.status === "in_transit") &&
-                  onCancelTransfer
+                  ...((row.status === "draft" || row.status === "in_transit") && onCancelTransfer
                     ? [
                         {
                           label: "Cancel transfer",
-                          icon: (
-                            <XCircle className="size-3.5" aria-hidden="true" />
-                          ),
+                          icon: <XCircle className="size-3.5" aria-hidden="true" />,
                           destructive: true,
                           onSelect: () => {
                             setCancelReason("");
@@ -630,7 +562,7 @@ export function StockTransfersView({
                 )}
                 {row.status === "draft" && onDispatchTransfer && (
                   <Button
-                    variant="forest"
+                    variant="dark"
                     size="sm"
                     onClick={() => onDispatchTransfer(row.id)}
                     aria-label={`Dispatch transfer ${row.reference_no}`}
@@ -642,7 +574,7 @@ export function StockTransfersView({
 
                 {row.status === "in_transit" && onReceiveTransfer && (
                   <Button
-                    variant="forest"
+                    variant="dark"
                     size="sm"
                     onClick={() => {
                       setReceiveNotes("");
@@ -655,21 +587,20 @@ export function StockTransfersView({
                   </Button>
                 )}
 
-                {(row.status === "draft" || row.status === "in_transit") &&
-                  onCancelTransfer && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setCancelReason("");
-                        setTransferToCancel(row);
-                      }}
-                      className="text-(--lp-muted) hover:text-destructive dark:text-(--lp-muted)"
-                      aria-label={`Cancel transfer ${row.reference_no}`}
-                    >
-                      <XCircle className="size-4" aria-hidden="true" />
-                    </Button>
-                  )}
+                {(row.status === "draft" || row.status === "in_transit") && onCancelTransfer && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setCancelReason("");
+                      setTransferToCancel(row);
+                    }}
+                    className="text-(--lp-muted) hover:text-destructive"
+                    aria-label={`Cancel transfer ${row.reference_no}`}
+                  >
+                    <XCircle className="size-4" aria-hidden="true" />
+                  </Button>
+                )}
               </div>
             </div>
           );
@@ -695,13 +626,13 @@ export function StockTransfersView({
         description="Coordinate, dispatch, and receive inventory transfers between branches and warehouses."
         actions={
           <>
-          {isOwnerLike && (
-            <Button variant="dark" className="h-10 px-4 text-sm" onClick={handleOpenCreateModal}>
-              <Plus className="size-4" aria-hidden="true" />
-              <span>New Transfer Order</span>
-            </Button>
-          )}
-        </>
+            {isOwnerLike && (
+              <Button variant="dark" className="h-10 px-4 text-sm" onClick={handleOpenCreateModal}>
+                <Plus className="size-4" aria-hidden="true" />
+                <span>New Transfer Order</span>
+              </Button>
+            )}
+          </>
         }
       />
 
@@ -718,20 +649,12 @@ export function StockTransfersView({
             placeholder="Search by transfer reference, notes, or location..."
             value={searchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
-            leftIcon={
-              <Search
-                className="size-4 text-(--lp-muted)"
-                aria-hidden="true"
-              />
-            }
+            leftIcon={<Search className="size-4 text-(--lp-muted)" aria-hidden="true" />}
           />
         </div>
 
         <div className="flex items-center gap-2">
-          <Select
-            value={statusFilter}
-            onValueChange={(val) => handleStatusChange(val ?? "all")}
-          >
+          <Select value={statusFilter} onValueChange={(val) => handleStatusChange(val ?? "all")}>
             <SelectTrigger className="w-44">
               <SelectValue placeholder="All Statuses" />
             </SelectTrigger>
@@ -740,9 +663,7 @@ export function StockTransfersView({
               <SelectItem value="draft">Draft Orders</SelectItem>
               <SelectItem value="in_transit">In Transit</SelectItem>
               <SelectItem value="received">Received</SelectItem>
-              <SelectItem value="partially_received">
-                Partial Receipt
-              </SelectItem>
+              <SelectItem value="partially_received">Partial Receipt</SelectItem>
               <SelectItem value="cancelled">Cancelled</SelectItem>
             </SelectContent>
           </Select>
@@ -766,10 +687,10 @@ export function StockTransfersView({
         onPageSizeChange={onPageSizeChange}
         emptyTitle="No stock transfers found"
         emptyDescription="Create a stock transfer order to reallocate inventory between storefronts or central warehouses."
-        emptyIcon={<Truck className="size-7 text-mint" aria-hidden="true" />}
+        emptyIcon={<Truck className="size-7 text-(--lp-mint)" aria-hidden="true" />}
         emptyAction={
           isOwnerLike ? (
-            <Button variant="forest" size="sm" onClick={handleOpenCreateModal}>
+            <Button variant="dark" size="sm" onClick={handleOpenCreateModal}>
               <Plus className="size-4" aria-hidden="true" />
               <span>Create Transfer Order</span>
             </Button>
@@ -790,12 +711,10 @@ export function StockTransfersView({
           <form onSubmit={handleSaveTransfer} className="space-y-4 py-2">
             {/* Warning if fewer than 2 locations exist in business */}
             {locations.length < 2 && (
-              <div className="flex items-start gap-3 rounded-[1rem] border border-amber-500/30 bg-amber-50/80 p-3.5 text-xs text-amber-900 dark:bg-amber-950/30 dark:text-amber-200 dark:border-amber-500/40">
-                <AlertCircle className="size-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+              <div className="flex items-start gap-3 rounded-[1.25rem] bg-(--lp-ember) p-3.5 text-sm text-(--lp-ember-ink) ">
+                <AlertCircle className="size-4 shrink-0 text-(--lp-ember-ink) mt-0.5" />
                 <div className="flex-1">
-                  <span className="font-semibold">
-                    Multiple stock locations required:{" "}
-                  </span>
+                  <span className="font-semibold">Multiple stock locations required: </span>
                   {locations.length === 0
                     ? "No stock locations found. You need at least two locations (e.g. Warehouse and Store) to transfer stock."
                     : `Only 1 location exists (${locations[0]?.name}). You need at least two locations to transfer stock.`}
@@ -804,7 +723,7 @@ export function StockTransfersView({
                       href={ROUTES.INVENTORY_LOCATIONS}
                       variant="outline"
                       size="sm"
-                      className="bg-card text-xs h-7 px-2.5"
+                      className="bg-(--lp-surface) text-sm h-7 px-2.5"
                     >
                       Manage Stock Locations &rarr;
                     </ButtonLink>
@@ -816,7 +735,7 @@ export function StockTransfersView({
             {/* Origin & Destination Grid */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 flex items-center justify-between text-xs font-semibold text-muted dark:text-(--lp-muted)">
+                <label className="mb-1.5 flex items-center justify-between text-sm font-semibold text-(--lp-muted)">
                   Source Location *
                 </label>
                 <Select
@@ -826,11 +745,7 @@ export function StockTransfersView({
                 >
                   <SelectTrigger className="h-11">
                     <SelectValue
-                      placeholder={
-                        locations.length === 0
-                          ? "No locations found"
-                          : "Select origin"
-                      }
+                      placeholder={locations.length === 0 ? "No locations found" : "Select origin"}
                     >
                       {selectedSource
                         ? `${selectedSource.name} (${formatLocationKind(selectedSource.kind)})`
@@ -842,7 +757,7 @@ export function StockTransfersView({
                       <SelectItem key={loc.id} value={loc.id}>
                         <div className="flex items-center justify-between gap-3 w-full">
                           <span>{loc.name}</span>
-                          <span className="text-xs text-muted dark:text-(--lp-muted) font-normal">
+                          <span className="text-sm text-(--lp-muted) font-normal">
                             {formatLocationKind(loc.kind)}
                           </span>
                         </div>
@@ -853,7 +768,7 @@ export function StockTransfersView({
               </div>
 
               <div>
-                <label className="mb-1.5 flex items-center justify-between text-xs font-semibold text-muted dark:text-(--lp-muted)">
+                <label className="mb-1.5 flex items-center justify-between text-sm font-semibold text-(--lp-muted)">
                   Destination Location *
                 </label>
                 <Select
@@ -879,7 +794,7 @@ export function StockTransfersView({
                       <SelectItem key={loc.id} value={loc.id}>
                         <div className="flex items-center justify-between gap-3 w-full">
                           <span>{loc.name}</span>
-                          <span className="text-xs text-muted dark:text-(--lp-muted) font-normal">
+                          <span className="text-sm text-(--lp-muted) font-normal">
                             {formatLocationKind(loc.kind)}
                           </span>
                         </div>
@@ -891,22 +806,13 @@ export function StockTransfersView({
             </div>
 
             {/* Transfer Line Items Card Section */}
-            <div className="rounded-[1rem] border-0 bg-stone/5 p-3.5 sm:p-4 space-y-3">
+            <div className="rounded-[1.25rem] bg-(--lp-raise) p-3.5 sm:p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Boxes
-                    className="size-4 text-(--lp-ink)"
-                    aria-hidden="true"
-                  />
-                  <span className="text-sm font-semibold text-(--lp-ink)">
-                    Transfer Line Items
-                  </span>
-                  <Badge
-                    variant="outline"
-                    className="text-[11px] font-mono px-2 py-0.5"
-                  >
-                    {transferLines.length}{" "}
-                    {transferLines.length === 1 ? "item" : "items"}
+                  <Boxes className="size-4 text-(--lp-ink)" aria-hidden="true" />
+                  <span className="text-sm font-semibold text-(--lp-ink)">Transfer Line Items</span>
+                  <Badge variant="outline" className="text-sm font-mono px-2 py-0.5">
+                    {transferLines.length} {transferLines.length === 1 ? "item" : "items"}
                   </Badge>
                 </div>
 
@@ -916,7 +822,7 @@ export function StockTransfersView({
                   size="sm"
                   onClick={handleAddLine}
                   disabled={!canAddLine}
-                  className="h-8 gap-1.5 text-xs bg-card"
+                  className="h-8 gap-1.5 text-sm bg-(--lp-surface)"
                 >
                   <Plus className="size-3.5" aria-hidden="true" />
                   <span>Add Product</span>
@@ -924,21 +830,19 @@ export function StockTransfersView({
               </div>
 
               {items.length === 0 ? (
-                <div className="rounded-[1rem] border border-dashed border-border bg-card p-6 text-center text-xs text-(--lp-muted)">
-                  No inventory products found in stock. Make sure your product
-                  catalog has items before creating transfers.
+                <div className="rounded-[1.25rem] bg-(--lp-surface) p-6 text-center text-sm text-(--lp-muted)">
+                  No inventory products found in stock. Make sure your product catalog has items before
+                  creating transfers.
                 </div>
               ) : transferLines.length === 0 ? (
-                <div className="rounded-[1rem] border border-dashed border-border bg-card p-6 text-center text-xs text-(--lp-muted)">
-                  No items added yet. Click &quot;Add Product&quot; to specify
-                  products and quantities to transfer.
+                <div className="rounded-[1.25rem] bg-(--lp-surface) p-6 text-center text-sm text-(--lp-muted)">
+                  No items added yet. Click &quot;Add Product&quot; to specify products and quantities to
+                  transfer.
                 </div>
               ) : (
                 <div className="max-h-72 space-y-2.5 overflow-y-auto pr-1">
                   {transferLines.map((line, idx) => {
-                    const currentItem = items.find(
-                      (it) => (it.productId || it.id) === line.productId,
-                    );
+                    const currentItem = items.find((it) => (it.productId || it.id) === line.productId);
                     const availableForThisLine = items.filter(
                       (it) =>
                         (it.productId || it.id) === line.productId ||
@@ -946,20 +850,15 @@ export function StockTransfersView({
                     );
 
                     return (
-                      <div
-                        key={idx}
-                        className="rounded-[1rem] border-0 bg-card p-3 shadow-2xs space-y-2.5"
-                      >
+                      <div key={idx} className="rounded-[1.25rem] bg-(--lp-surface) p-3 space-y-2.5">
                         <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
                           {/* Product Select */}
                           <div className="flex-1 min-w-0">
                             <Select
                               value={line.productId}
-                              onValueChange={(val) =>
-                                handleLineChange(idx, "productId", val ?? "")
-                              }
+                              onValueChange={(val) => handleLineChange(idx, "productId", val ?? "")}
                             >
-                              <SelectTrigger className="h-10 text-xs sm:text-sm">
+                              <SelectTrigger className="h-10 text-sm sm:text-sm">
                                 <SelectValue placeholder="Choose a product to transfer">
                                   {currentItem ? (
                                     <div className="flex items-center gap-2 truncate">
@@ -967,7 +866,7 @@ export function StockTransfersView({
                                         {currentItem.name}
                                       </span>
                                       {currentItem.barcode && (
-                                        <span className="font-mono text-[11px] text-muted dark:text-(--lp-muted) shrink-0">
+                                        <span className="font-mono text-sm text-(--lp-muted) shrink-0">
                                           ({currentItem.barcode})
                                         </span>
                                       )}
@@ -981,10 +880,8 @@ export function StockTransfersView({
                                   return (
                                     <SelectItem key={item.id} value={pId}>
                                       <div className="flex items-center justify-between gap-3 w-full">
-                                        <span className="font-medium truncate">
-                                          {item.name}
-                                        </span>
-                                        <span className="font-mono text-xs text-(--lp-ink) shrink-0 font-semibold">
+                                        <span className="font-medium truncate">{item.name}</span>
+                                        <span className="font-mono text-sm text-(--lp-ink) shrink-0 font-semibold">
                                           {item.onHand ?? 0} in stock
                                         </span>
                                       </div>
@@ -997,12 +894,12 @@ export function StockTransfersView({
 
                           {/* Quantity Controls & Remove */}
                           <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
-                            <div className="flex items-center gap-1 bg-stone/5 border-0 rounded-lg p-0.5">
+                            <div className="flex items-center gap-1 bg-(--lp-raise) rounded-[1.25rem] p-0.5">
                               <button
                                 type="button"
                                 onClick={() => handleQuantityStep(idx, -1)}
                                 disabled={line.quantity <= 1}
-                                className="size-7 inline-flex items-center justify-center rounded-md text-(--lp-muted) hover:bg-(--lp-raise) hover:text-(--lp-ink) disabled:opacity-30 disabled:pointer-events-none transition-colors dark:text-(--lp-muted) dark:hover:text-foreground"
+                                className="size-7 inline-flex items-center justify-center rounded-full text-(--lp-muted) hover:bg-(--lp-raise) hover:text-(--lp-ink) disabled:opacity-30 disabled:pointer-events-none transition-colors"
                                 aria-label="Decrease quantity"
                               >
                                 -
@@ -1010,29 +907,23 @@ export function StockTransfersView({
                               <Input
                                 type="number"
                                 min="1"
-                                className="h-7 w-16 text-center font-mono font-semibold text-xs p-1 border-0 bg-transparent shadow-none focus-visible:ring-0"
+                                className="h-7 w-16 text-center font-mono font-semibold text-sm p-1 bg-transparent focus-visible:ring-0"
                                 value={line.quantity}
                                 onChange={(e) =>
-                                  handleLineChange(
-                                    idx,
-                                    "quantity",
-                                    parseInt(e.target.value, 10) || 1,
-                                  )
+                                  handleLineChange(idx, "quantity", parseInt(e.target.value, 10) || 1)
                                 }
                               />
                               <button
                                 type="button"
                                 onClick={() => handleQuantityStep(idx, 1)}
-                                className="size-7 inline-flex items-center justify-center rounded-md text-(--lp-muted) hover:bg-(--lp-raise) hover:text-(--lp-ink) transition-colors dark:text-(--lp-muted) dark:hover:text-foreground"
+                                className="size-7 inline-flex items-center justify-center rounded-full text-(--lp-muted) hover:bg-(--lp-raise) hover:text-(--lp-ink) transition-colors"
                                 aria-label="Increase quantity"
                               >
                                 +
                               </button>
                             </div>
 
-                            <span className="text-xs text-muted dark:text-(--lp-muted) font-mono">
-                              units
-                            </span>
+                            <span className="text-sm text-(--lp-muted) font-mono">units</span>
 
                             {transferLines.length > 1 && (
                               <Button
@@ -1040,7 +931,7 @@ export function StockTransfersView({
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleRemoveLine(idx)}
-                                className="size-8 p-0 text-(--lp-muted) hover:text-destructive hover:bg-red-50 dark:hover:bg-red-950/30"
+                                className="size-8 p-0 text-(--lp-muted) hover:text-destructive "
                                 aria-label={`Remove line ${idx + 1}`}
                               >
                                 <Trash2 className="size-4" aria-hidden="true" />
@@ -1051,7 +942,7 @@ export function StockTransfersView({
 
                         {/* On hand feedback pill */}
                         {currentItem && (
-                          <div className="flex items-center justify-between text-[11px] pt-1 text-muted dark:text-(--lp-muted) border-t border-border/50">
+                          <div className="flex items-center justify-between text-sm pt-1 text-(--lp-muted) ">
                             <div className="flex items-center gap-1.5">
                               <span className="inline-block size-1.5 rounded-full bg-(--lp-green)" />
                               <span>Current system on-hand:</span>
@@ -1061,7 +952,7 @@ export function StockTransfersView({
                             </div>
 
                             {line.quantity > (currentItem.onHand ?? 0) && (
-                              <span className="text-amber-600 dark:text-amber-400 font-medium">
+                              <span className="text-(--lp-ember-ink) font-medium">
                                 Exceeds current stock level
                               </span>
                             )}
@@ -1075,16 +966,13 @@ export function StockTransfersView({
 
               {/* Total summary row */}
               {transferLines.length > 0 && (
-                <div className="flex items-center justify-between pt-2 border-t border-border text-xs">
-                  <span className="font-medium text-(--lp-muted)">
-                    Transfer Summary
-                  </span>
+                <div className="flex items-center justify-between pt-2 text-sm">
+                  <span className="font-medium text-(--lp-muted)">Transfer Summary</span>
                   <div className="flex items-center gap-2">
-                    <span className="text-muted dark:text-(--lp-muted)">
-                      {transferLines.length}{" "}
-                      {transferLines.length === 1 ? "item" : "items"}
+                    <span className="text-(--lp-muted)">
+                      {transferLines.length} {transferLines.length === 1 ? "item" : "items"}
                     </span>
-                    <span className="font-mono font-semibold text-(--lp-ink) bg-card px-2.5 py-1 rounded-[6px] border-0">
+                    <span className="font-mono font-semibold text-(--lp-ink) bg-(--lp-surface) px-2.5 py-1 rounded-full ">
                       {totalTransferUnits} total units
                     </span>
                   </div>
@@ -1093,10 +981,7 @@ export function StockTransfersView({
             </div>
 
             <div>
-              <label
-                htmlFor={notesInputId}
-                className="mb-1 block text-sm font-medium text-(--lp-ink)"
-              >
+              <label htmlFor={notesInputId} className="mb-1 block text-sm font-medium text-(--lp-ink)">
                 Transfer Notes (Optional)
               </label>
               <Input
@@ -1109,14 +994,8 @@ export function StockTransfersView({
 
             <div className="pt-1">
               <label className="flex items-center gap-2 cursor-pointer text-sm text-(--lp-ink)">
-                <Checkbox
-                  checked={isInstant}
-                  onChange={(e) => setIsInstant(e.target.checked)}
-                />
-                <span>
-                  Instant Transfer (Bypass in-transit queue if locations share
-                  same premises)
-                </span>
+                <Checkbox checked={isInstant} onChange={(e) => setIsInstant(e.target.checked)} />
+                <span>Instant Transfer (Bypass in-transit queue if locations share same premises)</span>
               </label>
             </div>
 
@@ -1131,18 +1010,10 @@ export function StockTransfersView({
               </Button>
               <Button
                 type="submit"
-                variant="forest"
-                disabled={
-                  isSubmitting ||
-                  locations.length < 2 ||
-                  transferLines.length === 0
-                }
+                variant="dark"
+                disabled={isSubmitting || locations.length < 2 || transferLines.length === 0}
               >
-                {isSubmitting
-                  ? "Drafting..."
-                  : isInstant
-                    ? "Execute Transfer"
-                    : "Create Order"}
+                {isSubmitting ? "Drafting..." : isInstant ? "Execute Transfer" : "Create Order"}
               </Button>
             </DialogFooter>
           </form>
@@ -1150,26 +1021,19 @@ export function StockTransfersView({
       </Dialog>
 
       {/* Confirm Receipt Modal */}
-      <Dialog
-        open={Boolean(transferToReceive)}
-        onOpenChange={(open) => !open && setTransferToReceive(null)}
-      >
+      <Dialog open={Boolean(transferToReceive)} onOpenChange={(open) => !open && setTransferToReceive(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Confirm Stock Receipt</DialogTitle>
             <DialogDescription>
-              Confirm that incoming inventory for{" "}
-              <strong>{transferToReceive?.reference_no}</strong> has arrived and
-              verified at the destination location.
+              Confirm that incoming inventory for <strong>{transferToReceive?.reference_no}</strong> has
+              arrived and verified at the destination location.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
             <div>
-              <label
-                htmlFor={receiveNotesInputId}
-                className="mb-1 block text-sm font-medium text-(--lp-ink)"
-              >
+              <label htmlFor={receiveNotesInputId} className="mb-1 block text-sm font-medium text-(--lp-ink)">
                 Receipt Verification Notes
               </label>
               <Input
@@ -1190,12 +1054,7 @@ export function StockTransfersView({
             >
               Cancel
             </Button>
-            <Button
-              type="button"
-              variant="forest"
-              onClick={handleConfirmReceive}
-              disabled={isReceiving}
-            >
+            <Button type="button" variant="dark" onClick={handleConfirmReceive} disabled={isReceiving}>
               {isReceiving ? "Receiving..." : "Confirm & Restock"}
             </Button>
           </DialogFooter>
@@ -1203,25 +1062,19 @@ export function StockTransfersView({
       </Dialog>
 
       {/* Cancel Transfer Modal */}
-      <Dialog
-        open={Boolean(transferToCancel)}
-        onOpenChange={(open) => !open && setTransferToCancel(null)}
-      >
+      <Dialog open={Boolean(transferToCancel)} onOpenChange={(open) => !open && setTransferToCancel(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Cancel Stock Transfer</DialogTitle>
             <DialogDescription>
-              Are you sure you want to cancel this transfer? Any allocated items
-              will be released back to the source location.
+              Are you sure you want to cancel this transfer? Any allocated items will be released back to the
+              source location.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
             <div>
-              <label
-                htmlFor={cancelReasonInputId}
-                className="mb-1 block text-sm font-medium text-(--lp-ink)"
-              >
+              <label htmlFor={cancelReasonInputId} className="mb-1 block text-sm font-medium text-(--lp-ink)">
                 Cancellation Reason *
               </label>
               <Input
@@ -1243,12 +1096,7 @@ export function StockTransfersView({
             >
               Back
             </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={handleConfirmCancel}
-              disabled={isCancelling}
-            >
+            <Button type="button" variant="destructive" onClick={handleConfirmCancel} disabled={isCancelling}>
               {isCancelling ? "Cancelling..." : "Cancel Transfer"}
             </Button>
           </DialogFooter>

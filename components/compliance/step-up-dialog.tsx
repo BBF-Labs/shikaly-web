@@ -63,14 +63,14 @@ export function StepUpDialog({ open, reason, onCancel, onConfirm, pending, error
         if (!next && !pending) onCancel();
       }}
     >
-      <DialogContent className="max-w-md gap-0 rounded-[1.75rem] border-none bg-card p-6 font-body text-(--lp-ink) sm:p-7">
+      <DialogContent className="max-w-md gap-0 rounded-[1.25rem] border-none bg-(--lp-surface) p-6 font-body text-(--lp-ink) sm:p-7">
         <span
           aria-hidden="true"
-          className="flex size-12 items-center justify-center rounded-full bg-(--lp-surface) text-ember"
+          className="flex size-12 items-center justify-center rounded-full bg-(--lp-surface) text-(--lp-ink)"
         >
           <ShieldCheck className="size-6" />
         </span>
-        <DialogTitle className="mt-4 font-display text-2xl font-semibold tracking-tight text-(--lp-ink)">
+        <DialogTitle className="mt-4 text-2xl font-semibold tracking-tight text-(--lp-ink)">
           Confirm it&apos;s you
         </DialogTitle>
         <DialogDescription className="mt-1.5 text-sm leading-relaxed text-(--lp-muted)">
@@ -95,9 +95,9 @@ export function StepUpDialog({ open, reason, onCancel, onConfirm, pending, error
                   aria-selected={factor === tab.value}
                   onClick={() => switchFactor(tab.value)}
                   className={cn(
-                    "pressable h-9 flex-1 rounded-full text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ember",
+                    "pressable h-9 flex-1 rounded-full text-sm font-semibold outline-none focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30",
                     factor === tab.value
-                      ? "bg-card text-(--lp-ink) "
+                      ? "bg-(--lp-surface) text-(--lp-ink) "
                       : "text-(--lp-muted) hover:text-(--lp-ink)",
                   )}
                 >
@@ -159,7 +159,7 @@ export function StepUpDialog({ open, reason, onCancel, onConfirm, pending, error
           <button
             type="button"
             onClick={() => switchFactor(factor === "recovery_code" ? "totp" : "recovery_code")}
-            className={cn(COMPLIANCE_STYLES.TEXT_ACTION, "w-fit text-xs")}
+            className={cn(COMPLIANCE_STYLES.TEXT_ACTION, "w-fit text-sm")}
           >
             {factor === "recovery_code" ? "Use my authenticator app instead" : "Lost your phone? Use a backup code"}
           </button>

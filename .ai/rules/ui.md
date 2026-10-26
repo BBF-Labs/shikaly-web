@@ -180,3 +180,12 @@ Always use the design system tokens:
 Cash drawers and shifts, batch and expiry tracking, prescription classes, variants, serial numbers and weight units are
 business capabilities (`useBusinessCapabilities`, `CAPABILITIES` in `lib/capabilities.ts`). A screen that mentions one of
 them renders it only when the capability is on; a business without a drawer never sees shift, float or cash-count wording.
+
+## Money and unique values (decisions)
+
+- Amounts show the currency symbol only (₵, not GH₵) through `formatMoney`. Where a figure can be long, stat tiles use
+  `formatTile` from `useBusinessCurrency` (full up to 99,999.99, then `formatMoneyShort`: ₵1.2k, ₵1.4M) with the exact amount
+  in `fullValue`. Never clip a number with `truncate`.
+- Any field the server keeps unique (email, phone) shows a live "free or taken" hint while the person types
+  (`useAvailability` + `AvailabilityHint`, debounced, format-checked first) on sign-up and on update screens. The page owns the
+  hook; the form only receives `status` props. The final submit stays authoritative: a 422 lands on the same field.

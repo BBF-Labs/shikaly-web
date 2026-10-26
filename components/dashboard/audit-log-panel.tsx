@@ -13,7 +13,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { IAuditCategory, IAuditEntry } from "@/interface";
 import {
   AUDIT_ALL_CATEGORIES,
@@ -122,11 +128,18 @@ export function AuditLogPanel({
         <div className="min-w-0">
           <h2 className="text-xl font-semibold tracking-tight">Activity log</h2>
           <p className="mt-1 max-w-prose text-[0.9375rem] text-(--lp-muted)">
-            Sales, refunds, stock changes, staff and settings updates. Entries can&apos;t be edited or removed.
+            Sales, refunds, stock changes, staff and settings updates. Entries can&apos;t be edited
+            or removed.
           </p>
         </div>
         {onExport && (
-          <Button type="button" variant="outline" onClick={onExport} disabled={isExporting} className="h-10 gap-2 px-4 text-sm">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onExport}
+            disabled={isExporting}
+            className="h-10 gap-2 px-4 text-sm"
+          >
             <Download className="size-4" aria-hidden="true" />
             {isExporting ? "Exporting…" : "Export"}
           </Button>
@@ -195,9 +208,9 @@ export function AuditLogPanel({
                 {selected.reason && <AuditFact label="Reason" value={selected.reason} />}
                 {selected.offline && <AuditFact label="Recorded" value="While offline" />}
               </dl>
-              <div className="overflow-hidden rounded-[1rem] border-0">
+              <div className="overflow-hidden rounded-[1.25rem] border-0">
                 {diff.length > 0 ? (
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full text-left text-sm">
                     <thead className="bg-(--lp-surface) text-[0.6875rem] font-semibold text-(--lp-ink)">
                       <tr>
                         <th className="px-3 py-2">Detail</th>
@@ -216,7 +229,9 @@ export function AuditLogPanel({
                     </tbody>
                   </table>
                 ) : (
-                  <p className="px-3 py-4 text-center text-xs text-(--lp-ink)">No before and after details were recorded.</p>
+                  <p className="px-3 py-4 text-center text-sm text-(--lp-ink)">
+                    No before and after details were recorded.
+                  </p>
                 )}
               </div>
             </>
@@ -227,11 +242,27 @@ export function AuditLogPanel({
   );
 }
 
-function AuditFact({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
+function AuditFact({
+  label,
+  value,
+  mono = false,
+}: {
+  label: string;
+  value: string;
+  mono?: boolean;
+}) {
   return (
     <div>
       <dt className="text-sm text-(--lp-muted)">{label}</dt>
-      <dd className={mono ? "mt-0.5 break-all font-mono text-[0.6875rem] text-(--lp-ink)" : "mt-0.5 text-(--lp-ink)"}>{value}</dd>
+      <dd
+        className={
+          mono
+            ? "mt-0.5 break-all font-mono text-[0.6875rem] text-(--lp-ink)"
+            : "mt-0.5 text-(--lp-ink)"
+        }
+      >
+        {value}
+      </dd>
     </div>
   );
 }

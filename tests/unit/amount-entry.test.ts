@@ -45,8 +45,8 @@ test.describe("typed amounts follow the currency exponent", () => {
   });
 
   test("denomination labels come from the business currency", () => {
-    expect(denominationLabel(20000, "GHS")).toBe("GH₵200");
-    expect(denominationLabel(50, "GHS")).toBe("GH₵0.50");
+    expect(denominationLabel(20000, "GHS")).toBe("₵200");
+    expect(denominationLabel(50, "GHS")).toBe("₵0.50");
     expect(denominationLabel(20000, null)).toBe("—");
   });
 });

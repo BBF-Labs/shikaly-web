@@ -21,13 +21,15 @@ export interface StatTileProps {
   against?: string;
   trend?: number[];
   note?: React.ReactNode;
+  /** The exact figure, shown on hover when `value` is shortened. */
+  fullValue?: string;
   tone?: keyof typeof TONES;
   href?: string;
   className?: string;
 }
 
 /** One headline number: a coloured tile with the value, its change since last time and a small trend. */
-export function StatTile({ title, value, change, against, trend, note, tone = "surface", href, className }: StatTileProps) {
+export function StatTile({ title, value, fullValue, change, against, trend, note, tone = "surface", href, className }: StatTileProps) {
   const body = (
     <>
       <div className="flex items-start justify-between gap-3">
@@ -36,7 +38,7 @@ export function StatTile({ title, value, change, against, trend, note, tone = "s
       </div>
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-[clamp(1.5rem,2.2vw,2rem)] leading-none font-semibold tracking-[-0.03em] tabular-nums">{value}</p>
+          <p title={fullValue} className="text-[clamp(1.5rem,2.2vw,2rem)] leading-none font-semibold tracking-[-0.03em] tabular-nums [overflow-wrap:anywhere]">{value}</p>
           {note && <p className="mt-2 text-sm opacity-80">{note}</p>}
         </div>
         {trend && trend.length > 1 && <Sparkline values={trend} label={`${title} trend`} />}

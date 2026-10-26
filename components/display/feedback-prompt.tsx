@@ -57,10 +57,10 @@ export function FeedbackPrompt({ servedBy, onSubmit, onDone }: FeedbackPromptPro
   if (sent) {
     return (
       <div className="flex flex-col items-center gap-4 text-center" aria-live="polite">
-        <span className="grid size-16 place-items-center rounded-full border-0 bg-(--lp-ink) text-(--lp-bg)">
-          <Check className="size-8" strokeWidth={3} aria-hidden="true" />
+        <span className="grid size-20 place-items-center rounded-full bg-(--lp-mint) text-(--lp-mint-ink)">
+          <Check className="size-10" strokeWidth={3} aria-hidden="true" />
         </span>
-        <h2 className="text-3xl font-semibold">Thanks for your feedback</h2>
+        <h2 className="text-4xl font-semibold tracking-tight">Thanks for your feedback</h2>
       </div>
     );
   }
@@ -68,8 +68,8 @@ export function FeedbackPrompt({ servedBy, onSubmit, onDone }: FeedbackPromptPro
   return (
     <div className="flex w-full max-w-xl flex-col items-center gap-6 text-center">
       <div className="space-y-1.5">
-        <h2 className="text-3xl font-semibold">{servedBy ? `How was your service from ${servedBy}?` : "How was your service today?"}</h2>
-        <p className="text-(--lp-muted)">Tap a star. It only takes a moment.</p>
+        <h2 className="text-4xl font-semibold tracking-tight">{servedBy ? `How was your service from ${servedBy}?` : "How was your service today?"}</h2>
+        <p className="text-xl text-(--lp-muted)">Tap a star. It only takes a moment.</p>
       </div>
       <div role="radiogroup" aria-label="Rating" className="flex gap-2">
         {[1, 2, 3, 4, 5].map((value) => (
@@ -80,9 +80,9 @@ export function FeedbackPrompt({ servedBy, onSubmit, onDone }: FeedbackPromptPro
             aria-checked={rating === value}
             aria-label={`${value} star${value === 1 ? "" : "s"}`}
             onClick={() => setRating(value)}
-            className="grid size-16 place-items-center rounded-full transition-transform hover:scale-110 motion-reduce:transition-none"
+            className="grid size-16 place-items-center rounded-full outline-none transition-transform focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 active:scale-[0.97] motion-reduce:transition-none"
           >
-            <Star className={cn("size-12", value <= rating ? "fill-ember text-ember" : "text-border")} aria-hidden="true" />
+            <Star className={cn("size-12", value <= rating ? "fill-(--lp-ember) text-(--lp-ember)" : "text-(--lp-raise)")} aria-hidden="true" />
           </button>
         ))}
       </div>
@@ -97,8 +97,8 @@ export function FeedbackPrompt({ servedBy, onSubmit, onDone }: FeedbackPromptPro
                 aria-pressed={tags.includes(tag.value)}
                 onClick={() => setTags((current) => (current.includes(tag.value) ? current.filter((value) => value !== tag.value) : [...current, tag.value].slice(0, 5)))}
                 className={cn(
-                  "rounded-full px-4 py-2 text-base font-semibold ring-1 transition-colors",
-                  tags.includes(tag.value) ? "bg-(--lp-ink) text-(--lp-bg)" : "bg-card text-(--lp-ink) ring-border hover:bg-(--lp-surface)  ",
+                  "h-12 rounded-full px-5 text-base font-semibold outline-none transition-[background-color,transform] focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 active:scale-[0.97]",
+                  tags.includes(tag.value) ? "bg-(--lp-ink) text-(--lp-bg)" : "bg-(--lp-raise) text-(--lp-ink) hover:bg-(--lp-black)",
                 )}
               >
                 {tag.label}
@@ -112,16 +112,16 @@ export function FeedbackPrompt({ servedBy, onSubmit, onDone }: FeedbackPromptPro
             placeholder="Anything else? (optional)"
             aria-label="Anything else? (optional)"
             rows={2}
-            className="w-full resize-none rounded-[1rem] border-0 bg-card p-3 text-base"
+            className="w-full resize-none rounded-[1.25rem] border-0 bg-(--lp-raise) p-4 text-base text-(--lp-ink) outline-none focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30"
           />
         </>
       )}
 
       <div className="flex w-full gap-3">
-        <Button type="button" variant="outline" onClick={onDone} className="h-14 flex-1 rounded-full text-base">
+        <Button type="button" variant="outline" onClick={onDone} className="h-16 flex-1 text-lg">
           Skip
         </Button>
-        <Button type="button" variant="forest" pending={sending} disabled={rating === 0} onClick={() => void submit()} className="h-14 flex-1 rounded-full text-base">
+        <Button type="button" variant="accent" pending={sending} disabled={rating === 0} onClick={() => void submit()} className="h-16 flex-1 text-lg">
           Send
         </Button>
       </div>

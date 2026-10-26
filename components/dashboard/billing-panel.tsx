@@ -97,7 +97,7 @@ function UsageGauge({
   const full = !unlimited && current >= max;
   const percent = unlimited ? 0 : Math.min(100, (current / Math.max(max, 1)) * 100);
   return (
-    <div className="rounded-[1rem] bg-(--lp-bg) p-4">
+    <div className="rounded-[1.25rem] bg-(--lp-bg) p-4">
       <div className="mb-3 flex items-center justify-between gap-2 text-[0.9375rem]">
         <span className="flex items-center gap-2 font-medium">
           <Icon className="size-4" />
@@ -116,7 +116,10 @@ function UsageGauge({
         className="h-2 overflow-hidden rounded-full bg-(--lp-raise)"
       >
         <div
-          className={cn("h-full rounded-full transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]", full ? "bg-(--lp-ember)" : "bg-(--lp-ink)")}
+          className={cn(
+            "h-full rounded-full transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]",
+            full ? "bg-(--lp-ember)" : "bg-(--lp-ink)",
+          )}
           style={{ width: `${Math.max(percent, current > 0 ? 6 : 0)}%` }}
         />
       </div>
@@ -140,24 +143,20 @@ function InvoiceRow({
   downloading: boolean;
 }) {
   return (
-    <li className="flex flex-col gap-3 rounded-[1rem] border-0 bg-card p-4 transition-transform .5 sm:flex-row sm:items-center sm:justify-between">
+    <li className="flex flex-col gap-3 rounded-[1.25rem] bg-(--lp-surface) p-4 transition-transform .5 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-sm font-semibold text-(--lp-ink)">
-            {invoice.number}
-          </span>
+          <span className="font-mono text-sm font-semibold text-(--lp-ink)">{invoice.number}</span>
           <Badge variant={invoiceStatusVariant(invoice.status)}>
             {invoiceStatusLabel(invoice.status)}
           </Badge>
         </div>
-        <p className="mt-1 text-xs text-(--lp-muted)">
+        <p className="mt-1 text-sm text-(--lp-muted)">
           {invoiceKindLabel(invoice.kind)} · {invoice.plan_name} ·{" "}
           {formatDate(invoice.period_start)} to {formatDate(invoice.period_end)}
         </p>
         {invoice.status === "failed" && invoice.failure_reason && (
-          <p className="mt-1 text-xs text-destructive">
-            {invoice.failure_reason}
-          </p>
+          <p className="mt-1 text-sm text-destructive">{invoice.failure_reason}</p>
         )}
       </div>
       <div className="flex items-center gap-3">
@@ -206,11 +205,10 @@ function InvoiceDetailDialog({
                 Invoice {invoice.number}
               </DialogTitle>
               <DialogDescription>
-                {invoiceKindLabel(invoice.kind)} for the {invoice.plan_name}{" "}
-                plan.
+                {invoiceKindLabel(invoice.kind)} for the {invoice.plan_name} plan.
               </DialogDescription>
             </DialogHeader>
-            <dl className="grid grid-cols-2 gap-3 text-xs">
+            <dl className="grid grid-cols-2 gap-3 text-sm">
               <div>
                 <dt className="text-(--lp-muted)">Status</dt>
                 <dd className="mt-0.5">
@@ -222,26 +220,21 @@ function InvoiceDetailDialog({
               <div>
                 <dt className="text-(--lp-muted)">Billing period</dt>
                 <dd className="font-semibold">
-                  {formatDate(invoice.period_start)} to{" "}
-                  {formatDate(invoice.period_end)}
+                  {formatDate(invoice.period_start)} to {formatDate(invoice.period_end)}
                 </dd>
               </div>
               <div>
-                <dt className="text-(--lp-muted)">
-                  {invoice.paid_at ? "Paid on" : "Due"}
-                </dt>
+                <dt className="text-(--lp-muted)">{invoice.paid_at ? "Paid on" : "Due"}</dt>
                 <dd className="font-semibold">
                   {formatDate(invoice.paid_at ?? invoice.due_at) || "—"}
                 </dd>
               </div>
               <div>
                 <dt className="text-(--lp-muted)">Payment attempts</dt>
-                <dd className="font-semibold tabular-nums">
-                  {invoice.payment_attempts}
-                </dd>
+                <dd className="font-semibold tabular-nums">{invoice.payment_attempts}</dd>
               </div>
             </dl>
-            <ul className="divide-y divide-border rounded-[1rem] border-0">
+            <ul className="divide-y divide-border rounded-[1.25rem] border-0">
               {invoice.line_items.map((line, index) => (
                 <li
                   key={`${line.description}-${index}`}
@@ -261,9 +254,7 @@ function InvoiceDetailDialog({
               </li>
             </ul>
             {invoice.failure_reason && (
-              <p className="text-xs text-destructive">
-                {invoice.failure_reason}
-              </p>
+              <p className="text-sm text-destructive">{invoice.failure_reason}</p>
             )}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>
@@ -286,25 +277,17 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
   const handleDownloadInvoice = async (invoice: ISubscriptionInvoice) => {
     try {
       const { blob } = await downloadInvoice.mutateAsync(invoice.id);
-      downloadReceiptBlob(
-        blob,
-        `invoice-${invoice.number.replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`,
-      );
+      downloadReceiptBlob(blob, `invoice-${invoice.number.replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`);
     } catch (error) {
       toast.error(describeRequestError(error));
     }
   };
 
   const summary = subscription ? summarizeSubscription(subscription) : null;
-  const effectiveCode =
-    subscription?.effective_plan_code ?? subscription?.plan_code;
+  const effectiveCode = subscription?.effective_plan_code ?? subscription?.plan_code;
   const currentPlan = plans.find((plan) => plan.code === effectiveCode);
-  const pendingPlan = plans.find(
-    (plan) => plan.code === subscription?.pending_downgrade_plan_code,
-  );
-  const openInvoice = billing.invoices.find((invoice) =>
-    canPayInvoice(invoice),
-  );
+  const pendingPlan = plans.find((plan) => plan.code === subscription?.pending_downgrade_plan_code);
+  const openInvoice = billing.invoices.find((invoice) => canPayInvoice(invoice));
 
   return (
     <div className="space-y-8 py-2">
@@ -313,15 +296,17 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
               <h3 className="text-2xl font-semibold tracking-tight">
-                {currentPlan?.name ?? (effectiveCode ? `${effectiveCode.charAt(0).toUpperCase()}${effectiveCode.slice(1)} plan` : "Your plan")}
+                {currentPlan?.name ??
+                  (effectiveCode
+                    ? `${effectiveCode.charAt(0).toUpperCase()}${effectiveCode.slice(1)} plan`
+                    : "Your plan")}
               </h3>
               {summary && (
                 <span className={chipClass(CHIP_TONES[summary.tone])}>{summary.label}</span>
               )}
             </div>
             <p className="mt-1.5 text-[0.9375rem] text-(--lp-muted)">
-              {(subscription &&
-                describeBillingDates(subscription, formatDate)) ??
+              {(subscription && describeBillingDates(subscription, formatDate)) ??
                 "Pick a plan below to get started."}
             </p>
           </div>
@@ -356,29 +341,21 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
           <UsageGauge icon={Store} label="Branches" {...usage.branches} />
           <UsageGauge icon={Laptop} label="Tills" {...usage.devices} />
           <UsageGauge icon={Users} label="Staff seats" {...usage.staff} />
-          <UsageGauge
-            icon={Warehouse}
-            label="Warehouses"
-            {...usage.warehouses}
-          />
+          <UsageGauge icon={Warehouse} label="Warehouses" {...usage.warehouses} />
         </div>
       </Card>
 
       {subscription?.status === "past_due" && openInvoice && canManage && (
-        <div className="flex flex-col items-start justify-between gap-3 rounded-[1rem] border border-destructive/40 bg-destructive/5 p-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col items-start justify-between gap-3 rounded-[1.25rem] border border-destructive/40 bg-destructive/5 p-4 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
-            <TriangleAlert
-              className="mt-0.5 size-5 shrink-0 text-destructive"
-              aria-hidden="true"
-            />
+            <TriangleAlert className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />
             <div>
               <p className="text-sm font-semibold text-(--lp-ink)">
                 Invoice {openInvoice.number} is unpaid
               </p>
-              <p className="text-xs text-(--lp-muted)">
-                Pay{" "}
-                {formatMoney(openInvoice.amount_minor, openInvoice.currency)}{" "}
-                now to keep your {openInvoice.plan_name} plan.
+              <p className="text-sm text-(--lp-muted)">
+                Pay {formatMoney(openInvoice.amount_minor, openInvoice.currency)} now to keep your{" "}
+                {openInvoice.plan_name} plan.
               </p>
             </div>
           </div>
@@ -394,23 +371,14 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
       )}
 
       {subscription?.is_downgrade_pending && (
-        <div className="flex flex-col items-start justify-between gap-3 rounded-[1rem] border border-amber-300 bg-amber-50/90 p-4 sm:flex-row sm:items-center dark:border-amber-700/60 dark:bg-amber-950/30">
+        <div className="flex flex-col items-start justify-between gap-3 rounded-[1.25rem] border bg-(--lp-ember) p-4 sm:flex-row sm:items-center ">
           <div className="flex items-start gap-3">
-            <Clock
-              className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400"
-              aria-hidden="true"
-            />
-            <p className="text-xs leading-relaxed text-amber-900 dark:text-amber-200">
+            <Clock className="mt-0.5 size-5 shrink-0 text-(--lp-ember-ink) " aria-hidden="true" />
+            <p className="text-sm leading-relaxed text-(--lp-ember-ink) ">
               Your plan changes to{" "}
+              <strong>{pendingPlan?.name ?? subscription.pending_downgrade_plan_code}</strong> on{" "}
               <strong>
-                {pendingPlan?.name ?? subscription.pending_downgrade_plan_code}
-              </strong>{" "}
-              on{" "}
-              <strong>
-                {formatDate(
-                  subscription.downgrade_effective_at ??
-                    subscription.current_period_end,
-                )}
+                {formatDate(subscription.downgrade_effective_at ?? subscription.current_period_end)}
               </strong>
               . You keep everything until then.
             </p>
@@ -431,11 +399,11 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
 
       <section>
         <div className="mb-6">
-          <h3 className="flex items-center gap-2 font-heading text-xl font-semibold text-(--lp-ink)">
+          <h3 className="flex items-center gap-2 font-semibold tracking-[-0.02em] text-xl font-semibold text-(--lp-ink)">
             <Crown className="size-5 text-(--lp-ink)" aria-hidden="true" />
             Change plan
           </h3>
-          <p className="mt-0.5 text-xs text-(--lp-muted)">
+          <p className="mt-0.5 text-sm text-(--lp-muted)">
             {canManage
               ? "Upgrades are charged now and start straight away. Downgrades start at the end of this period."
               : "Only people who can manage the subscription can change the plan."}
@@ -444,8 +412,7 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
         <div className="grid grid-cols-1 gap-2 md:grid-cols-2 2xl:grid-cols-3">
           {plans.map((plan) => {
             const isCurrent = effectiveCode === plan.code;
-            const isPending =
-              subscription?.pending_downgrade_plan_code === plan.code;
+            const isPending = subscription?.pending_downgrade_plan_code === plan.code;
             return (
               <PlanCard
                 key={plan.id}
@@ -453,13 +420,7 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
                 currency={currency ?? ""}
                 isCurrentPlan={isCurrent}
                 isPopular={plan.code === "growth"}
-                ctaText={
-                  isCurrent
-                    ? "Current plan"
-                    : isPending
-                      ? "Downgrade scheduled"
-                      : undefined
-                }
+                ctaText={isCurrent ? "Current plan" : isPending ? "Downgrade scheduled" : undefined}
                 onSelectPlan={billing.openPlan}
                 disabled={
                   !canManage ||
@@ -474,35 +435,32 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
         </div>
       </section>
 
-      <AddonsSection addons={billing.addons} canManage={canManage} pending={billing.buyingAddon} onBuy={billing.buyAddon} />
+      <AddonsSection
+        addons={billing.addons}
+        canManage={canManage}
+        pending={billing.buyingAddon}
+        onBuy={billing.buyAddon}
+      />
 
       <section>
         <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <h3 className="flex items-center gap-2 font-heading text-xl font-semibold text-(--lp-ink)">
+            <h3 className="flex items-center gap-2 font-semibold tracking-[-0.02em] text-xl font-semibold text-(--lp-ink)">
               <Receipt className="size-5 text-(--lp-ink)" aria-hidden="true" />
               Invoices
             </h3>
-            <p className="mt-0.5 text-xs text-(--lp-muted)">
+            <p className="mt-0.5 text-sm text-(--lp-muted)">
               Billing history and anything still to pay.
             </p>
           </div>
-          <div
-            role="group"
-            aria-label="Filter invoices"
-            className="flex flex-wrap gap-1.5"
-          >
-            {(
-              [null, ...INVOICE_STATUS_FILTERS] as (TInvoiceStatus | null)[]
-            ).map((status) => (
+          <div role="group" aria-label="Filter invoices" className="flex flex-wrap gap-1.5">
+            {([null, ...INVOICE_STATUS_FILTERS] as (TInvoiceStatus | null)[]).map((status) => (
               <Button
                 key={status ?? "all"}
                 type="button"
                 size="xs"
                 aria-pressed={billing.invoiceFilter === status}
-                variant={
-                  billing.invoiceFilter === status ? "forest" : "outline"
-                }
+                variant={billing.invoiceFilter === status ? "dark" : "outline"}
                 onClick={() => billing.setInvoiceFilter(status)}
               >
                 {status ? invoiceStatusLabel(status) : "All"}
@@ -511,11 +469,9 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
           </div>
         </div>
         {billing.invoicesLoading ? (
-          <p className="py-8 text-center text-sm text-(--lp-muted)">
-            Loading invoices...
-          </p>
+          <p className="py-8 text-center text-sm text-(--lp-muted)">Loading invoices...</p>
         ) : billing.invoices.length === 0 ? (
-          <p className="rounded-[1rem] border border-dashed border-border py-8 text-center text-sm text-(--lp-muted)">
+          <p className="rounded-[1.25rem] border border-dashed border-(--lp-ink)/20 py-8 text-center text-sm text-(--lp-muted)">
             {billing.invoiceFilter
               ? `No ${invoiceStatusLabel(billing.invoiceFilter).toLowerCase()} invoices.`
               : "No invoices yet. They appear when you subscribe or upgrade."}
@@ -529,10 +485,7 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
                 canManage={canManage}
                 onPay={() => billing.openInvoice(invoice)}
                 onDetails={() => setDetail(invoice)}
-                downloading={
-                  downloadInvoice.isPending &&
-                  downloadInvoice.variables === invoice.id
-                }
+                downloading={downloadInvoice.isPending && downloadInvoice.variables === invoice.id}
                 onDownload={() => handleDownloadInvoice(invoice)}
               />
             ))}

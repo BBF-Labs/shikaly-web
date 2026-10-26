@@ -27,7 +27,7 @@ export function PayShell({ children }: { children: React.ReactNode }) {
 
 export function PayCard({ children }: { children: React.ReactNode }) {
   return (
-    <section className="mx-auto flex w-full max-w-md flex-col gap-5 rounded-[1.25rem] border-0 bg-card p-5">
+    <section className="mx-auto flex w-full max-w-md flex-col gap-5 rounded-[1.25rem] bg-(--lp-surface) p-6 motion-safe:starting:translate-y-2 motion-safe:starting:opacity-0 motion-safe:transition-[opacity,translate] motion-safe:duration-300">
       {children}
     </section>
   );
@@ -35,8 +35,8 @@ export function PayCard({ children }: { children: React.ReactNode }) {
 
 export function PayFooter() {
   return (
-    <p className="flex items-center justify-center gap-1.5 text-xs text-(--lp-muted)">
-      <ShieldCheck className="size-3.5" aria-hidden="true" />
+    <p className="flex items-center justify-center gap-1.5 text-sm text-(--lp-muted)">
+      <ShieldCheck className="size-4" aria-hidden="true" />
       Payments are encrypted and processed securely · Powered by Shikaly
     </p>
   );

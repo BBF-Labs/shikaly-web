@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { ChapterHero } from "@/components/landing/home/chapter-hero";
-import { LP_BUTTON_DARK, LP_BUTTON_LIGHT } from "@/components/landing/home/button-styles";
+import { LP_BUTTON_GOLD, LP_BUTTON_LIGHT } from "@/components/landing/home/button-styles";
 import { PublicPageShell } from "@/components/layout";
 
 import { MobileTeaser } from "./mobile-teaser";
@@ -79,39 +79,39 @@ export function DownloadPageView({ release }: DownloadPageViewProps) {
           title="Run your shop offline"
           intro="The Shikaly desktop app keeps selling when the internet is down, prints receipts to your printer, and works with a barcode scanner out of the box."
         >
-          {os === "mobile" ? (
-            <div className="max-w-xl rounded-[1.25rem] bg-(--lp-bg) p-6 text-(--lp-ink)">
+          {os === "mobile" && (
+            <div className="max-w-xl rounded-[1.25rem] bg-(--lp-black) p-5 text-(--lp-black-ink)">
               <div className="flex items-center gap-3">
                 <span className="flex size-12 items-center justify-center rounded-full bg-(--lp-green) text-(--lp-green-ink)">
                   <Smartphone className="size-6" aria-hidden="true" />
                 </span>
-                <span className="rounded-full bg-(--lp-black) px-3 py-1 text-sm font-medium text-(--lp-black-ink)">Coming soon</span>
+                <span className="rounded-full bg-(--lp-ember) px-3 py-1 text-sm font-medium text-(--lp-ember-ink)">Coming soon</span>
               </div>
-              <p className="mt-4 text-xl font-semibold">The Shikaly mobile app is coming soon</p>
-              <p className="mt-1 text-(--lp-muted)">The desktop app is for computers. Until the mobile app lands, open Shikaly in your browser and add it to your home screen. It works like an app.</p>
-              <ButtonLink href={ROUTES.SIGN_IN} variant="default" className={`${LP_BUTTON_DARK} mt-4`}>
+              <p className="mt-4 text-xl font-semibold">The mobile app is coming soon</p>
+              <p className="mt-1 opacity-80">Until it lands, open Shikaly in your browser and add it to your home screen. It works like an app.</p>
+              <ButtonLink href={ROUTES.SIGN_IN} variant="default" className={`${LP_BUTTON_LIGHT} mt-4`}>
                 Open Shikaly
               </ButtonLink>
             </div>
-          ) : (
-            <div className="max-w-xl rounded-[1.25rem] bg-(--lp-bg) p-5 text-(--lp-ink) sm:p-6">
+          )}
+          <div className={`max-w-xl rounded-[1.25rem] bg-(--lp-bg) p-5 text-(--lp-ink) sm:p-6 ${os === "mobile" ? "mt-3" : ""}`}>
               <div className="flex items-center gap-4">
                 <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-(--lp-green) text-(--lp-green-ink)">
                   <RecommendedIcon className="size-7" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-xl font-semibold">{recommended ? recommended.label : "Pick a download below"}</p>
+                  <p className="text-xl font-semibold">{recommended ? recommended.label : os === "mobile" ? "Get the desktop app" : "Pick a download below"}</p>
                   <p className="text-(--lp-muted)">
                     {recommended
                       ? recommendedIsAvailable
                         ? recommended.detail
                         : "This platform is not available yet. Choose an available download below."
-                      : "We couldn't tell which computer you're on."}
+                      : os === "mobile" ? "Open this page on your computer, or pick a file below to send to it." : "We couldn't tell which computer you're on."}
                   </p>
                 </div>
               </div>
               {recommended && recommendedIsAvailable && (
-                <ButtonLink href={hrefFor(recommended.id)} variant="default" className={`${LP_BUTTON_DARK} mt-5 w-full sm:w-auto`}>
+                <ButtonLink href={hrefFor(recommended.id)} variant="default" className={`${LP_BUTTON_GOLD} mt-5 w-full sm:w-auto`}>
                   <Download aria-hidden="true" />
                   <span>Download for {recommended.label.split(" (")[0]}{sizeFor(recommended.id) ? ` · ${sizeFor(recommended.id)} MB` : ""}</span>
                 </ButtonLink>
@@ -138,7 +138,6 @@ export function DownloadPageView({ release }: DownloadPageViewProps) {
               </p>
               {!release && <p className="mt-2 text-[16px] text-(--lp-muted)">We couldn&apos;t check the newest version just now. The button opens the releases page.</p>}
             </div>
-          )}
         </ChapterHero>
 
         <TillShowcase />
@@ -227,7 +226,7 @@ function PlatformCard({ platform, href, sizeMb, isPrerelease }: IPlatformCardPro
           <p className="text-[16px] text-(--lp-muted)">{platform.detail}</p>
         </div>
       </div>
-      <ButtonLink href={href} variant="default" className={`${LP_BUTTON_DARK} w-fit`}>
+      <ButtonLink href={href} variant="default" className={`${LP_BUTTON_GOLD} w-fit`}>
         <Download aria-hidden="true" />
         <span>Download{sizeMb ? ` · ${sizeMb} MB` : ""}</span>
       </ButtonLink>

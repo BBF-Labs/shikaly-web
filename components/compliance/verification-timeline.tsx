@@ -114,8 +114,8 @@ export function VerificationTimeline({ status, events, className }: Verification
                   {stage.state === "done" ? ", done" : stage.state === "current" ? ", in progress" : ""}
                 </span>
               </p>
-              <p className="text-xs leading-relaxed text-(--lp-muted)">{stage.description}</p>
-              {stage.at && <p className="text-xs font-medium text-(--lp-ink)/70">{formatDateTime(stage.at)}</p>}
+              <p className="text-sm leading-relaxed text-(--lp-muted)">{stage.description}</p>
+              {stage.at && <p className="text-sm font-medium text-(--lp-ink)/70">{formatDateTime(stage.at)}</p>}
             </div>
           </li>
         );
@@ -127,7 +127,7 @@ export function VerificationTimeline({ status, events, className }: Verification
 function StageMark({ state }: { state: TStageState }) {
   if (state === "done") {
     return (
-      <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-mint text-mint-ink">
+      <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-(--lp-mint) text-(--lp-mint-ink)">
         <Check className="size-4" strokeWidth={3} />
       </span>
     );
@@ -150,7 +150,7 @@ function StageMark({ state }: { state: TStageState }) {
   return (
     <span
       aria-hidden="true"
-      className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-charcoal/15"
+      className="flex size-8 shrink-0 items-center justify-center rounded-full bg-(--lp-surface)"
     />
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
-import { CreditCard,
+import {
+  CreditCard,
   AlertCircle,
   ArrowRight,
   Bell,
@@ -73,7 +74,10 @@ import type { IBillingActions } from "@/hooks/use-billing-actions";
 import { canManagePayouts, ROUTES, summarizeTaxCodes } from "@/lib";
 
 import { AuditLogPanel, type AuditLogPanelProps } from "./audit-log-panel";
-import { NotificationPreferencesPanel, type NotificationPreferencesPanelProps } from "./notification-preferences-panel";
+import {
+  NotificationPreferencesPanel,
+  type NotificationPreferencesPanelProps,
+} from "./notification-preferences-panel";
 import { BillingPanel, type BillingUsage } from "./billing-panel";
 import { cn, formatDate, formatReferenceCode } from "@/lib/utils";
 
@@ -167,7 +171,6 @@ export function SettingsView({
   const [offlineRefundCap, setOfflineRefundCap] = useState("0.00");
   const [discountCap, setDiscountCap] = useState("10%");
 
-
   const handleSave = () => {
     if (business && category && category !== business.category) {
       void onUpdateBusiness?.({ category });
@@ -183,7 +186,11 @@ export function SettingsView({
     onSave?.();
   };
 
-  const tabs: { id: TSettingsTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  const tabs: {
+    id: TSettingsTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }[] = [
     { id: "biz", label: "General", icon: Building2 },
     { id: "dev", label: "Devices", icon: Laptop },
     { id: "audit", label: "Audit & Security", icon: Shield },
@@ -196,26 +203,21 @@ export function SettingsView({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">Store settings</h1>
-          <p className="mt-1 text-sm text-muted">Your business, staff, tills and how tax and receipts work.</p>
+          <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
+            Store settings
+          </h1>
+          <p className="mt-1 text-sm text-(--lp-muted)">
+            Your business, staff, tills and how tax and receipts work.
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {canManageCompliance && (
-            <ButtonLink
-              href={ROUTES.PAYOUTS}
-              variant="outline"
-              size="sm"
-            >
+            <ButtonLink href={ROUTES.PAYOUTS} variant="outline" size="sm">
               <Wallet className="size-3.5 text-accent" />
               <span>Get paid</span>
             </ButtonLink>
           )}
-          <Button
-            type="button"
-            variant="forest"
-            size="sm"
-            onClick={handleSave}
-          >
+          <Button type="button" variant="dark" size="sm" onClick={handleSave}>
             <span>Save changes</span>
           </Button>
         </div>
@@ -246,18 +248,18 @@ export function SettingsView({
           {/* Business Section */}
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
-              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-(--lp-ink)">
+              <h2 className="flex items-center gap-2 font-semibold tracking-[-0.02em] text-base font-semibold text-(--lp-ink)">
                 <Building2 className="size-4 text-(--lp-ink)" />
                 <span>Business</span>
               </h2>
-              <p className="mt-1 text-xs text-(--lp-ink)">
+              <p className="mt-1 text-sm text-(--lp-ink)">
                 Name and code your staff use to sign in on a new till.
               </p>
             </div>
             <Card className="p-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="text-xs font-semibold text-(--lp-ink)">Business name</label>
+                  <label className="text-sm font-semibold text-(--lp-ink)">Business name</label>
                   <Input
                     type="text"
                     value={businessName}
@@ -266,7 +268,7 @@ export function SettingsView({
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-(--lp-ink)">Business code</label>
+                  <label className="text-sm font-semibold text-(--lp-ink)">Business code</label>
                   <Input
                     type="text"
                     value={businessCode}
@@ -275,7 +277,7 @@ export function SettingsView({
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-(--lp-ink)">Category</label>
+                  <label className="text-sm font-semibold text-(--lp-ink)">Category</label>
                   <Select
                     value={category}
                     onValueChange={(val) => val && setCategory(val as string)}
@@ -295,15 +297,25 @@ export function SettingsView({
                   </Select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-(--lp-ink)">Subscription plan</label>
-                  <div className="mt-1.5 flex items-center justify-between rounded-[1rem] border-0 bg-(--lp-surface) px-3.5 py-2.5 text-sm font-semibold text-(--lp-ink)">
-                    <span className="capitalize">{billing?.plans.find((plan) => plan.code === (billing.subscription?.effective_plan_code ?? billing.subscription?.plan_code))?.name ?? "Your plan"}{billingUsage ? ` · ${billingUsage.branches.current} of ${billingUsage.branches.max < 9999 ? billingUsage.branches.max : "∞"} branches` : ""}</span>
+                  <label className="text-sm font-semibold text-(--lp-ink)">Subscription plan</label>
+                  <div className="mt-1.5 flex items-center justify-between rounded-[1.25rem] border-0 bg-(--lp-surface) px-3.5 py-2.5 text-sm font-semibold text-(--lp-ink)">
+                    <span className="capitalize">
+                      {billing?.plans.find(
+                        (plan) =>
+                          plan.code ===
+                          (billing.subscription?.effective_plan_code ??
+                            billing.subscription?.plan_code),
+                      )?.name ?? "Your plan"}
+                      {billingUsage
+                        ? ` · ${billingUsage.branches.current} of ${billingUsage.branches.max < 9999 ? billingUsage.branches.max : "∞"} branches`
+                        : ""}
+                    </span>
                     <Button
                       type="button"
                       variant="link"
                       size="sm"
                       onClick={() => setActiveTab("plans")}
-                      className="h-auto p-0 text-xs font-semibold text-ember hover:text-ember/80"
+                      className="h-auto p-0 text-sm font-semibold text-ember hover:text-ember/80"
                     >
                       Change plan
                     </Button>
@@ -316,12 +328,13 @@ export function SettingsView({
           {/* Tax & Receipts Section */}
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
-              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-(--lp-ink)">
+              <h2 className="flex items-center gap-2 font-semibold tracking-[-0.02em] text-base font-semibold text-(--lp-ink)">
                 <Receipt className="size-4 text-(--lp-ink)" />
                 <span>Tax &amp; receipts</span>
               </h2>
-              <p className="mt-1 text-xs text-(--lp-ink)">
-                Statutory taxes print as separate lines on every receipt according to your country&apos;s tax rules.
+              <p className="mt-1 text-sm text-(--lp-ink)">
+                Statutory taxes print as separate lines on every receipt according to your
+                country&apos;s tax rules.
               </p>
             </div>
             <Card className="flex flex-col divide-y divide-charcoal/10 p-6">
@@ -329,19 +342,21 @@ export function SettingsView({
               <div className="flex items-center justify-between py-3 first:pt-0">
                 <div>
                   <p className="text-sm font-semibold text-(--lp-ink)">VAT registered</p>
-                  <p className="text-xs text-(--lp-ink)">{taxSummary ? `Applies ${taxSummary}` : "Applies your statutory taxes"}</p>
+                  <p className="text-sm text-(--lp-ink)">
+                    {taxSummary ? `Applies ${taxSummary}` : "Applies your statutory taxes"}
+                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setVatRegistered(!vatRegistered)}
                   className={cn(
                     "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                    vatRegistered ? "bg-forest" : "bg-(--lp-raise)",
+                    vatRegistered ? "bg-(--lp-green)" : "bg-(--lp-raise)",
                   )}
                 >
                   <span
                     className={cn(
-                      "pointer-events-none inline-block size-5 transform rounded-full bg-card shadow ring-0 transition duration-200 ease-in-out",
+                      "pointer-events-none inline-block size-5 transform rounded-full bg-(--lp-surface) ring-0 transition duration-200 ease-in-out",
                       vatRegistered ? "translate-x-5" : "translate-x-0",
                     )}
                   />
@@ -352,19 +367,19 @@ export function SettingsView({
               <div className="flex items-center justify-between py-3">
                 <div>
                   <p className="text-sm font-semibold text-(--lp-ink)">Prices include tax</p>
-                  <p className="text-xs text-(--lp-ink)">Off = taxes added at checkout</p>
+                  <p className="text-sm text-(--lp-ink)">Off = taxes added at checkout</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setPricesIncludeTax(!pricesIncludeTax)}
                   className={cn(
                     "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                    pricesIncludeTax ? "bg-forest" : "bg-(--lp-raise)",
+                    pricesIncludeTax ? "bg-(--lp-green)" : "bg-(--lp-raise)",
                   )}
                 >
                   <span
                     className={cn(
-                      "pointer-events-none inline-block size-5 transform rounded-full bg-card shadow ring-0 transition duration-200 ease-in-out",
+                      "pointer-events-none inline-block size-5 transform rounded-full bg-(--lp-surface) ring-0 transition duration-200 ease-in-out",
                       pricesIncludeTax ? "translate-x-5" : "translate-x-0",
                     )}
                   />
@@ -374,20 +389,24 @@ export function SettingsView({
               {/* Digital receipts */}
               <div className="flex items-center justify-between py-3 last:pb-0">
                 <div>
-                  <p className="text-sm font-semibold text-(--lp-ink)">Send digital receipts by default</p>
-                  <p className="text-xs text-(--lp-ink)">WhatsApp or SMS link automatically after every sale</p>
+                  <p className="text-sm font-semibold text-(--lp-ink)">
+                    Send digital receipts by default
+                  </p>
+                  <p className="text-sm text-(--lp-ink)">
+                    WhatsApp or SMS link automatically after every sale
+                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSendDigitalReceipts(!sendDigitalReceipts)}
                   className={cn(
                     "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                    sendDigitalReceipts ? "bg-forest" : "bg-(--lp-raise)",
+                    sendDigitalReceipts ? "bg-(--lp-green)" : "bg-(--lp-raise)",
                   )}
                 >
                   <span
                     className={cn(
-                      "pointer-events-none inline-block size-5 transform rounded-full bg-card shadow ring-0 transition duration-200 ease-in-out",
+                      "pointer-events-none inline-block size-5 transform rounded-full bg-(--lp-surface) ring-0 transition duration-200 ease-in-out",
                       sendDigitalReceipts ? "translate-x-5" : "translate-x-0",
                     )}
                   />
@@ -400,12 +419,13 @@ export function SettingsView({
           {paymentOptions && (
             <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
               <div>
-                <h2 className="flex items-center gap-2 font-display text-base font-semibold text-(--lp-ink)">
+                <h2 className="flex items-center gap-2 font-semibold tracking-[-0.02em] text-base font-semibold text-(--lp-ink)">
                   <CreditCard className="size-4 text-(--lp-ink)" />
                   <span>Payments</span>
                 </h2>
-                <p className="mt-1 text-xs text-(--lp-ink)">
-                  How customers can pay on their own screen, and whether they can order and check out there without a cashier.
+                <p className="mt-1 text-sm text-(--lp-ink)">
+                  How customers can pay on their own screen, and whether they can order and check
+                  out there without a cashier.
                 </p>
               </div>
               {paymentOptions}
@@ -415,30 +435,36 @@ export function SettingsView({
           {/* Controls Section */}
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
-              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-(--lp-ink)">
+              <h2 className="flex items-center gap-2 font-semibold tracking-[-0.02em] text-base font-semibold text-(--lp-ink)">
                 <Shield className="size-4 text-(--lp-ink)" />
                 <span>Controls</span>
               </h2>
-              <p className="mt-1 text-xs text-(--lp-ink)">What actions require a manager PIN at the till.</p>
+              <p className="mt-1 text-sm text-(--lp-ink)">
+                What actions require a manager PIN at the till.
+              </p>
             </div>
             <Card className="flex flex-col divide-y divide-charcoal/10 p-6">
               {has("expiry_block") && (
                 <div className="flex items-center justify-between py-3 first:pt-0">
                   <div>
-                    <p className="text-sm font-semibold text-(--lp-ink)">Sell expired items with override</p>
-                    <p className="text-xs text-(--lp-ink)">Requires Manager PIN plus a recorded reason</p>
+                    <p className="text-sm font-semibold text-(--lp-ink)">
+                      Sell expired items with override
+                    </p>
+                    <p className="text-sm text-(--lp-ink)">
+                      Requires Manager PIN plus a recorded reason
+                    </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setExpiredOverride(!expiredOverride)}
                     className={cn(
                       "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                      expiredOverride ? "bg-forest" : "bg-(--lp-raise)",
+                      expiredOverride ? "bg-(--lp-green)" : "bg-(--lp-raise)",
                     )}
                   >
                     <span
                       className={cn(
-                        "pointer-events-none inline-block size-5 transform rounded-full bg-card shadow ring-0 transition duration-200 ease-in-out",
+                        "pointer-events-none inline-block size-5 transform rounded-full bg-(--lp-surface) ring-0 transition duration-200 ease-in-out",
                         expiredOverride ? "translate-x-5" : "translate-x-0",
                       )}
                     />
@@ -449,7 +475,9 @@ export function SettingsView({
               <div className="flex items-center justify-between py-3">
                 <div>
                   <p className="text-sm font-semibold text-(--lp-ink)">Offline refund cap</p>
-                  <p className="text-xs text-(--lp-ink)">Maximum refund permitted without live sync</p>
+                  <p className="text-sm text-(--lp-ink)">
+                    Maximum refund permitted without live sync
+                  </p>
                 </div>
                 <Input
                   size="sm"
@@ -463,7 +491,9 @@ export function SettingsView({
               <div className="flex items-center justify-between py-3 last:pb-0">
                 <div>
                   <p className="text-sm font-semibold text-(--lp-ink)">Cashier discount cap</p>
-                  <p className="text-xs text-(--lp-ink)">Discounts above this percentage require manager PIN</p>
+                  <p className="text-sm text-(--lp-ink)">
+                    Discounts above this percentage require manager PIN
+                  </p>
                 </div>
                 <Input
                   size="sm"
@@ -483,17 +513,17 @@ export function SettingsView({
         <div className="flex flex-col gap-8">
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
-              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-(--lp-ink)">
+              <h2 className="flex items-center gap-2 font-semibold tracking-[-0.02em] text-base font-semibold text-(--lp-ink)">
                 <Laptop className="size-4 text-(--lp-ink)" />
                 <span>Tills &amp; devices</span>
               </h2>
-              <p className="mt-1 text-xs text-(--lp-ink)">
+              <p className="mt-1 text-sm text-(--lp-ink)">
                 Each till issues receipts from its own series.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <ButtonLink
                   href={ROUTES.DEVICE_PAIR}
-                  variant="forest"
+                  variant="dark"
                   size="sm"
                   icon={<Plus className="size-3.5" aria-hidden="true" />}
                 >
@@ -512,7 +542,7 @@ export function SettingsView({
             <Card className="overflow-hidden p-0">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-charcoal/10 bg-(--lp-surface) text-xs font-semibold text-(--lp-ink)">
+                  <thead className="border-b border-charcoal/10 bg-(--lp-surface) text-sm font-semibold text-(--lp-ink)">
                     <tr>
                       <th className="px-5 py-3.5">Device</th>
                       <th className="px-5 py-3.5">Terminal Type</th>
@@ -524,29 +554,31 @@ export function SettingsView({
                   <tbody className="divide-y divide-charcoal/5">
                     {devices.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="px-5 py-8 text-center text-xs text-(--lp-ink)">
-                          No synced devices paired yet. Click &ldquo;Pair new device&rdquo; to connect a till or mobile register.
+                        <td colSpan={5} className="px-5 py-8 text-center text-sm text-(--lp-ink)">
+                          No synced devices paired yet. Click &ldquo;Pair new device&rdquo; to
+                          connect a till or mobile register.
                         </td>
                       </tr>
                     ) : (
                       devices.map((device) => {
-                        const devId = (device as unknown as { id?: string }).id ?? device.device_id ?? "";
+                        const devId =
+                          (device as unknown as { id?: string }).id ?? device.device_id ?? "";
                         return (
                           <tr key={devId || device.name} className="hover:bg-(--lp-surface)">
                             <td className="px-5 py-4 font-medium text-(--lp-ink)">{device.name}</td>
-                            <td className="px-5 py-4 text-xs font-semibold text-(--lp-ink)">
+                            <td className="px-5 py-4 text-sm font-semibold text-(--lp-ink)">
                               {device.mode === "cloud" ? "Cloud Register" : "Dual-Mode Till"}
                             </td>
                             <td className="px-5 py-4 text-(--lp-ink) capitalize">{device.mode}</td>
                             <td className="px-5 py-4">
                               <span
                                 className={cn(
-                                  "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                                  "inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-semibold",
                                   device.online
                                     ? device.pending_conflicts_count > 0
-                                      ? "bg-amber-100 text-amber-700"
-                                      : "bg-mint/15 text-(--lp-ink)"
-                                    : "bg-ember/15 text-ember",
+                                      ? "bg-(--lp-ember) text-(--lp-ember-ink)"
+                                      : "bg-(--lp-mint) text-(--lp-ink)"
+                                    : "bg-(--lp-ember)/15 text-ember",
                                 )}
                               >
                                 {device.online
@@ -562,7 +594,7 @@ export function SettingsView({
                                   type="button"
                                   variant="outline"
                                   size="sm"
-                                  className="text-ember hover:bg-ember/10 border-ember/30"
+                                  className="text-ember hover:bg-(--lp-ember)/10 border-ember/30"
                                   disabled={isRevokingDevice}
                                   onClick={() => setDeviceToRevoke(devId)}
                                 >
@@ -583,11 +615,11 @@ export function SettingsView({
 
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
-              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-(--lp-ink)">
+              <h2 className="flex items-center gap-2 font-semibold tracking-[-0.02em] text-base font-semibold text-(--lp-ink)">
                 <Printer className="size-4 text-(--lp-ink)" />
                 <span>Printers</span>
               </h2>
-              <p className="mt-1 text-xs text-(--lp-ink)">
+              <p className="mt-1 text-sm text-(--lp-ink)">
                 If a printer fails, the sale completes automatically with a digital receipt.
               </p>
               <ButtonLink
@@ -600,24 +632,26 @@ export function SettingsView({
                 Printer settings
               </ButtonLink>
             </div>
-            <Card className="flex flex-col p-6 border-stone/20">
+            <Card className="flex flex-col p-6">
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between pb-3 border-b border-charcoal/10">
                   <div className="flex items-center gap-3">
-                    <span className="flex size-9 items-center justify-center rounded-[1rem] bg-mint/20 text-(--lp-ink)">
+                    <span className="flex size-9 items-center justify-center rounded-[1.25rem] bg-(--lp-mint) text-(--lp-ink)">
                       <Printer className="size-4" aria-hidden="true" />
                     </span>
                     <div>
-                      <div className="font-semibold text-xs text-(--lp-ink)">Counter Printer (80 mm thermal)</div>
-                      <div className="text-[11px] text-(--lp-ink)">ESC/POS USB · Auto-cut enabled</div>
+                      <div className="font-semibold text-sm text-(--lp-ink)">
+                        Counter Printer (80 mm thermal)
+                      </div>
+                      <div className="text-sm text-(--lp-ink)">ESC/POS USB · Auto-cut enabled</div>
                     </div>
                   </div>
-                  <Badge variant="success" className="text-[10px]">
+                  <Badge variant="success" className="text-sm">
                     Online
                   </Badge>
                 </div>
                 <div className="flex items-center justify-between">
-                  <div className="text-xs text-(--lp-ink)">
+                  <div className="text-sm text-(--lp-ink)">
                     Digital fallback via SMS/Email is active for all checkout lanes.
                   </div>
                   <Button
@@ -640,15 +674,19 @@ export function SettingsView({
         </div>
       )}
 
-  {/* TAB 3: AUDIT & SECURITY */}
+      {/* TAB 3: AUDIT & SECURITY */}
       {activeTab === "audit" && (
         <div className="flex min-w-0 flex-col gap-6 py-2">
-          {auditLog && <AuditLogPanel {...auditLog} onExport={onExportAudit} isExporting={isExportingAudit} />}
+          {auditLog && (
+            <AuditLogPanel {...auditLog} onExport={onExportAudit} isExporting={isExportingAudit} />
+          )}
         </div>
       )}
 
       {/* TAB 4: PLANS & BILLING */}
-      {activeTab === "plans" && billing && billingUsage && <BillingPanel billing={billing} usage={billingUsage} />}
+      {activeTab === "plans" && billing && billingUsage && (
+        <BillingPanel billing={billing} usage={billingUsage} />
+      )}
 
       {/* TAB 5: NOTIFICATION CHANNELS & PREFERENCES */}
       {activeTab === "notif" && <NotificationPreferencesPanel {...notifications} />}
@@ -659,11 +697,14 @@ export function SettingsView({
           <DialogHeader>
             <DialogTitle>Revoke Till Device?</DialogTitle>
             <DialogDescription>
-              This terminal device will immediately lose authorization to process offline sales, sync catalogue deltas, or issue receipts under this business.
+              This terminal device will immediately lose authorization to process offline sales,
+              sync catalogue deltas, or issue receipts under this business.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-4 gap-2">
-            <Button variant="outline" onClick={() => setDeviceToRevoke(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setDeviceToRevoke(null)}>
+              Cancel
+            </Button>
             <Button
               variant="destructive"
               disabled={isRevokingDevice}

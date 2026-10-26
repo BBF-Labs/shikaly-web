@@ -48,14 +48,14 @@ function CallbackHandler() {
   }, [router, searchParams, setTokens]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-sand px-4 text-center text-charcoal">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-(--lp-bg) px-4 text-center text-(--lp-ink)">
       <div className="flex flex-col items-center gap-4">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white border border-stone/20 shadow-md">
-          <Loader2 className="h-6 w-6 animate-spin text-forest" />
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-(--lp-surface)">
+          <Loader2 className="h-6 w-6 animate-spin text-(--lp-ink)" />
         </div>
         <div className="space-y-1">
-          <h2 className="font-display text-lg font-bold text-charcoal">Completing sign-in</h2>
-          <p className="text-sm text-stone">Verifying your Google account and loading your workspace...</p>
+          <h2 className=" text-lg font-bold text-(--lp-ink)">Completing sign-in</h2>
+          <p className="text-sm text-(--lp-muted)">Verifying your Google account and loading your workspace...</p>
         </div>
       </div>
     </div>
@@ -66,8 +66,8 @@ export default function GoogleCallbackPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-sand text-charcoal">
-          <Loader2 className="h-6 w-6 animate-spin text-forest" />
+        <div className="flex min-h-screen items-center justify-center bg-(--lp-bg) text-(--lp-ink)">
+          <Loader2 className="h-6 w-6 animate-spin text-(--lp-ink)" />
         </div>
       }
     >

@@ -62,7 +62,7 @@ function PaymentCallback() {
     return (
       <div className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center gap-5 px-4">
         <PaymentSuccess message="Your payment is confirmed. Thank you.">
-          <Button type="button" onClick={() => router.replace(destination)} className="h-12 w-full rounded-[12px]">
+          <Button type="button" onClick={() => router.replace(destination)} variant="dark" className="h-14 w-full text-base">
             Continue to {destinationLabel}
           </Button>
         </PaymentSuccess>
@@ -79,32 +79,33 @@ function PaymentCallback() {
 
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center gap-5 px-4 text-center">
-      <span className="grid size-14 place-items-center rounded-[12px] border border-border bg-white  dark:bg-card">
+      <span className="grid size-16 place-items-center rounded-full bg-(--lp-ember) text-(--lp-ember-ink)">
         <Icon
           className={
             settled === "pending"
-              ? "size-7 animate-spin text-ember motion-reduce:animate-none"
-              : "size-7 text-ember"
+              ? "size-8 animate-spin motion-reduce:animate-none"
+              : "size-8"
           }
           aria-hidden="true"
         />
       </span>
       <div className="space-y-1.5" aria-live="polite">
-        <h1 className="text-xl font-extrabold text-charcoal dark:text-foreground">
+        <h1 className="text-3xl font-semibold tracking-tight">
           {heading}
         </h1>
-        <p className="text-sm text-stone">{message}</p>
+        <p className="text-base text-(--lp-muted)">{message}</p>
       </div>
       <p
         role="timer"
-        className="text-sm font-bold tabular-nums text-charcoal dark:text-foreground"
+        className="text-[0.9375rem] font-semibold tabular-nums text-(--lp-ink)"
       >
         Redirecting to {destinationLabel} in {formatCountdown(secondsLeft)}
       </p>
       <Button
         type="button"
         onClick={() => router.replace(destination)}
-        className="h-12 w-full rounded-[12px]"
+        variant="dark"
+        className="h-14 w-full text-base"
       >
         Go to {destinationLabel} now
       </Button>

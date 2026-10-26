@@ -31,13 +31,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 
@@ -58,40 +52,104 @@ const PERMISSION_CATALOGUE: PermissionGroup[] = [
     module: "pos",
     label: "Point of Sale",
     permissions: [
-      { key: "pos.checkout", name: "Create & Settle Sales", description: "Process customer checkouts with cash, card, and MoMo." },
-      { key: "pos.discounts.apply", name: "Apply Custom Discounts", description: "Apply percentage or cash discounts to cart lines." },
-      { key: "pos.refunds.process", name: "Process Refunds", description: "Issue customer returns and refunds to original tender." },
-      { key: "pos.shifts.close", name: "Shift Cash-Ups", description: "Reconcile shift registers and close drawer float." },
+      {
+        key: "pos.checkout",
+        name: "Create & Settle Sales",
+        description: "Process customer checkouts with cash, card, and MoMo.",
+      },
+      {
+        key: "pos.discounts.apply",
+        name: "Apply Custom Discounts",
+        description: "Apply percentage or cash discounts to cart lines.",
+      },
+      {
+        key: "pos.refunds.process",
+        name: "Process Refunds",
+        description: "Issue customer returns and refunds to original tender.",
+      },
+      {
+        key: "pos.shifts.close",
+        name: "Shift Cash-Ups",
+        description: "Reconcile shift registers and close drawer float.",
+      },
     ],
   },
   {
     module: "inventory",
     label: "Inventory & Stock",
     permissions: [
-      { key: "inventory.view", name: "View Inventory & Batches", description: "Inspect current stock balances and alerts." },
-      { key: "catalog.products.manage", name: "Add & Edit Products", description: "Create catalogue items, retail barcodes, and supply prices." },
-      { key: "inventory.transfer", name: "Stock Transfers", description: "Transfer stock manifests between store locations." },
-      { key: "inventory.adjust", name: "Stock Adjustments", description: "Record write-offs, breakages, stock takes, and counts." },
+      {
+        key: "inventory.view",
+        name: "View Inventory & Batches",
+        description: "Inspect current stock balances and alerts.",
+      },
+      {
+        key: "catalog.products.manage",
+        name: "Add & Edit Products",
+        description: "Create catalogue items, retail barcodes, and supply prices.",
+      },
+      {
+        key: "inventory.transfer",
+        name: "Stock Transfers",
+        description: "Transfer stock manifests between store locations.",
+      },
+      {
+        key: "inventory.adjust",
+        name: "Stock Adjustments",
+        description: "Record write-offs, breakages, stock takes, and counts.",
+      },
     ],
   },
   {
     module: "staff",
     label: "Staff & Shifts",
     permissions: [
-      { key: "staff.view", name: "View Staff Roster", description: "Access staff member directory and branch assignments." },
-      { key: "staff.manage", name: "Invite & Manage Staff", description: "Send team invitations and reassign store branches." },
-      { key: "roles.view", name: "View Role Definitions", description: "Inspect system security roles and capabilities." },
-      { key: "pos.shifts.view", name: "Review Shift Logs", description: "Audit cashier float counts and approve cash variances." },
+      {
+        key: "staff.view",
+        name: "View Staff Roster",
+        description: "Access staff member directory and branch assignments.",
+      },
+      {
+        key: "staff.manage",
+        name: "Invite & Manage Staff",
+        description: "Send team invitations and reassign store branches.",
+      },
+      {
+        key: "roles.view",
+        name: "View Role Definitions",
+        description: "Inspect system security roles and capabilities.",
+      },
+      {
+        key: "pos.shifts.view",
+        name: "Review Shift Logs",
+        description: "Audit cashier float counts and approve cash variances.",
+      },
     ],
   },
   {
     module: "financials",
     label: "Financials & Settings",
     permissions: [
-      { key: "reports.view", name: "View Reports & Metrics", description: "Access daily sales summaries and gross turnover figures." },
-      { key: "ledger.view", name: "View General Ledger", description: "Inspect double-entry journal vouchers and balances." },
-      { key: "compliance.manage", name: "KYC & Compliance", description: "Upload RGD certificates and director identification." },
-      { key: "settings.manage", name: "Store & Tax Settings", description: "Configure GRA VAT rates, receipt headers, and branch profiles." },
+      {
+        key: "reports.view",
+        name: "View Reports & Metrics",
+        description: "Access daily sales summaries and gross turnover figures.",
+      },
+      {
+        key: "ledger.view",
+        name: "View General Ledger",
+        description: "Inspect double-entry journal vouchers and balances.",
+      },
+      {
+        key: "compliance.manage",
+        name: "KYC & Compliance",
+        description: "Upload RGD certificates and director identification.",
+      },
+      {
+        key: "settings.manage",
+        name: "Store & Tax Settings",
+        description: "Configure GRA VAT rates, receipt headers, and branch profiles.",
+      },
     ],
   },
 ];
@@ -110,7 +168,8 @@ export const DEFAULT_ROLES: RoleRecord[] = [
   {
     id: "role-owner",
     name: "Owner",
-    description: "Complete unrestricted business authority, ownership transfers, and compliance verification.",
+    description:
+      "Complete unrestricted business authority, ownership transfers, and compliance verification.",
     scope: "business",
     isSystem: true,
     userCount: 0,
@@ -233,11 +292,9 @@ export function RolesPermissionsView({
       prev.map((r) => {
         if (r.id !== selectedRoleId) return r;
         const has = r.permissions.includes(permKey);
-        const updated = has
-          ? r.permissions.filter((p) => p !== permKey)
-          : [...r.permissions, permKey];
+        const updated = has ? r.permissions.filter((p) => p !== permKey) : [...r.permissions, permKey];
         return { ...r, permissions: updated };
-      })
+      }),
     );
   };
 
@@ -252,9 +309,7 @@ export function RolesPermissionsView({
     return roles.filter((role) => {
       const q = searchQuery.toLowerCase().trim();
       const matchesSearch =
-        !q ||
-        role.name.toLowerCase().includes(q) ||
-        role.description.toLowerCase().includes(q);
+        !q || role.name.toLowerCase().includes(q) || role.description.toLowerCase().includes(q);
       const matchesScope = scopeFilter === "all" || role.scope === scopeFilter;
       return matchesSearch && matchesScope;
     });
@@ -263,7 +318,9 @@ export function RolesPermissionsView({
   const displayedGroups = useMemo(() => {
     const groups = PERMISSION_CATALOGUE.map((group) => ({
       ...group,
-      permissions: group.permissions.filter((permission) => hasDrawerShifts || !permission.key.startsWith("pos.shifts.")),
+      permissions: group.permissions.filter(
+        (permission) => hasDrawerShifts || !permission.key.startsWith("pos.shifts."),
+      ),
     }));
     if (activeModuleTab === "all") return groups;
     return groups.filter((g) => g.module === activeModuleTab);
@@ -276,8 +333,8 @@ export function RolesPermissionsView({
     <div className={cn("flex flex-col gap-6 w-full", className)}>
       {/* Toast Alert */}
       {toastMsg && (
-        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-[1rem] bg-(--lp-ink) px-4 py-3 text-sm font-semibold text-white animate-in fade-in slide-in-from-top-2">
-          <CheckCircle2 className="size-4 text-mint" aria-hidden="true" />
+        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-[1.25rem] bg-(--lp-ink) px-4 py-3 text-sm font-semibold text-(--lp-bg) animate-in fade-in slide-in-from-top-2">
+          <CheckCircle2 className="size-4 text-(--lp-mint)" aria-hidden="true" />
           <span>{toastMsg}</span>
         </div>
       )}
@@ -287,15 +344,30 @@ export function RolesPermissionsView({
         <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           Roles &amp; Permissions
         </h1>
-        <p className="mt-1 text-sm text-muted">
+        <p className="mt-1 text-sm text-(--lp-muted)">
           Configure system roles, build custom positions, and grant granular till and inventory authority.
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard tone="ember" title="Store roles" value={`${roles.length} roles`} subtext="Role-based access control" />
-        <KpiCard tone="green" title="Staff allocated" value={`${totalAssignedStaff} members`} subtext="100% staff coverage" />
-        <KpiCard tone="mint" title="Custom positions" value={`${customRoleCount} custom`} subtext="Tailored scopes" />
+        <KpiCard
+          tone="ember"
+          title="Store roles"
+          value={`${roles.length} roles`}
+          subtext="Role-based access control"
+        />
+        <KpiCard
+          tone="green"
+          title="Staff allocated"
+          value={`${totalAssignedStaff} members`}
+          subtext="100% staff coverage"
+        />
+        <KpiCard
+          tone="mint"
+          title="Custom positions"
+          value={`${customRoleCount} custom`}
+          subtext="Tailored scopes"
+        />
         <KpiCard tone="sand" title="Permissions" value="16 capabilities" subtext="4 core modules" />
       </div>
 
@@ -304,7 +376,7 @@ export function RolesPermissionsView({
         {/* Search Input - fills remaining space */}
         <div className="relative min-w-60 flex-1">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted"
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-(--lp-muted)"
             aria-hidden="true"
           />
           <input
@@ -313,7 +385,7 @@ export function RolesPermissionsView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search roles by title or capability…"
-            className="h-11 w-full min-w-0 rounded-full border-0 bg-card pr-4 pl-10 text-sm text-ink placeholder:text-muted/70 outline-none transition-all focus:border-border focus: sm:text-base"
+            className="h-11 w-full min-w-0 rounded-full bg-(--lp-surface) pr-4 pl-10 text-sm text-(--lp-ink) placeholder:text-(--lp-muted) outline-none transition-[background-color,color,transform] sm:text-base"
           />
         </div>
 
@@ -343,22 +415,13 @@ export function RolesPermissionsView({
             </button>
           </div>
 
-          <Button
-            type="button"
-            variant="forest"
-            size="sm"
-            onClick={() => setNewRoleModalOpen(true)}
-          >
+          <Button type="button" variant="dark" size="sm" onClick={() => setNewRoleModalOpen(true)}>
             <Plus className="size-3.5" aria-hidden="true" />
             <span>Create custom role</span>
           </Button>
 
-          <ButtonLink
-            href={ROUTES.STAFF}
-            variant="outline"
-            size="sm"
-          >
-            <Users className="size-3.5 text-green" aria-hidden="true" />
+          <ButtonLink href={ROUTES.STAFF} variant="outline" size="sm">
+            <Users className="size-3.5 text-(--lp-ink)" aria-hidden="true" />
             <span>Staff list</span>
           </ButtonLink>
         </div>
@@ -368,9 +431,7 @@ export function RolesPermissionsView({
       <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6 items-start">
         {/* Roles List - "fix roles cards" */}
         <div className="flex flex-col gap-2.5">
-          <p className="text-xs font-semibold text-muted px-1">
-            Store Roles ({filteredRoles.length})
-          </p>
+          <p className="text-sm font-semibold text-(--lp-muted) px-1">Store Roles ({filteredRoles.length})</p>
 
           <div className="flex flex-col gap-2.5">
             {filteredRoles.map((role) => {
@@ -381,30 +442,24 @@ export function RolesPermissionsView({
                   type="button"
                   onClick={() => setSelectedRoleId(role.id)}
                   className={cn(
-                    "text-left p-4 rounded-[1rem] border transition-all cursor-pointer relative overflow-hidden",
-                    active
-                      ? "bg-(--lp-ink) text-(--lp-bg) border-charcoal "
-                      : "bg-card text-(--lp-ink) border-stone/15 hover:border-charcoal/30    ",
+                    "text-left p-4 rounded-[1.25rem] transition-[background-color,color,transform] cursor-pointer relative overflow-hidden",
+                    active ? "bg-(--lp-ink) text-(--lp-bg) " : "bg-(--lp-surface) text-(--lp-ink) ",
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <b className="font-heading text-base font-semibold leading-tight truncate">
-                      {role.name}
-                    </b>
+                    <b className="text-base font-semibold leading-tight truncate">{role.name}</b>
                     {role.isSystem ? (
                       <span
                         className={cn(
-                          "inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full",
-                          active
-                            ? "bg-(--lp-ink)/10 text-(--lp-ink)"
-                            : "bg-(--lp-raise) text-(--lp-muted)  ",
+                          "inline-flex items-center gap-1 text-sm font-semibold px-2 py-0.5 rounded-full",
+                          active ? "bg-(--lp-ink)/10 text-(--lp-ink)" : "bg-(--lp-raise) text-(--lp-muted) ",
                         )}
                       >
                         <Lock className="size-2.5" />
                         <span>System</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-(--lp-ink) text-(--lp-bg)">
+                      <span className="inline-flex items-center gap-1 text-sm font-semibold px-2 py-0.5 rounded-full bg-(--lp-ink) text-(--lp-bg)">
                         Custom
                       </span>
                     )}
@@ -412,7 +467,7 @@ export function RolesPermissionsView({
 
                   <p
                     className={cn(
-                      "text-xs leading-normal mt-1.5 line-clamp-2",
+                      "text-sm leading-normal mt-1.5 line-clamp-2",
                       active ? "text-(--lp-ink)" : "text-(--lp-muted)",
                     )}
                   >
@@ -421,8 +476,8 @@ export function RolesPermissionsView({
 
                   <div
                     className={cn(
-                      "mt-3 pt-2.5 border-t flex items-center justify-between text-[11px] font-medium",
-                      active ? "border-(--lp-raise) text-(--lp-ink)" : "border-stone/10  text-(--lp-muted)",
+                      "mt-3 pt-2.5 flex items-center justify-between text-sm font-medium",
+                      active ? " text-(--lp-ink)" : " text-(--lp-muted)",
                     )}
                   >
                     <span className="capitalize">{role.scope} Scope</span>
@@ -438,27 +493,19 @@ export function RolesPermissionsView({
         </div>
 
         {/* Permissions Configuration Card with Tabbed Sections: "the configurtarble role is too ling, use tabbed sections" */}
-        <section className="card p-5 sm:p-6 flex flex-col gap-5" id="permissions-panel">
+        <section className="rounded-[1.25rem] bg-(--lp-surface) p-5 sm:p-6 flex flex-col gap-5" id="permissions-panel">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-stone/15">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 ">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="font-heading text-xl font-semibold text-ink">
-                  {selectedRole.name}
-                </h2>
+                <h2 className="text-xl font-semibold text-(--lp-ink)">{selectedRole.name}</h2>
                 {selectedRole.isSystem ? (
-                  <span className={chipClass("neutral")}>
-                    System Protected
-                  </span>
+                  <span className={chipClass("neutral")}>System Protected</span>
                 ) : (
-                  <span className={chipClass("ok")}>
-                    Custom Configurable
-                  </span>
+                  <span className={chipClass("ok")}>Custom Configurable</span>
                 )}
               </div>
-              <p className="text-xs text-muted mt-1 max-w-xl">
-                {selectedRole.description}
-              </p>
+              <p className="text-sm text-(--lp-muted) mt-1 max-w-xl">{selectedRole.description}</p>
             </div>
 
             {!selectedRole.isSystem && (
@@ -469,7 +516,7 @@ export function RolesPermissionsView({
                   setSelectedRoleId("role-cashier");
                   showToast(`Role "${selectedRole.name}" deleted`);
                 }}
-                className="btn btn-sm btn-ghost text-red-600 hover:text-red-700 hover:bg-red-50 text-xs font-semibold inline-flex items-center gap-1"
+                className="text-(--lp-ember-ink) hover:text-(--lp-ember-ink) text-sm font-semibold inline-flex items-center gap-1"
               >
                 <Trash2 className="size-3.5" />
                 <span>Delete role</span>
@@ -478,10 +525,12 @@ export function RolesPermissionsView({
           </div>
 
           {selectedRole.isSystem && (
-            <div className="flex items-start gap-2.5 rounded-[1rem] border border-blue-500/20 bg-blue-500/10 p-3.5 text-xs text-blue-900 dark:text-blue-300">
-              <Info className="size-4 shrink-0 text-blue-600 dark:text-blue-400 mt-0.5" />
+            <div className="flex items-start gap-2.5 rounded-[1.25rem] bg-(--lp-raise) p-3.5 text-sm text-(--lp-ink) ">
+              <Info className="size-4 shrink-0 text-(--lp-ink) mt-0.5" />
               <div>
-                <strong className="font-semibold">System Default Role:</strong> Permissions on system roles ensure regulatory and security compliance. To customize specific permissions, click &ldquo;Create custom role&rdquo; to branch off this profile.
+                <strong className="font-semibold">System Default Role:</strong> Permissions on system roles
+                ensure regulatory and security compliance. To customize specific permissions, click
+                &ldquo;Create custom role&rdquo; to branch off this profile.
               </div>
             </div>
           )}
@@ -489,10 +538,8 @@ export function RolesPermissionsView({
           {/* TABBED SECTIONS for configurable permissions */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold text-muted">
-                Permission Modules
-              </span>
-              <span className="text-xs text-muted">
+              <span className="text-sm font-semibold text-(--lp-muted)">Permission Modules</span>
+              <span className="text-sm text-(--lp-muted)">
                 {selectedRole.permissions.includes("*")
                   ? "All capabilities granted"
                   : `${selectedRole.permissions.length} active permissions`}
@@ -503,35 +550,55 @@ export function RolesPermissionsView({
               <button
                 type="button"
                 onClick={() => setActiveModuleTab("pos")}
-                className={cn(TAB_BUTTON, "flex-1 justify-center", activeModuleTab === "pos" ? TAB_ON : TAB_OFF)}
+                className={cn(
+                  TAB_BUTTON,
+                  "flex-1 justify-center",
+                  activeModuleTab === "pos" ? TAB_ON : TAB_OFF,
+                )}
               >
                 Point of Sale
               </button>
               <button
                 type="button"
                 onClick={() => setActiveModuleTab("inventory")}
-                className={cn(TAB_BUTTON, "flex-1 justify-center", activeModuleTab === "inventory" ? TAB_ON : TAB_OFF)}
+                className={cn(
+                  TAB_BUTTON,
+                  "flex-1 justify-center",
+                  activeModuleTab === "inventory" ? TAB_ON : TAB_OFF,
+                )}
               >
                 Inventory &amp; Stock
               </button>
               <button
                 type="button"
                 onClick={() => setActiveModuleTab("staff")}
-                className={cn(TAB_BUTTON, "flex-1 justify-center", activeModuleTab === "staff" ? TAB_ON : TAB_OFF)}
+                className={cn(
+                  TAB_BUTTON,
+                  "flex-1 justify-center",
+                  activeModuleTab === "staff" ? TAB_ON : TAB_OFF,
+                )}
               >
                 Staff &amp; Shifts
               </button>
               <button
                 type="button"
                 onClick={() => setActiveModuleTab("financials")}
-                className={cn(TAB_BUTTON, "flex-1 justify-center", activeModuleTab === "financials" ? TAB_ON : TAB_OFF)}
+                className={cn(
+                  TAB_BUTTON,
+                  "flex-1 justify-center",
+                  activeModuleTab === "financials" ? TAB_ON : TAB_OFF,
+                )}
               >
                 Financials
               </button>
               <button
                 type="button"
                 onClick={() => setActiveModuleTab("all")}
-                className={cn(TAB_BUTTON, "flex-1 justify-center", activeModuleTab === "all" ? TAB_ON : TAB_OFF)}
+                className={cn(
+                  TAB_BUTTON,
+                  "flex-1 justify-center",
+                  activeModuleTab === "all" ? TAB_ON : TAB_OFF,
+                )}
               >
                 View all
               </button>
@@ -542,23 +609,23 @@ export function RolesPermissionsView({
           <div
             className={cn(
               "flex flex-col gap-5",
-              activeModuleTab === "all" &&
-                "max-h-120 overflow-y-auto pr-2 overscroll-contain scroll-smooth",
+              activeModuleTab === "all" && "max-h-120 overflow-y-auto pr-2 overscroll-contain scroll-smooth",
             )}
           >
             {displayedGroups.map((group) => (
               <div key={group.module} className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-heading font-semibold text-sm text-ink flex items-center gap-1.5">
+                  <h3 className="font-semibold text-sm text-(--lp-ink) flex items-center gap-1.5">
                     <ShieldCheck className="size-4 text-accent" />
                     <span>{group.label}</span>
                   </h3>
-                  <span className="text-[11px] text-muted">
-                    {group.permissions.filter((p) => hasPerm(p.key)).length} of {group.permissions.length} granted
+                  <span className="text-sm text-(--lp-muted)">
+                    {group.permissions.filter((p) => hasPerm(p.key)).length} of {group.permissions.length}{" "}
+                    granted
                   </span>
                 </div>
 
-                <div className="divide-y divide-stone/10 dark:divide-border rounded-[1rem] border-0 overflow-hidden bg-(--lp-surface)">
+                <div className="rounded-[1.25rem] overflow-hidden bg-(--lp-surface)">
                   {group.permissions.map((perm) => {
                     const active = hasPerm(perm.key);
                     return (
@@ -567,25 +634,19 @@ export function RolesPermissionsView({
                         onClick={() => handleTogglePermission(perm.key)}
                         className={cn(
                           "p-3.5 flex items-start justify-between gap-4 transition-colors",
-                          !selectedRole.isSystem && "cursor-pointer hover:bg-card dark:hover:bg-(--lp-surface)",
+                          !selectedRole.isSystem && "cursor-pointer hover:bg-(--lp-raise)",
                         )}
                       >
                         <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-xs text-(--lp-ink) leading-tight">
-                            {perm.name}
-                          </p>
-                          <p className="text-[11px] text-(--lp-muted) mt-0.5">
-                            {perm.description}
-                          </p>
+                          <p className="font-semibold text-sm text-(--lp-ink) leading-tight">{perm.name}</p>
+                          <p className="text-sm text-(--lp-muted) mt-0.5">{perm.description}</p>
                         </div>
 
                         {/* Toggle Checkbox */}
                         <div
                           className={cn(
-                            "size-5 rounded-md border grid place-items-center shrink-0 transition-colors mt-0.5",
-                            active
-                              ? "bg-(--lp-ink) border-transparent text-(--lp-bg)"
-                              : "border-stone/30  bg-card  text-transparent",
+                            "size-5 rounded-full grid place-items-center shrink-0 transition-colors mt-0.5",
+                            active ? "bg-(--lp-ink) text-(--lp-bg)" : " bg-(--lp-surface) text-transparent",
                           )}
                         >
                           <Check className="size-3.5 stroke-3" />
@@ -604,19 +665,15 @@ export function RolesPermissionsView({
       <Dialog open={newRoleModalOpen} onOpenChange={setNewRoleModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-heading text-lg font-semibold text-(--lp-ink)">
-              Create Custom Role
-            </DialogTitle>
-            <DialogDescription className="text-xs text-(--lp-muted) mt-0.5">
+            <DialogTitle className="text-lg font-semibold text-(--lp-ink)">Create Custom Role</DialogTitle>
+            <DialogDescription className="text-sm text-(--lp-muted) mt-0.5">
               Define a tailored position with granular permissions.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCreateRole} className="mt-2 flex flex-col gap-4">
             <div>
-              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
-                Role Title
-              </label>
+              <label className="block text-sm font-semibold text-(--lp-ink) mb-1">Role Title</label>
               <Input
                 type="text"
                 required
@@ -627,22 +684,20 @@ export function RolesPermissionsView({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
-                Role Scope
-              </label>
+              <label className="block text-sm font-semibold text-(--lp-ink) mb-1">Role Scope</label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setNewRoleScope("branch")}
                   className={cn(
-                    "p-3 rounded-[1rem] border text-xs font-semibold text-left transition-all cursor-pointer outline-none",
+                    "p-3 rounded-[1.25rem] text-sm font-semibold text-left transition-[background-color,color,transform] cursor-pointer outline-none",
                     newRoleScope === "branch"
-                      ? "border-border bg-card text-ink    dark:border-foreground "
-                      : "border-border bg-stone/5 text-(--lp-muted) hover:border-stone-400   dark:text-(--lp-muted)",
+                      ? " bg-(--lp-surface) text-(--lp-ink) "
+                      : " bg-(--lp-raise) text-(--lp-muted)",
                   )}
                 >
                   Branch Scope
-                  <span className="block text-[10px] font-normal text-(--lp-muted) mt-0.5">
+                  <span className="block text-sm font-normal text-(--lp-muted) mt-0.5">
                     Limited to designated branch
                   </span>
                 </button>
@@ -650,14 +705,14 @@ export function RolesPermissionsView({
                   type="button"
                   onClick={() => setNewRoleScope("business")}
                   className={cn(
-                    "p-3 rounded-[1rem] border text-xs font-semibold text-left transition-all cursor-pointer outline-none",
+                    "p-3 rounded-[1.25rem] text-sm font-semibold text-left transition-[background-color,color,transform] cursor-pointer outline-none",
                     newRoleScope === "business"
-                      ? "border-border bg-card text-ink    dark:border-foreground "
-                      : "border-border bg-stone/5 text-(--lp-muted) hover:border-stone-400   dark:text-(--lp-muted)",
+                      ? " bg-(--lp-surface) text-(--lp-ink) "
+                      : " bg-(--lp-raise) text-(--lp-muted)",
                   )}
                 >
                   Business Scope
-                  <span className="block text-[10px] font-normal text-(--lp-muted) mt-0.5">
+                  <span className="block text-sm font-normal text-(--lp-muted) mt-0.5">
                     Store-wide across all outlets
                   </span>
                 </button>
@@ -665,13 +720,8 @@ export function RolesPermissionsView({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
-                Base Template
-              </label>
-              <Select
-                value={baseRoleTemplate}
-                onValueChange={(val) => val && setBaseRoleTemplate(val)}
-              >
+              <label className="block text-sm font-semibold text-(--lp-ink) mb-1">Base Template</label>
+              <Select value={baseRoleTemplate} onValueChange={(val) => val && setBaseRoleTemplate(val)}>
                 <SelectTrigger size="sm">
                   <SelectValue placeholder="Base template" />
                 </SelectTrigger>
@@ -684,32 +734,21 @@ export function RolesPermissionsView({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
-                Description
-              </label>
+              <label className="block text-sm font-semibold text-(--lp-ink) mb-1">Description</label>
               <textarea
                 rows={2}
                 value={newRoleDescription}
                 onChange={(e) => setNewRoleDescription(e.target.value)}
                 placeholder="Outline responsibilities and till access expectations…"
-                className="w-full px-3.5 py-2 text-xs rounded-[1rem] border-0 bg-card text-ink outline-none transition-all placeholder:text-muted/60 hover:border-stone-400 focus-visible:border-border dark:focus-visible:border-foreground"
+                className="w-full px-3.5 py-2 text-sm rounded-[1.25rem] bg-(--lp-surface) text-(--lp-ink) outline-none transition-[background-color,color,transform] placeholder:text-(--lp-muted) "
               />
             </div>
 
             <DialogFooter className="pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setNewRoleModalOpen(false)}
-              >
+              <Button type="button" variant="outline" size="sm" onClick={() => setNewRoleModalOpen(false)}>
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                variant="forest"
-                size="sm"
-              >
+              <Button type="submit" variant="dark" size="sm">
                 Create Role
               </Button>
             </DialogFooter>

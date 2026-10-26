@@ -23,10 +23,10 @@ export interface PinKeypadProps {
 }
 
 const DEFAULT_KEY_CLASS =
-  "h-16 rounded-[1rem] font-display text-[1.75rem] font-semibold sm:h-[4.5rem]";
+  "h-16 rounded-full text-[1.75rem] font-semibold sm:h-[4.5rem]";
 
 const COMPACT_KEY_CLASS =
-  "h-13 sm:h-14 rounded-[1rem] font-display text-xl sm:text-2xl font-semibold";
+  "h-13 sm:h-14 rounded-full text-xl sm:text-2xl font-semibold";
 
 /**
  * A pointer press doesn't move focus onto the key, so a physical Enter afterwards still means
@@ -54,7 +54,7 @@ export function PinKeypad({ onKey, leftKey, disabled, label, className, compact 
           disabled={disabled}
           onMouseDown={keepFocus}
           onClick={() => onKey(digit)}
-          className={cn(keyClass, "bg-card text-(--lp-ink)")}
+          className={cn(keyClass, "bg-(--lp-surface) text-(--lp-ink)")}
         >
           {digit}
         </Button>
@@ -68,7 +68,7 @@ export function PinKeypad({ onKey, leftKey, disabled, label, className, compact 
         onClick={() => onKey(leftKey.key)}
         className={cn(
           keyClass,
-          "bg-(--lp-surface)/70 text-(--lp-muted) hover:text-(--lp-ink) border-transparent hover:border-foreground/30",
+          "bg-(--lp-surface)/70 text-(--lp-muted) hover:text-(--lp-ink)",
           compact ? "text-sm font-semibold" : "text-base font-semibold",
         )}
       >
@@ -80,7 +80,7 @@ export function PinKeypad({ onKey, leftKey, disabled, label, className, compact 
         disabled={disabled}
         onMouseDown={keepFocus}
         onClick={() => onKey("0")}
-        className={cn(keyClass, "bg-card text-(--lp-ink)")}
+        className={cn(keyClass, "bg-(--lp-surface) text-(--lp-ink)")}
       >
         0
       </Button>
@@ -91,7 +91,7 @@ export function PinKeypad({ onKey, leftKey, disabled, label, className, compact 
         aria-label="Delete last digit"
         onMouseDown={keepFocus}
         onClick={() => onKey("backspace")}
-        className={cn(keyClass, "bg-(--lp-surface)/70 text-ember hover:text-ember border-transparent hover:border-foreground/30")}
+        className={cn(keyClass, "bg-(--lp-surface)/70 text-(--lp-ink) hover:text-(--lp-ink)")}
       >
         <Delete className={compact ? "size-6" : "size-7"} aria-hidden="true" />
       </Button>

@@ -61,18 +61,16 @@ export function PayChannelForm({ channels, submitting, error, payLabel, onSubmit
               aria-checked={active}
               onClick={() => setPicked(option)}
               className={cn(
-                "flex min-w-0 items-center gap-3 rounded-[1rem] border px-4 py-3.5 text-left transition-[transform,box-shadow,border-color] duration-150 .5 motion-reduce:transition-none",
-                active
-                  ? "border-border bg-(--lp-surface)  "
-                  : "border-border bg-card ",
+                "flex min-w-0 items-center gap-3 rounded-[1.25rem] px-4 py-4 text-left outline-none transition-[transform,background-color] duration-150 focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 active:scale-[0.97] motion-reduce:transition-none",
+                active ? "bg-(--lp-ember) text-(--lp-ember-ink)" : "bg-(--lp-raise) text-(--lp-ink) hover:bg-(--lp-black)",
               )}
             >
-              <span className={cn("grid size-10 shrink-0 place-items-center rounded-[1rem]", active ? "bg-(--lp-ink) text-(--lp-bg)" : "bg-(--lp-surface) text-(--lp-ink) ")}>
+              <span className={cn("grid size-11 shrink-0 place-items-center rounded-full", active ? "bg-(--lp-ink) text-(--lp-bg)" : "bg-(--lp-surface) text-(--lp-ink)")}>
                 {option === "card" ? <CreditCard className="size-5" aria-hidden="true" /> : <Smartphone className="size-5" aria-hidden="true" />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold">{CHANNEL_COPY[option].label}</span>
-                <span className="block truncate text-xs text-(--lp-muted)">{CHANNEL_COPY[option].hint}</span>
+                <span className="block truncate text-base font-semibold">{CHANNEL_COPY[option].label}</span>
+                <span className={cn("block truncate text-sm", active ? "text-(--lp-ember-ink)/80" : "text-(--lp-muted)")}>{CHANNEL_COPY[option].hint}</span>
               </span>
               {option === "card" ? <CardSchemeLogos /> : <MobileMoneyNetworkLogos />}
             </button>
@@ -85,7 +83,7 @@ export function PayChannelForm({ channels, submitting, error, payLabel, onSubmit
           <div
             role="radiogroup"
             aria-label="Mobile money network"
-            className="flex items-center gap-1 rounded-[1rem] border-0 bg-card p-1"
+            className="flex items-center gap-1 rounded-full bg-(--lp-raise) p-1"
           >
             {MOMO_NETWORK_OPTIONS.map((option) => (
               <Button
@@ -93,16 +91,16 @@ export function PayChannelForm({ channels, submitting, error, payLabel, onSubmit
                 type="button"
                 role="radio"
                 aria-checked={network === option.value}
-                variant={network === option.value ? "forest" : "ghost"}
+                variant={network === option.value ? "dark" : "ghost"}
                 size="sm"
                 onClick={() => setNetwork(option.value)}
-                className="h-9 flex-1 rounded-[8px] px-3 text-xs font-semibold"
+                className="h-12 flex-1 px-3 text-sm font-semibold"
               >
                 {option.label}
               </Button>
             ))}
           </div>
-          <label htmlFor={phoneId} className="text-sm font-semibold">
+          <label htmlFor={phoneId} className="text-[0.9375rem] font-semibold">
             Mobile money number
           </label>
           <Input
@@ -113,14 +111,14 @@ export function PayChannelForm({ channels, submitting, error, payLabel, onSubmit
             onChange={(event) => setPhone(event.target.value)}
             autoComplete="tel"
             placeholder="e.g. 024 123 4567"
-            className="h-12 rounded-[1rem] font-mono text-base"
+            className="h-14 rounded-full px-5 font-mono text-base"
           />
         </div>
       )}
 
       <RequestErrorBanner error={error ? { title: "We couldn't start the payment", messages: [error] } : null} />
 
-      <Button type="submit" variant="accent" pending={submitting} disabled={!ready} className="h-12 rounded-[1rem]">
+      <Button type="submit" variant="accent" pending={submitting} disabled={!ready} className="h-14 w-full text-base">
         {payLabel}
       </Button>
     </form>

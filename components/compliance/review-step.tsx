@@ -116,14 +116,14 @@ export function ReviewStep({
             const complete = compliance.steps[step];
             const rows = sectionRows(step, compliance, documents, providerName);
             return (
-              <li key={step} className="rounded-[1rem] bg-(--lp-bg) p-4">
+              <li key={step} className="rounded-[1.25rem] bg-(--lp-bg) p-4">
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="flex items-center gap-2 font-display text-base font-semibold text-(--lp-ink)">
+                  <h3 className="flex items-center gap-2 text-base font-semibold text-(--lp-ink)">
                     <span
                       aria-hidden="true"
                       className={cn(
                         "flex size-6 items-center justify-center rounded-full",
-                        complete ? "bg-mint text-mint-ink" : "bg-alert-soft text-alert-ink",
+                        complete ? "bg-(--lp-mint) text-(--lp-mint-ink)" : "bg-alert-soft text-alert-ink",
                       )}
                     >
                       {complete ? <Check className="size-3.5" strokeWidth={3} /> : <CircleAlert className="size-3.5" />}
@@ -145,7 +145,7 @@ export function ReviewStep({
                   <dl className="mt-3 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
                     {rows.map((row) => (
                       <div key={`${row.term}-${row.detail}`} className="flex min-w-0 flex-col gap-0.5">
-                        <dt className="text-xs font-semibold text-(--lp-muted)">{row.term}</dt>
+                        <dt className="text-sm font-semibold text-(--lp-muted)">{row.term}</dt>
                         <dd className="truncate text-sm font-medium text-(--lp-ink)">{row.detail}</dd>
                       </div>
                     ))}
@@ -158,7 +158,7 @@ export function ReviewStep({
           })}
         </ul>
 
-        <label className="mt-2 flex cursor-pointer items-start gap-3 rounded-[1rem] bg-(--lp-surface) p-4 text-sm leading-relaxed text-(--lp-ink)">
+        <label className="mt-2 flex cursor-pointer items-start gap-3 rounded-[1.25rem] bg-(--lp-surface) p-4 text-sm leading-relaxed text-(--lp-ink)">
           <input
             type="checkbox"
             checked={confirmed}
@@ -177,7 +177,7 @@ export function ReviewStep({
           </NoticeBanner>
         )}
 
-        <div className="mt-3 flex flex-col-reverse gap-3 border-t border-charcoal/5 pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-3 flex flex-col-reverse gap-3 pt-5 sm:flex-row sm:items-center sm:justify-between">
           <PillButton size="md" variant="outline" className="sm:w-auto" onClick={onBack} disabled={pending}>
             Back
           </PillButton>

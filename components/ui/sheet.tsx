@@ -42,16 +42,16 @@ function SheetBackdrop({
 }
 
 const sheetVariants = cva(
-  "fixed z-50 flex flex-col gap-4 bg-card text-card-foreground shadow-lg transition-transform duration-200 ease-in-out data-[ending-style]:duration-150",
+  "fixed z-50 flex flex-col gap-4 bg-(--lp-surface,var(--card)) text-(--lp-ink,var(--ink)) transition-transform duration-200 ease-in-out data-[ending-style]:duration-150",
   {
     variants: {
       side: {
         right:
-          "inset-y-0 right-0 h-full w-3/4 border-l border-border data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full sm:max-w-sm",
-        left: "inset-y-0 left-0 h-full w-3/4 border-r border-border data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full sm:max-w-sm",
-        top: "inset-x-0 top-0 h-auto border-b border-border data-[ending-style]:-translate-y-full data-[starting-style]:-translate-y-full",
+          "inset-y-0 right-0 h-full w-3/4 data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full sm:max-w-sm",
+        left: "inset-y-0 left-0 h-full w-3/4 data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full sm:max-w-sm",
+        top: "inset-x-0 top-0 h-auto data-[ending-style]:-translate-y-full data-[starting-style]:-translate-y-full",
         bottom:
-          "inset-x-0 bottom-0 h-auto border-t border-border data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full",
+          "inset-x-0 bottom-0 h-auto data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full",
       },
     },
     defaultVariants: {
@@ -83,7 +83,7 @@ function SheetContent({
         {showClose && (
           <SheetClose
             aria-label="Close"
-            className="absolute top-3 right-3 inline-flex size-8 items-center justify-center rounded-md text-muted-foreground opacity-70 transition-opacity hover:bg-muted hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="absolute top-3 right-3 inline-flex size-8 items-center justify-center rounded-full text-(--lp-muted,var(--muted)) transition-[background-color,transform] duration-150 active:scale-[0.97] hover:bg-(--lp-raise,var(--bg-2)) focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--lp-ink,var(--ink))/30"
           >
             <X className="size-4" aria-hidden="true" />
           </SheetClose>
@@ -120,7 +120,7 @@ function SheetTitle({
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("font-semibold text-foreground", className)}
+      className={cn("font-semibold text-(--lp-ink,var(--ink))", className)}
       {...props}
     />
   )
@@ -133,7 +133,7 @@ function SheetDescription({
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-sm text-(--lp-muted,var(--muted))", className)}
       {...props}
     />
   )

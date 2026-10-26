@@ -85,18 +85,18 @@ export function ReceiptSharePanel({
     <section
       aria-labelledby={`${fieldId}-title`}
       className={cn(
-        "flex flex-col gap-4 rounded-[1.25rem] border-0 bg-card p-5  sm:p-6 ",
+        "flex flex-col gap-4 rounded-[1.25rem] bg-(--lp-surface) p-5 sm:p-6 ",
         className,
       )}
     >
       <div>
         <h3
           id={`${fieldId}-title`}
-          className="font-display text-xl font-semibold tracking-tight"
+          className="text-xl font-semibold tracking-tight"
         >
           Send the receipt
         </h3>
-        <p className="text-xs text-(--lp-muted)">
+        <p className="text-sm text-(--lp-muted)">
           Email or text the customer a link to their receipt.
         </p>
       </div>
@@ -107,7 +107,7 @@ export function ReceiptSharePanel({
             <div
               role="radiogroup"
               aria-label="Send the receipt by"
-              className="flex gap-1 rounded-[1rem] border-0 bg-(--lp-surface) p-1"
+              className="flex gap-1 rounded-[1.25rem] bg-(--lp-surface) p-1"
             >
               {offered.map((channel) => {
                 const Icon = CHANNELS[channel].icon;
@@ -122,10 +122,10 @@ export function ReceiptSharePanel({
                       setValue("");
                     }}
                     className={cn(
-                      "flex h-10 flex-1 items-center justify-center gap-2 rounded-[9px] text-sm font-semibold transition-all",
+                      "flex h-10 flex-1 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-[transform,background-color,color]",
                       active === channel
-                        ? "border-0 bg-card text-ink "
-                        : "border border-transparent text-(--lp-muted) hover:text-ink",
+                        ? " bg-(--lp-surface) text-(--lp-ink) "
+                        : " text-(--lp-muted) hover:text-(--lp-ink)",
                     )}
                   >
                     <Icon className="size-4" aria-hidden="true" />
@@ -139,7 +139,7 @@ export function ReceiptSharePanel({
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor={fieldId}
-              className="text-xs font-semibold text-(--lp-ink)"
+              className="text-sm font-semibold text-(--lp-ink)"
             >
               {meta.field}
             </label>
@@ -162,17 +162,17 @@ export function ReceiptSharePanel({
                 aria-invalid={invalid || undefined}
                 aria-describedby={invalid ? `${fieldId}-error` : undefined}
                 className={cn(
-                  "h-12 w-full rounded-[1rem] border-0 bg-(--lp-surface) px-4 text-base focus:border-border focus:ring-0",
+                  "h-12 w-full rounded-full bg-(--lp-surface) px-4 text-base focus: focus:ring-0",
                   !isEmail && "font-mono",
                 )}
               />
               <Button
                 type="button"
-                variant="forest"
+                variant="dark"
                 size="lg"
                 disabled={!valid || sending || !canSendFromShikaly}
                 onClick={submit}
-                className="h-12 rounded-[1rem] border-0 font-semibold transition-all .5 sm:px-6"
+                className="h-12 rounded-full font-semibold transition-[transform,background-color,color] sm:px-6"
                 icon={
                   sending ? (
                     <LoaderCircle
@@ -190,7 +190,7 @@ export function ReceiptSharePanel({
             {invalid && (
               <p
                 id={`${fieldId}-error`}
-                className="text-xs font-medium text-alert-ink"
+                className="text-sm font-medium text-alert-ink"
               >
                 {isEmail
                   ? "Enter a full email address."
@@ -198,14 +198,14 @@ export function ReceiptSharePanel({
               </p>
             )}
             {!canSendFromShikaly && (
-              <p className="text-xs text-(--lp-muted)">
+              <p className="text-sm text-(--lp-muted)">
                 Sending is available once this sale has synced.
               </p>
             )}
           </div>
         </div>
       ) : (
-        <p className="rounded-[1rem] bg-(--lp-surface) px-4 py-3 text-sm text-(--lp-muted)">
+        <p className="rounded-[1.25rem] bg-(--lp-surface) px-4 py-3 text-sm text-(--lp-muted)">
           Emailing and texting receipts isn&apos;t set up yet. Print the receipt
           or let the customer scan the code below.
         </p>
@@ -214,20 +214,20 @@ export function ReceiptSharePanel({
       {sentMessage && (
         <p
           role="status"
-          className="rounded-[1rem] border border-mint-ink/20 bg-mint px-4 py-2.5 text-sm font-semibold text-mint-ink"
+          className="rounded-[1.25rem] bg-(--lp-mint) px-4 py-2.5 text-sm font-semibold text-(--lp-mint-ink)"
         >
           {sentMessage}
         </p>
       )}
 
-      <div className="flex items-center gap-3.5 rounded-[1rem] border border-dashed border-charcoal/25 bg-(--lp-surface)/20 p-3.5">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-[1rem] border-0 bg-(--lp-surface) text-(--lp-ink)">
+      <div className="flex items-center gap-3.5 rounded-[1.25rem] bg-(--lp-surface)/20 p-3.5">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-[1.25rem] bg-(--lp-surface) text-(--lp-ink)">
           <QrCode className="size-6" aria-hidden="true" />
         </span>
-        <div className="min-w-0 text-xs">
+        <div className="min-w-0 text-sm">
           <p className="text-sm font-semibold text-(--lp-ink)">Customer link</p>
           {sale.receipt_url ? (
-            <p className="mt-0.5 break-all font-mono text-[11px] text-(--lp-muted)">
+            <p className="mt-0.5 break-all font-mono text-sm text-(--lp-muted)">
               {sale.receipt_url}
             </p>
           ) : (

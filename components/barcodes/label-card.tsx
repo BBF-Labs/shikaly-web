@@ -5,15 +5,7 @@ import { BarcodeSvg } from "./barcode-svg";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 /** Units that read as "each" and so don't get a "/ unit" after the price. */
-const COUNTED_UNITS = new Set([
-  "piece",
-  "pieces",
-  "pc",
-  "pcs",
-  "each",
-  "unit",
-  "item",
-]);
+const COUNTED_UNITS = new Set(["piece", "pieces", "pc", "pcs", "each", "unit", "item"]);
 
 /**
  * The backend label templates' type and spacing (`documents.labels.thermal_80mm` / `a4_sheet` and
@@ -71,15 +63,10 @@ export function labelPrice(
   unit: string | null | undefined,
   formatPrice: (minor: number) => string,
 ): string {
-  const safeMinor =
-    typeof priceMinor === "number" && Number.isFinite(priceMinor)
-      ? priceMinor
-      : 0;
+  const safeMinor = typeof priceMinor === "number" && Number.isFinite(priceMinor) ? priceMinor : 0;
   const price = formatPrice(safeMinor);
   const normalized = unit?.trim().toLowerCase();
-  return normalized && !COUNTED_UNITS.has(normalized)
-    ? `${price} / ${normalized}`
-    : price;
+  return normalized && !COUNTED_UNITS.has(normalized) ? `${price} / ${normalized}` : price;
 }
 
 /**
@@ -220,7 +207,7 @@ export function LabelCard({
         aria-label={`Label: ${title}`}
         data-label-card=""
         className={cn(
-          "flex items-center justify-center bg-card",
+          "flex items-center justify-center bg-(--lp-surface)",
           forPrint && "h-full w-full",
           className,
         )}
@@ -260,11 +247,7 @@ export function LabelCard({
     <article
       aria-label={`Label: ${title}`}
       data-label-card=""
-      className={cn(
-        "bg-card",
-        forPrint && "h-full w-full overflow-hidden",
-        className,
-      )}
+      className={cn("bg-(--lp-surface)", forPrint && "h-full w-full overflow-hidden", className)}
       style={{
         width: forPrint ? undefined : "50mm",
         height: forPrint ? undefined : "25mm",

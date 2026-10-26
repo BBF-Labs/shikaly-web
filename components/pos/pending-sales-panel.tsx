@@ -46,7 +46,7 @@ export function PendingSalesPanel({ entries, online, syncing, onSyncNow, onRetry
         </div>
         <Button
           type="button"
-          variant="forest"
+          variant="dark"
           size="sm"
           onClick={onSyncNow}
           disabled={!online || syncing || entries.length === 0}
@@ -58,7 +58,7 @@ export function PendingSalesPanel({ entries, online, syncing, onSyncNow, onRetry
       </header>
 
       {entries.length === 0 ? (
-        <div className="rounded-[16px] border-0 bg-card p-8 text-center text-sm text-(--lp-muted)">
+        <div className="rounded-[16px] bg-(--lp-surface) p-8 text-center text-sm text-(--lp-muted)">
           Nothing is waiting. Every sale on this till has reached the server.
         </div>
       ) : (
@@ -71,18 +71,18 @@ export function PendingSalesPanel({ entries, online, syncing, onSyncNow, onRetry
               <li
                 key={entry.operationId}
                 className={cn(
-                  "flex flex-col gap-3 rounded-[16px] border-0 bg-card p-4  transition-transform .5",
-                  entry.status === "failed" && "border-alert-ink",
+                  "flex flex-col gap-3 rounded-[16px] bg-(--lp-surface) p-4 transition-transform .5",
+                  entry.status === "failed" && "ring-2 ring-alert-ink",
                 )}
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-display text-base font-semibold text-ink">{entry.preview.receipt_number}</p>
+                  <p className="text-base font-semibold text-(--lp-ink)">{entry.preview.receipt_number}</p>
                   <Badge variant={copy.variant}>{copy.label}</Badge>
-                  <p className="ml-auto font-display text-base font-semibold tabular-nums text-ink">
+                  <p className="ml-auto text-base font-semibold tabular-nums text-(--lp-ink)">
                     {formatPrice(entry.preview.total_minor)}
                   </p>
                 </div>
-                <p className="text-xs text-(--lp-muted)">
+                <p className="text-sm text-(--lp-muted)">
                   {itemCount(entry)} {itemCount(entry) === 1 ? "item" : "items"} · rung up {formatDateTime(entry.queuedAt)}
                   {entry.attempts > 0 ? ` · tried ${entry.attempts} ${entry.attempts === 1 ? "time" : "times"}` : ""}
                 </p>

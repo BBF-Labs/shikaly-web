@@ -41,18 +41,18 @@ export function CartHeldListDialog({
       onOpenChange={(next) => !next && onClose()}
       title="Held sales"
       description={cartHasItems ? "Hold or clear the current sale first, then resume one of these." : "Pick up where you left off."}
-      icon={<PauseCircle className="text-ember" aria-hidden="true" />}
+      icon={<PauseCircle className="text-(--lp-ink)" aria-hidden="true" />}
       size="md"
     >
       <RequestErrorBanner error={error ? { title: "Couldn't load held sales", messages: [error] } : null} className="mb-3" />
       {loading ? (
         <ul className="flex flex-col gap-2" aria-label="Loading held sales">
           {[0, 1].map((index) => (
-            <li key={index} className="h-18 animate-pulse rounded-[1rem] bg-white/70" />
+            <li key={index} className="h-18 animate-pulse rounded-[1.25rem] bg-(--lp-surface)" />
           ))}
         </ul>
       ) : heldCarts.length === 0 ? (
-        <p className="rounded-[1rem] bg-white/60 px-4 py-8 text-center text-sm text-(--lp-muted)">No sales on hold.</p>
+        <p className="rounded-[1.25rem] bg-(--lp-surface) px-4 py-8 text-center text-sm text-(--lp-muted)">No sales on hold.</p>
       ) : (
         <ul className="flex flex-col gap-2" aria-label="Held sales">
           {heldCarts.map((held) => (
@@ -64,25 +64,25 @@ export function CartHeldListDialog({
                 onClick={() => onResume(held)}
                 aria-label={`Resume ${held.label}, ${held.item_count} items, ${formatPrice(held.total_minor)}`}
                 className={cn(
-                  "flex min-h-18 w-full items-center justify-start gap-3 rounded-[1rem] bg-card px-4 py-3 text-left font-normal",
-                  resumingId === held.id && "border-ember ring-2 ring-ember",
+                  "flex min-h-18 w-full items-center justify-start gap-3 rounded-[1.25rem] bg-(--lp-surface) px-4 py-3 text-left font-normal",
+                  resumingId === held.id && " ring-2 ring-ember",
                 )}
               >
-                <PlayCircle className="size-7 shrink-0 text-ember" aria-hidden="true" />
+                <PlayCircle className="size-7 shrink-0 text-(--lp-ink)" aria-hidden="true" />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="flex items-center gap-2">
                     {held.reference && (
-                      <span className="inline-flex shrink-0 items-center rounded-full bg-(--lp-surface) px-1.5 py-0.5 font-mono text-[11px] font-semibold text-ink border-0">
+                      <span className="inline-flex shrink-0 items-center rounded-full bg-(--lp-surface) px-1.5 py-0.5 font-mono text-sm font-semibold text-(--lp-ink)">
                         {held.reference}
                       </span>
                     )}
                     <span className="truncate font-semibold text-(--lp-ink)">{held.reason || held.label}</span>
                   </span>
-                  <span className="truncate text-xs text-(--lp-muted)">
+                  <span className="truncate text-sm text-(--lp-muted)">
                     {held.item_count} {held.item_count === 1 ? "item" : "items"} · held {formatDateTime(held.held_at)} by {held.held_by}
                   </span>
                 </span>
-                <span className="font-display text-lg font-semibold tracking-tight tabular-nums">{formatPrice(held.total_minor)}</span>
+                <span className="text-lg font-semibold tracking-tight tabular-nums">{formatPrice(held.total_minor)}</span>
               </Button>
             </li>
           ))}

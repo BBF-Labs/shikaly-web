@@ -37,15 +37,15 @@ export function VerificationSubmitted({ compliance, onViewPayouts, onBackToDashb
         variants={item}
         aria-labelledby="submitted-title"
         className={cn(
-          "flex flex-col rounded-[1.75rem] p-6 sm:p-8",
-          approved ? "bg-mint text-mint-ink" : "bg-forest text-white",
+          "flex flex-col rounded-[1.25rem] p-6 sm:p-8",
+          approved ? "bg-(--lp-mint) text-(--lp-mint-ink)" : "bg-(--lp-black) text-white",
         )}
       >
         <span
           aria-hidden="true"
           className={cn(
             "flex size-14 items-center justify-center rounded-full",
-            approved ? "bg-card text-mint-ink" : "bg-forest-raised text-mint",
+            approved ? "bg-(--lp-surface) text-(--lp-mint-ink)" : "bg-(--lp-raise) text-(--lp-ink) text-(--lp-mint-ink)",
           )}
         >
           <Icon className="size-7" />
@@ -53,11 +53,11 @@ export function VerificationSubmitted({ compliance, onViewPayouts, onBackToDashb
         <h1
           id="submitted-title"
           role="status"
-          className="mt-2 font-display text-[1.875rem] leading-[1.1] font-semibold tracking-tight text-balance sm:text-4xl"
+          className="mt-2 text-[1.875rem] leading-[1.1] font-semibold tracking-tight text-balance sm:text-4xl"
         >
           {approved ? "You're verified. Payouts are on." : "Thanks! We're reviewing your business."}
         </h1>
-        <p className={cn("mt-3 max-w-md text-sm leading-relaxed sm:text-base", approved ? "text-mint-ink/85" : "text-white/80")}>
+        <p className={cn("mt-3 max-w-md text-sm leading-relaxed sm:text-base", approved ? "text-(--lp-mint-ink)/85" : "text-white/80")}>
           {approved
             ? "Customers can now pay by card and MoMo prompt, and your takings settle automatically."
             : "This usually takes 1-2 business days. We'll text and email you the moment it's done, and you can keep selling in cash and MoMo meanwhile."}
@@ -94,8 +94,8 @@ export function VerificationSubmitted({ compliance, onViewPayouts, onBackToDashb
           <VerificationStatusBadge status={compliance.status} />
         </div>
         <VerificationTimeline className="mt-5" status={compliance.status} events={compliance.timeline} />
-        <p className="mt-6 flex items-start gap-2 rounded-[1rem] bg-(--lp-bg) p-4 text-xs leading-relaxed text-(--lp-muted)">
-          <ShieldCheck className="mt-px size-4 shrink-0 text-mint-ink" aria-hidden="true" />
+        <p className="mt-6 flex items-start gap-2 rounded-[1.25rem] bg-(--lp-bg) p-4 text-sm leading-relaxed text-(--lp-muted)">
+          <ShieldCheck className="mt-px size-4 shrink-0 text-(--lp-mint-ink)" aria-hidden="true" />
           Your details are locked while we review them. If something needs fixing, we&apos;ll say exactly what and you
           can update just that part.
         </p>

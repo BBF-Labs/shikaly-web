@@ -55,7 +55,7 @@ export function SellDialog({
         showClose={false}
         initialFocus={initialFocus}
         className={cn(
-          "top-auto bottom-0 left-0 flex max-h-[92dvh] w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-[1.75rem] rounded-b-none border-none bg-(--lp-bg) p-0 font-body text-(--lp-ink)  ",
+          "top-auto bottom-0 left-0 flex max-h-[92dvh] w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-[1.75rem] rounded-b-none bg-(--lp-bg) p-0 font-body text-(--lp-ink)",
           "sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.25rem]",
           SIZE_CLASSES[size],
           className,
@@ -63,12 +63,12 @@ export function SellDialog({
       >
         <div className="flex shrink-0 items-start gap-3 px-5 pt-5 pb-3 sm:px-6 sm:pt-6">
           {icon && (
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-[1rem] bg-card text-(--lp-ink) [&_svg]:size-5">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-(--lp-surface) text-(--lp-ink) [&_svg]:size-5">
               {icon}
             </span>
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <DialogTitle className="font-display text-xl font-semibold tracking-tight text-(--lp-ink) sm:text-2xl">
+            <DialogTitle className="text-xl font-semibold tracking-tight text-(--lp-ink) sm:text-2xl">
               {title}
             </DialogTitle>
             {description && (
@@ -82,7 +82,7 @@ export function SellDialog({
                 variant="ghost"
                 size="icon"
                 aria-label="Close"
-                className="-mt-1 -mr-1 size-11 rounded-full text-(--lp-muted) hover:bg-card hover:text-(--lp-ink)"
+                className="-mt-1 -mr-1 size-11 rounded-full text-(--lp-muted) hover:bg-(--lp-raise) hover:text-(--lp-ink)"
               />
             }
           >
@@ -99,7 +99,7 @@ export function SellDialog({
           {children}
         </div>
         {footer && (
-          <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-charcoal/5 bg-white/60 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+          <div className="flex shrink-0 flex-col-reverse gap-2 bg-(--lp-surface) px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
             {footer}
           </div>
         )}

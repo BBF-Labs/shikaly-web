@@ -52,7 +52,7 @@ export function ManualClaimDialog({ orderId, currency, enabled }: { orderId: str
             Not received
           </Button>
           <Button
-            variant="forest"
+            variant="dark"
             disabled={busy || reference.trim().length < 4}
             onClick={() => claim && confirm.mutate({ orderId: orderId as string, claimId: claim.id, reference: reference.trim() })}
           >

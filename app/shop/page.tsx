@@ -32,9 +32,9 @@ export default function ShopLandingPage() {
   return (
     <PayShell>
       <section className="grid gap-2 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
-        <div className="flex flex-col justify-between gap-8 rounded-[1.25rem] bg-(--lp-ember) p-6 text-(--lp-ember-ink) sm:p-10">
+        <div className="flex flex-col justify-between gap-8 rounded-[1.25rem] bg-(--lp-ember) p-6 text-(--lp-ember-ink) motion-safe:starting:translate-y-2 motion-safe:starting:opacity-0 motion-safe:transition-[opacity,translate] motion-safe:duration-300 sm:p-10">
           <h1 className="text-balance text-[clamp(2.25rem,6vw,4.5rem)] leading-none font-semibold tracking-[-0.035em]">Build your cart before you reach the till.</h1>
-          <p className="max-w-xl text-lg leading-snug sm:text-xl">
+          <p className="max-w-xl text-base leading-snug sm:text-xl">
             Pick your items from the store&apos;s own catalogue, send them to the cashier, and pay at the counter when you&apos;re ready.
           </p>
         </div>
@@ -57,9 +57,9 @@ export default function ShopLandingPage() {
             autoCapitalize="characters"
             autoComplete="off"
             spellCheck={false}
-            className="h-14 rounded-full border-0 bg-(--lp-bg) px-5 text-lg font-semibold"
+            className="h-14 rounded-full border-0 bg-(--lp-bg) px-5 text-base font-semibold uppercase"
           />
-          <Button type="submit" variant="dark" disabled={!valid} className="h-14 rounded-full text-base">
+          <Button type="submit" variant="dark" disabled={!valid} className="h-14 w-full text-base">
             Open the shop
             <ArrowRight aria-hidden="true" />
           </Button>

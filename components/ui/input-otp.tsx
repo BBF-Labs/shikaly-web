@@ -31,7 +31,7 @@ function InputOTPGroup({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="input-otp-group"
       className={cn(
-        "flex items-center gap-2 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:ring-destructive/40",
+        "flex items-center gap-2 has-aria-invalid:ring-4 has-aria-invalid:ring-destructive/30",
         className
       )}
       {...props}
@@ -54,7 +54,7 @@ function InputOTPSlot({
       data-slot="input-otp-slot"
       data-active={isActive}
       className={cn(
-        "relative flex size-9 items-center justify-center rounded-md border border-input text-sm shadow-xs transition-all outline-none aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-3 data-[active=true]:ring-ring/50 data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 dark:bg-input/30 dark:data-[active=true]:aria-invalid:ring-destructive/40",
+        "relative flex size-11 items-center justify-center rounded-full bg-(--lp-bg,var(--bg)) text-[0.9375rem] text-(--lp-ink,var(--ink)) transition-[box-shadow] duration-150 outline-none data-[active=true]:z-10 data-[active=true]:ring-4 data-[active=true]:ring-(--lp-ink,var(--ink))/30 data-[active=true]:aria-invalid:ring-destructive/30",
         className
       )}
       {...props}

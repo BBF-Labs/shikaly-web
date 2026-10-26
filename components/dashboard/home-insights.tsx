@@ -20,7 +20,7 @@ import {
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 import type { THomeMetrics } from "@/hooks/use-home-metrics";
 import type { IAuthority, IDailySalesReportItem, IDailySalesReportResponse } from "@/interface";
-import { canViewSalesReports, minorToMajor, ROUTES } from "@/lib";
+import { canViewSalesReports, currencySymbol, minorToMajor, ROUTES } from "@/lib";
 
 import { PillTabs } from "./pill-tabs";
 
@@ -69,15 +69,13 @@ function perDay(rows: IDailySalesReportItem[]): Map<string, { sales: number; ord
 
 export function HomeInsights({ authorities, metrics, compareBranches }: HomeInsightsProps) {
   const { dates } = metrics;
-  const { format: formatPrice, exponent, currency } = useBusinessCurrency();
+  const { format: formatPrice, formatTile, exponent, currency } = useBusinessCurrency();
   const [metric, setMetric] = useState<TMetric>("revenue");
   const allowed = canViewSalesReports(authorities);
 
   const money = useMemo(() => {
-    const symbol = new Intl.NumberFormat("en", { style: "currency", currency: currency ?? "GHS", currencyDisplay: "narrowSymbol" })
-      .formatToParts(0)
-      .find((part) => part.type === "currency")?.value;
-    return (minor: number) => `${symbol ?? ""}${compactNumber(minorToMajor(minor, exponent))}`;
+    const symbol = currencySymbol(currency);
+    return (minor: number) => `${symbol}${compactNumber(minorToMajor(minor, exponent))}`;
   }, [currency, exponent]);
 
   const series = useMemo(() => {
@@ -206,9 +204,9 @@ export function HomeInsights({ authorities, metrics, compareBranches }: HomeInsi
   return (
     <div className="flex flex-col gap-2">
       <section aria-label="Key numbers" className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile tone="ember" title={`Revenue, ${periodLabel}`} value={formatPrice(current.sales)} change={percentChange(current.sales, previous.sales)} against={against} trend={sparks.revenue} />
+        <StatTile tone="ember" title={`Revenue, ${periodLabel}`} value={formatTile(current.sales)} fullValue={formatPrice(current.sales)} change={percentChange(current.sales, previous.sales)} against={against} trend={sparks.revenue} />
         <StatTile tone="green" title="Orders" value={current.orders.toLocaleString()} change={percentChange(current.orders, previous.orders)} against={against} trend={sparks.orders} />
-        <StatTile tone="mint" title="Average basket" value={formatPrice(current.basket)} change={percentChange(current.basket, previous.basket)} against={against} trend={sparks.basket} />
+        <StatTile tone="mint" title="Average basket" value={formatTile(current.basket)} fullValue={formatPrice(current.basket)} change={percentChange(current.basket, previous.basket)} against={against} trend={sparks.basket} />
         <StatTile
           tone="sand"
           title="Customer rating"

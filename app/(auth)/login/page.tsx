@@ -142,7 +142,7 @@ function LoginContent() {
   if (!hydrated || isAuthenticated) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-sand-light dark:bg-background">
-        <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
+        <LoaderCircle className="size-8 animate-spin text-(--lp-ink)" />
       </div>
     );
   }
@@ -177,7 +177,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-sand-light dark:bg-background">
-          <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
+          <LoaderCircle className="size-8 animate-spin text-(--lp-ink)" />
         </div>
       }
     >

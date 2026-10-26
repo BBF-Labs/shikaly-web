@@ -112,7 +112,7 @@ export default function ForgotPasswordPage() {
               transition={{ duration: 0.25, ease: EASE_OUT }}
               className="flex flex-col gap-6"
             >
-              <span className="flex size-14 items-center justify-center rounded-full bg-mint text-mint-ink">
+              <span className="flex size-14 items-center justify-center rounded-full bg-(--lp-mint) text-(--lp-mint-ink)">
                 <KeyRound className="size-7" aria-hidden="true" />
               </span>
               <AuthHeading
@@ -171,7 +171,7 @@ export default function ForgotPasswordPage() {
               transition={{ duration: 0.3, ease: EASE_OUT }}
               className="flex flex-col items-center gap-6 text-center"
             >
-              <span className="flex size-16 items-center justify-center rounded-full bg-mint text-mint-ink">
+              <span className="flex size-16 items-center justify-center rounded-full bg-(--lp-mint) text-(--lp-mint-ink)">
                 <CheckCircle2 className="size-8" aria-hidden="true" />
               </span>
               <AuthHeading align="center" title="Password updated" description="You can now sign in with your new password." />
