@@ -7,24 +7,14 @@ import {
   Layers,
   RefreshCw,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { format as formatDate, parseISO } from "date-fns";
+import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { type ColumnDef, DataTable } from "@/components/ui/data-table";
 import { RangePicker } from "@/components/ui/range-picker";
 import { DatePicker, type DateRangeValue } from "@/components/ui/date-picker";
-import { KpiCard } from "@/components/ui/kpi-card";
+import { ChartCard, RankedBars, SERIES_COLORS, compactNumber, StatTile, TrendChart, type RankedBarRow } from "@/components/charts";
 import {
   Select,
   SelectContent,
@@ -33,7 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { formatDayISO, presetDateRange, toPickerPresetKey, toServerRangePreset, currencySymbol, minorToMajor } from "@/lib";
-import { cn, formatCompactNumber } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 import type {
   IBranch,
@@ -81,7 +71,7 @@ const PRESET_LABELS: Record<TRangePreset, string> = {
   week: "This week",
   month: "This month",
   year: "This year",
-  custom: "Custom",
+  custom: "Selected period",
 };
 
 const METHOD_LABELS: Record<string, string> = {
@@ -90,13 +80,6 @@ const METHOD_LABELS: Record<string, string> = {
   card: "Card",
 };
 
-const CHART_COLORS = [
-  "var(--mint, #10b981)",
-  "var(--electric-gold, #f59e0b)",
-  "var(--slate-teal, #0f766e)",
-  "var(--clay, #e06d53)",
-  "var(--lilac, #a855f7)",
-];
 
 export function ReportsView({
   dailySales,
@@ -121,14 +104,6 @@ export function ReportsView({
   const [internalPreset, setInternalPreset] = useState<TRangePreset>("week");
   const [breakdown, setBreakdown] = useState<TReportBreakdown>("branch");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(typeof window !== "undefined" && window.innerWidth < 640);
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
 
   const preset = controlledPreset ?? internalPreset;
   const [maxDate] = useState(() => formatDayISO(new Date()));
@@ -274,6 +249,27 @@ export function ReportsView({
     [formatPrice],
   );
 
+  const breakdownNoun = { branch: "by branch", product: "by product", method: "by payment method", staff: "by staff member" }[breakdown];
+  const rankedRows: RankedBarRow[] = useMemo(
+    () =>
+      [...activeData]
+        .sort((x, y) => y.amountMinor - x.amountMinor)
+        .map((row, index) => ({ id: `${row.name}-${index}`, label: row.name, value: row.amountMinor, share: row.share, detail: `${row.orders} ${breakdown === "product" ? "in stock" : "orders"}` })),
+    [activeData, breakdown],
+  );
+
+  const trend = useMemo(() => {
+    const days = reportResponse?.data ?? [];
+    const byDay = new Map<string, number>();
+    for (const day of days) byDay.set(day.date, (byDay.get(day.date) ?? 0) + (day.net_sales_minor ?? 0));
+    const dates = [...byDay.keys()].sort();
+    return {
+      labels: dates.map((date) => formatDate(parseISO(date), "d MMM")),
+      titles: dates.map((date) => formatDate(parseISO(date), "EEEE d MMMM")),
+      values: dates.map((date) => byDay.get(date) ?? 0),
+    };
+  }, [reportResponse]);
+
   const handleExport = async () => {
     const reportTypeMap: Record<TReportBreakdown, TReportType> = {
       branch: "daily-sales",
@@ -404,73 +400,39 @@ export function ReportsView({
       </div>
 
       {/* Key Metric Summary Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard
-          title="Total Gross Sales"
-          tone="ember"
-          value={formatPrice(totalRevenueMinor)}
-          subtext={`Gross takings for ${PRESET_LABELS[preset].toLowerCase()}`}
-        />
-        <KpiCard
-          title="Total Orders"
-          tone="green"
-          value={totalOrders.toLocaleString()}
-          subtext={`Completed orders for ${PRESET_LABELS[preset].toLowerCase()}`}
-        />
-        <KpiCard
-          title="Average Basket"
-          tone="mint"
-          value={formatPrice(avgBasketMinor)}
-          subtext="Per completed receipt"
-        />
-        <KpiCard
-          title="Breakdown Groups"
-          tone="sand"
-          value={activeData.length.toString()}
-          subtext="Active data points"
-        />
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <StatTile tone="ember" title="Gross sales" value={formatPrice(totalRevenueMinor)} note={`Takings for ${PRESET_LABELS[preset].toLowerCase()}`} />
+        <StatTile tone="green" title="Orders" value={totalOrders.toLocaleString()} note="Completed orders" />
+        <StatTile tone="mint" title="Average basket" value={formatPrice(avgBasketMinor)} note="Per completed receipt" />
+        <StatTile tone="sand" title="Groups" value={activeData.length.toString()} note={`Grouped ${breakdownNoun}`} />
       </div>
 
-      <Card className="p-5 sm:p-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4">
-          <h2 className="text-lg font-semibold tracking-tight">
-            Sales by {breakdown === "branch" ? "branch" : breakdown === "product" ? "product" : breakdown === "method" ? "payment method" : "staff member"}
-          </h2>
-          <span className="text-sm text-(--lp-muted)">{PRESET_LABELS[preset]}</span>
-        </div>
+      {trend.labels.length > 1 && (
+        <ChartCard
+          title="Sales over time"
+          subtitle={PRESET_LABELS[preset]}
+          legend={[{ label: "Sales", color: SERIES_COLORS[0] }]}
+          table={{ columns: ["Day", "Sales"], rows: trend.labels.map((label, i) => [trend.titles[i], formatPrice(trend.values[i])]) }}
+        >
+          <TrendChart
+            labels={trend.labels}
+            titles={trend.titles}
+            series={[{ id: "sales", label: "Sales", color: SERIES_COLORS[0], values: trend.values }]}
+            format={formatPrice}
+            axisFormat={(value) => compactNumber(minorToMajor(value, exponent))}
+            area
+            ariaLabel="Sales over the selected period"
+          />
+        </ChartCard>
+      )}
 
-        {activeData.length === 0 ? (
-          <p className="py-12 text-center text-[0.9375rem] text-(--lp-muted)">
-            No sales data recorded for this breakdown in the selected period.
-          </p>
-        ) : (
-          <ol className="flex flex-col gap-2">
-            {(() => {
-              const maxRevenue = Math.max(...activeData.map((d) => d.amountMinor), 1);
-              return activeData.map((row, index) => (
-                <li key={`${row.name}-${index}`} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-center gap-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto]">
-                  <span className="truncate text-[0.9375rem] font-medium" title={row.name}>
-                    {row.name}
-                  </span>
-                  <span className="h-8 overflow-hidden rounded-full bg-(--lp-bg)">
-                    <span
-                      className={cn(
-                        "block h-full origin-left rounded-full transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:starting:scale-x-[0.04]",
-                        index === 0 ? "bg-(--lp-ember)" : "bg-(--lp-raise)",
-                      )}
-                      style={{ width: `${Math.max(3, (row.amountMinor / maxRevenue) * 100)}%`, transitionDelay: `${index * 30}ms` }}
-                    />
-                  </span>
-                  <span className="text-right text-[0.9375rem] tabular-nums">
-                    <span className="font-semibold">{formatPrice(row.amountMinor)}</span>
-                    <span className="ml-2 text-(--lp-muted)">{row.orders} orders · {row.share}%</span>
-                  </span>
-                </li>
-              ));
-            })()}
-          </ol>
-        )}
-      </Card>
+      <ChartCard
+        title={`Sales ${breakdownNoun}`}
+        subtitle={PRESET_LABELS[preset]}
+        table={{ columns: ["Name", "Orders", "Revenue", "Share"], rows: activeData.map((row) => [row.name, String(row.orders), formatPrice(row.amountMinor), `${row.share}%`]) }}
+      >
+        <RankedBars rows={rankedRows} format={formatPrice} emptyLabel="No sales data recorded for this breakdown in the selected period." />
+      </ChartCard>
 
       {/* Breakdown Detailed Table with Pagination */}
       <div className="flex flex-col gap-3">
