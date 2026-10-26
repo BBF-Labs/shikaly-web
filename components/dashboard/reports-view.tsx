@@ -221,8 +221,8 @@ export function ReportsView({
         header: "Group Name",
         accessorKey: "name",
         sortable: true,
-        className: "px-6 py-3.5 font-bold text-ink",
-        headerClassName: "px-6 py-3 font-bold text-muted",
+        className: "px-6 py-3.5 font-semibold text-ink",
+        headerClassName: "px-6 py-3 font-semibold text-muted",
       },
       {
         id: "orders",
@@ -230,7 +230,7 @@ export function ReportsView({
         accessorKey: "orders",
         sortable: true,
         className: "px-6 py-3.5 text-right font-medium text-muted",
-        headerClassName: "px-6 py-3 text-right font-bold text-muted",
+        headerClassName: "px-6 py-3 text-right font-semibold text-muted",
         cell: ({ row }) => (
           <div className="text-right font-medium text-muted">
             {row.orders.toLocaleString()}
@@ -242,10 +242,10 @@ export function ReportsView({
         header: "Revenue",
         accessorKey: "amountMinor",
         sortable: true,
-        className: "px-6 py-3.5 text-right font-bold text-ink",
-        headerClassName: "px-6 py-3 text-right font-bold text-muted",
+        className: "px-6 py-3.5 text-right font-semibold text-ink",
+        headerClassName: "px-6 py-3 text-right font-semibold text-muted",
         cell: ({ row }) => (
-          <div className="text-right font-bold text-ink">
+          <div className="text-right font-semibold text-ink">
             {formatPrice(row.amountMinor)}
           </div>
         ),
@@ -256,7 +256,7 @@ export function ReportsView({
         accessorKey: "share",
         sortable: true,
         className: "px-6 py-3.5 text-right",
-        headerClassName: "px-6 py-3 text-right font-bold text-muted",
+        headerClassName: "px-6 py-3 text-right font-semibold text-muted",
         cell: ({ row }) => (
           <div className="flex items-center justify-end gap-2">
             <div className="h-1.5 w-16 overflow-hidden rounded-full bg-subtle">
@@ -265,7 +265,7 @@ export function ReportsView({
                 style={{ width: `${Math.min(100, row.share)}%` }}
               />
             </div>
-            <span className="w-8 text-xs font-bold text-muted">{row.share}%</span>
+            <span className="w-8 text-xs font-semibold text-muted">{row.share}%</span>
           </div>
         ),
       },
@@ -312,7 +312,7 @@ export function ReportsView({
     <div className="flex flex-col gap-6">
       {/* Toast Alert */}
       {toastMsg && (
-        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-2xl bg-charcoal px-4 py-3 text-sm font-semibold text-white shadow-xl animate-in fade-in slide-in-from-top-2">
+        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-[1rem] bg-(--lp-ink) px-4 py-3 text-sm font-semibold text-white animate-in fade-in slide-in-from-top-2">
           <CheckCircle2 className="size-4 text-mint" aria-hidden="true" />
           <span>{toastMsg}</span>
         </div>
@@ -331,7 +331,7 @@ export function ReportsView({
             value={breakdown}
             onValueChange={(val) => val && setBreakdown(val as TReportBreakdown)}
           >
-            <SelectTrigger size="sm" className="w-auto font-bold">
+            <SelectTrigger size="sm" className="w-auto font-semibold">
               <SelectValue placeholder="Breakdown" />
             </SelectTrigger>
             <SelectContent>
@@ -394,7 +394,7 @@ export function ReportsView({
               items={GROUP_BY_OPTIONS}
               onValueChange={(val) => val && onGroupByChange?.(val as TReportGroupBy)}
             >
-              <SelectTrigger size="sm" className="w-auto font-bold" aria-label="Group by">
+              <SelectTrigger size="sm" className="w-auto font-semibold" aria-label="Group by">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -440,7 +440,7 @@ export function ReportsView({
       {/* Main Chart Section: Horizontal Bar Chart */}
       <Card className="p-4 sm:p-6">
         <div className="flex items-center justify-between pb-4">
-          <h2 className="font-heading text-base font-bold text-ink">
+          <h2 className="font-heading text-base font-semibold text-ink">
             Sales by {breakdown === "branch" ? "branch" : breakdown === "product" ? "product" : breakdown === "method" ? "payment method" : "staff member"}
           </h2>
           <span className="text-xs font-semibold text-muted">
@@ -524,7 +524,7 @@ export function ReportsView({
       {/* Breakdown Detailed Table with Pagination */}
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between px-1">
-          <h3 className="font-heading text-base font-bold text-ink">
+          <h3 className="font-heading text-base font-semibold text-ink">
             Breakdown Details
           </h3>
         </div>

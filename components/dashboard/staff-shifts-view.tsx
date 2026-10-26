@@ -175,7 +175,7 @@ export function StaffShiftsView({
     <div className="flex flex-col gap-6">
       {/* Toast Alert */}
       {toastMsg && (
-        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-2xl bg-charcoal px-4 py-3 text-sm font-semibold text-white shadow-xl animate-in fade-in slide-in-from-top-2">
+        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-[1rem] bg-(--lp-ink) px-4 py-3 text-sm font-semibold text-white animate-in fade-in slide-in-from-top-2">
           <CheckCircle2 className="size-4 text-mint" aria-hidden="true" />
           <span>{toastMsg}</span>
         </div>
@@ -227,7 +227,7 @@ export function StaffShiftsView({
       {activeTab === "staff" && (
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
           <div>
-            <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
+            <h2 className="flex items-center gap-2 font-display text-base font-semibold text-(--lp-ink)">
               <Users className="size-4 text-(--lp-ink)" />
               <span>Team members</span>
               {pendingInvitesCount > 0 && (
@@ -236,7 +236,7 @@ export function StaffShiftsView({
                 </span>
               )}
             </h2>
-            <p className="mt-1 text-xs text-charcoal-muted leading-relaxed">
+            <p className="mt-1 text-xs text-(--lp-ink) leading-relaxed">
               Roles control access permissions. Cashiers and stock clerks log in to the POS with a 4–6 digit PIN.
             </p>
             <Button
@@ -251,7 +251,7 @@ export function StaffShiftsView({
             </Button>
           </div>
 
-          <div className="overflow-hidden rounded-[1.75rem] border border-charcoal/10 bg-card shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
+          <div className="overflow-hidden rounded-[1.25rem] border-0 bg-card">
             <div className="overflow-x-auto">
               <table className={cn(TABLE_CLASS, "w-full text-left text-sm")}>
                 <thead>
@@ -266,7 +266,7 @@ export function StaffShiftsView({
                 <tbody className="divide-y divide-charcoal/5">
                   {staffList.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-5 py-8 text-center text-sm text-charcoal-muted">
+                      <td colSpan={5} className="px-5 py-8 text-center text-sm text-(--lp-ink)">
                         No team members found. Invite staff members to build your store roster.
                       </td>
                     </tr>
@@ -281,19 +281,19 @@ export function StaffShiftsView({
                         member.has_pin === "1";
 
                       return (
-                        <tr key={member.user_id} className="hover:bg-sand/20">
+                        <tr key={member.user_id} className="hover:bg-(--lp-surface)">
                           <td className="px-5 py-4">
-                            <div className="font-semibold text-charcoal">{member.display_name}</div>
+                            <div className="font-semibold text-(--lp-ink)">{member.display_name}</div>
                             {member.title && (
-                              <div className="text-xs text-charcoal-muted">{member.title}</div>
+                              <div className="text-xs text-(--lp-ink)">{member.title}</div>
                             )}
                           </td>
-                          <td className="px-5 py-4 text-charcoal-muted capitalize">{member.role}</td>
-                          <td className="px-5 py-4 font-medium text-charcoal">{branchName}</td>
+                          <td className="px-5 py-4 text-(--lp-ink) capitalize">{member.role}</td>
+                          <td className="px-5 py-4 font-medium text-(--lp-ink)">{branchName}</td>
                           <td className="px-5 py-4 text-center">
                             <span
                               className={cn(
-                                "chip font-bold",
+                                "chip font-semibold",
                                 hasPin ? "chip-ok" : "chip-warn",
                               )}
                             >
@@ -351,18 +351,18 @@ export function StaffShiftsView({
           {/* Shift Rotation */}
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
-              <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
+              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-(--lp-ink)">
                 <Calendar className="size-4 text-(--lp-ink)" />
                 <span>Weekly rotation</span>
               </h2>
-              <p className="mt-1 text-xs text-charcoal-muted leading-relaxed">
+              <p className="mt-1 text-xs text-(--lp-ink) leading-relaxed">
                 Active roster across operating branches for this current week.
               </p>
             </div>
-            <div className="overflow-hidden rounded-[1.75rem] border border-charcoal/10 bg-card p-5 shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
+            <div className="overflow-hidden rounded-[1.25rem] border-0 bg-card p-5">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-charcoal/10 bg-sand/30 text-xs font-semibold text-charcoal-muted ">
+                  <thead className="border-b border-charcoal/10 bg-(--lp-surface) text-xs font-semibold text-(--lp-ink)">
                     <tr>
                       <th className="px-4 py-3">Cashier</th>
                       <th className="px-4 py-3">Mon</th>
@@ -376,7 +376,7 @@ export function StaffShiftsView({
                   <tbody className="divide-y divide-charcoal/5 font-semibold text-xs">
                     {staffList.filter((m) => m.role?.toLowerCase().includes("cashier")).length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="px-4 py-8 text-center text-xs text-charcoal-muted">
+                        <td colSpan={7} className="px-4 py-8 text-center text-xs text-(--lp-ink)">
                           No cashiers on roster for weekly rotation. Invite a cashier to assign shifts.
                         </td>
                       </tr>
@@ -385,13 +385,13 @@ export function StaffShiftsView({
                         .filter((m) => m.role?.toLowerCase().includes("cashier"))
                         .map((member) => (
                           <tr key={member.user_id}>
-                            <td className="px-4 py-3 font-bold text-charcoal">{member.display_name}</td>
-                            <td className="px-4 py-3 text-charcoal-muted">—</td>
-                            <td className="px-4 py-3 text-charcoal-muted">—</td>
-                            <td className="px-4 py-3 text-charcoal-muted">—</td>
-                            <td className="px-4 py-3 text-charcoal-muted">—</td>
-                            <td className="px-4 py-3 text-charcoal-muted">—</td>
-                            <td className="px-4 py-3 text-charcoal-muted">—</td>
+                            <td className="px-4 py-3 font-semibold text-(--lp-ink)">{member.display_name}</td>
+                            <td className="px-4 py-3 text-(--lp-ink)">—</td>
+                            <td className="px-4 py-3 text-(--lp-ink)">—</td>
+                            <td className="px-4 py-3 text-(--lp-ink)">—</td>
+                            <td className="px-4 py-3 text-(--lp-ink)">—</td>
+                            <td className="px-4 py-3 text-(--lp-ink)">—</td>
+                            <td className="px-4 py-3 text-(--lp-ink)">—</td>
                           </tr>
                         ))
                     )}
@@ -404,16 +404,16 @@ export function StaffShiftsView({
           {/* Shifts to review */}
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
-              <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
+              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-(--lp-ink)">
                 <Clock className="size-4 text-(--lp-ink)" />
                 <span>Shifts to review</span>
               </h2>
-              <p className="mt-1 text-xs text-charcoal-muted leading-relaxed">
+              <p className="mt-1 text-xs text-(--lp-ink) leading-relaxed">
                 Blind cash-ups closed with a counted cash variance requiring manager confirmation.
               </p>
             </div>
-            <div className="rounded-[1.75rem] border border-charcoal/10 bg-card p-5 shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
-              <div className="py-4 text-center text-xs text-charcoal-muted">
+            <div className="rounded-[1.25rem] border-0 bg-card p-5">
+              <div className="py-4 text-center text-xs text-(--lp-ink)">
                 All cashier till drawers are reconciled. No open cash variances requiring manager review.
               </div>
             </div>
@@ -423,10 +423,10 @@ export function StaffShiftsView({
 
       {/* Invite Staff Modal */}
       {inviteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/50 p-4 backdrop-blur-xs">
-          <div className="card w-full max-w-md p-6 shadow-2xl animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-(--lp-ink)/40 p-4 ">
+          <div className="card w-full max-w-md p-6 animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between pb-4 border-b border-bg-3">
-              <h3 className="font-heading text-lg font-bold text-ink">Invite team member</h3>
+              <h3 className="font-heading text-lg font-semibold text-ink">Invite team member</h3>
               <button
                 type="button"
                 onClick={() => setInviteModalOpen(false)}
@@ -438,7 +438,7 @@ export function StaffShiftsView({
 
             <form onSubmit={handleSendInvite} className="mt-4 flex flex-col gap-4">
               <div>
-                <label className="text-xs font-bold text-ink ">
+                <label className="text-xs font-semibold text-ink">
                   Phone number or email
                 </label>
                 <Input
@@ -453,7 +453,7 @@ export function StaffShiftsView({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-ink ">
+                <label className="text-xs font-semibold text-ink">
                   Role
                 </label>
                 <div className="mt-1.5">
@@ -474,7 +474,7 @@ export function StaffShiftsView({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-ink ">
+                <label className="text-xs font-semibold text-ink">
                   Assigned Branch
                 </label>
                 <div className="mt-1.5">
@@ -518,21 +518,21 @@ export function StaffShiftsView({
 
       {/* Edit Staff Modal */}
       {editMember && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-[1.75rem] border border-border bg-card p-6 shadow-2xl dark:bg-card dark:shadow-[0_24px_64px_rgba(0,0,0,0.6)]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-(--lp-ink)/40 p-4 ">
+          <div className="w-full max-w-md rounded-[1.25rem] border-0 bg-card p-6 dark:">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-display text-base font-bold text-foreground">
+                <h3 className="font-display text-base font-semibold text-foreground">
                   Edit Staff Profile
                 </h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
+                <p className="text-xs text-(--lp-muted) mt-0.5">
                   Update role and branch assignment for {editMember.display_name}.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setEditMember(null)}
-                className="text-muted-foreground hover:text-foreground"
+                className="text-(--lp-muted) hover:text-foreground"
               >
                 <X className="size-5" />
               </button>
@@ -540,7 +540,7 @@ export function StaffShiftsView({
 
             <form onSubmit={handleSaveEdit} className="mt-4 flex flex-col gap-4">
               <div>
-                <label className="text-xs font-bold text-foreground ">
+                <label className="text-xs font-semibold text-foreground">
                   Position / Title
                 </label>
                 <Input
@@ -549,12 +549,12 @@ export function StaffShiftsView({
                   placeholder="e.g. Senior Cashier"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className="mt-1.5 border border-border"
+                  className="mt-1.5 border-0"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-foreground ">
+                <label className="text-xs font-semibold text-foreground">
                   Assigned Role
                 </label>
                 <div className="mt-1.5">
@@ -562,7 +562,7 @@ export function StaffShiftsView({
                     value={editRole}
                     onValueChange={(val) => val && setEditRole(val)}
                   >
-                    <SelectTrigger size="sm" className="border border-border">
+                    <SelectTrigger size="sm" className="border-0">
                       <SelectValue placeholder="Role" />
                     </SelectTrigger>
                     <SelectContent>
@@ -576,7 +576,7 @@ export function StaffShiftsView({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-foreground ">
+                <label className="text-xs font-semibold text-foreground">
                   Assigned Branch
                 </label>
                 <div className="mt-1.5">
@@ -584,7 +584,7 @@ export function StaffShiftsView({
                     value={editBranchId || "all"}
                     onValueChange={(val) => setEditBranchId(val === "all" ? "" : (val ?? ""))}
                   >
-                    <SelectTrigger size="sm" className="border border-border">
+                    <SelectTrigger size="sm" className="border-0">
                       <SelectValue placeholder="Branch" />
                     </SelectTrigger>
                     <SelectContent>
@@ -623,18 +623,18 @@ export function StaffShiftsView({
 
       {/* Cashier PIN Modal */}
       {pinMember && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-[1.75rem] border border-border bg-card p-6 shadow-2xl dark:bg-card dark:shadow-[0_24px_64px_rgba(0,0,0,0.6)]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-(--lp-ink)/40 p-4 ">
+          <div className="w-full max-w-sm rounded-[1.25rem] border-0 bg-card p-6 dark:">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="flex size-9 items-center justify-center rounded-xl bg-(--lp-mint) text-(--lp-ink) border border-(--lp-ink)">
+                <div className="flex size-9 items-center justify-center rounded-[1rem] bg-(--lp-mint) text-(--lp-ink) border border-(--lp-ink)">
                   <KeyRound className="size-4" />
                 </div>
                 <div>
-                  <h3 className="font-display text-base font-bold text-foreground">
+                  <h3 className="font-display text-base font-semibold text-foreground">
                     Cashier Quick PIN
                   </h3>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-(--lp-muted)">
                     For {pinMember.display_name}
                   </p>
                 </div>
@@ -642,19 +642,19 @@ export function StaffShiftsView({
               <button
                 type="button"
                 onClick={() => setPinMember(null)}
-                className="text-muted-foreground hover:text-foreground"
+                className="text-(--lp-muted) hover:text-foreground"
               >
                 <X className="size-5" />
               </button>
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-3 text-xs leading-relaxed text-(--lp-muted)">
               Enter a 4 to 6-digit numeric PIN for quick cashier login and shift switching at the POS till.
             </p>
 
             <form onSubmit={handleSavePin} className="mt-4 flex flex-col gap-4">
               <div>
-                <label className="text-xs font-bold text-foreground ">
+                <label className="text-xs font-semibold text-foreground">
                   New Cashier PIN (4–6 Digits)
                 </label>
                 <Input
@@ -664,7 +664,7 @@ export function StaffShiftsView({
                   placeholder="••••"
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value.replace(/[^0-9]/g, ""))}
-                  className="mt-1.5 font-mono text-center text-lg border border-border"
+                  className="mt-1.5 font-mono text-center text-lg border-0"
                   autoFocus
                   required
                 />
@@ -738,20 +738,20 @@ function StaffActivityModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-in fade-in">
-      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl dark:shadow-[0_24px_64px_rgba(0,0,0,0.6)]">
+      <div className="w-full max-w-lg rounded-[1rem] border-0 bg-card p-6 text-card-foreground dark:">
         <div className="flex items-center justify-between border-b border-border/50 pb-3">
           <div>
-            <h3 className="font-display text-base font-bold text-foreground">
+            <h3 className="font-display text-base font-semibold text-foreground">
               {member.display_name} — Activity Log
             </h3>
-            <p className="text-xs text-muted-foreground capitalize">
+            <p className="text-xs text-(--lp-muted) capitalize">
               {member.role} • {branchName}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-muted-foreground hover:text-foreground"
+            className="text-(--lp-muted) hover:text-foreground"
           >
             <X className="size-5" />
           </button>
@@ -759,50 +759,50 @@ function StaffActivityModal({
 
         {summary && (
           <div className="mt-4 grid grid-cols-3 gap-2">
-            <div className="rounded-xl border border-border/80 bg-background/50 p-2.5 text-center ">
-              <div className="text-[10px] font-bold text-muted-foreground">Sales</div>
-              <div className="text-sm font-bold text-foreground mt-0.5">
+            <div className="rounded-[1rem] border-0/80 bg-background/50 p-2.5 text-center">
+              <div className="text-[10px] font-semibold text-(--lp-muted)">Sales</div>
+              <div className="text-sm font-semibold text-foreground mt-0.5">
                 {formatPrice(summary.sales_total_minor)}
               </div>
-              <div className="text-[10px] text-muted-foreground">{summary.sales_count} orders</div>
+              <div className="text-[10px] text-(--lp-muted)">{summary.sales_count} orders</div>
             </div>
-            <div className="rounded-xl border border-border/80 bg-background/50 p-2.5 text-center ">
-              <div className="text-[10px] font-bold text-muted-foreground">Shifts</div>
-              <div className="text-sm font-bold text-foreground mt-0.5">{summary.shifts_count}</div>
-              <div className="text-[10px] text-muted-foreground">Completed</div>
+            <div className="rounded-[1rem] border-0/80 bg-background/50 p-2.5 text-center">
+              <div className="text-[10px] font-semibold text-(--lp-muted)">Shifts</div>
+              <div className="text-sm font-semibold text-foreground mt-0.5">{summary.shifts_count}</div>
+              <div className="text-[10px] text-(--lp-muted)">Completed</div>
             </div>
-            <div className="rounded-xl border border-border/80 bg-background/50 p-2.5 text-center ">
-              <div className="text-[10px] font-bold text-muted-foreground">Voids/Refunds</div>
-              <div className="text-sm font-bold text-foreground mt-0.5">{summary.voids_count + summary.refunds_count}</div>
-              <div className="text-[10px] text-muted-foreground">{summary.voids_count} void / {summary.refunds_count} ref</div>
+            <div className="rounded-[1rem] border-0/80 bg-background/50 p-2.5 text-center">
+              <div className="text-[10px] font-semibold text-(--lp-muted)">Voids/Refunds</div>
+              <div className="text-sm font-semibold text-foreground mt-0.5">{summary.voids_count + summary.refunds_count}</div>
+              <div className="text-[10px] text-(--lp-muted)">{summary.voids_count} void / {summary.refunds_count} ref</div>
             </div>
           </div>
         )}
 
         <div className="mt-4 max-h-80 overflow-y-auto space-y-2.5">
           {isLoading ? (
-            <div className="py-8 text-center text-xs text-muted-foreground">
+            <div className="py-8 text-center text-xs text-(--lp-muted)">
               Loading recent staff activity...
             </div>
           ) : activityItems.length === 0 ? (
-            <div className="py-8 text-center text-xs text-muted-foreground">
+            <div className="py-8 text-center text-xs text-(--lp-muted)">
               No recent activity records found for this team member.
             </div>
           ) : (
             activityItems.map((act) => (
               <div
                 key={act.id}
-                className="flex items-start justify-between rounded-lg border border-border/60 bg-sand/10 p-3 text-xs"
+                className="flex items-start justify-between rounded-lg border-0/60 bg-(--lp-surface) p-3 text-xs"
               >
                 <div>
-                  <div className="font-bold text-foreground capitalize">
+                  <div className="font-semibold text-foreground capitalize">
                     {act.action.replace(/_/g, " ")}
                   </div>
                   {act.details && (
-                    <div className="mt-0.5 text-muted-foreground">{act.details}</div>
+                    <div className="mt-0.5 text-(--lp-muted)">{act.details}</div>
                   )}
                 </div>
-                <div className="shrink-0 text-[11px] text-muted-foreground">
+                <div className="shrink-0 text-[11px] text-(--lp-muted)">
                   {new Date(act.occurred_at).toLocaleString([], {
                     month: "short",
                     day: "numeric",

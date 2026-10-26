@@ -26,16 +26,16 @@ export function DisplayPreferences({
   return (
     <div className={cn("space-y-3", className)}>
       {/* High Contrast Toggle */}
-      <div className="flex items-center justify-between p-4 rounded-2xl border border-stone/15 bg-stone/5 dark:bg-muted/20 dark:border-border">
+      <div className="flex items-center justify-between p-4 rounded-[1rem] border-0 bg-stone/5">
         <div className="flex items-start gap-3">
-          <div className="size-9 rounded-xl bg-stone/10 flex items-center justify-center shrink-0 dark:bg-muted mt-0.5">
-            <Zap className="size-4.5 text-charcoal dark:text-foreground" />
+          <div className="size-9 rounded-[1rem] bg-(--lp-raise) flex items-center justify-center shrink-0 mt-0.5">
+            <Zap className="size-4.5 text-(--lp-ink)" />
           </div>
           <div>
-            <p className="text-sm font-bold text-charcoal dark:text-foreground">
+            <p className="text-sm font-semibold text-(--lp-ink)">
               High contrast register
             </p>
-            <p className="text-xs text-stone dark:text-muted-foreground mt-0.5 max-w-md">
+            <p className="text-xs text-(--lp-muted) mt-0.5 max-w-md">
               Thickens card outlines and boosts text contrast for outdoor stalls and dimly lit cashier booths.
             </p>
           </div>
@@ -47,7 +47,7 @@ export function DisplayPreferences({
           onClick={() => onToggleHighContrast(!highContrast)}
           className={cn(
             "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-            highContrast ? "bg-accent" : "bg-stone/30 dark:bg-muted",
+            highContrast ? "bg-accent" : "bg-stone/30 ",
           )}
         >
           <span
@@ -61,16 +61,16 @@ export function DisplayPreferences({
 
       {/* Compact Icon Rail Toggle */}
       {onToggleSidebarCollapsed && (
-        <div className="flex items-center justify-between p-4 rounded-2xl border border-stone/15 bg-stone/5 dark:bg-muted/20 dark:border-border">
+        <div className="flex items-center justify-between p-4 rounded-[1rem] border-0 bg-stone/5">
           <div className="flex items-start gap-3">
-            <div className="size-9 rounded-xl bg-stone/10 flex items-center justify-center shrink-0 dark:bg-muted mt-0.5">
-              <PanelLeftClose className="size-4.5 text-charcoal dark:text-foreground" />
+            <div className="size-9 rounded-[1rem] bg-(--lp-raise) flex items-center justify-center shrink-0 mt-0.5">
+              <PanelLeftClose className="size-4.5 text-(--lp-ink)" />
             </div>
             <div>
-              <p className="text-sm font-bold text-charcoal dark:text-foreground">
+              <p className="text-sm font-semibold text-(--lp-ink)">
                 Compact icon rail (68px)
               </p>
-              <p className="text-xs text-stone dark:text-muted-foreground mt-0.5 max-w-md">
+              <p className="text-xs text-(--lp-muted) mt-0.5 max-w-md">
                 Collapses the sidebar to an ultra-slim 68px icon rail to maximize screen space for sales and inventory.
               </p>
             </div>
@@ -82,7 +82,7 @@ export function DisplayPreferences({
             onClick={() => onToggleSidebarCollapsed(!sidebarCollapsed)}
             className={cn(
               "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-              sidebarCollapsed ? "bg-accent" : "bg-stone/30 dark:bg-muted",
+              sidebarCollapsed ? "bg-accent" : "bg-stone/30 ",
             )}
           >
             <span
@@ -96,16 +96,16 @@ export function DisplayPreferences({
       )}
 
       {/* Hardware Acceleration Toggle with Gauge icon */}
-      <div className="flex items-center justify-between p-4 rounded-2xl border border-stone/15 bg-stone/5 dark:bg-muted/20 dark:border-border">
+      <div className="flex items-center justify-between p-4 rounded-[1rem] border-0 bg-stone/5">
         <div className="flex items-start gap-3">
-          <div className="size-9 rounded-xl bg-stone/10 flex items-center justify-center shrink-0 dark:bg-muted mt-0.5">
-            <Gauge className="size-4.5 text-charcoal dark:text-foreground" />
+          <div className="size-9 rounded-[1rem] bg-(--lp-raise) flex items-center justify-center shrink-0 mt-0.5">
+            <Gauge className="size-4.5 text-(--lp-ink)" />
           </div>
           <div>
-            <p className="text-sm font-bold text-charcoal dark:text-foreground">
+            <p className="text-sm font-semibold text-(--lp-ink)">
               Fluid POS transitions (60fps)
             </p>
-            <p className="text-xs text-stone dark:text-muted-foreground mt-0.5 max-w-md">
+            <p className="text-xs text-(--lp-muted) mt-0.5 max-w-md">
               Uses hardware-accelerated transforms for instant barcode beeps and cart item fly-in animations.
             </p>
           </div>
@@ -117,7 +117,7 @@ export function DisplayPreferences({
           onClick={() => setHardwareAcceleration(!hardwareAcceleration)}
           className={cn(
             "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-            hardwareAcceleration ? "bg-accent" : "bg-stone/30 dark:bg-muted",
+            hardwareAcceleration ? "bg-accent" : "bg-stone/30 ",
           )}
         >
           <span
@@ -130,16 +130,16 @@ export function DisplayPreferences({
       </div>
 
       {/* Scanner audio chime */}
-      <div className="flex items-center justify-between p-4 rounded-2xl border border-stone/15 bg-stone/5 dark:bg-muted/20 dark:border-border">
+      <div className="flex items-center justify-between p-4 rounded-[1rem] border-0 bg-stone/5">
         <div className="flex items-start gap-3">
-          <div className="size-9 rounded-xl bg-stone/10 flex items-center justify-center shrink-0 dark:bg-muted mt-0.5">
-            <Volume2 className="size-4.5 text-charcoal dark:text-foreground" />
+          <div className="size-9 rounded-[1rem] bg-(--lp-raise) flex items-center justify-center shrink-0 mt-0.5">
+            <Volume2 className="size-4.5 text-(--lp-ink)" />
           </div>
           <div>
-            <p className="text-sm font-bold text-charcoal dark:text-foreground">
+            <p className="text-sm font-semibold text-(--lp-ink)">
               Audio feedback on scan
             </p>
-            <p className="text-xs text-stone dark:text-muted-foreground mt-0.5 max-w-md">
+            <p className="text-xs text-(--lp-muted) mt-0.5 max-w-md">
               Plays an immediate subtle chime when a physical barcode or camera scanner registers a barcode match.
             </p>
           </div>
@@ -151,7 +151,7 @@ export function DisplayPreferences({
           onClick={() => setScannerSound(!scannerSound)}
           className={cn(
             "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-            scannerSound ? "bg-accent" : "bg-stone/30 dark:bg-muted",
+            scannerSound ? "bg-accent" : "bg-stone/30 ",
           )}
         >
           <span

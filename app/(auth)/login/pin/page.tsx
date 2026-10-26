@@ -53,6 +53,17 @@ const KEY_BASE =
 const TEXT_BUTTON =
   "rounded-sm font-semibold text-(--lp-ink) underline decoration-2 underline-offset-4 outline-none hover:text-(--lp-letter-ember) focus-visible:ring-2 focus-visible:ring-(--lp-ink)";
 
+function useClock(): string {
+  const [now, setNow] = useState("");
+  useEffect(() => {
+    const tick = () => setNow(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
+    tick();
+    const timer = window.setInterval(tick, 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return now;
+}
+
 function isTypingTarget(target: EventTarget | null) {
   return (
     target instanceof HTMLElement &&
@@ -84,10 +95,10 @@ function StaffStep({
   const reduceMotion = useReducedMotion();
   return (
     <>
-      <AuthHeading align="center" title="Who's signing in?" description={description} descriptionClassName="max-w-md" />
+      <AuthHeading align="center" title="Who's signing in?" />
       <div aria-live="polite" aria-busy={loading}>
         {loading ? (
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Loading staff">
+          <ul className="flex flex-col gap-2" aria-label="Loading staff">
             {[0, 1, 2, 3].map((index) => (
               <li key={index} className="h-20 animate-pulse rounded-[1.25rem] bg-(--lp-surface) motion-reduce:animate-none" />
             ))}
@@ -106,7 +117,7 @@ function StaffStep({
             No one at this branch has a PIN yet. Ask your manager to set one in Staff.
           </AuthCard>
         ) : (
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <ul className="flex max-h-[22rem] flex-col gap-2 overflow-y-auto">
             {staff.map((member, index) => (
               <motion.li
                 key={member.user_id}
@@ -117,19 +128,19 @@ function StaffStep({
                 <button
                   type="button"
                   onClick={() => onSelect(member)}
-                  className="flex min-h-20 w-full items-center gap-3 rounded-[1.25rem] bg-(--lp-surface) p-4 text-left outline-none transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-(--lp-ink) motion-reduce:transition-none motion-reduce:active:scale-100"
+                  className="flex min-h-16 w-full items-center gap-3 rounded-full bg-(--lp-surface) py-2 pr-5 pl-2.5 text-left outline-none transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-(--lp-ink) motion-reduce:transition-none motion-reduce:active:scale-100"
                 >
                   <span
                     aria-hidden="true"
-                    className="flex size-12 shrink-0 items-center justify-center rounded-full bg-(--lp-mint) text-[18px] font-semibold text-(--lp-mint-ink)"
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full bg-(--lp-mint) text-[17px] font-semibold text-(--lp-mint-ink)"
                   >
                     {initialsFromName(member.display_name)}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-[18px] font-semibold tracking-tight text-(--lp-ink)">
+                    <span className="truncate text-[17px] font-semibold tracking-tight text-(--lp-ink)">
                       {member.display_name}
                     </span>
-                    <span className="truncate text-[16px] text-(--lp-muted)">{member.role_label}</span>
+                    <span className="truncate text-[15px] text-(--lp-muted)">{member.role_label}</span>
                   </span>
                 </button>
               </motion.li>
@@ -576,12 +587,11 @@ export default function CashierPinPage() {
     );
   }
 
-  const title = !target
-    ? "This till isn't paired."
-    : selectedStaff
-      ? `Hi, ${selectedStaff.display_name.split(" ")[0]}.`
-      : `${target.terminalName} is locked.`;
-  const intro = target ? `${target.businessName} · ${target.branchName}` : "PIN sign-in only works on a paired till.";
+  const clock = useClock();
+  const title = !target ? "This till isn't paired." : selectedStaff ? `Hi, ${selectedStaff.display_name.split(" ")[0]}.` : clock;
+  const intro = target
+    ? `${target.terminalName} is locked · ${target.branchName}, ${target.businessName}`
+    : "PIN sign-in only works on a paired till.";
 
   return (
     <AuthChapter tone="green" title={title} intro={intro}>

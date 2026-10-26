@@ -212,7 +212,7 @@ export default function RolesPage() {
     <div className="flex flex-col gap-6 w-full">
       {/* Toast Alert */}
       {toastMsg && (
-        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-2xl bg-charcoal px-4 py-3 text-sm font-semibold text-white shadow-xl animate-in fade-in slide-in-from-top-2">
+        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-[1rem] bg-(--lp-ink) px-4 py-3 text-sm font-semibold text-white animate-in fade-in slide-in-from-top-2">
           <CheckCircle2 className="size-4 text-mint" aria-hidden="true" />
           <span>{toastMsg}</span>
         </div>
@@ -223,7 +223,7 @@ export default function RolesPage() {
         <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           Store Roles
         </h1>
-        <p className="max-w-xl text-sm leading-relaxed text-stone dark:text-muted-foreground sm:text-[0.9375rem]">
+        <p className="max-w-xl text-sm leading-relaxed text-(--lp-muted) sm:text-[0.9375rem]">
           Manage employee position titles, user assignments, store scope (business-wide or branch-level), and role templates.
         </p>
       </div>
@@ -310,15 +310,15 @@ export default function RolesPage() {
         {filteredRoles.map((role) => (
           <div
             key={role.id}
-            className="rounded-[12px] border border-border bg-card dark:bg-card p-5 shadow-xs transition-all duration-150 hover:border-foreground/30      active:shadow-none dark:border-border dark:hover:border-foreground  flex flex-col justify-between cursor-pointer"
+            className="rounded-[1rem] border-0 bg-card p-5 transition-all duration-150 hover:border-foreground/30 active:shadow-none dark:hover:border-foreground flex flex-col justify-between cursor-pointer"
           >
             <div>
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="font-heading text-lg font-bold text-charcoal dark:text-foreground">
+                  <h3 className="font-heading text-lg font-semibold text-(--lp-ink)">
                     {role.name}
                   </h3>
-                  <span className="text-[11px] text-stone dark:text-muted-foreground capitalize">
+                  <span className="text-[11px] text-(--lp-muted) capitalize">
                     {role.scope} Scope
                   </span>
                 </div>
@@ -334,19 +334,19 @@ export default function RolesPage() {
                 )}
               </div>
 
-              <p className="text-xs text-stone dark:text-muted-foreground mt-2 line-clamp-2 leading-relaxed">
+              <p className="text-xs text-(--lp-muted) mt-2 line-clamp-2 leading-relaxed">
                 {role.description}
               </p>
 
-              <div className="mt-4 pt-3 border-t border-stone/10 dark:border-border">
-                <span className="text-[10px] font-bold text-stone dark:text-muted-foreground block mb-1.5">
+              <div className="mt-4 pt-3 border-t border-stone/10">
+                <span className="text-[10px] font-semibold text-(--lp-muted) block mb-1.5">
                   Key Capabilities
                 </span>
                 <div className="flex flex-wrap gap-1">
                   {role.capabilitiesPreview.map((cap) => (
                     <span
                       key={cap}
-                      className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-sand/60 dark:bg-muted/40 text-charcoal dark:text-foreground"
+                      className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-(--lp-surface) text-(--lp-ink)"
                     >
                       {cap}
                     </span>
@@ -355,8 +355,8 @@ export default function RolesPage() {
               </div>
             </div>
 
-            <div className="mt-5 pt-3.5 border-t border-stone/10 dark:border-border flex items-center justify-between">
-              <span className="text-xs text-stone dark:text-muted-foreground flex items-center gap-1 font-medium">
+            <div className="mt-5 pt-3.5 border-t border-stone/10 flex items-center justify-between">
+              <span className="text-xs text-(--lp-muted) flex items-center gap-1 font-medium">
                 <Users className="size-3.5" />
                 <span>{role.userCount} assigned</span>
               </span>
@@ -366,7 +366,7 @@ export default function RolesPage() {
                   href={`${ROUTES.PERMISSIONS}?role=${role.id}`}
                   variant="outline"
                   size="sm"
-                  className="text-xs font-bold"
+                  className="text-xs font-semibold"
                 >
                   Permissions &rarr;
                 </ButtonLink>
@@ -393,17 +393,17 @@ export default function RolesPage() {
       <Dialog open={newRoleModalOpen} onOpenChange={setNewRoleModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-heading text-lg font-bold text-charcoal dark:text-foreground">
+            <DialogTitle className="font-heading text-lg font-semibold text-(--lp-ink)">
               Create Custom Role
             </DialogTitle>
-            <DialogDescription className="text-xs text-stone dark:text-muted-foreground mt-0.5">
+            <DialogDescription className="text-xs text-(--lp-muted) mt-0.5">
               Define a tailored position with granular permissions.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCreateRole} className="mt-2 flex flex-col gap-4">
             <div>
-              <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
                 Role Title
               </label>
               <Input
@@ -417,7 +417,7 @@ export default function RolesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
                 Role Scope
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -425,14 +425,14 @@ export default function RolesPage() {
                   type="button"
                   onClick={() => setNewRoleScope("branch")}
                   className={cn(
-                    "p-3 rounded-[12px] border text-xs font-bold text-left transition-all cursor-pointer outline-none",
+                    "p-3 rounded-[1rem] border text-xs font-semibold text-left transition-all cursor-pointer outline-none",
                     newRoleScope === "branch"
-                      ? "border-border bg-card text-ink  dark:bg-card dark:text-foreground dark:border-foreground "
-                      : "border-border bg-stone/5 text-stone hover:border-stone-400 dark:border-border dark:bg-muted/20 dark:text-muted-foreground",
+                      ? "border-border bg-card text-ink    dark:border-foreground "
+                      : "border-border bg-stone/5 text-(--lp-muted) hover:border-stone-400   dark:text-(--lp-muted)",
                   )}
                 >
                   Branch Scope
-                  <span className="block text-[10px] font-normal text-stone dark:text-muted-foreground mt-0.5">
+                  <span className="block text-[10px] font-normal text-(--lp-muted) mt-0.5">
                     Limited to designated branch
                   </span>
                 </button>
@@ -440,14 +440,14 @@ export default function RolesPage() {
                   type="button"
                   onClick={() => setNewRoleScope("business")}
                   className={cn(
-                    "p-3 rounded-[12px] border text-xs font-bold text-left transition-all cursor-pointer outline-none",
+                    "p-3 rounded-[1rem] border text-xs font-semibold text-left transition-all cursor-pointer outline-none",
                     newRoleScope === "business"
-                      ? "border-border bg-card text-ink  dark:bg-card dark:text-foreground dark:border-foreground "
-                      : "border-border bg-stone/5 text-stone hover:border-stone-400 dark:border-border dark:bg-muted/20 dark:text-muted-foreground",
+                      ? "border-border bg-card text-ink    dark:border-foreground "
+                      : "border-border bg-stone/5 text-(--lp-muted) hover:border-stone-400   dark:text-(--lp-muted)",
                   )}
                 >
                   Business Scope
-                  <span className="block text-[10px] font-normal text-stone dark:text-muted-foreground mt-0.5">
+                  <span className="block text-[10px] font-normal text-(--lp-muted) mt-0.5">
                     Store-wide across all outlets
                   </span>
                 </button>
@@ -455,7 +455,7 @@ export default function RolesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
                 Base Template
               </label>
               <Select
@@ -474,7 +474,7 @@ export default function RolesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
                 Description
               </label>
               <textarea
@@ -482,7 +482,7 @@ export default function RolesPage() {
                 value={newRoleDescription}
                 onChange={(e) => setNewRoleDescription(e.target.value)}
                 placeholder="Outline responsibilities and till access expectations…"
-                className="w-full px-3.5 py-2 text-xs rounded-[12px] border border-border bg-card dark:bg-card text-ink dark:text-foreground outline-none transition-all placeholder:text-muted/60 hover:border-stone-400 focus-visible:border-border  dark:focus-visible:border-foreground "
+                className="w-full px-3.5 py-2 text-xs rounded-[1rem] border-0 bg-card text-ink outline-none transition-all placeholder:text-muted/60 hover:border-stone-400 focus-visible:border-border dark:focus-visible:border-foreground"
               />
             </div>
 

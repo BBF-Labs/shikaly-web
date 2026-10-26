@@ -66,7 +66,7 @@ export default function ProfilePage() {
   if (profileQuery.isLoading) {
     return (
       <div className="flex flex-col gap-6 w-full max-w-6xl mx-auto animate-pulse">
-        <div className="card p-8 bg-card dark:bg-card border-stone/20 h-44 rounded-2xl flex items-center gap-6">
+        <div className="card p-8 bg-card border-stone/20 h-44 rounded-[1rem] flex items-center gap-6">
           <Skeleton className="size-20 rounded-full" />
           <div className="space-y-3 flex-1">
             <Skeleton className="h-7 w-48" />
@@ -74,10 +74,10 @@ export default function ProfilePage() {
             <Skeleton className="h-4 w-36" />
           </div>
         </div>
-        <Skeleton className="h-12 w-96 rounded-2xl" />
+        <Skeleton className="h-12 w-96 rounded-[1rem]" />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <Skeleton className="h-96 rounded-2xl lg:col-span-2" />
-          <Skeleton className="h-72 rounded-2xl" />
+          <Skeleton className="h-96 rounded-[1rem] lg:col-span-2" />
+          <Skeleton className="h-72 rounded-[1rem]" />
         </div>
       </div>
     );

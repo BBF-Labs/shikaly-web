@@ -97,7 +97,7 @@ export function DashboardHomeSkeleton() {
       {/* 1. Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <Skeleton className="h-9 w-64 rounded-xl" />
+          <Skeleton className="h-9 w-64 rounded-[1rem]" />
           <Skeleton className="mt-2 h-4 w-48 rounded-lg" />
         </div>
         <Skeleton className="h-9 w-44 rounded-full" />
@@ -117,7 +117,7 @@ export function DashboardHomeSkeleton() {
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 "
+            className="flex flex-col justify-between rounded-[1rem] border-0 bg-card p-5"
           >
             <div className="flex items-center justify-between">
               <Skeleton className="h-3.5 w-24 rounded" />
@@ -133,14 +133,14 @@ export function DashboardHomeSkeleton() {
 
       {/* 4. Charts */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 rounded-2xl border border-border bg-card p-5  flex flex-col justify-between h-72">
+        <div className="lg:col-span-2 rounded-[1rem] border-0 bg-card p-5 flex flex-col justify-between h-72">
           <div>
             <Skeleton className="h-4 w-36 rounded" />
             <Skeleton className="mt-1 h-3 w-48 rounded" />
           </div>
-          <Skeleton className="h-44 w-full rounded-xl" />
+          <Skeleton className="h-44 w-full rounded-[1rem]" />
         </div>
-        <div className="rounded-2xl border border-border bg-card p-5  flex flex-col justify-between h-72">
+        <div className="rounded-[1rem] border-0 bg-card p-5 flex flex-col justify-between h-72">
           <div>
             <Skeleton className="h-4 w-32 rounded" />
             <Skeleton className="mt-1 h-3 w-40 rounded" />
@@ -154,18 +154,18 @@ export function DashboardHomeSkeleton() {
 
       {/* 5. Bottom row */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 rounded-2xl border border-border bg-card p-5  h-56">
+        <div className="lg:col-span-2 rounded-[1rem] border-0 bg-card p-5 h-56">
           <Skeleton className="h-4 w-32 rounded" />
           <div className="mt-4 space-y-3">
-            <Skeleton className="h-10 w-full rounded-xl" />
-            <Skeleton className="h-10 w-full rounded-xl" />
+            <Skeleton className="h-10 w-full rounded-[1rem]" />
+            <Skeleton className="h-10 w-full rounded-[1rem]" />
           </div>
         </div>
-        <div className="rounded-2xl border border-border bg-card p-5  h-56">
+        <div className="rounded-[1rem] border-0 bg-card p-5 h-56">
           <Skeleton className="h-4 w-28 rounded" />
           <div className="mt-4 space-y-3">
-            <Skeleton className="h-10 w-full rounded-xl" />
-            <Skeleton className="h-10 w-full rounded-xl" />
+            <Skeleton className="h-10 w-full rounded-[1rem]" />
+            <Skeleton className="h-10 w-full rounded-[1rem]" />
           </div>
         </div>
       </div>
@@ -343,7 +343,7 @@ export function DashboardHome({
       {/* 1. Page Header & Segmented Range Filter */}
       <motion.div variants={item} className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="page-title text-3xl font-extrabold tracking-tight text-ink sm:text-4xl lg:text-[2.5rem] leading-[1.05] mb-0">
+          <h1 className="page-title text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-[2.5rem] leading-[1.05] mb-0">
             {greeting}, {firstName}
           </h1>
           <p className="page-sub text-sm font-medium text-muted mt-1.5">

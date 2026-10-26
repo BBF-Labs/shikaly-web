@@ -507,7 +507,7 @@ export function LedgerView({
                 className="h-10 px-4 text-sm"
                 onClick={() => setIsClosePeriodOpen(true)}
               >
-                <Lock className="size-4 text-stone dark:text-muted-foreground" aria-hidden="true" />
+                <Lock className="size-4 text-(--lp-muted)" aria-hidden="true" />
                 <span>Close Period</span>
               </Button>
             </>
@@ -574,7 +574,7 @@ export function LedgerView({
 
         {activeTab === "trial-balance" && (
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-stone dark:text-muted-foreground">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-(--lp-muted)">
               <label htmlFor={asOfDateInputId} className="sr-only">
                 As of date
               </label>
@@ -609,7 +609,7 @@ export function LedgerView({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative min-w-60 flex-1">
               <Search
-                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-stone dark:text-muted-foreground"
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-(--lp-muted)"
                 aria-hidden="true"
               />
               <Input
@@ -643,27 +643,27 @@ export function LedgerView({
           <Card className="overflow-hidden p-0">
             <Table>
               <TableHeader>
-                <TableRow className="border-b border-border bg-stone/5 text-xs font-bold text-stone dark:bg-muted/30 dark:text-muted-foreground">
-                  <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Code</TableHead>
-                  <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Account Name</TableHead>
-                  <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Category</TableHead>
-                  <TableHead className="py-3 px-4 text-right font-bold text-stone dark:text-muted-foreground">Debits ({currency})</TableHead>
-                  <TableHead className="py-3 px-4 text-right font-bold text-stone dark:text-muted-foreground">Credits ({currency})</TableHead>
-                  <TableHead className="py-3 px-4 text-right font-bold text-stone dark:text-muted-foreground">Net Balance ({currency})</TableHead>
-                  <TableHead className="py-3 px-4 text-center font-bold text-stone dark:text-muted-foreground">Action</TableHead>
+                <TableRow className="border-b border-border bg-stone/5 text-xs font-semibold text-(--lp-muted) dark:text-(--lp-muted)">
+                  <TableHead className="py-3 px-4 font-semibold text-(--lp-muted)">Code</TableHead>
+                  <TableHead className="py-3 px-4 font-semibold text-(--lp-muted)">Account Name</TableHead>
+                  <TableHead className="py-3 px-4 font-semibold text-(--lp-muted)">Category</TableHead>
+                  <TableHead className="py-3 px-4 text-right font-semibold text-(--lp-muted)">Debits ({currency})</TableHead>
+                  <TableHead className="py-3 px-4 text-right font-semibold text-(--lp-muted)">Credits ({currency})</TableHead>
+                  <TableHead className="py-3 px-4 text-right font-semibold text-(--lp-muted)">Net Balance ({currency})</TableHead>
+                  <TableHead className="py-3 px-4 text-center font-semibold text-(--lp-muted)">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {isLoading ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="py-12 text-center text-stone dark:text-muted-foreground">
+                    <TableCell colSpan={7} className="py-12 text-center text-(--lp-muted)">
                       <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-(--lp-ink)" />
                       <span>Loading chart of accounts...</span>
                     </TableCell>
                   </TableRow>
                 ) : filteredAccounts.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="py-12 text-center text-stone dark:text-muted-foreground">
+                    <TableCell colSpan={7} className="py-12 text-center text-(--lp-muted)">
                       <p className="font-semibold">No accounts found.</p>
                       <p className="text-xs mt-1">Try adjusting your category filter or search terms.</p>
                     </TableCell>
@@ -677,26 +677,26 @@ export function LedgerView({
 
                     return (
                       <TableRow key={account.id}>
-                        <TableCell className="py-3.5 px-4 font-mono font-bold text-charcoal dark:text-foreground">
-                          <span className="rounded border border-border bg-stone/10 px-2 py-0.5 dark:bg-muted font-bold">
+                        <TableCell className="py-3.5 px-4 font-mono font-semibold text-(--lp-ink)">
+                          <span className="rounded border-0 bg-(--lp-raise) px-2 py-0.5 font-semibold">
                             {account.code}
                           </span>
                         </TableCell>
-                        <TableCell className="py-3.5 px-4 font-semibold text-charcoal dark:text-foreground">
+                        <TableCell className="py-3.5 px-4 font-semibold text-(--lp-ink)">
                           {account.name}
                         </TableCell>
                         <TableCell className="py-3.5 px-4">
-                          <Badge variant={badgeInfo.variant} className="text-xs font-bold">
+                          <Badge variant={badgeInfo.variant} className="text-xs font-semibold">
                             {badgeInfo.label}
                           </Badge>
                         </TableCell>
-                        <TableCell className="py-3.5 px-4 text-right font-mono text-stone dark:text-muted-foreground">
+                        <TableCell className="py-3.5 px-4 text-right font-mono text-(--lp-muted)">
                           {formatMoney(account.total_debit_minor, account.currency)}
                         </TableCell>
-                        <TableCell className="py-3.5 px-4 text-right font-mono text-stone dark:text-muted-foreground">
+                        <TableCell className="py-3.5 px-4 text-right font-mono text-(--lp-muted)">
                           {formatMoney(account.total_credit_minor, account.currency)}
                         </TableCell>
-                        <TableCell className="py-3.5 px-4 text-right font-mono font-bold text-charcoal dark:text-foreground">
+                        <TableCell className="py-3.5 px-4 text-right font-mono font-semibold text-(--lp-ink)">
                           {formatMoney(account.balance_minor, account.currency)}
                         </TableCell>
                         <TableCell className="py-3.5 px-4 text-center">
@@ -726,7 +726,7 @@ export function LedgerView({
         <div className="space-y-4">
           {/* Parity Status Banner */}
           <div
-            className={`flex items-center gap-3 rounded-[12px] border p-4 shadow-xs ${
+            className={`flex items-center gap-3 rounded-[1rem] border p-4  ${
               isTrialBalanced
                 ? "border-(--lp-ink) bg-(--lp-mint) text-(--lp-ink)"
                 : "border-destructive/40 bg-destructive/5 text-destructive"
@@ -738,12 +738,12 @@ export function LedgerView({
               <AlertCircle className="size-6 shrink-0" aria-hidden="true" />
             )}
             <div className="flex-1">
-              <h2 className="text-sm font-bold">
+              <h2 className="text-sm font-semibold">
                 {isTrialBalanced
                   ? "Trial balance is strictly balanced."
                   : "Trial balance has a debit/credit discrepancy."}
               </h2>
-              <p className="text-xs text-charcoal/80 dark:text-muted-foreground mt-0.5">
+              <p className="text-xs text-(--lp-ink)/80 dark:text-(--lp-muted) mt-0.5">
                 {isTrialBalanced
                   ? `Total debits (${formatMoney(
                       totalDebitsMinor,
@@ -764,25 +764,25 @@ export function LedgerView({
           <Card className="overflow-hidden p-0">
             <Table>
               <TableHeader>
-                <TableRow className="border-b border-border bg-stone/5 text-xs font-bold text-stone dark:bg-muted/30 dark:text-muted-foreground">
-                  <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Account Code</TableHead>
-                  <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Account Name</TableHead>
-                  <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Category</TableHead>
-                  <TableHead className="py-3 px-4 text-right font-bold text-stone dark:text-muted-foreground">Debit Balance ({currency})</TableHead>
-                  <TableHead className="py-3 px-4 text-right font-bold text-stone dark:text-muted-foreground">Credit Balance ({currency})</TableHead>
+                <TableRow className="border-b border-border bg-stone/5 text-xs font-semibold text-(--lp-muted) dark:text-(--lp-muted)">
+                  <TableHead className="py-3 px-4 font-semibold text-(--lp-muted)">Account Code</TableHead>
+                  <TableHead className="py-3 px-4 font-semibold text-(--lp-muted)">Account Name</TableHead>
+                  <TableHead className="py-3 px-4 font-semibold text-(--lp-muted)">Category</TableHead>
+                  <TableHead className="py-3 px-4 text-right font-semibold text-(--lp-muted)">Debit Balance ({currency})</TableHead>
+                  <TableHead className="py-3 px-4 text-right font-semibold text-(--lp-muted)">Credit Balance ({currency})</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {isLoading ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="py-12 text-center text-stone dark:text-muted-foreground">
+                    <TableCell colSpan={5} className="py-12 text-center text-(--lp-muted)">
                       <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-(--lp-ink)" />
                       <span>Computing trial balance...</span>
                     </TableCell>
                   </TableRow>
                 ) : !trialBalance || trialBalance.accounts.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="py-12 text-center text-stone dark:text-muted-foreground">
+                    <TableCell colSpan={5} className="py-12 text-center text-(--lp-muted)">
                       <p className="font-semibold">No ledger entries recorded yet.</p>
                       <p className="text-xs mt-1">Post a journal entry or complete a sale to generate ledger balances.</p>
                     </TableCell>
@@ -790,21 +790,21 @@ export function LedgerView({
                 ) : (
                   trialBalance.accounts.map((row) => (
                     <TableRow key={row.account_id}>
-                      <TableCell className="py-3 px-4 font-mono font-bold text-charcoal dark:text-foreground">
+                      <TableCell className="py-3 px-4 font-mono font-semibold text-(--lp-ink)">
                         {row.code}
                       </TableCell>
-                      <TableCell className="py-3 px-4 font-semibold text-charcoal dark:text-foreground">
+                      <TableCell className="py-3 px-4 font-semibold text-(--lp-ink)">
                         {row.name}
                       </TableCell>
                       <TableCell className="py-3 px-4">
-                        <span className="text-xs font-bold text-stone dark:text-muted-foreground">
+                        <span className="text-xs font-semibold text-(--lp-muted)">
                           {ACCOUNT_TYPE_LABELS[row.type] || row.type}
                         </span>
                       </TableCell>
-                      <TableCell className="py-3 px-4 text-right font-mono font-semibold text-charcoal dark:text-foreground">
+                      <TableCell className="py-3 px-4 text-right font-mono font-semibold text-(--lp-ink)">
                         {row.debit_minor > 0 ? formatMoney(row.debit_minor, currency) : "—"}
                       </TableCell>
-                      <TableCell className="py-3 px-4 text-right font-mono font-semibold text-charcoal dark:text-foreground">
+                      <TableCell className="py-3 px-4 text-right font-mono font-semibold text-(--lp-ink)">
                         {row.credit_minor > 0 ? formatMoney(row.credit_minor, currency) : "—"}
                       </TableCell>
                     </TableRow>
@@ -813,7 +813,7 @@ export function LedgerView({
               </TableBody>
               {trialBalance && trialBalance.accounts.length > 0 && (
                 <TableFooter>
-                  <TableRow className="border-t-2 border-border bg-stone/10 font-bold text-charcoal dark:bg-muted/40 dark:text-foreground">
+                  <TableRow className="border-t-2 border-border bg-(--lp-raise) font-semibold text-(--lp-ink)">
                     <TableCell colSpan={3} className="py-3.5 px-4 text-base font-display">
                       Total General Ledger Balance
                     </TableCell>
@@ -838,7 +838,7 @@ export function LedgerView({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative min-w-60 flex-1">
               <Search
-                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-stone dark:text-muted-foreground"
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-(--lp-muted)"
                 aria-hidden="true"
               />
               <Input
@@ -871,14 +871,14 @@ export function LedgerView({
 
           {/* Journal Entries List */}
           {isLoading ? (
-            <Card className="p-12 text-center text-stone dark:text-muted-foreground">
+            <Card className="p-12 text-center text-(--lp-muted)">
               <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-(--lp-ink)" />
               <span>Loading journal entries audit trail...</span>
             </Card>
           ) : filteredEntries.length === 0 ? (
-            <Card className="p-12 text-center text-stone dark:text-muted-foreground">
-              <Receipt className="size-8 mx-auto mb-2 text-stone/50" />
-              <p className="font-semibold text-charcoal dark:text-foreground">No journal entries found</p>
+            <Card className="p-12 text-center text-(--lp-muted)">
+              <Receipt className="size-8 mx-auto mb-2 text-(--lp-muted)" />
+              <p className="font-semibold text-(--lp-ink)">No journal entries found</p>
               <p className="text-xs mt-1">Post a manual journal or process a POS sale to see lines here.</p>
             </Card>
           ) : (
@@ -899,58 +899,58 @@ export function LedgerView({
                   >
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-bold bg-stone/10 px-2 py-0.5 rounded text-charcoal dark:bg-muted dark:text-foreground">
+                        <span className="font-mono text-xs font-semibold bg-(--lp-raise) px-2 py-0.5 rounded text-(--lp-ink)">
                           {formatReferenceCode(journal.id)}
                         </span>
-                        <Badge variant="outline" className="text-xs font-bold ">
+                        <Badge variant="outline" className="text-xs font-semibold">
                           {formatSourceType(journal.source_type)}
                         </Badge>
                         {isBalanced && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-(--lp-ink)">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-(--lp-ink)">
                             <CheckCircle2 className="size-3.5" aria-hidden="true" />
                             <span>Balanced Dr/Cr</span>
                           </span>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-xs text-stone dark:text-muted-foreground">
+                      <div className="flex items-center gap-1.5 text-xs text-(--lp-muted)">
                         <Clock className="size-3.5" aria-hidden="true" />
                         <span>{dateLabel}</span>
                       </div>
                     </div>
 
                     {journal.memo && (
-                      <p className="mt-2 text-sm font-semibold text-charcoal dark:text-foreground">
+                      <p className="mt-2 text-sm font-semibold text-(--lp-ink)">
                         {journal.memo}
                       </p>
                     )}
 
                     {/* Entry Lines Sub-table */}
-                    <div className="mt-3 overflow-hidden rounded-xl border border-border">
+                    <div className="mt-3 overflow-hidden rounded-[1rem] border-0">
                       <Table>
                         <TableHeader>
-                          <TableRow className="bg-stone/5 font-bold text-stone border-b border-border dark:bg-muted/20 dark:text-muted-foreground">
-                            <TableHead className="py-2 px-3 text-xs font-bold text-stone dark:text-muted-foreground">Account Code</TableHead>
-                            <TableHead className="py-2 px-3 text-xs font-bold text-stone dark:text-muted-foreground">Account Name</TableHead>
-                            <TableHead className="py-2 px-3 text-right text-xs font-bold text-stone dark:text-muted-foreground">Debit ({currency})</TableHead>
-                            <TableHead className="py-2 px-3 text-right text-xs font-bold text-stone dark:text-muted-foreground">Credit ({currency})</TableHead>
+                          <TableRow className="bg-stone/5 font-semibold text-(--lp-muted) border-b border-border dark:text-(--lp-muted)">
+                            <TableHead className="py-2 px-3 text-xs font-semibold text-(--lp-muted)">Account Code</TableHead>
+                            <TableHead className="py-2 px-3 text-xs font-semibold text-(--lp-muted)">Account Name</TableHead>
+                            <TableHead className="py-2 px-3 text-right text-xs font-semibold text-(--lp-muted)">Debit ({currency})</TableHead>
+                            <TableHead className="py-2 px-3 text-right text-xs font-semibold text-(--lp-muted)">Credit ({currency})</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
                           {journal.entries.map((line, idx) => (
                             <TableRow key={line.id || idx}>
-                              <TableCell className="py-2 px-3 font-mono font-bold text-charcoal dark:text-foreground">
+                              <TableCell className="py-2 px-3 font-mono font-semibold text-(--lp-ink)">
                                 {line.account_code || "—"}
                               </TableCell>
-                              <TableCell className="py-2 px-3 font-medium text-charcoal dark:text-foreground">
+                              <TableCell className="py-2 px-3 font-medium text-(--lp-ink)">
                                 {line.account_name || "Account Entry"}
                               </TableCell>
-                              <TableCell className="py-2 px-3 text-right font-mono font-semibold text-charcoal dark:text-foreground">
+                              <TableCell className="py-2 px-3 text-right font-mono font-semibold text-(--lp-ink)">
                                 {line.debit_minor > 0
                                   ? formatMoney(line.debit_minor, line.currency || currency)
                                   : "—"}
                               </TableCell>
-                              <TableCell className="py-2 px-3 text-right font-mono font-semibold text-charcoal dark:text-foreground">
+                              <TableCell className="py-2 px-3 text-right font-mono font-semibold text-(--lp-ink)">
                                 {line.credit_minor > 0
                                   ? formatMoney(line.credit_minor, line.currency || currency)
                                   : "—"}
@@ -959,14 +959,14 @@ export function LedgerView({
                           ))}
                         </TableBody>
                         <TableFooter>
-                          <TableRow className="bg-stone/10 font-bold border-t border-border dark:bg-muted/40">
+                          <TableRow className="bg-(--lp-raise) font-semibold border-t border-border">
                             <TableCell colSpan={2} className="py-2 px-3">
                               Journal Total
                             </TableCell>
-                            <TableCell className="py-2 px-3 text-right font-mono text-charcoal dark:text-foreground">
+                            <TableCell className="py-2 px-3 text-right font-mono text-(--lp-ink)">
                               {formatMoney(totalDebit, currency)}
                             </TableCell>
-                            <TableCell className="py-2 px-3 text-right font-mono text-charcoal dark:text-foreground">
+                            <TableCell className="py-2 px-3 text-right font-mono text-(--lp-ink)">
                               {formatMoney(totalCredit, currency)}
                             </TableCell>
                           </TableRow>
@@ -985,7 +985,7 @@ export function LedgerView({
       <Dialog open={isPostJournalOpen} onOpenChange={setIsPostJournalOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl font-bold">
+            <DialogTitle className="font-display text-xl font-semibold">
               Post Balanced Journal Entry
             </DialogTitle>
             <DialogDescription>
@@ -996,7 +996,7 @@ export function LedgerView({
           <form onSubmit={handleSubmitJournal} className="space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="sm:col-span-2 space-y-1.5">
-                <label htmlFor={journalMemoId} className="text-xs font-bold text-charcoal dark:text-foreground">
+                <label htmlFor={journalMemoId} className="text-xs font-semibold text-(--lp-ink)">
                   Memo / Purpose *
                 </label>
                 <Input
@@ -1009,7 +1009,7 @@ export function LedgerView({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-charcoal dark:text-foreground">
+                <label className="text-xs font-semibold text-(--lp-ink)">
                   Currency
                 </label>
                 <Select value={journalCurrency} onValueChange={(val) => setJournalCurrency(val ?? currency)}>
@@ -1030,7 +1030,7 @@ export function LedgerView({
             {/* Multi-leg Rows */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-stone dark:text-muted-foreground">
+                <span className="text-xs font-semibold text-(--lp-muted)">
                   Journal Legs (Min 2)
                 </span>
                 <Button
@@ -1038,7 +1038,7 @@ export function LedgerView({
                   variant="outline"
                   size="sm"
                   onClick={handleAddJournalLine}
-                  className="h-7 text-xs font-bold"
+                  className="h-7 text-xs font-semibold"
                 >
                   <Plus className="size-3 mr-1" aria-hidden="true" />
                   <span>Add Line</span>
@@ -1049,7 +1049,7 @@ export function LedgerView({
                 {journalLines.map((line, idx) => (
                   <div
                     key={idx}
-                    className="flex flex-col gap-2 rounded-xl border border-border bg-stone/5 p-3 sm:flex-row sm:items-center dark:bg-muted/20"
+                    className="flex flex-col gap-2 rounded-[1rem] border-0 bg-stone/5 p-3 sm:flex-row sm:items-center"
                   >
                     <div className="flex-1">
                       <label className="sr-only">Account for leg {idx + 1}</label>
@@ -1063,7 +1063,7 @@ export function LedgerView({
                         <SelectContent className="max-h-60">
                           {accounts.map((acc) => (
                             <SelectItem key={acc.id} value={acc.code}>
-                              <span className="font-mono font-bold mr-1.5">{acc.code}</span>
+                              <span className="font-mono font-semibold mr-1.5">{acc.code}</span>
                               <span>{acc.name}</span>
                             </SelectItem>
                           ))}
@@ -1103,7 +1103,7 @@ export function LedgerView({
                         variant="ghost"
                         size="sm"
                         onClick={() => handleRemoveJournalLine(idx)}
-                        className="h-9 px-2 text-stone hover:text-destructive shrink-0"
+                        className="h-9 px-2 text-(--lp-muted) hover:text-destructive shrink-0"
                         aria-label={`Remove leg ${idx + 1}`}
                       >
                         <Trash2 className="size-4" aria-hidden="true" />
@@ -1116,13 +1116,13 @@ export function LedgerView({
 
             {/* Real-time Balancing Status Footer */}
             <div
-              className={`rounded-xl border p-3 ${
+              className={`rounded-[1rem] border p-3 ${
                 calculatedJournalTotals.isBalanced
                   ? "border-(--lp-ink) bg-(--lp-mint) text-(--lp-ink)"
                   : "border-destructive/40 bg-destructive/5 text-destructive"
               }`}
             >
-              <div className="flex items-center justify-between text-xs font-bold">
+              <div className="flex items-center justify-between text-xs font-semibold">
                 <span>Total Debits: {formatMoney(calculatedJournalTotals.debitMinor, journalCurrency)}</span>
                 <span>Total Credits: {formatMoney(calculatedJournalTotals.creditMinor, journalCurrency)}</span>
                 <span>
@@ -1158,7 +1158,7 @@ export function LedgerView({
       <Dialog open={isNewAccountOpen} onOpenChange={setIsNewAccountOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl font-bold">
+            <DialogTitle className="font-display text-xl font-semibold">
               New Ledger Account
             </DialogTitle>
             <DialogDescription>
@@ -1168,7 +1168,7 @@ export function LedgerView({
 
           <form onSubmit={handleSubmitNewAccount} className="space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor={newAccountCodeId} className="text-xs font-bold text-charcoal dark:text-foreground">
+              <label htmlFor={newAccountCodeId} className="text-xs font-semibold text-(--lp-ink)">
                 Account Code *
               </label>
               <Input
@@ -1179,13 +1179,13 @@ export function LedgerView({
                 placeholder="e.g. 6010, 1050"
                 className="font-mono"
               />
-              <p className="text-[11px] text-stone dark:text-muted-foreground">
+              <p className="text-[11px] text-(--lp-muted)">
                 Standard codes: 1xxx (Assets), 2xxx (Liabilities), 3xxx (Equity), 4xxx (Income), 5xxx/6xxx (Expenses).
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor={newAccountNameId} className="text-xs font-bold text-charcoal dark:text-foreground">
+              <label htmlFor={newAccountNameId} className="text-xs font-semibold text-(--lp-ink)">
                 Account Name *
               </label>
               <Input
@@ -1199,7 +1199,7 @@ export function LedgerView({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-charcoal dark:text-foreground">
+                <label className="text-xs font-semibold text-(--lp-ink)">
                   Account Type *
                 </label>
                 <Select
@@ -1220,7 +1220,7 @@ export function LedgerView({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-charcoal dark:text-foreground">
+                <label className="text-xs font-semibold text-(--lp-ink)">
                   Currency *
                 </label>
                 <Select
@@ -1266,7 +1266,7 @@ export function LedgerView({
       <Dialog open={isClosePeriodOpen} onOpenChange={setIsClosePeriodOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl font-bold flex items-center gap-2">
+            <DialogTitle className="font-display text-xl font-semibold flex items-center gap-2">
               <Lock className="size-5 text-(--lp-ink)" />
               <span>Close Accounting Period</span>
             </DialogTitle>
@@ -1276,13 +1276,13 @@ export function LedgerView({
           </DialogHeader>
 
           <form onSubmit={handleSubmitClosePeriod} className="space-y-4">
-            <div className="rounded-xl border border-amber/40 bg-amber/5 p-3 text-xs text-stone dark:text-muted-foreground">
-              <span className="font-bold text-amber">Important:</span> Once a period is closed, entries cannot be added or modified in that timeframe.
+            <div className="rounded-[1rem] border border-amber/40 bg-amber/5 p-3 text-xs text-(--lp-muted)">
+              <span className="font-semibold text-amber">Important:</span> Once a period is closed, entries cannot be added or modified in that timeframe.
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label htmlFor={periodStartId} className="text-xs font-bold text-charcoal dark:text-foreground">
+                <label htmlFor={periodStartId} className="text-xs font-semibold text-(--lp-ink)">
                   Starts On *
                 </label>
                 <DatePicker
@@ -1294,7 +1294,7 @@ export function LedgerView({
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor={periodEndId} className="text-xs font-bold text-charcoal dark:text-foreground">
+                <label htmlFor={periodEndId} className="text-xs font-semibold text-(--lp-ink)">
                   Ends On *
                 </label>
                 <DatePicker

@@ -143,10 +143,10 @@ export function AdminTenantsCard({
         {/* Section Header on top */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+            <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               Tenant Business Directory
             </h2>
-            <p className="mt-1 text-xs text-stone dark:text-muted-foreground">
+            <p className="mt-1 text-xs text-(--lp-muted)">
               Supervise registered businesses, monitor verification status, and manage platform lifecycle.
             </p>
           </div>
@@ -169,11 +169,11 @@ export function AdminTenantsCard({
               placeholder="Search name, code, category…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              leftIcon={<Search className="size-4 text-stone" aria-hidden="true" />}
+              leftIcon={<Search className="size-4 text-(--lp-muted)" aria-hidden="true" />}
             />
           </div>
           <div className="flex flex-wrap items-center gap-2 sm:ml-auto shrink-0 justify-end">
-            <Filter className="size-4 text-stone" aria-hidden="true" />
+            <Filter className="size-4 text-(--lp-muted)" aria-hidden="true" />
             <Select value={statusFilter} onValueChange={(val) => setStatusFilter(val ?? "all")}>
               <SelectTrigger className="w-36 text-xs font-medium">
                 <SelectValue placeholder="All statuses" />
@@ -189,9 +189,9 @@ export function AdminTenantsCard({
         </div>
 
         {/* Standalone Table Container */}
-        <div className="overflow-x-auto rounded-[1.25rem] border border-stone/20 bg-card dark:border-border dark:bg-card">
+        <div className="overflow-x-auto rounded-[1.25rem] border-0 bg-card">
           <Table fill={false}>
-              <TableHeader className="bg-stone-50/50 dark:bg-muted/30">
+              <TableHeader className="bg-(--lp-surface)">
                 <TableRow>
                   <TableHead className="w-[280px]">Business & Code</TableHead>
                   <TableHead>Category & Currency</TableHead>
@@ -224,9 +224,9 @@ export function AdminTenantsCard({
                   <TableRow>
                     <TableCell colSpan={7} className="h-48 text-center">
                       <div className="flex flex-col items-center justify-center gap-2">
-                        <Building2 className="size-8 text-stone/50" aria-hidden="true" />
+                        <Building2 className="size-8 text-(--lp-muted)" aria-hidden="true" />
                         <p className="text-sm font-semibold text-foreground">No tenant businesses found</p>
-                        <p className="text-xs text-stone dark:text-muted-foreground">
+                        <p className="text-xs text-(--lp-muted)">
                           {search.trim() ? "Try clearing search or filter query." : "No businesses are registered yet."}
                         </p>
                       </div>
@@ -242,23 +242,23 @@ export function AdminTenantsCard({
                         : tenant.verification_status?.status?.toLowerCase() === "verified";
 
                     return (
-                      <TableRow key={tenant.id} className="transition-colors hover:bg-muted/40">
+                      <TableRow key={tenant.id} className="transition-colors hover:bg-(--lp-surface)">
                         <TableCell className="py-3.5">
                           <div className="flex flex-col">
                             <span className="font-semibold text-foreground">{tenant.name}</span>
-                            <span className="font-mono text-xs text-stone dark:text-muted-foreground">
+                            <span className="font-mono text-xs text-(--lp-muted)">
                               {tenant.business_code} · {tenant.country_code}
                             </span>
                           </div>
                         </TableCell>
 
                         <TableCell className="text-xs text-foreground capitalize">
-                          {tenant.category} · <span className="font-mono ">{tenant.base_currency}</span>
+                          {tenant.category} · <span className="font-mono">{tenant.base_currency}</span>
                         </TableCell>
 
                         <TableCell>
                           <div className="inline-flex items-center gap-1.5 font-mono text-xs text-foreground">
-                            <Smartphone className="size-3.5 text-stone" aria-hidden="true" />
+                            <Smartphone className="size-3.5 text-(--lp-muted)" aria-hidden="true" />
                             <span>{tenant.device_count ?? 1}</span>
                           </div>
                         </TableCell>
@@ -296,7 +296,7 @@ export function AdminTenantsCard({
                           )}
                         </TableCell>
 
-                        <TableCell className="font-mono text-xs text-stone dark:text-muted-foreground">
+                        <TableCell className="font-mono text-xs text-(--lp-muted)">
                           {formatDate(tenant.created_at)}
                         </TableCell>
 

@@ -106,11 +106,11 @@ export function BranchBusinessSwitcher({
             className,
           )}
         >
-          <span className="ctx-av flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-(--lp-ember) font-display text-xs font-semibold text-(--lp-ember-ink)">
+          <span className="ctx-av flex size-9 shrink-0 items-center justify-center rounded-[1rem] bg-(--lp-ember) font-display text-xs font-semibold text-(--lp-ember-ink)">
             {initialsFromName(business.name || "Shikaly")}
           </span>
           <div className="min-w-0 flex-1 text-left">
-            <p className="truncate text-sm font-bold leading-tight text-(--lp-ink)">
+            <p className="truncate text-sm font-semibold leading-tight text-(--lp-ink)">
               {business.name || "Shikaly Store"}
             </p>
             <p className="truncate text-[0.6875rem] text-(--lp-ink)">
@@ -127,7 +127,7 @@ export function BranchBusinessSwitcher({
         <PopoverTrigger
           aria-label={`Branch: ${displayLabel}. Change store or branch`}
           className={cn(
-            "store-btn pressable inline-flex h-9 max-w-full min-w-0 items-center gap-1.5 sm:gap-2 rounded-[10px] border border-transparent px-2 sm:px-3 font-body text-[0.85rem] font-semibold text-ink transition-colors hover:border-border hover:bg-bg-2 outline-none cursor-pointer",
+            "store-btn pressable inline-flex h-9 max-w-full min-w-0 items-center gap-1.5 sm:gap-2 rounded-[1rem] border border-transparent px-2 sm:px-3 font-body text-[0.85rem] font-semibold text-ink transition-colors hover:border-border hover:bg-bg-2 outline-none cursor-pointer",
             className,
           )}
         >
@@ -148,7 +148,7 @@ export function BranchBusinessSwitcher({
         align={align}
         side="bottom"
         sideOffset={8}
-        className="menu w-[min(300px,calc(100vw-1.5rem))] rounded-[16px] border border-border bg-card p-1.5 font-body text-ink  outline-none duration-150"
+        className="menu w-[min(300px,calc(100vw-1.5rem))] rounded-[16px] border-0 bg-card p-1.5 font-body text-ink outline-none duration-150"
       >
         {/* Search businesses & branches (§21.3) */}
         <div className="relative mb-1 flex items-center">
@@ -161,7 +161,7 @@ export function BranchBusinessSwitcher({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search businesses…"
-            className="w-full rounded-full border border-border bg-card py-1.5 pl-9 pr-3 text-xs font-medium text-ink outline-none transition-all placeholder:text-ink-3 focus:border-border "
+            className="w-full rounded-full border-0 bg-card py-1.5 pl-9 pr-3 text-xs font-medium text-ink outline-none transition-all placeholder:text-ink-3 focus:border-border"
           />
         </div>
 
@@ -176,7 +176,7 @@ export function BranchBusinessSwitcher({
           </div>
         ) : (
           <>
-            <div className="menu-h px-2.5 pt-2 pb-1 text-[0.62rem] font-extrabold tracking-[0.08em] text-ink-3">
+            <div className="menu-h px-2.5 pt-2 pb-1 text-[0.62rem] font-semibold tracking-[0.08em] text-ink-3">
               Branch
             </div>
 
@@ -189,8 +189,8 @@ export function BranchBusinessSwitcher({
                     setOpen(false);
                   }}
                   className={cn(
-                    "menu-i flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-left text-[0.86rem] transition-colors hover:bg-bg-2",
-                    showingAll && "on font-bold bg-bg-2/60",
+                    "menu-i flex w-full items-center gap-2.5 rounded-[1rem] px-2.5 py-1.5 text-left text-[0.86rem] transition-colors hover:bg-bg-2",
+                    showingAll && "on font-semibold bg-bg-2/60",
                   )}
                 >
                   <span
@@ -217,8 +217,8 @@ export function BranchBusinessSwitcher({
                       setOpen(false);
                     }}
                     className={cn(
-                      "menu-i flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-left text-[0.86rem] transition-colors hover:bg-bg-2",
-                      isSelected && "on font-bold bg-bg-2/60",
+                      "menu-i flex w-full items-center gap-2.5 rounded-[1rem] px-2.5 py-1.5 text-left text-[0.86rem] transition-colors hover:bg-bg-2",
+                      isSelected && "on font-semibold bg-bg-2/60",
                     )}
                   >
                     <span
@@ -247,7 +247,7 @@ export function BranchBusinessSwitcher({
                     onAddBranch();
                     setOpen(false);
                   }}
-                  className="menu-i muted flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-left text-[0.86rem] text-ink-3 transition-colors hover:bg-bg-2"
+                  className="menu-i muted flex w-full items-center gap-2.5 rounded-[1rem] px-2.5 py-1.5 text-left text-[0.86rem] text-ink-3 transition-colors hover:bg-bg-2"
                 >
                   ＋ Add branch
                   {branchLimitReached ? " · plan limit reached" : ""}
@@ -261,7 +261,7 @@ export function BranchBusinessSwitcher({
         <div className="menu-sep my-1.5 h-px bg-bg-3" />
 
         {/* Business Context Section */}
-        <div className="menu-h px-2.5 pt-1 pb-1 text-[0.62rem] font-extrabold tracking-[0.08em] text-ink-3">
+        <div className="menu-h px-2.5 pt-1 pb-1 text-[0.62rem] font-semibold tracking-[0.08em] text-ink-3">
           Business
         </div>
 
@@ -277,19 +277,19 @@ export function BranchBusinessSwitcher({
                   setOpen(false);
                 }}
                 className={cn(
-                  "menu-i flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-left text-[0.86rem] transition-colors hover:bg-bg-2",
-                  isCurrent && "on font-bold bg-bg-2/60",
+                  "menu-i flex w-full items-center gap-2.5 rounded-[1rem] px-2.5 py-1.5 text-left text-[0.86rem] transition-colors hover:bg-bg-2",
+                  isCurrent && "on font-semibold bg-bg-2/60",
                 )}
               >
                 <span
                   aria-hidden="true"
-                  className="mini-av flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-[#082a1a] text-[0.6rem] font-extrabold text-(--lp-ink)"
+                  className="mini-av flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-[#082a1a] text-[0.6rem] font-semibold text-(--lp-ink)"
                 >
                   {initialsFromName(b.name)}
                 </span>
                 <span className="truncate flex-1">{b.name}</span>
                 {isCurrent && (
-                  <span className="ml-auto font-bold text-[#082a1a]">✓</span>
+                  <span className="ml-auto font-semibold text-[#082a1a]">✓</span>
                 )}
               </button>
             );
@@ -302,11 +302,11 @@ export function BranchBusinessSwitcher({
                 onCreateBusiness();
                 setOpen(false);
               }}
-              className="menu-i muted flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-left text-[0.86rem] text-ink-3 transition-colors hover:bg-bg-2"
+              className="menu-i muted flex w-full items-center gap-2.5 rounded-[1rem] px-2.5 py-1.5 text-left text-[0.86rem] text-ink-3 transition-colors hover:bg-bg-2"
             >
               <span
                 aria-hidden="true"
-                className="mini-av flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-bg-2 text-[0.7rem] font-extrabold text-ink"
+                className="mini-av flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-bg-2 text-[0.7rem] font-semibold text-ink"
               >
                 ＋
               </span>
@@ -316,11 +316,11 @@ export function BranchBusinessSwitcher({
             <Link
               href={ROUTES.PORTAL}
               onClick={() => setOpen(false)}
-              className="menu-i muted flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-left text-[0.86rem] text-ink-3 transition-colors hover:bg-bg-2"
+              className="menu-i muted flex w-full items-center gap-2.5 rounded-[1rem] px-2.5 py-1.5 text-left text-[0.86rem] text-ink-3 transition-colors hover:bg-bg-2"
             >
               <span
                 aria-hidden="true"
-                className="mini-av flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-bg-2 text-[0.7rem] font-extrabold text-ink"
+                className="mini-av flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-bg-2 text-[0.7rem] font-semibold text-ink"
               >
                 ＋
               </span>

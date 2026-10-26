@@ -432,15 +432,15 @@ export function StockTransfersView({
         sortable: true,
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-(--lp-mint) text-(--lp-ink)">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-[1rem] bg-(--lp-mint) text-(--lp-ink)">
               <Truck className="size-4" aria-hidden="true" />
             </div>
             <div>
-              <p className="font-mono text-sm font-semibold text-charcoal dark:text-foreground">
+              <p className="font-mono text-sm font-semibold text-(--lp-ink)">
                 {row.reference_no}
               </p>
               {row.note && (
-                <p className="line-clamp-1 text-xs text-stone dark:text-muted-foreground">
+                <p className="line-clamp-1 text-xs text-(--lp-muted)">
                   {row.note}
                 </p>
               )}
@@ -453,11 +453,11 @@ export function StockTransfersView({
         header: "Transfer Route",
         cell: ({ row }) => (
           <div className="flex items-center gap-2 text-sm">
-            <span className="font-medium text-charcoal dark:text-foreground">
+            <span className="font-medium text-(--lp-ink)">
               {locationMap.get(row.source_location_id) || "Source"}
             </span>
             <ArrowRight
-              className="size-3.5 text-stone dark:text-muted-foreground"
+              className="size-3.5 text-(--lp-muted)"
               aria-hidden="true"
             />
             <span className="font-medium text-(--lp-ink)">
@@ -478,10 +478,10 @@ export function StockTransfersView({
             ) || 0;
           return (
             <div className="text-sm">
-              <span className="font-mono font-medium text-charcoal dark:text-foreground">
+              <span className="font-mono font-medium text-(--lp-ink)">
                 {totalQty} units
               </span>
-              <span className="ml-1 text-xs text-stone dark:text-muted-foreground">
+              <span className="ml-1 text-xs text-(--lp-muted)">
                 ({lineCount} {lineCount === 1 ? "line" : "lines"})
               </span>
             </div>
@@ -541,7 +541,7 @@ export function StockTransfersView({
         accessorKey: "created_at",
         sortable: true,
         cell: ({ row }) => (
-          <span className="font-mono text-xs text-stone dark:text-muted-foreground">
+          <span className="font-mono text-xs text-(--lp-muted)">
             {row.created_at
               ? new Date(row.created_at).toLocaleDateString()
               : "—"}
@@ -668,7 +668,7 @@ export function StockTransfersView({
                         setCancelReason("");
                         setTransferToCancel(row);
                       }}
-                      className="text-stone hover:text-destructive dark:text-muted-foreground"
+                      className="text-(--lp-muted) hover:text-destructive dark:text-(--lp-muted)"
                       aria-label={`Cancel transfer ${row.reference_no}`}
                     >
                       <XCircle className="size-4" aria-hidden="true" />
@@ -724,7 +724,7 @@ export function StockTransfersView({
             onChange={(e) => handleSearchChange(e.target.value)}
             leftIcon={
               <Search
-                className="size-4 text-stone dark:text-muted-foreground"
+                className="size-4 text-(--lp-muted)"
                 aria-hidden="true"
               />
             }
@@ -794,10 +794,10 @@ export function StockTransfersView({
           <form onSubmit={handleSaveTransfer} className="space-y-4 py-2">
             {/* Warning if fewer than 2 locations exist in business */}
             {locations.length < 2 && (
-              <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-50/80 p-3.5 text-xs text-amber-900 dark:bg-amber-950/30 dark:text-amber-200 dark:border-amber-500/40">
+              <div className="flex items-start gap-3 rounded-[1rem] border border-amber-500/30 bg-amber-50/80 p-3.5 text-xs text-amber-900 dark:bg-amber-950/30 dark:text-amber-200 dark:border-amber-500/40">
                 <AlertCircle className="size-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
                 <div className="flex-1">
-                  <span className="font-bold">
+                  <span className="font-semibold">
                     Multiple stock locations required:{" "}
                   </span>
                   {locations.length === 0
@@ -808,7 +808,7 @@ export function StockTransfersView({
                       href={ROUTES.INVENTORY_LOCATIONS}
                       variant="outline"
                       size="sm"
-                      className="bg-card dark:bg-card text-xs h-7 px-2.5"
+                      className="bg-card text-xs h-7 px-2.5"
                     >
                       Manage Stock Locations &rarr;
                     </ButtonLink>
@@ -820,7 +820,7 @@ export function StockTransfersView({
             {/* Origin & Destination Grid */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 flex items-center justify-between text-xs font-bold text-muted dark:text-muted-foreground">
+                <label className="mb-1.5 flex items-center justify-between text-xs font-semibold text-muted dark:text-(--lp-muted)">
                   Source Location *
                 </label>
                 <Select
@@ -846,7 +846,7 @@ export function StockTransfersView({
                       <SelectItem key={loc.id} value={loc.id}>
                         <div className="flex items-center justify-between gap-3 w-full">
                           <span>{loc.name}</span>
-                          <span className="text-xs text-muted dark:text-muted-foreground font-normal">
+                          <span className="text-xs text-muted dark:text-(--lp-muted) font-normal">
                             {formatLocationKind(loc.kind)}
                           </span>
                         </div>
@@ -857,7 +857,7 @@ export function StockTransfersView({
               </div>
 
               <div>
-                <label className="mb-1.5 flex items-center justify-between text-xs font-bold text-muted dark:text-muted-foreground">
+                <label className="mb-1.5 flex items-center justify-between text-xs font-semibold text-muted dark:text-(--lp-muted)">
                   Destination Location *
                 </label>
                 <Select
@@ -883,7 +883,7 @@ export function StockTransfersView({
                       <SelectItem key={loc.id} value={loc.id}>
                         <div className="flex items-center justify-between gap-3 w-full">
                           <span>{loc.name}</span>
-                          <span className="text-xs text-muted dark:text-muted-foreground font-normal">
+                          <span className="text-xs text-muted dark:text-(--lp-muted) font-normal">
                             {formatLocationKind(loc.kind)}
                           </span>
                         </div>
@@ -895,14 +895,14 @@ export function StockTransfersView({
             </div>
 
             {/* Transfer Line Items Card Section */}
-            <div className="rounded-[14px] border border-border bg-stone/5 dark:bg-muted/10 p-3.5 sm:p-4 space-y-3">
+            <div className="rounded-[1rem] border-0 bg-stone/5 p-3.5 sm:p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Boxes
                     className="size-4 text-(--lp-ink)"
                     aria-hidden="true"
                   />
-                  <span className="text-sm font-bold text-charcoal dark:text-foreground">
+                  <span className="text-sm font-semibold text-(--lp-ink)">
                     Transfer Line Items
                   </span>
                   <Badge
@@ -920,7 +920,7 @@ export function StockTransfersView({
                   size="sm"
                   onClick={handleAddLine}
                   disabled={!canAddLine}
-                  className="h-8 gap-1.5 text-xs bg-card dark:bg-card"
+                  className="h-8 gap-1.5 text-xs bg-card"
                 >
                   <Plus className="size-3.5" aria-hidden="true" />
                   <span>Add Product</span>
@@ -928,12 +928,12 @@ export function StockTransfersView({
               </div>
 
               {items.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-border bg-card dark:bg-card p-6 text-center text-xs text-stone dark:text-muted-foreground">
+                <div className="rounded-[1rem] border border-dashed border-border bg-card p-6 text-center text-xs text-(--lp-muted)">
                   No inventory products found in stock. Make sure your product
                   catalog has items before creating transfers.
                 </div>
               ) : transferLines.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-border bg-card dark:bg-card p-6 text-center text-xs text-stone dark:text-muted-foreground">
+                <div className="rounded-[1rem] border border-dashed border-border bg-card p-6 text-center text-xs text-(--lp-muted)">
                   No items added yet. Click &quot;Add Product&quot; to specify
                   products and quantities to transfer.
                 </div>
@@ -952,7 +952,7 @@ export function StockTransfersView({
                     return (
                       <div
                         key={idx}
-                        className="rounded-[10px] border border-border bg-card dark:bg-card p-3 shadow-2xs space-y-2.5"
+                        className="rounded-[1rem] border-0 bg-card p-3 shadow-2xs space-y-2.5"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
                           {/* Product Select */}
@@ -967,11 +967,11 @@ export function StockTransfersView({
                                 <SelectValue placeholder="Choose a product to transfer">
                                   {currentItem ? (
                                     <div className="flex items-center gap-2 truncate">
-                                      <span className="font-semibold text-charcoal dark:text-foreground truncate">
+                                      <span className="font-semibold text-(--lp-ink) truncate">
                                         {currentItem.name}
                                       </span>
                                       {currentItem.barcode && (
-                                        <span className="font-mono text-[11px] text-muted dark:text-muted-foreground shrink-0">
+                                        <span className="font-mono text-[11px] text-muted dark:text-(--lp-muted) shrink-0">
                                           ({currentItem.barcode})
                                         </span>
                                       )}
@@ -988,7 +988,7 @@ export function StockTransfersView({
                                         <span className="font-medium truncate">
                                           {item.name}
                                         </span>
-                                        <span className="font-mono text-xs text-(--lp-ink) shrink-0 font-bold">
+                                        <span className="font-mono text-xs text-(--lp-ink) shrink-0 font-semibold">
                                           {item.onHand ?? 0} in stock
                                         </span>
                                       </div>
@@ -1001,12 +1001,12 @@ export function StockTransfersView({
 
                           {/* Quantity Controls & Remove */}
                           <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
-                            <div className="flex items-center gap-1 bg-stone/5 dark:bg-muted/30 border border-border rounded-lg p-0.5">
+                            <div className="flex items-center gap-1 bg-stone/5 border-0 rounded-lg p-0.5">
                               <button
                                 type="button"
                                 onClick={() => handleQuantityStep(idx, -1)}
                                 disabled={line.quantity <= 1}
-                                className="size-7 inline-flex items-center justify-center rounded-md text-stone hover:bg-stone/10 hover:text-charcoal disabled:opacity-30 disabled:pointer-events-none transition-colors dark:text-muted-foreground dark:hover:text-foreground"
+                                className="size-7 inline-flex items-center justify-center rounded-md text-(--lp-muted) hover:bg-(--lp-raise) hover:text-(--lp-ink) disabled:opacity-30 disabled:pointer-events-none transition-colors dark:text-(--lp-muted) dark:hover:text-foreground"
                                 aria-label="Decrease quantity"
                               >
                                 -
@@ -1014,7 +1014,7 @@ export function StockTransfersView({
                               <Input
                                 type="number"
                                 min="1"
-                                className="h-7 w-16 text-center font-mono font-bold text-xs p-1 border-0 bg-transparent shadow-none focus-visible:ring-0"
+                                className="h-7 w-16 text-center font-mono font-semibold text-xs p-1 border-0 bg-transparent shadow-none focus-visible:ring-0"
                                 value={line.quantity}
                                 onChange={(e) =>
                                   handleLineChange(
@@ -1027,14 +1027,14 @@ export function StockTransfersView({
                               <button
                                 type="button"
                                 onClick={() => handleQuantityStep(idx, 1)}
-                                className="size-7 inline-flex items-center justify-center rounded-md text-stone hover:bg-stone/10 hover:text-charcoal transition-colors dark:text-muted-foreground dark:hover:text-foreground"
+                                className="size-7 inline-flex items-center justify-center rounded-md text-(--lp-muted) hover:bg-(--lp-raise) hover:text-(--lp-ink) transition-colors dark:text-(--lp-muted) dark:hover:text-foreground"
                                 aria-label="Increase quantity"
                               >
                                 +
                               </button>
                             </div>
 
-                            <span className="text-xs text-muted dark:text-muted-foreground font-mono">
+                            <span className="text-xs text-muted dark:text-(--lp-muted) font-mono">
                               units
                             </span>
 
@@ -1044,7 +1044,7 @@ export function StockTransfersView({
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleRemoveLine(idx)}
-                                className="size-8 p-0 text-stone hover:text-destructive hover:bg-red-50 dark:hover:bg-red-950/30"
+                                className="size-8 p-0 text-(--lp-muted) hover:text-destructive hover:bg-red-50 dark:hover:bg-red-950/30"
                                 aria-label={`Remove line ${idx + 1}`}
                               >
                                 <Trash2 className="size-4" aria-hidden="true" />
@@ -1055,11 +1055,11 @@ export function StockTransfersView({
 
                         {/* On hand feedback pill */}
                         {currentItem && (
-                          <div className="flex items-center justify-between text-[11px] pt-1 text-muted dark:text-muted-foreground border-t border-border/50">
+                          <div className="flex items-center justify-between text-[11px] pt-1 text-muted dark:text-(--lp-muted) border-t border-border/50">
                             <div className="flex items-center gap-1.5">
                               <span className="inline-block size-1.5 rounded-full bg-emerald-500" />
                               <span>Current system on-hand:</span>
-                              <span className="font-mono font-semibold text-charcoal dark:text-foreground">
+                              <span className="font-mono font-semibold text-(--lp-ink)">
                                 {currentItem.onHand ?? 0} units
                               </span>
                             </div>
@@ -1080,15 +1080,15 @@ export function StockTransfersView({
               {/* Total summary row */}
               {transferLines.length > 0 && (
                 <div className="flex items-center justify-between pt-2 border-t border-border text-xs">
-                  <span className="font-medium text-stone dark:text-muted-foreground">
+                  <span className="font-medium text-(--lp-muted)">
                     Transfer Summary
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="text-muted dark:text-muted-foreground">
+                    <span className="text-muted dark:text-(--lp-muted)">
                       {transferLines.length}{" "}
                       {transferLines.length === 1 ? "item" : "items"}
                     </span>
-                    <span className="font-mono font-extrabold text-charcoal dark:text-foreground bg-card dark:bg-card px-2.5 py-1 rounded-[6px] border border-border">
+                    <span className="font-mono font-semibold text-(--lp-ink) bg-card px-2.5 py-1 rounded-[6px] border-0">
                       {totalTransferUnits} total units
                     </span>
                   </div>
@@ -1099,7 +1099,7 @@ export function StockTransfersView({
             <div>
               <label
                 htmlFor={notesInputId}
-                className="mb-1 block text-sm font-medium text-charcoal dark:text-foreground"
+                className="mb-1 block text-sm font-medium text-(--lp-ink)"
               >
                 Transfer Notes (Optional)
               </label>
@@ -1112,7 +1112,7 @@ export function StockTransfersView({
             </div>
 
             <div className="pt-1">
-              <label className="flex items-center gap-2 cursor-pointer text-sm text-charcoal dark:text-foreground">
+              <label className="flex items-center gap-2 cursor-pointer text-sm text-(--lp-ink)">
                 <Checkbox
                   checked={isInstant}
                   onChange={(e) => setIsInstant(e.target.checked)}
@@ -1172,7 +1172,7 @@ export function StockTransfersView({
             <div>
               <label
                 htmlFor={receiveNotesInputId}
-                className="mb-1 block text-sm font-medium text-charcoal dark:text-foreground"
+                className="mb-1 block text-sm font-medium text-(--lp-ink)"
               >
                 Receipt Verification Notes
               </label>
@@ -1224,7 +1224,7 @@ export function StockTransfersView({
             <div>
               <label
                 htmlFor={cancelReasonInputId}
-                className="mb-1 block text-sm font-medium text-charcoal dark:text-foreground"
+                className="mb-1 block text-sm font-medium text-(--lp-ink)"
               >
                 Cancellation Reason *
               </label>

@@ -181,12 +181,12 @@ export function StockLocationsView({
         sortable: true,
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-(--lp-mint) text-(--lp-ink)">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-[1rem] bg-(--lp-mint) text-(--lp-ink)">
               <Building2 className="size-4" aria-hidden="true" />
             </div>
             <div>
-              <p className="font-medium text-charcoal dark:text-foreground">{row.name}</p>
-              <p className="font-mono text-xs text-stone dark:text-muted-foreground">{row.code || "—"}</p>
+              <p className="font-medium text-(--lp-ink)">{row.name}</p>
+              <p className="font-mono text-xs text-(--lp-muted)">{row.code || "—"}</p>
             </div>
           </div>
         ),
@@ -228,7 +228,7 @@ export function StockLocationsView({
               <span>Default Store</span>
             </Badge>
           ) : (
-            <span className="text-xs text-stone dark:text-muted-foreground">Standard</span>
+            <span className="text-xs text-(--lp-muted)">Standard</span>
           ),
       },
       {
@@ -240,7 +240,7 @@ export function StockLocationsView({
               Sellable at Till
             </Badge>
           ) : (
-            <span className="text-xs text-stone dark:text-muted-foreground">Storage Only</span>
+            <span className="text-xs text-(--lp-muted)">Storage Only</span>
           ),
       },
       {
@@ -251,14 +251,14 @@ export function StockLocationsView({
             <span
               className={
                 isGhana && /^[A-Z]{2}-[0-9]{3,4}-[0-9]{4}$/i.test(row.digital_address)
-                  ? "font-mono text-xs font-medium text-charcoal dark:text-foreground"
-                  : "text-xs text-charcoal dark:text-foreground"
+                  ? "font-mono text-xs font-medium text-(--lp-ink)"
+                  : "text-xs text-(--lp-ink)"
               }
             >
               {row.digital_address}
             </span>
           ) : (
-            <span className="text-xs text-stone dark:text-muted-foreground">—</span>
+            <span className="text-xs text-(--lp-muted)">—</span>
           ),
       },
       {
@@ -272,7 +272,7 @@ export function StockLocationsView({
               variant="ghost"
               size="sm"
               onClick={() => setLocationToArchive(row)}
-              className="text-stone hover:text-destructive dark:text-muted-foreground"
+              className="text-(--lp-muted) hover:text-destructive dark:text-(--lp-muted)"
               aria-label={`Archive ${row.name}`}
             >
               <Trash2 className="size-4" aria-hidden="true" />
@@ -319,7 +319,7 @@ export function StockLocationsView({
             }
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            leftIcon={<Search className="size-4 text-stone dark:text-muted-foreground" aria-hidden="true" />}
+            leftIcon={<Search className="size-4 text-(--lp-muted)" aria-hidden="true" />}
           />
         </div>
 
@@ -372,7 +372,7 @@ export function StockLocationsView({
 
           <form onSubmit={handleSaveLocation} className="space-y-4 py-2">
             <div>
-              <label htmlFor={nameInputId} className="mb-1 block text-sm font-medium text-charcoal dark:text-foreground">
+              <label htmlFor={nameInputId} className="mb-1 block text-sm font-medium text-(--lp-ink)">
                 Name *
               </label>
               <Input
@@ -385,7 +385,7 @@ export function StockLocationsView({
             </div>
 
             <div>
-              <label htmlFor={codeInputId} className="mb-1 block text-sm font-medium text-charcoal dark:text-foreground">
+              <label htmlFor={codeInputId} className="mb-1 block text-sm font-medium text-(--lp-ink)">
                 Code (Optional)
               </label>
               <Input
@@ -394,13 +394,13 @@ export function StockLocationsView({
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
               />
-              <p className="mt-1 text-xs text-stone dark:text-muted-foreground">
+              <p className="mt-1 text-xs text-(--lp-muted)">
                 Leave blank to auto-generate from the location name.
               </p>
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-charcoal dark:text-foreground">
+              <label className="mb-1 block text-sm font-medium text-(--lp-ink)">
                 Location Kind *
               </label>
               <Select value={kind} onValueChange={(val) => setKind((val ?? "branch_store") as TLocationKind)}>
@@ -417,7 +417,7 @@ export function StockLocationsView({
             </div>
 
             <div>
-              <label htmlFor={addressInputId} className="mb-1 block text-sm font-medium text-charcoal dark:text-foreground">
+              <label htmlFor={addressInputId} className="mb-1 block text-sm font-medium text-(--lp-ink)">
                 {isGhana ? "Digital address / GhanaPost GPS (optional)" : "Location / Street address (optional)"}
               </label>
               <Input
@@ -430,7 +430,7 @@ export function StockLocationsView({
             </div>
 
             <div className="pt-2">
-              <label className="flex items-center gap-2 cursor-pointer text-sm text-charcoal dark:text-foreground">
+              <label className="flex items-center gap-2 cursor-pointer text-sm text-(--lp-ink)">
                 <Checkbox
                   checked={isSellable}
                   onChange={(e) => setIsSellable(e.target.checked)}

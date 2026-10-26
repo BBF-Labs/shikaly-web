@@ -378,7 +378,7 @@ export function DashboardShell({
 
       <div className="flex min-w-0 w-full max-w-full flex-col overflow-x-clip">
         {/* Topbar: Exact header matching UI + "Start selling" CTA */}
-        <header className="topbar sticky top-0 z-20 flex h-16 w-full max-w-full shrink-0 items-center justify-between gap-2 bg-(--lp-bg)/90 px-3 backdrop-blur-md sm:gap-3 sm:px-6">
+        <header className="topbar sticky top-0 z-20 flex h-16 w-full max-w-full shrink-0 items-center justify-between gap-2 bg-(--lp-bg)/90 px-3 sm:gap-3 sm:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             {/* Desktop rail collapse toggle */}
             <button

@@ -107,7 +107,7 @@ export function AdminOverviewView({
       <div className="flex flex-col gap-4 border-b border-border/60 pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs font-semibold text-stone dark:text-muted-foreground ">
+            <span className="font-mono text-xs font-semibold text-(--lp-muted)">
               System & Tenant Operations
             </span>
             <Badge variant="outline" className="gap-1 font-mono text-[10px] text-primary">
@@ -118,7 +118,7 @@ export function AdminOverviewView({
           <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
             Platform Administration
           </h1>
-          <p className="text-sm text-stone dark:text-muted-foreground">
+          <p className="text-sm text-(--lp-muted)">
             Supervise multi-tenant directory, monitor background worker queues, and manage timed support sessions.
           </p>
         </div>
@@ -130,7 +130,7 @@ export function AdminOverviewView({
             variant="outline"
             size="sm"
           >
-            <Shield className="size-3.5 text-stone" aria-hidden="true" />
+            <Shield className="size-3.5 text-(--lp-muted)" aria-hidden="true" />
             <span>Roles</span>
           </ButtonLink>
 
@@ -139,7 +139,7 @@ export function AdminOverviewView({
             variant="outline"
             size="sm"
           >
-            <ShieldCheck className="size-3.5 text-stone" aria-hidden="true" />
+            <ShieldCheck className="size-3.5 text-(--lp-muted)" aria-hidden="true" />
             <span>Permissions</span>
           </ButtonLink>
 

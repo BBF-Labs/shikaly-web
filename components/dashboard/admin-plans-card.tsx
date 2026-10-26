@@ -236,7 +236,7 @@ export function AdminPlansCard({
       {/* Controls Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone dark:text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-(--lp-muted)" />
           <Input
             id={searchInputId}
             placeholder="Search plans by code or name..."
@@ -253,7 +253,7 @@ export function AdminPlansCard({
       </div>
 
       {/* Table Card */}
-      <div className="overflow-x-auto rounded-[1.25rem] border border-stone/20 bg-card dark:border-border dark:bg-card">
+      <div className="overflow-x-auto rounded-[1.25rem] border-0 bg-card">
         <Table fill={false}>
           <TableHeader>
             <TableRow>
@@ -281,9 +281,9 @@ export function AdminPlansCard({
               <TableRow>
                 <TableCell colSpan={6} className="h-48 text-center">
                   <div className="flex flex-col items-center justify-center space-y-2">
-                    <Layers className="size-8 text-stone/40" />
-                    <p className="font-semibold text-charcoal dark:text-foreground">No plans found</p>
-                    <p className="text-xs text-stone dark:text-muted-foreground">
+                    <Layers className="size-8 text-(--lp-muted)" />
+                    <p className="font-semibold text-(--lp-ink)">No plans found</p>
+                    <p className="text-xs text-(--lp-muted)">
                       Create your commercial subscription tiers to govern merchant feature boundaries.
                     </p>
                   </div>
@@ -299,8 +299,8 @@ export function AdminPlansCard({
                   <TableRow key={plan.id}>
                     <TableCell>
                       <div>
-                        <div className="font-semibold text-charcoal dark:text-foreground">{plan.name}</div>
-                        <div className="font-mono text-xs text-stone dark:text-muted-foreground">{plan.code}</div>
+                        <div className="font-semibold text-(--lp-ink)">{plan.name}</div>
+                        <div className="font-mono text-xs text-(--lp-muted)">{plan.code}</div>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -316,14 +316,14 @@ export function AdminPlansCard({
                       )}
                     </TableCell>
                     <TableCell>
-                      <div className="flex flex-wrap gap-1 text-[11px] font-mono text-stone dark:text-muted-foreground">
-                        <span className="rounded bg-sand/60 dark:bg-muted/60 px-1.5 py-0.5">
+                      <div className="flex flex-wrap gap-1 text-[11px] font-mono text-(--lp-muted)">
+                        <span className="rounded bg-(--lp-surface) px-1.5 py-0.5">
                           {maxBranches} {maxBranches === 1 ? "branch" : "branches"}
                         </span>
-                        <span className="rounded bg-sand/60 dark:bg-muted/60 px-1.5 py-0.5">
+                        <span className="rounded bg-(--lp-surface) px-1.5 py-0.5">
                           {maxWarehouses} {maxWarehouses === 1 ? "warehouse" : "warehouses"}
                         </span>
-                        <span className="rounded bg-sand/60 dark:bg-muted/60 px-1.5 py-0.5">
+                        <span className="rounded bg-(--lp-surface) px-1.5 py-0.5">
                           {leaseDays}d lease
                         </span>
                       </div>
@@ -341,7 +341,7 @@ export function AdminPlansCard({
                             </Badge>
                           ))
                         ) : (
-                          <span className="text-xs text-stone italic">No prices set</span>
+                          <span className="text-xs text-(--lp-muted) italic">No prices set</span>
                         )}
                       </div>
                     </TableCell>
@@ -612,19 +612,19 @@ export function AdminPlansCard({
           <div className="space-y-4 py-2">
             {/* Existing Prices List */}
             <div>
-              <Label className="text-xs font-semibold text-stone">Configured Currencies</Label>
-              <div className="mt-2 divide-y divide-border/60 rounded-xl border border-border/80">
+              <Label className="text-xs font-semibold text-(--lp-muted)">Configured Currencies</Label>
+              <div className="mt-2 divide-y divide-border/60 rounded-[1rem] border-0/80">
                 {pricingPlan?.prices && pricingPlan.prices.length > 0 ? (
                   pricingPlan.prices.map((p) => (
                     <div key={p.id} className="flex items-center justify-between p-3 text-xs">
                       <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="font-mono font-bold">
+                        <Badge variant="outline" className="font-mono font-semibold">
                           {p.currency}
                         </Badge>
-                        <span className="font-mono font-semibold text-charcoal dark:text-foreground">
+                        <span className="font-mono font-semibold text-(--lp-ink)">
                           {formatMoney(p.price_minor, p.currency)}
                         </span>
-                        <span className="text-stone">({p.price_minor} minor units)</span>
+                        <span className="text-(--lp-muted)">({p.price_minor} minor units)</span>
                       </div>
                       <Button
                         variant="ghost"
@@ -637,7 +637,7 @@ export function AdminPlansCard({
                     </div>
                   ))
                 ) : (
-                  <div className="p-4 text-center text-xs text-stone italic">
+                  <div className="p-4 text-center text-xs text-(--lp-muted) italic">
                     No currency rates set yet for this plan tier.
                   </div>
                 )}
@@ -645,8 +645,8 @@ export function AdminPlansCard({
             </div>
 
             {/* Add or Update Price Form */}
-            <form onSubmit={handleUpsertPrice} className="rounded-xl bg-sand/30 dark:bg-muted/30 p-3 border border-border/60 space-y-3">
-              <div className="font-semibold text-xs text-charcoal dark:text-foreground">
+            <form onSubmit={handleUpsertPrice} className="rounded-[1rem] bg-(--lp-surface) p-3 border-0/60 space-y-3">
+              <div className="font-semibold text-xs text-(--lp-ink)">
                 Set Localized Price
               </div>
               <div className="grid grid-cols-2 gap-3">

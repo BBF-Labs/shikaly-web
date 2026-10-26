@@ -222,7 +222,7 @@ export function PayoutsView({
         <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           Get paid
         </h1>
-        <p className="mt-1 text-sm text-stone dark:text-muted-foreground">
+        <p className="mt-1 text-sm text-(--lp-muted)">
           Card and MoMo payments settle from Paystack straight to you. Shikaly never holds your money.
         </p>
       </div>
@@ -245,11 +245,11 @@ export function PayoutsView({
           <div className="relative z-10">
             <div className="flex justify-between items-start">
               <span className="text-sm font-medium text-(--lp-ember-ink)/75">Ready to withdraw</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-bold text-ink shadow-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-semibold text-ink">
                 Verified
               </span>
             </div>
-            <div className="font-heading text-5xl md:text-6xl font-extrabold tracking-tight my-7 text-(--lp-ember-ink)">
+            <div className="font-heading text-5xl md:text-6xl font-semibold tracking-tight my-7 text-(--lp-ember-ink)">
               {formatPrice(readyToWithdrawMinor)}
             </div>
           </div>
@@ -284,49 +284,49 @@ export function PayoutsView({
         {/* 3 Right Stat Cards using Lucide Icons (no emojis) */}
         <div className="flex flex-col gap-3.5">
           <Card variant="interactive" className="p-5">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-stone dark:text-muted-foreground mb-1">
-              <Clock className="size-3.5 text-stone dark:text-muted-foreground" aria-hidden="true" />
+            <div className="flex items-center gap-1.5 text-xs font-medium text-(--lp-muted) mb-1">
+              <Clock className="size-3.5 text-(--lp-muted)" aria-hidden="true" />
               <span>Coming from sales</span>
             </div>
-            <div className="font-heading text-2xl font-extrabold text-charcoal dark:text-foreground">
+            <div className="font-heading text-2xl font-semibold text-(--lp-ink)">
               {formatPrice(comingFromSalesMinor)}
             </div>
-            <div className="text-xs text-stone/80 dark:text-muted-foreground mt-1">
+            <div className="text-xs text-(--lp-muted) dark:text-(--lp-muted) mt-1">
               Settles next working day.
             </div>
           </Card>
           <Card variant="interactive" className="p-5">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-stone dark:text-muted-foreground mb-1">
-              <ArrowUpRight className="size-3.5 text-stone dark:text-muted-foreground" aria-hidden="true" />
+            <div className="flex items-center gap-1.5 text-xs font-medium text-(--lp-muted) mb-1">
+              <ArrowUpRight className="size-3.5 text-(--lp-muted)" aria-hidden="true" />
               <span>Being sent to you</span>
             </div>
-            <div className="font-heading text-2xl font-extrabold text-charcoal dark:text-foreground">
+            <div className="font-heading text-2xl font-semibold text-(--lp-ink)">
               {formatPrice(beingSentMinor)}
             </div>
           </Card>
           <Card variant="interactive" className="p-5">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-stone dark:text-muted-foreground mb-1">
-              <Star className="size-3.5 fill-current text-stone dark:text-muted-foreground" aria-hidden="true" />
+            <div className="flex items-center gap-1.5 text-xs font-medium text-(--lp-muted) mb-1">
+              <Star className="size-3.5 fill-current text-(--lp-muted)" aria-hidden="true" />
               <span>Earned all time</span>
             </div>
-            <div className="font-heading text-2xl font-extrabold text-charcoal dark:text-foreground">
+            <div className="font-heading text-2xl font-semibold text-(--lp-ink)">
               {formatPrice(earnedAllTimeMinor)}
             </div>
-            <div className="text-xs text-stone/80 dark:text-muted-foreground mt-1">
+            <div className="text-xs text-(--lp-muted) dark:text-(--lp-muted) mt-1">
               Includes cash and manual MoMo.
             </div>
           </Card>
         </div>
       </div>
 
-      <p className="text-xs text-stone dark:text-muted-foreground mb-4">
+      <p className="text-xs text-(--lp-muted) mb-4">
         Payouts go to your verified bank or MoMo account. Paystack fees are shown on each payout.
       </p>
 
       {/* Payout History Section */}
       <section>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-start mb-4">
-          <h2 className="text-2xl font-heading font-bold text-charcoal dark:text-foreground">
+          <h2 className="text-2xl font-heading font-semibold text-(--lp-ink)">
             Payout history
           </h2>
           <div className="flex flex-wrap items-center gap-1.5 sm:ml-4">
@@ -337,7 +337,7 @@ export function PayoutsView({
                 size="sm"
                 variant={historyFilter === opt ? "default" : "outline"}
                 onClick={() => setHistoryFilter(opt)}
-                className="rounded-[10px]"
+                className="rounded-[1rem]"
               >
                 {opt}
               </Button>
@@ -351,7 +351,7 @@ export function PayoutsView({
               id: "reference",
               header: "Reference",
               cell: ({ row }) => (
-                <span className="font-mono font-bold text-xs text-ink dark:text-foreground">
+                <span className="font-mono font-semibold text-xs text-ink">
                   {row.reference}
                 </span>
               ),
@@ -360,7 +360,7 @@ export function PayoutsView({
               id: "date",
               header: "Date & Time",
               cell: ({ row }) => (
-                <span className="text-xs text-muted dark:text-muted-foreground">
+                <span className="text-xs text-muted dark:text-(--lp-muted)">
                   {row.date}
                 </span>
               ),
@@ -369,7 +369,7 @@ export function PayoutsView({
               id: "destination",
               header: "Destination",
               cell: ({ row }) => (
-                <span className="font-medium text-xs text-ink dark:text-foreground">
+                <span className="font-medium text-xs text-ink">
                   {row.destination}
                 </span>
               ),
@@ -380,7 +380,7 @@ export function PayoutsView({
               cell: ({ row }) => (
                 <span
                   className={cn(
-                    "inline-flex items-center px-2.5 py-0.5 rounded-[6px] text-xs font-bold",
+                    "inline-flex items-center px-2.5 py-0.5 rounded-[6px] text-xs font-semibold",
                     row.status === "paid" &&
                       "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
                     row.status === "processing" &&
@@ -401,14 +401,14 @@ export function PayoutsView({
               id: "fee",
               header: "Fee",
               headerClassName: "text-right",
-              className: "text-right font-mono text-xs text-muted dark:text-muted-foreground",
+              className: "text-right font-mono text-xs text-muted dark:text-(--lp-muted)",
               cell: ({ row }) => row.fee,
             },
             {
               id: "net",
               header: "Net Amount",
               headerClassName: "text-right",
-              className: "text-right font-heading font-extrabold text-ink dark:text-foreground",
+              className: "text-right font-heading font-semibold text-ink ",
               cell: ({ row }) => row.net,
             },
           ]}
@@ -430,15 +430,15 @@ export function PayoutsView({
         className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 pt-6 border-t border-border scroll-mt-6"
       >
         <div>
-          <h3 className="font-heading font-bold text-lg text-ink dark:text-foreground">
+          <h3 className="font-heading font-semibold text-lg text-ink">
             Payout account
           </h3>
-          <p className="mt-1 text-sm text-muted dark:text-muted-foreground leading-relaxed">
+          <p className="mt-1 text-sm text-muted dark:text-(--lp-muted) leading-relaxed">
             Where Paystack sends your money. The account name must match the owner or business.
           </p>
         </div>
         <Card variant="interactive" className="p-6">
-          <div className="text-sm font-bold mb-3 text-ink dark:text-foreground">
+          <div className="text-sm font-semibold mb-3 text-ink">
             Payout type
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
@@ -466,7 +466,7 @@ export function PayoutsView({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
             <div>
-              <label className="text-xs font-semibold text-ink dark:text-foreground block mb-1.5">
+              <label className="text-xs font-semibold text-ink block mb-1.5">
                 Provider
               </label>
               <Select
@@ -486,7 +486,7 @@ export function PayoutsView({
               </Select>
             </div>
             <div>
-              <label className="text-xs font-semibold text-ink dark:text-foreground block mb-1.5">
+              <label className="text-xs font-semibold text-ink block mb-1.5">
                 {payoutType === "momo" ? "Phone Number" : "Account Number"}
               </label>
               <Input
@@ -498,15 +498,15 @@ export function PayoutsView({
               {/* Debounced live auto-verification display */}
               <div className="min-h-5 mt-1.5 flex items-center">
                 {isResolving ? (
-                  <div className="flex items-center gap-1.5 text-xs text-muted dark:text-muted-foreground">
-                    <Loader2 className="size-3.5 animate-spin text-ink dark:text-foreground" />
+                  <div className="flex items-center gap-1.5 text-xs text-muted dark:text-(--lp-muted)">
+                    <Loader2 className="size-3.5 animate-spin text-ink" />
                     <span>Resolving account name...</span>
                   </div>
                 ) : resolvedName ? (
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                     <CheckCircle2 className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     <span>
-                      Name found: <span className="font-bold ">{resolvedName}</span>
+                      Name found: <span className="font-semibold">{resolvedName}</span>
                     </span>
                   </div>
                 ) : null}

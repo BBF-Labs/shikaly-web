@@ -125,19 +125,19 @@ export default function PayoutsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="rounded-[1rem] border border-amber-500/20 bg-amber-500/10 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <p className="font-bold text-sm text-charcoal dark:text-foreground">
+          <p className="font-semibold text-sm text-(--lp-ink)">
             Business verification required for automated payouts
           </p>
-          <p className="text-xs text-stone dark:text-muted-foreground mt-0.5">
+          <p className="text-xs text-(--lp-muted) mt-0.5">
             Your verification status is currently &ldquo;{compliance.data.status.replace("_", " ")}&rdquo;. Submit documents in Compliance to unlock automated Paystack card and MoMo settlements.
           </p>
         </div>
         <button
           type="button"
           onClick={() => router.push(ROUTES.COMPLIANCE)}
-          className="rounded-xl bg-charcoal text-white dark:bg-foreground dark:text-background px-4 py-2 text-xs font-bold shrink-0 shadow-sm hover:opacity-90 transition-opacity"
+          className="rounded-[1rem] bg-(--lp-ink) text-white dark:bg-foreground dark:text-background px-4 py-2 text-xs font-semibold shrink-0 hover:opacity-90 transition-opacity"
         >
           Open Compliance
         </button>

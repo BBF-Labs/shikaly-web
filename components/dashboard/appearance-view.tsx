@@ -35,20 +35,20 @@ export function AppearanceView({ className }: AppearanceViewProps) {
   return (
     <div className={cn("flex flex-col w-full", className)}>
       {/* Page Header */}
-      <div className="pb-6 border-b border-stone/15 dark:border-border">
+      <div className="pb-6 border-b border-stone/15">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
               Appearance
             </h1>
-            <p className="mt-1 text-sm text-stone dark:text-muted-foreground">
+            <p className="mt-1 text-sm text-(--lp-muted)">
               Customize how Shikaly looks on this terminal, cashier till and device.
             </p>
           </div>
 
           {/* Active summary pill */}
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full bg-stone/10 px-3.5 py-1.5 text-xs font-bold text-charcoal dark:bg-muted dark:text-foreground border border-stone/15 dark:border-border shadow-2xs">
+            <span className="inline-flex items-center gap-2 rounded-full bg-(--lp-raise) px-3.5 py-1.5 text-xs font-semibold text-(--lp-ink) border-0 shadow-2xs">
               <span
                 className="size-2.5 rounded-full shadow-2xs"
                 style={{ backgroundColor: currentTheme.primary }}
@@ -69,13 +69,13 @@ export function AppearanceView({ className }: AppearanceViewProps) {
       </div>
 
       {/* Row 1: Theme mode */}
-      <section className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 xl:gap-8 py-6 border-b border-stone/15 dark:border-border">
+      <section className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 xl:gap-8 py-6 border-b border-stone/15">
         <div>
-          <h2 className="font-heading font-bold text-base text-charcoal dark:text-foreground flex items-center gap-2">
+          <h2 className="font-heading font-semibold text-base text-(--lp-ink) flex items-center gap-2">
             <Sun className="size-4 text-accent" />
             <span>Theme mode</span>
           </h2>
-          <p className="mt-1 text-sm text-stone dark:text-muted-foreground leading-relaxed">
+          <p className="mt-1 text-sm text-(--lp-muted) leading-relaxed">
             Choose between light and dark backgrounds for daytime selling or low-glare night shifts.
           </p>
         </div>
@@ -85,13 +85,13 @@ export function AppearanceView({ className }: AppearanceViewProps) {
       </section>
 
       {/* Row 2: Brand accent color theme (Presets + Custom) */}
-      <section className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 xl:gap-8 py-6 border-b border-stone/15 dark:border-border">
+      <section className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 xl:gap-8 py-6 border-b border-stone/15">
         <div>
-          <h2 className="font-heading font-bold text-base text-charcoal dark:text-foreground flex items-center gap-2">
+          <h2 className="font-heading font-semibold text-base text-(--lp-ink) flex items-center gap-2">
             <Palette className="size-4 text-accent" />
             <span>Brand accent</span>
           </h2>
-          <p className="mt-1 text-sm text-stone dark:text-muted-foreground leading-relaxed">
+          <p className="mt-1 text-sm text-(--lp-muted) leading-relaxed">
             Select your store&apos;s highlight color for active navigation tabs, buttons, checkout chips, and shortcuts, or enter your own custom brand color.
           </p>
         </div>
@@ -111,13 +111,13 @@ export function AppearanceView({ className }: AppearanceViewProps) {
       </section>
 
       {/* Row 3: Sidebar presentation (Full Height Straight vs Floating Curved Card) */}
-      <section className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 xl:gap-8 py-6 border-b border-stone/15 dark:border-border">
+      <section className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 xl:gap-8 py-6 border-b border-stone/15">
         <div>
-          <h2 className="font-heading font-bold text-base text-charcoal dark:text-foreground flex items-center gap-2">
+          <h2 className="font-heading font-semibold text-base text-(--lp-ink) flex items-center gap-2">
             <LayoutTemplate className="size-4 text-accent" />
             <span>Sidebar shell</span>
           </h2>
-          <p className="mt-1 text-sm text-stone dark:text-muted-foreground leading-relaxed">
+          <p className="mt-1 text-sm text-(--lp-muted) leading-relaxed">
             Toggle between the straight full-height viewport presentation and the floating curved card with rounded corners.
           </p>
         </div>
@@ -137,13 +137,13 @@ export function AppearanceView({ className }: AppearanceViewProps) {
       </section>
 
       {/* Row 4: Tab items style (Direct Flat List vs Workflow Categories) */}
-      <section className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 xl:gap-8 py-6 border-b border-stone/15 dark:border-border">
+      <section className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 xl:gap-8 py-6 border-b border-stone/15">
         <div>
-          <h2 className="font-heading font-bold text-base text-charcoal dark:text-foreground flex items-center gap-2">
+          <h2 className="font-heading font-semibold text-base text-(--lp-ink) flex items-center gap-2">
             <FolderTree className="size-4 text-accent" />
             <span>Tab items layout</span>
           </h2>
-          <p className="mt-1 text-sm text-stone dark:text-muted-foreground leading-relaxed">
+          <p className="mt-1 text-sm text-(--lp-muted) leading-relaxed">
             Choose between a direct flat list of all menu options or organized workflow category accordions.
           </p>
         </div>
@@ -165,11 +165,11 @@ export function AppearanceView({ className }: AppearanceViewProps) {
       {/* Row 5: Display & Feedback preferences */}
       <section className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 xl:gap-8 py-6">
         <div>
-          <h2 className="font-heading font-bold text-base text-charcoal dark:text-foreground flex items-center gap-2">
+          <h2 className="font-heading font-semibold text-base text-(--lp-ink) flex items-center gap-2">
             <Sliders className="size-4 text-accent" />
             <span>Display &amp; feedback</span>
           </h2>
-          <p className="mt-1 text-sm text-stone dark:text-muted-foreground leading-relaxed">
+          <p className="mt-1 text-sm text-(--lp-muted) leading-relaxed">
             Terminal-specific contrast enhancements, compact rail mode, and animation performance settings for busy counters.
           </p>
         </div>

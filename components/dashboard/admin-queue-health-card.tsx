@@ -42,7 +42,7 @@ export function AdminQueueHealthCard({
         <div className="flex items-center gap-3">
           <div
             className={cn(
-              "flex size-10 shrink-0 items-center justify-center rounded-xl",
+              "flex size-10 shrink-0 items-center justify-center rounded-[1rem]",
               isHealthy
                 ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400"
                 : "bg-destructive/10 text-destructive dark:bg-destructive/20"
@@ -52,13 +52,13 @@ export function AdminQueueHealthCard({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
                 Queue & Worker Health
               </h2>
               {health && (
                 <Badge
                   variant={isHealthy ? "success" : "destructive"}
-                  className="gap-1 font-mono text-[11px] "
+                  className="gap-1 font-mono text-[11px]"
                 >
                   <span
                     className={cn(
@@ -71,7 +71,7 @@ export function AdminQueueHealthCard({
                 </Badge>
               )}
             </div>
-            <p className="mt-1 text-xs text-stone dark:text-muted-foreground">
+            <p className="mt-1 text-xs text-(--lp-muted)">
               Monitor asynchronous job queues, background sync workers, and infrastructure heartbeat.
             </p>
           </div>
@@ -79,7 +79,7 @@ export function AdminQueueHealthCard({
 
         <div className="flex items-center gap-2">
           {health?.checked_at && (
-            <span className="font-mono text-xs text-stone dark:text-muted-foreground hidden md:inline-block">
+            <span className="font-mono text-xs text-(--lp-muted) hidden md:inline-block">
               Checked {new Date(health.checked_at).toLocaleTimeString()}
             </span>
           )}
@@ -98,12 +98,12 @@ export function AdminQueueHealthCard({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {/* Redis Cache & Queue Broker */}
-          <div className="flex flex-col justify-between rounded-xl border border-stone/20 bg-stone-50/50 p-4 dark:border-border dark:bg-muted/20">
+          <div className="flex flex-col justify-between rounded-[1rem] border-0 bg-(--lp-surface) p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-stone dark:text-muted-foreground">
+              <span className="text-xs font-semibold text-(--lp-muted)">
                 Redis Broker
               </span>
-              <Server className="size-4 text-stone" aria-hidden="true" />
+              <Server className="size-4 text-(--lp-muted)" aria-hidden="true" />
             </div>
             <div className="mt-3 flex items-center justify-between">
               {isLoading ? (
@@ -117,7 +117,7 @@ export function AdminQueueHealthCard({
                     )}
                     aria-hidden="true"
                   />
-                  <span className="font-heading font-bold text-foreground">
+                  <span className="font-heading font-semibold text-foreground">
                     {redisOk ? "Connected" : "Offline"}
                   </span>
                 </div>
@@ -131,12 +131,12 @@ export function AdminQueueHealthCard({
           </div>
 
           {/* PostgreSQL Primary DB */}
-          <div className="flex flex-col justify-between rounded-xl border border-stone/20 bg-stone-50/50 p-4 dark:border-border dark:bg-muted/20">
+          <div className="flex flex-col justify-between rounded-[1rem] border-0 bg-(--lp-surface) p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-stone dark:text-muted-foreground">
+              <span className="text-xs font-semibold text-(--lp-muted)">
                 Database Engine
               </span>
-              <Database className="size-4 text-stone" aria-hidden="true" />
+              <Database className="size-4 text-(--lp-muted)" aria-hidden="true" />
             </div>
             <div className="mt-3 flex items-center justify-between">
               {isLoading ? (
@@ -150,7 +150,7 @@ export function AdminQueueHealthCard({
                     )}
                     aria-hidden="true"
                   />
-                  <span className="font-heading font-bold text-foreground">
+                  <span className="font-heading font-semibold text-foreground">
                     {dbOk ? "Connected" : "Offline"}
                   </span>
                 </div>
@@ -164,18 +164,18 @@ export function AdminQueueHealthCard({
           </div>
 
           {/* Default Queue Workload */}
-          <div className="flex flex-col justify-between rounded-xl border border-stone/20 bg-stone-50/50 p-4 dark:border-border dark:bg-muted/20">
+          <div className="flex flex-col justify-between rounded-[1rem] border-0 bg-(--lp-surface) p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-stone dark:text-muted-foreground">
+              <span className="text-xs font-semibold text-(--lp-muted)">
                 Default Queue Jobs
               </span>
-              <Layers className="size-4 text-stone" aria-hidden="true" />
+              <Layers className="size-4 text-(--lp-muted)" aria-hidden="true" />
             </div>
             <div className="mt-3 flex items-center justify-between">
               {isLoading ? (
                 <Skeleton className="h-6 w-16" />
               ) : (
-                <span className="font-heading text-xl font-bold font-mono text-foreground">
+                <span className="font-heading text-xl font-semibold font-mono text-foreground">
                   {defaultQueueCount}
                 </span>
               )}
@@ -186,12 +186,12 @@ export function AdminQueueHealthCard({
           </div>
 
           {/* Failed Dead-Letter Jobs */}
-          <div className="flex flex-col justify-between rounded-xl border border-stone/20 bg-stone-50/50 p-4 dark:border-border dark:bg-muted/20">
+          <div className="flex flex-col justify-between rounded-[1rem] border-0 bg-(--lp-surface) p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-stone dark:text-muted-foreground">
+              <span className="text-xs font-semibold text-(--lp-muted)">
                 Failed Dead-Letter Jobs
               </span>
-              <Zap className="size-4 text-stone" aria-hidden="true" />
+              <Zap className="size-4 text-(--lp-muted)" aria-hidden="true" />
             </div>
             <div className="mt-3 flex items-center justify-between">
               {isLoading ? (
@@ -199,7 +199,7 @@ export function AdminQueueHealthCard({
               ) : (
                 <span
                   className={cn(
-                    "font-heading text-xl font-bold font-mono",
+                    "font-heading text-xl font-semibold font-mono",
                     failedJobsCount > 0 ? "text-destructive" : "text-emerald-600 dark:text-emerald-400"
                   )}
                 >

@@ -33,36 +33,36 @@ export function TodaySummary({ summary, scopeLabel, className }: TodaySummaryPro
     <section
       aria-labelledby="today-title"
       className={cn(
-        "rounded-[1.75rem] bg-card p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] sm:p-7",
+        "rounded-[1.25rem] bg-card p-5  sm:p-7",
         className,
       )}
     >
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 id="today-title" className="mt-1.5 font-display text-xl font-extrabold tracking-tight sm:text-2xl">
+          <h2 id="today-title" className="mt-1.5 font-display text-xl font-semibold tracking-tight sm:text-2xl">
             How the day is going
           </h2>
         </div>
-        <p className="rounded-full bg-sand px-3 py-1 text-xs font-semibold text-stone">{scopeLabel}</p>
+        <p className="rounded-full bg-(--lp-surface) px-3 py-1 text-xs font-semibold text-(--lp-muted)">{scopeLabel}</p>
       </div>
 
       <dl className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-4">
         {tiles.map(({ label, value, icon: Icon, hint }) => (
-          <div key={label} className="flex min-w-0 flex-col gap-2 rounded-2xl bg-sand p-3.5 sm:p-4">
-            <dt className="flex items-center gap-2 text-xs font-semibold text-stone">
+          <div key={label} className="flex min-w-0 flex-col gap-2 rounded-[1rem] bg-(--lp-surface) p-3.5 sm:p-4">
+            <dt className="flex items-center gap-2 text-xs font-semibold text-(--lp-muted)">
               <Icon className="size-3.5 shrink-0 text-ember" aria-hidden="true" />
               {label}
             </dt>
-            <dd className="truncate font-display text-lg font-extrabold tracking-tight tabular-nums sm:text-xl">
+            <dd className="truncate font-display text-lg font-semibold tracking-tight tabular-nums sm:text-xl">
               {value}
             </dd>
-            <dd className="text-[0.6875rem] text-stone">{hint}</dd>
+            <dd className="text-[0.6875rem] text-(--lp-muted)">{hint}</dd>
           </div>
         ))}
       </dl>
 
       {empty && (
-        <p className="mt-4 rounded-2xl bg-mint/60 px-4 py-3 text-sm text-mint-ink">
+        <p className="mt-4 rounded-[1rem] bg-mint/60 px-4 py-3 text-sm text-mint-ink">
           <span className="font-semibold">No sales yet today.</span> Your first sale shows up here the
           moment it&apos;s rung up, cash or MoMo.
         </p>

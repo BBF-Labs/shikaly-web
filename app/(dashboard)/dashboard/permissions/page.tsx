@@ -502,7 +502,7 @@ function PermissionsContent() {
         <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           Permissions Matrix
         </h1>
-        <p className="max-w-xl text-sm leading-relaxed text-stone dark:text-muted-foreground sm:text-[0.9375rem]">
+        <p className="max-w-xl text-sm leading-relaxed text-(--lp-muted) sm:text-[0.9375rem]">
           Inspect and configure granular capabilities across Point of Sale, inventory, shifts, and financials. Click any role cell to toggle access.
         </p>
       </div>
@@ -512,22 +512,22 @@ function PermissionsContent() {
         {/* 1. Total Capabilities */}
         <Card
           variant="forest"
-          className="relative isolate overflow-hidden p-5 text-white shadow-xs sm:p-6 flex flex-col justify-between"
+          className="relative isolate overflow-hidden p-5 text-white sm:p-6 flex flex-col justify-between"
         >
           <span
             aria-hidden="true"
             className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
           />
           <div>
-            <div className="text-xs font-semibold text-(--lp-ink)-muted ">
+            <div className="text-xs font-semibold text-(--lp-muted)">
               Total Capabilities
             </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight">
+            <div className="mt-2 font-display text-3xl font-semibold tracking-tight">
               {PERMISSION_CATALOG.length} permissions
             </div>
           </div>
           <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-mint text-mint-ink">
+            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold bg-mint text-mint-ink">
               <ShieldCheck className="size-3.5" aria-hidden="true" />
               4 Core modules
             </span>
@@ -537,18 +537,18 @@ function PermissionsContent() {
         {/* 2. Critical Controls */}
         <Card
           variant="interactive"
-          className="p-5 shadow-xs sm:p-6 flex flex-col justify-between"
+          className="p-5 sm:p-6 flex flex-col justify-between"
         >
           <div>
-            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-(--lp-muted)">
               Critical Controls
             </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
+            <div className="mt-2 font-display text-3xl font-semibold tracking-tight text-(--lp-ink)">
               {criticalCount} critical
             </div>
           </div>
           <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-warn/15 text-warn">
+            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold bg-warn/15 text-warn">
               <Lock className="size-3.5" aria-hidden="true" />
               Requires manager/owner
             </span>
@@ -558,18 +558,18 @@ function PermissionsContent() {
         {/* 3. Sensitive Actions */}
         <Card
           variant="interactive"
-          className="p-5 shadow-xs sm:p-6 flex flex-col justify-between"
+          className="p-5 sm:p-6 flex flex-col justify-between"
         >
           <div>
-            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-(--lp-muted)">
               Sensitive Actions
             </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
+            <div className="mt-2 font-display text-3xl font-semibold tracking-tight text-(--lp-ink)">
               {sensitiveCount} sensitive
             </div>
           </div>
           <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-stone/10 text-stone dark:bg-muted dark:text-muted-foreground">
+            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold bg-(--lp-raise) text-(--lp-muted) dark:text-(--lp-muted)">
               <AlertTriangle className="size-3.5" aria-hidden="true" />
               Discounts, costs &amp; PINs
             </span>
@@ -579,18 +579,18 @@ function PermissionsContent() {
         {/* 4. Active Roles */}
         <Card
           variant="interactive"
-          className="p-5 shadow-xs sm:p-6 flex flex-col justify-between"
+          className="p-5 sm:p-6 flex flex-col justify-between"
         >
           <div>
-            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-(--lp-muted)">
               Configured Roles
             </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
+            <div className="mt-2 font-display text-3xl font-semibold tracking-tight text-(--lp-ink)">
               5 System Roles
             </div>
           </div>
           <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-mint text-mint-ink">
+            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold bg-mint text-mint-ink">
               <Shield className="size-3.5" aria-hidden="true" />
               Granular Matrix
             </span>
@@ -672,7 +672,7 @@ function PermissionsContent() {
 
       {/* Role Filter Sub-bar */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-        <span className="text-stone dark:text-muted-foreground font-semibold shrink-0">
+        <span className="text-(--lp-muted) font-semibold shrink-0">
           Filter by role:
         </span>
         {(
@@ -702,14 +702,14 @@ function PermissionsContent() {
       {selectedRole !== "all" && (
         <Card className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4">
           <div className="flex items-center gap-3">
-            <div className="flex size-9 items-center justify-center rounded-[12px] bg-(--lp-mint) text-(--lp-ink) border border-forest/20 shrink-0">
+            <div className="flex size-9 items-center justify-center rounded-[1rem] bg-(--lp-mint) text-(--lp-ink) border border-forest/20 shrink-0">
               <Shield className="size-4" />
             </div>
             <div>
-              <div className="text-xs font-bold text-foreground">
+              <div className="text-xs font-semibold text-foreground">
                 Role View: {selectedRole.toUpperCase()}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-[11px] text-(--lp-muted)">
                 {selectedRole === "owner"
                   ? "Owner holds non-restrictable wildcard capabilities (*)."
                   : "Click any cell to toggle capabilities, then save changes."}
@@ -723,7 +723,7 @@ function PermissionsContent() {
       <Card className="overflow-hidden p-0" id="permissions-matrix">
         <div className="max-h-135 overflow-y-auto overflow-x-auto">
           <Table className="w-full text-left text-sm">
-            <TableHeader className="sticky top-0 z-10 bg-sand/30 dark:bg-muted/80 backdrop-blur-xs">
+            <TableHeader className="sticky top-0 z-10 bg-(--lp-surface) ">
               <TableRow>
                 <TableHead scope="col" className="w-[38%] min-w-70 pl-6 pr-4">
                   Capability &amp; Description
@@ -738,7 +738,7 @@ function PermissionsContent() {
                   scope="col"
                   className={cn(
                     "text-center min-w-17.5 px-3",
-                    selectedRole === "owner" && "bg-(--lp-mint) font-bold"
+                    selectedRole === "owner" && "bg-(--lp-mint) font-semibold"
                   )}
                 >
                   Owner
@@ -747,7 +747,7 @@ function PermissionsContent() {
                   scope="col"
                   className={cn(
                     "text-center min-w-17.5 px-3",
-                    selectedRole === "admin" && "bg-(--lp-mint) font-bold"
+                    selectedRole === "admin" && "bg-(--lp-mint) font-semibold"
                   )}
                 >
                   Admin
@@ -756,7 +756,7 @@ function PermissionsContent() {
                   scope="col"
                   className={cn(
                     "text-center min-w-17.5 px-3",
-                    selectedRole === "manager" && "bg-(--lp-mint) font-bold"
+                    selectedRole === "manager" && "bg-(--lp-mint) font-semibold"
                   )}
                 >
                   Manager
@@ -765,7 +765,7 @@ function PermissionsContent() {
                   scope="col"
                   className={cn(
                     "text-center min-w-17.5 px-3",
-                    selectedRole === "cashier" && "bg-(--lp-mint) font-bold"
+                    selectedRole === "cashier" && "bg-(--lp-mint) font-semibold"
                   )}
                 >
                   Cashier
@@ -774,7 +774,7 @@ function PermissionsContent() {
                   scope="col"
                   className={cn(
                     "text-center min-w-17.5 pl-3 pr-6",
-                    selectedRole === "stockClerk" && "bg-(--lp-mint) font-bold"
+                    selectedRole === "stockClerk" && "bg-(--lp-mint) font-semibold"
                   )}
                 >
                   Stock Clerk
@@ -789,7 +789,7 @@ function PermissionsContent() {
                       <div className={ICON_TILE}>
                         <ShieldAlert className="size-7" />
                       </div>
-                      <h3 className="font-heading text-xl font-bold text-ink">No capabilities found</h3>
+                      <h3 className="font-heading text-xl font-semibold text-ink">No capabilities found</h3>
                       <p className="text-sm text-muted mt-1">
                         No permissions matching &ldquo;{searchQuery}&rdquo;. Try another filter or search term.
                       </p>
@@ -798,12 +798,12 @@ function PermissionsContent() {
                 </TableRow>
               ) : (
                 filteredPermissions.map((perm) => (
-                  <TableRow key={perm.id} className="hover:bg-sand/15 dark:hover:bg-muted/30 transition-colors">
+                  <TableRow key={perm.id} className="hover:bg-(--lp-surface) dark:hover:bg-(--lp-surface) transition-colors">
                     <TableCell className="pl-6 pr-4 py-3.5 whitespace-normal">
-                      <div className="font-bold text-charcoal dark:text-foreground text-sm flex items-center gap-1.5">
+                      <div className="font-semibold text-(--lp-ink) text-sm flex items-center gap-1.5">
                         <span>{perm.name}</span>
                       </div>
-                      <p className="text-xs text-stone dark:text-muted-foreground mt-0.5 leading-snug">
+                      <p className="text-xs text-(--lp-muted) mt-0.5 leading-snug">
                         {perm.description}
                       </p>
                     </TableCell>
@@ -855,7 +855,7 @@ function PermissionsContent() {
                             <Check className="size-3.5 stroke-3" />
                           </span>
                         ) : (
-                          <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40 group-hover:bg-stone/20">
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-(--lp-raise) text-(--lp-muted) dark:text-(--lp-muted)/40 group-hover:bg-stone/20">
                             <X className="size-3" />
                           </span>
                         )}
@@ -877,7 +877,7 @@ function PermissionsContent() {
                             <Check className="size-3.5 stroke-3" />
                           </span>
                         ) : (
-                          <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40 group-hover:bg-stone/20">
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-(--lp-raise) text-(--lp-muted) dark:text-(--lp-muted)/40 group-hover:bg-stone/20">
                             <X className="size-3" />
                           </span>
                         )}
@@ -899,7 +899,7 @@ function PermissionsContent() {
                             <Check className="size-3.5 stroke-3" />
                           </span>
                         ) : (
-                          <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40 group-hover:bg-stone/20">
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-(--lp-raise) text-(--lp-muted) dark:text-(--lp-muted)/40 group-hover:bg-stone/20">
                             <X className="size-3" />
                           </span>
                         )}
@@ -921,7 +921,7 @@ function PermissionsContent() {
                             <Check className="size-3.5 stroke-3" />
                           </span>
                         ) : (
-                          <span className="inline-grid place-items-center size-6 rounded-full bg-stone/10 text-stone/50 dark:bg-muted dark:text-muted-foreground/40 group-hover:bg-stone/20">
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-(--lp-raise) text-(--lp-muted) dark:text-(--lp-muted)/40 group-hover:bg-stone/20">
                             <X className="size-3" />
                           </span>
                         )}
@@ -938,10 +938,10 @@ function PermissionsContent() {
       {/* Floating Batch Save Bar */}
       {dirtyRoleIds.size > 0 && (
         <div className="fixed bottom-6 inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
-          <Card className="pointer-events-auto flex items-center gap-4 rounded-[12px] border border-border bg-card px-5 py-3  dark:border-foreground/30  animate-in fade-in slide-in-from-bottom-3 duration-200">
+          <Card className="pointer-events-auto flex items-center gap-4 rounded-[1rem] border-0 bg-card px-5 py-3 dark:border-foreground/30 animate-in fade-in slide-in-from-bottom-3 duration-200">
             <div className="flex items-center gap-2">
               <span className="size-2 rounded-full bg-ember animate-pulse" />
-              <span className="text-xs font-bold text-foreground">
+              <span className="text-xs font-semibold text-foreground">
                 Unsaved changes ({dirtyRoleIds.size} {dirtyRoleIds.size === 1 ? "role" : "roles"})
               </span>
             </div>
@@ -968,7 +968,7 @@ function PermissionsContent() {
 
 export default function PermissionsPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-sm text-stone">Loading permissions…</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-sm text-(--lp-muted)">Loading permissions…</div>}>
       <PermissionsContent />
     </Suspense>
   );

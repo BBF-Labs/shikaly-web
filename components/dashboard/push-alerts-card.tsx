@@ -25,14 +25,14 @@ export function PushAlertsCard({ state, busy, error, onEnable, onDisable }: Push
   const actionable = state === "off" || state === "on";
 
   return (
-    <div className="flex flex-col gap-3 rounded-[12px] border border-border bg-card p-4 dark:bg-card sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-[1rem] border-0 bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-sand dark:bg-muted">
+        <span className="grid size-10 shrink-0 place-items-center rounded-[1rem] bg-(--lp-surface)">
           <BellRing className="size-5 text-ember" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="text-sm font-bold">Alerts on this device</p>
-          <p className="text-xs text-stone">{MESSAGES[state]}</p>
+          <p className="text-sm font-semibold">Alerts on this device</p>
+          <p className="text-xs text-(--lp-muted)">{MESSAGES[state]}</p>
           {error && (
             <p role="alert" className="mt-1 text-xs font-semibold text-alert-ink">
               {error}
@@ -46,7 +46,7 @@ export function PushAlertsCard({ state, busy, error, onEnable, onDisable }: Push
           variant={state === "on" ? "outline" : "forest"}
           pending={busy}
           onClick={state === "on" ? onDisable : onEnable}
-          className="h-11 shrink-0 rounded-[12px]"
+          className="h-11 shrink-0 rounded-[1rem]"
         >
           {state === "on" ? "Turn off" : "Turn on alerts"}
         </Button>

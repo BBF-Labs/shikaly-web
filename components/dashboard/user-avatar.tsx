@@ -24,7 +24,7 @@ export function UserAvatar({ name, seed, size = 36, className }: UserAvatarProps
   return (
     <span
       className={cn(
-        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-forest-raised text-white font-bold select-none",
+        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-forest-raised text-white font-semibold select-none",
         className,
       )}
       style={{ width: size, height: size, fontSize: Math.max(10, Math.floor(size * 0.38)) }}

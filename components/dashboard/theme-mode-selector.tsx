@@ -47,7 +47,7 @@ export function ThemeModeSelector({ className }: ThemeModeSelectorProps) {
       preview: {
         bg: "bg-gradient-to-r from-[#FAF7F2] to-[#05180f]",
         cardBg: "bg-white/90 dark:bg-[#092E1E]",
-        text: "text-charcoal dark:text-white",
+        text: "text-(--lp-ink) dark:text-white",
         accent: "bg-accent",
         border: "border-stone/20 dark:border-emerald-900/40",
       },
@@ -68,16 +68,16 @@ export function ThemeModeSelector({ className }: ThemeModeSelectorProps) {
             aria-checked={isSelected}
             onClick={() => setTheme(opt.id)}
             className={cn(
-              "w-full text-left rounded-xl sm:rounded-2xl p-4 cursor-pointer transition-all flex flex-col border",
+              "w-full text-left rounded-[1rem] sm:rounded-[1rem] p-4 cursor-pointer transition-all flex flex-col border",
               isSelected
                 ? "bg-[#082a1a] text-white border-border "
-                : "bg-card text-charcoal border-border hover:border-border dark:bg-card dark:text-foreground dark:border-border",
+                : "bg-card text-(--lp-ink) border-border hover:border-border   ",
             )}
           >
             {/* Visual Preview Window */}
             <div
               className={cn(
-                "w-full h-20 rounded-xl mb-3 p-2 flex flex-col justify-between overflow-hidden border transition-all",
+                "w-full h-20 rounded-[1rem] mb-3 p-2 flex flex-col justify-between overflow-hidden border transition-all",
                 opt.preview.bg,
                 isSelected ? "border-white/20" : opt.preview.border,
               )}
@@ -90,7 +90,7 @@ export function ThemeModeSelector({ className }: ThemeModeSelectorProps) {
                 </div>
                 <div className={cn("size-2 rounded-full", opt.preview.accent)} />
               </div>
-              <div className={cn("rounded-lg p-1.5 shadow-xs", opt.preview.cardBg)}>
+              <div className={cn("rounded-lg p-1.5 ", opt.preview.cardBg)}>
                 <div className={cn("h-1.5 w-10 rounded-full mb-1", opt.preview.accent)} />
                 <div className="h-1 w-14 rounded-full bg-stone/30 dark:bg-white/20" />
               </div>
@@ -103,14 +103,14 @@ export function ThemeModeSelector({ className }: ThemeModeSelectorProps) {
                   "size-8 rounded-lg grid place-items-center shrink-0 transition-colors shadow-2xs",
                   isSelected
                     ? "bg-accent text-white"
-                    : "bg-bg-2 dark:bg-muted text-charcoal dark:text-foreground",
+                    : "bg-bg-2  text-(--lp-ink)",
                 )}
               >
                 <Icon className="size-4 stroke-[2.2]" />
               </span>
 
               <div className="flex-1 min-w-0">
-                <b className="block font-bold text-sm sm:text-base leading-tight truncate">
+                <b className="block font-semibold text-sm sm:text-base leading-tight truncate">
                   {opt.label}
                 </b>
               </div>
@@ -118,7 +118,7 @@ export function ThemeModeSelector({ className }: ThemeModeSelectorProps) {
               {/* Selection Check Circle matching store setup step 1 */}
               <span
                 className={cn(
-                  "size-5 sm:size-5.5 rounded-full border grid place-items-center text-xs shrink-0 font-bold",
+                  "size-5 sm:size-5.5 rounded-full border grid place-items-center text-xs shrink-0 font-semibold",
                   isSelected
                     ? "bg-accent border-accent text-white"
                     : "border-border dark:border-stone-700 text-transparent",
@@ -131,7 +131,7 @@ export function ThemeModeSelector({ className }: ThemeModeSelectorProps) {
             <p
               className={cn(
                 "text-xs leading-normal mt-2",
-                isSelected ? "text-[#cfe0d6]" : "text-ink-3 dark:text-muted-foreground",
+                isSelected ? "text-[#cfe0d6]" : "text-ink-3 dark:text-(--lp-muted)",
               )}
             >
               {opt.desc}

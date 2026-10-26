@@ -64,10 +64,10 @@ export function ColorThemeSelector({
               onSelect(isCustom ? customHex : theme.id);
             }}
             className={cn(
-              "w-full text-left rounded-xl sm:rounded-2xl p-4 cursor-pointer transition-all flex items-center justify-between border min-h-[76px]",
+              "w-full text-left rounded-[1rem] sm:rounded-[1rem] p-4 cursor-pointer transition-all flex items-center justify-between border min-h-[76px]",
               isSelected
                 ? "bg-[#082a1a] text-white border-border "
-                : "bg-card text-charcoal border-border hover:border-border dark:bg-card dark:text-foreground dark:border-border",
+                : "bg-card text-(--lp-ink) border-border hover:border-border   ",
             )}
           >
             <div className="flex items-center gap-3.5 w-full min-w-0">
@@ -81,10 +81,10 @@ export function ColorThemeSelector({
                   }
                 }}
                 className={cn(
-                  "size-9 sm:size-10 rounded-xl grid place-items-center shrink-0 transition-colors shadow-xs relative overflow-hidden",
+                  "size-9 sm:size-10 rounded-[1rem] grid place-items-center shrink-0 transition-colors  relative overflow-hidden",
                   isSelected
                     ? "bg-accent text-white"
-                    : "bg-bg-2 dark:bg-muted text-charcoal dark:text-foreground",
+                    : "bg-bg-2  text-(--lp-ink)",
                   isCustom && "hover:opacity-90 cursor-pointer",
                 )}
                 style={!isSelected ? { borderLeft: `4px solid ${displayColor}` } : undefined}
@@ -98,7 +98,7 @@ export function ColorThemeSelector({
 
               {/* Title & Subtitle Info */}
               <div className="flex-1 min-w-0">
-                <b className="block font-bold text-sm sm:text-base leading-tight mb-0.5 truncate">
+                <b className="block font-semibold text-sm sm:text-base leading-tight mb-0.5 truncate">
                   {theme.name}
                 </b>
 
@@ -110,10 +110,10 @@ export function ColorThemeSelector({
                   >
                     <div
                       className={cn(
-                        "inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 border text-xs font-mono font-bold transition-colors",
+                        "inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 border text-xs font-mono font-semibold transition-colors",
                         isSelected
                           ? "bg-black/25 border-white/20 text-white"
-                          : "bg-bg-2 dark:bg-muted border-stone/20 text-charcoal dark:text-foreground",
+                          : "bg-bg-2  border-stone/20 text-(--lp-ink)",
                       )}
                     >
                       <span className="opacity-60 text-[10px]">#</span>
@@ -127,10 +127,10 @@ export function ColorThemeSelector({
                         placeholder="F15A24"
                         maxLength={6}
                         className={cn(
-                          "w-14 bg-transparent outline-none text-xs font-mono font-bold ",
+                          "w-14 bg-transparent outline-none text-xs font-mono font-semibold ",
                           isSelected
                             ? "text-white placeholder-white/40"
-                            : "text-charcoal dark:text-foreground placeholder-stone-400",
+                            : "text-(--lp-ink) placeholder-stone-400",
                         )}
                       />
                     </div>
@@ -153,7 +153,7 @@ export function ColorThemeSelector({
                         "size-5.5 rounded-md border grid place-items-center shrink-0 transition-colors cursor-pointer",
                         isSelected
                           ? "bg-white/15 hover:bg-white/25 border-white/20 text-white"
-                          : "bg-bg-2 hover:bg-[#e8e4dc] dark:bg-muted dark:hover:bg-stone-800 border-stone/20 text-charcoal dark:text-foreground",
+                          : "bg-bg-2 hover:bg-[#e8e4dc]  dark:hover:bg-stone-800 border-stone/20 text-(--lp-ink)",
                       )}
                       title="Open color wheel picker"
                     >
@@ -164,7 +164,7 @@ export function ColorThemeSelector({
                   <p
                     className={cn(
                       "text-xs leading-normal truncate",
-                      isSelected ? "text-[#cfe0d6]" : "text-ink-3 dark:text-muted-foreground",
+                      isSelected ? "text-[#cfe0d6]" : "text-ink-3 dark:text-(--lp-muted)",
                     )}
                   >
                     {theme.desc}
@@ -175,7 +175,7 @@ export function ColorThemeSelector({
               {/* Selection Check Circle matching store setup step 1 */}
               <span
                 className={cn(
-                  "size-5 sm:size-5.5 rounded-full border grid place-items-center text-xs shrink-0 font-bold",
+                  "size-5 sm:size-5.5 rounded-full border grid place-items-center text-xs shrink-0 font-semibold",
                   isSelected
                     ? "bg-accent border-accent text-white"
                     : "border-border dark:border-stone-700 text-transparent",

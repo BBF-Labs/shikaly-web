@@ -195,8 +195,8 @@ function ShiftsContent() {
         sortable: true,
         cell: ({ row }) => (
           <div>
-            <div className="font-medium text-ink dark:text-foreground">{row.cashierName}</div>
-            <div className="text-xs text-muted dark:text-muted-foreground mt-0.5">{row.branch}</div>
+            <div className="font-medium text-ink">{row.cashierName}</div>
+            <div className="text-xs text-muted dark:text-(--lp-muted) mt-0.5">{row.branch}</div>
           </div>
         ),
       },
@@ -204,32 +204,32 @@ function ShiftsContent() {
         id: "till",
         header: "Till",
         accessorKey: "tillName",
-        cell: ({ row }) => <span className="text-xs font-medium text-ink dark:text-foreground">{row.tillName}</span>,
+        cell: ({ row }) => <span className="text-xs font-medium text-ink">{row.tillName}</span>,
       },
       {
         id: "opened",
         header: "Opened",
         accessorKey: "openedAt",
-        cell: ({ row }) => <span className="font-mono text-xs text-muted dark:text-muted-foreground">{row.openedAt}</span>,
+        cell: ({ row }) => <span className="font-mono text-xs text-muted dark:text-(--lp-muted)">{row.openedAt}</span>,
       },
       {
         id: "openingFloat",
         header: "Opening Float",
         accessorKey: "openingFloatMinor",
-        cell: ({ row }) => <span className="font-mono text-xs text-muted dark:text-muted-foreground">{formatPrice(row.openingFloatMinor)}</span>,
+        cell: ({ row }) => <span className="font-mono text-xs text-muted dark:text-(--lp-muted)">{formatPrice(row.openingFloatMinor)}</span>,
       },
       {
         id: "expected",
         header: "Expected",
         accessorKey: "expectedCashMinor",
-        cell: ({ row }) => <span className="font-mono text-xs font-semibold text-ink dark:text-foreground">{formatPrice(row.expectedCashMinor)}</span>,
+        cell: ({ row }) => <span className="font-mono text-xs font-semibold text-ink">{formatPrice(row.expectedCashMinor)}</span>,
       },
       {
         id: "counted",
         header: "Counted",
         cell: ({ row }) => (
-          <span className="font-mono text-xs text-ink dark:text-foreground">
-            {row.countedCashMinor != null ? formatPrice(row.countedCashMinor) : <span className="text-muted dark:text-muted-foreground italic">In drawer</span>}
+          <span className="font-mono text-xs text-ink">
+            {row.countedCashMinor != null ? formatPrice(row.countedCashMinor) : <span className="text-muted dark:text-(--lp-muted) italic">In drawer</span>}
           </span>
         ),
       },
@@ -238,14 +238,14 @@ function ShiftsContent() {
         header: "Variance",
         cell: ({ row }) => {
           const parsed = describeVariance(row.varianceMinor);
-          if (!parsed) return <span className="text-muted dark:text-muted-foreground text-xs">—</span>;
+          if (!parsed) return <span className="text-muted dark:text-(--lp-muted) text-xs">—</span>;
           if (parsed.isZero) {
-            return <span className="font-mono font-bold text-xs text-emerald-600 dark:text-emerald-400">Exact</span>;
+            return <span className="font-mono font-semibold text-xs text-emerald-600 dark:text-emerald-400">Exact</span>;
           }
           if (parsed.isNegative) {
-            return <span className="font-mono font-bold text-xs text-red-600 dark:text-red-400">{formatSigned(parsed.minor)}</span>;
+            return <span className="font-mono font-semibold text-xs text-red-600 dark:text-red-400">{formatSigned(parsed.minor)}</span>;
           }
-          return <span className="font-mono font-bold text-xs text-emerald-600 dark:text-emerald-400">{formatSigned(parsed.minor)}</span>;
+          return <span className="font-mono font-semibold text-xs text-emerald-600 dark:text-emerald-400">{formatSigned(parsed.minor)}</span>;
         },
       },
       {
@@ -272,7 +272,7 @@ function ShiftsContent() {
                 variant="accent"
                 size="sm"
                 onClick={() => setSelectedShift(row)}
-                className="text-xs font-bold"
+                className="text-xs font-semibold"
               >
                 Review count
               </Button>
@@ -282,7 +282,7 @@ function ShiftsContent() {
                 variant="outline"
                 size="sm"
                 onClick={() => setSelectedShift(row)}
-                className="text-xs font-bold"
+                className="text-xs font-semibold"
               >
                 Details
               </Button>
@@ -305,7 +305,7 @@ function ShiftsContent() {
     <div className="flex flex-col gap-6 w-full">
       {/* Toast Alert */}
       {toastMsg && (
-        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-2xl bg-charcoal px-4 py-3 text-sm font-semibold text-white shadow-xl animate-in fade-in slide-in-from-top-2">
+        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-[1rem] bg-(--lp-ink) px-4 py-3 text-sm font-semibold text-white animate-in fade-in slide-in-from-top-2">
           <CheckCircle2 className="size-4 text-mint" aria-hidden="true" />
           <span>{toastMsg}</span>
         </div>
@@ -316,7 +316,7 @@ function ShiftsContent() {
         <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           Shifts &amp; Rotation
         </h1>
-        <p className="max-w-xl text-sm leading-relaxed text-stone dark:text-muted-foreground sm:text-[0.9375rem]">
+        <p className="max-w-xl text-sm leading-relaxed text-(--lp-muted) sm:text-[0.9375rem]">
           Track cashier till shifts, opening floats, blind cash-up counts, and cash drawer reconciliations.
         </p>
       </div>
@@ -434,29 +434,29 @@ function ShiftsContent() {
         {selectedShift && (
           <DialogContent className="max-w-lg">
             <DialogHeader>
-              <DialogTitle className="font-heading text-lg font-bold text-charcoal dark:text-foreground">
+              <DialogTitle className="font-heading text-lg font-semibold text-(--lp-ink)">
                 Shift Reconciliation Audit
               </DialogTitle>
-              <DialogDescription className="text-xs text-stone dark:text-muted-foreground">
+              <DialogDescription className="text-xs text-(--lp-muted)">
                 Reference: {formatReferenceCode(selectedShift.id)} · {selectedShift.branch}
               </DialogDescription>
             </DialogHeader>
 
             <div className="mt-2 space-y-4 text-xs">
-              <Card className="grid grid-cols-2 gap-3 p-3.5 bg-sand/30 dark:bg-muted/30 border-border">
+              <Card className="grid grid-cols-2 gap-3 p-3.5 bg-(--lp-surface) border-border">
                 <div>
-                  <span className="text-stone dark:text-muted-foreground block text-[11px] font-semibold">
+                  <span className="text-(--lp-muted) block text-[11px] font-semibold">
                     Cashier on Register
                   </span>
-                  <span className="font-bold text-sm text-charcoal dark:text-foreground mt-0.5 block">
+                  <span className="font-semibold text-sm text-(--lp-ink) mt-0.5 block">
                     {selectedShift.cashierName}
                   </span>
                 </div>
                 <div>
-                  <span className="text-stone dark:text-muted-foreground block text-[11px] font-semibold">
+                  <span className="text-(--lp-muted) block text-[11px] font-semibold">
                     Till Terminal
                   </span>
-                  <span className="font-bold text-sm text-charcoal dark:text-foreground mt-0.5 block">
+                  <span className="font-semibold text-sm text-(--lp-ink) mt-0.5 block">
                     {selectedShift.tillName}
                   </span>
                 </div>
@@ -464,20 +464,20 @@ function ShiftsContent() {
 
               <Card className="divide-y divide-border overflow-hidden p-0">
                 <div className="p-3 flex justify-between items-center bg-card">
-                  <span className="font-medium text-stone dark:text-muted-foreground">Opening Float</span>
-                  <span className="font-mono font-bold text-charcoal dark:text-foreground">
+                  <span className="font-medium text-(--lp-muted)">Opening Float</span>
+                  <span className="font-mono font-semibold text-(--lp-ink)">
                     {formatPrice(selectedShift.openingFloatMinor)}
                   </span>
                 </div>
                 <div className="p-3 flex justify-between items-center bg-card">
-                  <span className="font-medium text-stone dark:text-muted-foreground">Expected Cash Sales</span>
-                  <span className="font-mono font-bold text-charcoal dark:text-foreground">
+                  <span className="font-medium text-(--lp-muted)">Expected Cash Sales</span>
+                  <span className="font-mono font-semibold text-(--lp-ink)">
                     {formatPrice(selectedShift.expectedCashMinor)}
                   </span>
                 </div>
                 <div className="p-3 flex justify-between items-center bg-card">
-                  <span className="font-medium text-stone dark:text-muted-foreground">Blind Counted Cash</span>
-                  <span className="font-mono font-bold text-charcoal dark:text-foreground">
+                  <span className="font-medium text-(--lp-muted)">Blind Counted Cash</span>
+                  <span className="font-mono font-semibold text-(--lp-ink)">
                     {selectedShift.countedCashMinor != null ? formatPrice(selectedShift.countedCashMinor) : "In progress"}
                   </span>
                 </div>
@@ -487,11 +487,11 @@ function ShiftsContent() {
                   
                   return (
                     <>
-                      <div className="p-3 flex justify-between items-center bg-sand/20 dark:bg-muted/20">
-                        <span className="font-bold text-charcoal dark:text-foreground">Cash Variance</span>
+                      <div className="p-3 flex justify-between items-center bg-(--lp-surface)">
+                        <span className="font-semibold text-(--lp-ink)">Cash Variance</span>
                         <span
                           className={cn(
-                            "font-mono font-black text-sm",
+                            "font-mono font-semibold text-sm",
                             isNegative
                               ? "text-destructive"
                               : "text-(--lp-ink)",
@@ -558,7 +558,7 @@ export default function ShiftsPage() {
   if (!resolved) {
     return (
       <div className="flex w-full justify-center py-24" role="status" aria-busy="true">
-        <LoaderCircle className="size-6 animate-spin text-stone" aria-label="Loading" />
+        <LoaderCircle className="size-6 animate-spin text-(--lp-muted)" aria-label="Loading" />
       </div>
     );
   }
@@ -566,9 +566,9 @@ export default function ShiftsPage() {
   if (!hasDrawerShifts) {
     return (
       <Card className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 p-8 text-center">
-        <Clock className="size-8 text-stone" aria-hidden="true" />
+        <Clock className="size-8 text-(--lp-muted)" aria-hidden="true" />
         <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">Shifts are not used for this business type</h1>
-        <p className="text-sm text-stone">
+        <p className="text-sm text-(--lp-muted)">
           Your sales are recorded without a cash drawer, so there are no shifts to open, count or review.
         </p>
         <ButtonLink href={ROUTES.DASHBOARD} variant="outline" size="sm">

@@ -113,7 +113,7 @@ export function LowStockCard({
                   <TableRow>
                     <TableCell
                       colSpan={5}
-                      className="py-12 text-center text-stone dark:text-muted-foreground"
+                      className="py-12 text-center text-(--lp-muted)"
                     >
                       <div className="flex flex-col items-center justify-center text-center">
                         <div className="mb-4 grid size-16 shrink-0 place-items-center rounded-full bg-(--lp-mint) text-(--lp-mint-ink)">
@@ -130,25 +130,25 @@ export function LowStockCard({
                   </TableRow>
                 ) : (
                   items.map((item) => (
-                    <TableRow key={item.id} className="hover:bg-muted/40 transition-colors">
+                    <TableRow key={item.id} className="hover:bg-(--lp-surface) transition-colors">
                       <TableCell className="py-3 pr-3 font-medium text-foreground">
                         {item.name}
                         {item.isFefo && has("batch_expiry") && (
                           <Badge
                             variant="secondary"
-                            className="ml-1.5 text-[0.625rem] font-bold"
+                            className="ml-1.5 text-[0.625rem] font-semibold"
                           >
                             FEFO
                           </Badge>
                         )}
                       </TableCell>
-                      <TableCell className="py-3 px-3 font-mono text-xs text-muted-foreground">
+                      <TableCell className="py-3 px-3 font-mono text-xs text-(--lp-muted)">
                         {item.sku}
                       </TableCell>
-                      <TableCell className="py-3 px-3 font-bold text-destructive tabular-nums">
+                      <TableCell className="py-3 px-3 font-semibold text-destructive tabular-nums">
                         {item.onHand}
                       </TableCell>
-                      <TableCell className="py-3 px-3 text-muted-foreground tabular-nums">
+                      <TableCell className="py-3 px-3 text-(--lp-muted) tabular-nums">
                         {item.reorderAt}
                       </TableCell>
                       <TableCell className="py-3 pl-3 text-right">

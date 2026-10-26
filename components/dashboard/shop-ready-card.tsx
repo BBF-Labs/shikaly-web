@@ -23,32 +23,32 @@ export function ShopReadyCard({ businessName, onStartSelling, onAddProduct, clas
     <section
       aria-labelledby="shop-ready-title"
       className={cn(
-        "relative isolate overflow-hidden rounded-[1.75rem] bg-(--lp-ember) p-6 text-(--lp-ember-ink) sm:p-8 lg:rounded-[2rem]",
+        "relative isolate overflow-hidden rounded-[1.25rem] bg-(--lp-ember) p-6 text-(--lp-ember-ink) sm:p-8 lg:rounded-[1.25rem]",
         className,
       )}
     >
-      <Store aria-hidden="true" strokeWidth={1.25} className="pointer-events-none absolute -top-6 -right-6 -z-10 size-40 text-(--lp-ink)-raised sm:size-52" />
+      <Store aria-hidden="true" strokeWidth={1.25} className="pointer-events-none absolute -top-6 -right-6 -z-10 size-40 text-(--lp-raise) sm:size-52" />
 
       <h2
         id="shop-ready-title"
-        className="mt-3 font-display text-[1.75rem] leading-[1.08] font-extrabold tracking-tight text-balance sm:text-4xl"
+        className="mt-3 font-display text-[1.75rem] leading-[1.08] font-semibold tracking-tight text-balance sm:text-4xl"
       >
         Your shop is ready
       </h2>
-      <p className="mt-2 max-w-xl text-sm leading-relaxed text-(--lp-ink)-muted sm:text-base">
+      <p className="mt-2 max-w-xl text-sm leading-relaxed text-(--lp-muted) sm:text-base">
         {businessName} can sell from right now. No paperwork, no waiting for approval: take cash and
         MoMo, build your catalogue and keep count of your stock.
       </p>
 
       <ul className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         {UNLOCKED.map(({ label, detail, icon: Icon }) => (
-          <li key={label} className="flex min-w-0 items-center gap-3 rounded-2xl bg-forest-raised px-3.5 py-3">
+          <li key={label} className="flex min-w-0 items-center gap-3 rounded-[1rem] bg-forest-raised px-3.5 py-3">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10">
               <Icon className="size-4" aria-hidden="true" />
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="text-sm font-semibold">{label}</span>
-              <span className="truncate text-xs text-(--lp-ink)-muted">{detail}</span>
+              <span className="truncate text-xs text-(--lp-muted)">{detail}</span>
             </span>
             <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-mint text-mint-ink">
               <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />

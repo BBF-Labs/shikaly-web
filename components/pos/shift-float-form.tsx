@@ -37,11 +37,11 @@ export interface ShiftFloatFormProps {
 function FactRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="flex items-center gap-2.5">
-      <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-(--lp-ink)-raised [&_svg]:size-4">
+      <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-(--lp-raise) [&_svg]:size-4">
         {icon}
       </span>
       <div className="min-w-0">
-        <dt className="text-[10px] sm:text-xs font-semibold text-(--lp-ink)-muted ">{label}</dt>
+        <dt className="text-[10px] sm:text-xs font-semibold text-(--lp-muted) ">{label}</dt>
         <dd className="truncate text-xs sm:text-sm font-semibold">{value}</dd>
       </div>
     </div>

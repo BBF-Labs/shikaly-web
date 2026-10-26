@@ -102,14 +102,14 @@ export function AdminSupportGrantsCard({
         {/* Section Header on top */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--lp-mint) text-(--lp-ink)">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-[1rem] bg-(--lp-mint) text-(--lp-ink)">
               <LifeBuoy className="size-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
                 Timed Support Access Grants
               </h2>
-              <p className="mt-1 text-xs text-stone dark:text-muted-foreground">
+              <p className="mt-1 text-xs text-(--lp-muted)">
                 Cryptographically scoped impersonation sessions into merchant environments with strict audit trails.
               </p>
             </div>
@@ -129,9 +129,9 @@ export function AdminSupportGrantsCard({
         </div>
 
         {/* Standalone Table Container */}
-        <div className="overflow-x-auto rounded-[1.25rem] border border-stone/20 bg-card dark:border-border dark:bg-card">
+        <div className="overflow-x-auto rounded-[1.25rem] border-0 bg-card">
           <Table fill={false}>
-              <TableHeader className="bg-stone-50/50 dark:bg-muted/30">
+              <TableHeader className="bg-(--lp-surface)">
                 <TableRow>
                   <TableHead className="w-[200px]">Business ID</TableHead>
                   <TableHead>Staff Operator</TableHead>
@@ -157,9 +157,9 @@ export function AdminSupportGrantsCard({
                   <TableRow>
                     <TableCell colSpan={6} className="h-40 text-center">
                       <div className="flex flex-col items-center justify-center gap-2">
-                        <ShieldCheck className="size-8 text-stone/50" aria-hidden="true" />
+                        <ShieldCheck className="size-8 text-(--lp-muted)" aria-hidden="true" />
                         <p className="text-sm font-semibold text-foreground">No active support sessions</p>
-                        <p className="text-xs text-stone dark:text-muted-foreground">
+                        <p className="text-xs text-(--lp-muted)">
                           Support access grants will appear here when an authorized operator initiates customer assistance.
                         </p>
                       </div>
@@ -172,14 +172,14 @@ export function AdminSupportGrantsCard({
                     const isActive = !isRevoked && !isExpired;
 
                     return (
-                      <TableRow key={grant.id} className="transition-colors hover:bg-muted/40">
+                      <TableRow key={grant.id} className="transition-colors hover:bg-(--lp-surface)">
                         <TableCell className="font-mono text-xs text-foreground">
                           {grant.business_name || formatReferenceCode(grant.business_id)}
                         </TableCell>
 
                         <TableCell>
                           <div className="inline-flex items-center gap-1.5 text-xs text-foreground">
-                            <UserCheck className="size-3.5 text-stone" aria-hidden="true" />
+                            <UserCheck className="size-3.5 text-(--lp-muted)" aria-hidden="true" />
                             <span className="font-mono">{formatReferenceCode(grant.platform_user_id)}</span>
                           </div>
                         </TableCell>
@@ -188,7 +188,7 @@ export function AdminSupportGrantsCard({
                           {grant.reason}
                         </TableCell>
 
-                        <TableCell className="font-mono text-xs text-stone dark:text-muted-foreground">
+                        <TableCell className="font-mono text-xs text-(--lp-muted)">
                           {formatDate(grant.expires_at)}
                         </TableCell>
 
@@ -312,12 +312,12 @@ export function AdminSupportGrantsCard({
           </DialogHeader>
 
           {revokeTarget && (
-            <div className="rounded-lg border border-stone/20 bg-stone-50/50 p-3 text-xs dark:border-border dark:bg-muted/20">
+            <div className="rounded-lg border-0 bg-(--lp-surface) p-3 text-xs">
               <p className="font-semibold text-foreground">Session Details</p>
-              <p className="font-mono text-stone dark:text-muted-foreground mt-0.5">
+              <p className="font-mono text-(--lp-muted) mt-0.5">
                 Business: {revokeTarget.business_id}
               </p>
-              <p className="text-stone dark:text-muted-foreground mt-0.5">
+              <p className="text-(--lp-muted) mt-0.5">
                 Reason: {revokeTarget.reason}
               </p>
             </div>

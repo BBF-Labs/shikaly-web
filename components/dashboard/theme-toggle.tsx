@@ -22,7 +22,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       type="button"
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className={cn(
-        "icon-btn relative inline-grid size-9 place-items-center rounded-[10px] border border-transparent text-ink-2 transition-colors hover:border-border hover:bg-bg-2 focus-visible:ring-4 focus-visible:ring-[#f15a24]/30 cursor-pointer outline-none",
+        "icon-btn relative inline-grid size-9 place-items-center rounded-[1rem] border border-transparent text-ink-2 transition-colors hover:border-border hover:bg-bg-2 focus-visible:ring-4 focus-visible:ring-[#f15a24]/30 cursor-pointer outline-none",
         className,
       )}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}

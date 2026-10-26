@@ -304,8 +304,8 @@ export function DocumentsView({
         accessorKey: "formatted_number",
         sortable: true,
         cell: ({ row }) => (
-          <span className="font-mono text-xs font-bold text-charcoal dark:text-foreground">
-            <span className="rounded border border-border bg-stone/10 px-2 py-0.5 dark:bg-muted">
+          <span className="font-mono text-xs font-semibold text-(--lp-ink)">
+            <span className="rounded border-0 bg-(--lp-raise) px-2 py-0.5">
               {row.formatted_number || `#DOC-${row.number}`}
             </span>
           </span>
@@ -325,7 +325,7 @@ export function DocumentsView({
                   ? "warning"
                   : "violet";
           return (
-            <Badge variant={badgeVariant} className="text-xs font-bold">
+            <Badge variant={badgeVariant} className="text-xs font-semibold">
               {formatDocumentKind(row.kind)}
             </Badge>
           );
@@ -338,7 +338,7 @@ export function DocumentsView({
           const snap = row.snapshot as IDocumentSnapshot | undefined;
           const customerName = snap?.customer_name || snap?.order_number || "Direct Customer";
           return (
-            <span className="text-xs font-medium text-charcoal dark:text-foreground">
+            <span className="text-xs font-medium text-(--lp-ink)">
               {customerName}
             </span>
           );
@@ -353,7 +353,7 @@ export function DocumentsView({
           const snap = row.snapshot as IDocumentSnapshot | undefined;
           const totalMinor = snap?.total_minor ?? 0;
           return (
-            <span className="font-mono text-xs font-bold text-charcoal dark:text-foreground">
+            <span className="font-mono text-xs font-semibold text-(--lp-ink)">
               {totalMinor > 0 ? formatMoney(totalMinor, snap?.currency ?? currency) : "—"}
             </span>
           );
@@ -366,7 +366,7 @@ export function DocumentsView({
           const createdTime = row.created_at
             ? new Date(row.created_at).toLocaleDateString()
             : "—";
-          return <span className="text-xs text-stone dark:text-muted-foreground">{createdTime}</span>;
+          return <span className="text-xs text-(--lp-muted)">{createdTime}</span>;
         },
       },
       {
@@ -449,7 +449,7 @@ export function DocumentsView({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative min-w-60 flex-1">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-stone dark:text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-(--lp-muted)"
             aria-hidden="true"
           />
           <Input
@@ -497,7 +497,7 @@ export function DocumentsView({
       <Dialog open={!!sendingDocument} onOpenChange={(open) => !open && setSendingDocument(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl font-bold flex items-center gap-2">
+            <DialogTitle className="font-display text-xl font-semibold flex items-center gap-2">
               <Share2 className="size-5 text-(--lp-ink)" />
               <span>Send {sendingDocument?.formatted_number}</span>
             </DialogTitle>
@@ -508,7 +508,7 @@ export function DocumentsView({
 
           <form onSubmit={handleConfirmSend} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-charcoal dark:text-foreground">
+              <label className="text-xs font-semibold text-(--lp-ink)">
                 Delivery Channel *
               </label>
               <Select
@@ -527,7 +527,7 @@ export function DocumentsView({
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor={sendRecipientId} className="text-xs font-bold text-charcoal dark:text-foreground">
+              <label htmlFor={sendRecipientId} className="text-xs font-semibold text-(--lp-ink)">
                 {sendChannel === "email" ? "Recipient Email Address *" : "Recipient Phone Number *"}
               </label>
               <Input
@@ -564,7 +564,7 @@ export function DocumentsView({
       <Dialog open={isGenerateOpen} onOpenChange={setIsGenerateOpen}>
         <DialogContent className="max-w-xl">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl font-bold">
+            <DialogTitle className="font-display text-xl font-semibold">
               Issue Official Document
             </DialogTitle>
             <DialogDescription>
@@ -575,7 +575,7 @@ export function DocumentsView({
           <form onSubmit={handleConfirmGenerate} className="space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-charcoal dark:text-foreground">
+                <label className="text-xs font-semibold text-(--lp-ink)">
                   Document Kind *
                 </label>
                 <Select value={genKind} onValueChange={(val) => setGenKind(val as TDocumentKind)}>
@@ -592,7 +592,7 @@ export function DocumentsView({
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor={orderNumberId} className="text-xs font-bold text-charcoal dark:text-foreground">
+                <label htmlFor={orderNumberId} className="text-xs font-semibold text-(--lp-ink)">
                   Order / PO Reference
                 </label>
                 <Input
@@ -606,7 +606,7 @@ export function DocumentsView({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label htmlFor={customerNameId} className="text-xs font-bold text-charcoal dark:text-foreground">
+                <label htmlFor={customerNameId} className="text-xs font-semibold text-(--lp-ink)">
                   Customer / Entity Name *
                 </label>
                 <Input
@@ -619,7 +619,7 @@ export function DocumentsView({
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor={customerPhoneId} className="text-xs font-bold text-charcoal dark:text-foreground">
+                <label htmlFor={customerPhoneId} className="text-xs font-semibold text-(--lp-ink)">
                   Contact Phone / Email
                 </label>
                 <Input
@@ -634,7 +634,7 @@ export function DocumentsView({
             {/* Line items */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-stone dark:text-muted-foreground">
+                <span className="text-xs font-semibold text-(--lp-muted)">
                   Document Line Items
                 </span>
                 <Button
@@ -652,7 +652,7 @@ export function DocumentsView({
                 {genLines.map((line, idx) => (
                   <div
                     key={idx}
-                    className="flex flex-col gap-2 rounded-xl border border-border bg-stone/5 p-3 sm:flex-row sm:items-center dark:bg-muted/20"
+                    className="flex flex-col gap-2 rounded-[1rem] border-0 bg-stone/5 p-3 sm:flex-row sm:items-center"
                   >
                     <div className="flex-1">
                       <Input
@@ -691,7 +691,7 @@ export function DocumentsView({
                         variant="ghost"
                         size="xs"
                         onClick={() => handleRemoveLine(idx)}
-                        className="text-stone hover:text-destructive shrink-0"
+                        className="text-(--lp-muted) hover:text-destructive shrink-0"
                       >
                         <Trash2 className="size-3.5" aria-hidden="true" />
                       </Button>
@@ -701,7 +701,7 @@ export function DocumentsView({
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-border bg-stone/5 p-3 text-sm font-bold dark:bg-muted/30">
+            <div className="flex items-center justify-between rounded-[1rem] border-0 bg-stone/5 p-3 text-sm font-semibold">
               <span>Total Amount:</span>
               <span className="font-mono text-base text-(--lp-ink)">
                 {formatPrice(calculatedGenTotalMinor)}

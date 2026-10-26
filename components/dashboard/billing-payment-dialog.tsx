@@ -62,9 +62,9 @@ const CHANNELS: { value: TBillingChannel; label: string; hint: string }[] = [
 
 function AmountBanner({ label, amount, caption }: { label: string; amount: string; caption: string }) {
   return (
-    <div className="rounded-[1.5rem] border border-border bg-charcoal px-5 py-4 text-white ">
+    <div className="rounded-[1.5rem] border-0 bg-(--lp-ink) px-5 py-4 text-white">
       <p className="text-sm text-white/70">{label}</p>
-      <p className="font-display text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">{amount}</p>
+      <p className="font-display text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">{amount}</p>
       <p className="mt-1 text-xs text-white/60">{caption}</p>
     </div>
   );
@@ -98,9 +98,9 @@ function ChannelPicker({
             aria-checked={channel === option.value}
             variant={channel === option.value ? "forest" : "outline"}
             onClick={() => setChannel(option.value)}
-            className="h-auto flex-col items-start gap-0.5 rounded-[12px] px-4 py-3 text-left"
+            className="h-auto flex-col items-start gap-0.5 rounded-[1rem] px-4 py-3 text-left"
           >
-            <span className="flex items-center gap-2 text-sm font-bold">
+            <span className="flex items-center gap-2 text-sm font-semibold">
               {option.value === "card" ? (
                 <CreditCard className="size-4" aria-hidden="true" />
               ) : (
@@ -118,7 +118,7 @@ function ChannelPicker({
           <div
             role="radiogroup"
             aria-label="Mobile money network"
-            className="flex items-center gap-1 rounded-[12px] border border-border bg-card p-1 dark:bg-card"
+            className="flex items-center gap-1 rounded-[1rem] border-0 bg-card p-1"
           >
             {MOMO_NETWORK_OPTIONS.map((option) => (
               <Button
@@ -146,7 +146,7 @@ function ChannelPicker({
             onChange={(event) => setPhone(event.target.value)}
             autoComplete="tel"
             placeholder="e.g. 024 123 4567"
-            className="h-12 rounded-[12px] font-mono text-base "
+            className="h-12 rounded-[1rem] font-mono text-base"
           />
         </div>
       )}
@@ -159,7 +159,7 @@ function ChannelPicker({
         pending={submitting}
         disabled={!ready}
         onClick={() => onConfirm(toPaymentDetails({ channel, phone, network }))}
-        className="h-12 rounded-[12px]"
+        className="h-12 rounded-[1rem]"
       >
         {confirmLabel}
       </Button>
@@ -210,18 +210,18 @@ function WaitingBody({
         amount={formatMoney(payment.amount_minor, payment.currency)}
         caption={`Invoice ${invoice.number} · ${invoice.plan_name}`}
       />
-      <div className="flex items-start gap-3 rounded-[12px] border border-border bg-card p-4 dark:bg-card">
+      <div className="flex items-start gap-3 rounded-[1rem] border-0 bg-card p-4">
         {expired ? (
           <Clock className="mt-0.5 size-5 shrink-0 text-amber-600" aria-hidden="true" />
         ) : (
           <LoaderCircle className="mt-0.5 size-5 shrink-0 animate-spin text-ember motion-reduce:animate-none" aria-hidden="true" />
         )}
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-charcoal dark:text-foreground">
+          <p className="text-sm font-semibold text-(--lp-ink)">
             {expired ? "The payment window has closed" : describePendingInstruction(payment, walletNumber)}
           </p>
-          {payment.momo_prompt && !expired && <p className="mt-1 text-sm text-stone">{payment.momo_prompt.message}</p>}
-          <p className="mt-1 text-xs text-stone">
+          {payment.momo_prompt && !expired && <p className="mt-1 text-sm text-(--lp-muted)">{payment.momo_prompt.message}</p>}
+          <p className="mt-1 text-xs text-(--lp-muted)">
             {expired
               ? "Checking with the provider to see if it was paid."
               : `We check every few seconds${checking ? " (checking now)" : ""} and this screen updates when the payment lands.`}
@@ -231,14 +231,14 @@ function WaitingBody({
           <span
             role="timer"
             aria-label="Time left to pay"
-            className="shrink-0 rounded-md border border-border bg-sand px-2 py-1 font-mono text-sm font-bold tabular-nums text-charcoal"
+            className="shrink-0 rounded-md border-0 bg-(--lp-surface) px-2 py-1 font-mono text-sm font-semibold tabular-nums text-(--lp-ink)"
           >
             {formatCountdown(secondsLeft)}
           </span>
         )}
       </div>
       {url && !expired && (
-        <Button type="button" variant="outline" onClick={() => openCheckout(url)} className="h-12 w-full rounded-[12px]">
+        <Button type="button" variant="outline" onClick={() => openCheckout(url)} className="h-12 w-full rounded-[1rem]">
           <ExternalLink className="size-4" aria-hidden="true" />
           Open the payment page
         </Button>
@@ -294,9 +294,9 @@ export function BillingPaymentDialog({
               ["Tills", plan.devices_limit],
               ["Staff seats", plan.entitlements.max_staff ?? "—"],
             ].map(([label, value]) => (
-              <div key={String(label)} className="rounded-[10px] border border-border bg-card px-2 py-2 dark:bg-card">
-                <dd className="font-display text-lg font-extrabold tabular-nums">{value}</dd>
-                <dt className="text-stone">{label}</dt>
+              <div key={String(label)} className="rounded-[1rem] border-0 bg-card px-2 py-2">
+                <dd className="font-display text-lg font-semibold tabular-nums">{value}</dd>
+                <dt className="text-(--lp-muted)">{label}</dt>
               </div>
             ))}
           </dl>
@@ -315,7 +315,7 @@ export function BillingPaymentDialog({
                 variant="accent"
                 pending={submitting}
                 onClick={() => onSubmitPlan(plan, {})}
-                className="h-12 rounded-[12px]"
+                className="h-12 rounded-[1rem]"
               >
                 Confirm plan change
               </Button>
@@ -344,7 +344,7 @@ export function BillingPaymentDialog({
       );
     }
     footer = (
-      <Button type="button" variant="outline" onClick={onClose} className="h-12 rounded-[12px]">
+      <Button type="button" variant="outline" onClick={onClose} className="h-12 rounded-[1rem]">
         Not now
       </Button>
     );
@@ -364,11 +364,11 @@ export function BillingPaymentDialog({
     );
     footer = (
       <>
-        <Button type="button" variant="outline" onClick={onClose} className="h-12 rounded-[12px]">
+        <Button type="button" variant="outline" onClick={onClose} className="h-12 rounded-[1rem]">
           Close and pay later
         </Button>
         {state.phase === "expired" && (
-          <Button type="button" variant="accent" onClick={onRetry} className="h-12 rounded-[12px]">
+          <Button type="button" variant="accent" onClick={onRetry} className="h-12 rounded-[1rem]">
             <RotateCcw className="size-4" aria-hidden="true" />
             Try again
           </Button>
@@ -380,16 +380,16 @@ export function BillingPaymentDialog({
     description = "Nothing was charged. Your plan hasn't changed.";
     icon = <TriangleAlert className="text-ember" aria-hidden="true" />;
     body = (
-      <p className="text-sm font-semibold text-charcoal dark:text-foreground">
+      <p className="text-sm font-semibold text-(--lp-ink)">
         {state.reason ?? "The payment was declined or cancelled. You can try again with the same or another way to pay."}
       </p>
     );
     footer = (
       <>
-        <Button type="button" variant="outline" onClick={onClose} className="h-12 rounded-[12px]">
+        <Button type="button" variant="outline" onClick={onClose} className="h-12 rounded-[1rem]">
           Close
         </Button>
-        <Button type="button" variant="accent" onClick={onRetry} className="h-12 rounded-[12px]">
+        <Button type="button" variant="accent" onClick={onRetry} className="h-12 rounded-[1rem]">
           <RotateCcw className="size-4" aria-hidden="true" />
           Try again
         </Button>
@@ -400,17 +400,17 @@ export function BillingPaymentDialog({
     description = `Invoice ${state.invoice.number} is paid.`;
     icon = <Check className="text-(--lp-ink)" aria-hidden="true" />;
     body = (
-      <div className={cn("rounded-[12px] border border-border bg-card p-4 dark:bg-card")}>
-        <p className="text-sm font-bold text-charcoal dark:text-foreground">
+      <div className={cn("rounded-[1rem] border-0 bg-card p-4 ")}>
+        <p className="text-sm font-semibold text-(--lp-ink)">
           You're on the {state.invoice.plan_name} plan.
         </p>
-        <p className="mt-1 text-sm text-stone">
+        <p className="mt-1 text-sm text-(--lp-muted)">
           {formatMoney(state.invoice.amount_minor, state.invoice.currency)} paid. New limits are active now.
         </p>
       </div>
     );
     footer = (
-      <Button type="button" variant="forest" onClick={onClose} className="h-12 rounded-[12px]">
+      <Button type="button" variant="forest" onClick={onClose} className="h-12 rounded-[1rem]">
         Done
       </Button>
     );

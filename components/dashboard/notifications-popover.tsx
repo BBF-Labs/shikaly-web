@@ -76,7 +76,7 @@ export function NotificationsPopover({
       <PopoverTrigger
         aria-label="Notifications"
         className={cn(
-          "icon-btn relative inline-grid size-9 place-items-center rounded-[10px] border border-transparent text-ink-2 transition-colors hover:border-border hover:bg-bg-2 focus-visible:ring-4 focus-visible:ring-[#f15a24]/30 cursor-pointer outline-none",
+          "icon-btn relative inline-grid size-9 place-items-center rounded-[1rem] border border-transparent text-ink-2 transition-colors hover:border-border hover:bg-bg-2 focus-visible:ring-4 focus-visible:ring-[#f15a24]/30 cursor-pointer outline-none",
           className,
         )}
         title="Notifications"
@@ -93,14 +93,14 @@ export function NotificationsPopover({
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="menu w-[min(320px,calc(100vw-1.5rem))] sm:w-[360px] rounded-[16px] border border-border bg-card p-0 font-body text-ink  outline-none duration-150"
+        className="menu w-[min(320px,calc(100vw-1.5rem))] sm:w-[360px] rounded-[16px] border-0 bg-card p-0 font-body text-ink outline-none duration-150"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-sm text-ink">Notifications</span>
+            <span className="font-semibold text-sm text-ink">Notifications</span>
             {unreadCount > 0 && (
-              <span className="rounded-full bg-[#fff1eb] px-2 py-0.5 text-[0.6875rem] font-bold text-accent">
+              <span className="rounded-full bg-[#fff1eb] px-2 py-0.5 text-[0.6875rem] font-semibold text-accent">
                 {unreadCount} new
               </span>
             )}
@@ -110,7 +110,7 @@ export function NotificationsPopover({
             <button
               type="button"
               onClick={handleMarkAllRead}
-              className="pressable rounded text-xs font-bold text-accent hover:underline"
+              className="pressable rounded text-xs font-semibold text-accent hover:underline"
             >
               Mark all read
             </button>
@@ -147,13 +147,13 @@ export function NotificationsPopover({
                         <span className="size-2 shrink-0 rounded-full bg-[#6b7570]" aria-hidden="true" />
                       )}
 
-                      <span className="truncate text-xs font-bold text-ink">
+                      <span className="truncate text-xs font-semibold text-ink">
                         {item.title}
                       </span>
 
                       <span
                         className={cn(
-                          "chip inline-flex shrink-0 items-center rounded-full px-1.5 py-0.2 text-[0.625rem] font-bold",
+                          "chip inline-flex shrink-0 items-center rounded-full px-1.5 py-0.2 text-[0.625rem] font-semibold",
                           item.badgeTone === "ok" && "bg-mint text-ok",
                           item.badgeTone === "warn" && "bg-[#fff1eb] text-accent",
                           item.badgeTone === "neutral" && "bg-bg-2 text-ink-2",
@@ -177,7 +177,7 @@ export function NotificationsPopover({
                       <Link
                         href={item.actionHref}
                         onClick={() => setOpen(false)}
-                        className="inline-flex items-center gap-1 text-[0.72rem] font-bold text-ink hover:text-accent"
+                        className="inline-flex items-center gap-1 text-[0.72rem] font-semibold text-ink hover:text-accent"
                       >
                         <span>{item.actionLabel}</span>
                         <ChevronRight className="size-3 transition-transform group-.5" />

@@ -369,14 +369,14 @@ export function ApprovalsView({
 
           {/* Requests Content */}
           {isLoading ? (
-            <div className="rounded-[12px] border border-border bg-card p-12 text-center text-stone dark:bg-card dark:text-muted-foreground shadow-xs">
+            <div className="rounded-[1rem] border-0 bg-card p-12 text-center text-(--lp-muted) dark:text-(--lp-muted)">
               <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-(--lp-ink)" />
               <span>Loading approval requests...</span>
             </div>
           ) : displayedRequests.length === 0 ? (
-            <div className="rounded-[12px] border border-border bg-card p-12 text-center text-stone shadow-xs dark:bg-card dark:text-muted-foreground">
-              <CheckSquare className="size-8 mx-auto mb-2 text-stone/50" />
-              <p className="font-semibold text-charcoal dark:text-foreground">
+            <div className="rounded-[1rem] border-0 bg-card p-12 text-center text-(--lp-muted) dark:text-(--lp-muted)">
+              <CheckSquare className="size-8 mx-auto mb-2 text-(--lp-muted)" />
+              <p className="font-semibold text-(--lp-ink)">
                 {activeTab === "pending" ? "No pending approvals" : "No decision history found"}
               </p>
               <p className="text-xs mt-1">
@@ -397,39 +397,39 @@ export function ApprovalsView({
                 return (
                   <div
                     key={req.id}
-                    className="rounded-[12px] border border-border bg-card p-5 shadow-xs transition-all duration-150 hover:border-foreground/30      active:shadow-none dark:bg-card dark:border-border dark:hover:border-foreground "
+                    className="rounded-[1rem] border-0 bg-card p-5 transition-all duration-150 hover:border-foreground/30 active:shadow-none dark:hover:border-foreground"
                   >
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-bold bg-stone/10 px-2 py-0.5 rounded text-charcoal dark:bg-muted dark:text-foreground">
+                        <span className="font-mono text-xs font-semibold bg-(--lp-raise) px-2 py-0.5 rounded text-(--lp-ink)">
                           {formatReferenceCode(req.id)}
                         </span>
-                        <Badge variant="outline" className="text-xs font-bold">
+                        <Badge variant="outline" className="text-xs font-semibold">
                           {formatActionType(req.action_type)}
                         </Badge>
                         {req.status === "pending" && !isExpired && (
-                          <Badge variant="warning" className="text-xs font-bold">
+                          <Badge variant="warning" className="text-xs font-semibold">
                             Pending Review
                           </Badge>
                         )}
                         {req.status === "granted" && (
-                          <Badge variant="forest" className="text-xs font-bold">
+                          <Badge variant="forest" className="text-xs font-semibold">
                             Granted
                           </Badge>
                         )}
                         {req.status === "rejected" && (
-                          <Badge variant="destructive" className="text-xs font-bold">
+                          <Badge variant="destructive" className="text-xs font-semibold">
                             Rejected
                           </Badge>
                         )}
                         {isExpired && (
-                          <Badge variant="muted" className="text-xs font-bold">
+                          <Badge variant="muted" className="text-xs font-semibold">
                             Expired
                           </Badge>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-xs text-stone dark:text-muted-foreground">
+                      <div className="flex items-center gap-1.5 text-xs text-(--lp-muted)">
                         <Clock className="size-3.5" aria-hidden="true" />
                         <span>Requested {requestedTime}</span>
                       </div>
@@ -437,13 +437,13 @@ export function ApprovalsView({
 
                     <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="space-y-1">
-                        <p className="text-sm font-semibold text-charcoal dark:text-foreground">
+                        <p className="text-sm font-semibold text-(--lp-ink)">
                           {req.reason || "No explicit explanation provided."}
                         </p>
                         {req.details && Object.keys(req.details).length > 0 && (
-                          <div className="flex flex-wrap gap-2 text-xs text-stone dark:text-muted-foreground">
+                          <div className="flex flex-wrap gap-2 text-xs text-(--lp-muted)">
                             {Object.entries(req.details).map(([k, v]) => (
-                              <span key={k} className="rounded bg-stone/5 px-2 py-0.5 font-mono dark:bg-muted/30">
+                              <span key={k} className="rounded bg-stone/5 px-2 py-0.5 font-mono">
                                 {k}: {String(v)}
                               </span>
                             ))}
@@ -455,7 +455,7 @@ export function ApprovalsView({
                       {req.status === "pending" && !isExpired && (
                         <div className="flex items-center gap-2 shrink-0">
                           {isMaker ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-stone/10 px-2.5 py-1 text-xs font-bold text-stone dark:bg-muted dark:text-muted-foreground">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-(--lp-raise) px-2.5 py-1 text-xs font-semibold text-(--lp-muted) dark:text-(--lp-muted)">
                               <Lock className="size-3" aria-hidden="true" />
                               <span>Self-Approval Blocked</span>
                             </span>
@@ -465,7 +465,7 @@ export function ApprovalsView({
                                 variant="forest"
                                 size="sm"
                                 onClick={() => handleOpenDecision(req, "granted")}
-                                className="h-8 text-xs font-bold"
+                                className="h-8 text-xs font-semibold"
                               >
                                 <CheckCircle2 className="size-3.5 mr-1" aria-hidden="true" />
                                 <span>Approve</span>
@@ -474,14 +474,14 @@ export function ApprovalsView({
                                 variant="outline"
                                 size="sm"
                                 onClick={() => handleOpenDecision(req, "rejected")}
-                                className="h-8 text-xs font-bold text-destructive hover:bg-destructive/10"
+                                className="h-8 text-xs font-semibold text-destructive hover:bg-destructive/10"
                               >
                                 <XCircle className="size-3.5 mr-1" aria-hidden="true" />
                                 <span>Reject</span>
                               </Button>
                             </>
                           ) : (
-                            <span className="text-xs text-stone dark:text-muted-foreground">
+                            <span className="text-xs text-(--lp-muted)">
                               Awaiting Manager Sign-off
                             </span>
                           )}
@@ -491,19 +491,19 @@ export function ApprovalsView({
 
                     {/* Decision note if resolved */}
                     {req.decisions && req.decisions.length > 0 && (
-                      <div className="mt-3 rounded-xl border border-border bg-stone/5 p-3 text-xs dark:bg-muted/20">
-                        <div className="flex items-center justify-between font-bold text-charcoal dark:text-foreground">
+                      <div className="mt-3 rounded-[1rem] border-0 bg-stone/5 p-3 text-xs">
+                        <div className="flex items-center justify-between font-semibold text-(--lp-ink)">
                           <span>
                             {req.decisions[0].decision === "granted" ? "✓ Granted by Checker" : "✕ Rejected by Checker"}
                           </span>
-                          <span className="text-stone font-normal dark:text-muted-foreground">
+                          <span className="text-(--lp-muted) font-normal dark:text-(--lp-muted)">
                             {req.decisions[0].decided_at
                               ? new Date(req.decisions[0].decided_at).toLocaleString()
                               : ""}
                           </span>
                         </div>
                         {req.decisions[0].reason && (
-                          <p className="mt-1 text-stone dark:text-muted-foreground">
+                          <p className="mt-1 text-(--lp-muted)">
                             Note: {req.decisions[0].reason}
                           </p>
                         )}
@@ -522,39 +522,39 @@ export function ApprovalsView({
         <Card className="overflow-hidden p-0">
           <Table className="w-full text-left">
             <TableHeader>
-              <TableRow className="border-b border-border bg-stone/5 text-xs font-bold text-stone dark:bg-muted/30 dark:text-muted-foreground">
-                <TableHead className="py-3 px-6 font-bold text-stone dark:text-muted-foreground">Operation</TableHead>
-                <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Threshold Amount</TableHead>
-                <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Enforcement Status</TableHead>
-                <TableHead className="py-3 px-6 text-right font-bold text-stone dark:text-muted-foreground">Action</TableHead>
+              <TableRow className="border-b border-border bg-stone/5 text-xs font-semibold text-(--lp-muted) dark:text-(--lp-muted)">
+                <TableHead className="py-3 px-6 font-semibold text-(--lp-muted)">Operation</TableHead>
+                <TableHead className="py-3 px-4 font-semibold text-(--lp-muted)">Threshold Amount</TableHead>
+                <TableHead className="py-3 px-4 font-semibold text-(--lp-muted)">Enforcement Status</TableHead>
+                <TableHead className="py-3 px-6 text-right font-semibold text-(--lp-muted)">Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody className="divide-y divide-border text-sm">
               {policies.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={4} className="py-12 text-center text-stone dark:text-muted-foreground">
-                    <p className="font-semibold text-charcoal dark:text-foreground">Default policies active</p>
+                  <TableCell colSpan={4} className="py-12 text-center text-(--lp-muted)">
+                    <p className="font-semibold text-(--lp-ink)">Default policies active</p>
                     <p className="text-xs mt-1">Configure custom thresholds for manager approval intercepts.</p>
                   </TableCell>
                 </TableRow>
               ) : (
                 policies.map((policy) => (
-                  <TableRow key={policy.action_type} className="hover:bg-stone/5 dark:hover:bg-muted/20">
-                    <TableCell className="py-3.5 px-6 font-semibold text-charcoal dark:text-foreground">
+                  <TableRow key={policy.action_type} className="hover:bg-stone/5 dark:hover:bg-(--lp-surface)">
+                    <TableCell className="py-3.5 px-6 font-semibold text-(--lp-ink)">
                       {formatActionType(policy.action_type)}
                     </TableCell>
-                    <TableCell className="py-3.5 px-4 font-mono font-bold text-charcoal dark:text-foreground">
+                    <TableCell className="py-3.5 px-4 font-mono font-semibold text-(--lp-ink)">
                       {policy.threshold_minor !== null && policy.threshold_minor !== undefined && policy.threshold_minor > 0
                         ? formatPrice(policy.threshold_minor)
                         : `Always Required (${formatPrice(0)})`}
                     </TableCell>
                     <TableCell className="py-3.5 px-4">
                       {policy.enabled ? (
-                        <Badge variant="forest" className="text-xs font-bold">
+                        <Badge variant="forest" className="text-xs font-semibold">
                           Enforced
                         </Badge>
                       ) : (
-                        <Badge variant="muted" className="text-xs font-bold">
+                        <Badge variant="muted" className="text-xs font-semibold">
                           Disabled
                         </Badge>
                       )}
@@ -582,7 +582,7 @@ export function ApprovalsView({
       <Dialog open={!!decidingRequest} onOpenChange={(open) => !open && setDecidingRequest(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl font-bold">
+            <DialogTitle className="font-display text-xl font-semibold">
               {decisionType === "granted" ? "Approve Operation" : "Reject Operation"}
             </DialogTitle>
             <DialogDescription>
@@ -593,17 +593,17 @@ export function ApprovalsView({
           </DialogHeader>
 
           <form onSubmit={handleConfirmDecision} className="space-y-4">
-            <div className="rounded-xl border border-border bg-stone/5 p-3 text-xs dark:bg-muted/20 space-y-1">
-              <span className="font-bold text-charcoal dark:text-foreground">
+            <div className="rounded-[1rem] border-0 bg-stone/5 p-3 text-xs space-y-1">
+              <span className="font-semibold text-(--lp-ink)">
                 {decidingRequest && formatActionType(decidingRequest.action_type)}
               </span>
-              <p className="text-stone dark:text-muted-foreground">
+              <p className="text-(--lp-muted)">
                 Maker Justification: {decidingRequest?.reason || "—"}
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor={decisionReasonId} className="text-xs font-bold text-charcoal dark:text-foreground">
+              <label htmlFor={decisionReasonId} className="text-xs font-semibold text-(--lp-ink)">
                 Checker Reason {decisionType === "rejected" ? "*" : "(Optional)"}
               </label>
               <Input
@@ -644,7 +644,7 @@ export function ApprovalsView({
       <Dialog open={!!editingPolicy} onOpenChange={(open) => !open && setEditingPolicy(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl font-bold">
+            <DialogTitle className="font-display text-xl font-semibold">
               Configure Approval Policy
             </DialogTitle>
             <DialogDescription>
@@ -654,7 +654,7 @@ export function ApprovalsView({
 
           <form onSubmit={handleSavePolicy} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-charcoal dark:text-foreground">
+              <label className="text-xs font-semibold text-(--lp-ink)">
                 Operation Type
               </label>
               <Input
@@ -664,7 +664,7 @@ export function ApprovalsView({
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor={policyThresholdId} className="text-xs font-bold text-charcoal dark:text-foreground">
+              <label htmlFor={policyThresholdId} className="text-xs font-semibold text-(--lp-ink)">
                 Threshold Amount ({currency ?? ""}) *
               </label>
               <Input
@@ -677,7 +677,7 @@ export function ApprovalsView({
                 onChange={(e) => setPolicyThresholdMajor(e.target.value)}
                 placeholder="500.00"
               />
-              <p className="text-[11px] text-stone dark:text-muted-foreground">
+              <p className="text-[11px] text-(--lp-muted)">
                 Operations exceeding this amount will automatically require supervisor sign-off. Set to 0 to require approval on every instance.
               </p>
             </div>
@@ -690,7 +690,7 @@ export function ApprovalsView({
                 onChange={(e) => setPolicyEnabled(e.target.checked)}
                 className="size-4 rounded border-border"
               />
-              <label htmlFor="policy-enabled-toggle" className="text-sm font-semibold text-charcoal dark:text-foreground">
+              <label htmlFor="policy-enabled-toggle" className="text-sm font-semibold text-(--lp-ink)">
                 Enforce this policy rule
               </label>
             </div>
@@ -720,7 +720,7 @@ export function ApprovalsView({
       <Dialog open={isNewRequestOpen} onOpenChange={setIsNewRequestOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl font-bold">
+            <DialogTitle className="font-display text-xl font-semibold">
               Submit Approval Request
             </DialogTitle>
             <DialogDescription>
@@ -730,7 +730,7 @@ export function ApprovalsView({
 
           <form onSubmit={handleSubmitNewRequest} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-charcoal dark:text-foreground">
+              <label className="text-xs font-semibold text-(--lp-ink)">
                 Operation Type *
               </label>
               <Select value={newActionType} onValueChange={(val) => setNewActionType(val ?? "price_override")}>
@@ -749,7 +749,7 @@ export function ApprovalsView({
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor={newReasonId} className="text-xs font-bold text-charcoal dark:text-foreground">
+              <label htmlFor={newReasonId} className="text-xs font-semibold text-(--lp-ink)">
                 Reason & Justification *
               </label>
               <Input
@@ -762,7 +762,7 @@ export function ApprovalsView({
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor={newExpiresId} className="text-xs font-bold text-charcoal dark:text-foreground">
+              <label htmlFor={newExpiresId} className="text-xs font-semibold text-(--lp-ink)">
                 Valid For (Minutes)
               </label>
               <Input

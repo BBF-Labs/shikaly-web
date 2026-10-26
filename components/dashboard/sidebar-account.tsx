@@ -48,7 +48,7 @@ export function SidebarAccount({
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={`Account menu for ${name}`}
-          className="pressable flex w-full items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-(--lp-raise) focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 data-popup-open:bg-(--lp-raise)"
+          className="pressable flex w-full items-center gap-3 rounded-[1rem] p-2 text-left transition-colors hover:bg-(--lp-raise) focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 data-popup-open:bg-(--lp-raise)"
         >
           <UserAvatar
             name={name}
@@ -76,27 +76,27 @@ export function SidebarAccount({
           sideOffset={8}
           className={cn(
             MENU_STYLES.CONTENT,
-            "w-64 border border-border ",
+            "w-64 border-0 ",
           )}
         >
           <div className="flex items-center gap-3 p-3">
             <UserAvatar name={name} seed={seed} size={40} className="ring-1 ring-black/10" />
             <div className="flex min-w-0 flex-col">
-              <p className="truncate text-sm font-bold text-charcoal">{name}</p>
-              {contact && <p className="truncate text-xs text-stone">{contact}</p>}
-              <span className="mt-1 w-fit rounded-full bg-mint px-2 py-0.5 text-[0.6875rem] font-bold text-mint-ink">
+              <p className="truncate text-sm font-semibold text-(--lp-ink)">{name}</p>
+              {contact && <p className="truncate text-xs text-(--lp-muted)">{contact}</p>}
+              <span className="mt-1 w-fit rounded-full bg-mint px-2 py-0.5 text-[0.6875rem] font-semibold text-mint-ink">
                 {roleLabel}
               </span>
             </div>
           </div>
 
-          <div aria-hidden="true" className="mx-2 my-1 h-px bg-charcoal/10" />
+          <div aria-hidden="true" className="mx-2 my-1 h-px bg-(--lp-ink)/10" />
 
           <DropdownMenuLinkItem
             render={<Link href={ROUTES.PROFILE} onClick={onNavigate} />}
             className={MENU_STYLES.ITEM}
           >
-            <User className="size-4 text-stone" aria-hidden="true" />
+            <User className="size-4 text-(--lp-muted)" aria-hidden="true" />
             Profile & Security
           </DropdownMenuLinkItem>
 
@@ -104,7 +104,7 @@ export function SidebarAccount({
             render={<Link href={ROUTES.SETTINGS} onClick={onNavigate} />}
             className={MENU_STYLES.ITEM}
           >
-            <Settings className="size-4 text-stone" aria-hidden="true" />
+            <Settings className="size-4 text-(--lp-muted)" aria-hidden="true" />
             Settings & Account
           </DropdownMenuLinkItem>
 
@@ -113,18 +113,18 @@ export function SidebarAccount({
               render={<Link href={ROUTES.STAFF} onClick={onNavigate} />}
               className={MENU_STYLES.ITEM}
             >
-              <Users className="size-4 text-stone" aria-hidden="true" />
+              <Users className="size-4 text-(--lp-muted)" aria-hidden="true" />
               Staff & Shifts
             </DropdownMenuLinkItem>
           )}
 
-          <div aria-hidden="true" className="mx-2 my-1 h-px bg-charcoal/10" />
+          <div aria-hidden="true" className="mx-2 my-1 h-px bg-(--lp-ink)/10" />
 
           <DropdownMenuItem
             onClick={onSignOut}
             className={cn(
               MENU_STYLES.ITEM,
-              "font-bold text-danger focus:bg-danger/10 focus:text-danger",
+              "font-semibold text-danger focus:bg-danger/10 focus:text-danger",
             )}
           >
             <LogOut className="size-4 text-danger" aria-hidden="true" />

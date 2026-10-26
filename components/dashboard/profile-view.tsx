@@ -470,7 +470,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
               name={profile.name}
               seed={profile.id}
               size={64}
-              className="ring-4 ring-forest/20 shadow-sm shrink-0 size-14 sm:size-16"
+              className="ring-4 ring-forest/20 shrink-0 size-14 sm:size-16"
             />
             <div className="flex flex-col min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
@@ -479,7 +479,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                 </h1>
                 <Badge
                   variant={profile.status === "active" ? "forest" : "destructive"}
-                  className="font-bold "
+                  className="font-semibold"
                 >
                   <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
                   {profile.status}
@@ -497,7 +497,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                 )}
               </div>
 
-              <div className="mt-2 sm:mt-1.5 flex flex-wrap items-center gap-y-1.5 gap-x-4 text-xs sm:text-sm text-stone dark:text-muted-foreground">
+              <div className="mt-2 sm:mt-1.5 flex flex-wrap items-center gap-y-1.5 gap-x-4 text-xs sm:text-sm text-(--lp-muted)">
                 {profile.email && (
                   <span className="inline-flex items-center gap-1.5 min-w-0">
                     <Mail className="size-3.5 shrink-0" aria-hidden="true" />
@@ -522,7 +522,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   <Calendar className="size-3.5 shrink-0" aria-hidden="true" />
                   <span>Joined {formatDate(profile.created_at)}</span>
                 </span>
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-stone/80 dark:text-muted-foreground/80 shrink-0">
+                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-(--lp-muted) dark:text-(--lp-muted)/80 shrink-0">
                   <span>Ref: {formatReferenceCode(profile.id)}</span>
                   <Button
                     type="button"
@@ -531,7 +531,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                     onClick={handleCopyId}
                     title="Copy User ID"
                     aria-label="Copy User ID"
-                    className="size-5 p-0 text-stone hover:text-charcoal dark:hover:text-foreground"
+                    className="size-5 p-0 text-(--lp-muted) hover:text-(--lp-ink) dark:hover:text-foreground"
                   >
                     {copiedId ? (
                       <Check className="size-3 text-(--lp-ink)" />
@@ -578,10 +578,10 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
               {"count" in tab && typeof tab.count === "number" && tab.count > 0 && (
                 <span
                   className={cn(
-                    "ml-1 rounded-full px-1.5 py-0.2 text-[10px] font-bold",
+                    "ml-1 rounded-full px-1.5 py-0.2 text-[10px] font-semibold",
                     active
                       ? "bg-(--lp-mint) text-(--lp-ink)"
-                      : "bg-stone/20 text-charcoal dark:bg-muted dark:text-foreground",
+                      : "bg-stone/20 text-(--lp-ink)  ",
                   )}
                 >
                   {tab.count}
@@ -596,10 +596,10 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
       {activeTab === "profile" && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card className="p-6 lg:col-span-2">
-            <h2 className="font-heading text-lg font-bold text-charcoal dark:text-foreground mb-1">
+            <h2 className="font-heading text-lg font-semibold text-(--lp-ink) mb-1">
               Personal Information
             </h2>
-            <p className="text-sm text-stone dark:text-muted-foreground mb-6">
+            <p className="text-sm text-(--lp-muted) mb-6">
               Update your name, primary email address, and contact phone number.
             </p>
 
@@ -630,7 +630,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   placeholder="name@business.com"
                   required
                 />
-                <p className="text-xs text-stone dark:text-muted-foreground">
+                <p className="text-xs text-(--lp-muted)">
                   Used for password resets, compliance filings, and security notifications.
                 </p>
               </div>
@@ -646,7 +646,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+233 24 000 0000"
                 />
-                <p className="text-xs text-stone dark:text-muted-foreground">
+                <p className="text-xs text-(--lp-muted)">
                   International format with country code (e.g. +233 for Ghana).
                 </p>
               </div>
@@ -664,43 +664,43 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
           </Card>
 
           {/* Account Summary Card */}
-          <Card className="p-6 bg-sand/30 dark:bg-muted/40 h-fit space-y-4">
-            <h3 className="font-heading text-base font-bold text-charcoal dark:text-foreground">
+          <Card className="p-6 bg-(--lp-surface) h-fit space-y-4">
+            <h3 className="font-heading text-base font-semibold text-(--lp-ink)">
               Account Overview
             </h3>
 
             <div className="space-y-3 text-sm">
-              <div className="flex items-center justify-between pb-2 border-b border-stone/15 dark:border-border">
-                <span className="text-stone dark:text-muted-foreground">Account Status</span>
+              <div className="flex items-center justify-between pb-2 border-b border-stone/15">
+                <span className="text-(--lp-muted)">Account Status</span>
                 <span className="font-semibold text-(--lp-ink) dark:text-emerald-400 capitalize">
                   {profile.status}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between pb-2 border-b border-stone/15 dark:border-border">
-                <span className="text-stone dark:text-muted-foreground">Email Verified</span>
-                <span className="font-semibold text-charcoal dark:text-foreground">
+              <div className="flex items-center justify-between pb-2 border-b border-stone/15">
+                <span className="text-(--lp-muted)">Email Verified</span>
+                <span className="font-semibold text-(--lp-ink)">
                   {profile.email_verified ? "Verified" : "Pending"}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between pb-2 border-b border-stone/15 dark:border-border">
-                <span className="text-stone dark:text-muted-foreground">Passkeys Enrolled</span>
-                <span className="font-bold text-charcoal dark:text-foreground">
+              <div className="flex items-center justify-between pb-2 border-b border-stone/15">
+                <span className="text-(--lp-muted)">Passkeys Enrolled</span>
+                <span className="font-semibold text-(--lp-ink)">
                   {profile.passkeys_count ?? passkeys.length}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between pb-2 border-b border-stone/15 dark:border-border">
-                <span className="text-stone dark:text-muted-foreground">Active Sessions</span>
-                <span className="font-bold text-charcoal dark:text-foreground">
+              <div className="flex items-center justify-between pb-2 border-b border-stone/15">
+                <span className="text-(--lp-muted)">Active Sessions</span>
+                <span className="font-semibold text-(--lp-ink)">
                   {sessions.length || 1}
                 </span>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-stone dark:text-muted-foreground">Registered</span>
-                <span className="text-xs font-medium text-charcoal dark:text-foreground">
+                <span className="text-(--lp-muted)">Registered</span>
+                <span className="text-xs font-medium text-(--lp-ink)">
                   {formatDate(profile.created_at)}
                 </span>
               </div>
@@ -715,10 +715,10 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
           <div className="lg:col-span-2 space-y-6">
             {/* Change Password Card */}
             <Card className="p-6">
-              <h2 className="font-heading text-lg font-bold text-charcoal dark:text-foreground mb-1">
+              <h2 className="font-heading text-lg font-semibold text-(--lp-ink) mb-1">
                 Change Password
               </h2>
-              <p className="text-sm text-stone dark:text-muted-foreground mb-6">
+              <p className="text-sm text-(--lp-muted) mb-6">
                 Ensure your account is using a long, random password to stay secure.
               </p>
 
@@ -731,7 +731,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                     id="current-password"
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
-                    className="w-full rounded-xl"
+                    className="w-full rounded-[1rem]"
                     placeholder="Enter current password"
                     required
                   />
@@ -745,7 +745,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                     id="new-password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full rounded-xl"
+                    className="w-full rounded-[1rem]"
                     placeholder="Minimum 8 characters"
                     required
                   />
@@ -759,7 +759,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                     id="confirm-password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full rounded-xl"
+                    className="w-full rounded-[1rem]"
                     placeholder="Repeat new password"
                     required
                   />
@@ -782,17 +782,17 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
             <Card className="p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-4">
-                  <div className="size-11 rounded-2xl bg-(--lp-mint) flex items-center justify-center text-(--lp-ink) dark:text-emerald-400 shrink-0 mt-0.5">
+                  <div className="size-11 rounded-[1rem] bg-(--lp-mint) flex items-center justify-center text-(--lp-ink) dark:text-emerald-400 shrink-0 mt-0.5">
                     <Smartphone className="size-5" />
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-heading text-base font-bold text-charcoal dark:text-foreground">
+                      <h3 className="font-heading text-base font-semibold text-(--lp-ink)">
                         Authenticator App (TOTP)
                       </h3>
                       {profile.two_factor_enabled ? (
                         <>
-                          <Badge variant="forest" className="font-bold">
+                          <Badge variant="forest" className="font-semibold">
                             <Check className="size-3" />
                             Active
                           </Badge>
@@ -809,7 +809,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                         </Badge>
                       )}
                     </div>
-                    <p className="text-xs text-stone dark:text-muted-foreground mt-1 max-w-xl leading-relaxed">
+                    <p className="text-xs text-(--lp-muted) mt-1 max-w-xl leading-relaxed">
                       Use an authenticator app (Google Authenticator, Apple Passwords, 1Password, or Authy)
                       to generate temporary codes on every sign-in.
                     </p>
@@ -857,14 +857,14 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
             <Card className="p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="size-10 rounded-xl bg-(--lp-mint) flex items-center justify-center text-(--lp-ink) dark:text-emerald-400">
+                  <div className="size-10 rounded-[1rem] bg-(--lp-mint) flex items-center justify-center text-(--lp-ink) dark:text-emerald-400">
                     <KeyRound className="size-5" />
                   </div>
                   <div>
-                    <h3 className="font-heading text-base font-bold text-charcoal dark:text-foreground">
+                    <h3 className="font-heading text-base font-semibold text-(--lp-ink)">
                       Backup Recovery Codes
                     </h3>
-                    <p className="text-xs text-stone dark:text-muted-foreground">
+                    <p className="text-xs text-(--lp-muted)">
                       Emergency codes to sign in if you lose your phone or authenticator app.
                     </p>
                   </div>
@@ -935,24 +935,24 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
               </div>
 
               {!profile.two_factor_enabled ? (
-                <div className="rounded-2xl border border-dashed border-stone/25 dark:border-border p-6 text-center">
+                <div className="rounded-[1rem] border border-dashed border-stone/25 p-6 text-center">
                   <div className={ICON_TILE}>
                     <KeyRound className="size-7" aria-hidden="true" />
                   </div>
-                  <p className="text-sm font-semibold text-charcoal dark:text-foreground">
+                  <p className="text-sm font-semibold text-(--lp-ink)">
                     Recovery codes will be generated when you enable an Authenticator App
                   </p>
-                  <p className="text-xs text-stone dark:text-muted-foreground mt-1 max-w-md mx-auto">
+                  <p className="text-xs text-(--lp-muted) mt-1 max-w-md mx-auto">
                     Activate Two-Factor Authentication above to receive 8 one-time emergency backup recovery codes.
                   </p>
                 </div>
               ) : displayRecoveryCodes.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-amber-300 dark:border-amber-900/50 p-6 text-center bg-amber-500/5">
+                <div className="rounded-[1rem] border border-dashed border-amber-300 dark:border-amber-900/50 p-6 text-center bg-amber-500/5">
                   <KeyRound className="size-7 text-amber-600 dark:text-amber-400 mx-auto mb-2" />
-                  <p className="text-sm font-semibold text-charcoal dark:text-foreground">
+                  <p className="text-sm font-semibold text-(--lp-ink)">
                     No recovery codes stored locally
                   </p>
-                  <p className="text-xs text-stone dark:text-muted-foreground mt-1 max-w-md mx-auto mb-3">
+                  <p className="text-xs text-(--lp-muted) mt-1 max-w-md mx-auto mb-3">
                     Your authenticator app is active. If you need a fresh set of emergency recovery codes, click below to regenerate them.
                   </p>
                   <Button
@@ -968,21 +968,21 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="p-3.5 sm:p-4 rounded-2xl bg-sand/30 dark:bg-muted/30 border border-stone/15 dark:border-border">
+                  <div className="p-3.5 sm:p-4 rounded-[1rem] bg-(--lp-surface) border-0">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                       {displayRecoveryCodes.map((code, idx) => (
                         <div
                           key={idx}
                           className={cn(
-                            "group flex items-center justify-between p-2.5 sm:p-3 rounded-xl bg-card dark:bg-card border border-stone/15 dark:border-border shadow-xs hover:border-(--lp-ink) dark:hover:border-emerald-500/40 transition-all",
+                            "group flex items-center justify-between p-2.5 sm:p-3 rounded-[1rem] bg-card  border-0   hover:border-(--lp-ink) dark:hover:border-emerald-500/40 transition-all",
                             copiedSingleIndex === idx && "border-forest dark:border-emerald-500 ring-1 ring-forest/30 dark:ring-emerald-500/30 bg-mint/5",
                           )}
                         >
                           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                            <span className="inline-flex items-center justify-center size-6 rounded-md bg-sand/60 dark:bg-muted text-[11px] font-mono font-bold text-stone dark:text-muted-foreground select-none shrink-0">
+                            <span className="inline-flex items-center justify-center size-6 rounded-md bg-(--lp-surface) text-[11px] font-mono font-semibold text-(--lp-muted) select-none shrink-0">
                               #{String(idx + 1).padStart(2, "0")}
                             </span>
-                            <span className="font-mono text-xs sm:text-[13px] font-semibold text-charcoal dark:text-foreground whitespace-nowrap select-all overflow-hidden text-ellipsis">
+                            <span className="font-mono text-xs sm:text-[13px] font-semibold text-(--lp-ink) whitespace-nowrap select-all overflow-hidden text-ellipsis">
                               {revealRecoveryCodes ? code : "••••-••••-••••"}
                             </span>
                           </div>
@@ -995,7 +995,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                               onClick={() => handleCopySingleCode(code, idx)}
                               title={`Copy code #${idx + 1}`}
                               aria-label={`Copy code #${idx + 1}`}
-                              className="size-7 p-0 text-stone hover:text-(--lp-ink) dark:hover:text-emerald-400 shrink-0 ml-2"
+                              className="size-7 p-0 text-(--lp-muted) hover:text-(--lp-ink) dark:hover:text-emerald-400 shrink-0 ml-2"
                             >
                               {copiedSingleIndex === idx ? (
                                 <Check className="size-3.5 text-(--lp-ink) dark:text-emerald-400" />
@@ -1011,14 +1011,14 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                     </div>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-stone dark:text-muted-foreground">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-(--lp-muted)">
                     <p className="flex items-center gap-1.5">
                       <ShieldCheck className="size-3.5 text-(--lp-ink) shrink-0" />
                       Each recovery code can only be used once. Store them safely offline or in your password manager.
                     </p>
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium self-start sm:self-auto">
                       <Smartphone className="size-3 text-(--lp-ink)" />
-                      Configured with: <strong className="text-charcoal dark:text-foreground">{activeProviderDisplay}</strong>
+                      Configured with: <strong className="text-(--lp-ink)">{activeProviderDisplay}</strong>
                     </span>
                   </div>
                 </div>
@@ -1027,29 +1027,29 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
           </div>
 
           {/* Security Status Overview */}
-          <Card className="p-6 bg-sand/30 dark:bg-muted/40 h-fit space-y-4">
+          <Card className="p-6 bg-(--lp-surface) h-fit space-y-4">
             <div className="flex items-center gap-3">
-              <div className="size-10 rounded-xl bg-(--lp-mint) flex items-center justify-center text-(--lp-ink) dark:text-emerald-400">
+              <div className="size-10 rounded-[1rem] bg-(--lp-mint) flex items-center justify-center text-(--lp-ink) dark:text-emerald-400">
                 <ShieldCheck className="size-5" />
               </div>
               <div>
-                <h3 className="font-heading text-base font-bold text-charcoal dark:text-foreground">
+                <h3 className="font-heading text-base font-semibold text-(--lp-ink)">
                   Security Overview
                 </h3>
-                <p className="text-xs text-stone dark:text-muted-foreground">
+                <p className="text-xs text-(--lp-muted)">
                   Account Protection Status
                 </p>
               </div>
             </div>
 
             <div className="space-y-3 text-sm">
-              <div className="flex items-center justify-between pb-2 border-b border-stone/15 dark:border-border">
-                <span className="text-stone dark:text-muted-foreground">Password</span>
-                <span className="font-semibold text-charcoal dark:text-foreground">Configured</span>
+              <div className="flex items-center justify-between pb-2 border-b border-stone/15">
+                <span className="text-(--lp-muted)">Password</span>
+                <span className="font-semibold text-(--lp-ink)">Configured</span>
               </div>
 
-              <div className="flex items-center justify-between pb-2 border-b border-stone/15 dark:border-border">
-                <span className="text-stone dark:text-muted-foreground">Two-Factor (2FA)</span>
+              <div className="flex items-center justify-between pb-2 border-b border-stone/15">
+                <span className="text-(--lp-muted)">Two-Factor (2FA)</span>
                 <span
                   className={cn(
                     "font-semibold",
@@ -1062,16 +1062,16 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between pb-2 border-b border-stone/15 dark:border-border">
-                <span className="text-stone dark:text-muted-foreground">Passkeys</span>
-                <span className="font-bold text-charcoal dark:text-foreground">
+              <div className="flex items-center justify-between pb-2 border-b border-stone/15">
+                <span className="text-(--lp-muted)">Passkeys</span>
+                <span className="font-semibold text-(--lp-ink)">
                   {profile.passkeys_count ?? passkeys.length}
                 </span>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-stone dark:text-muted-foreground">Active Sessions</span>
-                <span className="font-bold text-charcoal dark:text-foreground">
+                <span className="text-(--lp-muted)">Active Sessions</span>
+                <span className="font-semibold text-(--lp-ink)">
                   {sessions.length || 1}
                 </span>
               </div>
@@ -1085,10 +1085,10 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="font-heading text-lg font-bold text-charcoal dark:text-foreground">
+              <h2 className="font-heading text-lg font-semibold text-(--lp-ink)">
                 Biometric &amp; Security Passkeys
               </h2>
-              <p className="text-sm text-stone dark:text-muted-foreground">
+              <p className="text-sm text-(--lp-muted)">
                 Sign in seamlessly without passwords using Touch ID, Face ID, Windows Hello, or YubiKeys.
               </p>
             </div>
@@ -1109,10 +1109,10 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                 <div className="size-12 rounded-full bg-(--lp-mint) text-(--lp-ink) mx-auto flex items-center justify-center">
                   <Fingerprint className="size-6" />
                 </div>
-                <h3 className="font-heading text-base font-bold text-charcoal dark:text-foreground">
+                <h3 className="font-heading text-base font-semibold text-(--lp-ink)">
                   No Passkeys Enrolled
                 </h3>
-                <p className="text-sm text-stone dark:text-muted-foreground max-w-md mx-auto">
+                <p className="text-sm text-(--lp-muted) max-w-md mx-auto">
                   Enrolling a passkey allows you to sign in with your fingerprint, face, or security key
                   with cryptographic phishing resistance.
                 </p>
@@ -1132,17 +1132,17 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                 {passkeys.map((passkey) => (
                   <li
                     key={passkey.id}
-                    className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-sand/15 dark:hover:bg-muted/30 transition-colors"
+                    className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-(--lp-surface) dark:hover:bg-(--lp-surface) transition-colors"
                   >
                     <div className="flex items-center gap-4">
-                      <div className="size-10 rounded-xl bg-(--lp-mint) text-(--lp-ink) dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <div className="size-10 rounded-[1rem] bg-(--lp-mint) text-(--lp-ink) dark:text-emerald-400 flex items-center justify-center shrink-0">
                         <Fingerprint className="size-5" />
                       </div>
                       <div>
-                        <p className="font-semibold text-charcoal dark:text-foreground">
+                        <p className="font-semibold text-(--lp-ink)">
                           {passkey.name}
                         </p>
-                        <div className="flex flex-wrap items-center gap-x-3 text-xs text-stone dark:text-muted-foreground mt-0.5">
+                        <div className="flex flex-wrap items-center gap-x-3 text-xs text-(--lp-muted) mt-0.5">
                           <span>Registered: {formatDate(passkey.created_at)}</span>
                           <span>•</span>
                           <span>Last used: {formatDate(passkey.last_used_at)}</span>
@@ -1164,7 +1164,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                           void onDeletePasskey(passkey.id);
                         }
                       }}
-                      className="text-stone hover:text-danger hover:bg-danger/10"
+                      className="text-(--lp-muted) hover:text-danger hover:bg-danger/10"
                       aria-label={`Delete passkey ${passkey.name}`}
                     >
                       <Trash2 className="size-4.5" />
@@ -1182,10 +1182,10 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="font-heading text-lg font-bold text-charcoal dark:text-foreground">
+              <h2 className="font-heading text-lg font-semibold text-(--lp-ink)">
                 Active Sessions &amp; Connected Devices
               </h2>
-              <p className="text-sm text-stone dark:text-muted-foreground">
+              <p className="text-sm text-(--lp-muted)">
                 Manage all browsers and till terminals currently signed into your account.
               </p>
             </div>
@@ -1211,10 +1211,10 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
               {sessions.map((session) => (
                 <li
                   key={session.id}
-                  className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-sand/15 dark:hover:bg-muted/30 transition-colors"
+                  className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-(--lp-surface) dark:hover:bg-(--lp-surface) transition-colors"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="size-10 rounded-xl bg-stone/10 text-charcoal dark:text-foreground flex items-center justify-center shrink-0">
+                    <div className="size-10 rounded-[1rem] bg-(--lp-raise) text-(--lp-ink) flex items-center justify-center shrink-0">
                       {session.name?.toLowerCase().includes("phone") ||
                       session.name?.toLowerCase().includes("mobile") ? (
                         <Smartphone className="size-5" />
@@ -1224,18 +1224,18 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <p className="font-semibold text-charcoal dark:text-foreground">
+                        <p className="font-semibold text-(--lp-ink)">
                           {session.name || "Web Browser Session"}
                         </p>
                         {session.current && (
-                          <Badge variant="forest" className="text-[10px] font-bold">
+                          <Badge variant="forest" className="text-[10px] font-semibold">
                             <span className="size-1.5 rounded-full bg-forest animate-pulse" />
                             Current Session
                           </Badge>
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-3 text-xs text-stone dark:text-muted-foreground mt-0.5">
+                      <div className="flex flex-wrap items-center gap-x-3 text-xs text-(--lp-muted) mt-0.5">
                         <span>Created: {formatDate(session.created_at)}</span>
                         <span>•</span>
                         <span>Last active: {formatDate(session.last_used_at)}</span>
@@ -1271,10 +1271,10 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="font-heading text-lg font-bold text-charcoal dark:text-foreground">
+              <h2 className="font-heading text-lg font-semibold text-(--lp-ink)">
                 Your Granted Roles &amp; Capabilities
               </h2>
-              <p className="text-sm text-stone dark:text-muted-foreground">
+              <p className="text-sm text-(--lp-muted)">
                 Effective authorities, scope boundaries, and RBAC permissions evaluated by Shikaly.
               </p>
             </div>
@@ -1291,7 +1291,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card className="p-5">
-              <h3 className="font-heading text-sm font-bold text-charcoal dark:text-foreground mb-3 flex items-center gap-2">
+              <h3 className="font-heading text-sm font-semibold text-(--lp-ink) mb-3 flex items-center gap-2">
                 <Shield className="size-4 text-(--lp-ink)" />
                 Assigned Roles
               </h3>
@@ -1309,25 +1309,25 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                     </Badge>
                   ))
                 ) : (
-                  <span className="text-xs text-stone">No direct roles assigned.</span>
+                  <span className="text-xs text-(--lp-muted)">No direct roles assigned.</span>
                 )}
               </div>
             </Card>
 
             <Card className="p-5">
-              <h3 className="font-heading text-sm font-bold text-charcoal dark:text-foreground mb-3 flex items-center gap-2">
+              <h3 className="font-heading text-sm font-semibold text-(--lp-ink) mb-3 flex items-center gap-2">
                 <Lock className="size-4 text-(--lp-ink)" />
                 Active Scoping Boundary
               </h3>
 
               <div className="space-y-2 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-stone">Tenant Level:</span>
-                  <span className="font-bold text-charcoal dark:text-foreground">Business Owner</span>
+                  <span className="text-(--lp-muted)">Tenant Level:</span>
+                  <span className="font-semibold text-(--lp-ink)">Business Owner</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-stone">Branch Access:</span>
-                  <span className="font-semibold text-charcoal dark:text-foreground">All Branches (Global)</span>
+                  <span className="text-(--lp-muted)">Branch Access:</span>
+                  <span className="font-semibold text-(--lp-ink)">All Branches (Global)</span>
                 </div>
               </div>
             </Card>
@@ -1335,11 +1335,11 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
 
           {/* Granular Authorities List */}
           <Card className="overflow-hidden">
-            <div className="px-5 py-4 border-b border-stone/15 dark:border-border flex items-center justify-between">
-              <h3 className="font-heading text-sm font-bold text-charcoal dark:text-foreground">
+            <div className="px-5 py-4 border-b border-stone/15 flex items-center justify-between">
+              <h3 className="font-heading text-sm font-semibold text-(--lp-ink)">
                 Granted Permissions &amp; Roles
               </h3>
-              <span className="text-xs text-stone font-mono">
+              <span className="text-xs text-(--lp-muted) font-mono">
                 {authorities.length} Authority Blocks
               </span>
             </div>
@@ -1348,15 +1348,15 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
               {authorities.map((auth, idx) => (
                 <div
                   key={auth.id || idx}
-                  className="rounded-xl border border-stone/15 dark:border-border p-4 bg-sand/10 dark:bg-muted/20 space-y-2.5"
+                  className="rounded-[1rem] border-0 p-4 bg-(--lp-surface) space-y-2.5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm text-charcoal dark:text-foreground capitalize">
+                    <span className="font-semibold text-sm text-(--lp-ink) capitalize">
                       {auth.role.replace(/_/g, " ")} Scope
                     </span>
                     <Badge
                       variant="outline"
-                      className="font-mono text-xs font-semibold text-charcoal dark:text-foreground bg-card border-stone/30 dark:border-border shadow-2xs"
+                      className="font-mono text-xs font-semibold text-(--lp-ink) bg-card border-stone/30 shadow-2xs"
                     >
                       Branch: {auth.scope?.branch_id ?? "All Branches"}
                     </Badge>
@@ -1506,9 +1506,9 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
 
           <div className="space-y-3 py-1">
             {setupError ? (
-              <div className="flex flex-col items-center justify-center p-5 bg-red-50 dark:bg-red-950/20 rounded-2xl border border-red-200 dark:border-red-900/40 text-center gap-2.5">
+              <div className="flex flex-col items-center justify-center p-5 bg-red-50 dark:bg-red-950/20 rounded-[1rem] border border-red-200 dark:border-red-900/40 text-center gap-2.5">
                 <ShieldAlert className="size-7 text-danger" />
-                <p className="text-sm font-semibold text-charcoal dark:text-foreground">
+                <p className="text-sm font-semibold text-(--lp-ink)">
                   Could not load QR code from backend
                 </p>
                 <p className="text-xs text-danger/80 max-w-sm">
@@ -1528,34 +1528,34 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
             ) : (
               <>
                 {/* Step 1: QR Code */}
-                <div className="flex flex-col items-center justify-center p-3 bg-sand/30 dark:bg-muted/40 rounded-2xl border border-stone/15 dark:border-border">
+                <div className="flex flex-col items-center justify-center p-3 bg-(--lp-surface) rounded-[1rem] border-0">
                   {isSetupLoading ? (
-                    <div className="size-36 bg-card dark:bg-card rounded-xl flex flex-col items-center justify-center border border-stone/20 gap-2">
+                    <div className="size-36 bg-card rounded-[1rem] flex flex-col items-center justify-center border-0 gap-2">
                       <RefreshCw className="size-6 text-(--lp-ink) animate-spin" />
-                      <span className="text-[11px] text-stone dark:text-muted-foreground font-medium">Fetching QR from server...</span>
+                      <span className="text-[11px] text-(--lp-muted) font-medium">Fetching QR from server...</span>
                     </div>
                   ) : totpSetupData?.svg ? (
                     <div
-                      className="bg-card p-2.5 rounded-xl shadow-xs border border-stone/20 [&_svg]:size-36 [&_svg]:max-w-full [&_svg]:w-full [&_svg]:h-full"
+                      className="bg-card p-2.5 rounded-[1rem] border-0 [&_svg]:size-36 [&_svg]:max-w-full [&_svg]:w-full [&_svg]:h-full"
                       dangerouslySetInnerHTML={{ __html: totpSetupData.svg }}
                     />
                   ) : (
-                    <div className="size-36 bg-card dark:bg-card rounded-xl flex items-center justify-center border border-stone/20">
-                      <QrCode className="size-20 text-stone/50" />
+                    <div className="size-36 bg-card rounded-[1rem] flex items-center justify-center border-0">
+                      <QrCode className="size-20 text-(--lp-muted)" />
                     </div>
                   )}
                 </div>
 
                 {/* Step 2: Manual Key */}
                 {isSetupLoading ? (
-                  <div className="rounded-xl p-2 bg-card dark:bg-card border border-stone/15 dark:border-border animate-pulse space-y-1.5">
-                    <div className="h-3 w-32 bg-sand/60 rounded" />
-                    <div className="h-6 w-full bg-sand/40 rounded" />
+                  <div className="rounded-[1rem] p-2 bg-card border-0 animate-pulse space-y-1.5">
+                    <div className="h-3 w-32 bg-(--lp-surface) rounded" />
+                    <div className="h-6 w-full bg-(--lp-surface) rounded" />
                   </div>
                 ) : totpSetupData?.secret ? (
-                  <div className="rounded-xl p-2 bg-card dark:bg-card border border-stone/15 dark:border-border space-y-1">
+                  <div className="rounded-[1rem] p-2 bg-card border-0 space-y-1">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-stone dark:text-muted-foreground font-medium">
+                      <span className="text-(--lp-muted) font-medium">
                         Can&apos;t scan? Enter key manually:
                       </span>
                       <Button
@@ -1569,7 +1569,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                         {copiedSecret ? "Copied" : "Copy key"}
                       </Button>
                     </div>
-                    <div className="font-mono text-xs font-bold text-charcoal dark:text-foreground break-all select-all bg-sand/40 dark:bg-muted/50 py-1 px-2 rounded text-center">
+                    <div className="font-mono text-xs font-semibold text-(--lp-ink) break-all select-all bg-(--lp-surface) py-1 px-2 rounded text-center">
                       {totpSetupData.secret.match(/.{1,4}/g)?.join(" ") ?? totpSetupData.secret}
                     </div>
                   </div>
@@ -1578,12 +1578,12 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
             )}
 
             {/* Step 3: Choose Provider */}
-            <div className="space-y-1.5 pt-1 border-t border-stone/15 dark:border-border">
+            <div className="space-y-1.5 pt-1 border-t border-stone/15">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-charcoal dark:text-foreground">
+                <span className="font-semibold text-(--lp-ink)">
                   Which authenticator app did you use?
                 </span>
-                <span className="text-[11px] text-stone dark:text-muted-foreground">
+                <span className="text-[11px] text-(--lp-muted)">
                   Auto-detected: <strong className="text-(--lp-ink) dark:text-emerald-400">{inferDeviceAuthenticator()}</strong>
                 </span>
               </div>
@@ -1613,7 +1613,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                     placeholder="Enter custom provider name..."
                     value={customProvider}
                     onChange={(e) => handleUpdateCustomProvider(e.target.value)}
-                    className="h-9 text-xs font-medium rounded-[10px]"
+                    className="h-9 text-xs font-medium rounded-[1rem]"
                     autoFocus
                   />
                 )}
@@ -1638,7 +1638,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   placeholder="000000"
                   value={totpVerificationCode}
                   onChange={(e) => setTotpVerificationCode(e.target.value.replace(/\D/g, ""))}
-                  className="text-center font-mono text-base tracking-[0.3em] font-bold rounded-xl h-10"
+                  className="text-center font-mono text-base tracking-[0.3em] font-semibold rounded-[1rem] h-10"
                   autoFocus
                   required
                 />

@@ -270,7 +270,7 @@ export function RolesPermissionsView({
     <div className={cn("flex flex-col gap-6 w-full", className)}>
       {/* Toast Alert */}
       {toastMsg && (
-        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-2xl bg-charcoal px-4 py-3 text-sm font-semibold text-white shadow-xl animate-in fade-in slide-in-from-top-2">
+        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-[1rem] bg-(--lp-ink) px-4 py-3 text-sm font-semibold text-white animate-in fade-in slide-in-from-top-2">
           <CheckCircle2 className="size-4 text-mint" aria-hidden="true" />
           <span>{toastMsg}</span>
         </div>
@@ -307,7 +307,7 @@ export function RolesPermissionsView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search roles by title or capability…"
-            className="h-11 w-full min-w-0 rounded-full border border-charcoal/15 bg-card pr-4 pl-10 text-sm text-ink placeholder:text-muted/70 outline-none transition-all focus:border-border focus:shadow-xs sm:text-base dark:bg-card dark:border-border dark:text-foreground"
+            className="h-11 w-full min-w-0 rounded-full border-0 bg-card pr-4 pl-10 text-sm text-ink placeholder:text-muted/70 outline-none transition-all focus:border-border focus: sm:text-base"
           />
         </div>
 
@@ -362,7 +362,7 @@ export function RolesPermissionsView({
       <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6 items-start">
         {/* Roles List - "fix roles cards" */}
         <div className="flex flex-col gap-2.5">
-          <p className="text-xs font-bold text-muted px-1">
+          <p className="text-xs font-semibold text-muted px-1">
             Store Roles ({filteredRoles.length})
           </p>
 
@@ -375,30 +375,30 @@ export function RolesPermissionsView({
                   type="button"
                   onClick={() => setSelectedRoleId(role.id)}
                   className={cn(
-                    "text-left p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden",
+                    "text-left p-4 rounded-[1rem] border transition-all cursor-pointer relative overflow-hidden",
                     active
                       ? "bg-(--lp-ink) text-(--lp-bg) border-charcoal "
-                      : "bg-card text-charcoal border-stone/15 hover:border-charcoal/30 shadow-xs dark:bg-card dark:text-foreground dark:border-border",
+                      : "bg-card text-(--lp-ink) border-stone/15 hover:border-charcoal/30    ",
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <b className="font-heading text-base font-bold leading-tight truncate">
+                    <b className="font-heading text-base font-semibold leading-tight truncate">
                       {role.name}
                     </b>
                     {role.isSystem ? (
                       <span
                         className={cn(
-                          "inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full",
+                          "inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full",
                           active
                             ? "bg-white/15 text-white"
-                            : "bg-stone/10 text-stone dark:bg-muted dark:text-foreground",
+                            : "bg-(--lp-raise) text-(--lp-muted)  ",
                         )}
                       >
                         <Lock className="size-2.5" />
                         <span>System</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-accent text-white">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-accent text-white">
                         Custom
                       </span>
                     )}
@@ -407,7 +407,7 @@ export function RolesPermissionsView({
                   <p
                     className={cn(
                       "text-xs leading-normal mt-1.5 line-clamp-2",
-                      active ? "text-[#cfe0d6]" : "text-stone dark:text-muted-foreground",
+                      active ? "text-[#cfe0d6]" : "text-(--lp-muted)",
                     )}
                   >
                     {role.description}
@@ -416,7 +416,7 @@ export function RolesPermissionsView({
                   <div
                     className={cn(
                       "mt-3 pt-2.5 border-t flex items-center justify-between text-[11px] font-medium",
-                      active ? "border-white/15 text-[#cfe0d6]" : "border-stone/10 dark:border-border text-stone",
+                      active ? "border-white/15 text-[#cfe0d6]" : "border-stone/10  text-(--lp-muted)",
                     )}
                   >
                     <span className="capitalize">{role.scope} Scope</span>
@@ -434,10 +434,10 @@ export function RolesPermissionsView({
         {/* Permissions Configuration Card with Tabbed Sections: "the configurtarble role is too ling, use tabbed sections" */}
         <section className="card p-5 sm:p-6 flex flex-col gap-5" id="permissions-panel">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-stone/15 dark:border-border">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-stone/15">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="font-heading text-xl font-bold text-ink">
+                <h2 className="font-heading text-xl font-semibold text-ink">
                   {selectedRole.name}
                 </h2>
                 {selectedRole.isSystem ? (
@@ -463,7 +463,7 @@ export function RolesPermissionsView({
                   setSelectedRoleId("role-cashier");
                   showToast(`Role "${selectedRole.name}" deleted`);
                 }}
-                className="btn btn-sm btn-ghost text-red-600 hover:text-red-700 hover:bg-red-50 text-xs font-bold inline-flex items-center gap-1"
+                className="btn btn-sm btn-ghost text-red-600 hover:text-red-700 hover:bg-red-50 text-xs font-semibold inline-flex items-center gap-1"
               >
                 <Trash2 className="size-3.5" />
                 <span>Delete role</span>
@@ -472,10 +472,10 @@ export function RolesPermissionsView({
           </div>
 
           {selectedRole.isSystem && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-blue-500/20 bg-blue-500/10 p-3.5 text-xs text-blue-900 dark:text-blue-300">
+            <div className="flex items-start gap-2.5 rounded-[1rem] border border-blue-500/20 bg-blue-500/10 p-3.5 text-xs text-blue-900 dark:text-blue-300">
               <Info className="size-4 shrink-0 text-blue-600 dark:text-blue-400 mt-0.5" />
               <div>
-                <strong className="font-bold">System Default Role:</strong> Permissions on system roles ensure regulatory and security compliance. To customize specific permissions, click &ldquo;Create custom role&rdquo; to branch off this profile.
+                <strong className="font-semibold">System Default Role:</strong> Permissions on system roles ensure regulatory and security compliance. To customize specific permissions, click &ldquo;Create custom role&rdquo; to branch off this profile.
               </div>
             </div>
           )}
@@ -483,7 +483,7 @@ export function RolesPermissionsView({
           {/* TABBED SECTIONS for configurable permissions */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-muted">
+              <span className="text-xs font-semibold text-muted">
                 Permission Modules
               </span>
               <span className="text-xs text-muted">
@@ -543,7 +543,7 @@ export function RolesPermissionsView({
             {displayedGroups.map((group) => (
               <div key={group.module} className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-heading font-bold text-sm text-ink flex items-center gap-1.5">
+                  <h3 className="font-heading font-semibold text-sm text-ink flex items-center gap-1.5">
                     <ShieldCheck className="size-4 text-accent" />
                     <span>{group.label}</span>
                   </h3>
@@ -552,7 +552,7 @@ export function RolesPermissionsView({
                   </span>
                 </div>
 
-                <div className="divide-y divide-stone/10 dark:divide-border rounded-xl border border-stone/15 dark:border-border overflow-hidden bg-sand/30 dark:bg-muted/10">
+                <div className="divide-y divide-stone/10 dark:divide-border rounded-[1rem] border-0 overflow-hidden bg-(--lp-surface)">
                   {group.permissions.map((perm) => {
                     const active = hasPerm(perm.key);
                     return (
@@ -561,14 +561,14 @@ export function RolesPermissionsView({
                         onClick={() => handleTogglePermission(perm.key)}
                         className={cn(
                           "p-3.5 flex items-start justify-between gap-4 transition-colors",
-                          !selectedRole.isSystem && "cursor-pointer hover:bg-card dark:hover:bg-muted/30",
+                          !selectedRole.isSystem && "cursor-pointer hover:bg-card dark:hover:bg-(--lp-surface)",
                         )}
                       >
                         <div className="flex-1 min-w-0">
-                          <p className="font-bold text-xs text-charcoal dark:text-foreground leading-tight">
+                          <p className="font-semibold text-xs text-(--lp-ink) leading-tight">
                             {perm.name}
                           </p>
-                          <p className="text-[11px] text-stone dark:text-muted-foreground mt-0.5">
+                          <p className="text-[11px] text-(--lp-muted) mt-0.5">
                             {perm.description}
                           </p>
                         </div>
@@ -579,7 +579,7 @@ export function RolesPermissionsView({
                             "size-5 rounded-md border grid place-items-center shrink-0 transition-colors mt-0.5",
                             active
                               ? "bg-accent border-accent text-white"
-                              : "border-stone/30 dark:border-border bg-card dark:bg-card text-transparent",
+                              : "border-stone/30  bg-card  text-transparent",
                           )}
                         >
                           <Check className="size-3.5 stroke-3" />
@@ -598,17 +598,17 @@ export function RolesPermissionsView({
       <Dialog open={newRoleModalOpen} onOpenChange={setNewRoleModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-heading text-lg font-bold text-charcoal dark:text-foreground">
+            <DialogTitle className="font-heading text-lg font-semibold text-(--lp-ink)">
               Create Custom Role
             </DialogTitle>
-            <DialogDescription className="text-xs text-stone dark:text-muted-foreground mt-0.5">
+            <DialogDescription className="text-xs text-(--lp-muted) mt-0.5">
               Define a tailored position with granular permissions.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCreateRole} className="mt-2 flex flex-col gap-4">
             <div>
-              <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
                 Role Title
               </label>
               <Input
@@ -621,7 +621,7 @@ export function RolesPermissionsView({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
                 Role Scope
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -629,14 +629,14 @@ export function RolesPermissionsView({
                   type="button"
                   onClick={() => setNewRoleScope("branch")}
                   className={cn(
-                    "p-3 rounded-[12px] border text-xs font-bold text-left transition-all cursor-pointer outline-none",
+                    "p-3 rounded-[1rem] border text-xs font-semibold text-left transition-all cursor-pointer outline-none",
                     newRoleScope === "branch"
-                      ? "border-border bg-card text-ink  dark:bg-card dark:text-foreground dark:border-foreground "
-                      : "border-border bg-stone/5 text-stone hover:border-stone-400 dark:border-border dark:bg-muted/20 dark:text-muted-foreground",
+                      ? "border-border bg-card text-ink    dark:border-foreground "
+                      : "border-border bg-stone/5 text-(--lp-muted) hover:border-stone-400   dark:text-(--lp-muted)",
                   )}
                 >
                   Branch Scope
-                  <span className="block text-[10px] font-normal text-stone dark:text-muted-foreground mt-0.5">
+                  <span className="block text-[10px] font-normal text-(--lp-muted) mt-0.5">
                     Limited to designated branch
                   </span>
                 </button>
@@ -644,14 +644,14 @@ export function RolesPermissionsView({
                   type="button"
                   onClick={() => setNewRoleScope("business")}
                   className={cn(
-                    "p-3 rounded-[12px] border text-xs font-bold text-left transition-all cursor-pointer outline-none",
+                    "p-3 rounded-[1rem] border text-xs font-semibold text-left transition-all cursor-pointer outline-none",
                     newRoleScope === "business"
-                      ? "border-border bg-card text-ink  dark:bg-card dark:text-foreground dark:border-foreground "
-                      : "border-border bg-stone/5 text-stone hover:border-stone-400 dark:border-border dark:bg-muted/20 dark:text-muted-foreground",
+                      ? "border-border bg-card text-ink    dark:border-foreground "
+                      : "border-border bg-stone/5 text-(--lp-muted) hover:border-stone-400   dark:text-(--lp-muted)",
                   )}
                 >
                   Business Scope
-                  <span className="block text-[10px] font-normal text-stone dark:text-muted-foreground mt-0.5">
+                  <span className="block text-[10px] font-normal text-(--lp-muted) mt-0.5">
                     Store-wide across all outlets
                   </span>
                 </button>
@@ -659,7 +659,7 @@ export function RolesPermissionsView({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
                 Base Template
               </label>
               <Select
@@ -678,7 +678,7 @@ export function RolesPermissionsView({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-charcoal dark:text-foreground mb-1">
+              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
                 Description
               </label>
               <textarea
@@ -686,7 +686,7 @@ export function RolesPermissionsView({
                 value={newRoleDescription}
                 onChange={(e) => setNewRoleDescription(e.target.value)}
                 placeholder="Outline responsibilities and till access expectations…"
-                className="w-full px-3.5 py-2 text-xs rounded-[12px] border border-border bg-card dark:bg-card text-ink dark:text-foreground outline-none transition-all placeholder:text-muted/60 hover:border-stone-400 focus-visible:border-border  dark:focus-visible:border-foreground "
+                className="w-full px-3.5 py-2 text-xs rounded-[1rem] border-0 bg-card text-ink outline-none transition-all placeholder:text-muted/60 hover:border-stone-400 focus-visible:border-border dark:focus-visible:border-foreground"
               />
             </div>
 

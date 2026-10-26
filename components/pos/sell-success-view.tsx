@@ -101,17 +101,17 @@ export function SellSuccessView({
               <CheckCircle2 className="size-3.5" aria-hidden="true" />
               {pendingSync ? "Saved on this till" : "Paid"}
             </span>
-            <span className="rounded-full bg-(--lp-ink)-raised px-3 py-1 font-mono text-xs font-semibold text-(--lp-ink)-muted">
+            <span className="rounded-full bg-(--lp-raise) px-3 py-1 font-mono text-xs font-semibold text-(--lp-muted)">
               {sale.receipt_number}
             </span>
             {durationMs !== null && !pendingSync && (
-              <span className="text-xs text-(--lp-ink)-muted">
+              <span className="text-xs text-(--lp-muted)">
                 done in {(durationMs / MS_PER_SECOND).toFixed(1)} s
               </span>
             )}
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-(--lp-ink)-muted">
+            <p className="text-xs font-semibold text-(--lp-muted)">
               Total
             </p>
             <h2 className="mt-0.5 truncate font-display text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl">
@@ -120,7 +120,7 @@ export function SellSuccessView({
           </div>
 
           {pendingSync && (
-            <p className="flex items-center gap-2.5 rounded-[1rem] bg-(--lp-ink)-raised px-4 py-3 text-sm border border-white/10">
+            <p className="flex items-center gap-2.5 rounded-[1rem] bg-(--lp-raise) px-4 py-3 text-sm border border-white/10">
               <CloudOff className="size-4 shrink-0" aria-hidden="true" />
               You&apos;re offline. The sale is queued and syncs automatically
               when connection returns.
@@ -129,8 +129,8 @@ export function SellSuccessView({
 
           {cash && (
             <dl className="grid grid-cols-2 gap-3 sm:gap-4">
-              <div className="rounded-[1rem] bg-(--lp-ink)-raised p-4 sm:p-5 border border-white/10">
-                <dt className="text-xs font-semibold text-(--lp-ink)-muted">
+              <div className="rounded-[1rem] bg-(--lp-raise) p-4 sm:p-5 border border-white/10">
+                <dt className="text-xs font-semibold text-(--lp-muted)">
                   Cash received
                 </dt>
                 <dd className="block min-w-0 max-w-full truncate mt-1 font-display text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums">

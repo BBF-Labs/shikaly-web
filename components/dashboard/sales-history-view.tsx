@@ -231,7 +231,7 @@ export function SalesHistoryView({
           return (
             <div
               className={cn(
-                "text-right font-heading font-extrabold",
+                "text-right font-heading font-semibold",
                 isVoided ? "text-muted line-through" : "text-ink",
               )}
             >
