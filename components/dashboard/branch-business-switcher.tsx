@@ -101,24 +101,24 @@ export function BranchBusinessSwitcher({
         <PopoverTrigger
           aria-label={`Store: ${business.name}. Change store or branch`}
           className={cn(
-            "ctx-btn pressable flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border border-white/10 bg-white/5 p-2 text-left transition-colors hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-white/30 data-[state=open]:bg-white/15 outline-none cursor-pointer",
+            "ctx-btn pressable flex min-w-0 flex-1 items-center gap-2.5 rounded-[0.75rem] border-0 bg-(--lp-bg) p-2 text-left transition-colors hover:bg-(--lp-raise) focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 data-[state=open]:bg-(--lp-raise) outline-none cursor-pointer",
             className,
           )}
         >
-          <span className="ctx-av flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-accent font-display text-xs font-black text-white">
+          <span className="ctx-av flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-(--lp-ember) font-display text-xs font-semibold text-(--lp-ember-ink)">
             {initialsFromName(business.name || "Shikaly")}
           </span>
           <div className="min-w-0 flex-1 text-left">
-            <p className="truncate text-sm font-bold leading-tight text-white">
+            <p className="truncate text-sm font-bold leading-tight text-(--lp-ink)">
               {business.name || "Shikaly Store"}
             </p>
-            <p className="truncate text-[0.6875rem] text-[#cfe0d6]">
+            <p className="truncate text-[0.6875rem] text-(--lp-ink)">
               {isBranchBound ? "🔒 " : ""}
               {activeBranch?.name ??
                 (showingAll ? "All branches" : "Active store")}
             </p>
           </div>
-          <span className="text-xs text-[#cfe0d6]/70 pr-1" aria-hidden="true">
+          <span className="text-xs text-(--lp-muted) pr-1" aria-hidden="true">
             ⇅
           </span>
         </PopoverTrigger>
@@ -282,7 +282,7 @@ export function BranchBusinessSwitcher({
               >
                 <span
                   aria-hidden="true"
-                  className="mini-av flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-[#082a1a] text-[0.6rem] font-extrabold text-white"
+                  className="mini-av flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-[#082a1a] text-[0.6rem] font-extrabold text-(--lp-ink)"
                 >
                   {initialsFromName(b.name)}
                 </span>

@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import React, { useId, useMemo, useState } from "react";
 
-import { Eyebrow } from "@/components/auth";
 import { AlertBanner } from "@/components/ui/alert-banner";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -311,7 +310,6 @@ function ShiftsContent() {
 
       {/* Page Header */}
       <div className="flex flex-col gap-1">
-        <Eyebrow className="text-ember">Staff &amp; Roles</Eyebrow>
         <h1 className="font-display text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-4xl text-charcoal dark:text-foreground">
           Shifts &amp; Rotation
         </h1>

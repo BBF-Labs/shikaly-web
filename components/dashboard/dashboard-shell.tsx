@@ -338,7 +338,7 @@ export function DashboardShell({
   return (
     <div
       className={cn(
-        "min-h-dvh w-full max-w-full overflow-x-clip bg-cream font-body text-charcoal lg:grid transition-all",
+        "min-h-dvh w-full max-w-full overflow-x-clip bg-(--lp-bg) font-body text-(--lp-ink) lg:grid transition-all",
         sidebarCollapsed
           ? "lg:grid-cols-[4.5rem_minmax(0,1fr)]"
           : sidebarShell === "full_height"
@@ -348,7 +348,7 @@ export function DashboardShell({
     >
       <a
         href="#main-content"
-        className="sr-only z-50 rounded-full bg-charcoal px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-50 rounded-full bg-(--lp-ink) px-4 py-2 text-sm font-semibold text-(--lp-bg) focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to content
       </a>
@@ -357,9 +357,7 @@ export function DashboardShell({
       <aside
         className={cn(
           "hidden lg:sticky lg:top-0 lg:block lg:h-dvh transition-all",
-          sidebarShell === "full_height" || sidebarCollapsed
-            ? "lg:p-0"
-            : "lg:p-4 lg:pr-0 xl:p-5 xl:pr-0",
+          "lg:p-2 lg:pr-0",
         )}
       >
         <SidebarPanel
@@ -380,14 +378,14 @@ export function DashboardShell({
 
       <div className="flex min-w-0 w-full max-w-full flex-col overflow-x-clip">
         {/* Topbar: Exact header matching UI + "Start selling" CTA */}
-        <header className="topbar sticky top-0 z-20 flex h-16 w-full max-w-full shrink-0 items-center justify-between gap-2 border-b border-border bg-bg/90 px-3 backdrop-blur-md sm:gap-3 sm:px-6">
+        <header className="topbar sticky top-0 z-20 flex h-16 w-full max-w-full shrink-0 items-center justify-between gap-2 bg-(--lp-bg)/90 px-3 backdrop-blur-md sm:gap-3 sm:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             {/* Desktop rail collapse toggle */}
             <button
               type="button"
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
               aria-label="Toggle compact sidebar"
-              className="icon-btn pressable hidden lg:inline-grid size-9 shrink-0 place-items-center rounded-[10px] border border-transparent text-ink-2 transition-colors hover:border-border hover:bg-bg-2 focus-visible:ring-4 focus-visible:ring-accent/30 cursor-pointer"
+              className="icon-btn pressable hidden lg:inline-grid size-9 shrink-0 place-items-center rounded-full text-(--lp-ink) transition-colors hover:bg-(--lp-surface) focus-visible:ring-4 focus-visible:ring-accent/30 cursor-pointer"
               title={sidebarCollapsed ? "Expand sidebar" : "Compact sidebar"}
             >
               <PanelLeft className="size-4.5" aria-hidden="true" />
@@ -397,7 +395,7 @@ export function DashboardShell({
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger
                 aria-label="Toggle navigation menu"
-                className="icon-btn pressable inline-grid size-9 shrink-0 place-items-center rounded-[10px] border border-transparent text-ink-2 transition-colors hover:border-border hover:bg-bg-2 focus-visible:ring-4 focus-visible:ring-accent/30 lg:hidden cursor-pointer"
+                className="icon-btn pressable inline-grid size-9 shrink-0 place-items-center rounded-full text-(--lp-ink) transition-colors hover:bg-(--lp-surface) focus-visible:ring-4 focus-visible:ring-accent/30 lg:hidden cursor-pointer"
                 title="Toggle sidebar"
               >
                 <PanelLeft className="size-4.5" aria-hidden="true" />
@@ -425,7 +423,7 @@ export function DashboardShell({
                   closeButton={
                     <SheetClose
                       aria-label="Close menu"
-                      className="pressable inline-flex size-9 items-center justify-center rounded-full bg-forest-raised text-white outline-none hover:bg-white/15 focus-visible:ring-4 focus-visible:ring-white/30"
+                      className="pressable inline-flex size-9 items-center justify-center rounded-full bg-(--lp-raise) text-(--lp-ink) outline-none hover:bg-(--lp-raise) focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30"
                     >
                       <X className="size-4" aria-hidden="true" />
                     </SheetClose>
@@ -443,9 +441,9 @@ export function DashboardShell({
           {/* Right cluster: Online chip, Start selling CTA, Notifications, User avatar */}
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             {/* Online / Offline status indicator chip */}
-            <span className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-mint px-2.5 py-1 text-[0.72rem] font-bold text-ok">
+            <span className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-(--lp-mint) px-2.5 py-1 text-xs font-semibold text-(--lp-mint-ink)">
               <span
-                className="size-2 rounded-full bg-[#1d7a4c]"
+                className="size-2 rounded-full bg-(--lp-green)"
                 aria-hidden="true"
               />
               Online
@@ -457,7 +455,7 @@ export function DashboardShell({
               variant="accent"
               size="sm"
               onClick={onStartSelling}
-              className="size-8 p-0 sm:h-8 sm:w-auto sm:px-3 shrink-0"
+              className="size-9 p-0 sm:h-9 sm:w-auto sm:px-3.5 shrink-0"
             >
               <ShoppingCart className="size-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Start selling</span>
@@ -571,10 +569,8 @@ function SidebarPanel({
   return (
     <div
       className={cn(
-        "flex h-full flex-col bg-forest text-white transition-all",
-        sidebarShell === "full_height"
-          ? "rounded-none border-r border-white/10 p-4"
-          : "rounded-[1.75rem] p-5 lg:rounded-[2rem] xl:p-6",
+        "flex h-full flex-col bg-(--lp-surface) text-(--lp-ink) transition-all",
+        "rounded-[1.25rem] p-4 xl:p-5",
         sidebarCollapsed && "items-center px-2 py-4",
       )}
     >
@@ -587,22 +583,22 @@ function SidebarPanel({
       >
         {sidebarCollapsed ? (
           <span
-            className="ctx-av flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-accent font-display text-xs font-black text-white shadow-xs"
+            className="ctx-av flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-(--lp-ember) font-display text-xs font-semibold text-(--lp-ember-ink) shadow-xs"
             title={businessName || "Active store"}
           >
             {initialsFromName(businessName || "Shikaly")}
           </span>
         ) : (
           (sidebarBranchControl ?? (
-            <div className="ctx-btn flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border border-white/10 bg-white/5 p-2 transition-colors hover:bg-white/10">
-              <span className="ctx-av flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-accent font-display text-xs font-black text-white shadow-xs">
+            <div className="ctx-btn flex min-w-0 flex-1 items-center gap-2.5 rounded-[0.75rem] border-0 bg-(--lp-bg) p-2 transition-colors hover:bg-(--lp-raise)">
+              <span className="ctx-av flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-(--lp-ember) font-display text-xs font-semibold text-(--lp-ember-ink) shadow-xs">
                 {initialsFromName(businessName || "Shikaly")}
               </span>
               <div className="min-w-0 flex-1 text-left">
-                <p className="truncate text-sm font-bold leading-tight text-white">
+                <p className="truncate text-sm font-bold leading-tight text-(--lp-ink)">
                   {businessName || "Shikaly Store"}
                 </p>
-                <p className="truncate text-[0.6875rem] text-forest-muted">
+                <p className="truncate text-[0.6875rem] text-(--lp-muted)">
                   Active store
                 </p>
               </div>
@@ -620,10 +616,10 @@ function SidebarPanel({
             onNavigate?.();
             onStartSelling();
           }}
-          className="side-cta pressable mt-3 flex size-10 items-center justify-center rounded-xl border border-accent/30 bg-accent/15 text-accent transition-colors hover:bg-accent/25 focus-visible:ring-4 focus-visible:ring-accent/40 cursor-pointer"
+          className="side-cta pressable mt-3 flex size-10 items-center justify-center rounded-xl bg-(--lp-ink) text-(--lp-bg) transition-colors hover:opacity-90 focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 cursor-pointer"
           title="New sale (F2)"
         >
-          <Plus className="size-5 shrink-0 text-accent" aria-hidden="true" />
+          <Plus className="size-5 shrink-0 text-(--lp-bg)" aria-hidden="true" />
         </button>
       ) : (
         <button
@@ -632,12 +628,12 @@ function SidebarPanel({
             onNavigate?.();
             onStartSelling();
           }}
-          className="side-cta pressable mt-3.5 flex items-center gap-2.5 rounded-xl border border-accent/30 bg-accent/15 px-3 py-2.5 text-left text-sm font-bold text-accent transition-colors hover:bg-accent/25 focus-visible:ring-4 focus-visible:ring-accent/40 cursor-pointer"
+          className="side-cta pressable mt-3.5 flex items-center gap-2.5 rounded-full bg-(--lp-ink) px-4 py-2.5 text-left text-[0.9375rem] font-semibold text-(--lp-bg) transition-colors hover:opacity-90 focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 cursor-pointer"
           title="New sale (F2)"
         >
-          <Plus className="size-4.5 shrink-0 text-accent" aria-hidden="true" />
+          <Plus className="size-4.5 shrink-0 text-(--lp-bg)" aria-hidden="true" />
           <span className="flex-1">New sale</span>
-          <kbd className="rounded border border-accent/30 bg-black/25 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-accent/90">
+          <kbd className="rounded-full bg-(--lp-bg)/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-(--lp-bg)">
             F2
           </kbd>
         </button>
@@ -670,10 +666,10 @@ function SidebarPanel({
                     onClick={onNavigate}
                     title={item.label}
                     className={cn(
-                      "pressable flex size-10 items-center justify-center rounded-xl transition-all outline-none focus-visible:ring-4 focus-visible:ring-white/30",
+                      "pressable flex size-10 items-center justify-center rounded-xl transition-all outline-none focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30",
                       active
-                        ? "bg-accent font-bold text-white "
-                        : "text-[#cfe0d6] hover:bg-white/10 hover:text-white",
+                        ? "bg-(--lp-ember) font-semibold text-(--lp-ember-ink)"
+                        : "text-(--lp-ink) hover:bg-(--lp-raise) hover:text-(--lp-ink)",
                     )}
                   >
                     <Icon className="size-5 shrink-0" aria-hidden="true" />
@@ -687,7 +683,7 @@ function SidebarPanel({
                   type="button"
                   onClick={() => onComingSoon(item.label)}
                   title={`${item.label} (Soon)`}
-                  className="pressable flex size-10 items-center justify-center rounded-xl text-white/50 hover:bg-white/10 hover:text-white/80 transition-all outline-none"
+                  className="pressable flex size-10 items-center justify-center rounded-xl text-(--lp-muted) hover:bg-(--lp-raise) hover:text-(--lp-ink) transition-all outline-none"
                 >
                   <Icon className="size-5 shrink-0" aria-hidden="true" />
                   <span className="sr-only">{item.label}</span>
@@ -739,7 +735,7 @@ function SidebarPanel({
                         type="button"
                         onClick={() => handleToggleCategory(group.label)}
                         aria-expanded={isExpanded}
-                        className="pressable flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[0.6875rem] font-bold tracking-wider text-forest-muted uppercase transition-colors hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-white/30 cursor-pointer"
+                        className="pressable flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-(--lp-muted) transition-colors hover:bg-(--lp-bg) hover:text-(--lp-ink) focus-visible:ring-2 focus-visible:ring-(--lp-ink)/30 cursor-pointer"
                       >
                         <span className="flex items-center gap-2">
                           <span>{group.label}</span>
@@ -752,8 +748,8 @@ function SidebarPanel({
                         </span>
                         <ChevronDown
                           className={cn(
-                            "size-3.5 text-forest-muted transition-transform duration-200",
-                            isExpanded ? "rotate-180 text-white" : "rotate-0",
+                            "size-3.5 text-(--lp-muted) transition-transform duration-200",
+                            isExpanded ? "rotate-180 text-(--lp-ink)" : "rotate-0",
                           )}
                           aria-hidden="true"
                         />
@@ -785,7 +781,7 @@ function SidebarPanel({
       {/* Bottom cluster */}
       <div
         className={cn(
-          "mt-auto shrink-0 pt-3 border-t border-white/10 flex flex-col gap-2",
+          "mt-auto shrink-0 pt-3 border-t border-(--lp-raise) flex flex-col gap-2",
           sidebarCollapsed && "items-center",
         )}
       >
@@ -801,7 +797,7 @@ function SidebarPanel({
               name={userName}
               seed={userSeed}
               size={36}
-              className="ring-1 ring-white/20"
+              className="ring-1 ring-(--lp-raise)"
             />
           </button>
         ) : (
@@ -811,11 +807,11 @@ function SidebarPanel({
               <Link
                 href={`${ROUTES.SETTINGS}#plans`}
                 onClick={onNavigate}
-                className="side-link upsell pressable flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#f5c26b] transition-colors hover:bg-[#f5c26b]/10 focus-visible:ring-4 focus-visible:ring-[#f5c26b]/30"
+                className="side-link upsell pressable flex w-full items-center gap-2.5 rounded-full bg-(--lp-mint) px-4 py-2.5 text-left text-sm font-semibold text-(--lp-ink) transition-colors hover:bg-(--lp-raise) focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30"
                 title="Do more with Enterprise"
               >
                 <Crown
-                  className="size-4.5 shrink-0 text-[#f5c26b]"
+                  className="size-4.5 shrink-0 text-(--lp-ink)"
                   aria-hidden="true"
                 />
                 <span className="flex-1 truncate">Do more with Enterprise</span>
@@ -833,8 +829,9 @@ function SidebarPanel({
             />
 
             <div className="flex items-center gap-1.5 flex-wrap px-1">
-              <BrandLockup inverse size="sm" href={ROUTES.DASHBOARD} />
-              <span className="text-[0.6875rem] text-forest-muted">
+              <BrandLockup inverse size="sm" href={ROUTES.DASHBOARD} wrapperClassName="lp-logo-on-dark" />
+              <BrandLockup size="sm" href={ROUTES.DASHBOARD} wrapperClassName="lp-logo-on-light" />
+              <span className="text-[0.6875rem] text-(--lp-muted)">
                 by {PUBLIC_INFO.COMPANY_NAME}
               </span>
             </div>
@@ -846,7 +843,7 @@ function SidebarPanel({
 }
 
 const NAV_ROW_CLASS =
-  "pressable flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[0.9375rem] outline-none focus-visible:ring-4 focus-visible:ring-white/30";
+  "pressable flex w-full items-center gap-3 rounded-full px-3.5 py-2 text-left text-[0.9375rem] outline-none focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30";
 
 function NavRow({
   item,
@@ -870,14 +867,14 @@ function NavRow({
         className={cn(
           NAV_ROW_CLASS,
           active
-            ? "bg-accent font-bold text-white "
-            : "text-[#cfe0d6] hover:bg-white/10",
+            ? "bg-(--lp-ember) font-semibold text-(--lp-ember-ink)"
+            : "text-(--lp-ink) hover:bg-(--lp-raise)",
         )}
       >
         <Icon
           className={cn(
             "size-4.5 shrink-0",
-            active ? "text-white" : "text-side-muted",
+            active ? "text-(--lp-ink)" : "text-(--lp-muted)",
           )}
           aria-hidden="true"
         />
@@ -890,14 +887,14 @@ function NavRow({
     <button
       type="button"
       onClick={() => onComingSoon(item.label)}
-      className={cn(NAV_ROW_CLASS, "text-white/75 hover:bg-forest-raised")}
+      className={cn(NAV_ROW_CLASS, "text-(--lp-muted) hover:bg-(--lp-raise)")}
     >
       <Icon
-        className="size-4.5 shrink-0 text-forest-muted"
+        className="size-4.5 shrink-0 text-(--lp-muted)"
         aria-hidden="true"
       />
       <span className="flex-1">{item.label}</span>
-      <span className="rounded-full bg-white/10 px-2 py-0.5 text-[0.6875rem] font-semibold text-forest-muted">
+      <span className="rounded-full bg-(--lp-raise) px-2 py-0.5 text-[0.6875rem] font-semibold text-(--lp-muted)">
         Soon
       </span>
     </button>

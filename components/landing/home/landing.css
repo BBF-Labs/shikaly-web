@@ -409,11 +409,16 @@ body:has(.lp[data-theme="light"]) {
 .lp-auth .font-display,
 .lp-auth .font-body,
 .lp-auth .font-heading,
-.lp-auth .font-sans {
+.lp-auth .font-sans,
+.lp-app .font-display,
+.lp-app .font-body,
+.lp-app .font-heading,
+.lp-app .font-sans {
   font-family: "Albert Sans", system-ui, sans-serif !important;
 }
 
-.lp-auth {
+.lp-auth,
+.lp-app {
   --ember: var(--lp-ember);
   --ember-hover: var(--lp-ember);
   --ember-soft: var(--lp-surface);
@@ -434,20 +439,25 @@ body:has(.lp[data-theme="light"]) {
   --alert-ink: #b3261e;
   background: var(--lp-bg);
 }
-.lp-auth.dark {
+.lp-auth.dark,
+.lp-app.dark {
   --alert-ink: #ff8a7a;
 }
-.lp-auth .text-ember {
+.lp-auth .text-ember,
+.lp-app .text-ember {
   color: var(--lp-letter-ember);
 }
-.lp-auth .bg-card {
+.lp-auth .bg-card,
+.lp-app .bg-card {
   background-color: var(--lp-surface);
 }
 
-.lp-auth {
+.lp-auth,
+.lp-app {
   --lp-danger: #b3261e;
 }
-.lp-auth.dark {
+.lp-auth.dark,
+.lp-app.dark {
   --lp-danger: #ff8a7a;
 }
 .lp-auth [data-slot="input"],
@@ -459,3 +469,16 @@ body:has(.lp[data-theme="light"]) {
   color: var(--lp-ink);
   font-size: 1.125rem;
 }
+
+.lp-app {
+  --green-2: var(--lp-muted);
+  --green-3: var(--lp-ink);
+  --forest: var(--lp-ink);
+  --forest-raised: var(--lp-muted);
+}
+.lp-app .bg-green-3,
+.lp-app .bg-forest,
+.lp-app .hover\:bg-green-2:hover {
+  color: var(--lp-bg);
+}
+

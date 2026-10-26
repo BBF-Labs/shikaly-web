@@ -14,7 +14,6 @@ import {
 import { useSearchParams } from "next/navigation";
 import React, { Suspense, useId, useMemo, useState } from "react";
 
-import { Eyebrow } from "@/components/auth";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -498,7 +497,6 @@ function PermissionsContent() {
     <div className="flex flex-col gap-6 w-full pb-16">
       {/* Header */}
       <div className="flex flex-col gap-1">
-        <Eyebrow className="text-ember">Staff &amp; Roles</Eyebrow>
         <h1 className="font-display text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-4xl text-charcoal dark:text-foreground">
           Permissions Matrix
         </h1>

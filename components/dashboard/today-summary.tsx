@@ -1,6 +1,5 @@
 import { Banknote, ReceiptText, Smartphone, TrendingUp, type LucideIcon } from "lucide-react";
 
-import { Eyebrow } from "@/components/auth";
 import { cn } from "@/lib/utils";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
@@ -40,7 +39,6 @@ export function TodaySummary({ summary, scopeLabel, className }: TodaySummaryPro
     >
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <Eyebrow className="text-ember">Today</Eyebrow>
           <h2 id="today-title" className="mt-1.5 font-display text-xl font-extrabold tracking-tight sm:text-2xl">
             How the day is going
           </h2>

@@ -413,21 +413,25 @@ export function ReportsView({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
           title="Total Gross Sales"
+          tone="ember"
           value={formatPrice(totalRevenueMinor)}
           subtext={`Gross takings for ${PRESET_LABELS[preset].toLowerCase()}`}
         />
         <KpiCard
           title="Total Orders"
+          tone="green"
           value={totalOrders.toLocaleString()}
           subtext={`Completed orders for ${PRESET_LABELS[preset].toLowerCase()}`}
         />
         <KpiCard
           title="Average Basket"
+          tone="mint"
           value={formatPrice(avgBasketMinor)}
           subtext="Per completed receipt"
         />
         <KpiCard
           title="Breakdown Groups"
+          tone="sand"
           value={activeData.length.toString()}
           subtext="Active data points"
         />

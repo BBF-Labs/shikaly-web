@@ -48,24 +48,24 @@ export function SidebarAccount({
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={`Account menu for ${name}`}
-          className="pressable flex w-full items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-white/30 data-popup-open:bg-white/10"
+          className="pressable flex w-full items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-(--lp-raise) focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 data-popup-open:bg-(--lp-raise)"
         >
           <UserAvatar
             name={name}
             seed={seed}
             size={34}
-            className="ring-1 ring-white/20 shrink-0"
+            className="ring-1 ring-(--lp-raise) shrink-0"
           />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold leading-tight text-white">
+            <span className="block truncate text-sm font-semibold leading-tight text-(--lp-ink)">
               {name}
             </span>
-            <span className="block truncate text-xs text-[#cfe0d6]/70">
+            <span className="block truncate text-xs text-(--lp-muted)">
               {roleLabel} · My account
             </span>
           </span>
           <ChevronsUpDown
-            className="size-4 shrink-0 text-[#cfe0d6]/60"
+            className="size-4 shrink-0 text-(--lp-muted)"
             aria-hidden="true"
           />
         </DropdownMenuTrigger>

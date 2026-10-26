@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import React, { useId, useMemo, useState } from "react";
 
-import { Eyebrow } from "@/components/auth";
 import { Button, ButtonLink } from "@/components/ui/button";
 import {
   Dialog,
@@ -218,7 +217,6 @@ export default function RolesPage() {
 
       {/* Page Header */}
       <div className="flex flex-col gap-1">
-        <Eyebrow className="text-ember">Staff &amp; Roles</Eyebrow>
         <h1 className="font-display text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-4xl text-charcoal dark:text-foreground">
           Store Roles
         </h1>

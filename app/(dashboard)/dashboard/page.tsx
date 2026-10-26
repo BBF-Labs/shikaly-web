@@ -197,16 +197,25 @@ function DashboardPageContent() {
   const trendQuery = useDailySalesReportQuery(trendParams);
   const trendPoints = useMemo(() => {
     const rows = Array.isArray(trendQuery.data) ? trendQuery.data : (trendQuery.data?.data ?? []);
-    const byDay = new Map<string, number>();
+    const byDay = new Map<string, { sales: number; orders: number }>();
     for (const row of rows) {
       const day = String(row.date ?? row.day ?? "").slice(0, 10);
-      byDay.set(day, (byDay.get(day) ?? 0) + (row.total_minor ?? row.net_sales_minor ?? 0));
+      const current = byDay.get(day) ?? { sales: 0, orders: 0 };
+      byDay.set(day, {
+        sales: current.sales + (row.total_minor ?? row.net_sales_minor ?? 0),
+        orders: current.orders + (row.orders ?? row.sales_count ?? 0),
+      });
     }
     return Array.from({ length: 7 }, (_, index) => {
       const date = new Date();
       date.setDate(date.getDate() - (6 - index));
       const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-      return { label: date.toLocaleDateString("en-GB", { weekday: "short" }), todaySalesMinor: byDay.get(key) ?? 0 };
+      return {
+        label: date.toLocaleDateString("en-GB", { weekday: "short" }),
+        dateLabel: date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }),
+        todaySalesMinor: byDay.get(key)?.sales ?? 0,
+        orders: byDay.get(key)?.orders ?? 0,
+      };
     });
   }, [trendQuery.data]);
 

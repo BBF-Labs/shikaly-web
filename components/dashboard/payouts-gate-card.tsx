@@ -1,6 +1,5 @@
 import { CreditCard, FileText, Landmark, ShieldCheck, type LucideIcon } from "lucide-react";
 
-import { Eyebrow } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +25,6 @@ export function PayoutsGateCard({ onStartVerification, className }: PayoutsGateC
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <Eyebrow className="text-ember">When you&apos;re ready</Eyebrow>
           <h2 id="payouts-title" className="mt-1.5 font-display text-xl font-extrabold tracking-tight sm:text-2xl">
             Card &amp; MoMo payouts
           </h2>

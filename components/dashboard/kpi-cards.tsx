@@ -51,12 +51,13 @@ export function KpiCards({
         value={formatPrice(revenueMinor)}
         trendPct={revenueChangePct}
         trendLabel="vs previous"
-        variant="forest"
+        tone="ember"
       />
 
       {/* 2. Transactions */}
       <KpiCard
         title="Transactions"
+        tone="green"
         value={transactions.toLocaleString()}
         trendPct={transactionsChangePct}
         trendLabel="vs previous"
@@ -65,6 +66,7 @@ export function KpiCards({
       {/* 3. Average basket */}
       <KpiCard
         title="Average basket"
+        tone="mint"
         value={formatPrice(averageBasketMinor)}
         trendPct={basketChangePct}
         trendLabel="vs previous"

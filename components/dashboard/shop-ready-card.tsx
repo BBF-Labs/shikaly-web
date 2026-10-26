@@ -1,6 +1,5 @@
 import { Banknote, Boxes, Check, Package, PackagePlus, ShoppingCart, Smartphone, Store, type LucideIcon } from "lucide-react";
 
-import { Eyebrow } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +29,6 @@ export function ShopReadyCard({ businessName, onStartSelling, onAddProduct, clas
     >
       <Store aria-hidden="true" strokeWidth={1.25} className="pointer-events-none absolute -top-6 -right-6 -z-10 size-40 text-forest-raised sm:size-52" />
 
-      <Eyebrow className="text-ember">Unlocked today</Eyebrow>
       <h2
         id="shop-ready-title"
         className="mt-3 font-display text-[1.75rem] leading-[1.08] font-extrabold tracking-tight text-balance sm:text-4xl"

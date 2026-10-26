@@ -3,7 +3,6 @@
 import { RefreshCw, TriangleAlert, WifiOff } from "lucide-react";
 
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import type { IDeviceSyncState } from "@/interface";
 import { ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
@@ -38,23 +37,23 @@ export function SyncOfflineCard({
   const hasQueue = pendingCount > 0 || attentionCount > 0;
 
   return (
-    <Card
+    <section
       aria-labelledby="sync-card-title"
-      className={cn("flex flex-col p-5", className)}
+      className={cn("flex flex-col rounded-[1.25rem] bg-(--lp-mint) p-5 text-(--lp-mint-ink) sm:p-6", className)}
     >
       <div className="flex items-center justify-between gap-2 mb-4">
-        <h3 id="sync-card-title" className="font-display text-lg font-bold text-charcoal dark:text-foreground">
+        <h3 id="sync-card-title" className="text-base font-medium opacity-80">
           Sync &amp; offline
         </h3>
         <span
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold",
-            online ? "bg-mint text-mint-ink" : "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+            "inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold",
+            online ? "bg-(--lp-bg) text-(--lp-ink)" : "bg-(--lp-ember) text-(--lp-ember-ink)",
           )}
         >
           {online ? (
             <>
-              <span className="size-2 rounded-full bg-mint-ink" aria-hidden="true" />
+              <span className="size-2.5 rounded-full bg-(--lp-green)" aria-hidden="true" />
               Online
             </>
           ) : (
@@ -67,19 +66,19 @@ export function SyncOfflineCard({
       </div>
 
       <div className="grid grid-cols-2 gap-3 mb-4">
-        <div className="rounded-xl bg-sand dark:bg-muted/30 p-3">
-          <div className="text-[0.6875rem] font-semibold text-stone dark:text-muted-foreground uppercase tracking-wide">
+        <div className="rounded-[1rem] bg-(--lp-bg) p-4 text-(--lp-ink)">
+          <div className="text-sm text-(--lp-muted)">
             Pending sales
           </div>
-          <div className="mt-1 font-display text-2xl font-extrabold text-charcoal dark:text-foreground tabular-nums">
+          <div className="lp-display mt-1 text-3xl tabular-nums">
             {pendingCount}
           </div>
         </div>
-        <div className="rounded-xl bg-sand dark:bg-muted/30 p-3">
-          <div className="text-[0.6875rem] font-semibold text-stone dark:text-muted-foreground uppercase tracking-wide">
+        <div className="rounded-[1rem] bg-(--lp-bg) p-4 text-(--lp-ink)">
+          <div className="text-sm text-(--lp-muted)">
             Last sync
           </div>
-          <div className="mt-1 font-display text-lg font-extrabold text-charcoal dark:text-foreground">
+          <div className="mt-2 text-lg font-semibold leading-tight">
             {lastSyncLabel}
           </div>
         </div>
@@ -88,18 +87,18 @@ export function SyncOfflineCard({
       {attentionCount > 0 && (
         <p
           role="status"
-          className="mb-4 flex items-center gap-2 rounded-xl bg-alert-soft p-3 text-sm font-semibold text-alert-ink"
+          className="mb-4 flex items-center gap-2 rounded-[1rem] bg-(--lp-ember) p-3 text-base font-semibold text-(--lp-ember-ink)"
         >
           <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
           {attentionCount} offline {attentionCount === 1 ? "sale needs" : "sales need"} review
         </p>
       )}
 
-      <div className="flex flex-col gap-2.5 text-sm">
+      <div className="flex flex-col gap-2.5 text-base">
         {loading ? (
-          <p className="text-xs text-stone dark:text-muted-foreground text-center py-2">Checking tills…</p>
+          <p className="text-base text-center py-2 opacity-80">Checking tills…</p>
         ) : devices.length === 0 ? (
-          <p className="text-xs text-stone dark:text-muted-foreground italic text-center py-2">No registered offline tills.</p>
+          <p className="text-base text-center py-2 opacity-80">No registered offline tills.</p>
         ) : (
           devices.map((device) => (
             <div key={device.id} className="flex items-center gap-2">
@@ -112,8 +111,8 @@ export function SyncOfflineCard({
                 )}
                 aria-hidden="true"
               />
-              <span className="font-medium text-charcoal dark:text-foreground">{device.name}</span>
-              <span className="ml-auto text-xs font-semibold text-stone dark:text-muted-foreground">{device.detail}</span>
+              <span className="font-medium">{device.name}</span>
+              <span className="ml-auto text-sm font-medium opacity-80">{device.detail}</span>
             </div>
           ))
         )}
@@ -122,13 +121,13 @@ export function SyncOfflineCard({
       <div className="mt-4 flex flex-col gap-2">
         <Button
           type="button"
-          variant="outline"
+          variant="dark"
           size="default"
           onClick={onSyncNow}
           disabled={syncing || !online || !hasQueue}
-          className="w-full"
+          className="h-12 w-full text-base"
         >
-          <RefreshCw className={cn("size-4", syncing && "animate-spin text-ember")} aria-hidden="true" />
+          <RefreshCw className={cn("size-4", syncing && "animate-spin")} aria-hidden="true" />
           <span>{syncing ? "Syncing…" : "Sync now"}</span>
         </Button>
         {hasQueue && (
@@ -137,6 +136,6 @@ export function SyncOfflineCard({
           </ButtonLink>
         )}
       </div>
-    </Card>
+    </section>
   );
 }

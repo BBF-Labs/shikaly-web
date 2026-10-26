@@ -5,7 +5,6 @@ import { ArrowRight, Check, Package } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -67,38 +66,37 @@ export function LowStockCard({
 
   return (
     <>
-      <Card
+      <section
         aria-labelledby="low-stock-title"
         className={cn(
-          "flex flex-col flex-1 min-h-[max(18rem,calc(100dvh-26rem))]",
+          "flex min-h-[max(18rem,calc(100dvh-26rem))] flex-1 flex-col rounded-[1.25rem] bg-(--lp-surface) p-5 sm:p-6",
           className,
         )}
       >
-        <CardHeader className="flex flex-row items-center justify-between p-5 pb-3">
-          <div className="flex items-center gap-2">
-            <CardTitle id="low-stock-title" className="font-heading text-base font-bold">
+        <div className="flex flex-row flex-wrap items-center justify-between gap-3 pb-4">
+          <div className="flex items-center gap-3">
+            <h3 id="low-stock-title" className="text-xl font-semibold tracking-tight">
               Low stock
-            </CardTitle>
-            <Badge variant="destructive" className="font-bold text-xs">
-              {items.length} items
-            </Badge>
+            </h3>
+            <span className="rounded-full bg-(--lp-ember) px-2.5 py-0.5 text-sm font-semibold text-(--lp-ember-ink)">
+              {items.length} {items.length === 1 ? "item" : "items"}
+            </span>
           </div>
 
           {onViewInventory && (
             <Button
               type="button"
-              variant="outline"
-              size="sm"
+              variant="dark"
               onClick={onViewInventory}
-              className="gap-1.5"
+              className="h-10 gap-2 px-4 text-sm"
             >
               <span>View inventory</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Button>
           )}
-        </CardHeader>
+        </div>
 
-        <CardContent className="flex-1 min-h-0 flex flex-col p-5 pt-0">
+        <div className="flex min-h-0 flex-1 flex-col">
           <div className="overflow-y-auto overflow-x-auto flex-1 min-h-0 overscroll-contain">
             <Table fill={false}>
               <TableHeader>
@@ -118,13 +116,13 @@ export function LowStockCard({
                       className="py-12 text-center text-stone dark:text-muted-foreground"
                     >
                       <div className="flex flex-col items-center justify-center text-center">
-                        <div className="mb-3 grid size-14 shrink-0 aspect-square place-items-center rounded-[12px] bg-forest text-mint  [&_svg]:size-6 [&_svg]:aspect-square [&_svg]:shrink-0">
-                          <Package className="size-6 text-mint" aria-hidden="true" />
+                        <div className="mb-4 grid size-16 shrink-0 place-items-center rounded-full bg-(--lp-mint) text-(--lp-mint-ink)">
+                          <Package className="size-7" aria-hidden="true" />
                         </div>
-                        <h4 className="mt-1 mb-1 font-heading text-base font-bold tracking-tight text-foreground">
+                        <h4 className="text-xl font-semibold">
                           No low stock items
                         </h4>
-                        <p className="max-w-sm text-xs text-muted-foreground">
+                        <p className="mt-1 max-w-sm text-base text-(--lp-muted)">
                           All products in this branch are currently above their minimum reorder thresholds.
                         </p>
                       </div>
@@ -166,9 +164,8 @@ export function LowStockCard({
                           <Button
                             type="button"
                             variant="outline"
-                            size="sm"
                             onClick={() => handleOpenRestock(item)}
-                            className="text-xs h-7 px-2.5 font-medium"
+                            className="h-10 px-4 text-base font-medium"
                           >
                             Create restock request
                           </Button>
@@ -180,8 +177,8 @@ export function LowStockCard({
               </TableBody>
             </Table>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       <RestockDialog
         item={activeItem}

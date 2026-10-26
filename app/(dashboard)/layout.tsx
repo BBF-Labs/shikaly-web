@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { PasskeyEnrollModal } from "@/components/auth";
+import { AuthShell, PasskeyEnrollModal } from "@/components/auth";
 import {
   BranchBadge,
   BranchBusinessSwitcher,
@@ -377,7 +377,7 @@ export default function DashboardLayout({
   );
 
   return (
-    <>
+    <AuthShell variant="app">
       <DashboardShell
         businessName={membership.name}
         canSwitchBusiness={membershipList.length > 1}
@@ -439,6 +439,6 @@ export default function DashboardLayout({
         confirmText="Enable passkey"
         cancelText="Maybe later"
       />
-    </>
+    </AuthShell>
   );
 }

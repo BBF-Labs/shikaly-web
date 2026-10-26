@@ -14,6 +14,7 @@ import {
   Wallet,
 } from "lucide-react";
 
+import { Cowrie } from "@/components/landing/home/cowrie";
 import { Skeleton } from "@/components/loader";
 import { Button } from "@/components/ui/button";
 import { DatePicker, type DateRangeValue } from "@/components/ui/date-picker";
@@ -272,36 +273,25 @@ export function DashboardHome({
       >
         {/* 1. Welcome Card ("Your store is live") */}
         <motion.div variants={item} className="w-full max-w-full min-w-0">
-          <div className="card-dark relative isolate overflow-hidden rounded-[24px] bg-[#082a1a] p-5 text-white  sm:p-10 w-full max-w-full">
-            {/* Accent decorative ring */}
-            <span
-              aria-hidden="true"
-              className="ring pointer-events-none absolute hidden sm:block -top-16 -right-12 size-56 rounded-full border-2 border-accent opacity-60"
+          <div className="relative isolate w-full max-w-full overflow-hidden rounded-[1.25rem] bg-(--lp-ember) p-6 text-(--lp-ember-ink) sm:p-8 lg:p-10">
+            <Cowrie
+              fill="var(--lp-mint)"
+              slit="var(--lp-ember)"
+              className="pointer-events-none absolute -right-16 -bottom-24 -z-10 hidden h-[130%] w-auto rotate-[14deg] sm:block"
             />
-            {/* Rotated accent square from reference UI */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute hidden size-12 rounded-[14px] bg-accent -rotate-8 shadow-sm sm:block"
-              style={{ right: 44, top: 40 }}
-            />
-
-            <div>
-              <span className="chip bg-[#14553a] text-mint font-bold text-xs">
-                Welcome, {firstName}
-              </span>
-              <h2 className="mt-3 font-heading text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-[1.05]">
-                Your store is live.<br className="hidden sm:inline" /> Let&apos;s make <span className="text-accent">sales.</span>
-              </h2>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#cfe0d6]">
-                {businessName} ({scopeLabel}) can sell right now with cash and manual MoMo. Build your catalogue,
-                print receipts, and verify your business any time to turn on card and automatic payouts.
-              </p>
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-3">
+            <p className="text-lg font-medium">Welcome, {firstName}</p>
+            <h2 className="lp-display mt-3 text-[clamp(2rem,4vw,3.25rem)]">
+              Your store is live.<br />
+              Let&apos;s make sales.
+            </h2>
+            <p className="mt-4 max-w-[44ch] text-lg leading-snug">
+              {businessName} ({scopeLabel}) can sell right now with cash and manual MoMo. Add card and automatic payouts any time.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
               <Button
                 type="button"
-                variant="accent"
+                variant="dark"
+                className="h-12 px-6 text-base"
                 onClick={() => onQuickAction("new_sale")}
               >
                 <ShoppingCart className="size-4" aria-hidden="true" />
@@ -310,7 +300,7 @@ export function DashboardHome({
               <Button
                 type="button"
                 variant="outline"
-                className="border-white/40 bg-transparent text-white shadow-none hover:border-white hover:bg-white/10 dark:text-white"
+                className="h-12 px-6 text-base"
                 onClick={() => onQuickAction("add_product")}
               >
                 <PackagePlus className="size-4" aria-hidden="true" />
@@ -368,7 +358,7 @@ export function DashboardHome({
             <Calendar className="size-3.5 text-muted" aria-hidden="true" />
             <DatePicker
               mode="range"
-              size="sm"
+              className="h-10 px-4 text-sm"
               value={dateRange}
               maxDate={formatDayISO(new Date())}
               placeholder="Pick a date range"
@@ -387,7 +377,7 @@ export function DashboardHome({
               <Button
                 type="button"
                 variant="accent"
-                size="sm"
+                className="h-10 px-4 text-sm"
                 onClick={() => onQuickAction("new_sale")}
               >
                 <ShoppingCart className="size-3.5" aria-hidden="true" />
@@ -396,7 +386,7 @@ export function DashboardHome({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                className="h-10 px-4 text-sm"
                 onClick={() => onQuickAction("add_product")}
               >
                 <PackagePlus className="size-3.5 text-green" aria-hidden="true" />
@@ -405,7 +395,7 @@ export function DashboardHome({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                className="h-10 px-4 text-sm"
                 onClick={() => onQuickAction("print_labels")}
               >
                 <Printer className="size-3.5 text-green" aria-hidden="true" />
@@ -414,7 +404,7 @@ export function DashboardHome({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                className="h-10 px-4 text-sm"
                 onClick={() => onTaskSelect("reports")}
               >
                 <FileText className="size-3.5 text-green" aria-hidden="true" />
@@ -423,7 +413,7 @@ export function DashboardHome({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                className="h-10 px-4 text-sm"
                 onClick={onStartVerification}
               >
                 <Wallet className="size-3.5 text-green" aria-hidden="true" />
@@ -435,7 +425,7 @@ export function DashboardHome({
               <Button
                 type="button"
                 variant="accent"
-                size="sm"
+                className="h-10 px-4 text-sm"
                 onClick={() => onQuickAction("new_sale")}
               >
                 <ShoppingCart className="size-3.5" aria-hidden="true" />
@@ -444,7 +434,7 @@ export function DashboardHome({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                className="h-10 px-4 text-sm"
                 onClick={() => onQuickAction("receive_stock")}
               >
                 <Boxes className="size-3.5 text-green" aria-hidden="true" />
@@ -453,7 +443,7 @@ export function DashboardHome({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                className="h-10 px-4 text-sm"
                 onClick={() => onTaskSelect("adjust_stock")}
               >
                 <RotateCcw className="size-3.5 text-green" aria-hidden="true" />
@@ -462,7 +452,7 @@ export function DashboardHome({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                className="h-10 px-4 text-sm"
                 onClick={() => onTaskSelect("rotation")}
               >
                 <Users className="size-3.5 text-green" aria-hidden="true" />
