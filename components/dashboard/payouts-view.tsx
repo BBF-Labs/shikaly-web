@@ -233,29 +233,29 @@ export function PayoutsView({
         <Card variant="balance" className="p-7 md:p-8 flex flex-col justify-between min-h-75">
           {/* Two concentric curves at the top-right: one orange, one white */}
           <span
-            className="pointer-events-none absolute rounded-full border border-white/70"
+            className="pointer-events-none absolute rounded-full border border-(--lp-ember-ink)/40"
             style={{ width: 236, height: 236, right: -60, top: -75 }}
             aria-hidden="true"
           />
           <span
-            className="pointer-events-none absolute rounded-full border-2 border-accent"
+            className="pointer-events-none absolute rounded-full border-2 border-(--lp-ink)"
             style={{ width: 228, height: 228, right: -56, top: -71 }}
             aria-hidden="true"
           />
           <div className="relative z-10">
             <div className="flex justify-between items-start">
-              <span className="text-sm font-medium text-emerald-100/75">Ready to withdraw</span>
+              <span className="text-sm font-medium text-(--lp-ember-ink)/75">Ready to withdraw</span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-bold text-ink shadow-sm">
                 Verified
               </span>
             </div>
-            <div className="font-heading text-5xl md:text-6xl font-extrabold tracking-tight my-7 text-white">
+            <div className="font-heading text-5xl md:text-6xl font-extrabold tracking-tight my-7 text-(--lp-ember-ink)">
               {formatPrice(readyToWithdrawMinor)}
             </div>
           </div>
 
           <div className="relative z-10 mt-auto pt-6 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-sm flex-1 min-w-50 text-white/85 leading-relaxed">
+            <p className="text-sm flex-1 min-w-50 text-(--lp-ember-ink)/85 leading-relaxed">
               {readyToWithdrawMinor > 0 ? "Next payout scheduled to " : "Future settlements deposit to "}
               <a
                 href="#settlement"
@@ -263,7 +263,7 @@ export function PayoutsView({
                   e.preventDefault();
                   document.getElementById("settlement")?.scrollIntoView({ behavior: "smooth" });
                 }}
-                className="font-bold text-emerald-300 underline decoration-emerald-400/60 underline-offset-4 hover:text-white transition-colors cursor-pointer"
+                className="font-semibold underline decoration-(--lp-ember-ink)/50 underline-offset-4 transition-colors cursor-pointer"
               >
                 {destinationSummary}
               </a>
@@ -274,7 +274,7 @@ export function PayoutsView({
               size="sm"
               onClick={handleWithdraw}
               disabled={readyToWithdrawMinor === 0}
-              className="bg-accent hover:bg-[#d84814] text-white border-0 disabled:opacity-50"
+              variant="dark" className="h-10 px-5 text-sm disabled:opacity-40"
             >
               Withdraw now
             </Button>

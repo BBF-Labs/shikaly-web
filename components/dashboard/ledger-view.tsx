@@ -1,5 +1,6 @@
 "use client";
 
+import { KpiCard } from "@/components/ui/kpi-card";
 import { cn } from "@/lib/utils";
 import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -515,121 +516,31 @@ export function LedgerView({
         }
       />
 
-      {/* 2. Top Metric Cards (Tactile Neo-Brutalist Craft) */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {/* Metric 1: Real-time Trial Balance Parity */}
-        <Card
-          variant="interactive"
-          className="p-5 cursor-pointer"
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <KpiCard
+          tone={isTrialBalanced ? "ember" : "sand"}
+          title={isTrialBalanced ? "Trial balance · Balanced" : "Trial balance · Discrepancy"}
+          value={formatMoney(totalDebitsMinor, currency)}
+          subtext={`Credits ${formatMoney(totalCreditsMinor, currency)} · Diff ${formatMoney(trialBalanceDifferenceMinor, currency)}`}
+          className="cursor-pointer"
           onClick={() => setActiveTab("trial-balance")}
-          title="Click to view Trial Balance"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-stone dark:text-muted-foreground">
-              Trial Balance Status
-            </span>
-            <div
-              className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold ${
-                isTrialBalanced
-                  ? "bg-(--lp-mint) text-(--lp-ink)"
-                  : "bg-destructive/15 text-destructive"
-              }`}
-            >
-              {isTrialBalanced ? (
-                <>
-                  <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                  <span>Balanced</span>
-                </>
-              ) : (
-                <>
-                  <AlertCircle className="size-3.5" aria-hidden="true" />
-                  <span>Discrepancy</span>
-                </>
-              )}
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-              {formatMoney(totalDebitsMinor, currency)}
-            </span>
-            <span className="text-xs text-stone dark:text-muted-foreground">Total Debits</span>
-          </div>
-          <div className="mt-2 flex items-center justify-between text-xs text-stone border-t border-border/60 pt-2 dark:text-muted-foreground">
-            <span>Total Credits: {formatMoney(totalCreditsMinor, currency)}</span>
-            <span>Diff: {formatMoney(trialBalanceDifferenceMinor, currency)}</span>
-          </div>
-        </Card>
-
-        {/* Metric 2: Chart of Accounts Depth */}
-        <Card
-          variant="interactive"
-          className="p-5 cursor-pointer"
+        />
+        <KpiCard
+          tone="green"
+          title="Chart of accounts"
+          value={totalAccountCount}
+          subtext={`${accountsByType.asset} assets · ${accountsByType.liability} liabilities · ${accountsByType.equity} equity · ${accountsByType.income} revenue · ${accountsByType.expense} expenses`}
+          className="cursor-pointer"
           onClick={() => setActiveTab("accounts")}
-          title="Click to view Chart of Accounts"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-stone dark:text-muted-foreground">
-              Chart of Accounts
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-stone/10 px-2 py-0.5 text-xs font-bold text-stone dark:bg-muted dark:text-muted-foreground">
-              <Layers className="size-3" aria-hidden="true" />
-              <span>5 Categories</span>
-            </span>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-              {totalAccountCount}
-            </span>
-            <span className="text-xs text-stone dark:text-muted-foreground">Active Accounts</span>
-          </div>
-          <div className="mt-2 flex flex-wrap gap-1 border-t border-border/60 pt-2 text-[11px] font-semibold text-stone dark:text-muted-foreground">
-            <span className="rounded bg-(--lp-mint) px-1.5 py-0.5 text-(--lp-ink)">
-              {accountsByType.asset} Assets
-            </span>
-            <span className="rounded bg-amber/10 px-1.5 py-0.5 text-amber dark:bg-amber/20">
-              {accountsByType.liability} Liab
-            </span>
-            <span className="rounded bg-purple/10 px-1.5 py-0.5 text-purple dark:bg-purple/20">
-              {accountsByType.equity} Equity
-            </span>
-            <span className="rounded bg-teal/10 px-1.5 py-0.5 text-teal dark:bg-teal/20">
-              {accountsByType.income} Rev
-            </span>
-            <span className="rounded bg-rose/10 px-1.5 py-0.5 text-rose dark:bg-rose/20">
-              {accountsByType.expense} Exp
-            </span>
-          </div>
-        </Card>
-
-        {/* Metric 3: General Journal Postings */}
-        <Card
-          variant="interactive"
-          className="p-5 cursor-pointer"
+        />
+        <KpiCard
+          tone="mint"
+          title="Journal postings"
+          value={totalEntriesCount}
+          subtext={`${totalJournalLines} lines · ${entryBreakdown.automated} system · ${entryBreakdown.manual} manual`}
+          className="cursor-pointer"
           onClick={() => setActiveTab("entries")}
-          title="Click to view General Journal entries"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-stone dark:text-muted-foreground">
-              Journal Postings
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-(--lp-mint) px-2 py-0.5 text-xs font-bold text-(--lp-ink)">
-              <Receipt className="size-3" aria-hidden="true" />
-              <span>Double-Entry</span>
-            </span>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-              {totalEntriesCount}
-            </span>
-            <span className="text-xs text-stone dark:text-muted-foreground">Recorded Entries</span>
-          </div>
-          <div className="mt-2 flex items-center justify-between text-xs text-stone border-t border-border/60 pt-2 dark:text-muted-foreground">
-            <span>{totalJournalLines} Line Items</span>
-            <span>
-              {entryBreakdown.automated} System · {entryBreakdown.manual} Manual
-            </span>
-          </div>
-        </Card>
+        />
       </div>
 
       {/* 3. Segmented Navigation Bar */}

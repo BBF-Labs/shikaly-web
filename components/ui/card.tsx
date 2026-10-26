@@ -17,12 +17,12 @@ function Card({
       data-size={size}
       className={cn(
         "rounded-[1.25rem] transition-[background-color,transform] duration-150 ease-out",
-        variant === "default" && "bg-card text-card-foreground ring-1 ring-border",
+        variant === "default" && "bg-(--lp-surface,var(--card)) text-(--lp-ink,var(--card-foreground))",
         (variant === "forest" || variant === "balance") &&
-          "relative overflow-hidden bg-green text-white dark:bg-green-2",
+          "relative overflow-hidden bg-(--lp-ember,var(--green)) text-(--lp-ember-ink,#fff)",
         variant === "interactive" &&
-          "bg-card text-card-foreground ring-1 ring-border hover:bg-bg-2 active:scale-[0.99] dark:hover:bg-bg-3",
-        variant === "dashed" && "border-2 border-dashed border-border bg-card",
+          "bg-(--lp-surface,var(--card)) text-(--lp-ink,var(--card-foreground)) hover:bg-(--lp-raise,var(--bg-2)) active:scale-[0.99]",
+        variant === "dashed" && "bg-(--lp-surface,var(--card))",
         className
       )}
       {...props}

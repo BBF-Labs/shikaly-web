@@ -1,5 +1,6 @@
 "use client";
 
+import { KpiCard } from "@/components/ui/kpi-card";
 import { PageHeader } from "@/components/dashboard/page-header";
 import {
   Calendar,
@@ -428,76 +429,20 @@ export function DocumentsView({
         }
       />
 
-      {/* 2. Metric Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Card variant="interactive" className="p-5 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-stone dark:text-muted-foreground">
-                Total Documents
-              </span>
-              <div className="flex size-7 items-center justify-center rounded-lg bg-(--lp-mint) text-(--lp-ink)">
-                <FileText className="size-4" aria-hidden="true" />
-              </div>
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-                {totalCount}
-              </span>
-              <span className="text-xs text-stone dark:text-muted-foreground">Records</span>
-            </div>
-          </div>
-        </Card>
-
-        <Card variant="interactive" className="p-5 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-stone dark:text-muted-foreground">
-                Tax Invoices
-              </span>
-              {totalInvoicedMinor > 0 ? (
-                <span className="font-mono text-xs font-bold text-(--lp-ink)">
-                  {formatPrice(totalInvoicedMinor)}
-                </span>
-              ) : (
-                <div className="flex size-7 items-center justify-center rounded-lg bg-stone/10 text-stone dark:bg-muted dark:text-muted-foreground">
-                  <FileSpreadsheet className="size-4" aria-hidden="true" />
-                </div>
-              )}
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-                {invoiceCount}
-              </span>
-              <span className="text-xs text-stone dark:text-muted-foreground">Issued</span>
-            </div>
-          </div>
-        </Card>
-
-        <Card variant="interactive" className="p-5 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-stone dark:text-muted-foreground">
-                Receipts & Waybills
-              </span>
-              {totalReceiptsMinor > 0 ? (
-                <span className="font-mono text-xs font-bold text-charcoal dark:text-foreground">
-                  {formatPrice(totalReceiptsMinor)}
-                </span>
-              ) : (
-                <div className="flex size-7 items-center justify-center rounded-lg bg-stone/10 text-stone dark:bg-muted dark:text-muted-foreground">
-                  <Receipt className="size-4" aria-hidden="true" />
-                </div>
-              )}
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-                {receiptCount + otherCount}
-              </span>
-              <span className="text-xs text-stone dark:text-muted-foreground">Issued</span>
-            </div>
-          </div>
-        </Card>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <KpiCard tone="ember" title="Total documents" value={totalCount} subtext="Records" />
+        <KpiCard
+          tone="green"
+          title="Tax invoices"
+          value={invoiceCount}
+          subtext={totalInvoicedMinor > 0 ? `${formatPrice(totalInvoicedMinor)} invoiced` : "Issued"}
+        />
+        <KpiCard
+          tone="mint"
+          title="Receipts & waybills"
+          value={receiptCount + otherCount}
+          subtext={totalReceiptsMinor > 0 ? `${formatPrice(totalReceiptsMinor)} receipted` : "Issued"}
+        />
       </div>
 
       {/* 3. Toolbar */}
