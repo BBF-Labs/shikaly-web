@@ -4,6 +4,10 @@ export const AUTH_ENDPOINTS = {
   pinLoginStaff: "/v1/auth/pin-login/staff",
   logout: "/v1/auth/logout",
   register: "/v1/auth/register",
+  /** Public live check that an email or phone number is free. */
+  availability: "/v1/auth/availability",
+  /** The same check for a signed-in person, ignoring their own current value. */
+  myAvailability: "/v1/me/availability",
   /** Planned, not on the backend yet: sends the sign-up confirmation code by email or SMS. */
   verifySend: "/v1/auth/mfa/resend",
   /** Planned, not on the backend yet: checks the sign-up confirmation code. */
@@ -291,6 +295,7 @@ export const UNAUTHENTICATED_ENDPOINTS: string[] = [
   AUTH_ENDPOINTS.pinLoginStaff,
   AUTH_ENDPOINTS.googleExchange,
   AUTH_ENDPOINTS.register,
+  AUTH_ENDPOINTS.availability,
   AUTH_ENDPOINTS.passwordReset,
   AUTH_ENDPOINTS.tokenRefresh,
   AUTH_ENDPOINTS.mfaChallenge,

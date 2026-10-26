@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { AuthChapter, RegisterForm, StepList } from "@/components/auth";
+import { useAvailability } from "@/hooks/use-availability";
 import { useRegisterMutation } from "@/hooks/use-auth";
 import { useGeoDetectQuery } from "@/hooks/use-reference";
 import type { IMfaPending } from "@/interface";
@@ -44,6 +45,14 @@ export default function RegisterPage() {
   const setMfaTicket = useAuthStore((state) => state.setMfaTicket);
   const setBusinessId = useScopeStore((state) => state.setBusinessId);
   const registerAccount = useRegisterMutation();
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const emailCheck = useAvailability({ field: "email", value: email });
+  const phoneCheck = useAvailability({ field: "phone", value: phone });
+  const handleIdentifierChange = useCallback((field: "email" | "phone", value: string) => {
+    if (field === "email") setEmail(value);
+    else setPhone(value);
+  }, []);
   const geo = useGeoDetectQuery();
 
   const dialCode = geo.data?.detected_country.dial_code ?? FALLBACK_DIAL_CODE;
@@ -108,6 +117,9 @@ export default function RegisterPage() {
       aside={<StepList steps={[...ONBOARDING.STEPS]} current={0} />}
     >
       <RegisterForm
+        emailStatus={emailCheck.status}
+        phoneStatus={phoneCheck.status}
+        onIdentifierChange={handleIdentifierChange}
         onSubmit={handleSubmit}
         pending={registerAccount.isPending}
         error={error}

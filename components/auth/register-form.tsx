@@ -8,7 +8,9 @@ import { useForm, useWatch } from "react-hook-form";
 import { registerSchema, scorePassword, type RegisterValues } from "@/lib";
 
 import { Button } from "@/components/ui/button";
+import { AvailabilityHint } from "@/components/ui/availability-hint";
 import { Input } from "@/components/ui/input";
+import type { TAvailabilityStatus } from "@/hooks/use-availability";
 import { PasswordInput } from "@/components/ui/password-input";
 
 import { AuthHeading } from "./auth-heading";
@@ -22,6 +24,10 @@ import { PromptLine, TextLink } from "./text-link";
 import { cn } from "@/lib/utils";
 
 export interface RegisterFormProps {
+  emailStatus?: TAvailabilityStatus;
+  phoneStatus?: TAvailabilityStatus;
+  /** Reports what is typed so the page can check it is free. */
+  onIdentifierChange?: (field: "email" | "phone", value: string) => void;
   onSubmit: (values: RegisterValues) => void;
   pending?: boolean;
   error?: { title: string; messages: string[] } | null;
@@ -47,6 +53,9 @@ const STEP_TITLES = ["About you", "How to reach you", "Secure it"];
  * The owner's sign-up: name, business, email, phone and a confirmed password, or Google.
  */
 export function RegisterForm({
+  emailStatus = "idle",
+  phoneStatus = "idle",
+  onIdentifierChange,
   onSubmit,
   pending,
   error,
@@ -77,6 +86,16 @@ export function RegisterForm({
   const [step, setStep] = useState(0);
   const password = useWatch({ control, name: "password" });
   const passwordConfirmation = useWatch({ control, name: "passwordConfirmation" });
+  const email = useWatch({ control, name: "email" });
+  const phone = useWatch({ control, name: "phone" });
+
+  useEffect(() => {
+    onIdentifierChange?.("email", email ?? "");
+  }, [email, onIdentifierChange]);
+
+  useEffect(() => {
+    onIdentifierChange?.("phone", phone ?? "");
+  }, [phone, onIdentifierChange]);
 
   const hasTypedConfirmation = Boolean(passwordConfirmation && passwordConfirmation.length > 0);
   const passwordsMatch = hasTypedConfirmation && Boolean(password) && password === passwordConfirmation;
@@ -92,6 +111,7 @@ export function RegisterForm({
   }, [fieldErrors, setError]);
 
   const next = async () => {
+    if (step === 1 && (emailStatus === "taken" || phoneStatus === "taken")) return;
     if (await trigger(STEP_FIELDS[step])) setStep((current) => current + 1);
   };
 
@@ -171,6 +191,7 @@ export function RegisterForm({
                 aria-invalid={!!errors.email}
                 {...register("email")}
               />
+              <AvailabilityHint field="email" status={emailStatus} className="mt-1.5" />
             </FormField>
             <FormField label="Phone number" htmlFor="phone" error={errors.phone?.message}>
               <PhoneInput
@@ -182,6 +203,7 @@ export function RegisterForm({
                 invalid={!!errors.phone}
                 {...register("phone")}
               />
+              <AvailabilityHint field="phone" status={phoneStatus} className="mt-1.5" />
             </FormField>
             <p className="font-body text-sm leading-normal text-(--lp-muted)">
               We&apos;ll send a 6-digit code to confirm it&apos;s really you.

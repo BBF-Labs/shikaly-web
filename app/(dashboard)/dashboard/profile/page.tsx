@@ -1,10 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
 import { DashboardLoadError, ProfileView } from "@/components/dashboard";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAvailability } from "@/hooks/use-availability";
 import {
   useAuthoritiesQuery,
   useChangePasswordMutation,
@@ -41,6 +43,14 @@ export default function ProfilePage() {
 
   // Queries
   const profileQuery = useProfileQuery();
+  const [typedEmail, setTypedEmail] = useState("");
+  const [typedPhone, setTypedPhone] = useState("");
+  const emailCheck = useAvailability({ field: "email", value: typedEmail, mine: true, unchangedFrom: profileQuery.data?.email });
+  const phoneCheck = useAvailability({ field: "phone", value: typedPhone, mine: true, unchangedFrom: profileQuery.data?.phone });
+  const handleIdentifierChange = useCallback((field: "email" | "phone", value: string) => {
+    if (field === "email") setTypedEmail(value);
+    else setTypedPhone(value);
+  }, []);
   const passkeysQuery = usePasskeysQuery();
   const sessionsQuery = useSessionsQuery();
   const authoritiesQuery = useAuthoritiesQuery(businessId);
@@ -194,6 +204,9 @@ export default function ProfilePage() {
   return (
     <ProfileView
       profile={profileQuery.data}
+      emailStatus={emailCheck.status}
+      phoneStatus={phoneCheck.status}
+      onIdentifierChange={handleIdentifierChange}
       passkeys={passkeysQuery.data ?? []}
       sessions={sessionsQuery.data ?? []}
       authorities={authoritiesQuery.data ?? profileQuery.data.authorities ?? []}
