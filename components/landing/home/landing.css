@@ -488,3 +488,22 @@ body:has(.lp[data-theme="light"]) {
   color: var(--lp-bg);
 }
 
+
+/* Chart palette: validated with the dataviz validator against each surface (categorical, adjacent pairs). */
+.lp-app {
+  --chart-1: #e8590c;
+  --chart-2: #2a78d6;
+  --chart-3: #1f7a4d;
+  --chart-other: #9b9384;
+  --chart-ink: var(--lp-ink);
+  --chart-grid: rgb(20 21 20 / 0.1);
+  --chart-surface: var(--lp-surface);
+}
+.dark .lp-app,
+.lp-app.dark {
+  --chart-1: #e8641a;
+  --chart-2: #3987e5;
+  --chart-3: #3fa575;
+  --chart-other: #7d8a82;
+  --chart-grid: rgb(243 241 234 / 0.12);
+}
