@@ -3,6 +3,12 @@
 import { motion } from "framer-motion";
 import {
   Activity,
+  Building2,
+  Fingerprint,
+  Layers,
+  Package,
+  Settings2,
+  UserPlus,
   Briefcase,
   Camera,
   ClipboardList,
@@ -84,7 +90,13 @@ export type HeroSceneKey =
   | "careers"
   | "marketing"
   | "hr"
-  | "creators";
+  | "creators"
+  | "signin"
+  | "signup"
+  | "verify"
+  | "setup"
+  | "invite"
+  | "portal";
 
 const ICONS: Record<HeroSceneKey, LucideIcon[]> = {
   pricing: [BadgePercent, Coins, ReceiptText, Calculator, Wallet, Tag],
@@ -94,6 +106,12 @@ const ICONS: Record<HeroSceneKey, LucideIcon[]> = {
   legal: [ShieldCheck, FileText, Lock, Scale, KeyRound, Eye],
   blog: [PenLine, BookOpen, Lightbulb, MessageCircle, Newspaper, Quote],
   status: [Activity, Server, CheckCircle2, Wifi, Gauge, Zap],
+  signin: [KeyRound, Fingerprint, ShieldCheck, Laptop, Lock, Store],
+  signup: [Store, Rocket, Users, Coins, Sprout, Heart],
+  verify: [Mail, MessageCircle, ShieldCheck, Clock, CheckCircle2, Phone],
+  setup: [Store, Package, ScanBarcode, Coins, Tag, Users],
+  invite: [UserPlus, Mail, Handshake, Users, Heart, Smile],
+  portal: [Building2, Store, MapPin, Briefcase, Layers, Settings2],
   marketing: [Megaphone, TrendingUp, PenLine, Target, MessageCircle, Camera],
   hr: [HeartHandshake, Users, ClipboardList, GraduationCap, Handshake, Smile],
   creators: [Video, Camera, Mic, Heart, Share2, Star],
@@ -127,13 +145,24 @@ const TONES: Record<ChapterTone, string[]> = {
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
-export function HeroScene({ kind, tone }: { kind: HeroSceneKey; tone: ChapterTone }) {
+export function HeroScene({
+  kind,
+  tone,
+  className,
+}: {
+  kind: HeroSceneKey;
+  tone: ChapterTone;
+  className?: string;
+}) {
   const icons = ICONS[kind];
   const tones = TONES[tone];
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute top-0 right-0 h-[46%] w-full lg:inset-y-0 lg:h-full lg:w-[46%]"
+      className={
+        className ??
+        "pointer-events-none absolute top-0 right-0 h-[46%] w-full lg:inset-y-0 lg:h-full lg:w-[46%]"
+      }
     >
       {SLOTS.map((slot, i) => {
         const Icon = icons[i];

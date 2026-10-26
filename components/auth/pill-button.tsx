@@ -5,19 +5,18 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 const pillButtonVariants = cva(
-  "pressable inline-flex w-full items-center justify-center gap-2 rounded-full font-body font-semibold whitespace-nowrap outline-none focus-visible:ring-4 disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0",
+  "lp-btn inline-flex w-full items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-(--lp-ink) focus-visible:ring-offset-2 focus-visible:ring-offset-(--lp-bg) disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-ember text-white hover:bg-ember-hover focus-visible:ring-ember/30",
-        dark: "bg-charcoal text-white hover:bg-charcoal/90 focus-visible:ring-charcoal/25",
-        outline:
-          "border border-charcoal bg-card text-charcoal hover:bg-sand focus-visible:ring-charcoal/15",
-        soft: "bg-mint text-mint-ink hover:bg-mint/70 focus-visible:ring-mint-ink/20",
+        primary: "bg-(--lp-ember) text-(--lp-ember-ink) hover:brightness-105",
+        dark: "bg-(--lp-ink) text-(--lp-bg) hover:opacity-90",
+        outline: "bg-(--lp-raise) text-(--lp-ink) hover:bg-(--lp-surface)",
+        soft: "bg-(--lp-mint) text-(--lp-mint-ink) hover:brightness-95",
       },
       size: {
-        lg: "h-13 px-6 text-base",
-        md: "h-11 px-4 text-[0.9375rem]",
+        lg: "h-14 px-7 text-[18px]",
+        md: "h-12 px-5 text-[17px]",
       },
     },
     defaultVariants: { variant: "primary", size: "lg" },

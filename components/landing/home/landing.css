@@ -405,3 +405,57 @@ body:has(.lp[data-theme="light"]) {
     animation: none;
   }
 }
+
+.lp-auth .font-display,
+.lp-auth .font-body,
+.lp-auth .font-heading,
+.lp-auth .font-sans {
+  font-family: "Albert Sans", system-ui, sans-serif !important;
+}
+
+.lp-auth {
+  --ember: var(--lp-ember);
+  --ember-hover: var(--lp-ember);
+  --ember-soft: var(--lp-surface);
+  --accent: var(--lp-ember);
+  --cream: var(--lp-bg);
+  --bg: var(--lp-bg);
+  --sand: var(--lp-surface);
+  --bg-2: var(--lp-surface);
+  --bg-3: var(--lp-raise);
+  --charcoal: var(--lp-ink);
+  --ink: var(--lp-ink);
+  --stone: var(--lp-muted);
+  --ink-3: var(--lp-muted);
+  --mint: var(--lp-mint);
+  --mint-ink: var(--lp-mint-ink);
+  --card: var(--lp-bg);
+  --border: var(--lp-raise);
+  --alert-ink: #b3261e;
+  background: var(--lp-bg);
+}
+.lp-auth.dark {
+  --alert-ink: #ff8a7a;
+}
+.lp-auth .text-ember {
+  color: var(--lp-letter-ember);
+}
+.lp-auth .bg-card {
+  background-color: var(--lp-surface);
+}
+
+.lp-auth {
+  --lp-danger: #b3261e;
+}
+.lp-auth.dark {
+  --lp-danger: #ff8a7a;
+}
+.lp-auth [data-slot="input"],
+.lp-auth [data-slot="select-trigger"] {
+  height: 3.5rem;
+  border-radius: 0.75rem;
+  border: 0;
+  background: var(--lp-surface);
+  color: var(--lp-ink);
+  font-size: 1.125rem;
+}

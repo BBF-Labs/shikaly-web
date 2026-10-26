@@ -8,5 +8,5 @@ export function TextDivider({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <p className={cn("text-center font-body text-sm text-stone", className)}>{children}</p>;
+  return <p className={cn("text-center text-[16px] text-(--lp-muted)", className)}>{children}</p>;
 }

@@ -19,18 +19,18 @@ export function AuthHeading({
   return (
     <div
       className={cn(
-        "flex flex-col gap-2 sm:gap-3 lg:gap-1.5 xl:gap-2",
+        "flex flex-col gap-3",
         align === "center" && "items-center text-center",
         className,
       )}
     >
-      <h1 className="font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-tight text-charcoal sm:text-4xl lg:text-[1.875rem] xl:text-[2.125rem]">
+      <h1 className="text-[clamp(2rem,3.4vw,3rem)] leading-none font-semibold tracking-[-0.035em] text-(--lp-ink)">
         {title}
       </h1>
       {description && (
         <p
           className={cn(
-            "font-body text-sm text-stone sm:text-base lg:text-[0.9375rem]",
+            "text-[18px] text-(--lp-muted)",
             descriptionClassName ?? "max-w-sm",
           )}
         >

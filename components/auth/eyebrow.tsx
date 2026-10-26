@@ -1,17 +1,9 @@
-import { Tag } from "lucide-react";
-
 import { cn } from "@/lib/utils";
 
-/** A small uppercase kicker led by a tag icon ("STEP 1 OF 3"). Colour comes from `className`. */
+/** A small pill that labels a step or a context ("Step 1 of 3"). */
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <p
-      className={cn(
-        "flex items-center gap-1.5 font-body text-xs font-semibold tracking-wide uppercase",
-        className,
-      )}
-    >
-      <Tag className="size-3 shrink-0" aria-hidden="true" />
+    <p className={cn("w-fit rounded-full bg-(--lp-ink) px-4 py-1.5 text-[15px] font-medium text-(--lp-bg)", className)}>
       {children}
     </p>
   );
