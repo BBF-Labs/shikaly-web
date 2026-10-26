@@ -1,5 +1,8 @@
 "use client";
 
+import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "@/components/dashboard/pill-tabs";
+import { chipClass } from "@/components/dashboard/status-chip";
+import { KpiCard } from "@/components/ui/kpi-card";
 import {
   AlertCircle,
   CheckCircle2,
@@ -250,9 +253,9 @@ function ShiftsContent() {
         header: "Status",
         cell: ({ row }) => (
           <>
-            {row.status === "open" && <span className="chip chip-ok font-bold">Live shift</span>}
-            {row.status === "pending_review" && <span className="chip chip-warn font-bold">Audit needed</span>}
-            {row.status === "reviewed" && <span className="chip chip-neutral font-bold">Reconciled</span>}
+            {row.status === "open" && <span className={chipClass("ok")}>Live shift</span>}
+            {row.status === "pending_review" && <span className={chipClass("warn")}>Audit needed</span>}
+            {row.status === "reviewed" && <span className={chipClass("neutral")}>Reconciled</span>}
           </>
         ),
       },
@@ -318,90 +321,11 @@ function ShiftsContent() {
         </p>
       </div>
 
-      {/* KPI Cards: Following normalized card radius matching input boxes */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* 1. Active Shifts (Dark hero card with accent ring) */}
-        <div className="relative isolate overflow-hidden rounded-[12px] bg-forest p-5 text-white shadow-xs sm:p-6 flex flex-col justify-between transition-all duration-150      active:shadow-none ">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
-          />
-          <div>
-            <div className="text-xs font-semibold text-forest-muted ">
-              Active Shifts
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight">
-              {activeShiftsCount} open tills
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-mint text-mint-ink">
-              <Clock className="size-3.5" aria-hidden="true" />
-              {formatPrice(totalFloatMinor)} float handled
-            </span>
-          </div>
-        </div>
-
-        {/* 2. Reconciled Today */}
-        <div className="rounded-[12px] border border-border bg-card dark:bg-card p-5 shadow-xs sm:p-6 flex flex-col justify-between transition-all duration-150 hover:border-foreground/30      active:shadow-none dark:hover:border-foreground ">
-          <div>
-            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
-              Reconciled Today
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              {reconciledTodayCount} {reconciledTodayCount === 1 ? "shift" : "shifts"}
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-mint text-mint-ink">
-              <CheckCircle2 className="size-3.5" aria-hidden="true" />
-              Exact match (0 variance)
-            </span>
-          </div>
-        </div>
-
-        {/* 3. Variance to Audit */}
-        <div className="rounded-[12px] border border-border bg-card dark:bg-card p-5 shadow-xs sm:p-6 flex flex-col justify-between transition-all duration-150 hover:border-foreground/30      active:shadow-none dark:hover:border-foreground ">
-          <div>
-            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
-              Variance to Audit
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              {formatSigned(totalVarianceMinor)}
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span
-              className={cn(
-                "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold",
-                pendingAuditCount > 0
-                  ? "bg-warn/15 text-warn"
-                  : "bg-mint text-mint-ink",
-              )}
-            >
-              <AlertCircle className="size-3.5" aria-hidden="true" />
-              {pendingAuditCount} awaiting review
-            </span>
-          </div>
-        </div>
-
-        {/* 4. Scheduled Rotation */}
-        <div className="rounded-[12px] border border-border bg-card dark:bg-card p-5 shadow-xs sm:p-6 flex flex-col justify-between transition-all duration-150 hover:border-foreground/30      active:shadow-none dark:hover:border-foreground ">
-          <div>
-            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
-              Branch Coverage
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              {branchCoverageCount} {branchCoverageCount === 1 ? "branch" : "branches"}
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-stone/10 text-stone dark:bg-muted dark:text-muted-foreground">
-              <Users className="size-3.5" aria-hidden="true" />
-              {branchCoverageCount > 0 ? "All shifts covered" : "No branch shifts"}
-            </span>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard tone="ember" title="Active shifts" value={`${activeShiftsCount} open tills`} subtext={`${formatPrice(totalFloatMinor)} float handled`} />
+        <KpiCard tone="green" title="Reconciled today" value={`${reconciledTodayCount} ${reconciledTodayCount === 1 ? "shift" : "shifts"}`} subtext="Exact match" />
+        <KpiCard tone="mint" title="Variance to audit" value={formatSigned(totalVarianceMinor)} subtext={`${pendingAuditCount} awaiting review`} />
+        <KpiCard tone="sand" title="Branch coverage" value={`${branchCoverageCount} ${branchCoverageCount === 1 ? "branch" : "branches"}`} subtext="All shifts covered" />
       </div>
 
       {/* Search & Filter Toolbar: Left-aligned actions and scrollable filters */}
@@ -420,14 +344,14 @@ function ShiftsContent() {
 
         {/* Filters and Left-aligned Buttons */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="seg max-w-full overflow-x-auto no-scrollbar">
+          <div className={cn(TAB_STRIP, "max-w-full overflow-x-auto no-scrollbar")}>
             <button
               type="button"
               onClick={() => {
                 setStatusFilter("all");
                 setPage(1);
               }}
-              className={cn(statusFilter === "all" && "on")}
+              className={cn(TAB_BUTTON, statusFilter === "all" ? TAB_ON : TAB_OFF)}
             >
               All shifts
             </button>
@@ -437,7 +361,7 @@ function ShiftsContent() {
                 setStatusFilter("open");
                 setPage(1);
               }}
-              className={cn(statusFilter === "open" && "on")}
+              className={cn(TAB_BUTTON, statusFilter === "open" ? TAB_ON : TAB_OFF)}
             >
               Open
             </button>
@@ -447,7 +371,7 @@ function ShiftsContent() {
                 setStatusFilter("pending_review");
                 setPage(1);
               }}
-              className={cn(statusFilter === "pending_review" && "on")}
+              className={cn(TAB_BUTTON, statusFilter === "pending_review" ? TAB_ON : TAB_OFF)}
             >
               Audit needed
             </button>
@@ -457,7 +381,7 @@ function ShiftsContent() {
                 setStatusFilter("reviewed");
                 setPage(1);
               }}
-              className={cn(statusFilter === "reviewed" && "on")}
+              className={cn(TAB_BUTTON, statusFilter === "reviewed" ? TAB_ON : TAB_OFF)}
             >
               Reconciled
             </button>
@@ -570,7 +494,7 @@ function ShiftsContent() {
                             "font-mono font-black text-sm",
                             isNegative
                               ? "text-destructive"
-                              : "text-forest dark:text-mint",
+                              : "text-(--lp-ink)",
                           )}
                         >
                           {parsed ? formatSigned(parsed.minor) : "Pending close"}

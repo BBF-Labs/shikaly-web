@@ -1,5 +1,7 @@
 "use client";
 
+import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
+import { chipClass } from "./status-chip";
 import {
   Calendar,
   CheckCircle2,
@@ -163,7 +165,7 @@ export function StaffMembersView({
         accessorKey: "role",
         sortable: true,
         cell: ({ row }) => (
-          <span className="chip chip-neutral font-semibold">
+          <span className={chipClass("neutral")}>
             {row.role}
           </span>
         ),
@@ -184,12 +186,12 @@ export function StaffMembersView({
         headerClassName: "text-center",
         cell: ({ row }) =>
           row.pinSet ? (
-            <span className="chip chip-ok inline-flex items-center gap-1">
+            <span className={chipClass("ok")}>
               <CheckCircle2 className="size-3" />
               <span>Configured</span>
             </span>
           ) : (
-            <span className="chip chip-warn">Not set</span>
+            <span className={chipClass("warn")}>Not set</span>
           ),
       },
       {
@@ -199,9 +201,9 @@ export function StaffMembersView({
         sortable: true,
         cell: ({ row }) =>
           row.status === "active" ? (
-            <span className="chip chip-ok">Active</span>
+            <span className={chipClass("ok")}>Active</span>
           ) : (
-            <span className="chip chip-neutral">Invited</span>
+            <span className={chipClass("neutral")}>Invited</span>
           ),
       },
       {
@@ -292,13 +294,13 @@ export function StaffMembersView({
       {/* KPI Cards: Following reports page / kpi-cards design */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* 1. Total Team (Dark hero card with accent ring) */}
-        <div className="relative isolate overflow-hidden rounded-[12px] bg-forest p-5 text-white shadow-xs sm:p-6 flex flex-col justify-between transition-all duration-150      active:shadow-none ">
+        <div className="relative isolate overflow-hidden rounded-[12px] bg-(--lp-ember) p-5 text-(--lp-ember-ink) shadow-xs sm:p-6 flex flex-col justify-between transition-all duration-150      active:shadow-none ">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
           />
           <div>
-            <div className="text-xs font-semibold text-forest-muted ">
+            <div className="text-xs font-semibold text-(--lp-ink)-muted ">
               Total Team
             </div>
             <div className="mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
@@ -386,11 +388,11 @@ export function StaffMembersView({
 
         {/* Filters and Action Buttons beside Search */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="seg max-w-full overflow-x-auto no-scrollbar">
+          <div className={cn(TAB_STRIP, "max-w-full overflow-x-auto no-scrollbar")}>
             <button
               type="button"
               onClick={() => setBranchFilter("all")}
-              className={cn(branchFilter === "all" && "on")}
+              className={cn(TAB_BUTTON, branchFilter === "all" ? TAB_ON : TAB_OFF)}
             >
               All branches
             </button>
@@ -399,7 +401,7 @@ export function StaffMembersView({
                 key={b}
                 type="button"
                 onClick={() => setBranchFilter(b)}
-                className={cn(branchFilter === b && "on")}
+                className={cn(TAB_BUTTON, branchFilter === b ? TAB_ON : TAB_OFF)}
               >
                 {b}
               </button>

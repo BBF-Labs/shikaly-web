@@ -534,7 +534,7 @@ export function InventoryView({
         sortable: true,
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest dark:bg-mint/10 dark:text-mint">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-(--lp-mint) text-(--lp-ink)">
               <Package className="size-4" aria-hidden="true" />
             </div>
             <div>
@@ -651,7 +651,7 @@ export function InventoryView({
         sortable: true,
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest dark:bg-mint/10 dark:text-mint">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-(--lp-mint) text-(--lp-ink)">
               <Package className="size-4" aria-hidden="true" />
             </div>
             <p className="font-medium text-charcoal dark:text-foreground">{row.itemName}</p>
@@ -677,7 +677,7 @@ export function InventoryView({
               "font-mono text-xs font-semibold",
               row.status === "expired" && "text-destructive",
               row.status === "expiring_soon" && "text-amber-600 dark:text-amber-400",
-              row.status === "sell_first" && "text-forest dark:text-mint",
+              row.status === "sell_first" && "text-(--lp-ink)",
             )}
           >
             {row.expiryDate}

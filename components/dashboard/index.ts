@@ -154,3 +154,4 @@ export { EmptyState } from "./empty-state";
 export type { EmptyStateProps } from "./empty-state";
 export { StockSubnav } from "./stock-subnav";
 export { PillTabs } from "./pill-tabs";
+export { chipClass, TABLE_CLASS, ICON_TILE } from "./status-chip";

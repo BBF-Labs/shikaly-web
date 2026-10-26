@@ -1,5 +1,6 @@
 "use client";
 
+import { ICON_TILE } from "./status-chip";
 import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
 import {
   Calendar,
@@ -504,7 +505,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                     {profile.email_verified && (
                       <span title="Verified email" className="inline-flex shrink-0">
                         <CheckCircle2
-                          className="size-3 text-forest dark:text-emerald-400"
+                          className="size-3 text-(--lp-ink) dark:text-emerald-400"
                           aria-hidden="true"
                         />
                       </span>
@@ -533,7 +534,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                     className="size-5 p-0 text-stone hover:text-charcoal dark:hover:text-foreground"
                   >
                     {copiedId ? (
-                      <Check className="size-3 text-forest" />
+                      <Check className="size-3 text-(--lp-ink)" />
                     ) : (
                       <Copy className="size-3" />
                     )}
@@ -579,7 +580,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   className={cn(
                     "ml-1 rounded-full px-1.5 py-0.2 text-[10px] font-bold",
                     active
-                      ? "bg-forest/15 text-forest dark:bg-mint/20 dark:text-mint"
+                      ? "bg-(--lp-mint) text-(--lp-ink)"
                       : "bg-stone/20 text-charcoal dark:bg-muted dark:text-foreground",
                   )}
                 >
@@ -671,7 +672,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
             <div className="space-y-3 text-sm">
               <div className="flex items-center justify-between pb-2 border-b border-stone/15 dark:border-border">
                 <span className="text-stone dark:text-muted-foreground">Account Status</span>
-                <span className="font-semibold text-forest dark:text-emerald-400 capitalize">
+                <span className="font-semibold text-(--lp-ink) dark:text-emerald-400 capitalize">
                   {profile.status}
                 </span>
               </div>
@@ -781,7 +782,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
             <Card className="p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-4">
-                  <div className="size-11 rounded-2xl bg-forest/10 flex items-center justify-center text-forest dark:text-emerald-400 shrink-0 mt-0.5">
+                  <div className="size-11 rounded-2xl bg-(--lp-mint) flex items-center justify-center text-(--lp-ink) dark:text-emerald-400 shrink-0 mt-0.5">
                     <Smartphone className="size-5" />
                   </div>
                   <div>
@@ -797,7 +798,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                           </Badge>
                           {activeProviderDisplay && (
                             <Badge variant="outline" className="font-semibold">
-                              <Smartphone className="size-3 text-forest dark:text-emerald-400" />
+                              <Smartphone className="size-3 text-(--lp-ink) dark:text-emerald-400" />
                               {activeProviderDisplay}
                             </Badge>
                           )}
@@ -856,7 +857,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
             <Card className="p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="size-10 rounded-xl bg-forest/10 flex items-center justify-center text-forest dark:text-emerald-400">
+                  <div className="size-10 rounded-xl bg-(--lp-mint) flex items-center justify-center text-(--lp-ink) dark:text-emerald-400">
                     <KeyRound className="size-5" />
                   </div>
                   <div>
@@ -899,7 +900,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                     >
                       {copiedRecoveryCodes ? (
                         <>
-                          <Check className="size-3.5 text-forest" />
+                          <Check className="size-3.5 text-(--lp-ink)" />
                           Copied
                         </>
                       ) : (
@@ -935,7 +936,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
 
               {!profile.two_factor_enabled ? (
                 <div className="rounded-2xl border border-dashed border-stone/25 dark:border-border p-6 text-center">
-                  <div className="tile-dark mx-auto mb-3">
+                  <div className={ICON_TILE}>
                     <KeyRound className="size-7" aria-hidden="true" />
                   </div>
                   <p className="text-sm font-semibold text-charcoal dark:text-foreground">
@@ -973,7 +974,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                         <div
                           key={idx}
                           className={cn(
-                            "group flex items-center justify-between p-2.5 sm:p-3 rounded-xl bg-card dark:bg-card border border-stone/15 dark:border-border shadow-xs hover:border-forest/40 dark:hover:border-emerald-500/40 transition-all",
+                            "group flex items-center justify-between p-2.5 sm:p-3 rounded-xl bg-card dark:bg-card border border-stone/15 dark:border-border shadow-xs hover:border-(--lp-ink) dark:hover:border-emerald-500/40 transition-all",
                             copiedSingleIndex === idx && "border-forest dark:border-emerald-500 ring-1 ring-forest/30 dark:ring-emerald-500/30 bg-mint/5",
                           )}
                         >
@@ -994,10 +995,10 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                               onClick={() => handleCopySingleCode(code, idx)}
                               title={`Copy code #${idx + 1}`}
                               aria-label={`Copy code #${idx + 1}`}
-                              className="size-7 p-0 text-stone hover:text-forest dark:hover:text-emerald-400 shrink-0 ml-2"
+                              className="size-7 p-0 text-stone hover:text-(--lp-ink) dark:hover:text-emerald-400 shrink-0 ml-2"
                             >
                               {copiedSingleIndex === idx ? (
-                                <Check className="size-3.5 text-forest dark:text-emerald-400" />
+                                <Check className="size-3.5 text-(--lp-ink) dark:text-emerald-400" />
                               ) : (
                                 <Copy className="size-3.5" />
                               )}
@@ -1012,11 +1013,11 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
 
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-stone dark:text-muted-foreground">
                     <p className="flex items-center gap-1.5">
-                      <ShieldCheck className="size-3.5 text-forest shrink-0" />
+                      <ShieldCheck className="size-3.5 text-(--lp-ink) shrink-0" />
                       Each recovery code can only be used once. Store them safely offline or in your password manager.
                     </p>
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium self-start sm:self-auto">
-                      <Smartphone className="size-3 text-forest" />
+                      <Smartphone className="size-3 text-(--lp-ink)" />
                       Configured with: <strong className="text-charcoal dark:text-foreground">{activeProviderDisplay}</strong>
                     </span>
                   </div>
@@ -1028,7 +1029,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
           {/* Security Status Overview */}
           <Card className="p-6 bg-sand/30 dark:bg-muted/40 h-fit space-y-4">
             <div className="flex items-center gap-3">
-              <div className="size-10 rounded-xl bg-forest/10 flex items-center justify-center text-forest dark:text-emerald-400">
+              <div className="size-10 rounded-xl bg-(--lp-mint) flex items-center justify-center text-(--lp-ink) dark:text-emerald-400">
                 <ShieldCheck className="size-5" />
               </div>
               <div>
@@ -1053,7 +1054,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   className={cn(
                     "font-semibold",
                     profile.two_factor_enabled
-                      ? "text-forest dark:text-emerald-400"
+                      ? "text-(--lp-ink) dark:text-emerald-400"
                       : "text-amber-700 dark:text-amber-400",
                   )}
                 >
@@ -1105,7 +1106,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
           <Card className="overflow-hidden">
             {passkeys.length === 0 ? (
               <div className="p-8 text-center space-y-3">
-                <div className="size-12 rounded-full bg-forest/10 text-forest mx-auto flex items-center justify-center">
+                <div className="size-12 rounded-full bg-(--lp-mint) text-(--lp-ink) mx-auto flex items-center justify-center">
                   <Fingerprint className="size-6" />
                 </div>
                 <h3 className="font-heading text-base font-bold text-charcoal dark:text-foreground">
@@ -1134,7 +1135,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                     className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-sand/15 dark:hover:bg-muted/30 transition-colors"
                   >
                     <div className="flex items-center gap-4">
-                      <div className="size-10 rounded-xl bg-forest/10 text-forest dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <div className="size-10 rounded-xl bg-(--lp-mint) text-(--lp-ink) dark:text-emerald-400 flex items-center justify-center shrink-0">
                         <Fingerprint className="size-5" />
                       </div>
                       <div>
@@ -1291,7 +1292,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card className="p-5">
               <h3 className="font-heading text-sm font-bold text-charcoal dark:text-foreground mb-3 flex items-center gap-2">
-                <Shield className="size-4 text-forest" />
+                <Shield className="size-4 text-(--lp-ink)" />
                 Assigned Roles
               </h3>
 
@@ -1315,7 +1316,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
 
             <Card className="p-5">
               <h3 className="font-heading text-sm font-bold text-charcoal dark:text-foreground mb-3 flex items-center gap-2">
-                <Lock className="size-4 text-forest" />
+                <Lock className="size-4 text-(--lp-ink)" />
                 Active Scoping Boundary
               </h3>
 
@@ -1494,7 +1495,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
       <Dialog open={isTwoFactorSetupModalOpen} onOpenChange={setIsTwoFactorSetupModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogIcon className="bg-forest/10 text-forest dark:bg-emerald-950/40 dark:text-emerald-400">
+            <DialogIcon className="bg-(--lp-mint) text-(--lp-ink) dark:bg-emerald-950/40 dark:text-emerald-400">
               <Smartphone className="size-6" />
             </DialogIcon>
             <DialogTitle>Set Up Authenticator App</DialogTitle>
@@ -1530,7 +1531,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                 <div className="flex flex-col items-center justify-center p-3 bg-sand/30 dark:bg-muted/40 rounded-2xl border border-stone/15 dark:border-border">
                   {isSetupLoading ? (
                     <div className="size-36 bg-card dark:bg-card rounded-xl flex flex-col items-center justify-center border border-stone/20 gap-2">
-                      <RefreshCw className="size-6 text-forest animate-spin" />
+                      <RefreshCw className="size-6 text-(--lp-ink) animate-spin" />
                       <span className="text-[11px] text-stone dark:text-muted-foreground font-medium">Fetching QR from server...</span>
                     </div>
                   ) : totpSetupData?.svg ? (
@@ -1562,7 +1563,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                         variant="ghost"
                         size="xs"
                         onClick={handleCopySecret}
-                        className="h-auto p-0 font-semibold text-forest dark:text-emerald-400 hover:underline hover:bg-transparent"
+                        className="h-auto p-0 font-semibold text-(--lp-ink) dark:text-emerald-400 hover:underline hover:bg-transparent"
                       >
                         {copiedSecret ? <Check className="size-3" /> : <Copy className="size-3" />}
                         {copiedSecret ? "Copied" : "Copy key"}
@@ -1583,7 +1584,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                   Which authenticator app did you use?
                 </span>
                 <span className="text-[11px] text-stone dark:text-muted-foreground">
-                  Auto-detected: <strong className="text-forest dark:text-emerald-400">{inferDeviceAuthenticator()}</strong>
+                  Auto-detected: <strong className="text-(--lp-ink) dark:text-emerald-400">{inferDeviceAuthenticator()}</strong>
                 </span>
               </div>
               <div className={cn("grid gap-2", totpProvider === "Other" ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1")}>

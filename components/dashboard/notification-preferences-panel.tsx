@@ -94,7 +94,7 @@ export function NotificationPreferencesPanel({ push, rows, smsUsage, onSave }: N
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
       <div>
         <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal dark:text-foreground">
-          <Bell className="size-4 text-forest" />
+          <Bell className="size-4 text-(--lp-ink)" />
           <span>Notifications</span>
         </h2>
         <p className="mt-1 text-xs leading-relaxed text-stone dark:text-muted-foreground">
@@ -118,7 +118,7 @@ export function NotificationPreferencesPanel({ push, rows, smsUsage, onSave }: N
           <Card className="flex flex-col gap-2.5 border border-border p-4 ">
             <div className="flex items-center justify-between gap-3">
               <span className="flex items-center gap-2 text-sm font-semibold text-charcoal dark:text-foreground">
-                <MessageSquare className="size-4 text-forest" aria-hidden="true" />
+                <MessageSquare className="size-4 text-(--lp-ink)" aria-hidden="true" />
                 SMS this month
               </span>
               <span

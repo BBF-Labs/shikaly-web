@@ -1,5 +1,6 @@
 "use client";
 
+import { chipClass, TABLE_CLASS } from "./status-chip";
 import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
 import {
   Calendar,
@@ -227,10 +228,10 @@ export function StaffShiftsView({
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
           <div>
             <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-              <Users className="size-4 text-forest" />
+              <Users className="size-4 text-(--lp-ink)" />
               <span>Team members</span>
               {pendingInvitesCount > 0 && (
-                <span className="chip chip-warn text-[10px] font-bold">
+                <span className={chipClass("warn", "text-[10px]")}>
                   {pendingInvitesCount} pending
                 </span>
               )}
@@ -252,7 +253,7 @@ export function StaffShiftsView({
 
           <div className="overflow-hidden rounded-[1.75rem] border border-charcoal/10 bg-card shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
             <div className="overflow-x-auto">
-              <table className="tbl w-full text-left text-sm">
+              <table className={cn(TABLE_CLASS, "w-full text-left text-sm")}>
                 <thead>
                   <tr>
                     <th className="px-5 py-4">Name</th>
@@ -351,7 +352,7 @@ export function StaffShiftsView({
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
               <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-                <Calendar className="size-4 text-forest" />
+                <Calendar className="size-4 text-(--lp-ink)" />
                 <span>Weekly rotation</span>
               </h2>
               <p className="mt-1 text-xs text-charcoal-muted leading-relaxed">
@@ -404,7 +405,7 @@ export function StaffShiftsView({
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
               <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-                <Clock className="size-4 text-forest" />
+                <Clock className="size-4 text-(--lp-ink)" />
                 <span>Shifts to review</span>
               </h2>
               <p className="mt-1 text-xs text-charcoal-muted leading-relaxed">
@@ -626,7 +627,7 @@ export function StaffShiftsView({
           <div className="w-full max-w-sm rounded-[1.75rem] border border-border bg-card p-6 shadow-2xl dark:bg-card dark:shadow-[0_24px_64px_rgba(0,0,0,0.6)]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="flex size-9 items-center justify-center rounded-xl bg-forest/10 text-forest border border-forest/20">
+                <div className="flex size-9 items-center justify-center rounded-xl bg-(--lp-mint) text-(--lp-ink) border border-(--lp-ink)">
                   <KeyRound className="size-4" />
                 </div>
                 <div>

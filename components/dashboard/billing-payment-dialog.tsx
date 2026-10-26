@@ -398,7 +398,7 @@ export function BillingPaymentDialog({
   } else if (state.phase === "paid") {
     title = "Payment received";
     description = `Invoice ${state.invoice.number} is paid.`;
-    icon = <Check className="text-forest" aria-hidden="true" />;
+    icon = <Check className="text-(--lp-ink)" aria-hidden="true" />;
     body = (
       <div className={cn("rounded-[12px] border border-border bg-card p-4 dark:bg-card")}>
         <p className="text-sm font-bold text-charcoal dark:text-foreground">

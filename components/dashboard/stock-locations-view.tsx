@@ -181,7 +181,7 @@ export function StockLocationsView({
         sortable: true,
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest dark:bg-mint/10 dark:text-mint">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-(--lp-mint) text-(--lp-ink)">
               <Building2 className="size-4" aria-hidden="true" />
             </div>
             <div>

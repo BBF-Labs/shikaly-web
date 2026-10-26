@@ -1,5 +1,8 @@
 "use client";
 
+import { KpiCard } from "@/components/ui/kpi-card";
+import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
+import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/dashboard/page-header";
 import {
   AlertCircle,
@@ -289,78 +292,24 @@ export function ApprovalsView({
         }
       />
 
-      {/* 2. Top Metric Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {/* Card 1: Pending Approvals */}
-        <Card variant="interactive" className="p-5 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-stone dark:text-muted-foreground">
-                Pending Inbox
-              </span>
-              <div className="flex items-center gap-1.5 rounded-full bg-amber/15 px-2.5 py-1 text-xs font-extrabold text-amber">
-                <Clock className="size-3.5" aria-hidden="true" />
-                <span>Awaiting Sign-off</span>
-              </div>
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-                {pendingRequests.length}
-              </span>
-              <span className="text-xs text-stone dark:text-muted-foreground">Action items</span>
-            </div>
-          </div>
-        </Card>
-
-        {/* Card 2: Active Threshold Policies */}
-        <Card variant="interactive" className="p-5 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-stone dark:text-muted-foreground">
-                Enforced Policies
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-forest/10 px-2 py-0.5 text-xs font-bold text-forest dark:bg-mint/10 dark:text-mint">
-                <Sliders className="size-3" aria-hidden="true" />
-                <span>Configured</span>
-              </span>
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-                {enabledPoliciesCount} / {policies.length || 6}
-              </span>
-              <span className="text-xs text-stone dark:text-muted-foreground">Active rules</span>
-            </div>
-          </div>
-        </Card>
-
-        {/* Card 3: Segregation Invariant */}
-        <Card variant="interactive" className="p-5 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-stone dark:text-muted-foreground">
-                Duty Segregation
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-forest/10 px-2 py-0.5 text-xs font-bold text-forest dark:bg-mint/10 dark:text-mint">
-                <ShieldCheck className="size-3" aria-hidden="true" />
-                <span>Strict Rule</span>
-              </span>
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="font-display text-2xl font-black tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-                Two-Person
-              </span>
-            </div>
-          </div>
-        </Card>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <KpiCard tone="ember" title="Pending inbox" value={pendingRequests.length} subtext="Awaiting sign-off" />
+        <KpiCard
+          tone="green"
+          title="Enforced policies"
+          value={`${enabledPoliciesCount} / ${policies.length || 6}`}
+          subtext="Active rules"
+        />
+        <KpiCard tone="mint" title="Duty segregation" value="Two-person" subtext="Strict rule" />
       </div>
 
       {/* 3. Segmented Navigation Tabs */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
-        <div className="seg">
+        <div className={TAB_STRIP}>
           <button
             type="button"
             onClick={() => setActiveTab("pending")}
-            className={activeTab === "pending" ? "on" : ""}
+            className={cn(TAB_BUTTON, activeTab === "pending" ? TAB_ON : TAB_OFF)}
           >
             <Clock className="inline-block size-3.5 mr-1.5" aria-hidden="true" />
             <span>Pending Approvals ({pendingRequests.length})</span>
@@ -368,7 +317,7 @@ export function ApprovalsView({
           <button
             type="button"
             onClick={() => setActiveTab("history")}
-            className={activeTab === "history" ? "on" : ""}
+            className={cn(TAB_BUTTON, activeTab === "history" ? TAB_ON : TAB_OFF)}
           >
             <CheckSquare className="inline-block size-3.5 mr-1.5" aria-hidden="true" />
             <span>Decision Audit History ({historyRequests.length})</span>
@@ -376,7 +325,7 @@ export function ApprovalsView({
           <button
             type="button"
             onClick={() => setActiveTab("policies")}
-            className={activeTab === "policies" ? "on" : ""}
+            className={cn(TAB_BUTTON, activeTab === "policies" ? TAB_ON : TAB_OFF)}
           >
             <Settings2 className="inline-block size-3.5 mr-1.5" aria-hidden="true" />
             <span>Threshold Policies ({policies.length})</span>
@@ -421,7 +370,7 @@ export function ApprovalsView({
           {/* Requests Content */}
           {isLoading ? (
             <div className="rounded-[12px] border border-border bg-card p-12 text-center text-stone dark:bg-card dark:text-muted-foreground shadow-xs">
-              <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-forest" />
+              <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-(--lp-ink)" />
               <span>Loading approval requests...</span>
             </div>
           ) : displayedRequests.length === 0 ? (

@@ -531,7 +531,7 @@ export function LedgerView({
             <div
               className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold ${
                 isTrialBalanced
-                  ? "bg-forest/15 text-forest dark:bg-mint/15 dark:text-mint"
+                  ? "bg-(--lp-mint) text-(--lp-ink)"
                   : "bg-destructive/15 text-destructive"
               }`}
             >
@@ -583,7 +583,7 @@ export function LedgerView({
             <span className="text-xs text-stone dark:text-muted-foreground">Active Accounts</span>
           </div>
           <div className="mt-2 flex flex-wrap gap-1 border-t border-border/60 pt-2 text-[11px] font-semibold text-stone dark:text-muted-foreground">
-            <span className="rounded bg-forest/10 px-1.5 py-0.5 text-forest dark:bg-mint/10 dark:text-mint">
+            <span className="rounded bg-(--lp-mint) px-1.5 py-0.5 text-(--lp-ink)">
               {accountsByType.asset} Assets
             </span>
             <span className="rounded bg-amber/10 px-1.5 py-0.5 text-amber dark:bg-amber/20">
@@ -612,7 +612,7 @@ export function LedgerView({
             <span className="text-xs font-bold text-stone dark:text-muted-foreground">
               Journal Postings
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-forest/10 px-2 py-0.5 text-xs font-bold text-forest dark:bg-mint/10 dark:text-mint">
+            <span className="inline-flex items-center gap-1 rounded-full bg-(--lp-mint) px-2 py-0.5 text-xs font-bold text-(--lp-ink)">
               <Receipt className="size-3" aria-hidden="true" />
               <span>Double-Entry</span>
             </span>
@@ -746,7 +746,7 @@ export function LedgerView({
                 {isLoading ? (
                   <TableRow>
                     <TableCell colSpan={7} className="py-12 text-center text-stone dark:text-muted-foreground">
-                      <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-forest" />
+                      <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-(--lp-ink)" />
                       <span>Loading chart of accounts...</span>
                     </TableCell>
                   </TableRow>
@@ -794,7 +794,7 @@ export function LedgerView({
                               variant="ghost"
                               size="xs"
                               onClick={() => handleOpenPostJournal(account.code)}
-                              className="hover:text-forest"
+                              className="hover:text-(--lp-ink)"
                             >
                               <span>Post Entry</span>
                             </Button>
@@ -817,7 +817,7 @@ export function LedgerView({
           <div
             className={`flex items-center gap-3 rounded-[12px] border p-4 shadow-xs ${
               isTrialBalanced
-                ? "border-forest/40 bg-forest/5 text-forest dark:border-mint/40 dark:bg-mint/5 dark:text-mint"
+                ? "border-(--lp-ink) bg-(--lp-mint) text-(--lp-ink)"
                 : "border-destructive/40 bg-destructive/5 text-destructive"
             }`}
           >
@@ -865,7 +865,7 @@ export function LedgerView({
                 {isLoading ? (
                   <TableRow>
                     <TableCell colSpan={5} className="py-12 text-center text-stone dark:text-muted-foreground">
-                      <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-forest" />
+                      <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-(--lp-ink)" />
                       <span>Computing trial balance...</span>
                     </TableCell>
                   </TableRow>
@@ -906,10 +906,10 @@ export function LedgerView({
                     <TableCell colSpan={3} className="py-3.5 px-4 text-base font-display">
                       Total General Ledger Balance
                     </TableCell>
-                    <TableCell className="py-3.5 px-4 text-right font-mono text-base text-forest dark:text-mint">
+                    <TableCell className="py-3.5 px-4 text-right font-mono text-base text-(--lp-ink)">
                       {formatMoney(trialBalance.total_debits_minor, currency)}
                     </TableCell>
-                    <TableCell className="py-3.5 px-4 text-right font-mono text-base text-forest dark:text-mint">
+                    <TableCell className="py-3.5 px-4 text-right font-mono text-base text-(--lp-ink)">
                       {formatMoney(trialBalance.total_credits_minor, currency)}
                     </TableCell>
                   </TableRow>
@@ -961,7 +961,7 @@ export function LedgerView({
           {/* Journal Entries List */}
           {isLoading ? (
             <Card className="p-12 text-center text-stone dark:text-muted-foreground">
-              <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-forest" />
+              <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-(--lp-ink)" />
               <span>Loading journal entries audit trail...</span>
             </Card>
           ) : filteredEntries.length === 0 ? (
@@ -995,7 +995,7 @@ export function LedgerView({
                           {formatSourceType(journal.source_type)}
                         </Badge>
                         {isBalanced && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-forest dark:text-mint">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-(--lp-ink)">
                             <CheckCircle2 className="size-3.5" aria-hidden="true" />
                             <span>Balanced Dr/Cr</span>
                           </span>
@@ -1207,7 +1207,7 @@ export function LedgerView({
             <div
               className={`rounded-xl border p-3 ${
                 calculatedJournalTotals.isBalanced
-                  ? "border-forest/40 bg-forest/5 text-forest dark:border-mint/40 dark:bg-mint/5 dark:text-mint"
+                  ? "border-(--lp-ink) bg-(--lp-mint) text-(--lp-ink)"
                   : "border-destructive/40 bg-destructive/5 text-destructive"
               }`}
             >
@@ -1356,7 +1356,7 @@ export function LedgerView({
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="font-display text-xl font-bold flex items-center gap-2">
-              <Lock className="size-5 text-forest" />
+              <Lock className="size-5 text-(--lp-ink)" />
               <span>Close Accounting Period</span>
             </DialogTitle>
             <DialogDescription>

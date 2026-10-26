@@ -432,7 +432,7 @@ export function StockTransfersView({
         sortable: true,
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest dark:bg-mint/10 dark:text-mint">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-(--lp-mint) text-(--lp-ink)">
               <Truck className="size-4" aria-hidden="true" />
             </div>
             <div>
@@ -460,7 +460,7 @@ export function StockTransfersView({
               className="size-3.5 text-stone dark:text-muted-foreground"
               aria-hidden="true"
             />
-            <span className="font-medium text-forest dark:text-mint">
+            <span className="font-medium text-(--lp-ink)">
               {locationMap.get(row.destination_location_id) || "Destination"}
             </span>
           </div>
@@ -899,7 +899,7 @@ export function StockTransfersView({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Boxes
-                    className="size-4 text-forest dark:text-mint"
+                    className="size-4 text-(--lp-ink)"
                     aria-hidden="true"
                   />
                   <span className="text-sm font-bold text-charcoal dark:text-foreground">
@@ -988,7 +988,7 @@ export function StockTransfersView({
                                         <span className="font-medium truncate">
                                           {item.name}
                                         </span>
-                                        <span className="font-mono text-xs text-forest dark:text-mint shrink-0 font-bold">
+                                        <span className="font-mono text-xs text-(--lp-ink) shrink-0 font-bold">
                                           {item.onHand ?? 0} in stock
                                         </span>
                                       </div>

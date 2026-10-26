@@ -1,5 +1,7 @@
 "use client";
 
+import { KpiCard } from "@/components/ui/kpi-card";
+import { chipClass } from "./status-chip";
 import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
 import {
   Check,
@@ -284,80 +286,11 @@ export function RolesPermissionsView({
         </p>
       </div>
 
-      {/* KPI Cards: Matching reports / kpi-cards design */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* 1. Total Roles (Dark hero card with accent ring) */}
-        <div className="relative isolate overflow-hidden rounded-[1.25rem] bg-forest p-5 text-white ">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
-          />
-          <div className="text-xs font-semibold text-forest-muted ">
-            Store Roles
-          </div>
-          <div className="mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
-            {roles.length} roles defined
-          </div>
-          <div className="mt-3 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold bg-mint text-mint-ink">
-              <ShieldCheck className="size-3" aria-hidden="true" />
-              Role-based access control
-            </span>
-          </div>
-        </div>
-
-        {/* 2. Staff Coverage */}
-        <div className="flex flex-col justify-between rounded-[1.25rem] border border-stone/20 bg-card p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] dark:bg-card dark:border-border">
-          <div>
-            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
-              Staff Allocated
-            </div>
-            <div className="mt-2 font-display text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-              {totalAssignedStaff} members
-            </div>
-          </div>
-          <div className="mt-3 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold bg-mint text-mint-ink">
-              <UserCheck className="size-3" aria-hidden="true" />
-              100% staff coverage
-            </span>
-          </div>
-        </div>
-
-        {/* 3. Custom Roles */}
-        <div className="flex flex-col justify-between rounded-[1.25rem] border border-stone/20 bg-card p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] dark:bg-card dark:border-border">
-          <div>
-            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
-              Custom Positions
-            </div>
-            <div className="mt-2 font-display text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-              {customRoleCount} custom
-            </div>
-          </div>
-          <div className="mt-3 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold bg-warn/15 text-warn">
-              <Sliders className="size-3" aria-hidden="true" />
-              Tailored scopes
-            </span>
-          </div>
-        </div>
-
-        {/* 4. Permissions Catalogue */}
-        <div className="flex flex-col justify-between rounded-[1.25rem] border border-stone/20 bg-card p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] dark:bg-card dark:border-border">
-          <div>
-            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
-              Permissions Catalogue
-            </div>
-            <div className="mt-2 font-display text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-              16 permissions
-            </div>
-          </div>
-          <div className="mt-3 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold bg-stone/10 text-stone dark:bg-muted dark:text-muted-foreground">
-              4 core modules
-            </span>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard tone="ember" title="Store roles" value={`${roles.length} roles`} subtext="Role-based access control" />
+        <KpiCard tone="green" title="Staff allocated" value={`${totalAssignedStaff} members`} subtext="100% staff coverage" />
+        <KpiCard tone="mint" title="Custom positions" value={`${customRoleCount} custom`} subtext="Tailored scopes" />
+        <KpiCard tone="sand" title="Permissions" value="16 capabilities" subtext="4 core modules" />
       </div>
 
       {/* Toolbar: Search, Filter & Buttons beside search (inventory pattern) */}
@@ -444,7 +377,7 @@ export function RolesPermissionsView({
                   className={cn(
                     "text-left p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden",
                     active
-                      ? "bg-forest text-white border-charcoal "
+                      ? "bg-(--lp-ink) text-(--lp-bg) border-charcoal "
                       : "bg-card text-charcoal border-stone/15 hover:border-charcoal/30 shadow-xs dark:bg-card dark:text-foreground dark:border-border",
                   )}
                 >
@@ -508,11 +441,11 @@ export function RolesPermissionsView({
                   {selectedRole.name}
                 </h2>
                 {selectedRole.isSystem ? (
-                  <span className="chip chip-neutral">
+                  <span className={chipClass("neutral")}>
                     System Protected
                   </span>
                 ) : (
-                  <span className="chip chip-ok">
+                  <span className={chipClass("ok")}>
                     Custom Configurable
                   </span>
                 )}

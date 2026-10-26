@@ -116,7 +116,7 @@ export function AuditLogPanel({
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_1fr]">
       <div>
         <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-          <FileCheck2 className="size-4 text-forest" />
+          <FileCheck2 className="size-4 text-(--lp-ink)" />
           <span>Activity log</span>
         </h2>
         <p className="mt-1 text-xs leading-relaxed text-charcoal-muted">

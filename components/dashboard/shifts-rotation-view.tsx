@@ -1,5 +1,7 @@
 "use client";
 
+import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
+import { chipClass, TABLE_CLASS, ICON_TILE } from "./status-chip";
 import {
   AlertCircle,
   Calendar,
@@ -122,13 +124,13 @@ export function ShiftsRotationView({
       {/* KPI Cards: Following barcode & label / reports page card design */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* 1. Active Shifts (Dark hero card with accent ring) */}
-        <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-forest p-5 text-white  sm:p-6 flex flex-col justify-between">
+        <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-(--lp-ember) p-5 text-(--lp-ember-ink)  sm:p-6 flex flex-col justify-between">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
           />
           <div>
-            <div className="text-xs font-semibold text-forest-muted ">
+            <div className="text-xs font-semibold text-(--lp-ink)-muted ">
               Active Shifts
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight">
@@ -226,32 +228,32 @@ export function ShiftsRotationView({
 
         {/* Filters and Buttons beside Search */}
         <div className="flex flex-wrap items-center gap-2 sm:ml-auto shrink-0 justify-end">
-          <div className="seg">
+          <div className={TAB_STRIP}>
             <button
               type="button"
               onClick={() => setStatusFilter("all")}
-              className={cn(statusFilter === "all" && "on")}
+              className={cn(TAB_BUTTON, statusFilter === "all" ? TAB_ON : TAB_OFF)}
             >
               All shifts
             </button>
             <button
               type="button"
               onClick={() => setStatusFilter("open")}
-              className={cn(statusFilter === "open" && "on")}
+              className={cn(TAB_BUTTON, statusFilter === "open" ? TAB_ON : TAB_OFF)}
             >
               Open
             </button>
             <button
               type="button"
               onClick={() => setStatusFilter("pending_review")}
-              className={cn(statusFilter === "pending_review" && "on")}
+              className={cn(TAB_BUTTON, statusFilter === "pending_review" ? TAB_ON : TAB_OFF)}
             >
               Audit needed
             </button>
             <button
               type="button"
               onClick={() => setStatusFilter("reviewed")}
-              className={cn(statusFilter === "reviewed" && "on")}
+              className={cn(TAB_BUTTON, statusFilter === "reviewed" ? TAB_ON : TAB_OFF)}
             >
               Reconciled
             </button>
@@ -277,7 +279,7 @@ export function ShiftsRotationView({
 
       {/* The only thing in a card is the table */}
       <section className="card overflow-x-auto" id="shifts-table">
-        <table className="tbl">
+        <table className={TABLE_CLASS}>
           <thead>
             <tr>
               <th scope="col">Cashier &amp; Branch</th>
@@ -295,8 +297,8 @@ export function ShiftsRotationView({
               {filteredShifts.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="py-10 text-center">
-                    <div className="empty border-0 p-0">
-                      <div className="tile-dark mb-3">
+                    <div className="flex flex-col items-center text-center">
+                      <div className={ICON_TILE}>
                         <Clock className="size-7" />
                       </div>
                       <h3 className="font-heading text-xl font-bold text-ink">No shift records found</h3>
@@ -351,13 +353,13 @@ export function ShiftsRotationView({
                     </td>
                     <td>
                       {shift.status === "open" && (
-                        <span className="chip chip-ok">Live shift</span>
+                        <span className={chipClass("ok")}>Live shift</span>
                       )}
                       {shift.status === "pending_review" && (
-                        <span className="chip chip-warn">Audit needed</span>
+                        <span className={chipClass("warn")}>Audit needed</span>
                       )}
                       {shift.status === "reviewed" && (
-                        <span className="chip chip-neutral">Reconciled</span>
+                        <span className={chipClass("neutral")}>Reconciled</span>
                       )}
                     </td>
                     <td className="text-right">
@@ -453,7 +455,7 @@ export function ShiftsRotationView({
                             "font-mono font-black text-sm",
                             isNegative
                               ? "text-destructive"
-                              : "text-forest dark:text-mint",
+                              : "text-(--lp-ink)",
                           )}
                         >
                           {parsed ? formatSigned(parsed.minor) : "Pending close"}

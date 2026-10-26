@@ -90,10 +90,10 @@ function UsageGauge({
     <div className="rounded-xl border border-border bg-sand/30 p-4 dark:bg-muted/30">
       <div className="mb-2 flex items-center justify-between text-xs">
         <span className="flex items-center gap-1.5 font-semibold text-charcoal dark:text-foreground">
-          <Icon className="size-3.5 text-forest dark:text-mint" />
+          <Icon className="size-3.5 text-(--lp-ink)" />
           {label}
         </span>
-        <span className="font-mono font-bold text-forest dark:text-mint">
+        <span className="font-mono font-bold text-(--lp-ink)">
           {current} / {unlimited ? "Unlimited" : max}
         </span>
       </div>
@@ -183,7 +183,7 @@ function InvoiceDetailDialog({
           <>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <Receipt className="size-5 text-forest" aria-hidden="true" />
+                <Receipt className="size-5 text-(--lp-ink)" aria-hidden="true" />
                 Invoice {invoice.number}
               </DialogTitle>
               <DialogDescription>
@@ -415,7 +415,7 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
       <section>
         <div className="mb-6">
           <h3 className="flex items-center gap-2 font-heading text-xl font-extrabold text-charcoal dark:text-foreground">
-            <Crown className="size-5 text-forest" aria-hidden="true" />
+            <Crown className="size-5 text-(--lp-ink)" aria-hidden="true" />
             Change plan
           </h3>
           <p className="mt-0.5 text-xs text-stone dark:text-muted-foreground">
@@ -463,7 +463,7 @@ export function BillingPanel({ billing, usage }: BillingPanelProps) {
         <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
             <h3 className="flex items-center gap-2 font-heading text-xl font-extrabold text-charcoal dark:text-foreground">
-              <Receipt className="size-5 text-forest" aria-hidden="true" />
+              <Receipt className="size-5 text-(--lp-ink)" aria-hidden="true" />
               Invoices
             </h3>
             <p className="mt-0.5 text-xs text-stone dark:text-muted-foreground">

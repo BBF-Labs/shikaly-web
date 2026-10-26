@@ -1,5 +1,6 @@
 "use client";
 
+import { chipClass } from "./status-chip";
 import { useMemo, useState } from "react";
 import { Search, Store } from "lucide-react";
 import Link from "next/link";
@@ -231,7 +232,7 @@ export function BranchBusinessSwitcher({
                     />
                     <span className="truncate flex-1">{branch.name}</span>
                     {branch.is_main && (
-                      <span className="chip chip-neutral ml-auto rounded-full bg-bg-2 px-2 py-0.5 text-[0.68rem] font-bold text-ink-2">
+                      <span className={chipClass("neutral", "ml-auto rounded-full bg-bg-2 px-2 py-0.5 text-[0.68rem] text-ink-2")}>
                         Main
                       </span>
                     )}

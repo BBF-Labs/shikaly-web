@@ -115,7 +115,7 @@ function BranchOption({
         {detail && <span className="truncate text-xs text-stone">{detail}</span>}
       </span>
       <Check
-        className={cn("size-4 shrink-0 text-forest", selected ? "opacity-100" : "opacity-0")}
+        className={cn("size-4 shrink-0 text-(--lp-ink)", selected ? "opacity-100" : "opacity-0")}
         aria-hidden="true"
       />
     </DropdownMenuItem>

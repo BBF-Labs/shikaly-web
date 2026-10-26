@@ -254,7 +254,7 @@ export function SettingsView({
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
               <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-                <Building2 className="size-4 text-forest" />
+                <Building2 className="size-4 text-(--lp-ink)" />
                 <span>Business</span>
               </h2>
               <p className="mt-1 text-xs text-charcoal-muted">
@@ -324,7 +324,7 @@ export function SettingsView({
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
               <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-                <Receipt className="size-4 text-forest" />
+                <Receipt className="size-4 text-(--lp-ink)" />
                 <span>Tax &amp; receipts</span>
               </h2>
               <p className="mt-1 text-xs text-charcoal-muted">
@@ -408,7 +408,7 @@ export function SettingsView({
             <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
               <div>
                 <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-                  <CreditCard className="size-4 text-forest" />
+                  <CreditCard className="size-4 text-(--lp-ink)" />
                   <span>Payments</span>
                 </h2>
                 <p className="mt-1 text-xs text-charcoal-muted">
@@ -423,7 +423,7 @@ export function SettingsView({
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
               <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-                <Shield className="size-4 text-forest" />
+                <Shield className="size-4 text-(--lp-ink)" />
                 <span>Controls</span>
               </h2>
               <p className="mt-1 text-xs text-charcoal-muted">What actions require a manager PIN at the till.</p>
@@ -491,7 +491,7 @@ export function SettingsView({
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
               <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-                <Laptop className="size-4 text-forest" />
+                <Laptop className="size-4 text-(--lp-ink)" />
                 <span>Tills &amp; devices</span>
               </h2>
               <p className="mt-1 text-xs text-charcoal-muted">
@@ -552,7 +552,7 @@ export function SettingsView({
                                   device.online
                                     ? device.pending_conflicts_count > 0
                                       ? "bg-amber-100 text-amber-700"
-                                      : "bg-mint/15 text-forest"
+                                      : "bg-mint/15 text-(--lp-ink)"
                                     : "bg-ember/15 text-ember",
                                 )}
                               >
@@ -591,7 +591,7 @@ export function SettingsView({
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
             <div>
               <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-                <Printer className="size-4 text-forest" />
+                <Printer className="size-4 text-(--lp-ink)" />
                 <span>Printers</span>
               </h2>
               <p className="mt-1 text-xs text-charcoal-muted">
@@ -611,7 +611,7 @@ export function SettingsView({
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between pb-3 border-b border-charcoal/10">
                   <div className="flex items-center gap-3">
-                    <span className="flex size-9 items-center justify-center rounded-xl bg-mint/20 text-forest">
+                    <span className="flex size-9 items-center justify-center rounded-xl bg-mint/20 text-(--lp-ink)">
                       <Printer className="size-4" aria-hidden="true" />
                     </span>
                     <div>
@@ -654,7 +654,7 @@ export function SettingsView({
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_1fr]">
             <div>
               <h2 className="flex items-center gap-2 font-display text-base font-bold text-charcoal">
-                <ShieldCheck className="size-4 text-forest" />
+                <ShieldCheck className="size-4 text-(--lp-ink)" />
                 <span>Cryptographic Chain</span>
               </h2>
               <p className="mt-1 text-xs text-charcoal-muted leading-relaxed">
@@ -668,7 +668,7 @@ export function SettingsView({
                   <div
                     className={cn(
                       "flex size-10 shrink-0 items-center justify-center rounded-xl",
-                      auditVerification?.valid !== false ? "bg-mint/20 text-forest" : "bg-ember/20 text-ember",
+                      auditVerification?.valid !== false ? "bg-mint/20 text-(--lp-ink)" : "bg-ember/20 text-ember",
                     )}
                   >
                     <Lock className="size-5" aria-hidden="true" />
@@ -679,7 +679,7 @@ export function SettingsView({
                       <span
                         className={cn(
                           "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold",
-                          auditVerification?.valid !== false ? "bg-mint/20 text-forest" : "bg-ember/20 text-ember",
+                          auditVerification?.valid !== false ? "bg-mint/20 text-(--lp-ink)" : "bg-ember/20 text-ember",
                         )}
                       >
                         {auditVerification?.valid !== false ? "Verified & Sealed" : "Tamper Detected"}
@@ -700,7 +700,7 @@ export function SettingsView({
                       onClick={onVerifyAudit}
                       disabled={isVerifyingAudit}
                     >
-                      <RefreshCw className={cn("size-3.5", isVerifyingAudit && "animate-spin text-forest")} />
+                      <RefreshCw className={cn("size-3.5", isVerifyingAudit && "animate-spin text-(--lp-ink)")} />
                       <span>{isVerifyingAudit ? "Verifying..." : "Verify Chain"}</span>
                     </Button>
                   )}
@@ -735,7 +735,7 @@ export function SettingsView({
                     <span>Integrity Engine</span>
                   </div>
                   <div className="mt-1 text-xs text-charcoal font-medium">
-                    The database trigger <code className="font-mono text-forest font-bold">trg_aud_entries_append_only</code> blocks any edit or deletion of past entries.
+                    The database trigger <code className="font-mono text-(--lp-ink) font-bold">trg_aud_entries_append_only</code> blocks any edit or deletion of past entries.
                   </div>
                 </div>
               </div>

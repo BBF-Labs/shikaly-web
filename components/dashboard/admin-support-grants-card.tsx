@@ -102,7 +102,7 @@ export function AdminSupportGrantsCard({
         {/* Section Header on top */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest dark:bg-mint/10 dark:text-mint">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--lp-mint) text-(--lp-ink)">
               <LifeBuoy className="size-5" aria-hidden="true" />
             </div>
             <div>

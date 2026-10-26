@@ -23,11 +23,11 @@ export function ShopReadyCard({ businessName, onStartSelling, onAddProduct, clas
     <section
       aria-labelledby="shop-ready-title"
       className={cn(
-        "relative isolate overflow-hidden rounded-[1.75rem] bg-forest p-6 text-white sm:p-8 lg:rounded-[2rem]",
+        "relative isolate overflow-hidden rounded-[1.75rem] bg-(--lp-ember) p-6 text-(--lp-ember-ink) sm:p-8 lg:rounded-[2rem]",
         className,
       )}
     >
-      <Store aria-hidden="true" strokeWidth={1.25} className="pointer-events-none absolute -top-6 -right-6 -z-10 size-40 text-forest-raised sm:size-52" />
+      <Store aria-hidden="true" strokeWidth={1.25} className="pointer-events-none absolute -top-6 -right-6 -z-10 size-40 text-(--lp-ink)-raised sm:size-52" />
 
       <h2
         id="shop-ready-title"
@@ -35,7 +35,7 @@ export function ShopReadyCard({ businessName, onStartSelling, onAddProduct, clas
       >
         Your shop is ready
       </h2>
-      <p className="mt-2 max-w-xl text-sm leading-relaxed text-forest-muted sm:text-base">
+      <p className="mt-2 max-w-xl text-sm leading-relaxed text-(--lp-ink)-muted sm:text-base">
         {businessName} can sell from right now. No paperwork, no waiting for approval: take cash and
         MoMo, build your catalogue and keep count of your stock.
       </p>
@@ -48,7 +48,7 @@ export function ShopReadyCard({ businessName, onStartSelling, onAddProduct, clas
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="text-sm font-semibold">{label}</span>
-              <span className="truncate text-xs text-forest-muted">{detail}</span>
+              <span className="truncate text-xs text-(--lp-ink)-muted">{detail}</span>
             </span>
             <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-mint text-mint-ink">
               <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />

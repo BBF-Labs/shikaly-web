@@ -1,5 +1,7 @@
 "use client";
 
+import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "@/components/dashboard/pill-tabs";
+import { chipClass, ICON_TILE } from "@/components/dashboard/status-chip";
 import {
   AlertTriangle,
   Check,
@@ -517,7 +519,7 @@ function PermissionsContent() {
             className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
           />
           <div>
-            <div className="text-xs font-semibold text-forest-muted ">
+            <div className="text-xs font-semibold text-(--lp-ink)-muted ">
               Total Capabilities
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight">
@@ -610,39 +612,39 @@ function PermissionsContent() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="seg max-w-full overflow-x-auto no-scrollbar">
+          <div className={cn(TAB_STRIP, "max-w-full overflow-x-auto no-scrollbar")}>
             <button
               type="button"
               onClick={() => setSelectedModule("all")}
-              className={cn(selectedModule === "all" && "on")}
+              className={cn(TAB_BUTTON, selectedModule === "all" ? TAB_ON : TAB_OFF)}
             >
               All modules
             </button>
             <button
               type="button"
               onClick={() => setSelectedModule("pos")}
-              className={cn(selectedModule === "pos" && "on")}
+              className={cn(TAB_BUTTON, selectedModule === "pos" ? TAB_ON : TAB_OFF)}
             >
               POS
             </button>
             <button
               type="button"
               onClick={() => setSelectedModule("inventory")}
-              className={cn(selectedModule === "inventory" && "on")}
+              className={cn(TAB_BUTTON, selectedModule === "inventory" ? TAB_ON : TAB_OFF)}
             >
               Inventory
             </button>
             <button
               type="button"
               onClick={() => setSelectedModule("staff")}
-              className={cn(selectedModule === "staff" && "on")}
+              className={cn(TAB_BUTTON, selectedModule === "staff" ? TAB_ON : TAB_OFF)}
             >
               Staff
             </button>
             <button
               type="button"
               onClick={() => setSelectedModule("financials")}
-              className={cn(selectedModule === "financials" && "on")}
+              className={cn(TAB_BUTTON, selectedModule === "financials" ? TAB_ON : TAB_OFF)}
             >
               Financials
             </button>
@@ -700,7 +702,7 @@ function PermissionsContent() {
       {selectedRole !== "all" && (
         <Card className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4">
           <div className="flex items-center gap-3">
-            <div className="flex size-9 items-center justify-center rounded-[12px] bg-forest/10 text-forest border border-forest/20 shrink-0">
+            <div className="flex size-9 items-center justify-center rounded-[12px] bg-(--lp-mint) text-(--lp-ink) border border-forest/20 shrink-0">
               <Shield className="size-4" />
             </div>
             <div>
@@ -736,7 +738,7 @@ function PermissionsContent() {
                   scope="col"
                   className={cn(
                     "text-center min-w-17.5 px-3",
-                    selectedRole === "owner" && "bg-forest/10 font-bold"
+                    selectedRole === "owner" && "bg-(--lp-mint) font-bold"
                   )}
                 >
                   Owner
@@ -745,7 +747,7 @@ function PermissionsContent() {
                   scope="col"
                   className={cn(
                     "text-center min-w-17.5 px-3",
-                    selectedRole === "admin" && "bg-forest/10 font-bold"
+                    selectedRole === "admin" && "bg-(--lp-mint) font-bold"
                   )}
                 >
                   Admin
@@ -754,7 +756,7 @@ function PermissionsContent() {
                   scope="col"
                   className={cn(
                     "text-center min-w-17.5 px-3",
-                    selectedRole === "manager" && "bg-forest/10 font-bold"
+                    selectedRole === "manager" && "bg-(--lp-mint) font-bold"
                   )}
                 >
                   Manager
@@ -763,7 +765,7 @@ function PermissionsContent() {
                   scope="col"
                   className={cn(
                     "text-center min-w-17.5 px-3",
-                    selectedRole === "cashier" && "bg-forest/10 font-bold"
+                    selectedRole === "cashier" && "bg-(--lp-mint) font-bold"
                   )}
                 >
                   Cashier
@@ -772,7 +774,7 @@ function PermissionsContent() {
                   scope="col"
                   className={cn(
                     "text-center min-w-17.5 pl-3 pr-6",
-                    selectedRole === "stockClerk" && "bg-forest/10 font-bold"
+                    selectedRole === "stockClerk" && "bg-(--lp-mint) font-bold"
                   )}
                 >
                   Stock Clerk
@@ -783,8 +785,8 @@ function PermissionsContent() {
               {filteredPermissions.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={8} className="py-12 px-6 text-center">
-                    <div className="empty border-0 p-0">
-                      <div className="tile-dark mb-3">
+                    <div className="flex flex-col items-center text-center">
+                      <div className={ICON_TILE}>
                         <ShieldAlert className="size-7" />
                       </div>
                       <h3 className="font-heading text-xl font-bold text-ink">No capabilities found</h3>
@@ -807,20 +809,20 @@ function PermissionsContent() {
                     </TableCell>
 
                     <TableCell className="text-center px-3 py-3.5">
-                      <span className="chip chip-neutral text-[11px] font-semibold ">
+                      <span className={chipClass("neutral", "text-[11px]")}>
                         {perm.module}
                       </span>
                     </TableCell>
 
                     <TableCell className="text-center px-3 py-3.5">
                       {perm.riskLevel === "critical" ? (
-                        <span className="chip chip-warn text-[11px] font-bold">Critical</span>
+                        <span className={chipClass("warn", "text-[11px]")}>Critical</span>
                       ) : perm.riskLevel === "sensitive" ? (
-                        <span className="chip chip-warn text-[11px] font-semibold text-amber-700 bg-amber-50 dark:bg-amber-950/40 dark:text-amber-300">
+                        <span className={chipClass("warn", "text-[11px]  text-amber-700 bg-amber-50 dark:bg-amber-950/40 dark:text-amber-300")}>
                           Sensitive
                         </span>
                       ) : (
-                        <span className="chip chip-ok text-[11px] font-medium">Standard</span>
+                        <span className={chipClass("ok", "text-[11px] font-medium")}>Standard</span>
                       )}
                     </TableCell>
 
@@ -828,7 +830,7 @@ function PermissionsContent() {
                     <TableCell
                       className={cn(
                         "text-center px-3 py-3.5 cursor-not-allowed opacity-90",
-                        selectedRole === "owner" && "bg-forest/5"
+                        selectedRole === "owner" && "bg-(--lp-mint)"
                       )}
                       onClick={() => handleToggleRolePermission("owner", perm.key)}
                       title="Owner holds non-restrictable wildcard capabilities (*)"
@@ -842,7 +844,7 @@ function PermissionsContent() {
                     <TableCell
                       className={cn(
                         "text-center px-3 py-3.5 transition-colors cursor-pointer group",
-                        selectedRole === "admin" && "bg-forest/5"
+                        selectedRole === "admin" && "bg-(--lp-mint)"
                       )}
                       onClick={() => handleToggleRolePermission("admin", perm.key)}
                       title="Click to toggle Business Admin capability"
@@ -864,7 +866,7 @@ function PermissionsContent() {
                     <TableCell
                       className={cn(
                         "text-center px-3 py-3.5 transition-colors cursor-pointer group",
-                        selectedRole === "manager" && "bg-forest/5"
+                        selectedRole === "manager" && "bg-(--lp-mint)"
                       )}
                       onClick={() => handleToggleRolePermission("manager", perm.key)}
                       title="Click to toggle Manager capability"
@@ -886,7 +888,7 @@ function PermissionsContent() {
                     <TableCell
                       className={cn(
                         "text-center px-3 py-3.5 transition-colors cursor-pointer group",
-                        selectedRole === "cashier" && "bg-forest/5"
+                        selectedRole === "cashier" && "bg-(--lp-mint)"
                       )}
                       onClick={() => handleToggleRolePermission("cashier", perm.key)}
                       title="Click to toggle Cashier capability"
@@ -908,7 +910,7 @@ function PermissionsContent() {
                     <TableCell
                       className={cn(
                         "text-center pl-3 pr-6 py-3.5 transition-colors cursor-pointer group",
-                        selectedRole === "stockClerk" && "bg-forest/5"
+                        selectedRole === "stockClerk" && "bg-(--lp-mint)"
                       )}
                       onClick={() => handleToggleRolePermission("stockClerk", perm.key)}
                       title="Click to toggle Stock Clerk capability"

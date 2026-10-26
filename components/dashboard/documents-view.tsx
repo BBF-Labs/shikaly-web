@@ -436,7 +436,7 @@ export function DocumentsView({
               <span className="text-xs font-bold text-stone dark:text-muted-foreground">
                 Total Documents
               </span>
-              <div className="flex size-7 items-center justify-center rounded-lg bg-forest/10 text-forest dark:bg-mint/10 dark:text-mint">
+              <div className="flex size-7 items-center justify-center rounded-lg bg-(--lp-mint) text-(--lp-ink)">
                 <FileText className="size-4" aria-hidden="true" />
               </div>
             </div>
@@ -456,7 +456,7 @@ export function DocumentsView({
                 Tax Invoices
               </span>
               {totalInvoicedMinor > 0 ? (
-                <span className="font-mono text-xs font-bold text-forest dark:text-mint">
+                <span className="font-mono text-xs font-bold text-(--lp-ink)">
                   {formatPrice(totalInvoicedMinor)}
                 </span>
               ) : (
@@ -553,7 +553,7 @@ export function DocumentsView({
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="font-display text-xl font-bold flex items-center gap-2">
-              <Share2 className="size-5 text-forest" />
+              <Share2 className="size-5 text-(--lp-ink)" />
               <span>Send {sendingDocument?.formatted_number}</span>
             </DialogTitle>
             <DialogDescription>
@@ -758,7 +758,7 @@ export function DocumentsView({
 
             <div className="flex items-center justify-between rounded-xl border border-border bg-stone/5 p-3 text-sm font-bold dark:bg-muted/30">
               <span>Total Amount:</span>
-              <span className="font-mono text-base text-forest dark:text-mint">
+              <span className="font-mono text-base text-(--lp-ink)">
                 {formatPrice(calculatedGenTotalMinor)}
               </span>
             </div>

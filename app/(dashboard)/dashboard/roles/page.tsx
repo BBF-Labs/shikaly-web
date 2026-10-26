@@ -1,5 +1,8 @@
 "use client";
 
+import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "@/components/dashboard/pill-tabs";
+import { chipClass } from "@/components/dashboard/status-chip";
+import { KpiCard } from "@/components/ui/kpi-card";
 import {
   CheckCircle2,
   Lock,
@@ -225,87 +228,11 @@ export default function RolesPage() {
         </p>
       </div>
 
-      {/* KPI Cards: Following normalized card radius matching input boxes */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* 1. Total Roles */}
-        <div className="relative isolate overflow-hidden rounded-[12px] bg-forest p-5 text-white shadow-xs sm:p-6 flex flex-col justify-between">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
-          />
-          <div>
-            <div className="text-xs font-semibold text-forest-muted ">
-              Defined Roles
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight">
-              {roles.length} roles
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-mint text-mint-ink">
-              <ShieldCheck className="size-3.5" aria-hidden="true" />
-              Role-based access control
-            </span>
-          </div>
-        </div>
-
-        {/* 2. Staff Coverage */}
-        <div className="rounded-[12px] border border-border bg-card p-5 shadow-xs sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
-          <div>
-            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
-              Staff Allocated
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              {totalAssignedStaff} members
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-mint text-mint-ink">
-              <UserCheck className="size-3.5" aria-hidden="true" />
-              100% staff coverage
-            </span>
-          </div>
-        </div>
-
-        {/* 3. Custom Positions */}
-        <div className="rounded-[12px] border border-border bg-card p-5 shadow-xs sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
-          <div>
-            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
-              Custom Positions
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              {customRoleCount} custom
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-warn/15 text-warn">
-              <Sliders className="size-3.5" aria-hidden="true" />
-              Tailored scopes
-            </span>
-          </div>
-        </div>
-
-        {/* 4. Permissions Matrix */}
-        <div className="rounded-[12px] border border-border bg-card p-5 shadow-xs sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
-          <div>
-            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
-              Permissions Mapped
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
-              16 capabilities
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5">
-            <ButtonLink
-              href={ROUTES.PERMISSIONS}
-              variant="outline"
-              size="xs"
-              arrow
-            >
-              View matrix
-            </ButtonLink>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard tone="ember" title="Defined roles" value={`${roles.length} roles`} subtext="Role-based access control" />
+        <KpiCard tone="green" title="Staff allocated" value={`${totalAssignedStaff} members`} subtext="100% staff coverage" />
+        <KpiCard tone="mint" title="Custom positions" value={`${customRoleCount} custom`} subtext="Tailored scopes" />
+        <KpiCard tone="sand" title="Permissions mapped" value="16 capabilities" subtext="View the matrix under Permissions" />
       </div>
 
       {/* Toolbar: Outside of card on the page background */}
@@ -324,25 +251,25 @@ export default function RolesPage() {
 
         {/* Left-aligned filters and buttons */}
         <div className="flex flex-wrap items-center gap-2 shrink-0 justify-start">
-          <div className="seg">
+          <div className={TAB_STRIP}>
             <button
               type="button"
               onClick={() => setScopeFilter("all")}
-              className={cn(scopeFilter === "all" && "on")}
+              className={cn(TAB_BUTTON, scopeFilter === "all" ? TAB_ON : TAB_OFF)}
             >
               All scopes
             </button>
             <button
               type="button"
               onClick={() => setScopeFilter("business")}
-              className={cn(scopeFilter === "business" && "on")}
+              className={cn(TAB_BUTTON, scopeFilter === "business" ? TAB_ON : TAB_OFF)}
             >
               Business
             </button>
             <button
               type="button"
               onClick={() => setScopeFilter("branch")}
-              className={cn(scopeFilter === "branch" && "on")}
+              className={cn(TAB_BUTTON, scopeFilter === "branch" ? TAB_ON : TAB_OFF)}
             >
               Branch
             </button>
@@ -396,12 +323,12 @@ export default function RolesPage() {
                   </span>
                 </div>
                 {role.isSystem ? (
-                  <span className="chip chip-neutral font-bold inline-flex items-center gap-1">
+                  <span className={chipClass("neutral")}>
                     <Lock className="size-2.5" />
                     <span>System</span>
                   </span>
                 ) : (
-                  <span className="chip chip-ok font-bold">
+                  <span className={chipClass("ok")}>
                     Custom
                   </span>
                 )}
