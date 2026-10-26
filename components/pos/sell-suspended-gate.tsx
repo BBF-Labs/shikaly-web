@@ -27,7 +27,7 @@ export function SellSuspendedGate({ businessName, isOwnerOrManager }: SellSuspen
         <div className="flex flex-col gap-2">
           {isOwnerOrManager && (
             <ButtonLink
-              href="mailto:support@shikaly.com?subject=Reactivate%20Business%20Account"
+              href="mailto:support@shikaly.app?subject=Reactivate%20Business%20Account"
               variant="accent"
               size="lg"
               className="w-full"
