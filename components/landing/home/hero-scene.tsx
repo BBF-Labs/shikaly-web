@@ -1,5 +1,6 @@
 "use client";
 
+import type React from "react";
 import { motion } from "framer-motion";
 import {
   Activity,
@@ -164,33 +165,46 @@ export function HeroScene({
         "pointer-events-none absolute top-0 right-0 h-[46%] w-full lg:inset-y-0 lg:h-full lg:w-[46%]"
       }
     >
-      {SLOTS.map((slot, i) => {
-        const Icon = icons[i];
-        return (
-          <motion.div
-            key={i}
-            className="absolute"
-            style={{
-              left: `${slot.x}%`,
-              top: `${slot.y}%`,
-              width: `${slot.size}%`,
-              aspectRatio: "1",
-              rotate: slot.rotate,
-            }}
-            initial={{ opacity: 0, scale: 0.85, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.15 + i * 0.09, ease: EASE_OUT }}
-          >
+      <div className="flex size-full flex-wrap content-start items-start justify-center gap-2 px-5 pt-6 lg:block lg:p-0">
+        {SLOTS.map((slot, i) => {
+          const Icon = icons[i];
+          return (
             <motion.div
-              className={`flex size-full items-center justify-center rounded-[1.25rem] ${tones[i]}`}
-              animate={{ y: [0, -10, 0] }}
-              transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut", delay: i * -0.9 }}
+              key={i}
+              className="size-12 shrink-0 lg:absolute lg:top-(--slot-y) lg:left-(--slot-x) lg:size-auto lg:w-(--slot-size)"
+              style={
+                {
+                  "--slot-x": `${slot.x}%`,
+                  "--slot-y": `${slot.y}%`,
+                  "--slot-size": `${slot.size}%`,
+                  aspectRatio: "1",
+                  rotate: slot.rotate,
+                } as unknown as React.CSSProperties
+              }
+              initial={{ opacity: 0, scale: 0.85, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{
+                duration: 0.5,
+                delay: 0.15 + i * 0.09,
+                ease: EASE_OUT,
+              }}
             >
-              <Icon className="size-[46%]" strokeWidth={1.75} />
+              <motion.div
+                className={`flex size-full items-center justify-center rounded-[1.25rem] ${tones[i]}`}
+                animate={{ y: [0, -10, 0] }}
+                transition={{
+                  duration: 5.5,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                  delay: i * -0.9,
+                }}
+              >
+                <Icon className="size-[46%]" strokeWidth={1.75} />
+              </motion.div>
             </motion.div>
-          </motion.div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }
