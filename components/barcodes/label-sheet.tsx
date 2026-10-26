@@ -42,19 +42,11 @@ interface SheetPageProps {
 }
 
 /** One printed page at its true size in millimetres for @media print. */
-function SheetPage({
-  page,
-  layout,
-  businessName,
-  outlineSlots = false,
-}: SheetPageProps) {
-  const slots = Array.from(
-    { length: labelsPerPage(layout) },
-    (_, index) => page[index] ?? null,
-  );
+function SheetPage({ page, layout, businessName, outlineSlots = false }: SheetPageProps) {
+  const slots = Array.from({ length: labelsPerPage(layout) }, (_, index) => page[index] ?? null);
   return (
     <div
-      className={cn(PAGE_CLASS, "grid bg-card")}
+      className={cn(PAGE_CLASS, "grid bg-(--lp-surface)")}
       style={{
         width: `${layout.pageWidthMm}mm`,
         height: `${layout.pageHeightMm}mm`,
@@ -86,8 +78,7 @@ function SheetPage({
             key={index}
             aria-hidden="true"
             className={cn(
-              outlineSlots &&
-                "outline-dashed outline-[0.2mm] outline-offset-[-0.1mm] outline-black/10",
+              outlineSlots && "outline-dashed outline-[0.2mm] outline-offset-[-0.1mm] outline-black/10",
             )}
           />
         ),
@@ -107,18 +98,12 @@ export interface LabelSheetProps {
 
 /**
  * Merged label preview and print runner:
- * - On-screen: tactile dashed-border sticker cards matching the UI prototype reference.
+ * - On-screen: tactile dashed- sticker cards matching the UI prototype reference.
  * - Thermal roll: responsive auto-fill sticker grid.
  * - A4 sheet: realistic 3×8 sheet card with empty slot placeholders and sheet pagination.
  * - In print: calibrated vector millimetre sheets via body portal.
  */
-export function LabelSheet({
-  pages,
-  layout,
-  businessName,
-  previewPageLimit,
-  className,
-}: LabelSheetProps) {
+export function LabelSheet({ pages, layout, businessName, previewPageLimit, className }: LabelSheetProps) {
   const hydrated = useIsHydrated();
   const [sheetIndex, setSheetIndex] = useState(0);
 
@@ -151,9 +136,8 @@ export function LabelSheet({
               })}
             </div>
             {pages.length > shown.length && (
-              <p className="text-center text-xs text-(--lp-muted)">
-                Showing first {shown.length} of {pages.length} labels on roll.
-                All labels print.
+              <p className="text-center text-sm text-(--lp-muted)">
+                Showing first {shown.length} of {pages.length} labels on roll. All labels print.
               </p>
             )}
           </div>
@@ -161,7 +145,7 @@ export function LabelSheet({
           <div className="flex flex-col gap-3">
             {pages.length > 1 && (
               <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-semibold text-(--lp-ink)">
+                <span className="text-sm font-semibold text-(--lp-ink)">
                   Sheet {safeSheetIndex + 1} of {pages.length}
                 </span>
                 <div className="flex items-center gap-1">
@@ -170,9 +154,7 @@ export function LabelSheet({
                     variant="outline"
                     size="xs"
                     disabled={safeSheetIndex === 0}
-                    onClick={() =>
-                      setSheetIndex((prev) => Math.max(0, prev - 1))
-                    }
+                    onClick={() => setSheetIndex((prev) => Math.max(0, prev - 1))}
                     aria-label="Previous sheet"
                   >
                     <ChevronLeft className="size-3.5" aria-hidden="true" />
@@ -183,11 +165,7 @@ export function LabelSheet({
                     variant="outline"
                     size="xs"
                     disabled={safeSheetIndex >= pages.length - 1}
-                    onClick={() =>
-                      setSheetIndex((prev) =>
-                        Math.min(pages.length - 1, prev + 1),
-                      )
-                    }
+                    onClick={() => setSheetIndex((prev) => Math.min(pages.length - 1, prev + 1))}
                     aria-label="Next sheet"
                   >
                     <span>Next</span>
@@ -197,7 +175,7 @@ export function LabelSheet({
               </div>
             )}
 
-            <div className="mx-auto w-full max-w-full overflow-x-auto rounded-[1rem] border-0 bg-card p-3.5 sm:p-4">
+            <div className="mx-auto w-full max-w-full overflow-x-auto rounded-[1.25rem] bg-(--lp-surface) p-3.5 sm:p-4">
               <div
                 className="mx-auto grid w-fit gap-0"
                 style={{
@@ -225,9 +203,9 @@ export function LabelSheet({
                         width: `${layout.labelWidthMm}mm`,
                         height: `${layout.labelHeightMm}mm`,
                       }}
-                      className="flex flex-col items-center justify-center rounded-lg border border-dashed border-charcoal/15 bg-(--lp-surface) p-2 text-center"
+                      className="flex flex-col items-center justify-center rounded-[1.25rem] bg-(--lp-surface) p-2 text-center"
                     >
-                      <span className="font-mono text-[10px] font-medium text-(--lp-muted)">
+                      <span className="font-mono text-sm font-medium text-(--lp-muted)">
                         Slot {index + 1}
                       </span>
                       <span className="text-[9px] text-(--lp-muted)">Blank</span>
@@ -245,12 +223,7 @@ export function LabelSheet({
           <div className={PRINT_ROOT_CLASS} aria-hidden="true">
             <style>{printCss(layout)}</style>
             {pages.map((page, index) => (
-              <SheetPage
-                key={index}
-                page={page}
-                layout={layout}
-                businessName={businessName}
-              />
+              <SheetPage key={index} page={page} layout={layout} businessName={businessName} />
             ))}
           </div>,
           document.body,

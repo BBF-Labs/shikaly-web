@@ -67,7 +67,7 @@ export function GenerateBarcodeDialog({
       }
     >
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-semibold text-foreground">Barcode type</legend>
+        <legend className="mb-2 text-sm font-semibold text-(--lp-ink)">Barcode type</legend>
         <div role="radiogroup" aria-label="Barcode symbology" className="flex flex-col gap-2">
           {SYMBOLOGY_OPTIONS.map((option) => (
             <OptionCard
@@ -82,20 +82,22 @@ export function GenerateBarcodeDialog({
       </fieldset>
 
       {first && (
-        <div className="mt-4 rounded-[1rem] border-0 bg-stone-50 p-4">
-          <p className="text-xs font-semibold text-(--lp-muted) dark:text-(--lp-muted)">Preview</p>
-          <div className="mx-auto mt-2 max-w-60 rounded-[8px] border-0 bg-card p-2">
+        <div className="mt-4 rounded-[1.25rem] bg-(--lp-raise) p-4">
+          <p className="text-sm font-semibold text-(--lp-muted)">Preview</p>
+          <div className="mx-auto mt-2 max-w-60 rounded-[1.25rem] bg-(--lp-surface) p-2">
             <BarcodeSvg value={first} symbology={symbology} barHeight={34} />
           </div>
           <ul className="mt-3 flex flex-col gap-1.5 text-sm" aria-label="Codes to be saved">
             {products.slice(0, LISTED_TARGETS).map((product, index) => (
               <li key={product.id} className="flex items-center justify-between gap-3">
                 <span className="min-w-0 truncate">{product.name}</span>
-                <span className="shrink-0 font-mono text-xs font-semibold text-(--lp-ink)">{previewCodes[index]}</span>
+                <span className="shrink-0 font-mono text-sm font-semibold text-(--lp-ink)">
+                  {previewCodes[index]}
+                </span>
               </li>
             ))}
             {count > LISTED_TARGETS && (
-              <li className="text-xs text-(--lp-muted)">and {count - LISTED_TARGETS} more</li>
+              <li className="text-sm text-(--lp-muted)">and {count - LISTED_TARGETS} more</li>
             )}
           </ul>
         </div>
@@ -111,12 +113,7 @@ export function GenerateBarcodeDialog({
         <Button variant="outline" size="sm" onClick={onClose} disabled={pending}>
           Cancel
         </Button>
-        <Button
-          variant="forest"
-          size="sm"
-          onClick={onConfirm}
-          disabled={count === 0 || pending}
-        >
+        <Button variant="dark" size="sm" onClick={onConfirm} disabled={count === 0 || pending}>
           <Barcode className="size-3.5" aria-hidden="true" />
           <span>{count === 1 ? "Save barcode" : `Save ${count} barcodes`}</span>
         </Button>

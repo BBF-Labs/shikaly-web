@@ -9,13 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { OptionCard } from "@/components/ui/option-card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ILabelProduct } from "@/interface";
 import {
@@ -42,7 +36,7 @@ const PREVIEW_PAGES: Record<TLabelLayoutId, number> = { thermal: 24, a4: 3 };
 const SEARCH_INPUT_ID = "label-product-search";
 const START_POSITION_ID = "label-start-position";
 
-const CARD_CLASS = "rounded-[1rem] border-0 bg-card p-4 sm:p-6  ";
+const CARD_CLASS = "rounded-[1.25rem] bg-(--lp-surface) p-4 sm:p-6 ";
 
 export interface LabelsWorkspaceProps {
   businessName: string;
@@ -113,16 +107,24 @@ export function LabelsWorkspace({
 
   const visible = useMemo(() => {
     const needle = search.trim().toLowerCase();
-    return all.filter((product) => (filter === "missing" ? !product.barcode : true) && matchesSearch(product, needle));
+    return all.filter(
+      (product) => (filter === "missing" ? !product.barcode : true) && matchesSearch(product, needle),
+    );
   }, [all, filter, search]);
 
-  const selected = useMemo(() => all.filter((product) => selection[product.id] !== undefined), [all, selection]);
+  const selected = useMemo(
+    () => all.filter((product) => selection[product.id] !== undefined),
+    [all, selection],
+  );
   const selectedWithoutBarcode = selected.filter((product) => !product.barcode);
   const requests = useMemo(
     () => selected.map((product) => ({ item: product, copies: selection[product.id] ?? 0 })),
     [selected, selection],
   );
-  const pages = useMemo(() => paginateLabels(requests, layout, startPosition), [requests, layout, startPosition]);
+  const pages = useMemo(
+    () => paginateLabels(requests, layout, startPosition),
+    [requests, layout, startPosition],
+  );
   const total = totalLabels(requests);
   const canPrint = total > 0 && selectedWithoutBarcode.length === 0;
   const unselectedVisible = visible.filter((product) => selection[product.id] === undefined);
@@ -143,21 +145,20 @@ export function LabelsWorkspace({
             Generate barcodes and print stickers for thermal rolls or A4 sheets.
           </p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="sm:w-auto"
-          onClick={onScan}
-        >
+        <Button variant="outline" size="sm" className="sm:w-auto" onClick={onScan}>
           <ScanLine className="size-4" aria-hidden="true" />
           <span>Scan barcode</span>
         </Button>
       </motion.div>
 
       <div className="grid gap-5 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-        <motion.section variants={item} aria-labelledby="label-products-title" className={cn(CARD_CLASS, "min-w-0")}>
+        <motion.section
+          variants={item}
+          aria-labelledby="label-products-title"
+          className={cn(CARD_CLASS, "min-w-0")}
+        >
           <div className="flex items-baseline justify-between gap-3">
-            <h2 id="label-products-title" className="font-display text-xl font-semibold tracking-tight">
+            <h2 id="label-products-title" className="text-xl font-semibold tracking-tight">
               Products
             </h2>
             {selected.length > 0 ? (
@@ -166,7 +167,7 @@ export function LabelsWorkspace({
                 variant="ghost"
                 size="sm"
                 onClick={onClearSelection}
-                className="h-7 text-xs font-semibold text-ember hover:text-ember-hover"
+                className="h-7 text-sm font-semibold text-(--lp-ember-ink) hover:text-(--lp-ember-ink)-hover"
               >
                 Clear ({selected.length})
               </Button>
@@ -187,12 +188,21 @@ export function LabelsWorkspace({
             />
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div role="group" aria-label="Show" className="flex items-center gap-1 rounded-[8px] border-0 bg-card p-1">
+              <div
+                role="group"
+                aria-label="Show"
+                className="flex items-center gap-1 rounded-[1.25rem] bg-(--lp-surface) p-1"
+              >
                 <FilterChip active={filter === "all"} onClick={() => onFilterChange("all")}>
                   All <span className="opacity-70">({all.length})</span>
                 </FilterChip>
                 <FilterChip active={filter === "missing"} onClick={() => onFilterChange("missing")}>
-                  Missing <span className={cn(missingCount > 0 ? "font-semibold text-ember" : "opacity-70")}>({missingCount})</span>
+                  Missing{" "}
+                  <span
+                    className={cn(missingCount > 0 ? "font-semibold text-(--lp-ember-ink)" : "opacity-70")}
+                  >
+                    ({missingCount})
+                  </span>
                 </FilterChip>
               </div>
               {unselectedVisible.length > 0 && (
@@ -201,7 +211,7 @@ export function LabelsWorkspace({
                   variant="ghost"
                   size="sm"
                   onClick={() => onSelectProducts(unselectedVisible.map((product) => product.id))}
-                  className="h-7 text-xs font-semibold text-foreground hover:text-ember"
+                  className="h-7 text-sm font-semibold text-(--lp-ink) hover:text-(--lp-ember-ink)"
                 >
                   Select all
                 </Button>
@@ -223,7 +233,7 @@ export function LabelsWorkspace({
             ) : loading ? (
               <div aria-label="Loading products" className="flex flex-col gap-2">
                 {Array.from({ length: 6 }, (_, index) => (
-                  <Skeleton key={index} className="h-16 w-full rounded-[1rem] border-0/40" />
+                  <Skeleton key={index} className="h-16 w-full rounded-[1.25rem] " />
                 ))}
               </div>
             ) : visible.length === 0 ? (
@@ -247,12 +257,12 @@ export function LabelsWorkspace({
 
         <motion.div variants={item} className="flex min-w-0 flex-col gap-5 sm:gap-6">
           <section aria-labelledby="label-settings-title" className={CARD_CLASS}>
-            <h2 id="label-settings-title" className="font-display text-xl font-semibold tracking-tight">
+            <h2 id="label-settings-title" className="text-xl font-semibold tracking-tight">
               Label settings
             </h2>
 
             <fieldset className="mt-4">
-              <legend className="mb-2 text-sm font-semibold text-foreground">Format</legend>
+              <legend className="mb-2 text-sm font-semibold text-(--lp-ink)">Format</legend>
               <div role="radiogroup" aria-label="Label layout format" className="grid gap-2.5 sm:grid-cols-2">
                 {(Object.keys(LABEL_LAYOUTS) as TLabelLayoutId[]).map((id) => {
                   const option = LABEL_LAYOUTS[id];
@@ -265,7 +275,7 @@ export function LabelsWorkspace({
                       icon={<LayoutGlyph layoutId={id} active={checked} />}
                       title={option.label}
                       description={option.detail}
-                      className="rounded-[1rem]"
+                      className="rounded-[1.25rem]"
                     />
                   );
                 })}
@@ -294,16 +304,15 @@ export function LabelsWorkspace({
                     ))}
                   </SelectContent>
                 </Select>
-                <p id={`${START_POSITION_ID}-hint`} className="text-xs text-(--lp-muted)">
+                <p id={`${START_POSITION_ID}-hint`} className="text-sm text-(--lp-muted)">
                   Skip used stickers on partial sheets.
                 </p>
               </div>
             )}
 
-            <div className="mt-5 flex items-center justify-between gap-3 rounded-[8px] border-0 bg-stone-50 px-4 py-3">
-              <p className="text-sm text-foreground" aria-live="polite">
-                <span className="font-display text-lg font-semibold">{total}</span>{" "}
-                {total === 1 ? "label" : "labels"}
+            <div className="mt-5 flex items-center justify-between gap-3 rounded-[1.25rem] bg-(--lp-raise) px-4 py-3">
+              <p className="text-sm text-(--lp-ink)" aria-live="polite">
+                <span className="text-lg font-semibold">{total}</span> {total === 1 ? "label" : "labels"}
                 {total > 0 && layoutId === "a4" && (
                   <span className="text-(--lp-muted)">
                     {" "}
@@ -312,19 +321,22 @@ export function LabelsWorkspace({
                 )}
                 {total > 0 && layoutId === "thermal" && <span className="text-(--lp-muted)"> · Roll</span>}
               </p>
-              <span className="text-xs text-(--lp-muted)">{selected.length} {selected.length === 1 ? "item" : "items"}</span>
+              <span className="text-sm text-(--lp-muted)">
+                {selected.length} {selected.length === 1 ? "item" : "items"}
+              </span>
             </div>
 
             {selectedWithoutBarcode.length > 0 && (
-              <div className="mt-3 flex flex-col gap-3 rounded-[8px] border border-ember/30 bg-(--lp-surface)/40 p-4 sm:flex-row sm:items-center sm:justify-between dark:bg-(--lp-surface)/10">
+              <div className="mt-3 flex flex-col gap-3 rounded-[1.25rem] bg-(--lp-surface)/40 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm leading-relaxed text-(--lp-ink)">
                   <span className="font-semibold">
-                    {selectedWithoutBarcode.length} selected {selectedWithoutBarcode.length === 1 ? "item has" : "items have"} no barcode.
+                    {selectedWithoutBarcode.length} selected{" "}
+                    {selectedWithoutBarcode.length === 1 ? "item has" : "items have"} no barcode.
                   </span>
                 </p>
                 <Button
                   size="sm"
-                  variant="forest"
+                  variant="dark"
                   className="sm:w-auto shrink-0"
                   onClick={() => onGenerate(selectedWithoutBarcode.map((product) => product.id))}
                 >
@@ -336,7 +348,7 @@ export function LabelsWorkspace({
 
             <Button
               className="mt-4 w-full"
-              variant="forest"
+              variant="dark"
               size="default"
               disabled={!canPrint}
               onClick={onPrint}
@@ -344,7 +356,7 @@ export function LabelsWorkspace({
               <Printer className="size-4" aria-hidden="true" />
               <span>{total > 0 ? `Print ${total} ${total === 1 ? "label" : "labels"}` : "Print labels"}</span>
             </Button>
-            <p className="mt-2.5 text-center text-xs leading-relaxed text-(--lp-muted)">
+            <p className="mt-2.5 text-center text-sm leading-relaxed text-(--lp-muted)">
               {layoutId === "thermal"
                 ? "Setup: Paper 50×25mm, margins none, scale 100%."
                 : "Setup: A4 size, margins none, scale 100%."}
@@ -353,17 +365,17 @@ export function LabelsWorkspace({
 
           <section aria-labelledby="label-preview-title" className={CARD_CLASS}>
             <div className="flex items-baseline justify-between gap-3">
-              <h2 id="label-preview-title" className="font-display text-xl font-semibold tracking-tight">
+              <h2 id="label-preview-title" className="text-xl font-semibold tracking-tight">
                 Preview
               </h2>
-              <span className="text-xs font-medium text-(--lp-muted)">
+              <span className="text-sm font-medium text-(--lp-muted)">
                 {layoutId === "thermal" ? "Continuous roll · 50×25mm" : "A4 · 3×8 grid (24 per sheet)"}
               </span>
             </div>
             <div
               aria-label="Label preview"
               role="region"
-              className="mt-4 max-h-[260px] overflow-y-auto overflow-x-hidden rounded-[1rem] border-0 bg-stone-50/50 p-3 sm:p-4"
+              className="mt-4 max-h-[260px] overflow-y-auto overflow-x-hidden rounded-[1.25rem] bg-(--lp-raise) p-3 sm:p-4"
             >
               {pages.length > 0 ? (
                 <LabelSheet
@@ -374,11 +386,11 @@ export function LabelsWorkspace({
                 />
               ) : (
                 <div className="flex flex-col items-center gap-2 px-4 py-12 text-center">
-                  <div className="mb-1 grid size-14 shrink-0 aspect-square place-items-center rounded-[8px] bg-forest text-mint [&_svg]:size-6 [&_svg]:aspect-square [&_svg]:shrink-0">
-                    <Sticker className="size-6 text-mint" aria-hidden="true" />
+                  <div className="mb-1 grid size-14 shrink-0 aspect-square place-items-center rounded-[1.25rem] bg-(--lp-ink) text-(--lp-mint) [&_svg]:size-6 [&_svg]:aspect-square [&_svg]:shrink-0">
+                    <Sticker className="size-6 text-(--lp-mint)" aria-hidden="true" />
                   </div>
                   <p className="mt-1 text-sm font-semibold text-(--lp-ink)">Nothing to preview yet</p>
-                  <p className="max-w-xs text-xs leading-relaxed text-(--lp-muted)">
+                  <p className="max-w-xs text-sm leading-relaxed text-(--lp-muted)">
                     Select products on the left to preview print-ready labels here.
                   </p>
                 </div>
@@ -403,13 +415,13 @@ function FilterChip({
   return (
     <Button
       type="button"
-      variant={active ? "forest" : "ghost"}
+      variant={active ? "dark" : "ghost"}
       size="sm"
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "h-7 rounded-[8px] px-3 text-xs font-semibold transition-all duration-150",
-        active ? "border border-forest shadow-none" : "text-(--lp-muted) hover:text-(--lp-ink)",
+        "h-7 rounded-[1.25rem] px-3 text-sm font-semibold transition-[background-color,color,transform] duration-150",
+        active ? " " : "text-(--lp-muted) hover:text-(--lp-ink)",
       )}
     >
       {children}
@@ -443,10 +455,8 @@ function ProductRow({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.18, ease: "easeOut" }}
       className={cn(
-        "group flex flex-col gap-2.5 rounded-[1rem] border p-3 transition-all duration-150 sm:flex-row sm:items-center sm:gap-3",
-        selected
-          ? "border-forest bg-forest/[0.04]  "
-          : "border-border bg-card hover:border-foreground/30      active:shadow-none   dark:hover:border-foreground ",
+        "group flex flex-col gap-2.5 rounded-[1.25rem] p-3 transition-[background-color,color,transform] duration-150 sm:flex-row sm:items-center sm:gap-3",
+        selected ? " bg-(--lp-ink)/[0.04] " : " bg-(--lp-surface) ",
       )}
     >
       <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -457,17 +467,17 @@ function ProductRow({
           className="mt-0.5 transition-transform duration-100 group-hover:scale-105 active:scale-95"
         />
         <label htmlFor={checkboxId} className="flex min-w-0 flex-1 cursor-pointer flex-col gap-1">
-          <span className="text-sm font-semibold text-(--lp-ink) transition-colors group-hover:text-(--lp-ink) dark:group-hover:text-mint sm:text-[0.9375rem]">
+          <span className="text-sm font-semibold text-(--lp-ink) transition-colors sm:text-[0.9375rem]">
             {product.name}
           </span>
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-(--lp-muted)">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-(--lp-muted)">
             <span className="font-mono font-medium tabular-nums text-(--lp-ink)/90">
               {labelPrice(product.retail_price_minor, product.unit_of_measure, formatPrice)}
             </span>
             {product.barcode ? (
               <span className="font-mono text-(--lp-muted)">{product.barcode}</span>
             ) : (
-              <span className="text-xs font-semibold text-ember">No barcode</span>
+              <span className="text-sm font-semibold text-(--lp-ember-ink)">No barcode</span>
             )}
           </span>
         </label>
@@ -477,11 +487,11 @@ function ProductRow({
         {!product.barcode && (
           <Button
             type="button"
-            variant="forest"
+            variant="dark"
             size="xs"
             onClick={onGenerate}
             aria-label={`Generate a barcode for ${product.name}`}
-            className="h-7 rounded-[8px] border px-2 text-xs font-semibold shadow-2xs transition-all duration-150 .5"
+            className="h-7 rounded-[1.25rem] px-2 text-sm font-semibold transition-[background-color,color,transform] duration-150"
           >
             <Barcode className="size-3.5 mr-1" aria-hidden="true" />
             <span>Generate</span>
@@ -504,13 +514,21 @@ function ProductRow({
   );
 }
 
-function CopiesStepper({ name, copies, onChange }: { name: string; copies: number; onChange: (copies: number) => void }) {
+function CopiesStepper({
+  name,
+  copies,
+  onChange,
+}: {
+  name: string;
+  copies: number;
+  onChange: (copies: number) => void;
+}) {
   const clamp = (value: number) => Math.min(Math.max(Math.trunc(value) || 1, 1), MAX_LABEL_COPIES);
   return (
     <div
       role="group"
       aria-label={`Copies of ${name}`}
-      className="flex items-center gap-1 rounded-[1rem] bg-(--lp-surface) p-1"
+      className="flex items-center gap-1 rounded-[1.25rem] bg-(--lp-surface) p-1"
     >
       <Button
         type="button"
@@ -530,7 +548,7 @@ function CopiesStepper({ name, copies, onChange }: { name: string; copies: numbe
         value={copies}
         aria-label={`Copies of ${name}`}
         onChange={(event) => onChange(clamp(Number(event.target.value)))}
-        className="h-7 w-9 [appearance:textfield] bg-transparent text-center font-display text-sm font-semibold tabular-nums text-(--lp-ink) outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="h-7 w-9 [appearance:textfield] bg-transparent text-center text-sm font-semibold tabular-nums text-(--lp-ink) outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
       <Button
         type="button"
@@ -554,28 +572,32 @@ function CopiesStepper({ name, copies, onChange }: { name: string; copies: numbe
 function LayoutGlyph({ layoutId, active }: { layoutId: TLabelLayoutId; active: boolean }) {
   if (layoutId === "thermal") {
     return (
-      <span
-        aria-hidden="true"
-        className="flex size-7 shrink-0 flex-col items-center justify-center gap-1"
-      >
-        <span className={cn("h-2.5 w-5 rounded-[2px] transition-colors shadow-2xs", active ? "bg-ember" : "bg-(--lp-ink)/40 -foreground/40")} />
-        <span className={cn("h-2.5 w-5 rounded-[2px] transition-colors", active ? "bg-(--lp-ink)/15 -foreground/20" : "bg-(--lp-ink)/10 -foreground/10")} />
+      <span aria-hidden="true" className="flex size-7 shrink-0 flex-col items-center justify-center gap-1">
+        <span
+          className={cn(
+            "h-2.5 w-5 rounded-[2px] transition-colors ",
+            active ? "bg-(--lp-ember)" : "bg-(--lp-ink)/40",
+          )}
+        />
+        <span
+          className={cn(
+            "h-2.5 w-5 rounded-[2px] transition-colors",
+            active ? "bg-(--lp-ink)/15" : "bg-(--lp-ink)/10",
+          )}
+        />
       </span>
     );
   }
 
   return (
-    <span
-      aria-hidden="true"
-      className="flex size-7 shrink-0 items-center justify-center"
-    >
+    <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center">
       <span className="grid grid-cols-3 gap-0.5 p-0.5">
         {Array.from({ length: 12 }, (_, index) => (
           <span
             key={index}
             className={cn(
-              "size-1.5 rounded-[1px] transition-colors shadow-2xs",
-              active ? (index < 9 ? "bg-ember" : "bg-ember/35") : "bg-(--lp-ink)/25 -foreground/25",
+              "size-1.5 rounded-[1px] transition-colors ",
+              active ? (index < 9 ? "bg-(--lp-ember)" : "bg-(--lp-ember)") : "bg-(--lp-ink)/25",
             )}
           />
         ))}
@@ -591,7 +613,7 @@ function EmptyProducts({ filter, searching }: { filter: TLabelFilter; searching:
       ? "Every product has a barcode."
       : "No products yet. Add products to get started.";
   return (
-    <p className="rounded-[1rem] border border-dashed border-border bg-stone-50/50 px-4 py-8 text-center text-sm text-(--lp-muted) dark:text-(--lp-muted)">
+    <p className="rounded-[1.25rem] bg-(--lp-raise) px-4 py-8 text-center text-sm text-(--lp-muted)">
       {message}
     </p>
   );
