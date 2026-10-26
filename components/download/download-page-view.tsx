@@ -1,18 +1,20 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, CalendarDays, Download, Laptop, Monitor, Printer, RefreshCw, ScanBarcode, Smartphone, Terminal, WifiOff } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { ChapterHero } from "@/components/landing/home/chapter-hero";
+import { LP_BUTTON_DARK, LP_BUTTON_LIGHT } from "@/components/landing/home/button-styles";
 import { PublicPageShell } from "@/components/layout";
+
+import { MobileTeaser } from "./mobile-teaser";
+import { TillShowcase } from "./till-showcase";
 import { ButtonLink } from "@/components/ui/button";
 import {
   DESKTOP_PLATFORMS,
   DESKTOP_RELEASES_PAGE,
   detectOs,
-  EASINGS,
   recommendedPlatform,
   ROUTES,
   type IDesktopPlatform,
@@ -51,12 +53,6 @@ function formatDate(iso: string | null): string {
 export function DownloadPageView({ release }: DownloadPageViewProps) {
   const [os, setOs] = useState<TDetectedOs>("unknown");
   const [architecture, setArchitecture] = useState<string | null>(null);
-  const reduceMotion = useReducedMotion();
-  const fadeUp = {
-    initial: { opacity: 0, y: reduceMotion ? 0 : 16 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.45, ease: EASINGS.easeOut },
-  };
 
   useEffect(() => {
     const nav = navigator as INavigatorWithHints;
@@ -77,123 +73,99 @@ export function DownloadPageView({ release }: DownloadPageViewProps) {
   return (
     <PublicPageShell>
       <main>
-        <section className="relative overflow-hidden bg-[#FAF7F2] pt-16 sm:pt-24">
-          <div aria-hidden="true" className="pointer-events-none absolute -top-32 right-0 size-[34rem] rounded-full bg-[#EA580C]/10 blur-3xl" />
-          <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12 lg:gap-8 lg:px-12">
-            <motion.div {...fadeUp} className="lg:col-span-6">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-bold text-[#141514] ring-1 ring-[#E5DFD3]">
-                <span className="size-2.5 animate-pulse rounded-full bg-[#0F5132]" />
-                <span>Desktop app · Works offline</span>
+        <ChapterHero
+          tone="ember"
+          scene="download"
+          title="Run your shop offline"
+          intro="The Shikaly desktop app keeps selling when the internet is down, prints receipts to your printer, and works with a barcode scanner out of the box."
+        >
+          {os === "mobile" ? (
+            <div className="max-w-xl rounded-[1.25rem] bg-(--lp-bg) p-6 text-(--lp-ink)">
+              <div className="flex items-center gap-3">
+                <span className="flex size-12 items-center justify-center rounded-full bg-(--lp-green) text-(--lp-green-ink)">
+                  <Smartphone className="size-6" aria-hidden="true" />
+                </span>
+                <span className="rounded-full bg-(--lp-black) px-3 py-1 text-sm font-medium text-(--lp-black-ink)">Coming soon</span>
               </div>
-              <h1 className="text-balance text-[40px] font-extrabold leading-[1.02] tracking-tight text-[#141514] sm:text-6xl lg:text-7xl">
-                Run your shop from{" "}
-                <span className="inline-block -rotate-1 rounded-full bg-[#EA580C] px-5 py-0.5 text-white">your computer.</span>
-              </h1>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-[#555655] sm:text-lg">
-                The Shikaly desktop app keeps selling when the internet is down, prints receipts to your printer, and works with a barcode scanner out of the box.
-              </p>
-
-              {os === "mobile" ? (
-                <div className="mt-8 rounded-[1.75rem] bg-white p-6 shadow-[0_1px_2px_rgb(29_30_27/0.04)]">
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-12 items-center justify-center rounded-2xl bg-[#FDEBDD] text-[#EA580C]">
-                      <Smartphone className="size-6" aria-hidden="true" />
-                    </span>
-                    <span className="rounded-full bg-[#0F5132] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-white">Coming soon</span>
-                  </div>
-                  <p className="mt-4 text-lg font-extrabold text-[#141514]">The Shikaly mobile app is coming soon</p>
-                  <p className="mt-1 text-[#555655]">The desktop app is for computers. Until the mobile app lands, open Shikaly in your browser and add it to your home screen. It works like an app.</p>
-                  <ButtonLink href={ROUTES.SIGN_IN} variant="forest" size="lg" className="mt-4">
-                    Open Shikaly
-                  </ButtonLink>
-                </div>
-              ) : (
-                <div className="mt-8 rounded-[1.75rem] bg-white p-5 shadow-[0_8px_30px_rgb(29_30_27/0.07)] sm:p-6">
-                  <div className="flex items-center gap-4">
-                    <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#FDEBDD] text-[#EA580C]">
-                      <RecommendedIcon className="size-7" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-xs font-extrabold uppercase tracking-wider text-[#0F5132]">{recommended ? "Recommended for you" : "Choose your computer"}</p>
-                      <p className="text-xl font-extrabold tracking-tight text-[#141514]">{recommended ? recommended.label : "Pick a download below"}</p>
-                      <p className="text-sm text-[#555655]">
-                        {recommended
-                          ? recommendedIsAvailable
-                            ? recommended.detail
-                            : "This platform is not available yet. Choose an available download below."
-                          : "We couldn't tell which computer you're on."}
-                      </p>
-                    </div>
-                  </div>
-                  {recommended && recommendedIsAvailable && (
-                    <ButtonLink href={hrefFor(recommended.id)} variant="forest" size="lg" className="mt-5 w-full sm:w-auto">
-                      <Download aria-hidden="true" />
-                      <span>Download for {recommended.label.split(" (")[0]}{sizeFor(recommended.id) ? ` · ${sizeFor(recommended.id)} MB` : ""}</span>
-                    </ButtonLink>
-                  )}
-                  {recommended && !recommendedIsAvailable && (
-                    <span className="mt-5 inline-flex rounded-xl bg-[#F3EDE4] px-4 py-2.5 text-sm font-extrabold text-[#77766F]">
-                      Not available yet
-                    </span>
-                  )}
-                  <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#555655]">
-                    {release?.version && <span>Version {release.version}</span>}
-                    {release?.isPrerelease && (
-                      <span className="rounded-full bg-[#EA580C]/10 px-2.5 py-0.5 text-xs font-bold text-[#C2410C]">Pre-release</span>
-                    )}
-                    {release?.publishedAt && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <CalendarDays className="size-4" aria-hidden="true" />
-                        {formatDate(release.publishedAt)}
-                      </span>
-                    )}
-                    <Link className="inline-flex items-center gap-1 font-semibold text-[#EA580C] hover:underline" href={DESKTOP_RELEASES_PAGE}>
-                      What&apos;s new <ArrowRight className="size-3.5" aria-hidden="true" />
-                    </Link>
+              <p className="mt-4 text-xl font-semibold">The Shikaly mobile app is coming soon</p>
+              <p className="mt-1 text-(--lp-muted)">The desktop app is for computers. Until the mobile app lands, open Shikaly in your browser and add it to your home screen. It works like an app.</p>
+              <ButtonLink href={ROUTES.SIGN_IN} variant="default" className={`${LP_BUTTON_DARK} mt-4`}>
+                Open Shikaly
+              </ButtonLink>
+            </div>
+          ) : (
+            <div className="max-w-xl rounded-[1.25rem] bg-(--lp-bg) p-5 text-(--lp-ink) sm:p-6">
+              <div className="flex items-center gap-4">
+                <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-(--lp-green) text-(--lp-green-ink)">
+                  <RecommendedIcon className="size-7" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xl font-semibold">{recommended ? recommended.label : "Pick a download below"}</p>
+                  <p className="text-(--lp-muted)">
+                    {recommended
+                      ? recommendedIsAvailable
+                        ? recommended.detail
+                        : "This platform is not available yet. Choose an available download below."
+                      : "We couldn't tell which computer you're on."}
                   </p>
-                  {!release && <p className="mt-2 text-sm text-[#555655]">We couldn&apos;t check the newest version just now. The button opens the releases page.</p>}
                 </div>
-              )}
-            </motion.div>
-
-            <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.1 }} className="lg:col-span-6">
-              <div className="relative mx-auto max-w-2xl">
-                <div aria-hidden="true" className="absolute inset-x-6 -bottom-4 h-10 rounded-full bg-[#141514]/10 blur-2xl" />
-                <Image
-                  src="/Modern POS Retail Checkout Mockup.png"
-                  alt="The Shikaly till showing a sale in progress"
-                  width={1200}
-                  height={800}
-                  priority
-                  className="relative h-auto w-full rounded-[1.75rem] shadow-[0_24px_60px_rgb(29_30_27/0.18)]"
-                />
               </div>
-            </motion.div>
-          </div>
-        </section>
-
-        <section className="bg-[#FAF7F2] py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-6 lg:px-12">
-            <h2 className="text-3xl font-extrabold tracking-tight text-[#141514] sm:text-4xl">Built for the counter</h2>
-            <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {FEATURES.map(({ icon: Icon, title, body }) => (
-                <li key={title} className="rounded-[1.75rem] bg-white p-6 shadow-[0_1px_2px_rgb(29_30_27/0.04)]">
-                  <span className="flex size-11 items-center justify-center rounded-xl bg-[#F3EDE4] text-[#EA580C]">
-                    <Icon className="size-5" aria-hidden="true" />
+              {recommended && recommendedIsAvailable && (
+                <ButtonLink href={hrefFor(recommended.id)} variant="default" className={`${LP_BUTTON_DARK} mt-5 w-full sm:w-auto`}>
+                  <Download aria-hidden="true" />
+                  <span>Download for {recommended.label.split(" (")[0]}{sizeFor(recommended.id) ? ` · ${sizeFor(recommended.id)} MB` : ""}</span>
+                </ButtonLink>
+              )}
+              {recommended && !recommendedIsAvailable && (
+                <span className="mt-5 inline-flex min-h-11 items-center rounded-full bg-(--lp-surface) px-4 text-(--lp-muted)">
+                  Not available yet
+                </span>
+              )}
+              <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[16px] text-(--lp-muted)">
+                {release?.version && <span>Version {release.version}</span>}
+                {release?.isPrerelease && (
+                  <span className="rounded-full bg-(--lp-ember) px-2.5 py-0.5 text-sm font-medium text-(--lp-ember-ink)">Pre-release</span>
+                )}
+                {release?.publishedAt && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <CalendarDays className="size-4" aria-hidden="true" />
+                    {formatDate(release.publishedAt)}
                   </span>
-                  <p className="mt-4 text-lg font-extrabold text-[#141514]">{title}</p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#555655]">{body}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
+                )}
+                <Link className="inline-flex min-h-11 items-center gap-1 font-medium text-(--lp-ink) underline decoration-2 underline-offset-4" href={DESKTOP_RELEASES_PAGE}>
+                  What&apos;s new <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </p>
+              {!release && <p className="mt-2 text-[16px] text-(--lp-muted)">We couldn&apos;t check the newest version just now. The button opens the releases page.</p>}
+            </div>
+          )}
+        </ChapterHero>
+
+        <TillShowcase />
+
+        <section className="p-2 pt-0">
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {FEATURES.map(({ icon: Icon, title, body }, i) => (
+              <li
+                key={title}
+                data-reveal={String(i)}
+                className={`flex min-h-64 flex-col justify-between gap-8 rounded-[1.25rem] p-6 ${["bg-(--lp-green) text-(--lp-green-ink)", "bg-(--lp-mint) text-(--lp-mint-ink)", "bg-(--lp-ember) text-(--lp-ember-ink)", "bg-(--lp-surface) text-(--lp-ink)"][i % 4]}`}
+              >
+                <Icon className="size-9" aria-hidden="true" />
+                <div>
+                  <p className="text-xl font-semibold">{title}</p>
+                  <p className="mt-2 text-[18px]">{body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
 
-        <section className="bg-white py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-6 lg:px-12">
-            <h2 className="text-3xl font-extrabold tracking-tight text-[#141514] sm:text-4xl">{recommended ? "Other computers" : "All downloads"}</h2>
-            <p className="mt-2 text-[#555655]">Setting up another till? Pick the file for that computer.</p>
-            <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="p-2 pt-0">
+          <div data-reveal="0" className="rounded-[1.25rem] bg-(--lp-surface) p-6 lg:p-10">
+            <h2 className="lp-head">{recommended ? "Other computers" : "All downloads"}</h2>
+            <p className="mt-3 text-[18px] text-(--lp-muted)">Setting up another till? Pick the file for that computer.</p>
+            <ul className="mt-8 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {(recommended ? others : availablePlatforms).map((platform) => (
                 <PlatformCard
                   key={platform.id}
@@ -207,43 +179,28 @@ export function DownloadPageView({ release }: DownloadPageViewProps) {
           </div>
         </section>
 
-        <section className="bg-[#FAF7F2] py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-6 lg:px-12">
-            <h2 className="text-3xl font-extrabold tracking-tight text-[#141514] sm:text-4xl">Up and running in three steps</h2>
-            <ol className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <section className="p-2 pt-0">
+          <div className="grid gap-2 lg:grid-cols-12">
+            <div data-reveal="0" className="flex flex-col justify-between gap-8 rounded-[1.25rem] bg-(--lp-ember) p-6 text-(--lp-ember-ink) lg:col-span-4 lg:p-10">
+              <h2 className="lp-head">Up and running in three steps</h2>
+              <p className="text-[18px]">Works on Windows 10 and 11, macOS 11 and newer, and most Linux desktops.</p>
+            </div>
+            <ol className="grid gap-2 md:grid-cols-3 lg:col-span-8">
               {STEPS.map((step, index) => (
-                <li key={step.title} className="flex gap-4 rounded-[1.75rem] bg-white p-6 shadow-[0_1px_2px_rgb(29_30_27/0.04)]">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#0F5132] text-base font-extrabold text-white">{index + 1}</span>
-                  <div>
-                    <p className="text-lg font-extrabold text-[#141514]">{step.title}</p>
-                    <p className="mt-1 text-sm leading-relaxed text-[#555655]">{step.body}</p>
-                  </div>
+                <li
+                  key={step.title}
+                  data-reveal={String(index + 1)}
+                  className={`flex min-h-56 flex-col justify-end rounded-[1.25rem] p-6 ${["bg-(--lp-black) text-(--lp-black-ink)", "bg-(--lp-green) text-(--lp-green-ink)", "bg-(--lp-mint) text-(--lp-mint-ink)"][index % 3]}`}
+                >
+                  <p className="text-2xl font-semibold">{step.title}</p>
+                  <p className="mt-2 text-[18px]">{step.body}</p>
                 </li>
               ))}
             </ol>
-            <p className="mt-8 text-sm text-[#555655]">Works on Windows 10 and 11, macOS 11 and newer, and most Linux desktops.</p>
           </div>
         </section>
 
-        <section className="bg-white pb-16 sm:pb-24">
-          <div className="mx-auto max-w-7xl px-6 lg:px-12">
-            <div className="flex flex-col items-start gap-5 rounded-[1.75rem] bg-[#0F5132] p-8 text-white sm:flex-row sm:items-center sm:justify-between sm:p-10">
-              <div className="flex items-center gap-4">
-                <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/15">
-                  <Smartphone className="size-7" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-white/70">Coming soon</p>
-                  <p className="text-2xl font-extrabold tracking-tight">Shikaly for iPhone and Android</p>
-                  <p className="mt-1 text-white/80">Sell and check your shop from your pocket. We&apos;re building it now.</p>
-                </div>
-              </div>
-              <ButtonLink href={ROUTES.SIGN_IN} variant="outline" size="lg" className="shrink-0 bg-white text-[#0F5132]">
-                Use the web app today
-              </ButtonLink>
-            </div>
-          </div>
-        </section>
+        <MobileTeaser />
       </main>
     </PublicPageShell>
   );
@@ -259,20 +216,18 @@ interface IPlatformCardProps {
 function PlatformCard({ platform, href, sizeMb, isPrerelease }: IPlatformCardProps) {
   const Icon = OS_ICONS[platform.os];
   return (
-    <li className="flex flex-col justify-between gap-5 rounded-[1.75rem] bg-[#FAF7F2] p-5 transition-transform hover:-translate-y-0.5 sm:p-6">
+    <li className="flex flex-col justify-between gap-5 rounded-[1.25rem] bg-(--lp-bg) p-5 sm:p-6">
       <div className="flex items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#EA580C]">
-          <Icon className="size-5" aria-hidden="true" />
-        </span>
+        <Icon className="mt-0.5 size-7 shrink-0" aria-hidden="true" />
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-extrabold text-[#141514]">{platform.label}</p>
-            {isPrerelease && <span className="rounded-full bg-[#EA580C]/10 px-2 py-0.5 text-[11px] font-bold text-[#C2410C]">Pre-release</span>}
+            <p className="text-lg font-semibold">{platform.label}</p>
+            {isPrerelease && <span className="rounded-full bg-(--lp-ember) px-2 py-0.5 text-sm font-medium text-(--lp-ember-ink)">Pre-release</span>}
           </div>
-          <p className="text-sm text-[#555655]">{platform.detail}</p>
+          <p className="text-[16px] text-(--lp-muted)">{platform.detail}</p>
         </div>
       </div>
-      <ButtonLink href={href} variant="outline" size="sm" className="w-fit">
+      <ButtonLink href={href} variant="default" className={`${LP_BUTTON_DARK} w-fit`}>
         <Download aria-hidden="true" />
         <span>Download{sizeMb ? ` · ${sizeMb} MB` : ""}</span>
       </ButtonLink>
