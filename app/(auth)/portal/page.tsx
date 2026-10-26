@@ -104,8 +104,8 @@ export default function PortalPage() {
 
   if (isResolving || isRedirectingToAdmin || isRedirectingToSetup) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-sand-light dark:bg-background">
-        <LoaderCircle className="size-8 animate-spin text-forest dark:text-mint" />
+      <div className="flex min-h-screen items-center justify-center bg-(--lp-bg)">
+        <LoaderCircle className="size-8 animate-spin text-(--lp-ink)" />
       </div>
     );
   }

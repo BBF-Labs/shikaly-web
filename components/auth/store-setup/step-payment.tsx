@@ -1,10 +1,12 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
 import { Banknote, Check, Zap } from "lucide-react";
 import React from "react";
 
 import type { IPaymentMode, IPaymentProviderRef } from "@/interface";
-import { Button } from "@/components/ui/button";
+import { AuthHeading } from "@/components/auth/auth-heading";
+import { EASINGS } from "@/lib";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 
@@ -37,6 +39,7 @@ export function StoreSetupPaymentStep({
   paymentModes,
   paymentProviders,
 }: StoreSetupPaymentStepProps) {
+  const reduceMotion = useReducedMotion();
   const modesList = (paymentModes ?? []).map((mode) => ({
     id: mode.id,
     title: mode.title,
@@ -46,168 +49,167 @@ export function StoreSetupPaymentStep({
     icon: mode.id === "integrated" ? Zap : Banknote,
   }));
 
+  const taxOptions = [
+    { value: "inclusive", title: "Tax inclusive", desc: "Shelf price already includes taxes." },
+    { value: "exclusive", title: "Tax exclusive", desc: "Taxes are added at checkout." },
+  ] as const;
+
+  const tileBase =
+    "w-full rounded-[1.25rem] p-5 text-left outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-(--lp-ink) focus-visible:ring-offset-2 focus-visible:ring-offset-(--lp-bg)";
+
+  const checkBadge = (
+    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-(--lp-ember-ink) text-(--lp-ember)">
+      <Check className="size-4" strokeWidth={3} aria-hidden="true" />
+    </span>
+  );
+
   return (
-    <section>
-      <h1 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-[32px] tracking-tight text-ink mb-2 leading-tight">
-        Tax &amp; payments
-      </h1>
-      <p className="text-sm sm:text-base text-ink-3 mb-6 leading-normal">
-        Start selling with cash and MoMo now. Cards can come later.
-      </p>
+    <section className="flex flex-col gap-10">
+      <AuthHeading
+        title="Tax & payments"
+        description="Start selling with cash and MoMo now. Cards can come later."
+        descriptionClassName="max-w-xl"
+        className="[&_h1]:text-[clamp(2rem,4vw,3.5rem)] [&_h1]:leading-[1.05]"
+      />
 
-      <h3 className="font-bold text-sm sm:text-base text-ink mb-2.5">
-        How are your shelf prices set?
-      </h3>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3.5" role="radiogroup" aria-label="Tax pricing mode">
-        {[
-          {
-            value: "inclusive",
-            title: "Tax inclusive",
-            desc: "Shelf price already includes taxes.",
-          },
-          {
-            value: "exclusive",
-            title: "Tax exclusive",
-            desc: "Taxes are added at checkout.",
-          },
-        ].map((opt) => {
-          const isSelected = taxPricingMode === opt.value;
-          return (
-            <Button
-              key={opt.value}
-              type="button"
-              role="radio"
-              aria-checked={isSelected}
-              variant={isSelected ? "dark" : "outline"}
-              onClick={() => onTaxPricingModeChange(opt.value as "inclusive" | "exclusive")}
-              className={cn(
-                "w-full text-left rounded-xl p-3 sm:p-3.5 h-auto border flex items-center justify-between gap-3 whitespace-normal font-normal",
-                isSelected
-                  ? "bg-[#082a1a] text-white border-border"
-                  : "bg-card text-ink border-border"
-              )}
-            >
-              <div>
-                <b className="block font-bold text-sm leading-tight mb-0.5">{opt.title}</b>
-                <p className={cn("text-xs leading-normal", isSelected ? "text-[#cfe0d6]" : "text-ink-3")}>
-                  {opt.desc}
-                </p>
-              </div>
-              <span
-                className={cn(
-                  "size-4.5 rounded-full border grid place-items-center text-xs shrink-0 font-bold",
-                  isSelected
-                    ? "bg-accent border-accent text-white"
-                    : "border-border text-transparent"
-                )}
-              >
-                <Check className="w-3 h-3 stroke-3" />
-              </span>
-            </Button>
-          );
-        })}
-      </div>
-
-      <label className="flex items-center gap-2.5 text-xs sm:text-sm text-ink mb-6 cursor-pointer select-none">
-        <Checkbox
-          checked={vatRegistered}
-          onChange={(e) => onVatRegisteredChange(e.target.checked)}
-        />
-        <span>We&apos;re VAT registered (enforces {currentStatutoryTax} on receipts)</span>
-      </label>
-
-      <h3 className="font-bold text-sm sm:text-base text-ink mb-2.5">
-        How will you collect payments?
-      </h3>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3.5" role="radiogroup" aria-label="Payment collection mode">
-        {modesList.map((mode) => {
-          const isSelected = paymentCollectionMode === mode.id;
-          const Icon = mode.icon;
-          return (
-            <Button
-              key={mode.id}
-              type="button"
-              role="radio"
-              aria-checked={isSelected}
-              variant={isSelected ? "dark" : "outline"}
-              onClick={() => onPaymentCollectionModeChange(mode.id)}
-              className={cn(
-                "w-full text-left rounded-xl p-3.5 h-auto border flex flex-col justify-between gap-2.5 whitespace-normal font-normal",
-                isSelected
-                  ? "bg-[#082a1a] text-white border-border"
-                  : "bg-card text-ink border-border"
-              )}
-            >
-              <div className="flex items-start justify-between gap-2 w-full">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={cn(
-                      "size-7 rounded-lg grid place-items-center shrink-0",
-                      isSelected ? "bg-white/10 text-white" : "bg-bg-2 text-ink"
-                    )}
-                  >
-                    <Icon className="size-4 stroke-2" />
-                  </span>
-                  <div>
-                    <b className="font-bold text-sm leading-tight block">{mode.title}</b>
-                    <span
-                      className={cn(
-                        "text-[10px] font-bold uppercase tracking-wider",
-                        isSelected ? "text-accent" : "text-ok"
-                      )}
-                    >
-                      {mode.badge}
-                    </span>
-                  </div>
-                </div>
-                <span
+      <div className="flex max-w-3xl flex-col gap-10">
+        <div className="flex flex-col gap-3">
+          <span className="text-[16px] font-medium text-(--lp-ink)">How are your shelf prices set?</span>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Tax pricing mode">
+            {taxOptions.map((opt, index) => {
+              const isSelected = taxPricingMode === opt.value;
+              return (
+                <motion.button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  onClick={() => onTaxPricingModeChange(opt.value)}
+                  initial={{ opacity: 0, y: reduceMotion ? 0 : 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25, ease: EASINGS.easeOut, delay: reduceMotion ? 0 : index * 0.04 }}
+                  whileTap={reduceMotion ? undefined : { scale: 0.97 }}
                   className={cn(
-                    "size-4.5 rounded-full border grid place-items-center text-xs shrink-0 font-bold",
+                    tileBase,
+                    "flex items-center justify-between gap-3",
                     isSelected
-                      ? "bg-accent border-accent text-white"
-                      : "border-border text-transparent"
+                      ? "bg-(--lp-ember) text-(--lp-ember-ink)"
+                      : "bg-(--lp-surface) text-(--lp-ink) hover:bg-(--lp-raise)",
                   )}
                 >
-                  <Check className="w-3 h-3 stroke-3" />
-                </span>
-              </div>
-
-              <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-current/10 w-full">
-                <p className={cn("text-xs leading-normal", isSelected ? "text-[#cfe0d6]" : "text-ink-3")}>
-                  {mode.desc}
-                </p>
-                <span className="text-xs font-mono font-bold text-accent shrink-0">
-                  {mode.fee}
-                </span>
-              </div>
-            </Button>
-          );
-        })}
-      </div>
-
-      {/* Manual Payment Summary */}
-      {paymentCollectionMode === "manual_only" && (
-        <div className="p-3.5 rounded-xl bg-bg-2 border border-border text-ink flex items-center gap-3">
-          <span className="size-8 rounded-lg bg-card border border-border grid place-items-center shrink-0 text-ink">
-            <Banknote className="size-4" />
-          </span>
-          <div className="text-xs">
-            <p className="font-bold text-ink mb-0.5">Start selling immediately</p>
-            <p className="text-ink-3 leading-normal">
-              Record cash and counter MoMo with zero Shikaly fee. You can connect automated gateways anytime in store settings.
-            </p>
+                  <span className="flex flex-col gap-1">
+                    <span className="text-[20px] leading-tight font-semibold tracking-[-0.02em]">{opt.title}</span>
+                    <span
+                      className={cn(
+                        "text-[17px] leading-snug",
+                        isSelected ? "text-(--lp-ember-ink)/80" : "text-(--lp-muted)",
+                      )}
+                    >
+                      {opt.desc}
+                    </span>
+                  </span>
+                  {isSelected && checkBadge}
+                </motion.button>
+              );
+            })}
           </div>
-        </div>
-      )}
 
-      {/* Provider Swiper Cards when Integrated is active */}
-      {paymentCollectionMode === "integrated" && (
-        <ProviderSwiper
-          selectedProvider={paymentProvider}
-          onSelect={onPaymentProviderChange}
-          providers={paymentProviders}
-        />
-      )}
+          <label className="mt-1 flex cursor-pointer items-center gap-3 text-(--lp-ink) select-none">
+            <Checkbox checked={vatRegistered} onChange={(e) => onVatRegisteredChange(e.target.checked)} />
+            <span className="text-[17px]">
+              We&apos;re VAT registered (enforces {currentStatutoryTax} on receipts)
+            </span>
+          </label>
+        </div>
+
+        <div className="flex flex-col gap-3">
+          <span className="text-[16px] font-medium text-(--lp-ink)">How will you collect payments?</span>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Payment collection mode">
+            {modesList.map((mode, index) => {
+              const isSelected = paymentCollectionMode === mode.id;
+              const Icon = mode.icon;
+              return (
+                <motion.button
+                  key={mode.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  onClick={() => onPaymentCollectionModeChange(mode.id)}
+                  initial={{ opacity: 0, y: reduceMotion ? 0 : 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25, ease: EASINGS.easeOut, delay: reduceMotion ? 0 : index * 0.04 }}
+                  whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+                  className={cn(
+                    tileBase,
+                    "flex flex-col gap-4",
+                    isSelected
+                      ? "bg-(--lp-ember) text-(--lp-ember-ink)"
+                      : "bg-(--lp-surface) text-(--lp-ink) hover:bg-(--lp-raise)",
+                  )}
+                >
+                  <span className="flex items-start justify-between gap-3">
+                    <span
+                      className={cn(
+                        "grid size-12 shrink-0 place-items-center rounded-full",
+                        isSelected ? "bg-(--lp-ember-ink) text-(--lp-ember)" : "bg-(--lp-raise) text-(--lp-ink)",
+                      )}
+                    >
+                      <Icon className="size-6" aria-hidden="true" />
+                    </span>
+                    {isSelected && checkBadge}
+                  </span>
+                  <span className="flex flex-col gap-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="text-[20px] leading-tight font-semibold tracking-[-0.02em]">{mode.title}</span>
+                      <span
+                        className={cn(
+                          "rounded-full px-2.5 py-0.5 text-[14px] font-medium",
+                          isSelected
+                            ? "bg-(--lp-ember-ink) text-(--lp-ember)"
+                            : "bg-(--lp-mint) text-(--lp-mint-ink)",
+                        )}
+                      >
+                        {mode.badge}
+                      </span>
+                    </span>
+                    <span
+                      className={cn(
+                        "text-[17px] leading-snug",
+                        isSelected ? "text-(--lp-ember-ink)/80" : "text-(--lp-muted)",
+                      )}
+                    >
+                      {mode.desc}
+                    </span>
+                  </span>
+                  <span className="text-[18px] font-semibold">{mode.fee}</span>
+                </motion.button>
+              );
+            })}
+          </div>
+
+          {paymentCollectionMode === "manual_only" && (
+            <div className="flex items-start gap-4 rounded-[1.25rem] bg-(--lp-surface) p-5 text-(--lp-ink)">
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-(--lp-raise)">
+                <Banknote className="size-6" aria-hidden="true" />
+              </span>
+              <div className="flex flex-col gap-1">
+                <p className="text-[18px] font-semibold">Start selling immediately</p>
+                <p className="text-[17px] leading-snug text-(--lp-muted)">
+                  Record cash and counter MoMo with zero Shikaly fee. You can connect automated gateways anytime in store settings.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {paymentCollectionMode === "integrated" && (
+            <ProviderSwiper
+              selectedProvider={paymentProvider}
+              onSelect={onPaymentProviderChange}
+              providers={paymentProviders}
+            />
+          )}
+        </div>
+      </div>
     </section>
   );
 }
