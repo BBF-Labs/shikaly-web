@@ -1,91 +1,56 @@
 "use client";
 
-import {
-  AboutSection,
-  ContactSection,
-  FeaturesSection,
-  HeroSection,
-  HeroicCTA,
-  HowItWorks,
-  IndustrySwitcher,
-  LandingFooter,
-  LandingHeader,
-  OverviewBento,
-  PaymentBar,
-  PricingCalculator,
-  PricingSection,
-  WhatsAppPill,
-} from "@/components/landing";
+import { WhatsAppPill } from "@/components/landing";
+import { About } from "@/components/landing/home/about";
+import { Contact } from "@/components/landing/home/contact";
+import { Cta } from "@/components/landing/home/cta";
+import { Features } from "@/components/landing/home/features";
+import { Footer } from "@/components/landing/home/footer";
+import { Hero } from "@/components/landing/home/hero";
+import { HowItWorks } from "@/components/landing/home/how-it-works";
+import { LandingNav } from "@/components/landing/home/landing-nav";
+import { LandingShell } from "@/components/landing/home/landing-shell";
+import { Pricing } from "@/components/landing/home/pricing";
+import { Showcase } from "@/components/landing/home/showcase";
+import { Stats } from "@/components/landing/home/stats";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useProfileQuery } from "@/hooks/use-profile";
-import { useSubscriptionPlansQuery } from "@/hooks/use-subscriptions";
 import { useAuthStore } from "@/lib";
 
 export default function LandingPage() {
   const hydrated = useIsHydrated();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const clearAuth = useAuthStore((state) => state.clearAuth);
-  const subscriptionPlans = useSubscriptionPlansQuery();
   const signedIn = hydrated && isAuthenticated;
   const profileQuery = useProfileQuery(signedIn);
-  const user = profileQuery.data
-    ? { name: profileQuery.data.name, email: profileQuery.data.email }
-    : null;
 
   return (
-    <div className="relative min-h-screen bg-[#FAF7F2] text-[#141514] selection:bg-[#EA580C]/20 selection:text-[#EA580C] font-sans antialiased">
-      {/* Navigation Bar */}
-      <LandingHeader
-        isAuthenticated={signedIn}
-        user={user}
+    <LandingShell>
+      <span id="top" />
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-(--lp-ember) focus:px-5 focus:py-3 focus:text-(--lp-ember-ink)"
+      >
+        Skip to content
+      </a>
+      <LandingNav
+        signedIn={signedIn}
+        userName={profileQuery.data?.name}
         onSignOut={clearAuth}
       />
-
-      <main>
-        {/* 1. Hero & Interactive Offline Till Simulator */}
-        <HeroSection />
-
-        {/* 2. Payment Methods Partner Bar */}
-        <PaymentBar />
-
-        {/* 3. Value Headline & 7 Bento Cards */}
-        <OverviewBento />
-
-        {/* 4. Industry Switcher (Pharmacy, Boutique, Supermarket, Hardware) */}
-        <IndustrySwitcher />
-
-        {/* 5. 3-Step Setup & Bottom CTA Banner */}
+      <main id="main">
+        <Hero />
+        <Showcase />
+        <Features />
         <HowItWorks />
-
-        {/* 6. Features Directory with Filter Tabs */}
-        <FeaturesSection />
-
-        {/* 7. Transparent Fee Math & Turnover Calculator */}
-        <PricingCalculator />
-
-        {/* 8. Commercial Plans (Flex, Starter, Growth, Scale, Enterprise) */}
-        <PricingSection
-          plans={subscriptionPlans.data}
-          isLoading={subscriptionPlans.isPending}
-          isError={subscriptionPlans.isError}
-          onRetry={() => void subscriptionPlans.refetch()}
-        />
-
-        {/* 9. Ghanaian Compliance Guarantees & Promises */}
-        <AboutSection />
-
-        {/* 10. Book a Demo Form + WhatsApp Connect */}
-        <ContactSection />
-
-        {/* 11. Heroic Pre-Footer CTA Banner */}
-        <HeroicCTA />
+        <Stats />
+        <Pricing />
+        <About />
+        <Contact />
+        <Cta />
       </main>
-
-      {/* Floating WhatsApp Quick-Chat Action */}
       <WhatsAppPill />
-
-      {/* Global Footer */}
-      <LandingFooter />
-    </div>
+      <Footer />
+    </LandingShell>
   );
 }
