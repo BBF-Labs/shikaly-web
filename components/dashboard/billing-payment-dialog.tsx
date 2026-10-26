@@ -146,7 +146,7 @@ function ChannelPicker({
             onChange={(event) => setPhone(event.target.value)}
             autoComplete="tel"
             placeholder="e.g. 024 123 4567"
-            className="h-12 rounded-[12px] font-mono text-base tracking-wide"
+            className="h-12 rounded-[12px] font-mono text-base "
           />
         </div>
       )}

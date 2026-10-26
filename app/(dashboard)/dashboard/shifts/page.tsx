@@ -310,7 +310,7 @@ function ShiftsContent() {
 
       {/* Page Header */}
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-4xl text-charcoal dark:text-foreground">
+        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           Shifts &amp; Rotation
         </h1>
         <p className="max-w-xl text-sm leading-relaxed text-stone dark:text-muted-foreground sm:text-[0.9375rem]">
@@ -327,7 +327,7 @@ function ShiftsContent() {
             className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
           />
           <div>
-            <div className="text-xs font-semibold tracking-wide text-forest-muted uppercase">
+            <div className="text-xs font-semibold text-forest-muted ">
               Active Shifts
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight">
@@ -345,7 +345,7 @@ function ShiftsContent() {
         {/* 2. Reconciled Today */}
         <div className="rounded-[12px] border border-border bg-card dark:bg-card p-5 shadow-xs sm:p-6 flex flex-col justify-between transition-all duration-150 hover:border-foreground/30      active:shadow-none dark:hover:border-foreground ">
           <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
               Reconciled Today
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
@@ -363,7 +363,7 @@ function ShiftsContent() {
         {/* 3. Variance to Audit */}
         <div className="rounded-[12px] border border-border bg-card dark:bg-card p-5 shadow-xs sm:p-6 flex flex-col justify-between transition-all duration-150 hover:border-foreground/30      active:shadow-none dark:hover:border-foreground ">
           <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
               Variance to Audit
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
@@ -388,7 +388,7 @@ function ShiftsContent() {
         {/* 4. Scheduled Rotation */}
         <div className="rounded-[12px] border border-border bg-card dark:bg-card p-5 shadow-xs sm:p-6 flex flex-col justify-between transition-all duration-150 hover:border-foreground/30      active:shadow-none dark:hover:border-foreground ">
           <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
               Branch Coverage
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
@@ -643,7 +643,7 @@ export default function ShiftsPage() {
     return (
       <Card className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 p-8 text-center">
         <Clock className="size-8 text-stone" aria-hidden="true" />
-        <h1 className="font-heading text-xl font-bold text-ink">Shifts are not used for this business type</h1>
+        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">Shifts are not used for this business type</h1>
         <p className="text-sm text-stone">
           Your sales are recorded without a cash drawer, so there are no shifts to open, count or review.
         </p>

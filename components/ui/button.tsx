@@ -6,25 +6,25 @@ import LinkPrimitive from "next/link"
 import { ArrowRight, LoaderCircle } from "lucide-react"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center font-semibold whitespace-nowrap transition-[transform,background-color,color,border-color] duration-150 ease-out outline-none select-none cursor-pointer focus-visible:ring-4 focus-visible:ring-accent/30 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 disabled:transform-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center font-semibold whitespace-nowrap transition-[transform,background-color,color,border-color] duration-150 ease-out outline-none select-none cursor-pointer focus-visible:ring-4 focus-visible:ring-(--lp-ink,var(--accent))/30 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 disabled:transform-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-green-3 text-white hover:bg-green-2 dark:bg-green-3 dark:hover:bg-green-2",
-        forest: "bg-[#0F5132] text-white hover:bg-[#0C4229] dark:bg-green-3 dark:hover:bg-green-2",
-        accent: "bg-accent text-ink hover:bg-accent-2 dark:text-white",
-        outline: "border border-border bg-card text-ink hover:bg-bg-2 dark:text-foreground dark:hover:bg-bg-3",
-        secondary: "bg-bg-2 text-ink hover:bg-bg-3 dark:text-foreground",
-        ghost: "bg-transparent text-ink hover:bg-bg-2 dark:text-foreground dark:hover:bg-bg-3",
+        default: "bg-(--lp-ink,var(--green-3)) text-(--lp-bg,#fff) hover:opacity-90",
+        forest: "bg-(--lp-ink,#0F5132) text-(--lp-bg,#fff) hover:opacity-90",
+        accent: "bg-(--lp-ember,var(--accent)) text-(--lp-ember-ink,var(--ink)) hover:brightness-105",
+        outline: "bg-(--lp-surface,var(--card)) text-(--lp-ink,var(--ink)) hover:bg-(--lp-raise,var(--bg-2))",
+        secondary: "bg-(--lp-raise,var(--bg-2)) text-(--lp-ink,var(--ink)) hover:brightness-95",
+        ghost: "bg-transparent text-(--lp-ink,var(--ink)) hover:bg-(--lp-surface,var(--bg-2))",
         destructive: "bg-danger text-white hover:brightness-110",
-        dark: "bg-charcoal text-bg hover:bg-charcoal/90 dark:text-background",
-        soft: "bg-mint text-mint-ink hover:brightness-95",
+        dark: "bg-(--lp-ink,var(--charcoal)) text-(--lp-bg,var(--bg)) hover:opacity-90",
+        soft: "bg-(--lp-mint,var(--mint)) text-(--lp-mint-ink,var(--mint-ink)) hover:brightness-95",
         link: "text-green-3 underline-offset-4 hover:underline dark:text-foreground",
       },
       size: {
         default: "h-11 gap-2 px-5 py-2 text-sm rounded-full",
         xs: "h-7 gap-1 rounded-full px-3 text-xs [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-9 gap-1.5 rounded-full px-4 text-xs",
+        sm: "h-9 gap-1.5 rounded-full px-4 text-sm",
         lg: "h-12 gap-2 rounded-full px-7 text-base",
         icon: "size-11 rounded-full",
         "icon-xs": "size-7 rounded-full [&_svg:not([class*='size-'])]:size-3",

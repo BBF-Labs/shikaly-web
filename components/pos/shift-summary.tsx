@@ -123,7 +123,7 @@ export function ShiftSummary({
           <Eyebrow className="text-ember">
             Shift summary · {cashierName}
           </Eyebrow>
-          <h1 className="font-display text-[2rem] leading-[1.05] font-semibold tracking-tight sm:text-[2.5rem]">
+          <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
             Your cash-up is in
           </h1>
         </div>
@@ -158,7 +158,7 @@ export function ShiftSummary({
           </div>
           <dl className="grid grid-cols-2 gap-3 sm:min-w-80">
             <div className="rounded-[1rem] bg-white/70 px-4 py-3">
-              <dt className="text-xs font-semibold tracking-wide uppercase opacity-80">
+              <dt className="text-xs font-semibold opacity-80">
                 Expected
               </dt>
               <dd className="font-display text-xl font-semibold tabular-nums">
@@ -166,7 +166,7 @@ export function ShiftSummary({
               </dd>
             </div>
             <div className="rounded-[1rem] bg-white/70 px-4 py-3">
-              <dt className="text-xs font-semibold tracking-wide uppercase opacity-80">
+              <dt className="text-xs font-semibold opacity-80">
                 Counted
               </dt>
               <dd className="font-display text-xl font-semibold tabular-nums">

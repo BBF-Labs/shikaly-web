@@ -28,6 +28,9 @@ import type {
   TStockAdjustmentReason,
 } from "@/interface";
 import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "./page-header";
+import { PillTabs } from "./pill-tabs";
+import { StockSubnav } from "./stock-subnav";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -719,28 +722,20 @@ export function InventoryView({
 
   return (
     <div className="space-y-6">
-      {/* 1. Header with Eyebrow, Title, Subtext, and Actions */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <span className="inline-block text-xs font-semibold uppercase tracking-wider text-forest dark:text-mint">
-            Stock Management
-          </span>
-          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-charcoal dark:text-foreground sm:text-3xl">
-            Inventory Catalogue
-          </h1>
-          <p className="mt-1 text-sm text-stone dark:text-muted-foreground">
-            {tracksBatchExpiry
-              ? "Monitor real-time inventory on hand, reorder thresholds, and batch expirations."
-              : "Monitor real-time inventory on hand and reorder thresholds."}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+      <PageHeader
+        title="Inventory"
+        description={
+          tracksBatchExpiry
+            ? "Stock on hand, reorder thresholds and batch expiry."
+            : "Stock on hand and reorder thresholds."
+        }
+        actions={
+          <>
           {canReceiveStock && (
             <Button
               type="button"
               variant="outline"
-              size="sm"
+              className="h-10 px-4 text-sm"
               onClick={() => {
                 setReceiveStockOpen(true);
               }}
@@ -754,7 +749,7 @@ export function InventoryView({
             <Button
               type="button"
               variant="outline"
-              size="sm"
+              className="h-10 px-4 text-sm"
               onClick={() => {
                 setAdjustStockOpen(true);
                 onAdjustStock?.();
@@ -768,8 +763,8 @@ export function InventoryView({
           {isManager && (
             <Button
               type="button"
-              variant="forest"
-              size="sm"
+              variant="dark"
+              className="h-10 px-4 text-sm"
               onClick={() => {
                 setAddProductOpen(true);
               }}
@@ -778,32 +773,15 @@ export function InventoryView({
               <span>Add Product</span>
             </Button>
           )}
-        </div>
-      </div>
+            </>
+        }
+      />
 
-      {/* Quick Nav Sub-bar */}
-      <div className="flex items-center gap-2 overflow-x-auto border-b border-stone/15 pb-3 dark:border-border">
-        <ButtonLink href={ROUTES.INVENTORY} variant="forest" size="sm">
-          <Boxes className="size-4" aria-hidden="true" />
-          <span>Product Catalogue</span>
-        </ButtonLink>
-        <ButtonLink href={ROUTES.INVENTORY_LOCATIONS} variant="outline" size="sm">
-          <MapPin className="size-4" aria-hidden="true" />
-          <span>Stock Locations</span>
-        </ButtonLink>
-        <ButtonLink href={ROUTES.INVENTORY_TRANSFERS} variant="outline" size="sm">
-          <ArrowLeftRight className="size-4" aria-hidden="true" />
-          <span>Inter-Location Transfers</span>
-        </ButtonLink>
-        <ButtonLink href={ROUTES.LABELS} variant="outline" size="sm">
-          <Tag className="size-4" aria-hidden="true" />
-          <span>Barcode Labels</span>
-        </ButtonLink>
-      </div>
+      <StockSubnav active="catalogue" />
 
       {/* Role notice for Cashiers */}
       {isCashier && (
-        <div className="rounded-xl border border-stone/20 bg-muted/40 p-3 text-sm text-stone dark:text-muted-foreground">
+        <div className="rounded-[1rem] bg-(--lp-surface) p-4 text-[0.9375rem] text-(--lp-muted)">
           View only mode. Stock clerks can receive deliveries and print labels; manual adjustments and transfers require manager authority.
         </div>
       )}
@@ -820,6 +798,7 @@ export function InventoryView({
             leftIcon={<Search className="size-4 text-stone dark:text-muted-foreground" aria-hidden="true" />}
             value={searchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
+            className="h-11 rounded-full border-0 bg-(--lp-surface)"
             placeholder={
               activeTab === "batches"
                 ? "Search batches, item names, or expiry…"
@@ -831,38 +810,16 @@ export function InventoryView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Segmented view switcher with input-style border radius */}
-          <div className="flex items-center gap-1 rounded-[12px] border border-border bg-card p-1 dark:border-border dark:bg-card">
-            <Button
-              type="button"
-              variant={activeTab === "items" ? "forest" : "ghost"}
-              size="sm"
-              className="h-8 rounded-[8px] px-3.5 text-xs font-semibold"
-              onClick={() => setActiveTab("items")}
-            >
-              Items
-            </Button>
-            {tracksBatchExpiry && (
-              <Button
-                type="button"
-                variant={activeTab === "batches" ? "forest" : "ghost"}
-                size="sm"
-                className="h-8 rounded-[8px] px-3.5 text-xs font-semibold"
-                onClick={() => setActiveTab("batches")}
-              >
-                Batches &amp; Expiry
-              </Button>
-            )}
-            <Button
-              type="button"
-              variant={activeTab === "count" ? "forest" : "ghost"}
-              size="sm"
-              className="h-8 rounded-[8px] px-3.5 text-xs font-semibold"
-              onClick={() => setActiveTab("count")}
-            >
-              Stock Count
-            </Button>
-          </div>
+          <PillTabs
+            label="Inventory view"
+            value={activeTab}
+            onChange={setActiveTab}
+            options={[
+              { value: "items", label: "Items" },
+              ...(tracksBatchExpiry ? [{ value: "batches" as const, label: "Batches & expiry" }] : []),
+              { value: "count", label: "Stock count" },
+            ]}
+          />
 
           {activeTab === "items" && (
             <>
@@ -894,11 +851,7 @@ export function InventoryView({
             </>
           )}
 
-          <ButtonLink href={ROUTES.LABELS} variant="outline" size="sm">
-            <Printer className="size-3.5" aria-hidden="true" />
-            <span>Labels</span>
-          </ButtonLink>
-        </div>
+                  </div>
       </div>
 
       {/* 3. TAB 1: ITEMS (Reusable DataTable with Server/Client Pagination) */}
@@ -915,7 +868,7 @@ export function InventoryView({
           onPageSizeChange={onItemPageSizeChange}
           emptyTitle="No inventory items found"
           emptyDescription="There are no items matching your search query or category filters."
-          emptyIcon={<Package className="size-7 text-mint" aria-hidden="true" />}
+          emptyIcon={<Package aria-hidden="true" />}
         />
       )}
 
@@ -933,7 +886,7 @@ export function InventoryView({
           onPageSizeChange={onBatchPageSizeChange}
           emptyTitle="No batch records found"
           emptyDescription="There are no FEFO batches recorded for this location."
-          emptyIcon={<Package className="size-7 text-mint" aria-hidden="true" />}
+          emptyIcon={<Package aria-hidden="true" />}
         />
       )}
 
@@ -1111,7 +1064,7 @@ export function InventoryView({
                   size="sm"
                   type="text"
                   placeholder="e.g. PARA-500"
-                  className="mt-1 font-mono uppercase"
+                  className="mt-1 font-mono "
                   value={newProductSku}
                   onChange={(e) => setNewProductSku(e.target.value)}
                 />
@@ -1305,7 +1258,7 @@ export function InventoryView({
                   size="sm"
                   type="text"
                   placeholder="e.g. BAT-2026-001"
-                  className="mt-1 font-mono uppercase"
+                  className="mt-1 font-mono "
                   value={receiveBatchNo}
                   onChange={(e) => setReceiveBatchNo(e.target.value)}
                 />

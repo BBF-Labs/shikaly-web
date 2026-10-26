@@ -1,5 +1,6 @@
 "use client";
 
+import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
 import { CreditCard,
   AlertCircle,
   ArrowRight,
@@ -202,7 +203,7 @@ export function SettingsView({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Store settings</h1>
+          <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">Store settings</h1>
           <p className="mt-1 text-sm text-muted">Your business, staff, tills and how tax and receipts work.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -228,7 +229,7 @@ export function SettingsView({
       </div>
 
       {/* Tabs navigation */}
-      <div className="ptabs w-fit max-w-full self-start overflow-x-auto">
+      <div className={TAB_STRIP}>
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
           const Icon = tab.icon;
@@ -237,9 +238,9 @@ export function SettingsView({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={cn(active && "on")}
+              className={cn(TAB_BUTTON, active ? TAB_ON : TAB_OFF)}
             >
-              <Icon className={cn("size-3.5", active ? "text-accent" : "text-muted")} />
+              <Icon className={cn("size-4")} />
               <span>{tab.label}</span>
             </button>
           );
@@ -518,7 +519,7 @@ export function SettingsView({
             <Card className="overflow-hidden p-0">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-charcoal/10 bg-sand/30 text-xs font-semibold text-charcoal-muted uppercase">
+                  <thead className="border-b border-charcoal/10 bg-sand/30 text-xs font-semibold text-charcoal-muted ">
                     <tr>
                       <th className="px-5 py-3.5">Device</th>
                       <th className="px-5 py-3.5">Terminal Type</th>
@@ -720,7 +721,7 @@ export function SettingsView({
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="rounded-xl bg-sand/60 p-3.5 border border-charcoal/5">
-                  <div className="flex items-center gap-1.5 text-[0.6875rem] font-bold uppercase tracking-wider text-charcoal-muted">
+                  <div className="flex items-center gap-1.5 text-[0.6875rem] font-bold text-charcoal-muted">
                     <Hash className="size-3" />
                     <span>Head Block Hash (SHA-256)</span>
                   </div>
@@ -729,7 +730,7 @@ export function SettingsView({
                   </div>
                 </div>
                 <div className="rounded-xl bg-sand/60 p-3.5 border border-charcoal/5">
-                  <div className="flex items-center gap-1.5 text-[0.6875rem] font-bold uppercase tracking-wider text-charcoal-muted">
+                  <div className="flex items-center gap-1.5 text-[0.6875rem] font-bold text-charcoal-muted">
                     <FileCheck2 className="size-3" />
                     <span>Integrity Engine</span>
                   </div>

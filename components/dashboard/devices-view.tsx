@@ -517,7 +517,7 @@ export function DevicesView({
       {/* Header Banner */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-stone/15 pb-6">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-forest">Hardware &amp; Peripherals</span>
+          <span className="text-xs font-bold text-forest">Hardware &amp; Peripherals</span>
           <h1 id={headingId} className="mt-1 font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-charcoal">
             Devices &amp; Printers
           </h1>
@@ -579,7 +579,7 @@ export function DevicesView({
       {/* Hardware Health Overview KPI Grid */}
       <section aria-label="Hardware Overview" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Card className="flex flex-col p-3.5 sm:p-5 shadow-xs border-stone/20">
-          <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-charcoal-muted uppercase tracking-wider">
+          <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-charcoal-muted ">
             <span>This Browser</span>
             <Laptop className="size-3.5 sm:size-4 text-forest shrink-0" aria-hidden="true" />
           </div>
@@ -599,7 +599,7 @@ export function DevicesView({
         </Card>
 
         <Card className="flex flex-col p-3.5 sm:p-5 shadow-xs border-stone/20">
-          <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-charcoal-muted uppercase tracking-wider">
+          <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-charcoal-muted ">
             <span>Printers Online</span>
             <Printer className="size-3.5 sm:size-4 text-forest shrink-0" aria-hidden="true" />
           </div>
@@ -612,7 +612,7 @@ export function DevicesView({
         </Card>
 
         <Card className="flex flex-col p-3.5 sm:p-5 shadow-xs border-stone/20">
-          <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-charcoal-muted uppercase tracking-wider">
+          <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-charcoal-muted ">
             <span>Synced Tills</span>
             <MonitorSmartphone className="size-3.5 sm:size-4 text-forest shrink-0" aria-hidden="true" />
           </div>
@@ -628,7 +628,7 @@ export function DevicesView({
         </Card>
 
         <Card className="flex flex-col p-3.5 sm:p-5 shadow-xs border-stone/20">
-          <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-charcoal-muted uppercase tracking-wider">
+          <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-charcoal-muted ">
             <span>Digital Backup</span>
             <ShieldCheck className="size-3.5 sm:size-4 text-forest shrink-0" aria-hidden="true" />
           </div>
@@ -779,7 +779,7 @@ export function DevicesView({
                       <div className="flex items-center gap-2 flex-wrap min-w-0">
                         <h3 className="font-display text-base font-bold text-charcoal">{printer.name}</h3>
                         {printer.isDefault && (
-                          <Badge variant="forest" className="text-[10px] uppercase font-bold tracking-wider">
+                          <Badge variant="forest" className="text-[10px] font-bold ">
                             Default
                           </Badge>
                         )}

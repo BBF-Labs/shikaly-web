@@ -152,3 +152,5 @@ export { Panel } from "./panel";
 export type { PanelProps } from "./panel";
 export { EmptyState } from "./empty-state";
 export type { EmptyStateProps } from "./empty-state";
+export { StockSubnav } from "./stock-subnav";
+export { PillTabs } from "./pill-tabs";

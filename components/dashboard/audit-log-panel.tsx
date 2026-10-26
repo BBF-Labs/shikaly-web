@@ -184,7 +184,7 @@ export function AuditLogPanel({
               <div className="overflow-hidden rounded-xl border border-border">
                 {diff.length > 0 ? (
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-sand/50 text-[0.6875rem] font-bold uppercase tracking-wider text-charcoal-muted">
+                    <thead className="bg-sand/50 text-[0.6875rem] font-bold text-charcoal-muted">
                       <tr>
                         <th className="px-3 py-2">Detail</th>
                         <th className="px-3 py-2">Before</th>
@@ -224,7 +224,7 @@ export function AuditLogPanel({
 function AuditFact({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
   return (
     <div>
-      <dt className="text-[0.6875rem] font-bold uppercase tracking-wider text-charcoal-muted">{label}</dt>
+      <dt className="text-[0.6875rem] font-bold text-charcoal-muted">{label}</dt>
       <dd className={mono ? "mt-0.5 break-all font-mono text-[0.6875rem] text-charcoal" : "mt-0.5 text-charcoal"}>{value}</dd>
     </div>
   );

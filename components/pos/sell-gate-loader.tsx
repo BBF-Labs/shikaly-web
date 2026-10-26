@@ -23,7 +23,7 @@ export function PosGateLoader({
         </span>
 
         <div className="flex flex-col items-center gap-2">
-          <h1 className="font-display text-xl font-semibold tracking-tight text-ink dark:text-foreground sm:text-2xl">
+          <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
             {title}
           </h1>
           <p className="text-sm leading-relaxed text-(--lp-muted) dark:text-muted-foreground">

@@ -219,7 +219,7 @@ export function PayoutsView({
     <div className="flex flex-col gap-6">
       {/* Page Header */}
       <div>
-        <h1 className="font-heading text-3xl font-extrabold tracking-tight text-charcoal sm:text-4xl dark:text-foreground">
+        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           Get paid
         </h1>
         <p className="mt-1 text-sm text-stone dark:text-muted-foreground">
@@ -506,7 +506,7 @@ export function PayoutsView({
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                     <CheckCircle2 className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     <span>
-                      Name found: <span className="font-bold tracking-wide">{resolvedName}</span>
+                      Name found: <span className="font-bold ">{resolvedName}</span>
                     </span>
                   </div>
                 ) : null}

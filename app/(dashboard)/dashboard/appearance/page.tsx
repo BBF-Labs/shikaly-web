@@ -35,7 +35,7 @@ export default function AppearancePage() {
       <div className="pb-6 border-b border-stone/15 dark:border-border">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h1 className="font-heading text-3xl font-extrabold tracking-tight text-charcoal sm:text-4xl dark:text-foreground">
+            <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
               Appearance
             </h1>
             <p className="mt-1 text-sm text-stone dark:text-muted-foreground">

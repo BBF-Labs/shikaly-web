@@ -771,7 +771,7 @@ export function TenderDialog({
                       onChange={(event) => setReference(event.target.value.toUpperCase())}
                       autoComplete="off"
                       placeholder="e.g. 7841203356"
-                      className="h-12 rounded-[1rem] font-mono text-base tracking-wide uppercase"
+                      className="h-12 rounded-[1rem] font-mono text-base "
                     />
                     <p className="text-xs text-(--lp-muted)">
                       Verify the customer&apos;s confirmation message for{" "}
@@ -812,7 +812,7 @@ export function TenderDialog({
                       onChange={(event) => setWalletNumber(event.target.value)}
                       autoComplete="off"
                       placeholder="e.g. 024 123 4567"
-                      className="h-12 rounded-[1rem] font-mono text-base tracking-wide"
+                      className="h-12 rounded-[1rem] font-mono text-base "
                     />
                     <p className="text-xs text-(--lp-muted)">
                       The customer gets a prompt on their phone to approve{" "}

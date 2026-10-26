@@ -43,28 +43,28 @@ export function CashierShiftCard({
 
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 mb-6">
             <div className="rounded-xl bg-sand p-3.5">
-              <div className="text-[0.6875rem] font-bold text-stone uppercase">Opening float</div>
+              <div className="text-[0.6875rem] font-bold text-stone ">Opening float</div>
               <div className="mt-1 font-display text-lg font-extrabold text-charcoal">
                 {formatPrice(openingFloatMinor)}
               </div>
             </div>
 
             <div className="rounded-xl bg-sand p-3.5">
-              <div className="text-[0.6875rem] font-bold text-stone uppercase">Sales</div>
+              <div className="text-[0.6875rem] font-bold text-stone ">Sales</div>
               <div className="mt-1 font-display text-lg font-extrabold text-charcoal">
                 {formatPrice(salesMinor)}
               </div>
             </div>
 
             <div className="rounded-xl bg-sand p-3.5">
-              <div className="text-[0.6875rem] font-bold text-stone uppercase">Transactions</div>
+              <div className="text-[0.6875rem] font-bold text-stone ">Transactions</div>
               <div className="mt-1 font-display text-lg font-extrabold text-charcoal">
                 {transactionsCount}
               </div>
             </div>
 
             <div className="rounded-xl bg-sand p-3.5">
-              <div className="text-[0.6875rem] font-bold text-stone uppercase">Held carts</div>
+              <div className="text-[0.6875rem] font-bold text-stone ">Held carts</div>
               <div className="mt-1 font-display text-lg font-extrabold text-charcoal">
                 {heldCartsCount}
               </div>
@@ -104,7 +104,7 @@ export function CashierShiftCard({
           <p className="text-xs text-stone mb-4">
             This terminal issues sequential receipts from its own series.
           </p>
-          <div className="rounded-xl border border-stone/20 bg-sand p-4 text-center font-mono text-xl font-bold text-charcoal tracking-wide">
+          <div className="rounded-xl border border-stone/20 bg-sand p-4 text-center font-mono text-xl font-bold text-charcoal ">
             {receiptSeries}
           </div>
         </div>

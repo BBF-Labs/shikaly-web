@@ -330,7 +330,7 @@ export function CategoryCombobox({
 
           {suggestedList.length > 0 && (
             <div className="mb-1">
-              <div className="px-2 py-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+              <div className="px-2 py-1 text-[10px] font-bold text-muted-foreground ">
                 Suggested for {displayBusinessType}
               </div>
               <div className="space-y-0.5">
@@ -375,7 +375,7 @@ export function CategoryCombobox({
 
           {existingList.length > 0 && (
             <div className="mb-1">
-              <div className="px-2 py-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+              <div className="px-2 py-1 text-[10px] font-bold text-muted-foreground ">
                 Store Categories
               </div>
               <div className="space-y-0.5">

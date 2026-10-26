@@ -68,7 +68,7 @@ export function SellDeviceGate({
         </span>
 
         <div className="flex flex-col gap-2">
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink dark:text-foreground sm:text-3xl">
+          <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
             Pair this device as a till
           </h1>
           <p className="text-sm leading-relaxed text-(--lp-muted) dark:text-muted-foreground">
@@ -156,7 +156,7 @@ export function SellDeviceGate({
                   onChange={(event) => setPin(event.target.value.replace(/\D/g, ""))}
                   autoComplete="off"
                   placeholder="e.g. 1234"
-                  className="h-11 rounded-full border font-mono tracking-widest"
+                  className="h-11 rounded-full border font-mono "
                 />
                 <p className="mt-1 text-xs text-(--lp-muted)">You haven&apos;t set a PIN yet. You use it to sign in at a till.</p>
               </FormField>

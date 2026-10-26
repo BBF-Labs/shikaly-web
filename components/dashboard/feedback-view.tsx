@@ -62,7 +62,7 @@ export function FeedbackView({ report, loading, days, settings, canEditSettings,
             <MessageSquareHeart className="size-6 text-ember" aria-hidden="true" />
           </span>
           <div>
-            <h1 className="text-2xl font-extrabold">Customer feedback</h1>
+            <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">Customer feedback</h1>
             <p className="text-sm text-stone">What customers say about their service.</p>
           </div>
         </div>

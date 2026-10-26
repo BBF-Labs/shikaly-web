@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/dashboard/page-header";
 import {
   Calendar,
   CheckCircle2,
@@ -408,39 +409,31 @@ export function DocumentsView({
   return (
     <div className="space-y-6">
       {/* 1. Page Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <span className="inline-block text-xs font-semibold uppercase tracking-wider text-forest dark:text-mint">
-            Statutory Documents & Invoicing
-          </span>
-          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-            Official Documents Register
-          </h1>
-          <p className="mt-1 text-sm text-stone dark:text-muted-foreground">
-            Official tax invoices, waybills, receipts, and customer document dispatch.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+      <PageHeader
+        title="Official Documents Register"
+        description="Official tax invoices, waybills, receipts, and customer document dispatch."
+        actions={
+          <>
           {isOwnerLike && (
             <Button
-              variant="forest"
-              size="sm"
+              variant="dark"
+              className="h-10 px-4 text-sm"
               onClick={() => setIsGenerateOpen(true)}
             >
               <Plus className="size-4" aria-hidden="true" />
               <span>Issue Document</span>
             </Button>
           )}
-        </div>
-      </div>
+        </>
+        }
+      />
 
       {/* 2. Metric Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card variant="interactive" className="p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
+              <span className="text-xs font-bold text-stone dark:text-muted-foreground">
                 Total Documents
               </span>
               <div className="flex size-7 items-center justify-center rounded-lg bg-forest/10 text-forest dark:bg-mint/10 dark:text-mint">
@@ -459,7 +452,7 @@ export function DocumentsView({
         <Card variant="interactive" className="p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
+              <span className="text-xs font-bold text-stone dark:text-muted-foreground">
                 Tax Invoices
               </span>
               {totalInvoicedMinor > 0 ? (
@@ -484,7 +477,7 @@ export function DocumentsView({
         <Card variant="interactive" className="p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
+              <span className="text-xs font-bold text-stone dark:text-muted-foreground">
                 Receipts & Waybills
               </span>
               {totalReceiptsMinor > 0 ? (
@@ -696,7 +689,7 @@ export function DocumentsView({
             {/* Line items */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
+                <span className="text-xs font-bold text-stone dark:text-muted-foreground">
                   Document Line Items
                 </span>
                 <Button

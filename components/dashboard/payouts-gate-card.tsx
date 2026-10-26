@@ -42,7 +42,7 @@ export function PayoutsGateCard({ onStartVerification, className }: PayoutsGateC
         your money settled straight into your bank account. You don&apos;t need this to start selling.
       </p>
 
-      <p className="mt-4 text-xs font-semibold tracking-wide text-stone uppercase">What you&apos;ll need</p>
+      <p className="mt-4 text-xs font-semibold text-stone ">What you&apos;ll need</p>
       <ul className="mt-2 flex flex-col gap-2">
         {REQUIREMENTS.map(({ label, icon: Icon }) => (
           <li key={label} className="flex items-center gap-3 rounded-xl bg-white/70 px-3 py-2.5 text-sm">

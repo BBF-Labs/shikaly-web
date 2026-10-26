@@ -497,7 +497,7 @@ function PermissionsContent() {
     <div className="flex flex-col gap-6 w-full pb-16">
       {/* Header */}
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-4xl text-charcoal dark:text-foreground">
+        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           Permissions Matrix
         </h1>
         <p className="max-w-xl text-sm leading-relaxed text-stone dark:text-muted-foreground sm:text-[0.9375rem]">
@@ -517,7 +517,7 @@ function PermissionsContent() {
             className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
           />
           <div>
-            <div className="text-xs font-semibold tracking-wide text-forest-muted uppercase">
+            <div className="text-xs font-semibold text-forest-muted ">
               Total Capabilities
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight">
@@ -538,7 +538,7 @@ function PermissionsContent() {
           className="p-5 shadow-xs sm:p-6 flex flex-col justify-between"
         >
           <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
               Critical Controls
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
@@ -559,7 +559,7 @@ function PermissionsContent() {
           className="p-5 shadow-xs sm:p-6 flex flex-col justify-between"
         >
           <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
               Sensitive Actions
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
@@ -580,7 +580,7 @@ function PermissionsContent() {
           className="p-5 shadow-xs sm:p-6 flex flex-col justify-between"
         >
           <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
               Configured Roles
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
@@ -807,7 +807,7 @@ function PermissionsContent() {
                     </TableCell>
 
                     <TableCell className="text-center px-3 py-3.5">
-                      <span className="chip chip-neutral text-[11px] font-semibold uppercase tracking-wider">
+                      <span className="chip chip-neutral text-[11px] font-semibold ">
                         {perm.module}
                       </span>
                     </TableCell>

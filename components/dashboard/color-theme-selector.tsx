@@ -110,7 +110,7 @@ export function ColorThemeSelector({
                   >
                     <div
                       className={cn(
-                        "inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 border text-xs font-mono font-bold uppercase transition-colors",
+                        "inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 border text-xs font-mono font-bold transition-colors",
                         isSelected
                           ? "bg-black/25 border-white/20 text-white"
                           : "bg-bg-2 dark:bg-muted border-stone/20 text-charcoal dark:text-foreground",
@@ -127,7 +127,7 @@ export function ColorThemeSelector({
                         placeholder="F15A24"
                         maxLength={6}
                         className={cn(
-                          "w-14 bg-transparent outline-none text-xs font-mono font-bold uppercase",
+                          "w-14 bg-transparent outline-none text-xs font-mono font-bold ",
                           isSelected
                             ? "text-white placeholder-white/40"
                             : "text-charcoal dark:text-foreground placeholder-stone-400",

@@ -181,7 +181,7 @@ export function CashCountForm({
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 pt-6 pb-44 sm:px-6 sm:pt-8 sm:pb-40 lg:gap-6">
       <div className="flex flex-col gap-2">
         <Eyebrow className="text-ember">End of shift · {shiftLabel}</Eyebrow>
-        <h1 className="font-display text-[2rem] leading-[1.05] font-semibold tracking-tight sm:text-[2.5rem]">
+        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           Count your cash drawer
         </h1>
         <p className="flex max-w-2xl items-start gap-2 text-[0.9375rem] text-(--lp-muted) dark:text-muted-foreground">
@@ -216,7 +216,7 @@ export function CashCountForm({
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-white/95 dark:bg-card/95 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
           <div aria-live="polite">
-            <p className="text-xs font-semibold tracking-wide text-(--lp-muted) uppercase dark:text-muted-foreground">Counted so far</p>
+            <p className="text-xs font-semibold text-(--lp-muted) dark:text-muted-foreground">Counted so far</p>
             <p className="font-display text-[1.875rem] leading-tight font-semibold tracking-tight tabular-nums text-(--lp-ink) dark:text-foreground">
               {formatPrice(totalMinor)}
             </p>

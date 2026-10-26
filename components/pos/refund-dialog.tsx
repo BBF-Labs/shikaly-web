@@ -251,7 +251,7 @@ export function RefundDialog({
                 placeholder="e.g. OSU-000101"
                 autoComplete="off"
                 disabled={!blocked.allowed}
-                className="h-12 min-w-0 flex-1 rounded-[1rem] font-mono text-base uppercase"
+                className="h-12 min-w-0 flex-1 rounded-[1rem] font-mono text-base "
               />
               <Button
                 type="submit"

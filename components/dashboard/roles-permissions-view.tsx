@@ -1,5 +1,6 @@
 "use client";
 
+import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
 import {
   Check,
   CheckCircle2,
@@ -275,7 +276,7 @@ export function RolesPermissionsView({
 
       {/* Page Header */}
       <div>
-        <h1 className="font-heading text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           Roles &amp; Permissions
         </h1>
         <p className="mt-1 text-sm text-muted">
@@ -291,7 +292,7 @@ export function RolesPermissionsView({
             aria-hidden="true"
             className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
           />
-          <div className="text-xs font-semibold tracking-wide text-forest-muted uppercase">
+          <div className="text-xs font-semibold text-forest-muted ">
             Store Roles
           </div>
           <div className="mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
@@ -308,7 +309,7 @@ export function RolesPermissionsView({
         {/* 2. Staff Coverage */}
         <div className="flex flex-col justify-between rounded-[1.25rem] border border-stone/20 bg-card p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] dark:bg-card dark:border-border">
           <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
               Staff Allocated
             </div>
             <div className="mt-2 font-display text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
@@ -326,7 +327,7 @@ export function RolesPermissionsView({
         {/* 3. Custom Roles */}
         <div className="flex flex-col justify-between rounded-[1.25rem] border border-stone/20 bg-card p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] dark:bg-card dark:border-border">
           <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
               Custom Positions
             </div>
             <div className="mt-2 font-display text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
@@ -344,7 +345,7 @@ export function RolesPermissionsView({
         {/* 4. Permissions Catalogue */}
         <div className="flex flex-col justify-between rounded-[1.25rem] border border-stone/20 bg-card p-5 shadow-[0_1px_2px_rgb(29_30_27/0.04)] dark:bg-card dark:border-border">
           <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
               Permissions Catalogue
             </div>
             <div className="mt-2 font-display text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
@@ -379,25 +380,25 @@ export function RolesPermissionsView({
 
         {/* Filters and Buttons beside Search */}
         <div className="flex flex-wrap items-center gap-2 sm:ml-auto shrink-0 justify-end">
-          <div className="seg">
+          <div className={TAB_STRIP}>
             <button
               type="button"
               onClick={() => setScopeFilter("all")}
-              className={cn(scopeFilter === "all" && "on")}
+              className={cn(TAB_BUTTON, scopeFilter === "all" ? TAB_ON : TAB_OFF)}
             >
               All scopes
             </button>
             <button
               type="button"
               onClick={() => setScopeFilter("business")}
-              className={cn(scopeFilter === "business" && "on")}
+              className={cn(TAB_BUTTON, scopeFilter === "business" ? TAB_ON : TAB_OFF)}
             >
               Business
             </button>
             <button
               type="button"
               onClick={() => setScopeFilter("branch")}
-              className={cn(scopeFilter === "branch" && "on")}
+              className={cn(TAB_BUTTON, scopeFilter === "branch" ? TAB_ON : TAB_OFF)}
             >
               Branch
             </button>
@@ -428,7 +429,7 @@ export function RolesPermissionsView({
       <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6 items-start">
         {/* Roles List - "fix roles cards" */}
         <div className="flex flex-col gap-2.5">
-          <p className="text-xs font-bold uppercase tracking-wider text-muted px-1">
+          <p className="text-xs font-bold text-muted px-1">
             Store Roles ({filteredRoles.length})
           </p>
 
@@ -549,7 +550,7 @@ export function RolesPermissionsView({
           {/* TABBED SECTIONS for configurable permissions */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted">
+              <span className="text-xs font-bold text-muted">
                 Permission Modules
               </span>
               <span className="text-xs text-muted">
@@ -559,39 +560,39 @@ export function RolesPermissionsView({
               </span>
             </div>
 
-            <div className="seg w-full flex flex-wrap" id="permission-tabs">
+            <div className={cn(TAB_STRIP, "w-full")} id="permission-tabs">
               <button
                 type="button"
                 onClick={() => setActiveModuleTab("pos")}
-                className={cn("flex-1", activeModuleTab === "pos" && "on")}
+                className={cn(TAB_BUTTON, "flex-1 justify-center", activeModuleTab === "pos" ? TAB_ON : TAB_OFF)}
               >
                 Point of Sale
               </button>
               <button
                 type="button"
                 onClick={() => setActiveModuleTab("inventory")}
-                className={cn("flex-1", activeModuleTab === "inventory" && "on")}
+                className={cn(TAB_BUTTON, "flex-1 justify-center", activeModuleTab === "inventory" ? TAB_ON : TAB_OFF)}
               >
                 Inventory &amp; Stock
               </button>
               <button
                 type="button"
                 onClick={() => setActiveModuleTab("staff")}
-                className={cn("flex-1", activeModuleTab === "staff" && "on")}
+                className={cn(TAB_BUTTON, "flex-1 justify-center", activeModuleTab === "staff" ? TAB_ON : TAB_OFF)}
               >
                 Staff &amp; Shifts
               </button>
               <button
                 type="button"
                 onClick={() => setActiveModuleTab("financials")}
-                className={cn("flex-1", activeModuleTab === "financials" && "on")}
+                className={cn(TAB_BUTTON, "flex-1 justify-center", activeModuleTab === "financials" ? TAB_ON : TAB_OFF)}
               >
                 Financials
               </button>
               <button
                 type="button"
                 onClick={() => setActiveModuleTab("all")}
-                className={cn("flex-1", activeModuleTab === "all" && "on")}
+                className={cn(TAB_BUTTON, "flex-1 justify-center", activeModuleTab === "all" ? TAB_ON : TAB_OFF)}
               >
                 View all
               </button>

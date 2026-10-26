@@ -41,7 +41,7 @@ function FactRow({ icon, label, value }: { icon: React.ReactNode; label: string;
         {icon}
       </span>
       <div className="min-w-0">
-        <dt className="text-[10px] sm:text-xs font-semibold tracking-wide text-(--lp-ink)-muted uppercase">{label}</dt>
+        <dt className="text-[10px] sm:text-xs font-semibold text-(--lp-ink)-muted ">{label}</dt>
         <dd className="truncate text-xs sm:text-sm font-semibold">{value}</dd>
       </div>
     </div>

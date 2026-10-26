@@ -1,5 +1,8 @@
 "use client";
 
+import { cn } from "@/lib/utils";
+import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
+import { PageHeader } from "@/components/dashboard/page-header";
 import {
   AlertCircle,
   ArrowDownLeft,
@@ -473,25 +476,16 @@ export function LedgerView({
   return (
     <div className="space-y-6">
       {/* 1. Page Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <span className="inline-block text-xs font-semibold uppercase tracking-wider text-forest dark:text-mint">
-            Financial Ledger & Governance
-          </span>
-          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
-            General Ledger & Accounting
-          </h1>
-          <p className="mt-1 text-sm text-stone dark:text-muted-foreground">
-            Double-entry chart of accounts, balanced journal postings, audit trail, and real-time trial balance.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+      <PageHeader
+        title="General Ledger & Accounting"
+        description="Double-entry chart of accounts, balanced journal postings, audit trail, and real-time trial balance."
+        actions={
+          <>
           {isOwnerLike && (
             <>
               <Button
-                variant="forest"
-                size="sm"
+                variant="dark"
+                className="h-10 px-4 text-sm"
                 onClick={() => handleOpenPostJournal()}
               >
                 <Plus className="size-4" aria-hidden="true" />
@@ -500,7 +494,7 @@ export function LedgerView({
 
               <Button
                 variant="outline"
-                size="sm"
+                className="h-10 px-4 text-sm"
                 onClick={() => setIsNewAccountOpen(true)}
               >
                 <Plus className="size-4" aria-hidden="true" />
@@ -509,7 +503,7 @@ export function LedgerView({
 
               <Button
                 variant="outline"
-                size="sm"
+                className="h-10 px-4 text-sm"
                 onClick={() => setIsClosePeriodOpen(true)}
               >
                 <Lock className="size-4 text-stone dark:text-muted-foreground" aria-hidden="true" />
@@ -517,8 +511,9 @@ export function LedgerView({
               </Button>
             </>
           )}
-        </div>
-      </div>
+        </>
+        }
+      />
 
       {/* 2. Top Metric Cards (Tactile Neo-Brutalist Craft) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -530,7 +525,7 @@ export function LedgerView({
           title="Click to view Trial Balance"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
+            <span className="text-xs font-bold text-stone dark:text-muted-foreground">
               Trial Balance Status
             </span>
             <div
@@ -573,7 +568,7 @@ export function LedgerView({
           title="Click to view Chart of Accounts"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
+            <span className="text-xs font-bold text-stone dark:text-muted-foreground">
               Chart of Accounts
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-stone/10 px-2 py-0.5 text-xs font-bold text-stone dark:bg-muted dark:text-muted-foreground">
@@ -614,7 +609,7 @@ export function LedgerView({
           title="Click to view General Journal entries"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
+            <span className="text-xs font-bold text-stone dark:text-muted-foreground">
               Journal Postings
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-forest/10 px-2 py-0.5 text-xs font-bold text-forest dark:bg-mint/10 dark:text-mint">
@@ -639,11 +634,11 @@ export function LedgerView({
 
       {/* 3. Segmented Navigation Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
-        <div className="seg">
+        <div className={TAB_STRIP}>
           <button
             type="button"
             onClick={() => setActiveTab("accounts")}
-            className={activeTab === "accounts" ? "on" : ""}
+            className={cn(TAB_BUTTON, activeTab === "accounts" ? TAB_ON : TAB_OFF)}
           >
             <BookOpen className="inline-block size-3.5 mr-1.5" aria-hidden="true" />
             <span>Chart of Accounts ({accounts.length})</span>
@@ -651,7 +646,7 @@ export function LedgerView({
           <button
             type="button"
             onClick={() => setActiveTab("trial-balance")}
-            className={activeTab === "trial-balance" ? "on" : ""}
+            className={cn(TAB_BUTTON, activeTab === "trial-balance" ? TAB_ON : TAB_OFF)}
           >
             <Scale className="inline-block size-3.5 mr-1.5" aria-hidden="true" />
             <span>Trial Balance</span>
@@ -659,7 +654,7 @@ export function LedgerView({
           <button
             type="button"
             onClick={() => setActiveTab("entries")}
-            className={activeTab === "entries" ? "on" : ""}
+            className={cn(TAB_BUTTON, activeTab === "entries" ? TAB_ON : TAB_OFF)}
           >
             <Receipt className="inline-block size-3.5 mr-1.5" aria-hidden="true" />
             <span>General Journal ({entries.length})</span>
@@ -737,7 +732,7 @@ export function LedgerView({
           <Card className="overflow-hidden p-0">
             <Table>
               <TableHeader>
-                <TableRow className="border-b border-border bg-stone/5 text-xs font-bold uppercase tracking-wider text-stone dark:bg-muted/30 dark:text-muted-foreground">
+                <TableRow className="border-b border-border bg-stone/5 text-xs font-bold text-stone dark:bg-muted/30 dark:text-muted-foreground">
                   <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Code</TableHead>
                   <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Account Name</TableHead>
                   <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Category</TableHead>
@@ -858,7 +853,7 @@ export function LedgerView({
           <Card className="overflow-hidden p-0">
             <Table>
               <TableHeader>
-                <TableRow className="border-b border-border bg-stone/5 text-xs font-bold uppercase tracking-wider text-stone dark:bg-muted/30 dark:text-muted-foreground">
+                <TableRow className="border-b border-border bg-stone/5 text-xs font-bold text-stone dark:bg-muted/30 dark:text-muted-foreground">
                   <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Account Code</TableHead>
                   <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Account Name</TableHead>
                   <TableHead className="py-3 px-4 font-bold text-stone dark:text-muted-foreground">Category</TableHead>
@@ -891,7 +886,7 @@ export function LedgerView({
                         {row.name}
                       </TableCell>
                       <TableCell className="py-3 px-4">
-                        <span className="text-xs font-bold text-stone uppercase dark:text-muted-foreground">
+                        <span className="text-xs font-bold text-stone dark:text-muted-foreground">
                           {ACCOUNT_TYPE_LABELS[row.type] || row.type}
                         </span>
                       </TableCell>
@@ -996,7 +991,7 @@ export function LedgerView({
                         <span className="font-mono text-xs font-bold bg-stone/10 px-2 py-0.5 rounded text-charcoal dark:bg-muted dark:text-foreground">
                           {formatReferenceCode(journal.id)}
                         </span>
-                        <Badge variant="outline" className="text-xs font-bold uppercase tracking-wider">
+                        <Badge variant="outline" className="text-xs font-bold ">
                           {formatSourceType(journal.source_type)}
                         </Badge>
                         {isBalanced && (
@@ -1023,7 +1018,7 @@ export function LedgerView({
                     <div className="mt-3 overflow-hidden rounded-xl border border-border">
                       <Table>
                         <TableHeader>
-                          <TableRow className="bg-stone/5 font-bold uppercase text-stone border-b border-border dark:bg-muted/20 dark:text-muted-foreground">
+                          <TableRow className="bg-stone/5 font-bold text-stone border-b border-border dark:bg-muted/20 dark:text-muted-foreground">
                             <TableHead className="py-2 px-3 text-xs font-bold text-stone dark:text-muted-foreground">Account Code</TableHead>
                             <TableHead className="py-2 px-3 text-xs font-bold text-stone dark:text-muted-foreground">Account Name</TableHead>
                             <TableHead className="py-2 px-3 text-right text-xs font-bold text-stone dark:text-muted-foreground">Debit ({currency})</TableHead>
@@ -1124,7 +1119,7 @@ export function LedgerView({
             {/* Multi-leg Rows */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-stone dark:text-muted-foreground">
+                <span className="text-xs font-bold text-stone dark:text-muted-foreground">
                   Journal Legs (Min 2)
                 </span>
                 <Button

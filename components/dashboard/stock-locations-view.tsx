@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/dashboard/page-header";
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -22,6 +23,7 @@ import type {
   TMembershipRole,
 } from "@/interface";
 import { Badge } from "@/components/ui/badge";
+import { StockSubnav } from "./stock-subnav";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { type ColumnDef, DataTable } from "@/components/ui/data-table";
@@ -284,49 +286,23 @@ export function StockLocationsView({
   return (
     <div className="space-y-6">
       {/* 1. Header with Eyebrow, Title, Subtext, and CTA */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <span className="inline-block text-xs font-semibold uppercase tracking-wider text-forest dark:text-mint">
-            Inventory &amp; Warehousing
-          </span>
-          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-charcoal dark:text-foreground sm:text-3xl">
-            Stock Locations
-          </h1>
-          <p className="mt-1 text-sm text-stone dark:text-muted-foreground">
-            Manage physical storefronts, central warehouses, and reserve storage rooms.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+      <PageHeader
+        title="Stock Locations"
+        description="Manage physical storefronts, central warehouses, and reserve storage rooms."
+        actions={
+          <>
           {isOwnerLike && <PlanLimitNote guard={planLimit} />}
           {isOwnerLike && (
-            <Button variant="forest" size="sm" onClick={handleOpenCreateModal}>
+            <Button variant="dark" className="h-10 px-4 text-sm" onClick={handleOpenCreateModal}>
               <Plus className="size-4" aria-hidden="true" />
               <span>Add Location</span>
             </Button>
           )}
-        </div>
-      </div>
+        </>
+        }
+      />
 
-      {/* Quick Nav Sub-bar */}
-      <div className="flex items-center gap-2 overflow-x-auto border-b border-stone/15 pb-3 dark:border-border">
-        <ButtonLink href={ROUTES.INVENTORY} variant="outline" size="sm">
-          <Boxes className="size-4" aria-hidden="true" />
-          <span>Product Catalogue</span>
-        </ButtonLink>
-        <ButtonLink href={ROUTES.INVENTORY_LOCATIONS} variant="forest" size="sm">
-          <MapPin className="size-4" aria-hidden="true" />
-          <span>Stock Locations</span>
-        </ButtonLink>
-        <ButtonLink href={ROUTES.INVENTORY_TRANSFERS} variant="outline" size="sm">
-          <ArrowLeftRight className="size-4" aria-hidden="true" />
-          <span>Inter-Location Transfers</span>
-        </ButtonLink>
-        <ButtonLink href={ROUTES.LABELS} variant="outline" size="sm">
-          <Tag className="size-4" aria-hidden="true" />
-          <span>Barcode Labels</span>
-        </ButtonLink>
-      </div>
+      <StockSubnav active="locations" />
 
       {/* 2. Search & Filter Toolbar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -447,7 +423,7 @@ export function StockLocationsView({
               <Input
                 id={addressInputId}
                 placeholder={isGhana ? "e.g. GA-183-9021" : "e.g. 14 Marina Road, Victoria Island"}
-                className={isGhana ? "font-mono uppercase" : undefined}
+                className={isGhana ? "font-mono " : undefined}
                 value={digitalAddress}
                 onChange={(e) => setDigitalAddress(e.target.value)}
               />

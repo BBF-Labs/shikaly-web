@@ -175,7 +175,7 @@ export function BranchBusinessSwitcher({
           </div>
         ) : (
           <>
-            <div className="menu-h px-2.5 pt-2 pb-1 text-[0.62rem] font-extrabold uppercase tracking-[0.08em] text-ink-3">
+            <div className="menu-h px-2.5 pt-2 pb-1 text-[0.62rem] font-extrabold tracking-[0.08em] text-ink-3">
               Branch
             </div>
 
@@ -260,7 +260,7 @@ export function BranchBusinessSwitcher({
         <div className="menu-sep my-1.5 h-px bg-bg-3" />
 
         {/* Business Context Section */}
-        <div className="menu-h px-2.5 pt-1 pb-1 text-[0.62rem] font-extrabold uppercase tracking-[0.08em] text-ink-3">
+        <div className="menu-h px-2.5 pt-1 pb-1 text-[0.62rem] font-extrabold tracking-[0.08em] text-ink-3">
           Business
         </div>
 

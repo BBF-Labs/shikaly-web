@@ -58,7 +58,7 @@ export function AdminQueueHealthCard({
               {health && (
                 <Badge
                   variant={isHealthy ? "success" : "destructive"}
-                  className="gap-1 font-mono text-[11px] uppercase tracking-wider"
+                  className="gap-1 font-mono text-[11px] "
                 >
                   <span
                     className={cn(
@@ -100,7 +100,7 @@ export function AdminQueueHealthCard({
           {/* Redis Cache & Queue Broker */}
           <div className="flex flex-col justify-between rounded-xl border border-stone/20 bg-stone-50/50 p-4 dark:border-border dark:bg-muted/20">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-stone dark:text-muted-foreground">
+              <span className="text-xs font-semibold text-stone dark:text-muted-foreground">
                 Redis Broker
               </span>
               <Server className="size-4 text-stone" aria-hidden="true" />
@@ -133,7 +133,7 @@ export function AdminQueueHealthCard({
           {/* PostgreSQL Primary DB */}
           <div className="flex flex-col justify-between rounded-xl border border-stone/20 bg-stone-50/50 p-4 dark:border-border dark:bg-muted/20">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-stone dark:text-muted-foreground">
+              <span className="text-xs font-semibold text-stone dark:text-muted-foreground">
                 Database Engine
               </span>
               <Database className="size-4 text-stone" aria-hidden="true" />
@@ -166,7 +166,7 @@ export function AdminQueueHealthCard({
           {/* Default Queue Workload */}
           <div className="flex flex-col justify-between rounded-xl border border-stone/20 bg-stone-50/50 p-4 dark:border-border dark:bg-muted/20">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-stone dark:text-muted-foreground">
+              <span className="text-xs font-semibold text-stone dark:text-muted-foreground">
                 Default Queue Jobs
               </span>
               <Layers className="size-4 text-stone" aria-hidden="true" />
@@ -188,7 +188,7 @@ export function AdminQueueHealthCard({
           {/* Failed Dead-Letter Jobs */}
           <div className="flex flex-col justify-between rounded-xl border border-stone/20 bg-stone-50/50 p-4 dark:border-border dark:bg-muted/20">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-stone dark:text-muted-foreground">
+              <span className="text-xs font-semibold text-stone dark:text-muted-foreground">
                 Failed Dead-Letter Jobs
               </span>
               <Zap className="size-4 text-stone" aria-hidden="true" />

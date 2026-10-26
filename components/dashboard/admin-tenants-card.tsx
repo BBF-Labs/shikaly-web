@@ -253,7 +253,7 @@ export function AdminTenantsCard({
                         </TableCell>
 
                         <TableCell className="text-xs text-foreground capitalize">
-                          {tenant.category} · <span className="font-mono uppercase">{tenant.base_currency}</span>
+                          {tenant.category} · <span className="font-mono ">{tenant.base_currency}</span>
                         </TableCell>
 
                         <TableCell>

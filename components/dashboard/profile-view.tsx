@@ -1,5 +1,6 @@
 "use client";
 
+import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
 import {
   Calendar,
   Check,
@@ -472,12 +473,12 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
             />
             <div className="flex flex-col min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-                <h1 className="font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold text-charcoal dark:text-foreground truncate">
+                <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
                   {profile.name}
                 </h1>
                 <Badge
                   variant={profile.status === "active" ? "forest" : "destructive"}
-                  className="uppercase font-bold tracking-wider"
+                  className="font-bold "
                 >
                   <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
                   {profile.status}
@@ -560,7 +561,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
       </Card>
 
       {/* Tabs navigation */}
-      <div className="ptabs w-fit max-w-full self-start overflow-x-auto">
+      <div className={TAB_STRIP}>
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
           const Icon = tab.icon;
@@ -569,9 +570,9 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as TProfileTab)}
-              className={cn(active && "on")}
+              className={cn(TAB_BUTTON, active ? TAB_ON : TAB_OFF)}
             >
-              <Icon className={cn("size-3.5", active ? "text-accent" : "text-muted")} />
+              <Icon className={cn("size-4")} />
               <span>{tab.label}</span>
               {"count" in tab && typeof tab.count === "number" && tab.count > 0 && (
                 <span
@@ -980,7 +981,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                             <span className="inline-flex items-center justify-center size-6 rounded-md bg-sand/60 dark:bg-muted text-[11px] font-mono font-bold text-stone dark:text-muted-foreground select-none shrink-0">
                               #{String(idx + 1).padStart(2, "0")}
                             </span>
-                            <span className="font-mono text-xs sm:text-[13px] font-semibold text-charcoal dark:text-foreground tracking-wide whitespace-nowrap select-all overflow-hidden text-ellipsis">
+                            <span className="font-mono text-xs sm:text-[13px] font-semibold text-charcoal dark:text-foreground whitespace-nowrap select-all overflow-hidden text-ellipsis">
                               {revealRecoveryCodes ? code : "••••-••••-••••"}
                             </span>
                           </div>
@@ -1567,7 +1568,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                         {copiedSecret ? "Copied" : "Copy key"}
                       </Button>
                     </div>
-                    <div className="font-mono text-xs font-bold text-charcoal dark:text-foreground tracking-widest break-all select-all bg-sand/40 dark:bg-muted/50 py-1 px-2 rounded text-center">
+                    <div className="font-mono text-xs font-bold text-charcoal dark:text-foreground break-all select-all bg-sand/40 dark:bg-muted/50 py-1 px-2 rounded text-center">
                       {totpSetupData.secret.match(/.{1,4}/g)?.join(" ") ?? totpSetupData.secret}
                     </div>
                   </div>

@@ -113,7 +113,7 @@ export function KioskStatus({
         className="flex w-full max-w-100 flex-col items-center gap-3 rounded-[1.25rem] bg-card px-6 py-9 text-center shadow-[0_1px_2px_rgb(29_30_27/0.04)]"
       >
         {pending && <LoaderCircle className="size-8 animate-spin text-ember" aria-hidden="true" />}
-        <h1 className="font-display text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">{title}</h1>
         {description && <p className="text-[0.9375rem] text-(--lp-muted)">{description}</p>}
         {action && <div className="mt-2 w-full">{action}</div>}
       </section>

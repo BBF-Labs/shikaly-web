@@ -217,7 +217,7 @@ export default function RolesPage() {
 
       {/* Page Header */}
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-4xl text-charcoal dark:text-foreground">
+        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           Store Roles
         </h1>
         <p className="max-w-xl text-sm leading-relaxed text-stone dark:text-muted-foreground sm:text-[0.9375rem]">
@@ -234,7 +234,7 @@ export default function RolesPage() {
             className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
           />
           <div>
-            <div className="text-xs font-semibold tracking-wide text-forest-muted uppercase">
+            <div className="text-xs font-semibold text-forest-muted ">
               Defined Roles
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight">
@@ -252,7 +252,7 @@ export default function RolesPage() {
         {/* 2. Staff Coverage */}
         <div className="rounded-[12px] border border-border bg-card p-5 shadow-xs sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
           <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
               Staff Allocated
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
@@ -270,7 +270,7 @@ export default function RolesPage() {
         {/* 3. Custom Positions */}
         <div className="rounded-[12px] border border-border bg-card p-5 shadow-xs sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
           <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
               Custom Positions
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
@@ -288,7 +288,7 @@ export default function RolesPage() {
         {/* 4. Permissions Matrix */}
         <div className="rounded-[12px] border border-border bg-card p-5 shadow-xs sm:p-6 dark:bg-card dark:border-border flex flex-col justify-between">
           <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
               Permissions Mapped
             </div>
             <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-charcoal dark:text-foreground">
@@ -412,7 +412,7 @@ export default function RolesPage() {
               </p>
 
               <div className="mt-4 pt-3 border-t border-stone/10 dark:border-border">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-stone dark:text-muted-foreground block mb-1.5">
+                <span className="text-[10px] font-bold text-stone dark:text-muted-foreground block mb-1.5">
                   Key Capabilities
                 </span>
                 <div className="flex flex-wrap gap-1">

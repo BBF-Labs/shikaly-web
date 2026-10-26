@@ -321,7 +321,7 @@ export function ReportsView({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Reports</h1>
+          <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">Reports</h1>
           <p className="mt-1 text-sm text-muted">Sales and performance breakdown across branches, products and staff.</p>
         </div>
 

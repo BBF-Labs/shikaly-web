@@ -281,7 +281,7 @@ export function StaffMembersView({
 
       {/* Page Header */}
       <div>
-        <h1 className="font-heading text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           Staff Members
         </h1>
         <p className="mt-1 text-sm text-muted">
@@ -298,7 +298,7 @@ export function StaffMembersView({
             className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full border-2 border-ember opacity-80"
           />
           <div>
-            <div className="text-xs font-semibold tracking-wide text-forest-muted uppercase">
+            <div className="text-xs font-semibold text-forest-muted ">
               Total Team
             </div>
             <div className="mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
@@ -318,7 +318,7 @@ export function StaffMembersView({
         {/* 2. Cashiers on Duty */}
         <div className="flex flex-col justify-between rounded-[12px] border border-border bg-card dark:bg-card p-5 shadow-xs sm:p-6 transition-all duration-150 hover:border-foreground/30      active:shadow-none dark:hover:border-foreground ">
           <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
               Cashiers on Duty
             </div>
             <div className="mt-2 font-display text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
@@ -336,7 +336,7 @@ export function StaffMembersView({
         {/* 3. Cashier PINs Set */}
         <div className="flex flex-col justify-between rounded-[12px] border border-border bg-card dark:bg-card p-5 shadow-xs sm:p-6 transition-all duration-150 hover:border-foreground/30      active:shadow-none dark:hover:border-foreground ">
           <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
               Cashier PINs Set
             </div>
             <div className="mt-2 font-display text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl dark:text-foreground">
@@ -354,7 +354,7 @@ export function StaffMembersView({
         {/* 4. Pending Invites */}
         <div className="flex flex-col justify-between rounded-[12px] border border-border bg-card dark:bg-card p-5 shadow-xs sm:p-6 transition-all duration-150 hover:border-foreground/30      active:shadow-none dark:hover:border-foreground ">
           <div>
-            <div className="text-xs font-semibold tracking-wide text-stone uppercase dark:text-muted-foreground">
+            <div className="text-xs font-semibold text-stone dark:text-muted-foreground">
               Pending Invites
             </div>
             <div className="mt-2 font-display text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl dark:text-foreground">

@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/dashboard/page-header";
 import {
   AlertCircle,
   ArrowLeftRight,
@@ -29,6 +30,7 @@ import type {
   TTransferStatus,
 } from "@/interface";
 import { Badge } from "@/components/ui/badge";
+import { StockSubnav } from "./stock-subnav";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { RowActionsMenu } from "@/components/ui/row-actions-menu";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -692,57 +694,22 @@ export function StockTransfersView({
   return (
     <div className="space-y-6">
       {/* 1. Header with Eyebrow, Title, Subtext, and CTA */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <span className="inline-block text-xs font-semibold uppercase tracking-wider text-forest dark:text-mint">
-            Inter-Location Logistics
-          </span>
-          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-charcoal dark:text-foreground sm:text-3xl">
-            Stock Transfers
-          </h1>
-          <p className="mt-1 text-sm text-stone dark:text-muted-foreground">
-            Coordinate, dispatch, and receive inventory transfers between
-            branches and warehouses.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+      <PageHeader
+        title="Stock Transfers"
+        description="Coordinate, dispatch, and receive inventory transfers between branches and warehouses."
+        actions={
+          <>
           {isOwnerLike && (
-            <Button variant="forest" size="sm" onClick={handleOpenCreateModal}>
+            <Button variant="dark" className="h-10 px-4 text-sm" onClick={handleOpenCreateModal}>
               <Plus className="size-4" aria-hidden="true" />
               <span>New Transfer Order</span>
             </Button>
           )}
-        </div>
-      </div>
+        </>
+        }
+      />
 
-      {/* Quick Nav Sub-bar */}
-      <div className="flex items-center gap-2 overflow-x-auto border-b border-stone/15 pb-3 dark:border-border">
-        <ButtonLink href={ROUTES.INVENTORY} variant="outline" size="sm">
-          <Boxes className="size-4" aria-hidden="true" />
-          <span>Product Catalogue</span>
-        </ButtonLink>
-        <ButtonLink
-          href={ROUTES.INVENTORY_LOCATIONS}
-          variant="outline"
-          size="sm"
-        >
-          <MapPin className="size-4" aria-hidden="true" />
-          <span>Stock Locations</span>
-        </ButtonLink>
-        <ButtonLink
-          href={ROUTES.INVENTORY_TRANSFERS}
-          variant="forest"
-          size="sm"
-        >
-          <ArrowLeftRight className="size-4" aria-hidden="true" />
-          <span>Inter-Location Transfers</span>
-        </ButtonLink>
-        <ButtonLink href={ROUTES.LABELS} variant="outline" size="sm">
-          <Tag className="size-4" aria-hidden="true" />
-          <span>Barcode Labels</span>
-        </ButtonLink>
-      </div>
+      <StockSubnav active="transfers" />
 
       {/* 2. Search & Filter Toolbar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -853,7 +820,7 @@ export function StockTransfersView({
             {/* Origin & Destination Grid */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted dark:text-muted-foreground">
+                <label className="mb-1.5 flex items-center justify-between text-xs font-bold text-muted dark:text-muted-foreground">
                   Source Location *
                 </label>
                 <Select
@@ -890,7 +857,7 @@ export function StockTransfersView({
               </div>
 
               <div>
-                <label className="mb-1.5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted dark:text-muted-foreground">
+                <label className="mb-1.5 flex items-center justify-between text-xs font-bold text-muted dark:text-muted-foreground">
                   Destination Location *
                 </label>
                 <Select

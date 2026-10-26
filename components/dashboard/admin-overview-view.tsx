@@ -107,7 +107,7 @@ export function AdminOverviewView({
       <div className="flex flex-col gap-4 border-b border-border/60 pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs font-semibold tracking-wider text-stone dark:text-muted-foreground uppercase">
+            <span className="font-mono text-xs font-semibold text-stone dark:text-muted-foreground ">
               System & Tenant Operations
             </span>
             <Badge variant="outline" className="gap-1 font-mono text-[10px] text-primary">
@@ -115,7 +115,7 @@ export function AdminOverviewView({
               Platform Admin
             </Badge>
           </div>
-          <h1 className="font-heading text-2xl font-black tracking-tight text-foreground sm:text-3xl">
+          <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
             Platform Administration
           </h1>
           <p className="text-sm text-stone dark:text-muted-foreground">

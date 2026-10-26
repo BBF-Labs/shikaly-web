@@ -15,7 +15,7 @@ export function SellSuspendedGate({ businessName, isOwnerOrManager }: SellSuspen
           <ShieldAlert className="size-8" aria-hidden="true" />
         </span>
         <div className="flex flex-col gap-2">
-          <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl text-ink">
+          <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
             Trading is unavailable
           </h1>
           <p className="text-sm leading-relaxed text-(--lp-muted)">

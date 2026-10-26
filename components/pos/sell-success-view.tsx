@@ -97,7 +97,7 @@ export function SellSuccessView({
           className="flex flex-col gap-5 rounded-[1.25rem] bg-(--lp-ink) p-6 sm:p-8 text-white border border-border  print:hidden"
         >
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-mint-ink/20 bg-mint px-3 py-1 text-xs font-semibold uppercase tracking-wider text-mint-ink">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-mint-ink/20 bg-mint px-3 py-1 text-xs font-semibold text-mint-ink">
               <CheckCircle2 className="size-3.5" aria-hidden="true" />
               {pendingSync ? "Saved on this till" : "Paid"}
             </span>
@@ -111,7 +111,7 @@ export function SellSuccessView({
             )}
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-(--lp-ink)-muted">
+            <p className="text-xs font-semibold text-(--lp-ink)-muted">
               Total
             </p>
             <h2 className="mt-0.5 truncate font-display text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl">
@@ -130,7 +130,7 @@ export function SellSuccessView({
           {cash && (
             <dl className="grid grid-cols-2 gap-3 sm:gap-4">
               <div className="rounded-[1rem] bg-(--lp-ink)-raised p-4 sm:p-5 border border-white/10">
-                <dt className="text-xs font-semibold uppercase tracking-wider text-(--lp-ink)-muted">
+                <dt className="text-xs font-semibold text-(--lp-ink)-muted">
                   Cash received
                 </dt>
                 <dd className="block min-w-0 max-w-full truncate mt-1 font-display text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums">
@@ -138,7 +138,7 @@ export function SellSuccessView({
                 </dd>
               </div>
               <div className="rounded-[1rem] bg-mint p-4 sm:p-5 text-mint-ink border border-mint-ink/20 ">
-                <dt className="text-xs font-semibold uppercase tracking-wider">
+                <dt className="text-xs font-semibold ">
                   Change due
                 </dt>
                 <dd className="block min-w-0 max-w-full truncate mt-1 font-display text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums">
@@ -198,7 +198,7 @@ export function SellSuccessView({
 
         {/* Mobile receipt preview inline under share panel */}
         <div className="flex md:hidden flex-col items-center gap-2 pt-2">
-          <p className="text-xs font-semibold tracking-wide text-(--lp-muted) uppercase print:hidden">
+          <p className="text-xs font-semibold text-(--lp-muted) print:hidden">
             Receipt preview · 80 mm
           </p>
           <ReceiptPreview
@@ -215,7 +215,7 @@ export function SellSuccessView({
         className="hidden md:flex h-full min-h-0 flex-col items-center rounded-[1.25rem] bg-card dark:bg-card border border-border  p-4 sm:p-5 overflow-hidden print:hidden"
       >
         <div className="flex w-full items-center justify-between pb-3 border-b border-charcoal/10 dark:border-border">
-          <p className="font-display text-xs font-semibold tracking-wider uppercase text-(--lp-ink) dark:text-foreground">
+          <p className="font-display text-xs font-semibold text-(--lp-ink) dark:text-foreground">
             Receipt preview
           </p>
           <span className="rounded-full bg-(--lp-surface) px-2.5 py-0.5 text-xs font-semibold text-(--lp-muted)">

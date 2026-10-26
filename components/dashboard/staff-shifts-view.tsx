@@ -1,5 +1,6 @@
 "use client";
 
+import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
 import {
   Calendar,
   CheckCircle2,
@@ -182,7 +183,7 @@ export function StaffShiftsView({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="page-title">Staff &amp; Shifts</h1>
+          <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">Staff &amp; Shifts</h1>
           <p className="page-sub">
             Manage your store roster, branch roles, cashier PINs, and shift reviews.
           </p>
@@ -202,21 +203,21 @@ export function StaffShiftsView({
       </div>
 
       {/* Sub-nav Pill Tabs (.ptabs reference UI) */}
-      <div className="ptabs w-fit max-w-full self-start overflow-x-auto">
+      <div className={TAB_STRIP}>
         <button
           type="button"
           onClick={() => setActiveTab("staff")}
-          className={cn(activeTab === "staff" && "on")}
+          className={cn(TAB_BUTTON, activeTab === "staff" ? TAB_ON : TAB_OFF)}
         >
-          <Users className={cn("size-3.5", activeTab === "staff" ? "text-accent" : "text-muted")} />
+          <Users className={cn("size-4")} />
           <span>Staff members</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("shifts")}
-          className={cn(activeTab === "shifts" && "on")}
+          className={cn(TAB_BUTTON, activeTab === "shifts" ? TAB_ON : TAB_OFF)}
         >
-          <Calendar className={cn("size-3.5", activeTab === "shifts" ? "text-accent" : "text-muted")} />
+          <Calendar className={cn("size-4")} />
           <span>Shifts &amp; Rotation</span>
         </button>
       </div>
@@ -360,7 +361,7 @@ export function StaffShiftsView({
             <div className="overflow-hidden rounded-[1.75rem] border border-charcoal/10 bg-card p-5 shadow-[0_2px_8px_rgb(29_30_27/0.04)]">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-charcoal/10 bg-sand/30 text-xs font-semibold text-charcoal-muted uppercase">
+                  <thead className="border-b border-charcoal/10 bg-sand/30 text-xs font-semibold text-charcoal-muted ">
                     <tr>
                       <th className="px-4 py-3">Cashier</th>
                       <th className="px-4 py-3">Mon</th>
@@ -436,7 +437,7 @@ export function StaffShiftsView({
 
             <form onSubmit={handleSendInvite} className="mt-4 flex flex-col gap-4">
               <div>
-                <label className="text-xs font-bold text-ink uppercase tracking-wide">
+                <label className="text-xs font-bold text-ink ">
                   Phone number or email
                 </label>
                 <Input
@@ -451,7 +452,7 @@ export function StaffShiftsView({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-ink uppercase tracking-wide">
+                <label className="text-xs font-bold text-ink ">
                   Role
                 </label>
                 <div className="mt-1.5">
@@ -472,7 +473,7 @@ export function StaffShiftsView({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-ink uppercase tracking-wide">
+                <label className="text-xs font-bold text-ink ">
                   Assigned Branch
                 </label>
                 <div className="mt-1.5">
@@ -538,7 +539,7 @@ export function StaffShiftsView({
 
             <form onSubmit={handleSaveEdit} className="mt-4 flex flex-col gap-4">
               <div>
-                <label className="text-xs font-bold text-foreground uppercase tracking-wide">
+                <label className="text-xs font-bold text-foreground ">
                   Position / Title
                 </label>
                 <Input
@@ -552,7 +553,7 @@ export function StaffShiftsView({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-foreground uppercase tracking-wide">
+                <label className="text-xs font-bold text-foreground ">
                   Assigned Role
                 </label>
                 <div className="mt-1.5">
@@ -574,7 +575,7 @@ export function StaffShiftsView({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-foreground uppercase tracking-wide">
+                <label className="text-xs font-bold text-foreground ">
                   Assigned Branch
                 </label>
                 <div className="mt-1.5">
@@ -652,7 +653,7 @@ export function StaffShiftsView({
 
             <form onSubmit={handleSavePin} className="mt-4 flex flex-col gap-4">
               <div>
-                <label className="text-xs font-bold text-foreground uppercase tracking-wide">
+                <label className="text-xs font-bold text-foreground ">
                   New Cashier PIN (4–6 Digits)
                 </label>
                 <Input
@@ -662,7 +663,7 @@ export function StaffShiftsView({
                   placeholder="••••"
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value.replace(/[^0-9]/g, ""))}
-                  className="mt-1.5 font-mono text-center text-lg tracking-widest border border-border"
+                  className="mt-1.5 font-mono text-center text-lg border border-border"
                   autoFocus
                   required
                 />
@@ -758,19 +759,19 @@ function StaffActivityModal({
         {summary && (
           <div className="mt-4 grid grid-cols-3 gap-2">
             <div className="rounded-xl border border-border/80 bg-background/50 p-2.5 text-center ">
-              <div className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">Sales</div>
+              <div className="text-[10px] font-bold text-muted-foreground">Sales</div>
               <div className="text-sm font-bold text-foreground mt-0.5">
                 {formatPrice(summary.sales_total_minor)}
               </div>
               <div className="text-[10px] text-muted-foreground">{summary.sales_count} orders</div>
             </div>
             <div className="rounded-xl border border-border/80 bg-background/50 p-2.5 text-center ">
-              <div className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">Shifts</div>
+              <div className="text-[10px] font-bold text-muted-foreground">Shifts</div>
               <div className="text-sm font-bold text-foreground mt-0.5">{summary.shifts_count}</div>
               <div className="text-[10px] text-muted-foreground">Completed</div>
             </div>
             <div className="rounded-xl border border-border/80 bg-background/50 p-2.5 text-center ">
-              <div className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">Voids/Refunds</div>
+              <div className="text-[10px] font-bold text-muted-foreground">Voids/Refunds</div>
               <div className="text-sm font-bold text-foreground mt-0.5">{summary.voids_count + summary.refunds_count}</div>
               <div className="text-[10px] text-muted-foreground">{summary.voids_count} void / {summary.refunds_count} ref</div>
             </div>

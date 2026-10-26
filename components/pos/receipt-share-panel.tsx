@@ -139,7 +139,7 @@ export function ReceiptSharePanel({
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor={fieldId}
-              className="text-xs font-semibold uppercase tracking-wider text-(--lp-ink) dark:text-foreground"
+              className="text-xs font-semibold text-(--lp-ink) dark:text-foreground"
             >
               {meta.field}
             </label>
