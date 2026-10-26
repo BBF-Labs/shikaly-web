@@ -1,96 +1,187 @@
 "use client";
 
-import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowLeft, CheckCircle2, KeyRound, Mail } from "lucide-react";
 import Link from "next/link";
-import { ArrowLeft, Mail, CheckCircle2 } from "lucide-react";
-import { BrandLockup } from "@/components/layout";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { useState, type FormEvent } from "react";
+
+import {
+  AuthCard,
+  AuthCenteredLayout,
+  AuthHeading,
+  FormField,
+  OtpCodeInput,
+  PillButton,
+  PillButtonLink,
+  TextInput,
+} from "@/components/auth";
+import { useForgotPasswordMutation, useResetPasswordMutation } from "@/hooks/use-auth";
+import { ROUTES } from "@/lib/constants";
+
+type Step = "ask" | "reset" | "done";
+
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+const CODE_LENGTH = 6;
+const MIN_PASSWORD = 8;
 
 export default function ForgotPasswordPage() {
-  const [email, setEmail] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [step, setStep] = useState<Step>("ask");
+  const [identifier, setIdentifier] = useState("");
+  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [problem, setProblem] = useState<string | null>(null);
+  const forgot = useForgotPasswordMutation();
+  const reset = useResetPasswordMutation();
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitted(true);
+  const ask = (event: FormEvent) => {
+    event.preventDefault();
+    setProblem(null);
+    forgot.mutate(
+      { identifier: identifier.trim() },
+      {
+        onSuccess: () => setStep("reset"),
+        onError: () => setProblem("We could not send a code just now. Please try again."),
+      },
+    );
+  };
+
+  const save = (event: FormEvent) => {
+    event.preventDefault();
+    setProblem(null);
+    if (code.length < CODE_LENGTH) return setProblem("Enter the 6-digit code we sent you.");
+    if (password.length < MIN_PASSWORD) return setProblem("Use at least 8 characters for your new password.");
+    if (password !== confirm) return setProblem("The two passwords do not match.");
+    reset.mutate(
+      { identifier: identifier.trim(), code, password, password_confirmation: confirm },
+      {
+        onSuccess: () => setStep("done"),
+        onError: () => setProblem("That code did not work. Check it and try again, or ask for a new one."),
+      },
+    );
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#FAF7F2] p-6 flex flex-col justify-between font-sans antialiased text-[#141514]">
-      <header className="flex items-center justify-between">
-        <BrandLockup size="md" href="/" />
-        <Link
-          href="/login"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#EA580C] hover:underline"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to sign in</span>
-        </Link>
-      </header>
-
-      <main className="my-auto py-8 flex flex-col items-center justify-center">
-        <div className="w-full max-w-md rounded-[32px] bg-white p-8 sm:p-10 shadow-xl shadow-black/5 border border-black/5 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFEAE8] text-[#EA580C]">
-            <Mail className="w-7 h-7" />
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#141514] mb-2">
-            Reset your password
-          </h1>
-          <p className="text-xs sm:text-sm text-[#555655] mb-6">
-            Enter your email or registered phone number and we&apos;ll send you a recovery link.
-          </p>
-
-          {submitted ? (
-            <div className="py-6 space-y-3">
-              <div className="w-12 h-12 bg-[#DDF5EB] text-[#0D6832] rounded-full flex items-center justify-center mx-auto">
-                <CheckCircle2 className="w-6 h-6" />
-              </div>
-              <p className="text-sm font-bold text-[#141514]">
-                Recovery link sent!
-              </p>
-              <p className="text-xs text-[#555655]">
-                Check your inbox or SMS for instructions to reset your account credentials.
-              </p>
-              <Link
-                href="/login"
-                className="inline-block mt-4 text-xs font-bold text-[#EA580C] hover:underline"
-              >
-                Back to sign in
-              </Link>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4 text-left">
-              <div className="space-y-1.5">
-                <Label htmlFor="email-input" className="text-xs font-bold text-[#141514]">
-                  Email or phone
-                </Label>
-                <Input
-                  id="email-input"
-                  type="text"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@yourbusiness.com"
+    <AuthCenteredLayout>
+      <AuthCard>
+        <AnimatePresence mode="wait" initial={false}>
+          {step === "ask" && (
+            <motion.form
+              key="ask"
+              onSubmit={ask}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25, ease: EASE_OUT }}
+              className="flex flex-col gap-6"
+            >
+              <span className="flex size-14 items-center justify-center rounded-full bg-ember text-[#141514]">
+                <Mail className="size-7" aria-hidden="true" />
+              </span>
+              <AuthHeading
+                title="Reset your password"
+                description="Enter your email or phone number and we will send you a 6-digit code."
+              />
+              <FormField label="Email or phone" htmlFor="fp-identifier">
+                <TextInput
+                  id="fp-identifier"
                   required
-                  className="bg-[#F6F4F0] border-transparent focus-visible:border-border"
+                  autoComplete="username"
+                  placeholder="you@yourbusiness.com"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
                 />
-              </div>
-
-              <Button
-                type="submit"
-                variant="accent"
-                size="lg"
-                className="w-full rounded-[14px] font-bold"
-                arrow
-              >
-                Send recovery link
-              </Button>
-            </form>
+              </FormField>
+              {problem && <p role="alert" className="text-sm text-alert-ink">{problem}</p>}
+              <PillButton type="submit" pending={forgot.isPending} arrow>
+                Send the code
+              </PillButton>
+              <Link href={ROUTES.SIGN_IN} className="inline-flex min-h-11 items-center justify-center gap-1.5 text-sm font-semibold underline underline-offset-4">
+                <ArrowLeft className="size-4" aria-hidden="true" /> Back to sign in
+              </Link>
+            </motion.form>
           )}
-        </div>
-      </main>
-    </div>
+
+          {step === "reset" && (
+            <motion.form
+              key="reset"
+              onSubmit={save}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25, ease: EASE_OUT }}
+              className="flex flex-col gap-6"
+            >
+              <span className="flex size-14 items-center justify-center rounded-full bg-mint text-mint-ink">
+                <KeyRound className="size-7" aria-hidden="true" />
+              </span>
+              <AuthHeading
+                title="Choose a new password"
+                description={`We sent a code to ${identifier.trim()}. Enter it below with your new password.`}
+              />
+              <FormField label="Code" htmlFor="fp-code">
+                <OtpCodeInput id="fp-code" value={code} onChange={setCode} length={CODE_LENGTH} autoFocus />
+              </FormField>
+              <FormField label="New password" htmlFor="fp-password">
+                <TextInput
+                  id="fp-password"
+                  type="password"
+                  required
+                  autoComplete="new-password"
+                  placeholder="At least 8 characters"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </FormField>
+              <FormField label="Confirm new password" htmlFor="fp-confirm">
+                <TextInput
+                  id="fp-confirm"
+                  type="password"
+                  required
+                  autoComplete="new-password"
+                  placeholder="Type it again"
+                  value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
+                />
+              </FormField>
+              {problem && <p role="alert" className="text-sm text-alert-ink">{problem}</p>}
+              <PillButton type="submit" pending={reset.isPending} arrow>
+                Save new password
+              </PillButton>
+              <button
+                type="button"
+                onClick={() => {
+                  setStep("ask");
+                  setCode("");
+                  setProblem(null);
+                }}
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center text-sm font-semibold underline underline-offset-4"
+              >
+                Use a different email or phone
+              </button>
+            </motion.form>
+          )}
+
+          {step === "done" && (
+            <motion.div
+              key="done"
+              role="status"
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.3, ease: EASE_OUT }}
+              className="flex flex-col items-center gap-6 text-center"
+            >
+              <span className="flex size-16 items-center justify-center rounded-full bg-mint text-mint-ink">
+                <CheckCircle2 className="size-8" aria-hidden="true" />
+              </span>
+              <AuthHeading align="center" title="Password updated" description="You can now sign in with your new password." />
+              <PillButtonLink href={ROUTES.SIGN_IN} arrow>
+                Sign in
+              </PillButtonLink>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </AuthCard>
+    </AuthCenteredLayout>
   );
 }
