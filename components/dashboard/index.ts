@@ -66,7 +66,6 @@ export { StaffShiftsView } from "./staff-shifts-view";
 export type { TStaffTab, StaffShiftsViewProps } from "./staff-shifts-view";
 export { ReportsView } from "./reports-view";
 export type {
-  TReportPeriod,
   TReportBreakdown,
   ReportsViewProps,
 } from "./reports-view";
