@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { type ColumnDef, DataTable } from "@/components/ui/data-table";
+import { RangePicker } from "@/components/ui/range-picker";
 import { DatePicker, type DateRangeValue } from "@/components/ui/date-picker";
 import { KpiCard } from "@/components/ui/kpi-card";
 import {
@@ -372,18 +373,11 @@ export function ReportsView({
 
       {/* Period: same date control as the dashboard home. Presets the server resolves go as range_preset, anything else as custom dates */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1.5">
-          <Calendar className="size-3.5 text-muted" aria-hidden="true" />
-          <DatePicker
-            mode="range"
-            size="sm"
-            value={pickerValue}
-            maxDate={maxDate}
-            placeholder="Pick a date range"
-            onChange={(value) => onDateRangeChange?.(typeof value === "object" ? value : undefined)}
-            onPresetSelect={(key) => setPreset(toServerRangePreset(key))}
-          />
-        </div>
+        <RangePicker
+          value={pickerValue}
+          onChange={(value) => onDateRangeChange?.(value)}
+          onPresetSelect={(key) => setPreset(toServerRangePreset(key))}
+        />
 
         {preset === "custom" && (
           <div className="flex items-center gap-1.5 text-xs font-semibold text-muted">

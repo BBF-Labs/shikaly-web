@@ -27,7 +27,15 @@ export interface DatePresetOption {
   value: string;
 }
 
-/** Standard reusable date range options for table filter dropdowns. */
+/** The four quick ranges on the home and reports. */
+export const COMPACT_DATE_PRESETS: DatePresetOption[] = [
+  { label: "Today", value: "today" },
+  { label: "7 days", value: "last_7_days" },
+  { label: "30 days", value: "last_30_days" },
+  { label: "This month", value: "month" },
+];
+
+/** Every range, for table filters that also need "Yesterday", a year view and "All dates". */
 export const DATE_PRESET_OPTIONS: DatePresetOption[] = [
   { label: "Today", value: "today" },
   { label: "Yesterday", value: "yesterday" },
