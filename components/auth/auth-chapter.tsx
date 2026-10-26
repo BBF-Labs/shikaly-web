@@ -28,7 +28,7 @@ export function AuthChapter({ tone, title, intro, aside, children }: AuthChapter
     <div className="grid min-h-dvh bg-(--lp-bg) p-2 text-(--lp-ink)">
       <section
         className={cn(
-          "relative flex flex-col overflow-hidden rounded-[1.25rem] lg:min-h-[calc(100dvh-1rem)]",
+          "relative flex flex-col overflow-clip rounded-[1.25rem] lg:min-h-[calc(100dvh-1rem)]",
           t.panel,
         )}
       >
