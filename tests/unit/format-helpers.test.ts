@@ -5,6 +5,7 @@ import {
   currencySymbol,
   formatMoney,
   formatMoneyAmount,
+  formatMoneyShort,
   formatSignedMoney,
   parseMoney,
 } from "@/lib/money";
@@ -17,8 +18,8 @@ const plain = (text: string) => text.replace(NBSP, " ");
 
 test.describe("formatMoney", () => {
   test("states minor units in the currency's own exponent and symbol", () => {
-    expect(plain(formatMoney(9175000, "GHS"))).toBe("GH₵91,750.00");
-    expect(formatMoney(5, "GHS")).toBe("GH₵0.05");
+    expect(plain(formatMoney(9175000, "GHS"))).toBe("₵91,750.00");
+    expect(formatMoney(5, "GHS")).toBe("₵0.05");
     expect(formatMoney(12345, "USD")).toBe("$123.45");
   });
 
@@ -29,12 +30,12 @@ test.describe("formatMoney", () => {
   });
 
   test("an explicit exponent from the reference data wins over Intl", () => {
-    expect(formatMoney(1500, "GHS", 0)).toBe("GH₵1,500");
+    expect(formatMoney(1500, "GHS", 0)).toBe("₵1,500");
   });
 
   test("handles NaN, undefined and null as zero", () => {
-    expect(formatMoney(NaN, "GHS")).toBe("GH₵0.00");
-    expect(formatMoney(undefined, "GHS")).toBe("GH₵0.00");
+    expect(formatMoney(NaN, "GHS")).toBe("₵0.00");
+    expect(formatMoney(undefined, "GHS")).toBe("₵0.00");
     expect(formatMoney(null, "USD")).toBe("$0.00");
   });
 
@@ -51,7 +52,7 @@ test.describe("formatMoney", () => {
   });
 
   test("currencySymbol comes from Intl", () => {
-    expect(currencySymbol("GHS")).toBe("GH₵");
+    expect(currencySymbol("GHS")).toBe("₵");
     expect(currencySymbol("USD")).toBe("$");
     expect(currencySymbol(null)).toBe("");
   });
@@ -59,9 +60,9 @@ test.describe("formatMoney", () => {
 
 test.describe("formatSignedMoney and describeVariance", () => {
   test("puts the sign before the symbol and leaves zero unsigned", () => {
-    expect(formatSignedMoney(-40000, "GHS")).toBe("-GH₵400.00");
-    expect(formatSignedMoney(5000, "GHS")).toBe("+GH₵50.00");
-    expect(formatSignedMoney(0, "GHS")).toBe("GH₵0.00");
+    expect(formatSignedMoney(-40000, "GHS")).toBe("-₵400.00");
+    expect(formatSignedMoney(5000, "GHS")).toBe("+₵50.00");
+    expect(formatSignedMoney(0, "GHS")).toBe("₵0.00");
   });
 
   test("describeVariance classifies a minor-unit variance", () => {
@@ -158,5 +159,16 @@ test.describe("parseMoney", () => {
 
   test("an unknown currency parses nothing", () => {
     expect(parseMoney("10", null)).toBeNull();
+  });
+});
+
+test.describe("formatMoneyShort", () => {
+  test("keeps small amounts whole and shortens thousands, millions and billions", () => {
+    expect(formatMoneyShort(25050, "GHS")).toBe("₵250.50");
+    expect(formatMoneyShort(100000, "GHS")).toBe("₵1k");
+    expect(formatMoneyShort(124000, "GHS")).toBe("₵1.2k");
+    expect(formatMoneyShort(140000000, "GHS")).toBe("₵1.4M");
+    expect(formatMoneyShort(250000000000, "GHS")).toBe("₵2.5B");
+    expect(formatMoneyShort(-124000, "GHS")).toBe("-₵1.2k");
   });
 });

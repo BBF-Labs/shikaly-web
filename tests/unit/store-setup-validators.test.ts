@@ -131,7 +131,7 @@ test.describe("getExchangeRateSummary", () => {
   test("returns domestic summary with benchmark when trading in country native currency", () => {
     const summary = getExchangeRateSummary("GHS", "GHS", "Greater Accra", "Ghana");
     expect(summary.isDomestic).toBe(true);
-    expect(summary.rateBadge).toContain("USD ≈ GH₵15.85 GHS");
+    expect(summary.rateBadge).toContain("USD ≈ ₵15.85 GHS");
     expect(summary.title).toBe("Domestic currency · Greater Accra");
     expect(summary.description).toContain("No foreign exchange conversion fees");
   });
@@ -139,7 +139,7 @@ test.describe("getExchangeRateSummary", () => {
   test("returns FX rate and settlement guidance when trading in foreign currency", () => {
     const summary = getExchangeRateSummary("USD", "GHS", "Greater Accra", "Ghana");
     expect(summary.isDomestic).toBe(false);
-    expect(summary.rateBadge).toBe("1 USD ≈ GH₵15.85 GHS");
+    expect(summary.rateBadge).toBe("1 USD ≈ ₵15.85 GHS");
     expect(summary.title).toBe("Exchange rate · Greater Accra (Ghana)");
     expect(summary.description).toContain("settle in GHS at benchmark rates");
   });

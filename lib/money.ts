@@ -2,6 +2,19 @@ export const MONEY_PLACEHOLDER = "—";
 
 const MONEY_LOCALE = "en";
 
+const SYMBOL_OVERRIDES: Record<string, string> = { GHS: "₵" };
+
+function formatWithSymbol(code: string, value: number, minFraction: number, maxFraction: number): string {
+  const parts = new Intl.NumberFormat(MONEY_LOCALE, {
+    style: "currency",
+    currency: code,
+    currencyDisplay: "narrowSymbol",
+    minimumFractionDigits: minFraction,
+    maximumFractionDigits: maxFraction,
+  }).formatToParts(value);
+  return parts.map((part) => (part.type === "currency" ? (SYMBOL_OVERRIDES[code] ?? part.value) : part.value)).join("");
+}
+
 function isUsableCurrency(currency: string | null | undefined): currency is string {
   return typeof currency === "string" && /^[A-Za-z]{3}$/.test(currency.trim());
 }
@@ -42,13 +55,7 @@ export function formatMoney(
   if (!isUsableCurrency(currency)) return MONEY_PLACEHOLDER;
   const code = currency.trim().toUpperCase();
   const digits = resolveExponent(code, exponent);
-  return new Intl.NumberFormat(MONEY_LOCALE, {
-    style: "currency",
-    currency: code,
-    currencyDisplay: "narrowSymbol",
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  }).format(minorToMajor(safeMinor(minor), digits));
+  return formatWithSymbol(code, minorToMajor(safeMinor(minor), digits), digits, digits);
 }
 
 export function formatMoneyCompact(
@@ -61,13 +68,32 @@ export function formatMoneyCompact(
   const digits = resolveExponent(code, exponent);
   const value = minorToMajor(safeMinor(minor), digits);
   const whole = Number.isInteger(value);
-  return new Intl.NumberFormat(MONEY_LOCALE, {
-    style: "currency",
-    currency: code,
-    currencyDisplay: "narrowSymbol",
-    minimumFractionDigits: whole ? 0 : digits,
-    maximumFractionDigits: whole ? 0 : digits,
-  }).format(value);
+  return formatWithSymbol(code, value, whole ? 0 : digits, whole ? 0 : digits);
+}
+
+const SHORT_STEPS = [
+  { from: 1_000_000_000, suffix: "B" },
+  { from: 1_000_000, suffix: "M" },
+  { from: 1_000, suffix: "k" },
+] as const;
+
+/** ₵250.50 stays whole; ₵1,240 becomes ₵1.2k, ₵1,400,000 becomes ₵1.4M. One decimal, no trailing zero. */
+export function formatMoneyShort(
+  minor: number | null | undefined,
+  currency: string | null | undefined,
+  exponent?: number,
+): string {
+  if (!isUsableCurrency(currency)) return MONEY_PLACEHOLDER;
+  const code = currency.trim().toUpperCase();
+  const digits = resolveExponent(code, exponent);
+  const value = minorToMajor(safeMinor(minor), digits);
+  const abs = Math.abs(value);
+  const step = SHORT_STEPS.find((item) => abs >= item.from);
+  if (!step) return formatWithSymbol(code, value, Number.isInteger(value) ? 0 : Math.min(digits, 2), Math.min(digits, 2));
+  const scaled = Math.floor((abs / step.from) * 10) / 10;
+  const text = `${scaled.toFixed(1).replace(/\.0$/, "")}${step.suffix}`;
+  const symbol = formatWithSymbol(code, 0, 0, 0).replace(/[\d\s.,]/g, "");
+  return `${value < 0 ? "-" : ""}${symbol}${text}`;
 }
 
 export function formatMoneyAmount(
@@ -111,12 +137,5 @@ export function parseMoney(
 export function currencySymbol(currency: string | null | undefined): string {
   if (!isUsableCurrency(currency)) return "";
   const code = currency.trim().toUpperCase();
-  const part = new Intl.NumberFormat(MONEY_LOCALE, {
-    style: "currency",
-    currency: code,
-    currencyDisplay: "narrowSymbol",
-  })
-    .formatToParts(0)
-    .find((item) => item.type === "currency");
-  return part?.value ?? code;
+  return formatWithSymbol(code, 0, 0, 0).replace(/[\d\s.,]/g, "") || code;
 }
