@@ -1,12 +1,14 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 
+import type { HeroSceneKey } from "@/components/landing/home/hero-scene";
+import { ChapterHero } from "@/components/landing/home/chapter-hero";
 import { PublicPageShell } from "@/components/layout";
 
 export interface LegalSection {
   title: string;
   paragraphs?: string[];
   bullets?: string[];
-  /** A page to send the reader to, rendered as a next/link after the text. */
   link?: { href: string; label: string };
 }
 
@@ -15,88 +17,74 @@ export interface LegalPageProps {
   updated: string;
   intro: string;
   sections: LegalSection[];
+  after?: ReactNode;
+  scene?: HeroSceneKey;
 }
 
-export function LegalPage({ title, updated, intro, sections }: LegalPageProps) {
+export function LegalPage({ title, updated, intro, sections, after, scene = "legal" }: LegalPageProps) {
   return (
     <PublicPageShell>
-      <main className="bg-[#FAF7F2] py-20 sm:py-28">
-        <div className="mx-auto max-w-7xl px-6 lg:px-12">
-          <div className="mb-14 grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:col-span-7">
-              <div className="mb-3 text-xs font-extrabold uppercase tracking-wider text-[#EA580C] sm:text-[13px]">
-                ✦ Legal
-              </div>
-              <h1 className="text-4xl font-extrabold leading-[1.12] tracking-tight text-[#141514] sm:text-5xl lg:text-6xl">
-                {title}
-              </h1>
-              <p className="mt-3 text-sm text-[#555655]">
-                Last updated {updated}
-              </p>
-            </div>
-            <p className="text-base leading-relaxed text-[#555655] sm:text-lg lg:col-span-5">
-              {intro}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-            <nav
-              aria-label="On this page"
-              className="h-fit rounded-3xl border-[1.5px] border-[#E5DFD3] bg-white p-6 lg:sticky lg:top-24 lg:col-span-4"
-            >
-              <p className="mb-3 text-xs font-extrabold uppercase tracking-wider text-[#555655]">
-                Contents
-              </p>
-              <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm font-medium">
-                {sections.map((section, index) => (
-                  <li key={section.title}>
-                    <a
-                      className="transition-colors hover:text-[#EA580C]"
-                      href={`#section-${index + 1}`}
-                    >
-                      {section.title}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-
-            <div className="flex flex-col gap-6 lg:col-span-8">
+      <main>
+        <ChapterHero
+          tone="black"
+          scene={scene}
+          title={title}
+          intro={`${intro} Last updated ${updated}.`}
+        />
+        <div className="grid gap-2 p-2 lg:grid-cols-12">
+          <nav
+            aria-label="On this page"
+            data-reveal="0"
+            className="h-fit rounded-[1.25rem] bg-(--lp-surface) p-6 lg:sticky lg:top-24 lg:col-span-4"
+          >
+            <p className="mb-2 text-[18px] font-semibold">Contents</p>
+            <ul>
               {sections.map((section, index) => (
-                <section
-                  key={section.title}
-                  id={`section-${index + 1}`}
-                  className="scroll-mt-24 rounded-3xl border-[1.5px] border-[#E5DFD3] bg-white p-6 sm:p-8"
-                >
-                  <h2 className="text-xl font-extrabold tracking-tight text-[#141514] sm:text-2xl">
-                    {index + 1}. {section.title}
-                  </h2>
-                  {section.paragraphs?.map((text) => (
-                    <p
-                      key={text}
-                      className="mt-3 text-[15px] leading-relaxed text-[#444544] sm:text-base"
-                    >
-                      {text}
-                    </p>
-                  ))}
-                  {section.bullets && (
-                    <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-[#444544] sm:text-base">
-                      {section.bullets.map((text) => (
-                        <li key={text}>{text}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {section.link && (
-                    <Link
-                      href={section.link.href}
-                      className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#EA580C] transition-colors hover:underline"
-                    >
-                      {section.link.label}
-                    </Link>
-                  )}
-                </section>
+                <li key={section.title}>
+                  <a
+                    className="inline-flex min-h-11 items-center text-[18px] hover:underline"
+                    href={`#section-${index + 1}`}
+                  >
+                    {section.title}
+                  </a>
+                </li>
               ))}
-            </div>
+            </ul>
+          </nav>
+          <div className="grid gap-2 lg:col-span-8">
+            {sections.map((section, index) => (
+              <section
+                key={section.title}
+                id={`section-${index + 1}`}
+                data-reveal="0"
+                className="scroll-mt-24 rounded-[1.25rem] bg-(--lp-surface) p-6 lg:p-8"
+              >
+                <h2 className="text-[clamp(1.5rem,2.4vw,2.25rem)] leading-tight font-semibold tracking-[-0.02em]">
+                  {section.title}
+                </h2>
+                {section.paragraphs?.map((text) => (
+                  <p key={text} className="mt-4 max-w-[64ch] text-[18px]">
+                    {text}
+                  </p>
+                ))}
+                {section.bullets && (
+                  <ul className="mt-4 max-w-[64ch] list-disc space-y-2 pl-5 text-[18px]">
+                    {section.bullets.map((text) => (
+                      <li key={text}>{text}</li>
+                    ))}
+                  </ul>
+                )}
+                {section.link && (
+                  <Link
+                    href={section.link.href}
+                    className="mt-5 inline-flex min-h-11 items-center rounded-full bg-(--lp-black) px-6 text-[18px] font-medium text-(--lp-black-ink) transition-colors duration-150 hover:bg-[#2a2b2a]"
+                  >
+                    {section.link.label}
+                  </Link>
+                )}
+              </section>
+            ))}
+            {after}
           </div>
         </div>
       </main>

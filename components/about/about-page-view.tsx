@@ -1,26 +1,27 @@
 "use client";
 
-import {
-  AboutSection,
-  ContactSection,
-  HeroicCTA,
-  PageHero,
-} from "@/components/landing";
+import { ChapterHero } from "@/components/landing/home/chapter-hero";
+import { Contact } from "@/components/landing/home/contact";
+import { Cowrie } from "@/components/landing/home/cowrie";
+import { Cta } from "@/components/landing/home/cta";
+import { About } from "@/components/landing/home/about";
 import { PublicPageShell } from "@/components/layout";
-import { LOGOS } from "@/lib/assets";
 
 const VALUES = [
   {
     title: "Built for real shops",
     body: "We start from a market stall, a pharmacy counter and a boutique till, not a boardroom. If it slows the queue, it does not ship.",
+    tone: "bg-(--lp-green) text-(--lp-green-ink)",
   },
   {
     title: "Honest about money",
     body: "Every fee is shown before it is charged and every receipt adds up. Your records should match your account, to the pesewa.",
+    tone: "bg-(--lp-black) text-(--lp-black-ink)",
   },
   {
     title: "Works when the network doesn't",
     body: "Connections drop and power cuts happen. Selling continues, and everything syncs without double counting when you are back online.",
+    tone: "bg-(--lp-mint) text-(--lp-mint-ink)",
   },
 ];
 
@@ -28,75 +29,75 @@ export function AboutPageView() {
   return (
     <PublicPageShell>
       <main>
-        <PageHero
-          eyebrow="About us"
-          title={
-            <>
-              Made for the shops that{" "}
-              <span className="text-[#EA580C]">keep Ghana running.</span>
-            </>
-          }
+        <ChapterHero
+          tone="ember"
+          scene="about"
+          title="Made for real shops."
           intro="Shikaly is point of sale, stock and mobile money in one place, built by BetaForge Labs for Ghanaian businesses."
         />
 
-        <section className="bg-[#FAF7F2] py-16 sm:py-24">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-6 lg:grid-cols-12 lg:gap-16 lg:px-12">
-            <div className="lg:col-span-7">
-              <h2 className="text-3xl font-extrabold tracking-tight text-[#141514] sm:text-4xl">
-                Why the cowrie?
-              </h2>
-              <p className="mt-5 text-lg leading-relaxed text-[#2f332f]">
+        <section className="grid gap-2 p-2 lg:grid-cols-12">
+          <div
+            data-reveal="0"
+            className="flex flex-col justify-between gap-10 rounded-[1.25rem] bg-(--lp-surface) p-6 lg:col-span-7 lg:min-h-[60svh] lg:p-10"
+          >
+            <h2 className="lp-head text-[clamp(2.25rem,4.4vw,4.5rem)]">
+              Why the cowrie?
+            </h2>
+            <div className="max-w-[52ch] space-y-4 text-[18px]">
+              <p>
                 Shika means money in Ga. The cowrie shell was Ghana&apos;s first
                 currency, and kente is the cloth Ghana weaves its stories into.
                 Our mark joins the two: the oldest way of paying with the way a
                 trade is passed down.
               </p>
-              <p className="mt-4 text-lg leading-relaxed text-[#2f332f]">
+              <p>
                 We started with a single pharmacy and one test: a full week of
                 real sales, including hours with no internet, ending with cash
                 that matched and not one order lost or counted twice. That week
                 is still how we judge every release.
               </p>
             </div>
-            <div className="flex items-center justify-center rounded-3xl border-[1.5px] border-[#E5DFD3] bg-white p-10 shadow-[3px_3px_0_#0B3E26] lg:col-span-5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={LOGOS.PORTRAIT} alt="shikaly" className="h-56 w-auto" />
-            </div>
+          </div>
+          <div
+            data-reveal="2"
+            className="relative flex items-center justify-center overflow-hidden rounded-[1.25rem] bg-(--lp-mint) p-10 lg:col-span-5"
+          >
+            <Cowrie
+              fill="var(--lp-ember)"
+              slit="var(--lp-mint)"
+              className="h-[min(28rem,60vw)] w-auto rotate-[12deg]"
+            />
           </div>
         </section>
 
-        <section
-          aria-labelledby="values-title"
-          className="bg-[#FAF7F2] pb-16 sm:pb-24"
-        >
-          <div className="mx-auto max-w-7xl px-6 lg:px-12">
-            <h2
-              id="values-title"
-              className="mb-8 text-3xl font-extrabold tracking-tight text-[#141514] sm:text-4xl"
-            >
-              What we hold ourselves to
-            </h2>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {VALUES.map((value) => (
-                <div
-                  key={value.title}
-                  className="rounded-3xl border-[1.5px] border-[#E5DFD3] bg-white p-7 transition-all hover:-translate-y-0.5 hover:border-[#0B3E26] hover:shadow-[3px_3px_0_#0B3E26]"
-                >
-                  <h3 className="text-xl font-extrabold tracking-tight text-[#0B3E26]">
-                    {value.title}
-                  </h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-[#555655]">
-                    {value.body}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
+        <section aria-labelledby="values-title" className="p-2">
+          <h2
+            id="values-title"
+            data-reveal="0"
+            className="lp-head px-4 py-10 text-[clamp(2.25rem,4.4vw,4.5rem)]"
+          >
+            What we hold ourselves to
+          </h2>
+          <ul className="grid gap-2 md:grid-cols-3">
+            {VALUES.map((value, i) => (
+              <li
+                key={value.title}
+                data-reveal={String(i)}
+                className={`flex min-h-72 flex-col justify-between gap-10 rounded-[1.25rem] p-6 ${value.tone}`}
+              >
+                <h3 className="text-[24px] leading-tight font-semibold">
+                  {value.title}
+                </h3>
+                <p className="text-[18px]">{value.body}</p>
+              </li>
+            ))}
+          </ul>
         </section>
 
-        <AboutSection />
-        <ContactSection />
-        <HeroicCTA />
+        <About />
+        <Contact />
+        <Cta />
       </main>
     </PublicPageShell>
   );
