@@ -25,10 +25,10 @@ export function OptionCard({
       role="radio"
       aria-checked={selected}
       className={cn(
-        "pressable group flex w-full items-center gap-3.5 rounded-xl border p-4 text-left transition-all outline-none select-none cursor-pointer focus-visible:ring-4 focus-visible:ring-accent/30",
+        "pressable group flex w-full items-center gap-3.5 rounded-[1rem] p-4 text-left transition-[background-color,transform] duration-150 active:scale-[0.97] outline-none select-none cursor-pointer focus-visible:ring-4 focus-visible:ring-(--lp-ink,var(--ink))/30",
         selected
-          ? "border-2 border-charcoal bg-card  dark:border-foreground dark:bg-muted/40 "
-          : "border border-stone/20 bg-stone/5 hover:border-stone/40 hover:bg-stone/10 dark:bg-muted/10 dark:border-border dark:hover:border-stone/50",
+          ? "bg-(--lp-surface,var(--card)) ring-2 ring-(--lp-ink,var(--ink))"
+          : "bg-(--lp-surface,var(--card)) hover:bg-(--lp-raise,var(--bg-2))",
         className
       )}
       {...props}
@@ -38,8 +38,8 @@ export function OptionCard({
           className={cn(
             "size-10 rounded-xl flex items-center justify-center shrink-0 transition-colors",
             selected
-              ? "bg-stone/15 text-charcoal dark:bg-muted dark:text-foreground"
-              : "bg-stone/10 text-stone dark:bg-muted/60 dark:text-muted-foreground"
+              ? "bg-(--lp-mint,var(--mint)) text-(--lp-mint-ink,var(--mint-ink))"
+              : "bg-(--lp-raise,var(--bg-2)) text-(--lp-muted,var(--muted))"
           )}
         >
           {icon}
@@ -47,13 +47,13 @@ export function OptionCard({
       )}
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between gap-2">
-          <b className="text-sm font-semibold text-charcoal dark:text-foreground block truncate">
+          <b className="text-[0.9375rem] font-semibold text-(--lp-ink,var(--ink)) block truncate">
             {title}
           </b>
           {badge}
         </div>
         {description && (
-          <span className="block text-xs text-stone dark:text-muted-foreground mt-0.5 truncate">
+          <span className="block text-sm text-(--lp-muted,var(--muted)) mt-0.5 truncate">
             {description}
           </span>
         )}

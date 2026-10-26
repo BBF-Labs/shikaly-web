@@ -67,7 +67,7 @@ export function ReceiptSendPopover({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         className={cn(
-          "inline-flex h-8 items-center gap-1.5 rounded-[1rem] border-0 bg-card px-3 text-xs font-semibold text-ink transition-colors hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
+          "inline-flex h-9 items-center gap-1.5 rounded-full bg-(--lp-surface,var(--card)) px-4 text-sm font-semibold text-(--lp-ink,var(--ink)) transition-[background-color,transform] duration-150 active:scale-[0.97] hover:bg-(--lp-raise,var(--bg-2)) focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--lp-ink,var(--ink))/30",
           className,
         )}
       >
@@ -76,12 +76,12 @@ export function ReceiptSendPopover({
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="w-72 rounded-[1rem] border-0 p-3"
+        className="w-72 rounded-[1rem] p-3"
       >
         <div
           role="radiogroup"
           aria-label="Send receipt by"
-          className="mb-3 flex gap-1 rounded-[1rem] bg-subtle p-1"
+          className="mb-3 flex gap-1 rounded-full bg-(--lp-raise,var(--bg-2)) p-1"
         >
           {channels.map((item) => {
             const Icon = CHANNEL_META[item].icon;
@@ -96,10 +96,10 @@ export function ReceiptSendPopover({
                   setValue("");
                 }}
                 className={cn(
-                  "flex h-8 flex-1 items-center justify-center gap-1.5 rounded-[8px] text-xs font-semibold transition-colors",
+                  "flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition-colors duration-150",
                   active === item
                     ? "bg-ink text-white"
-                    : "text-muted hover:text-ink",
+                    : "text-(--lp-muted,var(--muted)) hover:text-(--lp-ink,var(--ink))",
                 )}
               >
                 <Icon className="size-3.5" aria-hidden="true" />
@@ -108,7 +108,7 @@ export function ReceiptSendPopover({
             );
           })}
         </div>
-        <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-ink">
+        <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-(--lp-ink,var(--ink))">
           {active === "email" ? "Customer's email" : "Customer's phone"}
         </label>
         <Input
@@ -127,7 +127,7 @@ export function ReceiptSendPopover({
         />
         <Button
           type="button"
-          variant="forest"
+          variant="dark"
           size="sm"
           className="mt-3 w-full"
           disabled={!valid || pending}

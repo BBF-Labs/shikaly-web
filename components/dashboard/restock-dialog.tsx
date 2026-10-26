@@ -54,10 +54,10 @@ export function RestockDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display text-xl font-semibold text-ink">
+          <DialogTitle className="text-xl font-bold text-(--lp-ink,var(--ink))">
             Create restock request
           </DialogTitle>
-          <DialogDescription className="text-sm text-muted">
+          <DialogDescription className="text-sm text-(--lp-muted,var(--muted))">
             {item.name} · <b className="text-red-600 font-semibold">{item.onHand}</b> on hand (reorder at {item.reorderAt})
           </DialogDescription>
         </DialogHeader>
@@ -65,7 +65,7 @@ export function RestockDialog({
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="restock-qty" className="block text-xs font-semibold text-ink mb-1.5">
+              <label htmlFor="restock-qty" className="block text-sm font-semibold text-(--lp-ink,var(--ink)) mb-1.5">
                 Quantity
               </label>
               <Input
@@ -79,7 +79,7 @@ export function RestockDialog({
             </div>
 
             <div>
-              <label htmlFor="restock-supplier" className="block text-xs font-semibold text-ink mb-1.5">
+              <label htmlFor="restock-supplier" className="block text-sm font-semibold text-(--lp-ink,var(--ink)) mb-1.5">
                 Supplier
               </label>
               <Input
@@ -93,7 +93,7 @@ export function RestockDialog({
           </div>
 
           <div>
-            <label htmlFor="restock-note" className="block text-xs font-semibold text-ink mb-1.5">
+            <label htmlFor="restock-note" className="block text-sm font-semibold text-(--lp-ink,var(--ink)) mb-1.5">
               Note (optional)
             </label>
             <Input
@@ -116,7 +116,7 @@ export function RestockDialog({
             </Button>
             <Button
               type="submit"
-              variant="forest"
+              variant="dark"
               size="sm"
             >
               Send request

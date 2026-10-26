@@ -29,7 +29,7 @@ function PasswordInput({
       <button
         type="button"
         onClick={() => setVisible((current) => !current)}
-        className="absolute inset-y-0 right-0 flex items-center px-2.5 text-muted-foreground transition-colors hover:text-foreground"
+        className="absolute inset-y-0 right-0 flex items-center px-2.5 text-(--lp-muted,var(--muted)) transition-colors duration-150 hover:text-(--lp-ink,var(--ink))"
         aria-label={visible ? "Hide password" : "Show password"}
       >
         {visible ? (

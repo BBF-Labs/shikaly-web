@@ -24,19 +24,19 @@ const Toaster = ({
       toastOptions={{
         classNames: {
           toast:
-            "!rounded-[16px] !border !border-border ! !font-body !text-sm !font-medium !p-4 !text-ink !bg-card",
-          title: "!font-bold !text-ink",
-          description: "!text-xs !text-ink-2 !mt-0.5",
+            "!rounded-[1.25rem] !border-0 !shadow-none !text-[0.9375rem] !font-medium !p-4 !text-(--lp-ink,var(--ink)) !bg-(--lp-surface,var(--card))",
+          title: "!font-bold !text-(--lp-ink,var(--ink))",
+          description: "!text-sm !text-(--lp-muted,var(--muted)) !mt-0.5",
           actionButton:
-            "!rounded-[10px] !bg-[#10251b] !text-white !font-bold !px-3 !py-1.5",
+            "!rounded-full !bg-(--lp-ink,var(--ink)) !text-(--lp-bg,#fff) !font-bold !px-4 !py-1.5",
           cancelButton:
-            "!rounded-[10px] !bg-bg-2 !text-ink !font-bold !px-3 !py-1.5",
+            "!rounded-full !bg-(--lp-raise,var(--bg-2)) !text-(--lp-ink,var(--ink)) !font-bold !px-4 !py-1.5",
           closeButton:
-            "!border !border-border !bg-card !text-ink hover:!bg-bg-2",
-          success: "!bg-mint !border-border !text-ink",
-          error: "!bg-[#ffe8e8] !border-border !text-ink",
-          info: "!bg-bg !border-border !text-ink",
-          warning: "!bg-[#fff4e0] !border-border !text-ink",
+            "!border-0 !bg-(--lp-surface,var(--card)) !text-(--lp-ink,var(--ink)) hover:!bg-(--lp-raise,var(--bg-2))",
+          success: "!bg-(--lp-mint,var(--mint)) !border-0 !text-(--lp-mint-ink,var(--mint-ink))",
+          error: "!bg-destructive/10 !border-0 !text-(--lp-ink,var(--ink))",
+          info: "!bg-(--lp-surface,var(--card)) !border-0 !text-(--lp-ink,var(--ink))",
+          warning: "!bg-warning/15 !border-0 !text-(--lp-ink,var(--ink))",
         },
       }}
       {...props}

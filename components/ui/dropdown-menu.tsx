@@ -34,7 +34,7 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "min-w-40 overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
+            "min-w-40 overflow-hidden rounded-[1rem] bg-(--lp-surface,var(--card)) p-1 text-(--lp-ink,var(--ink))",
             className,
           )}
           {...props}
@@ -45,7 +45,7 @@ function DropdownMenuContent({
 }
 
 const dropdownMenuItemClassName =
-  "flex cursor-pointer items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-sm font-medium outline-none select-none transition-colors data-[disabled]:pointer-events-none data-[highlighted]:bg-sand/80 data-[highlighted]:text-ink dark:data-[highlighted]:bg-muted/30 data-[disabled]:opacity-50"
+  "flex cursor-pointer items-center gap-2 rounded-full px-3 py-2 text-[0.9375rem] font-medium text-(--lp-ink,var(--ink)) outline-none select-none transition-colors duration-150 data-[disabled]:pointer-events-none data-[highlighted]:bg-(--lp-raise,var(--bg-2)) data-[disabled]:opacity-50"
 
 function DropdownMenuItem({
   className,

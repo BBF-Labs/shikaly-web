@@ -71,10 +71,10 @@ export function AddBranchDialog({
     <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display text-xl font-semibold text-ink">
+          <DialogTitle className="text-xl font-bold text-(--lp-ink,var(--ink))">
             Add a branch
           </DialogTitle>
-          <DialogDescription className="text-sm text-muted">
+          <DialogDescription className="text-sm text-(--lp-muted,var(--muted))">
             A new location for {businessName}.
           </DialogDescription>
         </DialogHeader>
@@ -83,7 +83,7 @@ export function AddBranchDialog({
           <div>
             <label
               htmlFor="add-branch-name"
-              className="mb-1.5 block text-xs font-semibold text-ink"
+              className="mb-1.5 block text-sm font-semibold text-(--lp-ink,var(--ink))"
             >
               Branch name
             </label>
@@ -102,7 +102,7 @@ export function AddBranchDialog({
             <div>
               <label
                 htmlFor="add-branch-region"
-                className="mb-1.5 block text-xs font-semibold text-ink"
+                className="mb-1.5 block text-sm font-semibold text-(--lp-ink,var(--ink))"
               >
                 Region
               </label>
@@ -125,7 +125,7 @@ export function AddBranchDialog({
             <div>
               <label
                 htmlFor="add-branch-city"
-                className="mb-1.5 block text-xs font-semibold text-ink"
+                className="mb-1.5 block text-sm font-semibold text-(--lp-ink,var(--ink))"
               >
                 City / town
               </label>
@@ -142,7 +142,7 @@ export function AddBranchDialog({
             <div>
               <label
                 htmlFor="add-branch-phone"
-                className="mb-1.5 block text-xs font-semibold text-ink"
+                className="mb-1.5 block text-sm font-semibold text-(--lp-ink,var(--ink))"
               >
                 Phone (optional)
               </label>
@@ -157,7 +157,7 @@ export function AddBranchDialog({
             <div>
               <label
                 htmlFor="add-branch-email"
-                className="mb-1.5 block text-xs font-semibold text-ink"
+                className="mb-1.5 block text-sm font-semibold text-(--lp-ink,var(--ink))"
               >
                 Email (optional)
               </label>
@@ -189,7 +189,7 @@ export function AddBranchDialog({
             </Button>
             <Button
               type="submit"
-              variant="forest"
+              variant="dark"
               size="sm"
               disabled={!trimmed || pending}
             >
