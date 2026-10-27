@@ -1,4 +1,4 @@
-import type { IPosCartState, IPosCartTotals, IPosPolicy, IPosProduct } from "@/interface";
+import type { IPosCartState, IPosCartTotals, IPosPolicy, IPosSellable } from "@/interface";
 
 import { discountBps, percentToBps } from "./pos-cart";
 
@@ -30,14 +30,14 @@ export function needsDiscountApproval(
   return bps > allowedBps;
 }
 
-/** The product's batch expired before `today` (`YYYY-MM-DD`, see `formatDayISO`). Selling on the expiry date itself is allowed. */
-export function isExpired(product: Pick<IPosProduct, "batch">, today: string): boolean {
+/** The variant's batch expired before `today` (`YYYY-MM-DD`, see `formatDayISO`). Selling on the expiry date itself is allowed. */
+export function isExpired(product: Pick<IPosSellable, "batch">, today: string): boolean {
   return !!product.batch && product.batch.expires_on < today;
 }
 
-/** Selling this product needs a manager and a reason: an expired batch in a regulated category, for a business with the `expiry_block` capability. */
+/** Selling this variant needs a manager and a reason: an expired batch in a regulated category, for a business with the `expiry_block` capability. */
 export function needsExpiredOverride(
-  product: Pick<IPosProduct, "batch" | "is_regulated">,
+  product: Pick<IPosSellable, "batch" | "is_regulated">,
   today: string,
   expiryBlock: boolean,
 ): boolean {

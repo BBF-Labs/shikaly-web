@@ -4,7 +4,11 @@ export type TCartSessionSource = "phone" | "counter_screen" | "till";
 
 export interface ICartSessionLine {
   product_id: string;
+  variant_id: string;
   name: string;
+  /** Product and variant, e.g. "iPhone XR, Red / 128GB". */
+  display_name: string;
+  image_url: string | null;
   quantity: number;
   unit_price_minor: number;
   total_minor: number;
@@ -42,7 +46,7 @@ export interface ICartSession {
 
 export interface ICartSessionChange {
   type: "added" | "changed" | "removed" | "approval_cleared" | "unavailable";
-  product_id?: string;
+  variant_id?: string;
   name?: string;
   from?: number;
   to?: number;
@@ -65,9 +69,9 @@ export interface ICartSessionSnapshot {
 }
 
 export type TCartOp =
-  | { type: "add"; product_id: string; quantity: number }
-  | { type: "set_qty"; product_id: string; quantity: number }
-  | { type: "remove"; product_id: string };
+  | { type: "add"; variant_id: string; quantity: number }
+  | { type: "set_qty"; variant_id: string; quantity: number }
+  | { type: "remove"; variant_id: string };
 
 export interface ICartOpsRequest {
   ops: TCartOp[];
@@ -76,7 +80,10 @@ export interface ICartOpsRequest {
 
 export interface ICustomerCartLine {
   product_id: string;
+  variant_id: string;
   name: string;
+  display_name: string;
+  image_url: string | null;
   quantity: number;
   unit_price_minor: number;
   total_minor: number;

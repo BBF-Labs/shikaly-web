@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { ICustomerCartSession, IShopCartLine, IShopProduct, ISubmitCustomerCartRequest, TCartSessionSource } from "@/interface";
+import type { ICustomerCartSession, IShopCartLine, IShopProduct, IShopVariant, ISubmitCustomerCartRequest, TCartSessionSource } from "@/interface";
 import { describeRequestError, diffToOps, getErrorStatus, quantitiesOfSession, quantitiesOfShopLines, sameQuantities, shopLinesFromSession } from "@/lib";
 import {
   applyCustomerCartOpsRequest,
@@ -105,14 +105,14 @@ export function useShopCartSession(code: string, source: Exclude<TCartSessionSou
   }, [enabled, code, key, adopt, reset]);
 
   const change = useCallback(
-    (product: IShopProduct, delta: number) => {
+    (product: IShopProduct, variant: IShopVariant, delta: number) => {
       setError(null);
       setLines((current) => {
-        const existing = current.find((line) => line.product.id === product.id);
+        const existing = current.find((line) => line.variant.id === variant.id);
         const quantity = (existing?.quantity ?? 0) + delta;
-        if (quantity <= 0) return current.filter((line) => line.product.id !== product.id);
-        if (existing) return current.map((line) => (line.product.id === product.id ? { ...line, quantity } : line));
-        return [...current, { product, quantity }];
+        if (quantity <= 0) return current.filter((line) => line.variant.id !== variant.id);
+        if (existing) return current.map((line) => (line.variant.id === variant.id ? { ...line, quantity } : line));
+        return [...current, { product, variant, quantity }];
       });
     },
     [],
@@ -233,7 +233,7 @@ export function useShopCartSession(code: string, source: Exclude<TCartSessionSou
     }
   }, [reset]);
 
-  const totalMinor = lines.reduce((sum, line) => sum + line.product.price_minor * line.quantity, 0);
+  const totalMinor = lines.reduce((sum, line) => sum + line.variant.price_minor * line.quantity, 0);
   const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
 
   return {

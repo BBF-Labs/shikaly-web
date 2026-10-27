@@ -3,10 +3,14 @@
  * Governs stock levels, FEFO batches, adjustments, and low-stock alerts.
  */
 
+/** One variant's stock in a branch (`GET /v1/inventory/stock`). */
 export interface IStockItem {
   id: string;
   product_id?: string;
+  variant_id?: string;
   product_name?: string;
+  /** Product and variant, e.g. "iPhone XR, Red / 128GB". */
+  display_name?: string;
   name: string;
   sku?: string | null;
   barcode?: string | null;
@@ -14,6 +18,7 @@ export interface IStockItem {
   category?: string | null;
   category_name?: string | null;
   current_stock: number;
+  quantity_on_hand?: number;
   on_hand?: number;
   reorder_threshold: number;
   min_threshold?: number;
@@ -25,7 +30,9 @@ export interface IStockItem {
 
 export interface ILowStockAlert {
   product_id: string;
+  variant_id: string;
   name: string;
+  display_name?: string;
   sku?: string | null;
   barcode?: string | null;
   current_stock: number;
@@ -37,7 +44,9 @@ export interface ILowStockAlert {
 export interface IBatchItem {
   id: string;
   product_id: string;
+  variant_id?: string;
   product_name?: string;
+  display_name?: string;
   item_name?: string;
   batch_no: string;
   batch_number?: string;
@@ -58,7 +67,7 @@ export type TStockAdjustmentReason =
   | "return";
 
 export interface IAdjustStockItem {
-  product_id: string;
+  variant_id: string;
   quantity_delta: number;
   batch_id?: string | null;
   reason?: TStockAdjustmentReason;
@@ -67,7 +76,7 @@ export interface IAdjustStockItem {
 
 export interface IAdjustStockRequest {
   branch_id: string;
-  product_id?: string;
+  variant_id?: string;
   batch_id?: string | null;
   quantity_delta?: number;
   reason?: TStockAdjustmentReason;
@@ -77,7 +86,7 @@ export interface IAdjustStockRequest {
 
 export interface IReceiveBatchRequest {
   branch_id: string;
-  product_id: string;
+  variant_id: string;
   batch_no?: string | null;
   expires_on?: string | null;
   quantity: number;
@@ -86,7 +95,7 @@ export interface IReceiveBatchRequest {
 }
 
 export interface ITransferStockItem {
-  product_id: string;
+  variant_id: string;
   quantity: number;
   batch_id?: string | null;
 }
@@ -142,6 +151,10 @@ export interface IStockTransferLine {
   id: string;
   transfer_id: string;
   product_id: string;
+  variant_id: string;
+  sku?: string | null;
+  /** Product and variant, e.g. "iPhone XR, Red / 128GB". */
+  display_name?: string | null;
   source_batch_id: string;
   destination_batch_id?: string | null;
   quantity_dispatched: number;
@@ -168,7 +181,7 @@ export interface IStockTransfer {
 }
 
 export interface ICreateStockTransferOrderLine {
-  product_id: string;
+  variant_id: string;
   batch_id: string;
   quantity: number;
 }

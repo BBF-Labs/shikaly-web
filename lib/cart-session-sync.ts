@@ -1,4 +1,4 @@
-import type { ICartSession, ICartSessionActivity, IPosCartLine, IPosCartState, IPosProduct, TCartOp } from "@/interface";
+import type { ICartSession, ICartSessionActivity, IPosCartLine, IPosCartState, IPosSellable, TCartOp } from "@/interface";
 
 const EPSILON = 1e-6;
 
@@ -6,13 +6,13 @@ export type TQuantities = Record<string, number>;
 
 export function quantitiesOfCart(lines: IPosCartLine[]): TQuantities {
   const totals: TQuantities = {};
-  for (const line of lines) totals[line.product.id] = (totals[line.product.id] ?? 0) + line.quantity;
+  for (const line of lines) totals[line.item.variant_id] = (totals[line.item.variant_id] ?? 0) + line.quantity;
   return totals;
 }
 
-export function quantitiesOfSession(session: { lines: Array<{ product_id: string; quantity: number | string }> }): TQuantities {
+export function quantitiesOfSession(session: { lines: Array<{ variant_id: string; quantity: number | string }> }): TQuantities {
   const totals: TQuantities = {};
-  for (const line of session.lines) totals[line.product_id] = (totals[line.product_id] ?? 0) + Number(line.quantity);
+  for (const line of session.lines) totals[line.variant_id] = (totals[line.variant_id] ?? 0) + Number(line.quantity);
   return totals;
 }
 
@@ -27,25 +27,30 @@ export function sameQuantities(a: TQuantities, b: TQuantities): boolean {
 /** The edits that turn what the server holds (`synced`) into what the till shows (`local`). */
 export function diffToOps(local: TQuantities, synced: TQuantities): TCartOp[] {
   const ops: TCartOp[] = [];
-  for (const [productId, quantity] of Object.entries(local)) {
-    if (Math.abs(quantity - (synced[productId] ?? 0)) > EPSILON) ops.push({ type: "set_qty", product_id: productId, quantity });
+  for (const [variantId, quantity] of Object.entries(local)) {
+    if (Math.abs(quantity - (synced[variantId] ?? 0)) > EPSILON) ops.push({ type: "set_qty", variant_id: variantId, quantity });
   }
-  for (const productId of Object.keys(synced)) {
-    if (!(productId in local)) ops.push({ type: "remove", product_id: productId });
+  for (const variantId of Object.keys(synced)) {
+    if (!(variantId in local)) ops.push({ type: "remove", variant_id: variantId });
   }
   return ops;
 }
 
-function fallbackProduct(line: ICartSession["lines"][number]): IPosProduct {
+function fallbackItem(line: ICartSession["lines"][number]): IPosSellable {
   return {
-    id: line.product_id,
+    variant_id: line.variant_id,
+    product_id: line.product_id,
     name: line.name,
+    label: "",
+    display_name: line.display_name || line.name,
     sku: "",
     barcode: null,
     category: null,
     unit: null,
     price_minor: line.unit_price_minor,
     stock_qty: 0,
+    image_url: line.image_url ?? null,
+    option_values: {},
     is_regulated: line.requires_pharmacist,
     is_taxable: false,
     batch: null,
@@ -53,18 +58,16 @@ function fallbackProduct(line: ICartSession["lines"][number]): IPosProduct {
 }
 
 /** Rebuilds the till's cart from the server's version, keeping lines (and their discounts) the till already has. */
-export function applySessionToCart(cart: IPosCartState, session: Pick<ICartSession, "lines">, catalogue: IPosProduct[], makeLineId: () => string): IPosCartState {
-  const byProduct = new Map(catalogue.map((product) => [product.id, product]));
-  const kept = new Set<string>();
+export function applySessionToCart(cart: IPosCartState, session: Pick<ICartSession, "lines">, catalogue: IPosSellable[], makeLineId: () => string): IPosCartState {
+  const byVariant = new Map(catalogue.map((item) => [item.variant_id, item]));
   const lines: IPosCartLine[] = [];
 
   for (const line of session.lines) {
-    const existing = cart.lines.find((candidate) => candidate.product.id === line.product_id);
-    kept.add(line.product_id);
+    const existing = cart.lines.find((candidate) => candidate.item.variant_id === line.variant_id);
     lines.push(
       existing
         ? { ...existing, quantity: Number(line.quantity) }
-        : { lineId: makeLineId(), product: byProduct.get(line.product_id) ?? fallbackProduct(line), quantity: Number(line.quantity), discount: null, override: null },
+        : { lineId: makeLineId(), item: byVariant.get(line.variant_id) ?? fallbackItem(line), quantity: Number(line.quantity), discount: null, override: null },
     );
   }
 

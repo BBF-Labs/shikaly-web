@@ -9,7 +9,7 @@ export function toCheckoutPayload(body: IPosCheckoutRequest, operationId: string
     items:
       body.items ??
       body.lines?.map((line) => ({
-        product_id: line.product_id,
+        variant_id: line.variant_id,
         quantity: line.quantity,
         unit_price_minor: line.unit_price_minor,
         discount_minor: line.discount_minor,

@@ -1,23 +1,35 @@
 import { expect, test } from "@playwright/test";
 
 import { describeCartStatus, quantitiesOfShopLines, shopLinesFromSession } from "@/lib/shop-cart-sync";
-import type { ICustomerCartLine, IShopCartLine, IShopProduct } from "@/interface";
+import type { ICustomerCartLine, IShopCartLine, IShopProduct, IShopVariant } from "@/interface";
 
-const product = (id: string, name = id): IShopProduct => ({ id, name, unit: "each", category: "General", price_minor: 1000, currency: "GHS", in_stock: true });
-const sessionLine = (id: string, quantity: number, price = 1000): ICustomerCartLine => ({ product_id: id, name: id, quantity, unit_price_minor: price, total_minor: price * quantity, requires_pharmacist: false });
+const variant = (id: string, label = "", price = 1000): IShopVariant => ({ id, label, option_values: {}, sku: null, price_minor: price, in_stock: true, image_url: null });
+const product = (id: string, name = id, variants: IShopVariant[] = [variant(`${id}-v`)]): IShopProduct => ({
+  id, name, unit: "each", category: "General", options: [], price_minor: 1000, currency: "GHS", in_stock: true, image_url: null, variants,
+});
+const sessionLine = (variantId: string, quantity: number, price = 1000, productId = variantId): ICustomerCartLine => ({
+  product_id: productId, variant_id: variantId, name: variantId, display_name: variantId, image_url: null, quantity, unit_price_minor: price, total_minor: price * quantity, requires_pharmacist: false,
+});
 
-test("quantities add up per product", () => {
-  const lines: IShopCartLine[] = [{ product: product("a"), quantity: 2 }, { product: product("b"), quantity: 1 }];
-  expect(quantitiesOfShopLines(lines)).toEqual({ a: 2, b: 1 });
+test("quantities add up per variant, so two sizes of one product stay separate", () => {
+  const tee = product("tee", "Tee", [variant("tee-m", "M"), variant("tee-l", "L")]);
+  const lines: IShopCartLine[] = [
+    { product: tee, variant: tee.variants[0], quantity: 2 },
+    { product: tee, variant: tee.variants[1], quantity: 1 },
+  ];
+  expect(quantitiesOfShopLines(lines)).toEqual({ "tee-m": 2, "tee-l": 1 });
 });
 
 test("the server's cart keeps the shopper's product details and takes the server's price and quantity", () => {
-  const known: IShopCartLine[] = [{ product: product("a", "Paracetamol"), quantity: 1 }];
-  const lines = shopLinesFromSession({ currency: "GHS", lines: [sessionLine("a", 3, 1200), sessionLine("b", 1)] }, known);
+  const paracetamol = product("a", "Paracetamol", [variant("a-v")]);
+  const known: IShopCartLine[] = [{ product: paracetamol, variant: paracetamol.variants[0], quantity: 1 }];
+  const lines = shopLinesFromSession({ currency: "GHS", lines: [sessionLine("a-v", 3, 1200, "a"), sessionLine("b-v", 1, 1000, "b")] }, known);
 
-  expect(lines.map((line) => [line.product.id, line.quantity])).toEqual([["a", 3], ["b", 1]]);
-  expect(lines[0].product).toMatchObject({ name: "Paracetamol", category: "General", price_minor: 1200 });
-  expect(lines[1].product).toMatchObject({ name: "b", price_minor: 1000, currency: "GHS" });
+  expect(lines.map((line) => [line.variant.id, line.quantity])).toEqual([["a-v", 3], ["b-v", 1]]);
+  expect(lines[0].product).toMatchObject({ name: "Paracetamol", category: "General" });
+  expect(lines[0].variant.price_minor).toBe(1200);
+  expect(lines[1].product).toMatchObject({ id: "b", name: "b-v", currency: "GHS" });
+  expect(lines[1].variant).toMatchObject({ id: "b-v", price_minor: 1000 });
 });
 
 test("each stage of the cart has plain words for the shopper", () => {
