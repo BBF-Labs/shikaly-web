@@ -56,6 +56,8 @@ export const ROUTES = {
   SALES: "/dashboard/sales",
   /** Inventory & stock catalogue with FEFO batches. */
   INVENTORY: "/dashboard/inventory",
+  /** Add a product with its options, variants, prices and photos. */
+  INVENTORY_PRODUCT_NEW: "/dashboard/inventory/products/new",
   /** Stock locations (warehouses, sales floors, reserve rooms). */
   INVENTORY_LOCATIONS: "/dashboard/inventory/locations",
   /** Stock transfer orders and dispatches between locations. */
@@ -92,6 +94,10 @@ export const ROUTES = {
   ROADMAP: "#roadmap",
   FAQ: "#faq",
 } as const;
+
+export function inventoryProductRoute(productId: string): string {
+  return `${ROUTES.INVENTORY}/products/${productId}`;
+}
 
 export function getChecklistTaskRoute(taskId: string): string {
   switch (taskId) {

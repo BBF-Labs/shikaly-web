@@ -198,3 +198,22 @@ works for any business type.
 - Any field the server keeps unique (email, phone) shows a live "free or taken" hint while the person types
   (`useAvailability` + `AvailabilityHint`, debounced, format-checked first) on sign-up and on update screens. The page owns the
   hook; the form only receives `status` props. The final submit stays authoritative: a 422 lands on the same field.
+
+## Product editor (decision)
+
+`/dashboard/inventory/products/new` and `/dashboard/inventory/products/[productId]` are thin pages over
+`useProductEditorActions` (`hooks/use-product-editor-actions.ts`, the route action hook) and the pure
+`components/product-editor/*` (`ProductEditor` holds the drafts; `OptionEditor`, `VariantGrid`, `MediaGallery` are controlled).
+All draft logic lives in `lib/product-editor.ts` (combinations, money text to minor units, photo validation, media links) with
+unit tests; money is typed as major-unit text and converted with the currency exponent, never floats.
+
+- **Options need the `variants` capability** (`useBusinessCapabilities`); without it the section is an upgrade hint, and a product
+  that already has options shows them read only. Saving options in edit mode is preview first (`options/preview`), then save; the
+  first time a plain product gets options, the person picks which combination today's variant becomes (`map_default_to`).
+- **A product's `media` only contains `ready` photos.** The detail response never lists `processing` ones, so the action hook
+  tracks each upload's returned id, shows a "Processing" tile until that id appears in `media` (polling the product detail every
+  `MEDIA_POLL_MS`), and offers Remove after `MEDIA_STALL_MS`. A photo still processing when the page reloads is not shown until
+  it is ready. The generated spec types `option_values` / `map_default_to` as lists; the API takes the option name to value map,
+  so `lib/product-editor.ts` casts in exactly two places.
+- Inputs in this editor are 16px (`text-base`) at 44px height so iOS never zooms; the variant grid is a table from `md` up and
+  stacked cards below.
