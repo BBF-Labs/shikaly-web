@@ -347,7 +347,7 @@ export function AdminTenantsCard({
 
       {/* Action Dialog */}
       <Dialog open={activeModal !== null} onOpenChange={(open) => !open && handleCloseModal()}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               {activeModal === "suspend" && (
@@ -379,7 +379,7 @@ export function AdminTenantsCard({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 py-2">
+          <div className="space-y-4">
             {activeModal === "grant" && (
               <div className="space-y-1.5">
                 <Label htmlFor="support-duration">How long</Label>

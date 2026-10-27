@@ -1122,7 +1122,7 @@ export function DevicesView({
 
       {/* CONNECT PRINTER MODAL */}
       <Dialog open={isConnectOpen} onOpenChange={setIsConnectOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-semibold tracking-[-0.02em] text-xl font-semibold">
               Connect Thermal Printer

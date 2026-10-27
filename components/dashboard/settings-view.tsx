@@ -763,7 +763,7 @@ export function SettingsView({
               sync catalogue deltas, or issue receipts under this business.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="mt-4 gap-2">
+          <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setDeviceToRevoke(null)}>
               Cancel
             </Button>

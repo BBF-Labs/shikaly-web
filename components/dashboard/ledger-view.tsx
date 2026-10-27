@@ -1235,7 +1235,7 @@ export function LedgerView({
 
       {/* DIALOG 2: CREATE NEW ACCOUNT */}
       <Dialog open={isNewAccountOpen} onOpenChange={setIsNewAccountOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-semibold tracking-[-0.02em] text-xl font-semibold">
               New Ledger Account
@@ -1336,7 +1336,7 @@ export function LedgerView({
 
       {/* DIALOG 3: CLOSE ACCOUNTING PERIOD */}
       <Dialog open={isClosePeriodOpen} onOpenChange={setIsClosePeriodOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-semibold tracking-[-0.02em] text-xl font-semibold flex items-center gap-2">
               <Lock className="size-5 text-(--lp-ink)" />

@@ -474,7 +474,7 @@ export function SalesHistoryView({
         open={selectedReceipt !== null}
         onOpenChange={(open) => !open && setSelectedReceipt(null)}
       >
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           {selectedReceipt && (
             <>
               <DialogHeader>

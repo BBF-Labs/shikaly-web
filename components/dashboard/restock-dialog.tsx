@@ -52,7 +52,7 @@ export function RestockDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-(--lp-ink,var(--ink))">
             Create restock request
@@ -62,7 +62,7 @@ export function RestockDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 py-2">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="restock-qty" className="block text-sm font-semibold text-(--lp-ink,var(--ink)) mb-1.5">
@@ -105,7 +105,7 @@ export function RestockDialog({
             />
           </div>
 
-          <DialogFooter className="mt-4 gap-2 sm:justify-end">
+          <DialogFooter className="gap-2 sm:justify-end">
             <Button
               type="button"
               variant="outline"

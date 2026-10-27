@@ -389,7 +389,7 @@ export function AdminPlansCard({
 
       {/* CREATE PLAN MODAL */}
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>New Commercial Subscription Tier</DialogTitle>
             <DialogDescription>
@@ -397,7 +397,7 @@ export function AdminPlansCard({
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleCreatePlan} className="space-y-4 py-2">
+          <form onSubmit={handleCreatePlan} className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label className="text-xs font-semibold">Tier Code *</Label>
@@ -480,7 +480,7 @@ export function AdminPlansCard({
               </div>
             </div>
 
-            <DialogFooter className="pt-4">
+            <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)} disabled={isCreating}>
                 Cancel
               </Button>
@@ -494,7 +494,7 @@ export function AdminPlansCard({
 
       {/* EDIT PLAN MODAL */}
       <Dialog open={Boolean(editingPlan)} onOpenChange={(open) => !open && setEditingPlan(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Edit Commercial Tier: {editingPlan?.name}</DialogTitle>
             <DialogDescription>
@@ -502,7 +502,7 @@ export function AdminPlansCard({
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleUpdatePlan} className="space-y-4 py-2">
+          <form onSubmit={handleUpdatePlan} className="space-y-4">
             <div>
               <Label className="text-xs font-semibold">Tier Name *</Label>
               <Input
@@ -587,7 +587,7 @@ export function AdminPlansCard({
               </div>
             </div>
 
-            <DialogFooter className="pt-4">
+            <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setEditingPlan(null)} disabled={isUpdating}>
                 Cancel
               </Button>
@@ -609,7 +609,7 @@ export function AdminPlansCard({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 py-2">
+          <div className="space-y-4">
             {/* Existing Prices List */}
             <div>
               <Label className="text-xs font-semibold text-(--lp-muted)">Configured Currencies</Label>
@@ -698,7 +698,7 @@ export function AdminPlansCard({
 
       {/* DELETE CONFIRMATION MODAL */}
       <Dialog open={Boolean(deletingPlan)} onOpenChange={(open) => !open && setDeletingPlan(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Delete Plan: {deletingPlan?.name}</DialogTitle>
             <DialogDescription>
@@ -707,7 +707,7 @@ export function AdminPlansCard({
             </DialogDescription>
           </DialogHeader>
 
-          <DialogFooter className="pt-4">
+          <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingPlan(null)} disabled={isDeleting}>
               Cancel
             </Button>

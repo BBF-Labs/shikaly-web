@@ -63,7 +63,7 @@ export function StepUpDialog({ open, reason, onCancel, onConfirm, pending, error
         if (!next && !pending) onCancel();
       }}
     >
-      <DialogContent className="max-w-md gap-0 rounded-[1.25rem] border-none bg-(--lp-surface) p-6 font-body text-(--lp-ink) sm:p-7">
+      <DialogContent className="max-w-lg gap-0 rounded-[1.25rem] border-none bg-(--lp-surface) p-6 font-body text-(--lp-ink)">
         <span
           aria-hidden="true"
           className="flex size-12 items-center justify-center rounded-full bg-(--lp-surface) text-(--lp-ink)"

@@ -709,7 +709,7 @@ export function StockTransfersView({
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSaveTransfer} className="space-y-4 py-2">
+          <form onSubmit={handleSaveTransfer} className="space-y-4">
             {/* Warning if fewer than 2 locations exist in business */}
             {locations.length < 2 && (
               <div className="flex items-start gap-3 rounded-[1.25rem] bg-(--lp-ember) p-3.5 text-sm text-(--lp-ember-ink) ">
@@ -966,7 +966,7 @@ export function StockTransfersView({
               </label>
             </div>
 
-            <DialogFooter className="pt-4">
+            <DialogFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -989,7 +989,7 @@ export function StockTransfersView({
 
       {/* Confirm Receipt Modal */}
       <Dialog open={Boolean(transferToReceive)} onOpenChange={(open) => !open && setTransferToReceive(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Confirm Stock Receipt</DialogTitle>
             <DialogDescription>
@@ -998,7 +998,7 @@ export function StockTransfersView({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 py-2">
+          <div className="space-y-4">
             <div>
               <label htmlFor={receiveNotesInputId} className="mb-1 block text-sm font-medium text-(--lp-ink)">
                 Receipt Verification Notes
@@ -1012,7 +1012,7 @@ export function StockTransfersView({
             </div>
           </div>
 
-          <DialogFooter className="pt-4">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
@@ -1030,7 +1030,7 @@ export function StockTransfersView({
 
       {/* Cancel Transfer Modal */}
       <Dialog open={Boolean(transferToCancel)} onOpenChange={(open) => !open && setTransferToCancel(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Cancel Stock Transfer</DialogTitle>
             <DialogDescription>
@@ -1039,7 +1039,7 @@ export function StockTransfersView({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 py-2">
+          <div className="space-y-4">
             <div>
               <label htmlFor={cancelReasonInputId} className="mb-1 block text-sm font-medium text-(--lp-ink)">
                 Cancellation Reason *
@@ -1054,7 +1054,7 @@ export function StockTransfersView({
             </div>
           </div>
 
-          <DialogFooter className="pt-4">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"

@@ -656,7 +656,7 @@ export function RolesPermissionsView({
 
       {/* Create Custom Role Modal */}
       <Dialog open={newRoleModalOpen} onOpenChange={setNewRoleModalOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="text-lg font-semibold text-(--lp-ink)">Create Custom Role</DialogTitle>
             <DialogDescription className="text-sm text-(--lp-muted) mt-0.5">

@@ -1077,7 +1077,7 @@ export function InventoryView({
           </DialogHeader>
 
           <form onSubmit={handleRecordStockReceipt}>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm font-semibold py-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm font-semibold">
               <div className="sm:col-span-2">
                 <label htmlFor="inv-recv-product" className="text-foreground">
                   Product or variant *
@@ -1197,7 +1197,7 @@ export function InventoryView({
               </div>
             </div>
 
-            <DialogFooter className="mt-4">
+            <DialogFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -1234,7 +1234,7 @@ export function InventoryView({
           </DialogHeader>
 
           <form onSubmit={handleRecordAdjustment}>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm font-semibold py-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm font-semibold">
               <div className="sm:col-span-2">
                 <label htmlFor="inv-adj-product" className="text-foreground">
                   Product or variant *
@@ -1314,7 +1314,7 @@ export function InventoryView({
               </div>
             </div>
 
-            <DialogFooter className="mt-4">
+            <DialogFooter>
               <Button
                 type="button"
                 variant="outline"

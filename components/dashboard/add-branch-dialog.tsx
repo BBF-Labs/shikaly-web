@@ -69,7 +69,7 @@ export function AddBranchDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-(--lp-ink,var(--ink))">
             Add a branch
@@ -79,7 +79,7 @@ export function AddBranchDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 py-2">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label
               htmlFor="add-branch-name"
@@ -177,7 +177,7 @@ export function AddBranchDialog({
             </p>
           ) : null}
 
-          <DialogFooter className="mt-4 gap-2 sm:justify-end">
+          <DialogFooter className="gap-2 sm:justify-end">
             <Button
               type="button"
               variant="outline"
