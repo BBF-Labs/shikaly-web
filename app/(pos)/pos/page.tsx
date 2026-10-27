@@ -35,6 +35,7 @@ import {
   RefundDialog,
   PosGateLoader,
   SellCatalogue,
+  VariantPicker,
   SellLayout,
   SellDeviceGate,
   SellShiftGate,
@@ -112,6 +113,7 @@ import type {
   IPosPayment,
   IPosProduct,
   IPosSale,
+  IPosSellable,
   TMembershipRole,
   TPosDiscount,
   TReceiptChannel,
@@ -149,7 +151,10 @@ import {
   computeCartTotals,
   discountBps,
   EMPTY_CART,
+  findSellableByCode,
+  flattenSellables,
   fromHeldCart,
+  hasChoices,
   searchCatalogue,
   toHoldRequest,
   toLinePayloads,
@@ -186,7 +191,7 @@ const EXPIRED_REASONS = [
 ];
 
 type TPendingApproval =
-  | { kind: "expired"; product: IPosProduct }
+  | { kind: "expired"; item: IPosSellable }
   | { kind: "discount"; action: TPosCartAction | null; approvedBps: number }
   | { kind: "refund"; submission: IRefundSubmission; offline: boolean };
 
@@ -355,6 +360,8 @@ function PosSellScreen() {
     pairedDevice?.branch_id,
   );
   const products = useMemo(() => catalogue.data ?? [], [catalogue.data]);
+  const sellables = useMemo(() => flattenSellables(products), [products]);
+  const [pickerProduct, setPickerProduct] = useState<IPosProduct | null>(null);
 
   // Waiting list: customers' shared carts, served live alongside the till's own sale.
   const cartSessions = useCartSessionsQuery(tillReady && online);
@@ -368,7 +375,7 @@ function PosSellScreen() {
   const { serving, begin: beginServing, end: endServing, markStatus } = useServingCart({
     cart,
     dispatchCart: dispatch,
-    catalogue: products,
+    catalogue: sellables,
     makeLineId: newLineId,
     userId: profile.data?.id,
   });
@@ -455,7 +462,7 @@ function PosSellScreen() {
   const [screenQrHidden, setScreenQrHidden] = useState(false);
   const [displayTaxLines, setDisplayTaxLines] = useState<IDisplayTaxLine[]>([]);
   const displayState = useMemo<IDisplayState>(() => {
-    const lines = cart.lines.map((line) => ({ name: line.product.name, quantity: line.quantity, total_minor: lineTotal(line) }));
+    const lines = cart.lines.map((line) => ({ name: line.item.display_name, quantity: line.quantity, total_minor: lineTotal(line) }));
     const snapshot = {
       currency: displayCurrency ?? undefined,
       lines,
@@ -497,7 +504,7 @@ function PosSellScreen() {
     }
     const timer = window.setTimeout(() => {
       calculateCartRequest({
-        items: cart.lines.map((line) => ({ product_id: line.product.id, quantity: line.quantity, discount_minor: lineDiscount(line) })),
+        items: cart.lines.map((line) => ({ variant_id: line.item.variant_id, quantity: line.quantity, discount_minor: lineDiscount(line) })),
         discount_minor: totals.cartDiscountMinor,
       })
         .then((result) => setDisplayTaxLines(result.tax_lines ?? []))
@@ -540,40 +547,27 @@ function PosSellScreen() {
   };
 
   const addToCart = (
-    product: IPosProduct,
+    item: IPosSellable,
     override: IPosApprovalStamp | null = null,
   ) => {
-    const stock =
-      typeof product.stock_qty === "number"
-        ? product.stock_qty
-        : Number(
-            (product as any).stock ??
-              (product as any).quantity_on_hand ??
-              (product as any).quantity ??
-              0,
-          );
+    const stock = item.stock_qty;
     if (Number.isNaN(stock) || stock <= 0) {
-      toast.error(`${product.name} is out of stock.`);
+      toast.error(`${item.display_name} is out of stock.`);
       return;
     }
     const existing = !override
       ? cart.lines.find(
-          (line) => line.product.id === product.id && !line.override,
+          (line) => line.item.variant_id === item.variant_id && !line.override,
         )
       : undefined;
     if (existing && existing.quantity >= stock) {
       toast.warning(
-        `Cannot add more than ${stock} in stock for ${product.name}.`,
+        `Cannot add more than ${stock} in stock for ${item.display_name}.`,
       );
       return;
     }
     const lineId = newLineId();
-    dispatch({
-      type: "add",
-      product: { ...product, stock_qty: stock },
-      lineId,
-      override,
-    });
+    dispatch({ type: "add", item, lineId, override });
     setHighlightLineId(existing?.lineId ?? lineId);
   };
 
@@ -583,26 +577,38 @@ function PosSellScreen() {
     setPendingApproval(next);
   };
 
-  /** Adds a product, routing an expired regulated batch through the manager override first. */
-  const handleAddProduct = (product: IPosProduct) => {
+  /** Adds a variant, routing an expired regulated batch through the manager override first. */
+  const handleAddItem = (item: IPosSellable) => {
     if (completed) setCompleted(null);
-    if (needsExpiredOverride(product, today, expiryBlock)) {
+    if (needsExpiredOverride(item, today, expiryBlock)) {
       setApprovalError(null);
       setApprovalKey((key) => key + 1);
-      setPendingApproval({ kind: "expired", product });
+      setPendingApproval({ kind: "expired", item });
       return;
     }
-    addToCart(product);
+    addToCart(item);
     setSearch("");
+  };
+
+  /** A tap on a product: one variant goes straight in, several open the picker. */
+  const handleSelectProduct = (product: IPosProduct) => {
+    if (hasChoices(product)) {
+      setPickerProduct(product);
+      return;
+    }
+    if (product.variants[0]) handleAddItem(product.variants[0]);
+  };
+
+  const handlePickVariant = (item: IPosSellable) => {
+    setPickerProduct(null);
+    handleAddItem(item);
   };
 
   const handleScan = (code: string, source: { fromField: boolean }) => {
     if (source.fromField) setSearch("");
-    const match = products.find(
-      (product) => product.barcode === code || product.sku === code,
-    );
+    const match = findSellableByCode(products, code);
     if (match) {
-      handleAddProduct(match);
+      handleAddItem(match);
       return;
     }
     if (!online) {
@@ -610,7 +616,7 @@ function PosSellScreen() {
       return;
     }
     barcodeLookup.mutate(code, {
-      onSuccess: handleAddProduct,
+      onSuccess: ({ variant }) => handleAddItem(variant),
       onError: () => toast.error(`No product has the barcode ${code}.`),
     });
   };
@@ -632,8 +638,8 @@ function PosSellScreen() {
     );
     return line
       ? {
-          label: line.product.name,
-          baseMinor: line.product.price_minor * line.quantity,
+          label: line.item.display_name,
+          baseMinor: line.item.price_minor * line.quantity,
           current: line.discount,
         }
       : null;
@@ -713,8 +719,8 @@ function PosSellScreen() {
         dispatch({
           type: "replace",
           state: fromHeldCart(
-            { ...({} as IPosHeldCart), lines: sale.lines.map((line) => ({ product_id: line.product_id, name: line.name, quantity: line.quantity, unit_price_minor: line.unit_price_minor })) as IPosHeldCart["lines"], cart_discount: null },
-            products,
+            { ...({} as IPosHeldCart), lines: sale.lines.map((line) => ({ product_id: line.product_id, variant_id: line.variant_id, display_name: line.display_name, quantity: line.quantity, unit_price_minor: line.unit_price_minor })), cart_discount: null },
+            sellables,
             newLineId,
           ),
         });
@@ -739,7 +745,7 @@ function PosSellScreen() {
         };
         dispatch({
           type: "replace",
-          state: fromHeldCart(resolved, products, newLineId),
+          state: fromHeldCart(resolved, sellables, newLineId),
         });
         setHeldOpen(false);
         setCompleted(null);
@@ -1075,7 +1081,7 @@ function PosSellScreen() {
   // With customer self-payment allowed and a customer screen on, Pay puts the payment options on that screen by itself.
   const selfCheckoutOn = policy.shiftsEnabled ? !!shiftSettings.data?.self_checkout : !!paymentOptionsQuery.data?.self_checkout;
   const autoOffered = useRef<string | null>(null);
-  const cartSignature = cart.lines.map((line) => `${line.product.id}:${line.quantity}`).join("|");
+  const cartSignature = cart.lines.map((line) => `${line.item.variant_id}:${line.quantity}`).join("|");
   useEffect(() => {
     if (!tenderOpen || linkSession || !tillDisplay.connected || !online || !selfCheckoutOn || tenderOptions.blockedBy !== null || cart.lines.length === 0) return;
     if (autoOffered.current === cartSignature) return;
@@ -1308,7 +1314,7 @@ function PosSellScreen() {
         (candidate) => candidate.id === line.line_id,
       );
       return saleLine
-        ? [{ product_id: saleLine.product_id, quantity: line.quantity }]
+        ? [{ variant_id: saleLine.variant_id, quantity: line.quantity }]
         : [];
     });
     processReturn.mutate(
@@ -1347,10 +1353,10 @@ function PosSellScreen() {
   const pinRequest: IManagerPinRequest | null = (() => {
     if (!pendingApproval) return null;
     if (pendingApproval.kind === "expired") {
-      const expiresOn = pendingApproval.product.batch?.expires_on;
+      const expiresOn = pendingApproval.item.batch?.expires_on;
       return {
         title: "Sell an expired item?",
-        summary: `${pendingApproval.product.name} (batch ${pendingApproval.product.batch?.batch_number ?? "unknown"}) expired on ${formatDateTime(expiresOn ? `${expiresOn}T00:00:00` : null).split(",")[0]}. It's a regulated item: a manager has to approve and record why.`,
+        summary: `${pendingApproval.item.display_name} (batch ${pendingApproval.item.batch?.batch_number ?? "unknown"}) expired on ${formatDateTime(expiresOn ? `${expiresOn}T00:00:00` : null).split(",")[0]}. It's a regulated item: a manager has to approve and record why.`,
         reasonRequired: true,
         reasonSuggestions: EXPIRED_REASONS,
         confirmLabel: "Approve and add",
@@ -1397,7 +1403,7 @@ function PosSellScreen() {
             : "pos.refund";
     const details: Record<string, unknown> =
       current.kind === "expired"
-        ? { product_id: current.product.id, batch: current.product.batch }
+        ? { product_id: current.item.product_id, variant_id: current.item.variant_id, batch: current.item.batch }
         : current.kind === "discount"
           ? {
               discount_bps: current.approvedBps,
@@ -1422,7 +1428,7 @@ function PosSellScreen() {
           setPendingApproval(null);
           toast.success(`Approved by ${stamp.approvedBy}.`);
           if (current.kind === "expired") {
-            addToCart(current.product, stamp);
+            addToCart(current.item, stamp);
             setSearch("");
           } else if (current.kind === "discount") {
             if (current.action) dispatch(current.action);
@@ -1602,18 +1608,10 @@ function PosSellScreen() {
       highlightLineId={highlightLineId}
       onIncrement={(lineId) => {
         const candidate = cart.lines.find((line) => line.lineId === lineId);
-        const stock =
-          typeof candidate?.product.stock_qty === "number"
-            ? candidate.product.stock_qty
-            : Number(
-                (candidate?.product as any)?.stock ??
-                  (candidate?.product as any)?.quantity_on_hand ??
-                  (candidate?.product as any)?.quantity ??
-                  0,
-              );
+        const stock = candidate?.item.stock_qty ?? 0;
         if (candidate && candidate.quantity >= stock) {
           toast.warning(
-            `Cannot add more than ${stock} in stock for ${candidate.product.name}.`,
+            `Cannot add more than ${stock} in stock for ${candidate.item.display_name}.`,
           );
           return;
         }
@@ -1738,10 +1736,8 @@ function PosSellScreen() {
             search={search}
             onSearchChange={setSearch}
             onSubmitCode={(code) => handleScan(code, { fromField: true })}
-            onAdd={handleAddProduct}
-            isExpired={(product) =>
-              needsExpiredOverride(product, today, expiryBlock)
-            }
+            onAdd={handleSelectProduct}
+            isExpired={(item) => needsExpiredOverride(item, today, expiryBlock)}
             searchRef={searchRef}
             loading={catalogue.isPending}
             error={
@@ -1751,8 +1747,8 @@ function PosSellScreen() {
             searching={serverSearch.isFetching}
             cartQuantities={cart.lines.reduce(
               (acc, line) => {
-                acc[line.product.id] =
-                  (acc[line.product.id] ?? 0) + line.quantity;
+                acc[line.item.product_id] =
+                  (acc[line.item.product_id] ?? 0) + line.quantity;
                 return acc;
               },
               {} as Record<string, number>,
@@ -1827,6 +1823,20 @@ function PosSellScreen() {
           onApply={handleApplyDiscount}
         />
       )}
+
+      <VariantPicker
+        product={pickerProduct}
+        cartQuantities={cart.lines.reduce(
+          (acc, line) => {
+            if (!line.override) acc[line.item.variant_id] = (acc[line.item.variant_id] ?? 0) + line.quantity;
+            return acc;
+          },
+          {} as Record<string, number>,
+        )}
+        isExpired={(item) => needsExpiredOverride(item, today, expiryBlock)}
+        onPick={handlePickVariant}
+        onClose={() => setPickerProduct(null)}
+      />
 
       {holdOpen && (
         <CartHoldDialog

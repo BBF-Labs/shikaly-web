@@ -5,7 +5,9 @@ import { useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { IPosProduct } from "@/interface";
+import { ProductImage } from "@/components/ui/product-image";
+import type { IPosProduct, IPosSellable } from "@/interface";
+import { hasPriceRange } from "@/lib";
 import { ALL_FILTER_VALUE, cn } from "@/lib/utils";
 
 import { SellKbd } from "./sell-shortcut-bar";
@@ -23,9 +25,10 @@ export interface SellCatalogueProps {
   onSearchChange: (value: string) => void;
   /** Enter in the search box with no result to add: try it as a typed barcode or SKU. */
   onSubmitCode: (code: string) => void;
+  /** A tap on a product: the page adds it, or opens the variant picker when it has more than one. */
   onAdd: (product: IPosProduct) => void;
-  /** Products past expiry (`YYYY-MM-DD` compare), flagged on their tile. */
-  isExpired: (product: IPosProduct) => boolean;
+  /** Variants past expiry (`YYYY-MM-DD` compare); a product with one is flagged on its tile. */
+  isExpired: (item: IPosSellable) => boolean;
   searchRef: React.RefObject<HTMLInputElement | null>;
   loading: boolean;
   /** Set when the catalogue couldn't load; tiles may still show from cache. */
@@ -33,7 +36,7 @@ export interface SellCatalogueProps {
   onRetry?: () => void;
   /** The server search is still answering. */
   searching?: boolean;
-  /** Quantities currently in cart by product ID */
+  /** Quantities currently in the cart by product ID, all variants together. */
   cartQuantities?: Record<string, number>;
 }
 
@@ -84,8 +87,10 @@ export function SellCatalogue({
       event.preventDefault();
       const term = search.trim();
       if (!term) return;
-      if (products[0]) onAdd(products[0]);
-      else onSubmitCode(term);
+      const lower = term.toLowerCase();
+      const exactCode = products.some((product) => product.variants.some((variant) => variant.barcode === term || variant.sku.toLowerCase() === lower));
+      if (exactCode || !products[0]) onSubmitCode(term);
+      else onAdd(products[0]);
     } else if (event.key === "Escape" && search) {
       event.preventDefault();
       onSearchChange("");
@@ -205,7 +210,7 @@ export function SellCatalogue({
               <li key={product.id}>
                 <ProductTile
                   product={product}
-                  expired={isExpired(product)}
+                  expired={product.variants.some(isExpired)}
                   inCartQty={cartQuantities[product.id] ?? 0}
                   onAdd={() => onAdd(product)}
                 />
@@ -246,14 +251,15 @@ function ProductTile({
   const { format: formatPrice } = useBusinessCurrency();
   const { has } = useBusinessCapabilities();
   const hasPrescriptionClasses = has("prescription_classes");
-  const stock = typeof product.stock_qty === "number"
-    ? product.stock_qty
-    : Number((product as any).stock ?? (product as any).quantity_on_hand ?? (product as any).quantity ?? 0);
+  const stock = product.stock_qty;
   const outOfStock = Number.isNaN(stock) || stock <= 0;
   const categoryLabel = product.category ?? "General";
   const tone = toneFor(categoryLabel);
   const remainingStock = Math.max(0, stock - inCartQty);
   const isMaxInCart = !outOfStock && remainingStock <= 0;
+  const choices = product.variants.length;
+  const regulated = product.variants.some((variant) => variant.is_regulated);
+  const priceLabel = hasPriceRange(product) ? `From ${formatPrice(product.price_min_minor)}` : formatPrice(product.price_min_minor);
 
   return (
     <Button
@@ -262,35 +268,46 @@ function ProductTile({
       data-tile
       disabled={outOfStock || isMaxInCart}
       onClick={onAdd}
-      aria-label={`${product.name}, ${formatPrice(product.price_minor)}${expired ? ", expired batch" : ""}${outOfStock ? ", out of stock" : isMaxInCart ? ", maximum in cart" : ""}`}
+      aria-label={`${product.name}, ${priceLabel}${choices > 1 ? `, ${choices} options` : ""}${expired ? ", expired batch" : ""}${outOfStock ? ", out of stock" : isMaxInCart ? ", maximum in cart" : ""}`}
       className={cn(
-        "relative flex h-full min-h-32 w-full flex-col items-stretch justify-between rounded-[1.25rem] border-0 p-4 text-left font-normal whitespace-normal",
+        "relative flex h-full min-h-32 w-full flex-col items-stretch justify-between gap-2 rounded-[1.25rem] border-0 p-3 text-left font-normal whitespace-normal",
         tone,
         inCartQty > 0 && "ring-4 ring-(--lp-ink)",
         expired && "ring-4 ring-(--lp-ember)",
         (outOfStock || isMaxInCart) && "pointer-events-none opacity-45",
       )}
     >
-      <div className="flex items-center justify-between gap-2 text-sm opacity-75">
-        <span className="truncate">{categoryLabel}</span>
-        <div className="flex shrink-0 items-center gap-1.5">
-          {product.is_regulated && hasPrescriptionClasses && (
-            <span className="rounded-full bg-(--lp-ink)/15 px-2 text-sm font-semibold">Rx</span>
-          )}
+      <div className="relative">
+        <ProductImage src={product.image_url} className="aspect-4/3 w-full rounded-[0.875rem]" sizes="(min-width: 1280px) 15vw, 30vw" />
+        <div className="absolute top-1.5 right-1.5 left-1.5 flex items-start justify-between gap-1.5">
+          <span className="flex gap-1.5">
+            {regulated && hasPrescriptionClasses && (
+              <span className="rounded-full bg-(--lp-bg) px-2 text-sm font-semibold text-(--lp-ink)">Rx</span>
+            )}
+          </span>
           {inCartQty > 0 && (
-            <span className="rounded-full bg-(--lp-ink) px-2.5 py-0.5 text-sm font-semibold text-(--lp-bg)">
-              {inCartQty}
-            </span>
+            <span className="rounded-full bg-(--lp-ink) px-2.5 py-0.5 text-sm font-semibold text-(--lp-bg)">{inCartQty}</span>
           )}
         </div>
       </div>
 
-      <div className="my-2 line-clamp-2 text-base leading-tight font-semibold">{product.name}</div>
+      <div className="min-w-0 px-1">
+        <p className="truncate text-sm opacity-75">{categoryLabel}</p>
+        <p className="line-clamp-2 text-base leading-tight font-semibold [overflow-wrap:anywhere]">{product.name}</p>
+      </div>
 
-      <div className="flex flex-col items-start gap-0.5">
-        <span className="text-xl font-semibold tracking-tight">{formatPrice(product.price_minor)}</span>
+      <div className="flex flex-col items-start gap-0.5 px-1">
+        <span className="text-xl font-semibold tracking-tight">{priceLabel}</span>
         <span className="text-sm opacity-75">
-          {outOfStock ? "Out of stock" : isMaxInCart ? "Max in cart" : remainingStock <= 3 ? `${remainingStock} left` : `${stock} in stock`}
+          {outOfStock
+            ? "Out of stock"
+            : isMaxInCart
+              ? "Max in cart"
+              : choices > 1
+                ? `${choices} options`
+                : remainingStock <= 3
+                  ? `${remainingStock} left`
+                  : `${stock} in stock`}
         </span>
       </div>
     </Button>
