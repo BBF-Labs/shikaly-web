@@ -47,13 +47,17 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { canTransferStock, ROUTES } from "@/lib";
 
+import { VariantSelect, type IVariantOption } from "./variant-select";
+
 export interface StockTransfersViewProps {
   authorities?: IAuthority[];
   transfers?: IStockTransfer[];
   locations?: IStockLocation[];
   items?: {
+    /** The batch's id (or the variant's, when stock has no batch): what a transfer line picks. */
     id: string;
-    productId?: string;
+    variantId: string;
+    /** Product and variant, e.g. "iPhone XR, Red / 128GB". */
     name: string;
     barcode?: string;
     onHand?: number;
@@ -146,8 +150,8 @@ export function StockTransfersView({
   const [transferNotes, setTransferNotes] = useState("");
   const [isInstant, setIsInstant] = useState(false);
   const [transferLines, setTransferLines] = useState<
-    { productId: string; batchId: string; quantity: number }[]
-  >([{ productId: "", batchId: "default", quantity: 1 }]);
+    { itemId: string; quantity: number }[]
+  >([{ itemId: "", quantity: 1 }]);
 
   // Receive Transfer Modal State
   const [transferToReceive, setTransferToReceive] = useState<IStockTransfer | null>(null);
@@ -180,13 +184,24 @@ export function StockTransfersView({
     [locations, destLocationId],
   );
 
-  const selectedProductIds = useMemo(() => {
-    return new Set(transferLines.map((line) => line.productId).filter(Boolean));
+  const selectedItemIds = useMemo(() => {
+    return new Set(transferLines.map((line) => line.itemId).filter(Boolean));
   }, [transferLines]);
 
+  const itemOptions: IVariantOption[] = useMemo(
+    () =>
+      items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        sku: item.barcode,
+        onHand: item.onHand,
+      })),
+    [items],
+  );
+
   const canAddLine = useMemo(() => {
-    return items.length > 0 && selectedProductIds.size < items.length;
-  }, [items.length, selectedProductIds.size]);
+    return items.length > 0 && selectedItemIds.size < items.length;
+  }, [items.length, selectedItemIds.size]);
 
   const totalTransferUnits = useMemo(() => {
     return transferLines.reduce((sum, line) => sum + (Number(line.quantity) || 0), 0);
@@ -203,13 +218,7 @@ export function StockTransfersView({
     const initialItem = items[0];
     setTransferLines(
       initialItem
-        ? [
-            {
-              productId: initialItem.productId || initialItem.id,
-              batchId: initialItem.batchId || "",
-              quantity: 1,
-            },
-          ]
+        ? [{ itemId: initialItem.id, quantity: 1 }]
         : [],
     );
     setIsCreateModalOpen(true);
@@ -224,18 +233,14 @@ export function StockTransfersView({
   };
 
   const handleAddLine = () => {
-    const nextItem = items.find((item) => !selectedProductIds.has(item.productId || item.id));
+    const nextItem = items.find((item) => !selectedItemIds.has(item.id));
     if (!nextItem) {
       toast.info("All available products have already been added to this transfer order");
       return;
     }
     setTransferLines((prev) => [
       ...prev,
-      {
-        productId: nextItem.productId || nextItem.id,
-        batchId: nextItem.batchId || "",
-        quantity: 1,
-      },
+      { itemId: nextItem.id, quantity: 1 },
     ]);
   };
 
@@ -243,18 +248,11 @@ export function StockTransfersView({
     setTransferLines((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleLineChange = (index: number, field: "productId" | "quantity", val: string | number) => {
+  const handleLineChange = (index: number, field: "itemId" | "quantity", val: string | number) => {
     setTransferLines((prev) =>
       prev.map((line, i) => {
         if (i !== index) return line;
-        if (field === "productId") {
-          const item = items.find((candidate) => (candidate.productId || candidate.id) === val);
-          return {
-            ...line,
-            productId: String(val),
-            batchId: item?.batchId || "",
-          };
-        }
+        if (field === "itemId") return { ...line, itemId: String(val) };
         return { ...line, [field]: Math.max(1, Number(val) || 1) };
       }),
     );
@@ -280,26 +278,29 @@ export function StockTransfersView({
       toast.error("Source and destination locations cannot be identical");
       return;
     }
-    const validLines = transferLines.filter((l) => l.productId && l.quantity > 0);
+    const validLines = transferLines.flatMap((line) => {
+      const item = items.find((candidate) => candidate.id === line.itemId);
+      return item && line.quantity > 0 ? [{ item, quantity: line.quantity }] : [];
+    });
     if (validLines.length === 0) {
       toast.error("Please add at least one item with a quantity greater than zero");
       return;
     }
 
-    const missingBatch = validLines.some((l) => !l.batchId);
+    const missingBatch = validLines.some((l) => !l.item.batchId);
     if (missingBatch) {
       toast.error("All selected items must have an assigned stock batch");
       return;
     }
 
     // Guard against duplicates
-    const seenProductIds = new Set<string>();
+    const seenItemIds = new Set<string>();
     for (const line of validLines) {
-      if (seenProductIds.has(line.productId)) {
+      if (seenItemIds.has(line.item.id)) {
         toast.error("Duplicate items detected in transfer order. Please consolidate line items.");
         return;
       }
-      seenProductIds.add(line.productId);
+      seenItemIds.add(line.item.id);
     }
 
     if (!onCreateTransfer) return;
@@ -313,8 +314,8 @@ export function StockTransfersView({
         auto_dispatch: isInstant,
         single_step: isInstant,
         lines: validLines.map((l) => ({
-          product_id: l.productId,
-          batch_id: l.batchId,
+          variant_id: l.item.variantId,
+          batch_id: l.item.batchId ?? "",
           quantity: l.quantity,
         })),
       });
@@ -842,54 +843,20 @@ export function StockTransfersView({
               ) : (
                 <div className="max-h-72 space-y-2.5 overflow-y-auto pr-1">
                   {transferLines.map((line, idx) => {
-                    const currentItem = items.find((it) => (it.productId || it.id) === line.productId);
-                    const availableForThisLine = items.filter(
-                      (it) =>
-                        (it.productId || it.id) === line.productId ||
-                        !selectedProductIds.has(it.productId || it.id),
-                    );
+                    const currentItem = items.find((it) => it.id === line.itemId);
 
                     return (
                       <div key={idx} className="rounded-[1.25rem] bg-(--lp-surface) p-3 space-y-2.5">
                         <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
                           {/* Product Select */}
                           <div className="flex-1 min-w-0">
-                            <Select
-                              value={line.productId}
-                              onValueChange={(val) => handleLineChange(idx, "productId", val ?? "")}
-                            >
-                              <SelectTrigger className="h-10 text-sm sm:text-sm">
-                                <SelectValue placeholder="Choose a product to transfer">
-                                  {currentItem ? (
-                                    <div className="flex items-center gap-2 truncate">
-                                      <span className="font-semibold text-(--lp-ink) truncate">
-                                        {currentItem.name}
-                                      </span>
-                                      {currentItem.barcode && (
-                                        <span className="font-mono text-sm text-(--lp-muted) shrink-0">
-                                          ({currentItem.barcode})
-                                        </span>
-                                      )}
-                                    </div>
-                                  ) : undefined}
-                                </SelectValue>
-                              </SelectTrigger>
-                              <SelectContent>
-                                {availableForThisLine.map((item) => {
-                                  const pId = item.productId || item.id;
-                                  return (
-                                    <SelectItem key={item.id} value={pId}>
-                                      <div className="flex items-center justify-between gap-3 w-full">
-                                        <span className="font-medium truncate">{item.name}</span>
-                                        <span className="font-mono text-sm text-(--lp-ink) shrink-0 font-semibold">
-                                          {item.onHand ?? 0} in stock
-                                        </span>
-                                      </div>
-                                    </SelectItem>
-                                  );
-                                })}
-                              </SelectContent>
-                            </Select>
+                            <VariantSelect
+                              options={itemOptions}
+                              value={line.itemId}
+                              disabledIds={selectedItemIds}
+                              onChange={(val) => handleLineChange(idx, "itemId", val)}
+                              placeholder="Choose a product to transfer"
+                            />
                           </div>
 
                           {/* Quantity Controls & Remove */}

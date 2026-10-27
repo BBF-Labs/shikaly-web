@@ -13,8 +13,10 @@ import type {
   IPosHoldCartRequest,
   IPosOrder,
   IListOrdersParams,
+  IPosBarcodeMatch,
   IPosProduct,
   IPosProductQuery,
+  IProductWithVariants,
   IPosReturnRequest,
   IPosReturnResult,
   IPosPaymentLink,
@@ -33,6 +35,7 @@ import {
   classifyCheckoutResponse,
   createAttemptKeys,
   toCheckoutPayload,
+  toPosProduct,
   getErrorCode,
   getErrorStatus,
   normalizePaymentMethod,
@@ -44,51 +47,32 @@ import {
 } from "@/lib";
 import Axios from "@/utils/axios";
 
-/** `GET /v1/products` — the branch's sellable products, optionally searched or filtered. */
+/** `GET /v1/products` — the branch's sellable products with their variants, optionally searched or filtered. */
 export async function listProductsRequest(
   query: IPosProductQuery = {},
 ): Promise<IPosProduct[]> {
-  const res = await Axios.get<IApiEnvelope<IPosProduct[]>>(
+  const res = await Axios.get<IApiEnvelope<IProductWithVariants[]>>(
     CATALOGUE_ENDPOINTS.products,
     {
       params: { ...query, per_page: PAGINATION.MAX_PER_PAGE },
     },
   );
-  const items = unwrapArray<IPosProduct>(res.data);
-  return items.map((product) => ({
-    ...product,
-    stock_qty:
-      typeof product.stock_qty === "number"
-        ? product.stock_qty
-        : Number(
-            (product as any).stock ??
-              (product as any).quantity_on_hand ??
-              (product as any).quantity ??
-              0,
-          ),
-  }));
+  return unwrapArray<IProductWithVariants>(res.data).map(toPosProduct);
 }
 
-/** `GET /v1/products/barcode/{code}` — the product a scanned barcode belongs to. */
+/** `GET /v1/products/barcode/{code}` — the product a scanned barcode belongs to, and the variant that was scanned. */
 export async function getProductByBarcodeRequest(
   code: string,
-): Promise<IPosProduct> {
-  const res = await Axios.get<IApiEnvelope<IPosProduct>>(
+): Promise<IPosBarcodeMatch> {
+  const res = await Axios.get<IApiEnvelope<IProductWithVariants>>(
     CATALOGUE_ENDPOINTS.productByBarcode(code),
   );
-  const product = res.data.data;
-  return {
-    ...product,
-    stock_qty:
-      typeof product.stock_qty === "number"
-        ? product.stock_qty
-        : Number(
-            (product as any).stock ??
-              (product as any).quantity_on_hand ??
-              (product as any).quantity ??
-              0,
-          ),
-  };
+  const product = toPosProduct(res.data.data);
+  const variant =
+    product.variants.find((candidate) => candidate.variant_id === res.data.data.matched_variant_id) ??
+    product.variants.find((candidate) => candidate.barcode === code) ??
+    product.variants[0];
+  return { product, variant };
 }
 
 /** `GET /v1/shifts/current` — the open cash-drawer shift on this till, or null when none is open. */
@@ -143,7 +127,7 @@ export async function holdCartRequest(
     items:
       body.items ??
       body.lines?.map((line) => ({
-        product_id: line.product_id,
+        variant_id: line.variant_id,
         quantity: line.quantity,
         unit_price_minor: line.unit_price_minor,
         discount_minor: line.discount_minor,

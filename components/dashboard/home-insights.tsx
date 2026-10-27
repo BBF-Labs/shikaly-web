@@ -138,13 +138,12 @@ export function HomeInsights({ authorities, metrics, compareBranches }: HomeInsi
   const leadingMethod = (["cash", "momo", "card"] as const).reduce((top, key) => (mixTotals[key] > mixTotals[top] ? key : top), "cash");
   const METHOD_LABEL = { cash: "Cash", momo: "Mobile money", card: "Card" } as const;
 
-  const names = new Map((metrics.stockValuation ?? []).map((item) => [item.product_id, item.name]));
   const productRows: RankedBarRow[] = (() => {
     const items = [...(metrics.products?.items ?? [])].sort((a, b) => b.sales_minor - a.sales_minor);
     const total = metrics.products?.total_sales_minor || items.reduce((sum, item) => sum + item.sales_minor, 0) || 1;
     const top: RankedBarRow[] = items.slice(0, TOP_PRODUCTS).map((item) => ({
-      id: item.product_id,
-      label: names.get(item.product_id) ?? "Product",
+      id: item.variant_id,
+      label: item.display_name ?? "Product",
       value: item.sales_minor,
       share: (item.sales_minor / total) * 100,
       detail: `${Number(item.quantity).toLocaleString()} sold`,

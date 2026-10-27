@@ -9,7 +9,7 @@ import {
   useCashierPerformanceReportQuery,
   useDailySalesReportQuery,
   useSalesByHourQuery,
-  useSalesByProductQuery,
+  useSalesByVariantQuery,
   useStockValuationReportQuery,
 } from "@/hooks/use-reports";
 import { useShiftsQuery } from "@/hooks/use-shifts";
@@ -85,7 +85,7 @@ export function useHomeMetrics({
   const previousSales = useDailySalesReportQuery(customRange(dates.previousFrom, dates.previousTo, branchId));
   const windowSales = useDailySalesReportQuery(customRange(dates.windowFrom, dates.to, branchId));
   const previousWindowSales = useDailySalesReportQuery(customRange(dates.windowPreviousFrom, dates.windowPreviousTo, branchId));
-  const products = useSalesByProductQuery(rangeParams, allowedSales);
+  const products = useSalesByVariantQuery(rangeParams, allowedSales);
   const valuation = useStockValuationReportQuery(branchId && branchId !== SCOPE_ALL_VALUE ? branchId : undefined);
   const staff = useCashierPerformanceReportQuery(rangeParams);
   const hours = useSalesByHourQuery(rangeParams, allowedSales);

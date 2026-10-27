@@ -164,3 +164,24 @@ store-branded by the link's `store_name`). Contract: `GET /v1/pay/links/{token}`
   page) take a `requirePin` flag. It is true when the signed-in person's staff record (`useStaffListQuery`) has no PIN, even if
   other tills already exist. The PIN is then required, and is saved with `useSetStaffPinMutation` right after the till is claimed.
   The desktop app follows the same rule when it registers a till.
+
+## Variants, options and images in selling and stock (decisions)
+
+- **A variant is what is sold, counted and received.** Cart lines, held carts, checkout and return items, cart-session
+  and shop-cart ops, offline sales, stock receipts, adjustments, transfer lines and labels are all keyed by `variant_id`;
+  there is no `product_id` in any request body. A product with no options has exactly one variant, so single-variant
+  products behave as before.
+- **The till catalogue groups by product, the cart holds variants.** `toPosProduct` (`lib/pos-catalogue.ts`) turns
+  `GET /v1/products` into `IPosProduct` (image, options, price range, `variants: IPosSellable[]`); `IPosCartLine.item` is
+  the `IPosSellable` and its `display_name` ("iPhone XR, Red / 128GB") is the only name shown on lines, receipts and the
+  customer screen. A product with more than one variant opens `VariantPicker`; one variant adds directly. A scan resolves
+  to the exact variant (`findSellableByCode` offline, `matched_variant_id` online) and never opens the picker.
+- **Option chips use `lib/variant-options.ts`** (shared by the till and the shop): a value is "sold out" when every variant
+  that has it together with the rest of the selection is out of stock, and disabled only when no variant has it.
+- **Photos use `ProductImage`** (`components/ui/product-image.tsx`): `next/image` with `fill unoptimized` (the server already
+  made the thumb and medium renditions, so the optimizer adds nothing and refuses localhost in dev) and a neutral tile
+  when there is no photo or it fails to load.
+- **Stock lists are per variant.** The inventory list shows one row per product and expands to its variants; low stock is
+  decided per variant from its own threshold (falling back to the product's). Dialogs pick a variant with `VariantSelect`.
+- **Reports name variants from the server** (`sales-by-variant` carries `display_name` and `sku`); never rebuild names
+  from the stock valuation list.

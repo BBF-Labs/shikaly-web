@@ -161,3 +161,11 @@ export async function createCategoryRequest(data: ICreateCategoryRequest): Promi
   const res = await Axios.post<IApiEnvelope<ICategory>>(CATEGORY_ENDPOINTS.categories, data);
   return res.data.data;
 }
+
+/** `GET /v1/products` — a page of products with their typed variants, options and stock. */
+export async function listProductsWithVariantsPageRequest(params: IListProductsQuery = {}): Promise<IPage<IProductWithVariants>> {
+  const res = await Axios.get<IApiEnvelope<IProductWithVariants[]>>(PRODUCT_ENDPOINTS.products, {
+    params,
+  });
+  return unwrapPage<IProductWithVariants>(res.data);
+}

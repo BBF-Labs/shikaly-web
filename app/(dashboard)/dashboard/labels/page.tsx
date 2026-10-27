@@ -110,7 +110,7 @@ function LabelsDesk() {
           const [code] = nextInStoreCodes({ symbology, businessKey, taken: used });
           used.add(code);
           try {
-            await updateBarcode.mutateAsync({ productId: product.id, barcode: code });
+            await updateBarcode.mutateAsync({ productId: product.product_id, variantId: product.id, barcode: code });
             savedIds.push(product.id);
             break;
           } catch (error) {
@@ -160,8 +160,10 @@ function LabelsDesk() {
   const attachScanned = () => {
     if (!scanned || !attachProductId) return;
     setAttachError(null);
+    const target = attachCandidates.find((product) => product.id === attachProductId);
+    if (!target) return;
     updateBarcode.mutate(
-      { productId: attachProductId, barcode: scanned.code },
+      { productId: target.product_id, variantId: target.id, barcode: scanned.code },
       {
         onSuccess: (product) => {
           toast.success(`Barcode attached to ${product.name}.`);

@@ -191,7 +191,7 @@ function DashboardPageContent() {
 
   const lowStockItems: ILowStockItem[] = useMemo(() => {
     return (lowStockQuery.data ?? []).map((alert) => ({
-      id: alert.product_id,
+      id: alert.variant_id,
       name: alert.name,
       sku: alert.sku ?? alert.barcode ?? "—",
       onHand: alert.current_stock,

@@ -67,7 +67,6 @@ export const CATALOGUE_ENDPOINTS = {
 /** Barcode label printing endpoints. */
 export const BARCODE_LABEL_ENDPOINTS = {
   labelProducts: "/v1/products",
-  product: (productId: string) => `/v1/products/${productId}`,
   byBarcode: (code: string) =>
     `/v1/products/barcode/${encodeURIComponent(code)}`,
 } as const;

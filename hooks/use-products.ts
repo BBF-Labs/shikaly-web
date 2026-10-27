@@ -11,6 +11,7 @@ import {
   importProductsCsvRequest,
   listCategoriesRequest,
   listProductsPageRequest,
+  listProductsWithVariantsPageRequest,
   listProductsRequest,
   previewProductOptionsRequest,
   saveProductOptionsRequest,
@@ -208,5 +209,14 @@ export function useCreateCategoryMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.categories.all });
     },
+  });
+}
+
+/** Reads a page of products with their typed variants, options and per-variant stock. */
+export function useProductsWithVariantsPageQuery(params: IListProductsQuery = {}, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.products.list({ ...params, withVariants: true } as Record<string, unknown>),
+    queryFn: () => listProductsWithVariantsPageRequest(params),
+    enabled,
   });
 }
