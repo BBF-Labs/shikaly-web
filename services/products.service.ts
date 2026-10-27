@@ -4,8 +4,13 @@ import type {
   ICreateCategoryRequest,
   ICreateProductRequest,
   IImportCsvRequest,
+  IOptionsPreview,
   IProduct,
+  IProductMedia,
+  IProductWithVariants,
+  ISaveProductOptionsRequest,
   IUpdateProductRequest,
+  IUpdateVariantsRequest,
   IPage,
 } from "@/interface";
 import { CATEGORY_ENDPOINTS, PRODUCT_ENDPOINTS, unwrapArray, unwrapPage } from "@/lib";
@@ -37,8 +42,8 @@ export async function listProductsPageRequest(params: IListProductsQuery = {}): 
 }
 
 /** `GET /v1/products/{id}` — retrieves a single product by ID. */
-export async function getProductRequest(productId: string): Promise<IProduct> {
-  const res = await Axios.get<IApiEnvelope<IProduct>>(PRODUCT_ENDPOINTS.product(productId));
+export async function getProductRequest(productId: string): Promise<IProductWithVariants> {
+  const res = await Axios.get<IApiEnvelope<IProductWithVariants>>(PRODUCT_ENDPOINTS.product(productId));
   return res.data.data;
 }
 
@@ -66,6 +71,82 @@ export async function importProductsCsvRequest(data: FormData | IImportCsvReques
   const res = await Axios.post<IApiEnvelope<unknown>>(PRODUCT_ENDPOINTS.importCsv, data, {
     headers: isFormData ? { "Content-Type": "multipart/form-data" } : undefined,
   });
+  return res.data.data;
+}
+
+/** `POST /v1/products/{id}/options/preview` — lists the combinations a set of options would produce. */
+export async function previewProductOptionsRequest(productId: string, data: ISaveProductOptionsRequest): Promise<IOptionsPreview> {
+  const res = await Axios.post<IApiEnvelope<IOptionsPreview>>(PRODUCT_ENDPOINTS.optionsPreview(productId), data);
+  return res.data.data;
+}
+
+/** `PUT /v1/products/{id}/options` — saves option definitions and generates the missing variants. */
+export async function saveProductOptionsRequest(productId: string, data: ISaveProductOptionsRequest): Promise<IProductWithVariants> {
+  const res = await Axios.put<IApiEnvelope<IProductWithVariants>>(PRODUCT_ENDPOINTS.options(productId), data);
+  return res.data.data;
+}
+
+/** `PUT /v1/products/{id}/variants` — updates SKU, barcode, price, cost and threshold per variant. */
+export async function updateProductVariantsRequest(productId: string, data: IUpdateVariantsRequest): Promise<IProductWithVariants> {
+  const res = await Axios.put<IApiEnvelope<IProductWithVariants>>(PRODUCT_ENDPOINTS.variants(productId), data);
+  return res.data.data;
+}
+
+/** `DELETE /v1/products/{id}/variants/{variant}` — archives a variant. */
+export async function archiveProductVariantRequest(productId: string, variantId: string): Promise<IProductWithVariants> {
+  const res = await Axios.delete<IApiEnvelope<IProductWithVariants>>(PRODUCT_ENDPOINTS.variant(productId, variantId));
+  return res.data.data;
+}
+
+export interface IUploadProductMediaInput {
+  file: File;
+  alt?: string;
+  is_primary?: boolean;
+  variant_id?: string | null;
+  option_name?: string | null;
+  option_value?: string | null;
+}
+
+/** `POST /v1/products/{id}/media` — uploads a photo; renditions are generated in the background. */
+export async function uploadProductMediaRequest(productId: string, input: IUploadProductMediaInput): Promise<IProductMedia> {
+  const form = new FormData();
+  form.append("file", input.file);
+  if (input.alt) form.append("alt", input.alt);
+  if (input.is_primary) form.append("is_primary", "1");
+  if (input.variant_id) form.append("variant_id", input.variant_id);
+  if (input.option_name && input.option_value) {
+    form.append("option_name", input.option_name);
+    form.append("option_value", input.option_value);
+  }
+  const res = await Axios.post<IApiEnvelope<IProductMedia>>(PRODUCT_ENDPOINTS.media(productId), form, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return res.data.data;
+}
+
+export interface IUpdateProductMediaInput {
+  alt?: string | null;
+  is_primary?: boolean;
+  variant_id?: string | null;
+  option_name?: string | null;
+  option_value?: string | null;
+}
+
+/** `PUT /v1/products/{id}/media/{media}` — edits alt text, primary flag and the option or variant it shows for. */
+export async function updateProductMediaRequest(productId: string, mediaId: string, data: IUpdateProductMediaInput): Promise<IProductMedia> {
+  const res = await Axios.put<IApiEnvelope<IProductMedia>>(PRODUCT_ENDPOINTS.mediaItem(productId, mediaId), data);
+  return res.data.data;
+}
+
+/** `PUT /v1/products/{id}/media/reorder` — sets the gallery order. */
+export async function reorderProductMediaRequest(productId: string, ids: string[]): Promise<unknown> {
+  const res = await Axios.put<IApiEnvelope<unknown>>(PRODUCT_ENDPOINTS.mediaReorder(productId), { ids });
+  return res.data.data;
+}
+
+/** `DELETE /v1/products/{id}/media/{media}` — removes a photo. */
+export async function deleteProductMediaRequest(productId: string, mediaId: string): Promise<unknown> {
+  const res = await Axios.delete<IApiEnvelope<unknown>>(PRODUCT_ENDPOINTS.mediaItem(productId, mediaId));
   return res.data.data;
 }
 

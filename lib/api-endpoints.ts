@@ -349,6 +349,13 @@ export const PRODUCT_ENDPOINTS = {
   products: "/v1/products",
   product: (productId: string) => `/v1/products/${productId}`,
   importCsv: "/v1/products/import/csv",
+  optionsPreview: (productId: string) => `/v1/products/${productId}/options/preview`,
+  options: (productId: string) => `/v1/products/${productId}/options`,
+  variants: (productId: string) => `/v1/products/${productId}/variants`,
+  variant: (productId: string, variantId: string) => `/v1/products/${productId}/variants/${variantId}`,
+  media: (productId: string) => `/v1/products/${productId}/media`,
+  mediaReorder: (productId: string) => `/v1/products/${productId}/media/reorder`,
+  mediaItem: (productId: string, mediaId: string) => `/v1/products/${productId}/media/${mediaId}`,
 } as const;
 
 export const CATEGORY_ENDPOINTS = {

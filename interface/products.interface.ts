@@ -10,8 +10,8 @@
 export interface ICategory {
   business_id: string;
   created_at: string | null;
-  description: string | null;
-  display_order: number;
+  description: string;
+  display_order: string;
   id: string;
   name: string;
   products_count: string | 0;
@@ -32,6 +32,10 @@ export interface ICreateProductRequest {
   is_returnable?: boolean | null;
   low_stock_threshold?: number | null;
   name: string;
+  options?: {
+    name?: string;
+    values?: string[];
+  }[] | null;
   /** @enum {string|null} */
   prescription_class?: "none" | "prescription_only" | "controlled" | null;
   price?: number | null;
@@ -41,9 +45,27 @@ export interface ICreateProductRequest {
   sku?: string | null;
   tracks_batches?: boolean | null;
   unit?: string | null;
-  variant_label?: string | null;
-  /** Format: uuid */
-  variant_of_id?: string | null;
+  variants?: {
+    barcode?: string | null;
+    cost_price?: number | null;
+    cost_price_minor?: number | null;
+    low_stock_threshold?: number | null;
+    option_values?: string[] | null;
+    price?: number | null;
+    price_minor?: number | null;
+    sku?: string | null;
+  }[] | null;
+}
+
+/** `DELETE /v1/products/{product}/media/{media}` query params. */
+export interface IDeleteMediaParams {
+  alt?: string | null;
+  /** @description Maximum file size: 5120 kilobytes. */
+  file?: string;
+  is_primary?: boolean | null;
+  option_name?: string | null;
+  option_value?: string | null;
+  variant_id?: string | null;
 }
 
 /** `ImportCsvRequest` */
@@ -60,30 +82,111 @@ export interface IImportCsvRequest {
 export interface IProduct {
   barcode: string | null;
   business_id: string;
-  category?: ICategory | null;
-  category_id: string | null;
+  category?: ICategory;
+  category_id: string;
   category_name: string | null;
-  cost_price: string;
   cost_price_minor: number;
-  created_at: string | null;
+  created_at: string;
   currency: string;
-  description: string | null;
+  description: string;
+  has_options: boolean;
   id: string;
+  image_url: string | null;
+  is_out_of_stock: boolean;
+  is_regulated: boolean;
   is_returnable: boolean;
-  low_stock_threshold: number;
+  low_stock_threshold: string;
+  matched_variant_id: string | null;
+  media?: IProductMedia[];
   name: string;
+  options: string | string[];
   prescription_class: string;
+  price_max_minor: number;
+  price_min_minor: number;
   price_minor: number;
-  retail_price: string;
-  return_window_days: number | null;
-  sku: string;
+  quantity_on_hand: number;
+  retail_price_minor: number;
+  return_window_days: string;
+  sku: string | null;
+  stock: number;
+  stock_qty: number;
+  thumbnail_url: string | null;
   tracks_batches: boolean;
   unit: string;
-  updated_at: string | null;
-  variant_label: string | null;
-  variant_of_id: string | null;
-  variants?: IProduct[];
+  unit_of_measure: string;
+  updated_at: string;
+  variants: IProductVariant[];
   variants_count: string | number;
+}
+
+/** `ProductMediaResource` */
+export interface IProductMedia {
+  alt: string;
+  height: string;
+  id: string;
+  is_primary: boolean;
+  medium_url: string;
+  option_name: string;
+  option_value: string;
+  position: number;
+  product_id: string;
+  status: string;
+  thumbnail_url: string;
+  url: string;
+  variant_id: string | null;
+  width: string;
+}
+
+/** `ProductMediaRequest` */
+export interface IProductMediaRequest {
+  alt?: string | null;
+  /**
+  * Format: binary
+  * @description Maximum file size: 5120 kilobytes.
+  */
+  file: string;
+  is_primary?: boolean | null;
+  option_name?: string | null;
+  option_value?: string | null;
+  /** Format: uuid */
+  variant_id?: string | null;
+}
+
+/** `ProductVariantResource` */
+export interface IProductVariant {
+  barcode: string;
+  cost_price_minor: number;
+  currency: string;
+  display_name: string;
+  id: string;
+  image_url: string | null;
+  is_default: boolean;
+  is_out_of_stock: boolean;
+  label: string;
+  low_stock_threshold: string | null;
+  option_values: string;
+  position: number;
+  price_minor: number;
+  product_id: string;
+  sku: string;
+  stock_qty: number;
+  thumbnail_url: string | null;
+}
+
+/** `ReorderProductMediaRequest` */
+export interface IReorderProductMediaRequest {
+  ids: string[];
+}
+
+/** `SaveProductOptionsRequest` */
+export interface ISaveProductOptionsRequest {
+  cost_price_minor?: number | null;
+  map_default_to?: string[] | null;
+  options: {
+    name: string;
+    values: string[];
+  }[];
+  price_minor?: number | null;
 }
 
 /** `UpdateProductRequest` */
@@ -108,7 +211,23 @@ export interface IUpdateProductRequest {
   sku?: string | null;
   tracks_batches?: boolean | null;
   unit?: string | null;
-  variant_label?: string | null;
+}
+
+/** `UpdateVariantsRequest` */
+export interface IUpdateVariantsRequest {
+  variants: {
+    auto_generate_barcode?: boolean | null;
+    barcode?: string | null;
+    cost_price?: number | null;
+    cost_price_minor?: number | null;
+    /** Format: uuid */
+    id: string;
+    low_stock_threshold?: number | null;
+    position?: number | null;
+    price?: number | null;
+    price_minor?: number | null;
+    sku?: string | null;
+  }[];
 }
 
 // </api:types>
