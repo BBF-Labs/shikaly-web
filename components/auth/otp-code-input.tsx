@@ -21,7 +21,7 @@ function OtpSlot({ char, isActive, hasFakeCaret, invalid }: SlotProps & { invali
   return (
     <div
       className={cn(
-        "relative flex aspect-11/12 w-full items-center justify-center rounded-[0.75rem] text-3xl font-semibold text-(--lp-ink) transition-colors",
+        "relative flex aspect-11/12 w-full items-center justify-center rounded-[0.75rem] border-[1.5px] border-(--lp-ink)/35 text-3xl font-semibold text-(--lp-ink) transition-colors",
         char ? "bg-(--lp-raise)" : "bg-(--lp-surface)",
         isActive && "ring-2 ring-(--lp-ink)",
         invalid && "ring-2 ring-(--lp-danger)",

@@ -79,7 +79,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "flex w-full items-center justify-between gap-2 bg-(--lp-bg,var(--bg)) px-4 py-2 text-[0.9375rem] text-(--lp-ink,var(--ink)) outline-none transition-[background-color,box-shadow] duration-150 data-placeholder:text-(--lp-muted,var(--muted)) hover:bg-(--lp-raise,var(--bg-2)) focus-visible:ring-4 focus-visible:ring-(--lp-ink,var(--ink))/30 disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-11 data-[size=default]:rounded-full data-[size=sm]:h-9 data-[size=sm]:rounded-full data-[size=sm]:px-3 data-[size=sm]:text-sm [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "border-[1.5px] border-(--lp-ink)/35 hover:border-(--lp-ink)/60 focus-visible:border-(--lp-ink) aria-invalid:border-(--lp-ember) flex w-full items-center justify-between gap-2 bg-(--lp-bg,var(--bg)) px-4 py-2 text-[0.9375rem] text-(--lp-ink,var(--ink)) outline-none transition-[background-color,box-shadow] duration-150 data-placeholder:text-(--lp-muted,var(--muted)) hover:bg-(--lp-raise,var(--bg-2)) focus-visible:ring-4 focus-visible:ring-(--lp-ink,var(--ink))/30 disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-11 data-[size=default]:rounded-full data-[size=sm]:h-9 data-[size=sm]:rounded-full data-[size=sm]:px-3 data-[size=sm]:text-sm [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

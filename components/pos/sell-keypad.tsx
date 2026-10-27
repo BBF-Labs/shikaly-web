@@ -36,8 +36,8 @@ export function SellKeypad({ onKey, variant = "amount", disabled, label, classNa
           className={cn(
             "h-13 sm:h-14 rounded-full text-xl sm:text-2xl font-semibold",
             key === "backspace" || key === "clear"
-              ? "bg-(--lp-surface) text-base font-semibold text-(--lp-muted) hover:text-(--lp-ink)"
-              : "bg-(--lp-surface) text-(--lp-ink)",
+              ? "border-[1.5px] border-(--lp-ink)/20 bg-(--lp-surface) text-base font-semibold text-(--lp-muted) hover:text-(--lp-ink)"
+              : "border-[1.5px] border-(--lp-ink)/35 bg-(--lp-bg) text-(--lp-ink) hover:bg-(--lp-raise)",
           )}
         >
           {key === "backspace" ? <Delete className="size-6" aria-hidden="true" /> : key === "clear" ? "Clear" : key}

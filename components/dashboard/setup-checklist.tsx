@@ -3,7 +3,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check, ChevronRight, Lock } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { EASINGS } from "@/lib";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +21,6 @@ export interface SetupChecklistProps {
   tasks: ISetupTask[];
   onSelect: (taskId: string) => void;
   onToggle?: (taskId: string) => void;
-  onCompleteAll?: () => void;
   className?: string;
 }
 
@@ -30,12 +28,10 @@ export function SetupChecklist({
   tasks,
   onSelect,
   onToggle,
-  onCompleteAll,
   className,
 }: SetupChecklistProps) {
   const reduceMotion = useReducedMotion();
   const doneCount = tasks.filter((task) => task.done).length;
-  const allDone = tasks.length > 0 && doneCount === tasks.length;
   const percent = tasks.length === 0 ? 0 : Math.round((doneCount / tasks.length) * 100);
 
   return (
@@ -84,40 +80,18 @@ export function SetupChecklist({
                 }}
                 className="group flex w-full items-center justify-between gap-3.5 rounded-[1rem] bg-(--lp-bg) p-4 transition-colors hover:bg-(--lp-raise) cursor-pointer outline-none focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30"
               >
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggle?.(task.id);
-                  }}
-                  title="Mark incomplete"
-                  className="flex size-10 shrink-0 items-center justify-center rounded-full bg-(--lp-green) text-(--lp-green-ink) cursor-pointer"
-                >
-                  <Check className="size-4" strokeWidth={3} />
-                </button>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-(--lp-green) text-(--lp-green-ink)">
+                  <Check className="size-4" strokeWidth={3} aria-hidden="true" />
+                </span>
 
                 <div className="flex min-w-0 flex-1 flex-col text-left">
                   <span className="text-base font-semibold text-(--lp-muted) line-through">
                     {task.title}
                   </span>
-                  <span className="text-base text-(--lp-muted)">Completed • Tap to revisit</span>
+                  <span className="text-base text-(--lp-muted)">Done. Tap to open it again</span>
                 </div>
 
-                <div className="flex items-center gap-2.5 shrink-0">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onToggle?.(task.id);
-                    }}
-                    className="text-base font-medium text-(--lp-muted) hover:text-(--lp-ink)"
-                  >
-                    Undo
-                  </Button>
-                  <ArrowRight className="size-5 text-(--lp-muted)" aria-hidden="true" />
-                </div>
+                <ArrowRight className="size-5 shrink-0 text-(--lp-muted)" aria-hidden="true" />
               </div>
             ) : task.locked ? (
               <div
@@ -188,31 +162,6 @@ export function SetupChecklist({
           </li>
         ))}
       </ul>
-
-      {allDone && (
-        <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-[1rem] bg-(--lp-mint) p-5 text-(--lp-mint-ink)">
-          <div className="flex items-center gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-(--lp-ink) text-(--lp-bg)">
-              <Check className="size-4" strokeWidth={3} />
-            </span>
-            <div>
-              <p className="text-lg font-semibold">All tasks complete!</p>
-              <p className="text-base">Your store is fully set up. Ready to switch to the active sales dashboard?</p>
-            </div>
-          </div>
-          {onCompleteAll && (
-            <Button
-              type="button"
-              variant="dark"
-              className="h-11 shrink-0 px-5 text-base"
-              onClick={onCompleteAll}
-              arrow
-            >
-              Go to sales dashboard
-            </Button>
-          )}
-        </div>
-      )}
     </section>
   );
 }

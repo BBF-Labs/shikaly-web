@@ -781,7 +781,7 @@ export function InventoryView({
             leftIcon={<Search className="size-4 text-(--lp-muted)" aria-hidden="true" />}
             value={searchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
-            className="h-11 rounded-full border-0 bg-(--lp-surface)"
+            className="h-11 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface)"
             placeholder={
               activeTab === "batches"
                 ? "Search batches, item names, or expiry…"

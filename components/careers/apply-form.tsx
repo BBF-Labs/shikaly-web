@@ -7,7 +7,7 @@ import { useContactRequestMutation } from "@/hooks/use-contact-request";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const FIELD =
-  "h-14 w-full rounded-[0.75rem] bg-(--lp-surface) px-4 text-[18px] outline-none focus-visible:bg-(--lp-raise)";
+  "h-14 w-full rounded-[0.75rem] border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface) px-4 text-[18px] outline-none focus-visible:border-(--lp-ink)";
 
 export interface ApplyFormProps {
   heading?: string;
@@ -85,7 +85,7 @@ export function ApplyForm({
                   <label className="sr-only" htmlFor="career-link">Link to your work</label>
                   <input id="career-link" maxLength={200} inputMode="url" placeholder="Link to your work (optional)" value={link} onChange={(e) => setLink(e.target.value)} className={FIELD} />
                   <label className="sr-only" htmlFor="career-about">About you</label>
-                  <textarea id="career-about" rows={4} maxLength={600} placeholder="A few lines about you" value={about} onChange={(e) => setAbout(e.target.value)} className="w-full rounded-[0.75rem] bg-(--lp-surface) p-4 text-[18px] outline-none focus-visible:bg-(--lp-raise)" />
+                  <textarea id="career-about" rows={4} maxLength={600} placeholder="A few lines about you" value={about} onChange={(e) => setAbout(e.target.value)} className="w-full rounded-[0.75rem] border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface) p-4 text-[18px] outline-none focus-visible:border-(--lp-ink)" />
                   {request.isError && (
                     <p role="alert" className="text-[17px] text-(--lp-black-ink)">
                       That did not go through. Please try again, or write to team@shikaly.app.

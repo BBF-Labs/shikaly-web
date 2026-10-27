@@ -354,10 +354,9 @@ function DashboardPageContent() {
       return;
     }
 
-    const isAlreadyDone = completedTaskIds.includes(taskId);
-    const next = isAlreadyDone
-      ? completedTaskIds.filter((id) => id !== taskId)
-      : [...completedTaskIds, taskId];
+    if (completedTaskIds.includes(taskId) || targetTask?.done) return;
+
+    const next = [...completedTaskIds, taskId];
 
     setLocalCompletedTaskIds(next);
     setBusinessCompletedTaskIds(next);
@@ -372,7 +371,7 @@ function DashboardPageContent() {
       });
     }
 
-    if (!isAlreadyDone && next.length === taskDefinitions.length && taskDefinitions.length > 0) {
+    if (next.length === taskDefinitions.length && taskDefinitions.length > 0) {
       toast.success("All setup tasks complete! Welcome to your sales dashboard.");
       setLocalPersistedMode("active");
       setBusinessPersistedMode("active");
@@ -468,7 +467,7 @@ function DashboardPageContent() {
       activityLoading={auditLogsQuery.isLoading}
       activityError={auditLogsQuery.isError}
       tasks={tasks}
-      showSetup={canSetUpBusiness(profile.data?.authorities)}
+      showSetup={canSetUpBusiness(profile.data?.authorities) && !allTasksDone}
       showPayouts={canManagePayouts(profile.data?.authorities)}
       isFresh={isFresh}
       onToggleViewMode={handleToggleViewMode}

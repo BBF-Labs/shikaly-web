@@ -54,7 +54,7 @@ export function PinKeypad({ onKey, leftKey, disabled, label, className, compact 
           disabled={disabled}
           onMouseDown={keepFocus}
           onClick={() => onKey(digit)}
-          className={cn(keyClass, "bg-(--lp-surface) text-(--lp-ink)")}
+          className={cn(keyClass, "border-[1.5px] border-(--lp-ink)/35 bg-(--lp-bg) text-(--lp-ink) hover:bg-(--lp-raise)")}
         >
           {digit}
         </Button>
@@ -68,7 +68,7 @@ export function PinKeypad({ onKey, leftKey, disabled, label, className, compact 
         onClick={() => onKey(leftKey.key)}
         className={cn(
           keyClass,
-          "bg-(--lp-surface)/70 text-(--lp-muted) hover:text-(--lp-ink)",
+          "border-[1.5px] border-(--lp-ink)/20 bg-(--lp-surface) text-(--lp-muted) hover:text-(--lp-ink)",
           compact ? "text-sm font-semibold" : "text-base font-semibold",
         )}
       >
@@ -80,7 +80,7 @@ export function PinKeypad({ onKey, leftKey, disabled, label, className, compact 
         disabled={disabled}
         onMouseDown={keepFocus}
         onClick={() => onKey("0")}
-        className={cn(keyClass, "bg-(--lp-surface) text-(--lp-ink)")}
+        className={cn(keyClass, "border-[1.5px] border-(--lp-ink)/35 bg-(--lp-bg) text-(--lp-ink) hover:bg-(--lp-raise)")}
       >
         0
       </Button>
@@ -91,7 +91,7 @@ export function PinKeypad({ onKey, leftKey, disabled, label, className, compact 
         aria-label="Delete last digit"
         onMouseDown={keepFocus}
         onClick={() => onKey("backspace")}
-        className={cn(keyClass, "bg-(--lp-surface)/70 text-(--lp-ink) hover:text-(--lp-ink)")}
+        className={cn(keyClass, "border-[1.5px] border-(--lp-ink)/20 bg-(--lp-surface) text-(--lp-ink) hover:text-(--lp-ink)")}
       >
         <Delete className={compact ? "size-6" : "size-7"} aria-hidden="true" />
       </Button>

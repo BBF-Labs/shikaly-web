@@ -50,7 +50,7 @@ export function StoreSetupLocationStep({
   onCurrencySelect,
 }: StoreSetupLocationStepProps) {
   const triggerClass =
-    "h-14 w-full rounded-[0.75rem] border-0 bg-(--lp-surface) px-4 text-[18px] text-(--lp-ink) shadow-none hover:bg-(--lp-raise) focus-visible:ring-2 focus-visible:ring-(--lp-ink)";
+    "h-14 w-full rounded-[0.75rem] border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface) px-4 text-[18px] text-(--lp-ink) shadow-none hover:bg-(--lp-raise) focus-visible:ring-2 focus-visible:ring-(--lp-ink)";
 
   return (
     <section className="flex flex-col gap-10">

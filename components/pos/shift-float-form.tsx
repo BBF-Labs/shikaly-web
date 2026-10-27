@@ -99,7 +99,7 @@ export function ShiftFloatForm({
   }, [pending, onKey, onClear, onSubmit]);
 
   return (
-    <div className="mx-auto my-auto grid w-full max-w-5xl gap-4 px-4 py-2 sm:px-6 sm:py-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-6">
+    <div className="mx-auto my-auto grid w-full max-w-6xl gap-4 px-4 py-2 sm:px-6 sm:py-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-6">
       <section aria-labelledby="float-title" className="flex flex-col justify-between gap-8 rounded-[1.25rem] bg-(--lp-ember) p-6 text-(--lp-ember-ink) sm:p-8">
         <div className="flex flex-col gap-2.5">
           <h1 id="float-title" className="text-balance text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.035em]">
@@ -118,7 +118,7 @@ export function ShiftFloatForm({
       </section>
 
       <section aria-label="Opening float" className="flex flex-col gap-3 rounded-[1.25rem] bg-(--lp-surface) p-5 sm:p-6">
-        <div className="flex flex-col gap-1 rounded-[1rem] bg-(--lp-bg) px-5 py-3.5">
+        <div className="flex flex-col gap-1 rounded-[1rem] border-[1.5px] border-(--lp-ink)/35 bg-(--lp-bg) px-5 py-3.5">
           <p id="float-amount-label" className="flex items-center gap-2 text-base text-(--lp-muted)">
             <Banknote className="size-4" aria-hidden="true" />
             Cash in drawer
@@ -148,7 +148,7 @@ export function ShiftFloatForm({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => onAdd(amount)}
                 aria-label={`Add ${format(amount)}`}
-                className="h-12 overflow-hidden rounded-full border-0 bg-(--lp-bg) px-1 text-sm font-semibold whitespace-nowrap text-(--lp-ink) hover:bg-(--lp-raise) sm:px-2 sm:text-base"
+                className="h-12 overflow-hidden rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-bg) px-1 text-sm font-semibold whitespace-nowrap text-(--lp-ink) hover:bg-(--lp-raise) sm:px-2 sm:text-base"
               >
                 <span className="sm:hidden">+{major}</span>
                 <span className="hidden sm:inline">+ {fullLabel}</span>

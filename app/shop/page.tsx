@@ -57,7 +57,7 @@ export default function ShopLandingPage() {
             autoCapitalize="characters"
             autoComplete="off"
             spellCheck={false}
-            className="h-14 rounded-full border-0 bg-(--lp-bg) px-5 text-base font-semibold uppercase"
+            className="h-14 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-bg) px-5 text-base font-semibold uppercase"
           />
           <Button type="submit" variant="dark" disabled={!valid} className="h-14 w-full text-base">
             Open the shop
