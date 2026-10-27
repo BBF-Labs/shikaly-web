@@ -24,3 +24,8 @@ export async function updateBusinessSettingsRequest({
   );
   return res.data.data;
 }
+
+export async function setCashDrawerRequest({ businessId, enabled }: { businessId: string; enabled: boolean }): Promise<{ drawer_shifts: boolean }> {
+  const res = await Axios.put<IApiEnvelope<{ drawer_shifts: boolean }>>(SETTINGS_ENDPOINTS.drawer(businessId), { enabled });
+  return res.data.data;
+}

@@ -203,6 +203,7 @@ export const REPORTS_ENDPOINTS = {
 /** Business operational settings endpoints. */
 export const SETTINGS_ENDPOINTS = {
   settings: (businessId: string) => `/v1/businesses/${businessId}/settings`,
+  drawer: (businessId: string) => `/v1/businesses/${businessId}/drawer`,
 } as const;
 
 export const PAY_ENDPOINTS = {

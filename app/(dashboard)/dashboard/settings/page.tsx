@@ -23,6 +23,7 @@ import {
 } from "@/hooks/use-notifications";
 import {
   useBusinessSettingsQuery,
+  useSetCashDrawerMutation,
   useUpdateBusinessSettingsMutation,
 } from "@/hooks/use-settings";
 import { useProfileQuery } from "@/hooks/use-profile";
@@ -40,6 +41,7 @@ import {
   formatDayISO,
   summarizeSmsUsage,
   canManagePayouts,
+  canManageSettings,
   useScopeStore,
 } from "@/lib";
 
@@ -54,6 +56,7 @@ export default function SettingsPage() {
   const updatePaymentOptions = useUpdatePaymentOptionsMutation();
   const settingsQuery = useBusinessSettingsQuery(businessId || undefined);
   const updateSettingsMutation = useUpdateBusinessSettingsMutation();
+  const cashDrawerMutation = useSetCashDrawerMutation();
   const updateBusinessMutation = useUpdateBusinessMutation();
   const businessTypes = useBusinessTypesQuery();
   const taxCodes = useTaxCodesQuery(membership?.country_code ?? undefined);
@@ -113,6 +116,16 @@ export default function SettingsPage() {
       toast.success("Store settings updated successfully");
     } catch {
       toast.error("Failed to update store settings");
+    }
+  };
+
+  const handleCashDrawer = async (enabled: boolean) => {
+    if (!businessId) return;
+    try {
+      await cashDrawerMutation.mutateAsync({ businessId, enabled });
+      toast.success(enabled ? "Cash drawer turned on" : "Cash drawer turned off");
+    } catch (error) {
+      toast.error(describeRequestError(error));
     }
   };
 
@@ -178,6 +191,8 @@ export default function SettingsPage() {
         />
       }
       authorities={profile.data?.authorities}
+      onChangeCashDrawer={canManageSettings(accessList) ? handleCashDrawer : undefined}
+      isSavingCashDrawer={cashDrawerMutation.isPending}
       initialTab={initialTab}
       business={membership}
       settings={settingsQuery.data}

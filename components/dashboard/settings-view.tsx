@@ -19,6 +19,7 @@ import {
   MessageSquare,
   Plus,
   Printer,
+  Banknote,
   Receipt,
   RefreshCw,
   Settings2,
@@ -60,6 +61,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Card } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -85,6 +87,9 @@ export type TSettingsTab = "biz" | "dev" | "audit" | "plans" | "notif";
 
 export interface SettingsViewProps {
   authorities?: IAuthority[];
+  /** Given only to people who may change it; turns the cash drawer on or off for the business. */
+  onChangeCashDrawer?: (enabled: boolean) => Promise<void> | void;
+  isSavingCashDrawer?: boolean;
   initialTab?: TSettingsTab;
   business?: IBusinessMembership;
   settings?: IBusinessSettings;
@@ -117,6 +122,8 @@ const NO_BUSINESS_TYPES: IBusinessType[] = [];
 const NO_TAX_CODES: ITaxCode[] = [];
 
 export function SettingsView({
+  onChangeCashDrawer,
+  isSavingCashDrawer = false,
   authorities,
   initialTab = "biz",
   business,
@@ -141,7 +148,8 @@ export function SettingsView({
   notifications = { rows: [], smsUsage: null },
   paymentOptions,
 }: SettingsViewProps) {
-  const { has } = useBusinessCapabilities();
+  const { has, hasDrawerShifts } = useBusinessCapabilities();
+  const [confirmDrawerOff, setConfirmDrawerOff] = useState(false);
   const taxSummary = summarizeTaxCodes(taxCodes);
   const [activeTab, setActiveTab] = useState<TSettingsTab>(initialTab);
   const [deviceToRevoke, setDeviceToRevoke] = useState<string | null>(null);
@@ -429,6 +437,60 @@ export function SettingsView({
                 </p>
               </div>
               {paymentOptions}
+            </section>
+          )}
+
+          {onChangeCashDrawer && (
+            <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
+              <div>
+                <h2 className="flex items-center gap-2 text-base font-semibold tracking-[-0.02em] text-(--lp-ink)">
+                  <Banknote className="size-4" aria-hidden="true" />
+                  <span>Cash drawer</span>
+                </h2>
+                <p className="mt-1 text-sm text-(--lp-muted)">For shops that count cash at the start and end of a shift.</p>
+              </div>
+              <Card className="flex items-center justify-between gap-4 p-6">
+                <div className="min-w-0">
+                  <p className="text-[0.9375rem] font-semibold text-(--lp-ink)">We use a cash drawer</p>
+                  <p className="text-sm text-(--lp-muted)">
+                    {hasDrawerShifts
+                      ? "Cashiers open a shift with a float and count the cash when they finish."
+                      : "Off. Cashiers sell straight away, with no shifts, float or cash counts."}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={hasDrawerShifts}
+                  aria-label="We use a cash drawer"
+                  disabled={isSavingCashDrawer}
+                  onClick={() => (hasDrawerShifts ? setConfirmDrawerOff(true) : void onChangeCashDrawer(true))}
+                  className={cn(
+                    "relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full transition-colors duration-200 outline-none focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 disabled:cursor-not-allowed disabled:opacity-50",
+                    hasDrawerShifts ? "bg-(--lp-green)" : "bg-(--lp-raise)",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "pointer-events-none absolute top-1 left-1 size-5 rounded-full bg-(--lp-bg) transition-transform duration-200",
+                      hasDrawerShifts ? "translate-x-5" : "translate-x-0",
+                    )}
+                  />
+                </button>
+              </Card>
+              <ConfirmDialog
+                open={confirmDrawerOff}
+                onOpenChange={setConfirmDrawerOff}
+                title="Turn the cash drawer off?"
+                description="Cashiers will sell straight away, with no shifts, float or cash counts. Past shifts stay in your records. You can turn it back on any time."
+                confirmLabel="Turn it off"
+                isPending={isSavingCashDrawer}
+                pendingLabel="Turning off…"
+                onConfirm={async () => {
+                  await onChangeCashDrawer(false);
+                  setConfirmDrawerOff(false);
+                }}
+              />
             </section>
           )}
 
