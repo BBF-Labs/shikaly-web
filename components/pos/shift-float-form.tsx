@@ -118,7 +118,7 @@ export function ShiftFloatForm({
       </section>
 
       <section aria-label="Opening float" className="flex flex-col gap-3 rounded-[1.25rem] bg-(--lp-surface) p-5 sm:p-6">
-        <div className="flex flex-col gap-1 rounded-[1rem] bg-(--lp-bg) px-5 py-3.5">
+        <div className="flex flex-col gap-1 rounded-[1rem] border-[1.5px] border-(--lp-ink)/35 bg-(--lp-bg) px-5 py-3.5">
           <p id="float-amount-label" className="flex items-center gap-2 text-base text-(--lp-muted)">
             <Banknote className="size-4" aria-hidden="true" />
             Cash in drawer
@@ -148,7 +148,7 @@ export function ShiftFloatForm({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => onAdd(amount)}
                 aria-label={`Add ${format(amount)}`}
-                className="h-12 overflow-hidden rounded-full border-0 bg-(--lp-bg) px-1 text-sm font-semibold whitespace-nowrap text-(--lp-ink) hover:bg-(--lp-raise) sm:px-2 sm:text-base"
+                className="h-12 overflow-hidden rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-bg) px-1 text-sm font-semibold whitespace-nowrap text-(--lp-ink) hover:bg-(--lp-raise) sm:px-2 sm:text-base"
               >
                 <span className="sm:hidden">+{major}</span>
                 <span className="hidden sm:inline">+ {fullLabel}</span>

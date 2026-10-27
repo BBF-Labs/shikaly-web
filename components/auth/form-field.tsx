@@ -47,7 +47,7 @@ export function TextInput({
       aria-invalid={invalid || undefined}
       aria-describedby={invalid && props.id ? fieldErrorId(props.id) : undefined}
       className={cn(
-        "h-14 w-full min-w-0 rounded-[0.75rem] bg-(--lp-surface) px-4 text-[18px] text-(--lp-ink) transition-colors duration-150 outline-none placeholder:text-(--lp-muted) hover:bg-(--lp-raise) focus-visible:bg-(--lp-raise) focus-visible:ring-2 focus-visible:ring-(--lp-ink) disabled:opacity-60 aria-invalid:ring-2 aria-invalid:ring-(--lp-danger)",
+        "h-14 w-full min-w-0 rounded-[0.75rem] border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface) px-4 text-[18px] text-(--lp-ink) transition-colors duration-150 outline-none placeholder:text-(--lp-muted) hover:border-(--lp-ink)/60 focus-visible:border-(--lp-ink) focus-visible:ring-2 focus-visible:ring-(--lp-ink) disabled:opacity-60 aria-invalid:ring-2 aria-invalid:ring-(--lp-danger)",
         className,
       )}
       {...props}

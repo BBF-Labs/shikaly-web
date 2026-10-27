@@ -42,7 +42,7 @@ export function DisplayPairForm({ pairing, error, onPair }: DisplayPairFormProps
           inputMode="numeric"
           autoComplete="one-time-code"
           placeholder="000000"
-          className="h-20 rounded-full border-0 bg-(--lp-bg) text-center text-4xl tracking-[0.4em] tabular-nums"
+          className="h-20 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-bg) text-center text-4xl tracking-[0.4em] tabular-nums"
         />
         {error && (
           <p role="alert" className="text-base font-semibold text-(--lp-ink)">

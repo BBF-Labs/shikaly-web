@@ -161,7 +161,7 @@ export function CartPanel({
             variant="outline"
             onClick={onCartDiscount}
             disabled={empty}
-            className="h-12 border-0 bg-(--lp-bg) text-base font-semibold hover:bg-(--lp-raise)"
+            className="h-12 border-[1.5px] border-(--lp-ink)/35 bg-(--lp-bg) text-base font-semibold hover:bg-(--lp-raise)"
           >
             <Percent className="size-4" aria-hidden="true" />
             Discount
@@ -173,7 +173,7 @@ export function CartPanel({
             disabled={empty || !!holdDisabledReason}
             title={holdDisabledReason ?? undefined}
             aria-keyshortcuts="F4"
-            className="h-12 border-0 bg-(--lp-bg) text-base font-semibold hover:bg-(--lp-raise)"
+            className="h-12 border-[1.5px] border-(--lp-ink)/35 bg-(--lp-bg) text-base font-semibold hover:bg-(--lp-raise)"
           >
             <PauseCircle className="size-4" aria-hidden="true" />
             Hold
@@ -269,7 +269,7 @@ function CartLineRow({
           <Button
             type="button"
             variant="outline"
-            size="icon" className="size-10 rounded-full border-0 bg-(--lp-surface) hover:bg-(--lp-raise)"
+            size="icon" className="size-10 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface) hover:bg-(--lp-raise)"
             onClick={onDecrement}
             disabled={line.quantity <= 1}
             aria-label={`One less ${line.product.name}`}
@@ -282,7 +282,7 @@ function CartLineRow({
           <Button
             type="button"
             variant="outline"
-            size="icon" className="size-10 rounded-full border-0 bg-(--lp-surface) hover:bg-(--lp-raise)"
+            size="icon" className="size-10 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface) hover:bg-(--lp-raise)"
             onClick={onIncrement}
             disabled={isMaxStock || isOutOfStock}
             aria-label={`One more ${line.product.name}`}
@@ -294,7 +294,7 @@ function CartLineRow({
         <Button
           type="button"
           variant="outline"
-          size="icon" className="size-10 rounded-full border-0 bg-(--lp-surface) hover:bg-(--lp-raise)"
+          size="icon" className="size-10 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface) hover:bg-(--lp-raise)"
           onClick={onDiscount}
           aria-label={`Discount ${line.product.name}`}
         >
@@ -303,7 +303,7 @@ function CartLineRow({
         <Button
           type="button"
           variant="outline"
-          size="icon" className="size-10 rounded-full border-0 bg-(--lp-surface) hover:bg-(--lp-raise)"
+          size="icon" className="size-10 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface) hover:bg-(--lp-raise)"
           onClick={onRemove}
           aria-label={`Remove ${line.product.name}`}
         >

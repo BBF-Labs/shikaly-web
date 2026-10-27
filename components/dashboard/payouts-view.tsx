@@ -348,7 +348,7 @@ export function PayoutsView({
               onChange={(event) => setAccountNumber(event.target.value)}
               placeholder={payoutType === "momo" ? "0XX XXX XXXX" : "Account number"}
               inputMode="numeric"
-              className="h-12 rounded-full border-0 bg-(--lp-bg) px-4 text-base tabular-nums"
+              className="h-12 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-bg) px-4 text-base tabular-nums"
             />
             <div className="min-h-5">
               {isResolving ? (

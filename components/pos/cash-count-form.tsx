@@ -73,7 +73,7 @@ function CountRow({
           type="button"
           variant="outline"
           size="icon-sm"
-          className="size-11 rounded-full border-0 bg-(--lp-surface)"
+          className="size-11 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface)"
           disabled={disabled || quantity <= 0}
           aria-label={`One fewer ${name}`}
           onClick={() => onChange(quantity - 1)}
@@ -92,13 +92,13 @@ function CountRow({
           maxLength={String(MAX_DENOMINATION_QUANTITY).length}
           onChange={(event) => onChange(Number(event.target.value.replace(/\D/g, "") || "0"))}
           onFocus={(event) => event.target.select()}
-          className="h-11 w-16 rounded-full border-0 bg-(--lp-surface) text-center text-xl font-semibold tabular-nums sm:w-20"
+          className="h-11 w-16 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface) text-center text-xl font-semibold tabular-nums sm:w-20"
         />
         <Button
           type="button"
           variant="outline"
           size="icon-sm"
-          className="size-11 rounded-full border-0 bg-(--lp-surface)"
+          className="size-11 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface)"
           disabled={disabled || quantity >= MAX_DENOMINATION_QUANTITY}
           aria-label={`One more ${name}`}
           onClick={() => onChange(quantity + 1)}

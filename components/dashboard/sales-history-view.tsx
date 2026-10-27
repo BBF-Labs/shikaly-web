@@ -348,7 +348,7 @@ export function SalesHistoryView({
                 value={searchQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="Search receipt number, customer or cashier"
-                className="h-11 rounded-full border-0 bg-(--lp-surface)"
+                className="h-11 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface)"
               />
             </div>
 
@@ -378,7 +378,7 @@ export function SalesHistoryView({
                 type="button"
                 variant="outline"
                 onClick={() => setHeldModalOpen(true)}
-                className="h-10 gap-2 rounded-full border-0 bg-(--lp-surface) px-4 text-sm hover:bg-(--lp-raise)"
+                className="h-10 gap-2 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface) px-4 text-sm hover:bg-(--lp-raise)"
               >
                 <PauseCircle className="size-4" aria-hidden="true" />
                 Held carts

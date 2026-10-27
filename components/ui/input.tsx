@@ -23,7 +23,7 @@ function Input({
       type={type}
       data-slot="input"
       className={cn(
-        "w-full min-w-0 bg-(--lp-bg,var(--bg)) text-[0.9375rem] text-(--lp-ink,var(--ink)) transition-[background-color,box-shadow] duration-150 outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-(--lp-ink,var(--ink)) placeholder:text-(--lp-muted,var(--muted)) placeholder:font-normal focus-visible:ring-4 focus-visible:ring-(--lp-ink,var(--ink))/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:ring-4 aria-invalid:ring-destructive/30 md:text-[0.9375rem]",
+        "border-[1.5px] border-(--lp-ink)/35 hover:border-(--lp-ink)/60 focus-visible:border-(--lp-ink) aria-invalid:border-(--lp-ember) w-full min-w-0 bg-(--lp-bg,var(--bg)) text-[0.9375rem] text-(--lp-ink,var(--ink)) transition-[background-color,box-shadow] duration-150 outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-(--lp-ink,var(--ink)) placeholder:text-(--lp-muted,var(--muted)) placeholder:font-normal focus-visible:ring-4 focus-visible:ring-(--lp-ink,var(--ink))/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:ring-4 aria-invalid:ring-destructive/30 md:text-[0.9375rem]",
         size === "sm" ? "h-9 rounded-full text-sm py-1.5" : "h-11 rounded-full py-2",
         pill ? "rounded-full" : "",
         leftIcon ? "pr-4 pl-11" : "px-3.5",
