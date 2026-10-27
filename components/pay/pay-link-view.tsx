@@ -41,7 +41,7 @@ function Summary({ link, lines, expires }: Pick<PayLinkViewProps, "link" | "line
   return (
     <section aria-label="Order summary" className="flex min-w-0 flex-col justify-center gap-6 rounded-[1.25rem] bg-(--lp-surface) p-6 sm:p-8 lg:p-10">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="grid size-14 shrink-0 place-items-center rounded-full bg-(--lp-raise) font-display text-xl font-semibold">
+        <span className="grid size-14 shrink-0 place-items-center rounded-full bg-(--lp-raise) text-xl font-semibold">
           {initial}
         </span>
         <div className="min-w-0">
@@ -52,7 +52,7 @@ function Summary({ link, lines, expires }: Pick<PayLinkViewProps, "link" | "line
 
       <div className="min-w-0 rounded-[1.25rem] bg-(--lp-ember) px-6 py-6 text-(--lp-ember-ink)">
         <p className="text-base opacity-80">{lines.fee ? "Total to pay" : "Amount due"}</p>
-        <p className="mt-1 block min-w-0 max-w-full truncate font-display text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl">{lines.total}</p>
+        <p className="mt-1 block min-w-0 max-w-full truncate text-5xl font-semibold tracking-[-0.03em] tabular-nums sm:text-6xl">{lines.total}</p>
       </div>
 
       {link.items && link.items.length > 0 && (

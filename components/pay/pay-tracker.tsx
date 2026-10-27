@@ -75,7 +75,7 @@ export function PayTracker({ submitting, error, orders, detail, detailLoading, o
           <div className="grid w-full flex-1 overflow-hidden rounded-[1.25rem] bg-(--lp-bg) lg:gap-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             <section aria-label="Order summary" className="flex min-w-0 flex-col justify-center gap-6 bg-(--lp-surface) p-6 sm:p-8 rounded-[1.25rem] lg:p-12">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="grid size-14 shrink-0 place-items-center rounded-full bg-(--lp-raise) font-display text-xl font-semibold">
+                <span className="grid size-14 shrink-0 place-items-center rounded-full bg-(--lp-raise) text-xl font-semibold">
                   {(detail.store_name.trim()[0] ?? "S").toUpperCase()}
                 </span>
                 <div className="min-w-0">
@@ -88,7 +88,7 @@ export function PayTracker({ submitting, error, orders, detail, detailLoading, o
                   <p className="text-base opacity-80">Order total</p>
                   <StatusPill status={detail.status} />
                 </div>
-                <p className="mt-1 block min-w-0 max-w-full truncate font-display text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl">
+                <p className="mt-1 block min-w-0 max-w-full truncate text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl">
                   {formatMoney(detail.total_minor, detail.currency)}
                 </p>
               </div>
@@ -154,7 +154,7 @@ export function PayTracker({ submitting, error, orders, detail, detailLoading, o
                 className="group flex h-full w-full min-w-0 flex-col gap-4 rounded-[1.25rem] bg-(--lp-surface) p-5 text-left outline-none transition-[transform,background-color] duration-150 hover:bg-(--lp-raise) focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 active:scale-[0.97] motion-reduce:transition-none"
               >
                 <span className="flex items-center justify-between gap-3">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-(--lp-ember) text-(--lp-ember-ink) font-display text-lg font-semibold">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-(--lp-ember) text-(--lp-ember-ink) text-lg font-semibold">
                     {(order.store_name.trim()[0] ?? "S").toUpperCase()}
                   </span>
                   <StatusPill status={order.status} />
@@ -167,7 +167,7 @@ export function PayTracker({ submitting, error, orders, detail, detailLoading, o
                   </span>
                 </span>
                 <span className="mt-auto flex items-center justify-between gap-3">
-                  <span className="min-w-0 truncate font-display text-2xl font-semibold tabular-nums">{formatMoney(order.total_minor, order.currency)}</span>
+                  <span className="min-w-0 truncate text-2xl font-semibold tabular-nums">{formatMoney(order.total_minor, order.currency)}</span>
                   <ChevronRight className="size-5 shrink-0 text-(--lp-muted) " aria-hidden="true" />
                 </span>
               </button>

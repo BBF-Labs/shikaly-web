@@ -22,7 +22,7 @@ export interface PayChannelFormProps {
 
 const CHANNEL_COPY: Record<TPayChannel, { label: string; hint: string }> = {
   card: { label: "Card", hint: "Pay on a secure card page" },
-  mobile_money: { label: "Mobile money", hint: "Approve a prompt on your phone" },
+  mobile_money: { label: "Mobile money", hint: "Approve on your phone" },
 };
 
 export function PayChannelForm({ channels, submitting, error, payLabel, onSubmit }: PayChannelFormProps) {
@@ -50,6 +50,7 @@ export function PayChannelForm({ channels, submitting, error, payLabel, onSubmit
         );
       }}
     >
+      <h2 className="text-2xl font-semibold tracking-[-0.02em]">How would you like to pay?</h2>
       <div role="radiogroup" aria-label="How to pay" className="grid grid-cols-1 gap-2.5">
         {channels.map((option) => {
           const active = channel === option;
@@ -69,10 +70,10 @@ export function PayChannelForm({ channels, submitting, error, payLabel, onSubmit
                 {option === "card" ? <CreditCard className="size-5" aria-hidden="true" /> : <Smartphone className="size-5" aria-hidden="true" />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-base font-semibold">{CHANNEL_COPY[option].label}</span>
-                <span className={cn("block truncate text-sm", active ? "text-(--lp-ember-ink)/80" : "text-(--lp-muted)")}>{CHANNEL_COPY[option].hint}</span>
+                <span className="block text-base font-semibold">{CHANNEL_COPY[option].label}</span>
+                <span className={cn("block text-sm leading-snug", active ? "text-(--lp-ember-ink)/80" : "text-(--lp-muted)")}>{CHANNEL_COPY[option].hint}</span>
               </span>
-              {option === "card" ? <CardSchemeLogos /> : <MobileMoneyNetworkLogos />}
+              <span className="hidden shrink-0 sm:block">{option === "card" ? <CardSchemeLogos /> : <MobileMoneyNetworkLogos />}</span>
             </button>
           );
         })}
