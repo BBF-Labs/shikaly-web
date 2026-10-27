@@ -92,7 +92,9 @@ export interface DashboardHomeProps {
   onStartVerification: () => void;
   onViewInventory?: () => void;
   onBackToTill?: () => void;
-  onCloseShift?: () => void;
+  /** When the cashier's current shift began, already formatted; null when none is open. */
+  shiftOpenedAt?: string | null;
+  onEndShift?: () => void;
   sync: SyncOfflineCardProps;
 }
 
@@ -217,7 +219,8 @@ export function DashboardHome({
   onQuickAction,
   onStartVerification,
   onViewInventory,
-  onCloseShift,
+  shiftOpenedAt = null,
+  onEndShift,
   sync,
 }: DashboardHomeProps) {
   const reduceMotion = useReducedMotion();
@@ -241,17 +244,8 @@ export function DashboardHome({
         animate="visible"
         className="flex flex-col gap-6"
       >
-        {hasDrawerShifts ? (
-          <CashierShiftCard onBackToTill={() => onQuickAction("new_sale")} onCloseShift={onCloseShift} />
-        ) : (
-          <Panel tone="mint" className="flex flex-col items-start gap-4">
-            <h1 className="text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">{greeting}, {firstName}</h1>
-            <Button type="button" variant="dark" className="h-12 px-6 text-base" onClick={() => onQuickAction("new_sale")}>
-              <ShoppingCart className="size-4" aria-hidden="true" />
-              Start selling
-            </Button>
-          </Panel>
-        )}
+        <h1 className="text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.035em]">{greeting}, {firstName}</h1>
+        <CashierShiftCard openedAt={shiftOpenedAt} tracksCash={hasDrawerShifts} onBackToTill={() => onQuickAction("new_sale")} onEndShift={onEndShift} />
       </motion.div>
     );
   }

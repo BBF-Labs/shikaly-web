@@ -277,7 +277,7 @@ function PosSellScreen() {
   const [pairedDevice, setPairedDevice] = usePairedDevice();
   const claimDevice = useClaimDeviceMutation();
   const capabilitiesResolved = ready && membershipCapabilitiesResolved;
-  const shiftsEnabled = capabilitiesResolved && has(DRAWER_SHIFTS_CAPABILITY);
+  const shiftsEnabled = capabilitiesResolved;
   const policy = useMemo(
     () => ({
       ...POS_POLICY_DEFAULTS,
@@ -1655,7 +1655,6 @@ function PosSellScreen() {
                 ? `Shift open since ${formatDateTime(shift.data.opened_at)}`
                 : null
             }
-            shiftsEnabled={policy.shiftsEnabled}
             online={online}
             queuedCount={offlineQueue.counts.pending}
             attentionCount={

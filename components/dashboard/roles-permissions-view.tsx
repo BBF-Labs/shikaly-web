@@ -1,6 +1,5 @@
 "use client";
 
-import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { chipClass } from "./status-chip";
 import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
@@ -235,7 +234,6 @@ export function RolesPermissionsView({
   className,
   roles: initialRoles = DEFAULT_ROLES,
 }: RolesPermissionsViewProps) {
-  const { hasDrawerShifts } = useBusinessCapabilities();
   const [roles, setRoles] = useState<RoleRecord[]>(initialRoles);
   const [selectedRoleId, setSelectedRoleId] = useState<string>("role-manager");
   const [activeModuleTab, setActiveModuleTab] = useState<TModuleTab>("pos");
@@ -316,12 +314,7 @@ export function RolesPermissionsView({
   }, [roles, searchQuery, scopeFilter]);
 
   const displayedGroups = useMemo(() => {
-    const groups = PERMISSION_CATALOGUE.map((group) => ({
-      ...group,
-      permissions: group.permissions.filter(
-        (permission) => hasDrawerShifts || !permission.key.startsWith("pos.shifts."),
-      ),
-    }));
+    const groups = PERMISSION_CATALOGUE;
     if (activeModuleTab === "all") return groups;
     return groups.filter((g) => g.module === activeModuleTab);
   }, [activeModuleTab]);

@@ -181,9 +181,14 @@ Cash drawers and shifts, batch and expiry tracking, prescription classes, varian
 business capabilities (`useBusinessCapabilities`, `CAPABILITIES` in `lib/capabilities.ts`). A screen that mentions one of
 them renders it only when the capability is on; a business without a drawer never sees shift, float or cash-count wording.
 
-The cash drawer has its own switch in Store settings ("We use a cash drawer"), shown only with `settings.manage`. It writes the
-business's `capabilities.overrides` through `PUT /businesses/{id}/drawer`, never through the general settings endpoint, and the
-backend refuses to turn it off while a shift is open. It works for any business type.
+Shifts run for every business: a shift records who worked at which till and branch, and when it started and ended, and every
+sale is tied to it (a business without a drawer gets a shift started automatically when its cashier opens the till or rings
+the first sale). The cash drawer (`drawer_shifts` capability) only adds the opening float, the cash count when a shift ends
+and the variance. Gate those cash parts on `hasDrawerShifts`, never the shift itself.
+
+The drawer has its own switch in Store settings ("We count cash in a drawer"), shown only with `settings.manage`. It writes the
+business's `capabilities.overrides` through `PUT /businesses/{id}/drawer`, never through the general settings endpoint. It
+works for any business type.
 
 ## Money and unique values (decisions)
 

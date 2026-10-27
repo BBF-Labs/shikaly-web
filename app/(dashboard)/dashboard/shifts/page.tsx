@@ -30,6 +30,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { useCurrentShiftQuery, useEndShiftMutation, useShiftsPageQuery } from "@/hooks/use-shifts";
+import { useBranchesQuery } from "@/hooks/use-tenancy";
 import { ROUTES, useScopeStore } from "@/lib";
 import { cn, describeVariance, formatReferenceCode } from "@/lib/utils";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
@@ -51,8 +52,12 @@ interface ShiftRecord {
 function ShiftsContent() {
   const { format: formatPrice, formatSigned } = useBusinessCurrency();
   const branchId = useScopeStore((state) => state.branchId);
+  const businessId = useScopeStore((state) => state.businessId);
+  const branchesQuery = useBranchesQuery(businessId || "");
+  const branchNames = useMemo(() => new Map((branchesQuery.data ?? []).map((branch) => [branch.id, branch.name])), [branchesQuery.data]);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(15);
+  const { hasDrawerShifts: tracksCash } = useBusinessCapabilities();
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
@@ -81,7 +86,7 @@ function ShiftsContent() {
     return {
       id: s.id,
       cashierName: s.cashier_name || "Active Cashier",
-      branch: "Main Store",
+      branch: branchNames.get(s.branch_id) ?? "Branch",
       tillName: s.device_id ? `Till #${s.device_id.slice(-4)}` : "POS Till",
       openedAt: s.opened_at
         ? new Date(s.opened_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
@@ -95,7 +100,7 @@ function ShiftsContent() {
       varianceMinor,
       status: s.status === "closed" ? "reviewed" : s.summary ? "pending_review" : "open",
     };
-  }, [currentShiftQuery.data]);
+  }, [currentShiftQuery.data, branchNames]);
 
   const historicalShifts = useMemo<ShiftRecord[]>(() => {
     const list = shiftsQuery.data?.items ?? (Array.isArray(shiftsQuery.data) ? shiftsQuery.data : []);
@@ -125,7 +130,7 @@ function ShiftsContent() {
       return {
         id: s.id,
         cashierName: s.cashier_name || "Cashier",
-        branch: "Main Store",
+        branch: branchNames.get(s.branch_id) ?? "Branch",
         tillName: s.device_id ? `Till #${s.device_id.slice(-4)}` : "POS Till",
         openedAt: s.opened_at
           ? new Date(s.opened_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
@@ -140,7 +145,7 @@ function ShiftsContent() {
         status: isLiveOpen ? (hasCount ? "pending_review" : "open") : "reviewed",
       };
     });
-  }, [shiftsQuery.data]);
+  }, [shiftsQuery.data, branchNames]);
 
   const allShifts = useMemo(() => {
     if (!liveShiftRecord) return historicalShifts;
@@ -212,6 +217,8 @@ function ShiftsContent() {
         accessorKey: "openedAt",
         cell: ({ row }) => <span className="font-mono text-xs text-muted dark:text-(--lp-muted)">{row.openedAt}</span>,
       },
+      ...(tracksCash
+        ? ([
       {
         id: "openingFloat",
         header: "Opening Float",
@@ -247,15 +254,23 @@ function ShiftsContent() {
           }
           return <span className="font-mono font-semibold text-xs text-emerald-600 dark:text-emerald-400">{formatSigned(parsed.minor)}</span>;
         },
-      },
+      }
+          ] as ColumnDef<ShiftRecord>[])
+        : ([
+      {
+        id: "ended",
+        header: "Ended",
+        cell: ({ row }) => <span className="text-sm text-(--lp-muted)">{row.closedAt ?? "Still open"}</span>,
+      }
+          ] as ColumnDef<ShiftRecord>[])),
       {
         id: "status",
         header: "Status",
         cell: ({ row }) => (
           <>
-            {row.status === "open" && <span className={chipClass("ok")}>Live shift</span>}
+            {row.status === "open" && <span className={chipClass("ok")}>{tracksCash ? "Live shift" : "On shift"}</span>}
             {row.status === "pending_review" && <span className={chipClass("warn")}>Audit needed</span>}
-            {row.status === "reviewed" && <span className={chipClass("neutral")}>Reconciled</span>}
+            {row.status === "reviewed" && <span className={chipClass("neutral")}>{tracksCash ? "Reconciled" : "Ended"}</span>}
           </>
         ),
       },
@@ -291,7 +306,7 @@ function ShiftsContent() {
         ),
       },
     ],
-    [formatPrice, formatSigned]
+    [formatPrice, formatSigned, tracksCash]
   );
 
   const activeShiftsCount = allShifts.filter((s) => s.status === "open").length;
@@ -317,14 +332,22 @@ function ShiftsContent() {
           Shifts &amp; Rotation
         </h1>
         <p className="max-w-xl text-sm leading-relaxed text-(--lp-muted) sm:text-[0.9375rem]">
-          Track cashier till shifts, opening floats, blind cash-up counts, and cash drawer reconciliations.
+          {tracksCash
+            ? "Who worked at which till, when, and how the cash drawer balanced."
+            : "Who worked at which till, and when their shift started and ended."}
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard tone="ember" title="Active shifts" value={`${activeShiftsCount} open tills`} subtext={`${formatPrice(totalFloatMinor)} float handled`} />
-        <KpiCard tone="green" title="Reconciled today" value={`${reconciledTodayCount} ${reconciledTodayCount === 1 ? "shift" : "shifts"}`} subtext="Exact match" />
-        <KpiCard tone="mint" title="Variance to audit" value={formatSigned(totalVarianceMinor)} subtext={`${pendingAuditCount} awaiting review`} />
+        <KpiCard tone="ember" title="Active shifts" value={`${activeShiftsCount} open tills`} subtext={tracksCash ? `${formatPrice(totalFloatMinor)} float handled` : "On shift right now"} />
+        {tracksCash ? (
+          <>
+            <KpiCard tone="green" title="Reconciled today" value={`${reconciledTodayCount} ${reconciledTodayCount === 1 ? "shift" : "shifts"}`} subtext="Exact match" />
+            <KpiCard tone="mint" title="Variance to audit" value={formatSigned(totalVarianceMinor)} subtext={`${pendingAuditCount} awaiting review`} />
+          </>
+        ) : (
+          <KpiCard tone="green" title="Ended shifts" value={`${reconciledTodayCount} ${reconciledTodayCount === 1 ? "shift" : "shifts"}`} subtext="Closed by the cashier" />
+        )}
         <KpiCard tone="sand" title="Branch coverage" value={`${branchCoverageCount} ${branchCoverageCount === 1 ? "branch" : "branches"}`} subtext="All shifts covered" />
       </div>
 
@@ -365,6 +388,7 @@ function ShiftsContent() {
             >
               Open
             </button>
+            {tracksCash && (
             <button
               type="button"
               onClick={() => {
@@ -375,6 +399,7 @@ function ShiftsContent() {
             >
               Audit needed
             </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -383,7 +408,7 @@ function ShiftsContent() {
               }}
               className={cn(TAB_BUTTON, statusFilter === "reviewed" ? TAB_ON : TAB_OFF)}
             >
-              Reconciled
+              {tracksCash ? "Reconciled" : "Ended"}
             </button>
           </div>
 
@@ -435,7 +460,7 @@ function ShiftsContent() {
           <DialogContent className="max-w-lg">
             <DialogHeader>
               <DialogTitle className="font-heading text-lg font-semibold text-(--lp-ink)">
-                Shift Reconciliation Audit
+                {tracksCash ? "Shift Reconciliation Audit" : "Shift details"}
               </DialogTitle>
               <DialogDescription className="text-xs text-(--lp-muted)">
                 Reference: {formatReferenceCode(selectedShift.id)} · {selectedShift.branch}
@@ -462,6 +487,8 @@ function ShiftsContent() {
                 </div>
               </Card>
 
+              {tracksCash ? (
+                <>
               <Card className="divide-y divide-border overflow-hidden p-0">
                 <div className="p-3 flex justify-between items-center bg-card">
                   <span className="font-medium text-(--lp-muted)">Opening Float</span>
@@ -522,6 +549,19 @@ function ShiftsContent() {
                   </AlertBanner>
                 );
               })()}
+                </>
+              ) : (
+                <Card className="divide-y divide-border overflow-hidden p-0">
+                  <div className="flex items-center justify-between bg-(--lp-surface) p-3">
+                    <span className="font-medium text-(--lp-muted)">Started</span>
+                    <span className="font-semibold text-(--lp-ink)">{selectedShift.openedAt}</span>
+                  </div>
+                  <div className="flex items-center justify-between bg-(--lp-surface) p-3">
+                    <span className="font-medium text-(--lp-muted)">Ended</span>
+                    <span className="font-semibold text-(--lp-ink)">{selectedShift.closedAt ?? "Still open"}</span>
+                  </div>
+                </Card>
+              )}
             </div>
 
             <DialogFooter>
@@ -553,28 +593,13 @@ function ShiftsContent() {
 }
 
 export default function ShiftsPage() {
-  const { resolved, hasDrawerShifts } = useBusinessCapabilities();
+  const { resolved } = useBusinessCapabilities();
 
   if (!resolved) {
     return (
       <div className="flex w-full justify-center py-24" role="status" aria-busy="true">
         <LoaderCircle className="size-6 animate-spin text-(--lp-muted)" aria-label="Loading" />
       </div>
-    );
-  }
-
-  if (!hasDrawerShifts) {
-    return (
-      <Card className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 p-8 text-center">
-        <Clock className="size-8 text-(--lp-muted)" aria-hidden="true" />
-        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">Shifts are not used for this business type</h1>
-        <p className="text-sm text-(--lp-muted)">
-          Your sales are recorded without a cash drawer, so there are no shifts to open, count or review.
-        </p>
-        <ButtonLink href={ROUTES.DASHBOARD} variant="outline" size="sm">
-          Back to dashboard
-        </ButtonLink>
-      </Card>
     );
   }
 

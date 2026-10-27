@@ -85,7 +85,6 @@ export default function ShiftClosePage() {
   let redirectTo: string | null = null;
   if (hydrated && !isAuthenticated) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
   else if (hydrated && (!device || device.business_id !== businessId)) redirectTo = ROUTES.POS;
-  else if (capabilitiesResolved && !hasDrawerShifts) redirectTo = ROUTES.POS;
   // No open shift to count (and not mid sign-out or cashing-up): open one first.
   else if (
     capabilitiesResolved &&
@@ -136,6 +135,22 @@ export default function ShiftClosePage() {
     );
   };
 
+  const handleEndWithoutCount = () => {
+    if (!shift.data || endShift.isPending) return;
+    endShift.mutate(
+      { shift_id: shift.data.id },
+      {
+        onSuccess: () => {
+          toast.success("Shift ended.");
+          routeAfterShiftEnd();
+        },
+        onError: (err) => {
+          toast.error(describePosError(err));
+        },
+      },
+    );
+  };
+
   const handleEndShift = () => {
     if (!shift.data || endShift.isPending) return;
     endShift.mutate(
@@ -171,6 +186,18 @@ export default function ShiftClosePage() {
     content = <KioskStatus pending title="Closing shift…" description="Reconciling counted cash drawer float…" />;
   } else if (!signedIn || redirectTo || !capabilitiesResolved || !shift.data) {
     content = <KioskStatus pending title="Loading your shift…" />;
+  } else if (!hasDrawerShifts) {
+    content = (
+      <KioskStatus
+        title="End your shift?"
+        description={`Started ${formatTime(shift.data.opened_at)} on ${terminalName}. Everything you sold stays in the records.`}
+        action={
+          <Button variant="dark" size="lg" className="h-14 px-8 text-base" onClick={handleEndWithoutCount}>
+            End shift
+          </Button>
+        }
+      />
+    );
   } else if (shift.data.summary) {
     content = (
       <ShiftSummary

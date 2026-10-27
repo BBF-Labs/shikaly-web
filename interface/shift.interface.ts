@@ -84,6 +84,6 @@ export interface ICashUpRequest {
 export interface IEndShiftRequest {
   shift_id?: string | null;
   device_id?: string | null;
-  counted_cash_minor: number;
+  counted_cash_minor?: number | null;
   notes?: string | null;
 }
