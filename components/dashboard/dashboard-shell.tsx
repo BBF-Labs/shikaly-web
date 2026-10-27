@@ -49,7 +49,6 @@ import { useOnlineStatus } from "@/hooks/use-online-status";
 import type { IAuthority, INotificationItem, TMembershipRole } from "@/interface";
 import {
   can,
-  DRAWER_SHIFTS_CAPABILITY,
   canManageSettings,
   canManageStaff,
   PUBLIC_INFO,
@@ -151,7 +150,6 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         icon: Calendar,
         href: ROUTES.SHIFTS,
         requiredPermission: "pos.shifts.view",
-        requiresCapability: DRAWER_SHIFTS_CAPABILITY,
       },
       {
         label: "Approvals Inbox",

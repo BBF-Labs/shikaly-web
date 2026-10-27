@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { LayoutDashboard, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { KioskHeaderButton, KioskHeaderLink, KioskStatus, PosKioskFrame, ShiftFloatForm } from "@/components/pos";
@@ -76,7 +76,7 @@ export default function ShiftOpenPage() {
   const { resolved: capabilitiesResolved, hasDrawerShifts } = useBusinessCapabilities();
   const gate = decidePosShiftGate({
     capabilitiesResolved,
-    shiftsEnabled: hasDrawerShifts,
+    shiftsEnabled: capabilitiesResolved,
     shiftFetchedThisMount: shift.isFetchedAfterMount,
     shiftError: shift.isError,
     shift: shift.data,
@@ -144,6 +144,22 @@ export default function ShiftOpenPage() {
     );
   };
 
+  const autoStarted = useRef(false);
+  const shouldAutoStart =
+    capabilitiesResolved && !hasDrawerShifts && signedIn && !redirectTo && gate.kind === "no-shift" && Boolean(effectiveBranchId);
+
+  useEffect(() => {
+    if (!shouldAutoStart || autoStarted.current) return;
+    autoStarted.current = true;
+    handleSubmit();
+    // handleSubmit reads the latest state; the ref keeps this to a single start.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shouldAutoStart]);
+
+  useEffect(() => {
+    if (startShift.isError) autoStarted.current = false;
+  }, [startShift.isError]);
+
   let content: React.ReactNode;
   if (gate.kind === "error") {
     content = (
@@ -159,6 +175,20 @@ export default function ShiftOpenPage() {
     );
   } else if (!signedIn || redirectTo || gate.kind === "loading") {
     content = <KioskStatus pending title="Checking your shift…" />;
+  } else if (capabilitiesResolved && !hasDrawerShifts) {
+    content = startShift.error ? (
+      <KioskStatus
+        title="We couldn't start your shift"
+        description={describeRequestError(startShift.error)}
+        action={
+          <Button variant="accent" onClick={handleSubmit}>
+            Try again
+          </Button>
+        }
+      />
+    ) : (
+      <KioskStatus pending title="Starting your shift…" />
+    );
   } else {
     content = (
       <ShiftFloatForm

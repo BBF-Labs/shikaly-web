@@ -123,7 +123,7 @@ export default function SettingsPage() {
     if (!businessId) return;
     try {
       await cashDrawerMutation.mutateAsync({ businessId, enabled });
-      toast.success(enabled ? "Cash drawer turned on" : "Cash drawer turned off");
+      toast.success(enabled ? "Cash counting turned on" : "Cash counting turned off");
     } catch (error) {
       toast.error(describeRequestError(error));
     }

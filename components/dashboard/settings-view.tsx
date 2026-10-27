@@ -447,22 +447,22 @@ export function SettingsView({
                   <Banknote className="size-4" aria-hidden="true" />
                   <span>Cash drawer</span>
                 </h2>
-                <p className="mt-1 text-sm text-(--lp-muted)">For shops that count cash at the start and end of a shift.</p>
+                <p className="mt-1 text-sm text-(--lp-muted)">Shifts always run. This adds the cash handling on top.</p>
               </div>
               <Card className="flex items-center justify-between gap-4 p-6">
                 <div className="min-w-0">
-                  <p className="text-[0.9375rem] font-semibold text-(--lp-ink)">We use a cash drawer</p>
+                  <p className="text-[0.9375rem] font-semibold text-(--lp-ink)">We count cash in a drawer</p>
                   <p className="text-sm text-(--lp-muted)">
                     {hasDrawerShifts
-                      ? "Cashiers open a shift with a float and count the cash when they finish."
-                      : "Off. Cashiers sell straight away, with no shifts, float or cash counts."}
+                      ? "Cashiers enter an opening float and count the cash when they end a shift."
+                      : "Off. Shifts still run, but there is no float or cash count."}
                   </p>
                 </div>
                 <button
                   type="button"
                   role="switch"
                   aria-checked={hasDrawerShifts}
-                  aria-label="We use a cash drawer"
+                  aria-label="We count cash in a drawer"
                   disabled={isSavingCashDrawer}
                   onClick={() => (hasDrawerShifts ? setConfirmDrawerOff(true) : void onChangeCashDrawer(true))}
                   className={cn(
@@ -481,8 +481,8 @@ export function SettingsView({
               <ConfirmDialog
                 open={confirmDrawerOff}
                 onOpenChange={setConfirmDrawerOff}
-                title="Turn the cash drawer off?"
-                description="Cashiers will sell straight away, with no shifts, float or cash counts. Past shifts stay in your records. You can turn it back on any time."
+                title="Turn off cash counting?"
+                description="Shifts keep running, so you still know who worked when and where. Cashiers just won't enter a float or count cash. Past counts stay in your records, and you can turn this back on any time."
                 confirmLabel="Turn it off"
                 isPending={isSavingCashDrawer}
                 pendingLabel="Turning off…"

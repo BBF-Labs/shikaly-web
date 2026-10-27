@@ -17,6 +17,7 @@ import { useAuditLogsQuery } from "@/hooks/use-audit";
 import { useLowStockQuery } from "@/hooks/use-inventory";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useHomeMetrics } from "@/hooks/use-home-metrics";
+import { useCurrentShiftQuery } from "@/hooks/use-shifts";
 import { useNetworkStatus } from "@/hooks/use-network-status";
 import { useOfflineSync } from "@/hooks/use-offline-sync";
 import { useProfileQuery } from "@/hooks/use-profile";
@@ -41,6 +42,7 @@ import {
   canSetUpBusiness,
   latestSyncTime,
   ROUTES,
+  isTillOnly,
   SCOPE_ALL_VALUE,
   summarizeDailySales,
   toDeviceSyncStates,
@@ -50,7 +52,7 @@ import {
   useScopeStore,
 } from "@/lib";
 import type { DateRangeValue } from "@/components/ui/date-picker";
-import { formatDate, formatDateTime } from "@/lib/utils";
+import { formatDate, formatDateTime, formatTime } from "@/lib/utils";
 
 /** The task that opens payout verification. */
 const PAYOUTS_TASK_ID = "turn_on_payouts";
@@ -179,6 +181,7 @@ function DashboardPageContent() {
     [rangePreset, dateRange, branchId],
   );
   const dailySalesQuery = useDailySalesReportQuery(dailySalesParams);
+  const currentShift = useCurrentShiftQuery(isTillOnly(profile.data?.authorities));
   const homeMetrics = useHomeMetrics({ authorities: profile.data?.authorities, branchId, range: dateRange });
 
 
@@ -449,6 +452,8 @@ function DashboardPageContent() {
       businessName={membership?.name ?? "Your shop"}
       scopeLabel={scopeLabel}
       authorities={profile.data?.authorities}
+      shiftOpenedAt={currentShift.data?.opened_at ? formatTime(currentShift.data.opened_at) : null}
+      onEndShift={() => router.push(ROUTES.POS_SHIFT_CLOSE)}
       today={todaySummary}
       dateRange={dateRange}
       metrics={homeMetrics}

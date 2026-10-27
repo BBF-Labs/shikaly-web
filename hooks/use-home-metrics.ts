@@ -4,7 +4,6 @@ import { addDays, differenceInCalendarDays, format as formatDate, parseISO } fro
 import { useMemo } from "react";
 
 import { useApprovalRequestsQuery } from "@/hooks/use-approvals";
-import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { useFeedbackReportQuery } from "@/hooks/use-feedback";
 import {
   useCashierPerformanceReportQuery,
@@ -51,10 +50,9 @@ export function useHomeMetrics({
   branchId: string;
   range: { from?: string; to?: string };
 }) {
-  const { hasDrawerShifts } = useBusinessCapabilities();
   const allowedSales = canViewSalesReports(authorities);
   const allowedApprovals = canViewApprovals(authorities);
-  const allowedShifts = hasDrawerShifts && canViewShifts(authorities);
+  const allowedShifts = canViewShifts(authorities);
 
   const dates = useMemo<IHomeDates>(() => {
     const to = range.to ? parseISO(range.to) : new Date();

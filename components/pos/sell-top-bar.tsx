@@ -1,6 +1,19 @@
 "use client";
 
-import { ArrowLeft, Clock3, CloudUpload, LoaderCircle, Lock, LogOut, MonitorSmartphone, PauseCircle, ShoppingBasket, RotateCcw, Store, Wifi, WifiOff } from "lucide-react";
+import {
+  ArrowLeft,
+  Clock3,
+  CloudUpload,
+  LoaderCircle,
+  Lock,
+  LogOut,
+  MonitorSmartphone,
+  PauseCircle,
+  ShoppingBasket,
+  RotateCcw,
+  Wifi,
+  WifiOff,
+} from "lucide-react";
 
 import { NotificationsPopover } from "@/components/dashboard";
 import { BrandLockup } from "@/components/layout";
@@ -14,9 +27,8 @@ export interface SellTopBarProps {
   branchName: string;
   tillName?: string;
   cashierName: string;
-  /** "Shift open since 08:02", or null without cash-drawer shifts. */
+  /** "Shift open since 08:02". */
   shiftLabel: string | null;
-  shiftsEnabled: boolean;
   online: boolean;
   /** Sales rung up offline, still waiting to sync. */
   queuedCount: number;
@@ -46,7 +58,6 @@ export function SellTopBar({
   tillName,
   cashierName,
   shiftLabel,
-  shiftsEnabled,
   online,
   queuedCount,
   attentionCount,
@@ -78,37 +89,35 @@ export function SellTopBar({
           className="h-11 rounded-full bg-(--lp-surface) px-4 text-(--lp-ink) hover:bg-(--lp-raise) hover:text-(--lp-ink) flex items-center gap-2"
         >
           <ArrowLeft className="size-5 shrink-0" aria-hidden="true" />
-          <span className="hidden xl:inline font-semibold text-sm">Back to office</span>
+          <span className="hidden xl:inline font-semibold text-sm">
+            Back to office
+          </span>
         </ButtonLink>
       )}
       <div className="hidden shrink-0 sm:block">
-      <span className="lp-logo-on-dark shrink-0 items-center">
-        <BrandLockup inverse size="sm" href="" />
-      </span>
-      <span className="lp-logo-on-light shrink-0 items-center">
-        <BrandLockup size="sm" href="" />
-      </span>
+        <span className="lp-logo-on-dark shrink-0 items-center">
+          <BrandLockup inverse size="sm" href="" />
+        </span>
+        <span className="lp-logo-on-light shrink-0 items-center">
+          <BrandLockup size="sm" href="" />
+        </span>
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col leading-tight">
         <p className="truncate text-lg font-semibold tracking-tight sm:text-xl">
           {businessName}
           <span className="font-body text-base font-medium text-(--lp-muted)">
-            {" "}· {branchName}{tillName ? ` · ${tillName}` : ""}
+            {" "}
+            · {branchName}
+            {tillName ? ` · ${tillName}` : ""}
           </span>
         </p>
         <div className="flex min-w-0 items-center gap-1.5 truncate text-sm text-(--lp-muted)">
-          {!shiftsEnabled ? (
-            <>
-              <Store className="size-3.5 shrink-0" aria-hidden="true" />
-              No cash drawer for this business
-            </>
-          ) : (
-            <>
-              <Clock3 className="size-3.5 shrink-0 text-(--lp-muted)" aria-hidden="true" />
-              <span>{shiftLabel}</span>
-            </>
-          )}
+          <Clock3
+            className="size-3.5 shrink-0 text-(--lp-muted)"
+            aria-hidden="true"
+          />
+          <span>{shiftLabel}</span>
           <span aria-hidden="true">·</span>
           <span className="truncate">{cashierName}</span>
         </div>
@@ -118,7 +127,13 @@ export function SellTopBar({
         <span
           role="status"
           aria-label={online ? (syncing ? "Syncing" : "Online") : "Offline"}
-          title={online ? (syncing ? "Syncing" : "Online") : "Offline: sales are saved on this till"}
+          title={
+            online
+              ? syncing
+                ? "Syncing"
+                : "Online"
+              : "Offline: sales are saved on this till"
+          }
           className={cn(
             "inline-flex h-11 shrink-0 items-center gap-2 rounded-full text-base font-semibold",
             online ? "px-2" : "bg-(--lp-ember) px-4 text-(--lp-ember-ink)",
@@ -151,7 +166,9 @@ export function SellTopBar({
             )}
             icon={<CloudUpload className="size-4" aria-hidden="true" />}
           >
-            <span className="hidden xl:inline">{attentionCount > 0 ? "Needs review" : "Pending sales"}</span>
+            <span className="hidden xl:inline">
+              {attentionCount > 0 ? "Needs review" : "Pending sales"}
+            </span>
             <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-(--lp-ink)/10 px-2 text-sm font-semibold">
               {attentionCount > 0 ? attentionCount : queuedCount}
             </span>
@@ -192,7 +209,9 @@ export function SellTopBar({
           >
             <span className="hidden xl:inline">Waiting</span>
             {customerCartCount > 0 && (
-              <span className="ml-1 rounded-full bg-(--lp-ember) px-2 py-0.5 text-sm font-semibold leading-none text-(--lp-ember-ink)">{customerCartCount}</span>
+              <span className="ml-1 rounded-full bg-(--lp-ember) px-2 py-0.5 text-sm font-semibold leading-none text-(--lp-ember-ink)">
+                {customerCartCount}
+              </span>
             )}
           </Button>
         )}
@@ -203,7 +222,14 @@ export function SellTopBar({
             size="default"
             onClick={onOpenCustomerScreen}
             className="h-11 shrink-0 rounded-full bg-(--lp-surface) text-(--lp-ink) hover:bg-(--lp-raise) hover:text-(--lp-ink) font-semibold text-sm"
-            icon={<MonitorSmartphone className={customerScreenOn ? "size-4 text-(--lp-green)" : "size-4"} aria-hidden="true" />}
+            icon={
+              <MonitorSmartphone
+                className={
+                  customerScreenOn ? "size-4 text-(--lp-green)" : "size-4"
+                }
+                aria-hidden="true"
+              />
+            }
             title="Customer screen"
           >
             <span className="hidden xl:inline">Customer screen</span>
@@ -235,31 +261,29 @@ export function SellTopBar({
           </Button>
         )}
 
-        {shiftsEnabled && (
-          onEndShift ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="default"
-              onClick={onEndShift}
-              className="h-11 shrink-0 rounded-full bg-(--lp-ember) text-(--lp-ember-ink) hover:brightness-105 hover:text-(--lp-ember-ink) font-semibold text-sm"
-              icon={<LogOut className="size-4" aria-hidden="true" />}
-              title="End shift and close register"
-            >
-              <span>End shift</span>
-            </Button>
-          ) : (
-            <ButtonLink
-              href={ROUTES.POS_SHIFT_CLOSE}
-              variant="ghost"
-              size="default"
-              className="h-11 shrink-0 rounded-full bg-(--lp-ember) text-(--lp-ember-ink) hover:brightness-105 hover:text-(--lp-ember-ink) font-semibold text-sm"
-              icon={<LogOut className="size-4" aria-hidden="true" />}
-              title="End shift and close register"
-            >
-              <span>End shift</span>
-            </ButtonLink>
-          )
+        {onEndShift ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="default"
+            onClick={onEndShift}
+            className="h-11 shrink-0 rounded-full bg-(--lp-ember) text-(--lp-ember-ink) hover:brightness-105 hover:text-(--lp-ember-ink) font-semibold text-sm"
+            icon={<LogOut className="size-4" aria-hidden="true" />}
+            title="End shift and close register"
+          >
+            <span>End shift</span>
+          </Button>
+        ) : (
+          <ButtonLink
+            href={ROUTES.POS_SHIFT_CLOSE}
+            variant="ghost"
+            size="default"
+            className="h-11 shrink-0 rounded-full bg-(--lp-ember) text-(--lp-ember-ink) hover:brightness-105 hover:text-(--lp-ember-ink) font-semibold text-sm"
+            icon={<LogOut className="size-4" aria-hidden="true" />}
+            title="End shift and close register"
+          >
+            <span>End shift</span>
+          </ButtonLink>
         )}
       </div>
     </header>

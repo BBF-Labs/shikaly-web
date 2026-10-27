@@ -1,6 +1,5 @@
 "use client";
 
-import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "@/components/dashboard/pill-tabs";
 import { chipClass, ICON_TILE } from "@/components/dashboard/status-chip";
@@ -885,11 +884,7 @@ function PermissionsContent() {
 }
 
 export default function PermissionsPage() {
-  const { hasDrawerShifts } = useBusinessCapabilities();
-  const catalog = useMemo(
-    () => PERMISSION_CATALOG.filter((permission) => hasDrawerShifts || !permission.key.startsWith("pos.shifts.")),
-    [hasDrawerShifts],
-  );
+  const catalog = PERMISSION_CATALOG;
   return (
     <Suspense fallback={<div className="p-8 text-center text-sm text-(--lp-muted)">Loading permissions…</div>}>
       <PermissionsContent />
