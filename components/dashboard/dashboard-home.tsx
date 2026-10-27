@@ -3,14 +3,10 @@
 import { useMemo } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  Boxes,
-  Calendar,
   FileText,
   PackagePlus,
   Printer,
-  RotateCcw,
   ShoppingCart,
-  Users,
   Wallet,
 } from "lucide-react";
 
@@ -42,7 +38,6 @@ import { ActivityFeedCard, type IActivityItem } from "./activity-feed-card";
 import { CashierShiftCard } from "./cashier-shift-card";
 import { HomeInsights } from "./home-insights";
 import { OperationsStrip } from "./operations-strip";
-import { Panel } from "./panel";
 import { LowStockCard } from "./low-stock-card";
 import { QuickActions, type TQuickActionId } from "./quick-actions";
 import type { ILowStockItem } from "./restock-dialog";
@@ -310,7 +305,6 @@ export function DashboardHome({
               tasks={tasks}
               onSelect={onTaskSelect}
               onToggle={onToggleTaskDone}
-              onCompleteAll={() => onToggleViewMode?.("active")}
             />
           </motion.div>
         )}
@@ -392,7 +386,7 @@ export function DashboardHome({
 
       {showSetup && (
         <motion.div variants={item}>
-          <SetupChecklist tasks={tasks} onSelect={onTaskSelect} onToggle={onToggleTaskDone} onCompleteAll={() => onToggleViewMode?.("active")} />
+          <SetupChecklist tasks={tasks} onSelect={onTaskSelect} onToggle={onToggleTaskDone} />
         </motion.div>
       )}
     </motion.div>
