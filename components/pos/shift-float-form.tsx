@@ -99,7 +99,7 @@ export function ShiftFloatForm({
   }, [pending, onKey, onClear, onSubmit]);
 
   return (
-    <div className="mx-auto my-auto grid w-full max-w-5xl gap-4 px-4 py-2 sm:px-6 sm:py-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-6">
+    <div className="mx-auto my-auto grid w-full max-w-6xl gap-4 px-4 py-2 sm:px-6 sm:py-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-6">
       <section aria-labelledby="float-title" className="flex flex-col justify-between gap-8 rounded-[1.25rem] bg-(--lp-ember) p-6 text-(--lp-ember-ink) sm:p-8">
         <div className="flex flex-col gap-2.5">
           <h1 id="float-title" className="text-balance text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.035em]">

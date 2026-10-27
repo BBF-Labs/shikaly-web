@@ -119,7 +119,7 @@ export function ShiftSummary({
 
   return (
     <>
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6 sm:px-6 sm:py-8 lg:gap-6 print:hidden">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6 sm:px-6 sm:py-8 lg:gap-6 print:hidden">
         <div className="flex flex-col gap-2">
           <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
             Your cash-up is in
@@ -303,7 +303,7 @@ export function ShiftSummary({
 
       <section
         aria-label="Z-report preview"
-        className="mx-auto w-full max-w-5xl px-4 pb-8 sm:px-6 print:hidden"
+        className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6 print:hidden"
       >
         <h2 className="mb-3 text-base font-medium text-(--lp-muted)">
           Z-report preview

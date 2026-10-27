@@ -51,7 +51,10 @@ function CountRow({
 }) {
   const { currency, exponent, format: formatPrice } = useBusinessCurrency();
   const inputId = `count-${denomination.id}`;
-  const name = denominationName(denomination, denominationLabel(denomination.value_minor, currency, exponent));
+  const name = denominationName(
+    denomination,
+    denominationLabel(denomination.value_minor, currency, exponent),
+  );
   const lineTotal = lineTotalMinor(denomination, quantity);
 
   return (
@@ -61,7 +64,9 @@ function CountRow({
           aria-hidden="true"
           className={cn(
             "inline-flex h-10 min-w-20 items-center justify-center rounded-full px-3 text-lg font-semibold tracking-tight",
-            denomination.kind === "note" ? "bg-(--lp-mint) text-(--lp-mint-ink)" : "bg-(--lp-raise) text-(--lp-ink)",
+            denomination.kind === "note"
+              ? "bg-(--lp-mint) text-(--lp-mint-ink)"
+              : "bg-(--lp-raise) text-(--lp-ink)",
           )}
         >
           {denominationLabel(denomination.value_minor, currency, exponent)}
@@ -90,7 +95,9 @@ function CountRow({
           value={quantity === 0 ? "" : String(quantity)}
           placeholder="0"
           maxLength={String(MAX_DENOMINATION_QUANTITY).length}
-          onChange={(event) => onChange(Number(event.target.value.replace(/\D/g, "") || "0"))}
+          onChange={(event) =>
+            onChange(Number(event.target.value.replace(/\D/g, "") || "0"))
+          }
           onFocus={(event) => event.target.select()}
           className="h-11 w-16 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface) text-center text-xl font-semibold tabular-nums sm:w-20"
         />
@@ -132,15 +139,25 @@ function CountGroup({
   onQuantityChange: (denominationId: string, quantity: number) => void;
 }) {
   const { format: formatPrice } = useBusinessCurrency();
-  const denominations = GHS_DENOMINATIONS.filter((denomination) => denomination.kind === kind);
-  const subtotal = denominations.reduce((sum, d) => sum + lineTotalMinor(d, count[d.id] ?? 0), 0);
+  const denominations = GHS_DENOMINATIONS.filter(
+    (denomination) => denomination.kind === kind,
+  );
+  const subtotal = denominations.reduce(
+    (sum, d) => sum + lineTotalMinor(d, count[d.id] ?? 0),
+    0,
+  );
   return (
     <Card className="flex flex-col gap-2 rounded-[1.25rem] border-0 bg-(--lp-surface) p-4 sm:p-5">
       <div className="flex items-baseline justify-between gap-3 px-2 pb-1">
-        <h2 id={`count-${kind}-title`} className="text-2xl font-semibold tracking-tight">
+        <h2
+          id={`count-${kind}-title`}
+          className="text-2xl font-semibold tracking-tight"
+        >
           {title}
         </h2>
-        <p className="text-base font-medium tabular-nums text-(--lp-muted)">{formatPrice(subtotal)}</p>
+        <p className="text-base font-medium tabular-nums text-(--lp-muted)">
+          {formatPrice(subtotal)}
+        </p>
       </div>
       <ul className="flex flex-col gap-1.5">
         {denominations.map((denomination) => (
@@ -178,23 +195,44 @@ export function CashCountForm({
   const locked = pending || confirming;
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 pt-6 pb-44 sm:px-6 sm:pt-8 sm:pb-40 lg:gap-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 pt-6 pb-44 sm:px-6 sm:pt-8 sm:pb-40 lg:gap-6">
       <header className="flex flex-col justify-between gap-6 rounded-[1.25rem] bg-(--lp-ember) p-6 text-(--lp-ember-ink) sm:p-8">
-        <h1 className="text-balance text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.035em]">Count the drawer.</h1>
+        <h1 className="text-balance text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.035em]">
+          Count the drawer.
+        </h1>
         <p className="flex max-w-2xl items-start gap-2 text-lg leading-snug">
           <EyeOff className="mt-1 size-5 shrink-0" aria-hidden="true" />
-          Count every note and coin in it, float included. It&apos;s a blind count: you&apos;ll see what the till expected once you submit.
+          Count every note and coin in it, float included. It&apos;s a blind
+          count: you&apos;ll see what the till expected once you submit.
         </p>
         <p className="text-base opacity-80">{shiftLabel}</p>
       </header>
 
       <div className="grid gap-2 lg:grid-cols-2">
-        <CountGroup title="Notes" kind="note" count={count} disabled={locked} onQuantityChange={onQuantityChange} />
+        <CountGroup
+          title="Notes"
+          kind="note"
+          count={count}
+          disabled={locked}
+          onQuantityChange={onQuantityChange}
+        />
         <div className="flex flex-col gap-2">
-          <CountGroup title="Coins" kind="coin" count={count} disabled={locked} onQuantityChange={onQuantityChange} />
+          <CountGroup
+            title="Coins"
+            kind="coin"
+            count={count}
+            disabled={locked}
+            onQuantityChange={onQuantityChange}
+          />
           <Card className="rounded-[1.25rem] border-0 bg-(--lp-surface) p-4 sm:p-5">
-            <label htmlFor="cash-up-note" className="px-2 text-2xl font-semibold tracking-tight">
-              Note <span className="text-base font-normal text-(--lp-muted)">(optional)</span>
+            <label
+              htmlFor="cash-up-note"
+              className="px-2 text-2xl font-semibold tracking-tight"
+            >
+              Note{" "}
+              <span className="text-base font-normal text-(--lp-muted)">
+                (optional)
+              </span>
             </label>
             <textarea
               id="cash-up-note"
@@ -210,24 +248,26 @@ export function CashCountForm({
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 rounded-[1.25rem] bg-(--lp-ink) p-3 pl-6 text-(--lp-bg) sm:flex-row sm:items-center sm:justify-between">
-          <div aria-live="polite">
-            <p className="text-sm opacity-75">Counted so far</p>
-            <p className="text-3xl leading-tight font-semibold tracking-tight tabular-nums">
-              {formatPrice(totalMinor)}
-            </p>
+      <div className="fixed inset-x-0 bottom-0 z-20 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <div className="flex w-full flex-col gap-3 rounded-[1.25rem] bg-(--lp-ink) p-3 pl-6 text-(--lp-bg) sm:flex-row sm:items-center sm:justify-between">
+            <div aria-live="polite">
+              <p className="text-sm opacity-75">Counted so far</p>
+              <p className="text-3xl leading-tight font-semibold tracking-tight tabular-nums">
+                {formatPrice(totalMinor)}
+              </p>
+            </div>
+            <Button
+              variant="accent"
+              size="lg"
+              className="h-14 sm:w-auto sm:min-w-56 text-lg"
+              onClick={() => setConfirming(true)}
+              disabled={locked}
+              arrow
+            >
+              Review and submit
+            </Button>
           </div>
-          <Button
-            variant="accent"
-            size="lg"
-            className="h-14 sm:w-auto sm:min-w-56 text-lg"
-            onClick={() => setConfirming(true)}
-            disabled={locked}
-            arrow
-          >
-            Review and submit
-          </Button>
         </div>
 
         <ConfirmDialog
@@ -246,7 +286,7 @@ export function CashCountForm({
           }}
         />
         {error && (
-          <div className="mx-auto w-full max-w-5xl px-4 pb-3 sm:px-6">
+          <div className="mx-auto w-full max-w-6xl px-4 pb-3 sm:px-6">
             <NoticeBanner live>{error}</NoticeBanner>
           </div>
         )}
