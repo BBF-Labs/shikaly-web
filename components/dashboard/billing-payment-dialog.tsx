@@ -7,21 +7,18 @@ import {
   ExternalLink,
   LoaderCircle,
   RotateCcw,
-  Smartphone,
   TriangleAlert,
 } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import { RequestErrorBanner } from "@/components/auth";
 import { SellDialog } from "@/components/pos/sell-dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import type {
   IBillingPaymentDetails,
   IPosPendingPayment,
   ISubscriptionInvoice,
   ISubscriptionPlan,
-  TBillingChannel,
 } from "@/interface";
 import {
   describePendingInstruction,
@@ -31,11 +28,8 @@ import {
   getPlanPrice,
   invoiceKindLabel,
   isPaidUpgrade,
-  isValidWalletNumber,
-  MOMO_NETWORK_OPTIONS,
   openAuthorizationPage,
   openPaystackInline,
-  toPaymentDetails,
   type TBillingPaymentState,
 } from "@/lib";
 import { cn } from "@/lib/utils";
@@ -54,11 +48,6 @@ export interface BillingPaymentDialogProps {
   onClose: () => void;
   onCheckoutComplete: (invoice: ISubscriptionInvoice, reference: string) => void;
 }
-
-const CHANNELS: { value: TBillingChannel; label: string; hint: string }[] = [
-  { value: "card", label: "Card", hint: "Pay on a secure card page" },
-  { value: "mobile_money", label: "Mobile money", hint: "Approve a prompt on your phone" },
-];
 
 function AmountBanner({ label, amount, caption }: { label: string; amount: string; caption: string }) {
   return (
@@ -81,75 +70,12 @@ function ChannelPicker({
   error: string | null;
   confirmLabel: string;
 }) {
-  const phoneId = useId();
-  const [channel, setChannel] = useState<TBillingChannel>("card");
-  const [network, setNetwork] = useState<string>(MOMO_NETWORK_OPTIONS[0].value);
-  const [phone, setPhone] = useState("");
-  const ready = channel === "card" || isValidWalletNumber(phone);
-
   return (
     <div className="flex flex-col gap-4">
-      <div role="radiogroup" aria-label="How to pay" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {CHANNELS.map((option) => (
-          <Button
-            key={option.value}
-            type="button"
-            role="radio"
-            aria-checked={channel === option.value}
-            variant={channel === option.value ? "forest" : "outline"}
-            onClick={() => setChannel(option.value)}
-            className="h-auto flex-col items-start gap-0.5 rounded-[1rem] px-4 py-3 text-left"
-          >
-            <span className="flex items-center gap-2 text-sm font-semibold">
-              {option.value === "card" ? (
-                <CreditCard className="size-4" aria-hidden="true" />
-              ) : (
-                <Smartphone className="size-4" aria-hidden="true" />
-              )}
-              {option.label}
-            </span>
-            <span className="text-xs font-normal opacity-80">{option.hint}</span>
-          </Button>
-        ))}
-      </div>
-
-      {channel === "mobile_money" && (
-        <div className="flex flex-col gap-3">
-          <div
-            role="radiogroup"
-            aria-label="Mobile money network"
-            className="flex items-center gap-1 rounded-[1rem] border-0 bg-card p-1"
-          >
-            {MOMO_NETWORK_OPTIONS.map((option) => (
-              <Button
-                key={option.value}
-                type="button"
-                role="radio"
-                aria-checked={network === option.value}
-                variant={network === option.value ? "forest" : "ghost"}
-                size="sm"
-                onClick={() => setNetwork(option.value)}
-                className="h-8 flex-1 rounded-[8px] px-3 text-xs font-semibold"
-              >
-                {option.label}
-              </Button>
-            ))}
-          </div>
-          <label htmlFor={phoneId} className="text-sm font-semibold">
-            Mobile money number
-          </label>
-          <Input
-            id={phoneId}
-            type="tel"
-            inputMode="tel"
-            value={phone}
-            onChange={(event) => setPhone(event.target.value)}
-            autoComplete="tel"
-            placeholder="e.g. 024 123 4567"
-            className="h-12 rounded-[1rem] font-mono text-base"
-          />
-        </div>
-      )}
+      <p className="flex items-center gap-2 rounded-[1rem] bg-(--lp-surface) px-4 py-3 text-sm font-medium">
+        <CreditCard className="size-4 shrink-0" aria-hidden="true" />
+        Pay with card or mobile money on the secure Paystack page.
+      </p>
 
       <RequestErrorBanner error={error ? { title: "We couldn't start the payment", messages: [error] } : null} />
 
@@ -157,8 +83,7 @@ function ChannelPicker({
         type="button"
         variant="accent"
         pending={submitting}
-        disabled={!ready}
-        onClick={() => onConfirm(toPaymentDetails({ channel, phone, network }))}
+        onClick={() => onConfirm({ channel: "card" })}
         className="h-12 rounded-[1rem]"
       >
         {confirmLabel}
