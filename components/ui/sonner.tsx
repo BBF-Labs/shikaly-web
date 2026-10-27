@@ -17,7 +17,8 @@ const Toaster = ({
     <Sonner
       theme="light"
       position={position}
-      className="toaster group font-body"
+      className="toaster group font-body !z-[2147483647]"
+      style={{ zIndex: 2147483647 }}
       duration={duration}
       richColors
       closeButton
@@ -34,9 +35,9 @@ const Toaster = ({
           closeButton:
             "!border-0 !bg-(--lp-surface,var(--card)) !text-(--lp-ink,var(--ink)) hover:!bg-(--lp-raise,var(--bg-2))",
           success: "!bg-(--lp-mint,var(--mint)) !border-0 !text-(--lp-mint-ink,var(--mint-ink))",
-          error: "!bg-destructive/10 !border-0 !text-(--lp-ink,var(--ink))",
+          error: "!bg-[color-mix(in_oklab,var(--destructive)_14%,var(--lp-surface,var(--card)))] !border-0 !text-(--lp-ink,var(--ink))",
           info: "!bg-(--lp-surface,var(--card)) !border-0 !text-(--lp-ink,var(--ink))",
-          warning: "!bg-warning/15 !border-0 !text-(--lp-ink,var(--ink))",
+          warning: "!bg-[color-mix(in_oklab,var(--warning)_18%,var(--lp-surface,var(--card)))] !border-0 !text-(--lp-ink,var(--ink))",
         },
       }}
       {...props}

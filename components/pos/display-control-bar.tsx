@@ -46,7 +46,7 @@ export function DisplayControlBar({ online, qrActive, qrHidden, canSend, blocked
             <input type="checkbox" role="switch" checked={selfCheckout.effective} onChange={(event) => onToggleSelfCheckout(event.target.checked)} className="size-4 accent-(--lp-ink)" />
           </label>
         )}
-        {!qrActive && hasSale && (
+        {!qrActive && hasSale && !selfCheckout?.effective && (
           <Button type="button" variant="dark" size="sm" disabled={!canSend || busy} title={blockedReason ?? undefined} onClick={onSend} className="h-12 rounded-full">
             <Send className="size-4" aria-hidden="true" />
             Send to customer screen
