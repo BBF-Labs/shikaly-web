@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib";
 import {
   getBusinessSettingsRequest,
+  setCashDrawerRequest,
   updateBusinessSettingsRequest,
 } from "@/services/settings.service";
 
@@ -26,6 +27,16 @@ export function useUpdateBusinessSettingsMutation() {
       queryClient.invalidateQueries({
         queryKey: queryKeys.settings.business(variables.businessId),
       });
+    },
+  });
+}
+
+export function useSetCashDrawerMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: setCashDrawerRequest,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.businesses() });
     },
   });
 }

@@ -181,6 +181,10 @@ Cash drawers and shifts, batch and expiry tracking, prescription classes, varian
 business capabilities (`useBusinessCapabilities`, `CAPABILITIES` in `lib/capabilities.ts`). A screen that mentions one of
 them renders it only when the capability is on; a business without a drawer never sees shift, float or cash-count wording.
 
+The cash drawer has its own switch in Store settings ("We use a cash drawer"), shown only with `settings.manage`. It writes the
+business's `capabilities.overrides` through `PUT /businesses/{id}/drawer`, never through the general settings endpoint, and the
+backend refuses to turn it off while a shift is open. It works for any business type.
+
 ## Money and unique values (decisions)
 
 - Amounts show the currency symbol only (₵, not GH₵) through `formatMoney`. Where a figure can be long, stat tiles use
