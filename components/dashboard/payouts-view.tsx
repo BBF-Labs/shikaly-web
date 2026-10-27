@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle2, CreditCard, Loader2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import type { IBankItem, ISettlementAccount } from "@/interface";
@@ -86,6 +86,10 @@ export function PayoutsView({
     settlementAccount?.account_number_masked ?? "",
   );
 
+  const onResolveRef = useRef(onResolveAccount);
+  useEffect(() => {
+    onResolveRef.current = onResolveAccount;
+  });
   const [isResolving, setIsResolving] = useState<boolean>(false);
   const [resolvedName, setResolvedName] = useState<string | null>(
     settlementAccount?.account_name ?? null,
@@ -128,8 +132,8 @@ export function PayoutsView({
       let isCurrent = true;
       const timer = setTimeout(async () => {
         try {
-          if (onResolveAccount) {
-            const name = await onResolveAccount({ accountNumber: rawDigits, bankCode: provider });
+          if (onResolveRef.current) {
+            const name = await onResolveRef.current({ accountNumber: rawDigits, bankCode: provider });
             if (isCurrent) {
               setResolvedName(name || settlementAccount?.account_name || null);
             }
@@ -153,7 +157,7 @@ export function PayoutsView({
       setIsResolving(false);
       setResolvedName(null);
     }
-  }, [accountNumber, provider, payoutType, settlementAccount?.account_name, onResolveAccount]);
+  }, [accountNumber, provider, payoutType, settlementAccount?.account_name]);
 
   useEffect(() => {
     function scrollToSettlementIfHash() {
