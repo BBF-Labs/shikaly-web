@@ -4,6 +4,7 @@ import { Minus, PauseCircle, Percent, Plus, ShieldCheck, ShoppingBasket, Trash2 
 import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
+import { ProductImage } from "@/components/ui/product-image";
 import type { IPosCartLine, IPosCartTotals, TPosDiscount } from "@/interface";
 import { lineDiscount, lineGross, lineTotal } from "@/lib";
 import { cn } from "@/lib/utils";
@@ -217,9 +218,7 @@ function CartLineRow({
   onDiscount: () => void;
 }) {
   const { format: formatPrice } = useBusinessCurrency();
-  const stock = typeof line.product.stock_qty === "number"
-    ? line.product.stock_qty
-    : Number((line.product as any).stock ?? (line.product as any).quantity_on_hand ?? (line.product as any).quantity ?? 0);
+  const stock = line.item.stock_qty;
   const discount = lineDiscount(line);
   const overStock = stock > 0 ? line.quantity > stock : false;
   const isOutOfStock = stock <= 0;
@@ -231,10 +230,11 @@ function CartLineRow({
       className={cn("flex flex-col gap-2 rounded-[1rem] px-3 py-3 transition-colors duration-500", highlighted ? "bg-(--lp-mint)" : "bg-(--lp-bg)")}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <p className="text-base leading-snug font-semibold">{line.product.name}</p>
+        <ProductImage src={line.item.image_url} className="size-11 rounded-[0.75rem]" sizes="44px" />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <p className="text-base leading-snug font-semibold [overflow-wrap:anywhere]">{line.item.display_name}</p>
           <p className="text-base text-(--lp-muted) tabular-nums">
-            {formatPrice(line.product.price_minor)} × {line.quantity}
+            {formatPrice(line.item.price_minor)} × {line.quantity}
             {discount > 0 && line.discount && (
               <span className="ml-1.5 font-semibold">
                 {describeDiscount(line.discount, formatPrice)} (−{formatPrice(discount)})
@@ -265,14 +265,14 @@ function CartLineRow({
         </p>
       </div>
       <div className="flex items-center gap-1.5">
-        <div role="group" aria-label={`Quantity of ${line.product.name}`} className="flex items-center gap-1.5 rounded-full bg-(--lp-surface) p-1">
+        <div role="group" aria-label={`Quantity of ${line.item.display_name}`} className="flex items-center gap-1.5 rounded-full bg-(--lp-surface) p-1">
           <Button
             type="button"
             variant="outline"
             size="icon" className="size-10 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface) hover:bg-(--lp-raise)"
             onClick={onDecrement}
             disabled={line.quantity <= 1}
-            aria-label={`One less ${line.product.name}`}
+            aria-label={`One less ${line.item.display_name}`}
           >
             <Minus className="size-4.5" aria-hidden="true" />
           </Button>
@@ -285,7 +285,7 @@ function CartLineRow({
             size="icon" className="size-10 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface) hover:bg-(--lp-raise)"
             onClick={onIncrement}
             disabled={isMaxStock || isOutOfStock}
-            aria-label={`One more ${line.product.name}`}
+            aria-label={`One more ${line.item.display_name}`}
           >
             <Plus className="size-4.5" aria-hidden="true" />
           </Button>
@@ -296,7 +296,7 @@ function CartLineRow({
           variant="outline"
           size="icon" className="size-10 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface) hover:bg-(--lp-raise)"
           onClick={onDiscount}
-          aria-label={`Discount ${line.product.name}`}
+          aria-label={`Discount ${line.item.display_name}`}
         >
           <Percent className="size-4.5" aria-hidden="true" />
         </Button>
@@ -305,7 +305,7 @@ function CartLineRow({
           variant="outline"
           size="icon" className="size-10 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface) hover:bg-(--lp-raise)"
           onClick={onRemove}
-          aria-label={`Remove ${line.product.name}`}
+          aria-label={`Remove ${line.item.display_name}`}
         >
           <Trash2 className="size-4.5" aria-hidden="true" />
         </Button>

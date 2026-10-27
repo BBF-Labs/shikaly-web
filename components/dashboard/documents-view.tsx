@@ -499,7 +499,7 @@ export function DocumentsView({
 
       {/* DIALOG 1: SEND DOCUMENT */}
       <Dialog open={!!sendingDocument} onOpenChange={(open) => !open && setSendingDocument(null)}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-semibold tracking-[-0.02em] text-xl font-semibold flex items-center gap-2">
               <Share2 className="size-5 text-(--lp-ink)" />

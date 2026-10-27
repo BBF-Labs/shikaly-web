@@ -67,7 +67,6 @@ export const CATALOGUE_ENDPOINTS = {
 /** Barcode label printing endpoints. */
 export const BARCODE_LABEL_ENDPOINTS = {
   labelProducts: "/v1/products",
-  product: (productId: string) => `/v1/products/${productId}`,
   byBarcode: (code: string) =>
     `/v1/products/barcode/${encodeURIComponent(code)}`,
 } as const;
@@ -349,6 +348,14 @@ export const PRODUCT_ENDPOINTS = {
   products: "/v1/products",
   product: (productId: string) => `/v1/products/${productId}`,
   importCsv: "/v1/products/import/csv",
+  exportCsv: "/v1/products/export/csv",
+  optionsPreview: (productId: string) => `/v1/products/${productId}/options/preview`,
+  options: (productId: string) => `/v1/products/${productId}/options`,
+  variants: (productId: string) => `/v1/products/${productId}/variants`,
+  variant: (productId: string, variantId: string) => `/v1/products/${productId}/variants/${variantId}`,
+  media: (productId: string) => `/v1/products/${productId}/media`,
+  mediaReorder: (productId: string) => `/v1/products/${productId}/media/reorder`,
+  mediaItem: (productId: string, mediaId: string) => `/v1/products/${productId}/media/${mediaId}`,
 } as const;
 
 export const CATEGORY_ENDPOINTS = {

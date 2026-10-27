@@ -6,6 +6,7 @@
  */
 
 import type { TMomoNetwork } from "./compliance.interface";
+import type { IProductOption, TVariantOptionValues } from "./product-variants.interface";
 
 /** A batch's expiry, for FEFO and the expired-item override. */
 export interface IPosBatch {
@@ -14,21 +15,49 @@ export interface IPosBatch {
   expires_on: string;
 }
 
-/** One sellable product as the till sees it (`GET /v1/products`, `GET /v1/products/barcode/{code}`). */
-export interface IPosProduct {
-  id: string;
+/** One sellable variant as the till sees it: what a cart line is made of. A product with no options has exactly one. */
+export interface IPosSellable {
+  variant_id: string;
+  product_id: string;
+  /** The product's name, without the variant. */
   name: string;
+  /** The option values joined for people, e.g. "Red / 128GB"; empty for a product with no options. */
+  label: string;
+  /** Product name and label, e.g. "iPhone XR, Red / 128GB". */
+  display_name: string;
   sku: string;
   barcode: string | null;
   category: string | null;
   unit: string | null;
   price_minor: number;
   stock_qty: number;
+  image_url: string | null;
+  option_values: TVariantOptionValues;
   /** Pharmacy-regulated: selling an expired batch needs a manager and a recorded reason. */
   is_regulated: boolean;
   is_taxable: boolean;
   /** The batch the till sells from next (FEFO); null for untracked items. */
   batch: IPosBatch | null;
+}
+
+/** One product in the till's catalogue, with the variants it can be sold as (`GET /v1/products`). */
+export interface IPosProduct {
+  id: string;
+  name: string;
+  category: string | null;
+  unit: string | null;
+  image_url: string | null;
+  options: IProductOption[];
+  variants: IPosSellable[];
+  price_min_minor: number;
+  price_max_minor: number;
+  stock_qty: number;
+}
+
+/** What a barcode scan resolves to: the product and the exact variant that was scanned. */
+export interface IPosBarcodeMatch {
+  product: IPosProduct;
+  variant: IPosSellable;
 }
 
 /** `GET /v1/products` filters. */
@@ -51,10 +80,10 @@ export interface IPosApprovalStamp {
   reason: string | null;
 }
 
-/** One cart line. `product` is a snapshot taken when it was added. */
+/** One cart line. `item` is the variant as it was when it was added. */
 export interface IPosCartLine {
   lineId: string;
-  product: IPosProduct;
+  item: IPosSellable;
   quantity: number;
   discount: TPosDiscount | null;
   /** Set when a manager approved selling this line (an expired regulated batch). */
@@ -106,8 +135,9 @@ export interface IPosShiftSummary {
 
 /** A cart line as the backend takes it (checkout and hold). */
 export interface IPosLinePayload {
-  product_id: string;
-  name: string;
+  variant_id: string;
+  /** The variant's display name, e.g. "iPhone XR, Red / 128GB". */
+  display_name: string;
   quantity: number;
   unit_price_minor: number;
   discount_minor: number;
@@ -128,13 +158,26 @@ export interface IPosHoldCartRequest {
   items?: ICalculateCartItem[];
 }
 
+/** A held cart line as the server returns it. */
+export interface IPosHeldLine {
+  id?: string;
+  product_id: string;
+  variant_id: string;
+  display_name: string;
+  sku?: string | null;
+  quantity: number;
+  unit_price_minor: number;
+  discount_minor?: number;
+  discount?: TPosDiscount | null;
+}
+
 /** A held cart (`GET /v1/pos/cart/held`, `POST /v1/pos/cart/resume`). */
 export interface IPosHeldCart {
   id: string;
   reference?: string;
   reason?: string | null;
   label: string;
-  lines: IPosHoldCartRequest["lines"];
+  lines: IPosHeldLine[];
   cart_discount: TPosDiscount | null;
   item_count: number;
   total_minor: number;
@@ -197,7 +240,7 @@ export interface IPosPendingPayment {
 
 /** One item in a cart calculation request (`POST /v1/pos/cart`). */
 export interface ICalculateCartItem {
-  product_id: string;
+  variant_id: string;
   quantity: number;
   unit_price_minor?: number | null;
   discount_minor?: number | null;
@@ -219,7 +262,9 @@ export interface ICalculatedCartTaxDetail {
 
 export interface ICalculatedCartLine {
   product_id: string;
+  variant_id: string;
   product_name: string;
+  display_name: string;
   sku: string;
   unit: string;
   batch_id: string | null;
@@ -270,7 +315,10 @@ export interface IPosCheckoutRequest {
 export interface IPosReceiptLine {
   id: string;
   product_id: string;
-  name: string;
+  variant_id: string;
+  /** The variant's display name at the time of sale, e.g. "iPhone XR, Red / 128GB". */
+  display_name: string;
+  sku?: string | null;
   quantity: number;
   unit_price_minor: number;
   discount_minor: number;
@@ -298,7 +346,7 @@ export interface IPosSale {
   paid_minor: number;
   change_minor: number;
   payments: IPosPayment[];
-  overrides?: { type: string; approved_by: string; product_id?: string }[];
+  overrides?: { type: string; approved_by: string; variant_id?: string }[];
   created_at: string;
   /** The order's id; absent on a sale rung up offline that has not synced yet. */
   order_id?: string;
@@ -351,7 +399,7 @@ export interface IManagerApproval {
 /** `POST /v1/pos/returns`. */
 export interface IPosReturnRequest {
   order_id: string;
-  items: { product_id: string; quantity: number }[];
+  items: { variant_id: string; quantity: number }[];
   reason: string;
   approved_by: string | null;
 }

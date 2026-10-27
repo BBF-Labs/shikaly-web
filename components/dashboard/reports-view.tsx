@@ -106,16 +106,15 @@ export function ReportsView({
         share: shareOf(item.total_sales_minor || 0, total),
       }));
     }
-    const names = new Map((metrics.stockValuation ?? []).map((item) => [item.product_id, item.name]));
     const items = metrics.products?.items ?? [];
     const total = metrics.products?.total_sales_minor || items.reduce((sum, item) => sum + item.sales_minor, 0);
     return items.map((item) => ({
-      name: names.get(item.product_id) ?? "Product",
+      name: item.display_name ?? "Product",
       orders: Number(item.quantity) || 0,
       amountMinor: item.sales_minor,
       share: shareOf(item.sales_minor, total),
     }));
-  }, [breakdown, metrics.sales, metrics.staff, metrics.products, metrics.stockValuation, branches]);
+  }, [breakdown, metrics.sales, metrics.staff, metrics.products, branches]);
 
   const columns: ColumnDef<IBreakdownRow>[] = useMemo(
     () => [

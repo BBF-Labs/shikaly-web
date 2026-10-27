@@ -236,7 +236,7 @@ export function AdminSupportGrantsCard({
 
       {/* Create Support Grant Dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <LifeBuoy className="size-5 text-(--lp-ink)" aria-hidden="true" />
@@ -247,7 +247,7 @@ export function AdminSupportGrantsCard({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 py-2">
+          <div className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor={businessIdInputId}>Target Business UUID</Label>
               <Input
@@ -301,7 +301,7 @@ export function AdminSupportGrantsCard({
 
       {/* Revoke Confirm Dialog */}
       <Dialog open={revokeTarget !== null} onOpenChange={(open) => !open && setRevokeTarget(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-(--lp-ember)">
               <AlertTriangle className="size-5" aria-hidden="true" />

@@ -70,7 +70,7 @@ export function saleToThermalReceipt(
     },
     cashier: { name: sale.cashier_name },
     lines: sale.lines.map((line) => ({
-      name: line.name,
+      name: line.display_name,
       qty: line.quantity,
       unit: format.formatAmount(line.unit_price_minor),
       amount: format.formatAmount(line.total_minor),

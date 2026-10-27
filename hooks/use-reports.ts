@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { IExportCsvRequest, IRebuildReportRequest, IReportFilterParams, ISalesBreakdownProductItem, ISalesByHourItem } from "@/interface";
+import type { IExportCsvRequest, IRebuildReportRequest, IReportFilterParams, ISalesBreakdownVariantItem, ISalesByHourItem } from "@/interface";
 import { queryKeys } from "@/lib";
 import {
   createExportJobRequest,
@@ -100,11 +100,11 @@ export function useReportResultsQuery(reportId: string, enabled = true) {
   });
 }
 
-/** Revenue and units per product for a period (ids only; names come from the stock valuation list). */
-export function useSalesByProductQuery(params: IReportFilterParams, enabled = true) {
+/** Revenue and units per sellable variant for a period, each with its display name and SKU. */
+export function useSalesByVariantQuery(params: IReportFilterParams, enabled = true) {
   return useQuery({
-    queryKey: queryKeys.reports.results("sales-by-product", params as Record<string, unknown>),
-    queryFn: () => getSalesBreakdownRequest<ISalesBreakdownProductItem>("sales-by-product", params),
+    queryKey: queryKeys.reports.results("sales-by-variant", params as Record<string, unknown>),
+    queryFn: () => getSalesBreakdownRequest<ISalesBreakdownVariantItem>("sales-by-variant", params),
     enabled,
   });
 }

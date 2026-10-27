@@ -65,31 +65,40 @@ export default function StockTransfersPage() {
 
   const items = useMemo(() => {
     if (batchesQuery.data && batchesQuery.data.length > 0) {
-      return batchesQuery.data.map((b) => ({
-        id: b.id,
-        productId: b.product_id,
-        name: b.product_name ?? "Product",
-        barcode: b.batch_no ? `Batch: ${b.batch_no}` : "",
-        onHand:
-          (b as { quantity?: number; quantity_on_hand?: number }).quantity ??
-          (b as { quantity_on_hand?: number }).quantity_on_hand ??
-          0,
-        batchId: b.id,
-      }));
+      return batchesQuery.data.flatMap((b) =>
+        b.variant_id
+          ? [
+              {
+                id: b.id,
+                variantId: b.variant_id,
+                name: b.display_name ?? b.product_name ?? "Product",
+                barcode: b.batch_no ? `Batch: ${b.batch_no}` : "",
+                onHand:
+                  (b as { quantity?: number; quantity_on_hand?: number }).quantity ??
+                  (b as { quantity_on_hand?: number }).quantity_on_hand ??
+                  0,
+                batchId: b.id,
+              },
+            ]
+          : [],
+      );
     }
 
     if (!stockQuery.data || stockQuery.data.length === 0) return [];
-    return stockQuery.data.map((item) => {
-      const id = item.product_id || item.id || "";
-      return {
-        id,
-        productId: id,
-        name: item.name || item.product_name || "Unnamed Product",
-        barcode: item.barcode || "",
-        onHand: item.current_stock ?? item.on_hand ?? 0,
-        batchId: "",
-      };
-    });
+    return stockQuery.data.flatMap((item) =>
+      item.variant_id
+        ? [
+            {
+              id: item.variant_id,
+              variantId: item.variant_id,
+              name: item.display_name || item.name || "Unnamed Product",
+              barcode: item.barcode || "",
+              onHand: item.quantity_on_hand ?? item.current_stock ?? item.on_hand ?? 0,
+              batchId: "",
+            },
+          ]
+        : [],
+    );
   }, [stockQuery.data, batchesQuery.data]);
 
   const handleCreateTransfer = async (

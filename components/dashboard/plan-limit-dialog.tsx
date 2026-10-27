@@ -27,7 +27,7 @@ export const ADDONS_HREF = `${ROUTES.SETTINGS}#addons`;
 export function PlanLimitDialog({ limit, canManageBilling, onDismiss }: PlanLimitDialogProps) {
   return (
     <Dialog open={limit !== null} onOpenChange={(open) => !open && onDismiss()}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-lg">
         {limit && (
           <>
             <DialogHeader>

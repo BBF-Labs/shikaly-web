@@ -3,7 +3,7 @@
 import { type Dispatch, useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import type { ICartSession, IPosCartState, IPosProduct, TCartSessionStatus } from "@/interface";
+import type { ICartSession, IPosCartState, IPosSellable, TCartSessionStatus } from "@/interface";
 import {
   applySessionToCart,
   describeRemoteChanges,
@@ -49,7 +49,7 @@ function toServing(session: ICartSession): IServingCart {
 interface IServingCartInput {
   cart: IPosCartState;
   dispatchCart: Dispatch<TPosCartAction>;
-  catalogue: IPosProduct[];
+  catalogue: IPosSellable[];
   makeLineId: () => string;
   userId: string | undefined;
 }

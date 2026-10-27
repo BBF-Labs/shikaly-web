@@ -603,7 +603,7 @@ export function ApprovalsView({
 
       {/* DIALOG 1: DECIDE APPROVAL REQUEST */}
       <Dialog open={!!decidingRequest} onOpenChange={(open) => !open && setDecidingRequest(null)}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-semibold tracking-[-0.02em] text-xl font-semibold">
               {decisionType === "granted" ? "Approve Operation" : "Reject Operation"}
@@ -669,7 +669,7 @@ export function ApprovalsView({
 
       {/* DIALOG 2: EDIT THRESHOLD POLICY */}
       <Dialog open={!!editingPolicy} onOpenChange={(open) => !open && setEditingPolicy(null)}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-semibold tracking-[-0.02em] text-xl font-semibold">
               Configure Approval Policy
@@ -743,7 +743,7 @@ export function ApprovalsView({
 
       {/* DIALOG 3: SUBMIT NEW APPROVAL REQUEST */}
       <Dialog open={isNewRequestOpen} onOpenChange={setIsNewRequestOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-semibold tracking-[-0.02em] text-xl font-semibold">
               Submit Approval Request

@@ -58,3 +58,6 @@ export * from "./notification-preferences";
 export * from "./desktop-downloads";
 export * from "./display-sync";
 export * from "./customer-routes";
+export * from "./product-editor";
+export * from "./pos-catalogue";
+export * from "./variant-options";

@@ -391,7 +391,7 @@ export default function RolesPage() {
 
       {/* Create Custom Role Modal */}
       <Dialog open={newRoleModalOpen} onOpenChange={setNewRoleModalOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-heading text-lg font-semibold text-(--lp-ink)">
               Create Custom Role

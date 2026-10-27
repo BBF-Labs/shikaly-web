@@ -407,7 +407,7 @@ export function StaffMembersView({
 
       {/* Invite Staff Modal */}
       <Dialog open={inviteModalOpen} onOpenChange={setInviteModalOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="text-lg font-semibold text-(--lp-ink)">Invite Staff Member</DialogTitle>
             <DialogDescription className="text-sm text-(--lp-muted)">

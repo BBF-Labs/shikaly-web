@@ -1,16 +1,11 @@
 "use client";
 
 import {
-  AlertCircle,
-  ArrowLeftRight,
-  Boxes,
-  MapPin,
+  ChevronRight,
   Package,
+  Pencil,
   Plus,
-  Printer,
   Search,
-  Tag,
-  RotateCcw,
   Sliders,
   PackagePlus,
   LoaderCircle,
@@ -22,17 +17,16 @@ import { v4 as uuidv4 } from "uuid";
 import type {
   IAdjustStockRequest,
   IAuthority,
-  ICreateProductRequest,
   IReceiveBatchRequest,
   TMembershipRole,
   TStockAdjustmentReason,
 } from "@/interface";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "./page-header";
+import { ProductCsvActions } from "./product-csv-actions";
 import { PillTabs } from "./pill-tabs";
 import { StockSubnav } from "./stock-subnav";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
 import { type ColumnDef, DataTable } from "@/components/ui/data-table";
 import {
@@ -44,6 +38,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { ProductImage } from "@/components/ui/product-image";
 import {
   Select,
   SelectContent,
@@ -64,26 +59,51 @@ import {
   canAdjustStock,
   canManageProducts,
   canTransferStock,
-  majorToMinor,
+  inventoryProductRoute,
   normalizeCategoryName,
   ROUTES,
 } from "@/lib";
 import { cn } from "@/lib/utils";
 import { CategoryCombobox } from "./category-combobox";
+import { VariantSelect, type IVariantOption } from "./variant-select";
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export type TInventoryTab = "items" | "batches" | "count";
 
-export interface IInventoryItem {
+export interface IInventoryVariant {
+  /** The variant's id: what stock, receipts and adjustments are keyed by. */
   id: string;
+  productId: string;
+  /** Product and variant, e.g. "iPhone XR, Red / 128GB". */
   name: string;
+  /** The option values alone, e.g. "Red / 128GB"; empty for a product with no options. */
+  label: string;
+  sku: string;
   barcode: string;
   priceMinor: number;
   onHand: number;
   minThreshold: number;
-  category?: string;
 }
+
+export interface IInventoryItem {
+  /** The product's id. */
+  id: string;
+  name: string;
+  category?: string;
+  imageUrl: string | null;
+  variants: IInventoryVariant[];
+  priceMinMinor: number;
+  priceMaxMinor: number;
+  /** Stock on hand across every variant. */
+  onHand: number;
+}
+
+type TInventoryRow =
+  | { kind: "product"; id: string; item: IInventoryItem }
+  | { kind: "variant"; id: string; item: IInventoryItem; variant: IInventoryVariant };
+
+const isLowStock = (variant: IInventoryVariant) => variant.onHand < variant.minThreshold;
 
 export interface IBatchRecord {
   id: string;
@@ -109,13 +129,15 @@ export interface InventoryViewProps {
   items?: IInventoryItem[];
   batches?: IBatchRecord[];
   isLoading?: boolean;
-  onAddProduct?: (data: ICreateProductRequest) => Promise<unknown> | void;
-  isAddingProduct?: boolean;
   onReceiveStock?: (data: IReceiveBatchRequest) => Promise<unknown> | void;
   isReceivingStock?: boolean;
   onAdjustStockSubmit?: (data: IAdjustStockRequest) => Promise<unknown> | void;
   isAdjustingStock?: boolean;
   onAdjustStock?: () => void;
+  onImportCsv?: (file: File) => void;
+  onExportCsv?: () => void;
+  isImportingCsv?: boolean;
+  isExportingCsv?: boolean;
   onSubmitCount?: (payload: {
     counts: { id: string; counted: number; variance: number }[];
     reason: TStockAdjustmentReason;
@@ -153,13 +175,15 @@ export function InventoryView({
   items = DEFAULT_ITEMS,
   batches = DEFAULT_BATCHES,
   isLoading = false,
-  onAddProduct,
-  isAddingProduct = false,
   onReceiveStock,
   isReceivingStock = false,
   onAdjustStockSubmit,
   isAdjustingStock = false,
   onAdjustStock,
+  onImportCsv,
+  onExportCsv,
+  isImportingCsv = false,
+  isExportingCsv = false,
   onSubmitCount,
   itemPage,
   itemPageSize = 10,
@@ -206,25 +230,13 @@ export function InventoryView({
   };
 
   // Modals state
-  const [addProductOpen, setAddProductOpen] = useState(false);
   const [receiveStockOpen, setReceiveStockOpen] = useState(false);
   const [adjustStockOpen, setAdjustStockOpen] = useState(false);
-  const [selectedProductId, setSelectedProductId] = useState<string>("");
-
-  // Add Product form state
-  const [newProductName, setNewProductName] = useState("");
-  const [newProductSku, setNewProductSku] = useState("");
-  const [newProductBarcode, setNewProductBarcode] = useState("");
-  const [newProductAutoBarcode, setNewProductAutoBarcode] = useState(true);
-  const [newProductCategory, setNewProductCategory] = useState("");
-  const [newProductCategoryId, setNewProductCategoryId] = useState<string | undefined>();
-  const [newProductPriceGhs, setNewProductPriceGhs] = useState("");
-  const [newProductCostPriceGhs, setNewProductCostPriceGhs] = useState("");
-  const [newProductThreshold, setNewProductThreshold] = useState("10");
-  const [newProductTracksBatches, setNewProductTracksBatches] = useState(true);
+  const [selectedVariantId, setSelectedVariantId] = useState<string>("");
+  const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
 
   // Receive Stock form state
-  const [receiveProductId, setReceiveProductId] = useState("");
+  const [receiveVariantId, setReceiveVariantId] = useState("");
   const [receiveBatchNo, setReceiveBatchNo] = useState("");
   const [receiveExpiresOn, setReceiveExpiresOn] = useState("");
   const [todayISO] = useState(() => formatDayISO(new Date()));
@@ -234,7 +246,7 @@ export function InventoryView({
   const [receiveInvoiceNo, setReceiveInvoiceNo] = useState("");
 
   // Adjust Stock form state
-  const [adjustProductId, setAdjustProductId] = useState("");
+  const [adjustVariantId, setAdjustVariantId] = useState("");
   const [adjustDelta, setAdjustDelta] = useState("");
   const [adjustReason, setAdjustReason] = useState<TStockAdjustmentReason>("damage");
   const [adjustNote, setAdjustNote] = useState("");
@@ -242,35 +254,47 @@ export function InventoryView({
   // Stock count state
   const [countReason, setCountReason] = useState<TStockAdjustmentReason>("count");
   const [countNote, setCountNote] = useState("");
+  const variantList = useMemo(() => items.flatMap((item) => item.variants), [items]);
+  const variantOptions: IVariantOption[] = useMemo(
+    () =>
+      variantList.map((variant) => ({
+        id: variant.id,
+        name: variant.name,
+        sku: variant.sku,
+        barcode: variant.barcode,
+        onHand: variant.onHand,
+      })),
+    [variantList],
+  );
   const [countRows, setCountRows] = useState<IStockCountRow[]>(() =>
-    items.map((it) => ({
-      id: it.id,
-      itemName: it.name,
-      systemCount: it.onHand,
-      counted: it.onHand,
+    variantList.map((variant) => ({
+      id: variant.id,
+      itemName: variant.name,
+      systemCount: variant.onHand,
+      counted: variant.onHand,
     })),
   );
 
   useEffect(() => {
-    if (!items || items.length === 0) {
+    if (variantList.length === 0) {
       setCountRows((prev) => (prev.length === 0 ? prev : []));
       return;
     }
     setCountRows((prev) => {
       if (
-        prev.length === items.length &&
-        prev.every((r, idx) => r.id === items[idx].id && r.systemCount === items[idx].onHand)
+        prev.length === variantList.length &&
+        prev.every((r, idx) => r.id === variantList[idx].id && r.systemCount === variantList[idx].onHand)
       ) {
         return prev;
       }
-      return items.map((it) => ({
-        id: it.id,
-        itemName: it.name,
-        systemCount: it.onHand,
-        counted: it.onHand,
+      return variantList.map((variant) => ({
+        id: variant.id,
+        itemName: variant.name,
+        systemCount: variant.onHand,
+        counted: variant.onHand,
       }));
     });
-  }, [items]);
+  }, [variantList]);
 
   const searchInputId = useId();
 
@@ -336,14 +360,19 @@ export function InventoryView({
       const itCategoryNormalized = it.category ? normalizeCategoryName(it.category) : "General";
       const matchesSearch =
         it.name.toLowerCase().includes(q) ||
-        it.barcode.toLowerCase().includes(q) ||
+        it.variants.some(
+          (variant) =>
+            variant.name.toLowerCase().includes(q) ||
+            variant.barcode.toLowerCase().includes(q) ||
+            variant.sku.toLowerCase().includes(q),
+        ) ||
         itCategoryNormalized.toLowerCase().includes(q);
 
       const matchesCategory =
         categoryFilter === "all" ||
         itCategoryNormalized.toLowerCase() === categoryFilter.toLowerCase();
 
-      const isLow = it.onHand < it.minThreshold;
+      const isLow = it.variants.some(isLowStock);
       const matchesStatus =
         stockStatusFilter === "all" ||
         (stockStatusFilter === "low" && isLow) ||
@@ -397,47 +426,10 @@ export function InventoryView({
     });
   };
 
-  const handleSaveProduct = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newProductName.trim()) {
-      toast.error("Please enter a product name");
-      return;
-    }
-    const priceNum = parseFloat(newProductPriceGhs) || 0;
-    const costPriceNum = newProductCostPriceGhs ? parseFloat(newProductCostPriceGhs) : undefined;
-    const normalizedCategory = normalizeCategoryName(newProductCategory);
-    const payload: ICreateProductRequest = {
-      name: newProductName.trim(),
-      sku: newProductSku.trim() || undefined,
-      barcode: newProductAutoBarcode ? undefined : newProductBarcode.trim() || undefined,
-      auto_generate_barcode: newProductAutoBarcode,
-      category_name: normalizedCategory || undefined,
-      category_id: newProductCategoryId || undefined,
-      retail_price_minor: majorToMinor(priceNum, exponent),
-      cost_price_minor:
-        costPriceNum !== undefined ? majorToMinor(costPriceNum, exponent) : undefined,
-      low_stock_threshold: parseInt(newProductThreshold, 10) || 10,
-      tracks_batches: tracksBatchExpiry ? newProductTracksBatches : undefined,
-    };
-    try {
-      await onAddProduct?.(payload);
-      setAddProductOpen(false);
-      setNewProductName("");
-      setNewProductSku("");
-      setNewProductBarcode("");
-      setNewProductCategory("");
-      setNewProductCategoryId(undefined);
-      setNewProductPriceGhs("");
-      setNewProductCostPriceGhs("");
-    } catch {
-      // Error handled by parent
-    }
-  };
-
   const handleRecordStockReceipt = async (e: React.FormEvent) => {
     e.preventDefault();
-    const pid = receiveProductId || selectedProductId || (items[0]?.id ?? "");
-    if (!pid) {
+    const vid = receiveVariantId || selectedVariantId || (variantList[0]?.id ?? "");
+    if (!vid) {
       toast.error("Please select a product");
       return;
     }
@@ -456,7 +448,7 @@ export function InventoryView({
     const batchNo = receiveBatchNo.trim() || uuidv4();
     const payload: IReceiveBatchRequest = {
       branch_id: "",
-      product_id: pid,
+      variant_id: vid,
       batch_no: batchNo,
       expires_on: tracksBatchExpiry ? receiveExpiresOn : null,
       quantity: qty,
@@ -479,8 +471,8 @@ export function InventoryView({
 
   const handleRecordAdjustment = async (e: React.FormEvent) => {
     e.preventDefault();
-    const pid = adjustProductId || selectedProductId || (items[0]?.id ?? "");
-    if (!pid) {
+    const vid = adjustVariantId || selectedVariantId || (variantList[0]?.id ?? "");
+    if (!vid) {
       toast.error("Please select a product");
       return;
     }
@@ -495,7 +487,7 @@ export function InventoryView({
     }
     const payload: IAdjustStockRequest = {
       branch_id: "",
-      product_id: pid,
+      variant_id: vid,
       quantity_delta: delta,
       reason: adjustReason,
       note: adjustNote.trim(),
@@ -510,35 +502,96 @@ export function InventoryView({
     }
   };
 
-  // DataTable column definitions for Items
-  const itemColumns: ColumnDef<IInventoryItem>[] = useMemo(
+  const toggleExpanded = (itemId: string) =>
+    setExpandedIds((current) => {
+      const next = new Set(current);
+      if (next.has(itemId)) next.delete(itemId);
+      else next.add(itemId);
+      return next;
+    });
+
+  const itemRows: TInventoryRow[] = useMemo(
+    () =>
+      filteredItems.flatMap((item): TInventoryRow[] => [
+        { kind: "product", id: item.id, item },
+        ...(expandedIds.has(item.id) && item.variants.length > 1
+          ? item.variants.map((variant): TInventoryRow => ({ kind: "variant", id: variant.id, item, variant }))
+          : []),
+      ]),
+    [filteredItems, expandedIds],
+  );
+
+  const openReceive = (variantId: string) => {
+    setSelectedVariantId(variantId);
+    setReceiveVariantId(variantId);
+    setReceiveStockOpen(true);
+  };
+  const openAdjust = (variantId: string) => {
+    setSelectedVariantId(variantId);
+    setAdjustVariantId(variantId);
+    setAdjustStockOpen(true);
+  };
+
+  // DataTable column definitions for Items: a product row, then its variants when expanded.
+  const itemColumns: ColumnDef<TInventoryRow>[] = useMemo(
     () => [
       {
         id: "name",
-        header: "Product Item",
-        accessorKey: "name",
-        sortable: true,
-        cell: ({ row }) => (
-          <div className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-[1.25rem] bg-(--lp-mint) text-(--lp-ink)">
-              <Package className="size-4" aria-hidden="true" />
+        header: "Product",
+        cell: ({ row }) => {
+          if (row.kind === "variant") {
+            return (
+              <div className="flex min-w-0 items-center gap-3 pl-12">
+                
+                <div className="min-w-0">
+                  <p className="font-medium text-(--lp-ink) [overflow-wrap:anywhere]">{row.variant.label || row.variant.name}</p>
+                </div>
+              </div>
+            );
+          }
+          const { item } = row;
+          const many = item.variants.length > 1;
+          const expanded = expandedIds.has(item.id);
+          return (
+            <div className="flex min-w-0 items-center gap-3">
+              <ProductImage src={item.imageUrl} className="size-11 rounded-[0.75rem]" sizes="44px" />
+              <div className="min-w-0">
+                <p className="font-medium text-(--lp-ink) [overflow-wrap:anywhere]">{item.name}</p>
+                <p className="text-sm text-(--lp-muted)">
+                  {item.category ?? "General"}
+                  {many ? ` · ${item.variants.length} variants` : ""}
+                </p>
+              </div>
+              {many && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-expanded={expanded}
+                  aria-label={`${expanded ? "Hide" : "Show"} variants of ${item.name}`}
+                  onClick={() => toggleExpanded(item.id)}
+                  className="ml-auto size-11"
+                >
+                  <ChevronRight className={cn("size-4 transition-transform", expanded && "rotate-90")} aria-hidden="true" />
+                </Button>
+              )}
             </div>
-            <div>
-              <p className="font-medium text-(--lp-ink)">{row.name}</p>
-              {row.category && <p className="text-sm text-(--lp-muted)">{row.category}</p>}
-            </div>
-          </div>
-        ),
+          );
+        },
       },
       {
         id: "barcode",
-        header: "Barcode / SKU",
-        accessorKey: "barcode",
+        header: "SKU",
         cell: ({ row }) => {
-          const isInternal = row.barcode.startsWith("2000");
+          if (row.kind === "product" && row.item.variants.length > 1) {
+            return <span className="text-sm text-(--lp-muted)">Per variant</span>;
+          }
+          const variant = row.kind === "variant" ? row.variant : row.item.variants[0];
+          const code = variant?.barcode || variant?.sku || "";
+          const isInternal = code.startsWith("2000");
           return (
             <div className="flex items-center gap-2">
-              <span className="font-mono text-sm text-(--lp-ink)">{row.barcode}</span>
+              <span className="font-mono text-sm text-(--lp-ink)">{code}</span>
               {isInternal && (
                 <Badge variant="outline" className="text-[0.625rem]">
                   Internal
@@ -550,32 +603,38 @@ export function InventoryView({
       },
       {
         id: "price",
-        header: "Unit Price",
-        accessorKey: "priceMinor",
-        sortable: true,
+        header: "Price",
+        cell: ({ row }) => {
+          const min = row.kind === "variant" ? row.variant.priceMinor : row.item.priceMinMinor;
+          const max = row.kind === "variant" ? row.variant.priceMinor : row.item.priceMaxMinor;
+          return (
+            <span className="font-mono text-sm font-medium whitespace-nowrap text-(--lp-ink)">
+              {min === max ? formatPrice(min) : `${formatPrice(min)} - ${formatPrice(max)}`}
+            </span>
+          );
+        },
+      },
+      {
+        id: "onHand",
+        header: "On hand",
         cell: ({ row }) => (
-          <span className="font-mono font-medium text-(--lp-ink)">
-            {formatPrice(row.priceMinor)}
+          <span className="font-mono font-semibold text-(--lp-ink)">
+            {row.kind === "variant" ? row.variant.onHand : row.item.onHand}
           </span>
         ),
       },
       {
-        id: "onHand",
-        header: "Stock on Hand",
-        accessorKey: "onHand",
-        sortable: true,
-        cell: ({ row }) => (
-          <span className="font-mono font-semibold text-(--lp-ink)">{row.onHand}</span>
-        ),
-      },
-      {
         id: "status",
-        header: "Stock Level",
+        header: "Status",
         cell: ({ row }) => {
-          const isLow = row.onHand < row.minThreshold;
+          const variants = row.kind === "variant" ? [row.variant] : row.item.variants;
+          const total = row.kind === "variant" ? row.variant.onHand : row.item.onHand;
+          const lowCount = variants.filter(isLowStock).length;
+          if (total <= 0) return <Badge variant="destructive">Out of Stock</Badge>;
+          if (lowCount === 0) return <Badge variant="success">In Stock</Badge>;
           return (
-            <Badge variant={isLow ? "destructive" : "success"}>
-              {isLow ? "Low Stock" : "In Stock"}
+            <Badge variant="destructive">
+              {variants.length > 1 ? `${lowCount} of ${variants.length} low` : "Low Stock"}
             </Badge>
           );
         },
@@ -584,45 +643,30 @@ export function InventoryView({
         id: "actions",
         header: "Actions",
         cell: ({ row }) => {
-          if (!canReceiveStock && !isManager) return null;
+          const target = row.kind === "variant" ? row.variant : row.item.variants.length === 1 ? row.item.variants[0] : null;
           return (
             <div className="flex items-center justify-end gap-1.5">
-              {canReceiveStock && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="xs"
-                  onClick={() => {
-                    setSelectedProductId(row.id);
-                    setReceiveProductId(row.id);
-                    setReceiveStockOpen(true);
-                  }}
-                  title="Receive new delivery batch for this item"
-                >
+              {target && canReceiveStock && (
+                <Button type="button" variant="outline" size="sm" onClick={() => openReceive(target.id)} className="px-3" title="Receive new delivery batch for this item">
                   Receive
                 </Button>
               )}
-              {isManager && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => {
-                    setSelectedProductId(row.id);
-                    setAdjustProductId(row.id);
-                    setAdjustStockOpen(true);
-                  }}
-                  title="Adjust on-hand stock count or report damage"
-                >
+              {target && isManager && (
+                <Button type="button" variant="ghost" size="sm" onClick={() => openAdjust(target.id)} className="px-3" title="Adjust on-hand stock count or report damage">
                   Adjust
                 </Button>
+              )}
+              {row.kind === "product" && isManager && (
+                <ButtonLink href={inventoryProductRoute(row.item.id)} variant="ghost" size="icon" aria-label={`Edit ${row.item.name}`} title="Edit product">
+                  <Pencil className="size-4" aria-hidden="true" />
+                </ButtonLink>
               )}
             </div>
           );
         },
       },
     ],
-    [canReceiveStock, isManager],
+    [canReceiveStock, isManager, expandedIds, formatPrice],
   );
 
   // DataTable column definitions for Batches
@@ -719,6 +763,8 @@ export function InventoryView({
                 variant="outline"
                 className="h-10 px-4 text-sm"
                 onClick={() => {
+                  setReceiveVariantId("");
+                  setSelectedVariantId("");
                   setReceiveStockOpen(true);
                 }}
               >
@@ -733,6 +779,8 @@ export function InventoryView({
                 variant="outline"
                 className="h-10 px-4 text-sm"
                 onClick={() => {
+                  setAdjustVariantId("");
+                  setSelectedVariantId("");
                   setAdjustStockOpen(true);
                   onAdjustStock?.();
                 }}
@@ -742,18 +790,20 @@ export function InventoryView({
               </Button>
             )}
 
+            {isManager && onImportCsv && onExportCsv && (
+              <ProductCsvActions
+                onImport={onImportCsv}
+                onExport={onExportCsv}
+                isImporting={isImportingCsv}
+                isExporting={isExportingCsv}
+              />
+            )}
+
             {isManager && (
-              <Button
-                type="button"
-                variant="dark"
-                className="h-10 px-4 text-sm"
-                onClick={() => {
-                  setAddProductOpen(true);
-                }}
-              >
+              <ButtonLink href={ROUTES.INVENTORY_PRODUCT_NEW} variant="dark" className="h-10 px-4 text-sm">
                 <Plus className="size-4" aria-hidden="true" />
                 <span>Add Product</span>
-              </Button>
+              </ButtonLink>
             )}
           </>
         }
@@ -845,7 +895,8 @@ export function InventoryView({
       {activeTab === "items" && (
         <DataTable
           columns={itemColumns}
-          data={filteredItems}
+          data={itemRows}
+          rowClassName={(row) => (row.kind === "variant" ? "bg-(--lp-bg)/60" : "")}
           isLoading={isLoading}
           pageSize={itemPageSize}
           pageSizeOptions={[10, 25, 50]}
@@ -1013,190 +1064,6 @@ export function InventoryView({
         </div>
       )}
 
-      {/* ADD PRODUCT DIALOG */}
-      <Dialog open={addProductOpen} onOpenChange={setAddProductOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Add New Product</DialogTitle>
-            <DialogDescription>
-              Register a product in your catalog with prices and barcodes.
-            </DialogDescription>
-          </DialogHeader>
-
-          <form onSubmit={handleSaveProduct}>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm font-semibold py-2">
-              <div className="sm:col-span-2">
-                <label htmlFor="inv-add-name" className="text-foreground">
-                  Product Name *
-                </label>
-                <Input
-                  id="inv-add-name"
-                  size="sm"
-                  type="text"
-                  required
-                  placeholder="e.g. Paracetamol 500mg (100s)"
-                  className="mt-1"
-                  value={newProductName}
-                  onChange={(e) => setNewProductName(e.target.value)}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="inv-add-sku" className="text-foreground">
-                  SKU / Code
-                </label>
-                <Input
-                  id="inv-add-sku"
-                  size="sm"
-                  type="text"
-                  placeholder="e.g. PARA-500"
-                  className="mt-1 font-mono"
-                  value={newProductSku}
-                  onChange={(e) => setNewProductSku(e.target.value)}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="inv-add-category" className="text-foreground">
-                  Category
-                </label>
-                <CategoryCombobox
-                  id="inv-add-category"
-                  value={newProductCategory}
-                  onChange={(val, catId) => {
-                    setNewProductCategory(val);
-                    setNewProductCategoryId(catId);
-                  }}
-                  businessType={businessType}
-                  existingCategories={existingCategoryList}
-                  placeholder="Search or enter category…"
-                  className="mt-1"
-                />
-              </div>
-
-              <div className="sm:col-span-2 flex items-center justify-between rounded-[1.25rem] border-0 p-2.5 bg-(--lp-surface)">
-                <div className="flex items-center gap-2">
-                  <Checkbox
-                    id="inv-add-autobarcode"
-                    checked={newProductAutoBarcode}
-                    onChange={(e) => setNewProductAutoBarcode(e.target.checked)}
-                  />
-                  <label
-                    htmlFor="inv-add-autobarcode"
-                    className="text-sm font-medium cursor-pointer"
-                  >
-                    Auto-generate unique GS1/EAN barcode
-                  </label>
-                </div>
-              </div>
-
-              {!newProductAutoBarcode && (
-                <div className="sm:col-span-2">
-                  <label htmlFor="inv-add-barcode" className="text-foreground">
-                    Manual Barcode
-                  </label>
-                  <Input
-                    id="inv-add-barcode"
-                    size="sm"
-                    type="text"
-                    placeholder="e.g. 6034000123457"
-                    className="mt-1 font-mono"
-                    value={newProductBarcode}
-                    onChange={(e) => setNewProductBarcode(e.target.value)}
-                  />
-                </div>
-              )}
-
-              <div>
-                <label htmlFor="inv-add-price" className="text-foreground">
-                  Retail Selling Price{currency ? ` (${currency})` : ""} *
-                </label>
-                <Input
-                  id="inv-add-price"
-                  size="sm"
-                  type="number"
-                  step={exponent === 0 ? "1" : `0.${"0".repeat(exponent - 1)}1`}
-                  min="0"
-                  required
-                  placeholder="0.00"
-                  className="mt-1 font-mono"
-                  value={newProductPriceGhs}
-                  onChange={(e) => setNewProductPriceGhs(e.target.value)}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="inv-add-cost" className="text-foreground">
-                  Cost / Purchase Price{currency ? ` (${currency})` : ""}
-                </label>
-                <Input
-                  id="inv-add-cost"
-                  size="sm"
-                  type="number"
-                  step={exponent === 0 ? "1" : `0.${"0".repeat(exponent - 1)}1`}
-                  min="0"
-                  placeholder="0.00"
-                  className="mt-1 font-mono"
-                  value={newProductCostPriceGhs}
-                  onChange={(e) => setNewProductCostPriceGhs(e.target.value)}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="inv-add-threshold" className="text-foreground">
-                  Low Stock Alert Level
-                </label>
-                <Input
-                  id="inv-add-threshold"
-                  size="sm"
-                  type="number"
-                  min="0"
-                  placeholder="10"
-                  className="mt-1"
-                  value={newProductThreshold}
-                  onChange={(e) => setNewProductThreshold(e.target.value)}
-                />
-              </div>
-
-              {tracksBatchExpiry && (
-                <div className="flex items-center gap-2 pt-6">
-                  <Checkbox
-                    id="inv-add-batches"
-                    checked={newProductTracksBatches}
-                    onChange={(e) => setNewProductTracksBatches(e.target.checked)}
-                  />
-                  <label htmlFor="inv-add-batches" className="text-sm font-medium cursor-pointer">
-                    Track batch numbers & expiries
-                  </label>
-                </div>
-              )}
-            </div>
-
-            <DialogFooter className="mt-4">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setAddProductOpen(false)}
-                disabled={isAddingProduct}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" variant="dark" size="sm" disabled={isAddingProduct}>
-                {isAddingProduct ? (
-                  <>
-                    <LoaderCircle className="size-4 animate-spin mr-1.5" aria-hidden="true" />
-                    <span>Saving Product…</span>
-                  </>
-                ) : (
-                  <span>Save Product</span>
-                )}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
       {/* RECEIVE STOCK DELIVERY DIALOG */}
       <Dialog open={receiveStockOpen} onOpenChange={setReceiveStockOpen}>
         <DialogContent className="sm:max-w-lg">
@@ -1210,41 +1077,22 @@ export function InventoryView({
           </DialogHeader>
 
           <form onSubmit={handleRecordStockReceipt}>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm font-semibold py-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm font-semibold">
               <div className="sm:col-span-2">
                 <label htmlFor="inv-recv-product" className="text-foreground">
-                  Target Product *
+                  Product or variant *
                 </label>
-                {(() => {
-                  const targetId = receiveProductId || selectedProductId || (items[0]?.id ?? "");
-                  const targetProd = items.find((it) => it.id === targetId);
-                  return (
-                    <Select
-                      value={targetId}
-                      onValueChange={(val) => {
-                        if (val) {
-                          setReceiveProductId(val);
-                          setSelectedProductId(val);
-                        }
-                      }}
-                    >
-                      <SelectTrigger id="inv-recv-product" size="sm" className="mt-1">
-                        <SelectValue placeholder="Select catalogue product">
-                          {targetProd
-                            ? `${targetProd.name} (${targetProd.barcode || "No barcode"}) · On Hand: ${targetProd.onHand}`
-                            : undefined}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {items.map((it) => (
-                          <SelectItem key={it.id} value={it.id}>
-                            {it.name} ({it.barcode || "No barcode"}) · On Hand: {it.onHand}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  );
-                })()}
+                <VariantSelect
+                  id="inv-recv-product"
+                  className="mt-1"
+                  options={variantOptions}
+                  value={receiveVariantId || selectedVariantId || (variantList[0]?.id ?? "")}
+                  onChange={(val) => {
+                    setReceiveVariantId(val);
+                    setSelectedVariantId(val);
+                  }}
+                  placeholder="Select a product or variant"
+                />
               </div>
 
               <div>
@@ -1349,7 +1197,7 @@ export function InventoryView({
               </div>
             </div>
 
-            <DialogFooter className="mt-4">
+            <DialogFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -1386,41 +1234,22 @@ export function InventoryView({
           </DialogHeader>
 
           <form onSubmit={handleRecordAdjustment}>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm font-semibold py-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm font-semibold">
               <div className="sm:col-span-2">
                 <label htmlFor="inv-adj-product" className="text-foreground">
-                  Target Product *
+                  Product or variant *
                 </label>
-                {(() => {
-                  const targetId = adjustProductId || selectedProductId || (items[0]?.id ?? "");
-                  const targetProd = items.find((it) => it.id === targetId);
-                  return (
-                    <Select
-                      value={targetId}
-                      onValueChange={(val) => {
-                        if (val) {
-                          setAdjustProductId(val);
-                          setSelectedProductId(val);
-                        }
-                      }}
-                    >
-                      <SelectTrigger id="inv-adj-product" size="sm" className="mt-1">
-                        <SelectValue placeholder="Select product">
-                          {targetProd
-                            ? `${targetProd.name} (${targetProd.barcode || "No barcode"}) · On Hand: ${targetProd.onHand}`
-                            : undefined}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {items.map((it) => (
-                          <SelectItem key={it.id} value={it.id}>
-                            {it.name} ({it.barcode || "No barcode"}) · On Hand: {it.onHand}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  );
-                })()}
+                <VariantSelect
+                  id="inv-adj-product"
+                  className="mt-1"
+                  options={variantOptions}
+                  value={adjustVariantId || selectedVariantId || (variantList[0]?.id ?? "")}
+                  onChange={(val) => {
+                    setAdjustVariantId(val);
+                    setSelectedVariantId(val);
+                  }}
+                  placeholder="Select a product or variant"
+                />
               </div>
 
               <div>
@@ -1485,7 +1314,7 @@ export function InventoryView({
               </div>
             </div>
 
-            <DialogFooter className="mt-4">
+            <DialogFooter>
               <Button
                 type="button"
                 variant="outline"

@@ -124,7 +124,7 @@ export function RefundDialog({
       return;
     setSubmitted({
       lines: selected.map((line) => ({
-        name: line.name,
+        name: line.display_name,
         quantity: quantities[line.id] ?? 0,
         amountMinor: refundLineAmount(line, quantities[line.id] ?? 0),
       })),
@@ -295,7 +295,7 @@ export function RefundDialog({
                         className="flex items-center gap-3 px-1 py-2.5"
                       >
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold">{line.name}</p>
+                          <p className="text-sm font-semibold">{line.display_name}</p>
                           <p className="text-sm text-(--lp-muted)">
                             {line.quantity} ×{" "}
                             {formatPrice(line.unit_price_minor)}
@@ -306,7 +306,7 @@ export function RefundDialog({
                         {max > 0 ? (
                           <div
                             role="group"
-                            aria-label={`Return quantity for ${line.name}`}
+                            aria-label={`Return quantity for ${line.display_name}`}
                             className="flex items-center gap-1 rounded-full bg-(--lp-surface) p-0.5"
                           >
                             <Button
@@ -317,7 +317,7 @@ export function RefundDialog({
                                 setQuantity(line.id, quantity - 1, max)
                               }
                               disabled={quantity <= 0}
-                              aria-label={`Return one less ${line.name}`}
+                              aria-label={`Return one less ${line.display_name}`}
                               className="size-8 rounded-full bg-(--lp-surface) text-(--lp-ink)"
                             >
                               <Minus className="size-4" aria-hidden="true" />
@@ -333,7 +333,7 @@ export function RefundDialog({
                                 setQuantity(line.id, quantity + 1, max)
                               }
                               disabled={quantity >= max}
-                              aria-label={`Return one more ${line.name}`}
+                              aria-label={`Return one more ${line.display_name}`}
                               className="size-8 rounded-full bg-(--lp-surface) text-(--lp-ink)"
                             >
                               <Plus className="size-4" aria-hidden="true" />

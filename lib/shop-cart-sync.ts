@@ -1,22 +1,40 @@
-import type { ICustomerCartLine, ICustomerCartSession, IShopCartLine, IShopProduct } from "@/interface";
+import type { ICustomerCartLine, ICustomerCartSession, IShopCartLine, IShopProduct, IShopVariant } from "@/interface";
 
 export function quantitiesOfShopLines(lines: IShopCartLine[]): Record<string, number> {
   const totals: Record<string, number> = {};
-  for (const line of lines) totals[line.product.id] = (totals[line.product.id] ?? 0) + line.quantity;
+  for (const line of lines) totals[line.variant.id] = (totals[line.variant.id] ?? 0) + line.quantity;
   return totals;
 }
 
+function variantOfLine(line: ICustomerCartLine): IShopVariant {
+  return { id: line.variant_id, label: "", option_values: {}, sku: null, price_minor: line.unit_price_minor, in_stock: true, image_url: line.image_url };
+}
+
 function productOfLine(line: ICustomerCartLine, currency: string): IShopProduct {
-  return { id: line.product_id, name: line.name, unit: null, category: null, price_minor: line.unit_price_minor, currency, in_stock: true };
+  const variant = variantOfLine(line);
+  return {
+    id: line.product_id,
+    name: line.display_name || line.name,
+    unit: null,
+    category: null,
+    options: [],
+    price_minor: line.unit_price_minor,
+    currency,
+    in_stock: true,
+    image_url: line.image_url,
+    variants: [variant],
+  };
 }
 
 /** The shop's cart lines for what the server holds, keeping the product details the shopper already tapped. */
 export function shopLinesFromSession(session: Pick<ICustomerCartSession, "lines" | "currency">, known: IShopCartLine[]): IShopCartLine[] {
-  const byId = new Map(known.map((line) => [line.product.id, line.product]));
-  return session.lines.map((line) => ({
-    product: { ...(byId.get(line.product_id) ?? productOfLine(line, session.currency)), price_minor: line.unit_price_minor },
-    quantity: Number(line.quantity),
-  }));
+  const byVariant = new Map(known.map((line) => [line.variant.id, line]));
+  return session.lines.map((line) => {
+    const previous = byVariant.get(line.variant_id);
+    const product = previous?.product ?? productOfLine(line, session.currency);
+    const variant = { ...(previous?.variant ?? variantOfLine(line)), price_minor: line.unit_price_minor };
+    return { product, variant, quantity: Number(line.quantity) };
+  });
 }
 
 /** Tells the shopper, in plain words, where their cart stands. */

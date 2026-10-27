@@ -5,9 +5,12 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { IShop, IShopCartLine, IShopProduct, TCartSessionStatus } from "@/interface";
+import { ProductImage } from "@/components/ui/product-image";
+import type { IShop, IShopCartLine, IShopProduct, IShopVariant, TCartSessionStatus } from "@/interface";
 import { describeCartStatus, formatMoney } from "@/lib";
 import { cn } from "@/lib/utils";
+
+import { ShopVariantSheet } from "./shop-variant-sheet";
 
 export interface ShopViewProps {
   shop: IShop;
@@ -37,7 +40,7 @@ export interface ShopViewProps {
   onSearch: (value: string) => void;
   onCategory: (id: string | null) => void;
   onLoadMore: () => void;
-  onChange: (product: IShopProduct, delta: number) => void;
+  onChange: (product: IShopProduct, variant: IShopVariant, delta: number) => void;
   onSend: (details: { name: string; phone: string; note: string }) => void;
   onPay: (phone: string) => void;
   onCancel: () => void;
@@ -77,7 +80,16 @@ export function ShopView(props: ShopViewProps) {
   const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
   const money = (minor: number) => formatMoney(minor, shop.currency);
-  const quantityOf = (id: string) => lines.find((line) => line.product.id === id)?.quantity ?? 0;
+  const [pickerId, setPickerId] = useState<string | null>(null);
+  const pickerProduct = products.find((product) => product.id === pickerId) ?? lines.find((line) => line.product.id === pickerId)?.product ?? null;
+  const quantityOf = (id: string) => lines.filter((line) => line.product.id === id).reduce((sum, line) => sum + line.quantity, 0);
+  const variantQuantities = Object.fromEntries(lines.map((line) => [line.variant.id, line.quantity]));
+  const hasRange = (product: IShopProduct) => product.variants.some((variant) => variant.price_minor !== product.price_minor);
+  const priceText = (product: IShopProduct) => (hasRange(product) ? `From ${money(product.price_minor)}` : money(product.price_minor));
+  const handleTap = (product: IShopProduct) => {
+    if (product.variants.length > 1) setPickerId(product.id);
+    else if (product.variants[0]) props.onChange(product, product.variants[0], 1);
+  };
   const statusText = describeCartStatus(status, needsPharmacist, approved);
   const withCashier = status === "waiting" || status === "serving" || status === "paying" || status === "paid";
 
@@ -160,30 +172,40 @@ export function ShopView(props: ShopViewProps) {
                     <>
                       <button
                         type="button"
-                        disabled={!product.in_stock || locked}
-                        onClick={() => props.onChange(product, 1)}
-                        aria-label={`${product.name}, ${money(product.price_minor)}${product.in_stock ? "" : ", out of stock"}`}
+                        disabled={!product.in_stock || (locked && product.variants.length < 2)}
+                        onClick={() => handleTap(product)}
+                        aria-label={`${product.name}, ${priceText(product)}${product.variants.length > 1 ? `, ${product.variants.length} options` : ""}${product.in_stock ? "" : ", out of stock"}`}
                         className={cn(
-                          "flex h-full min-h-32 w-full flex-col justify-between gap-2 rounded-[1.25rem] bg-(--lp-surface) p-4 text-left outline-none transition-[transform,background-color] duration-150 hover:bg-(--lp-raise) focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 active:scale-[0.97] motion-reduce:transition-none",
+                          "flex h-full min-h-32 w-full flex-col gap-2 rounded-[1.25rem] bg-(--lp-surface) p-3 text-left outline-none transition-[transform,background-color] duration-150 hover:bg-(--lp-raise) focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 active:scale-[0.97] motion-reduce:transition-none",
                           qty > 0 && "bg-(--lp-mint) text-(--lp-mint-ink) hover:bg-(--lp-mint)",
                           !product.in_stock && "pointer-events-none cursor-not-allowed bg-(--lp-surface) opacity-50",
                         )}
                       >
-                        <span className="flex items-center justify-between gap-1 truncate text-sm font-medium text-(--lp-muted)">
-                          <span className="truncate">{product.category ?? "General"}</span>
-                          {qty > 0 && <span className="shrink-0 rounded-full bg-(--lp-ink) px-2 py-0.5 text-sm font-semibold text-(--lp-bg)">{qty} in cart</span>}
+                        <span className="relative block">
+                          <ProductImage src={product.image_url} className="aspect-4/3 w-full rounded-[0.875rem]" sizes="(min-width: 1024px) 18vw, 45vw" />
+                          {qty > 0 && <span className="absolute top-1.5 left-1.5 rounded-full bg-(--lp-ink) px-2 py-0.5 text-sm font-semibold text-(--lp-bg)">{qty} in cart</span>}
                         </span>
-                        <span className="line-clamp-2 text-base font-semibold leading-snug">{product.name}</span>
-                        <span className="mt-auto flex items-center justify-between gap-2 font-display text-lg font-semibold tabular-nums">
-                          <span>{money(product.price_minor)}</span>
+                        <span className="truncate px-1 text-sm font-medium text-(--lp-muted)">{product.category ?? "General"}</span>
+                        <span className="line-clamp-2 px-1 text-base font-semibold leading-snug [overflow-wrap:anywhere]">{product.name}</span>
+                        {product.options.length > 0 && (
+                          <span className="flex flex-wrap gap-1 px-1" aria-hidden="true">
+                            {product.options.map((option) => (
+                              <span key={option.name} className="rounded-full bg-(--lp-raise) px-2 py-0.5 text-sm text-(--lp-muted)">
+                                {option.values.length} {option.name.toLowerCase()}
+                              </span>
+                            ))}
+                          </span>
+                        )}
+                        <span className="mt-auto flex items-center justify-between gap-2 px-1 font-display text-lg font-semibold tabular-nums">
+                          <span>{priceText(product)}</span>
                           {!product.in_stock && <span className="rounded-full bg-(--lp-raise) px-2.5 py-0.5 font-sans text-sm font-medium text-(--lp-muted)">Out of stock</span>}
                         </span>
                       </button>
-                      {qty > 0 && !locked && (
+                      {qty > 0 && !locked && product.variants.length < 2 && (
                         <button
                           type="button"
                           aria-label={`Remove one ${product.name}`}
-                          onClick={() => props.onChange(product, -1)}
+                          onClick={() => props.onChange(product, product.variants[0], -1)}
                           className="absolute -right-1 -top-1 grid size-12 place-items-center rounded-full outline-none focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30 active:scale-[0.97]"
                         >
                           <span className="grid size-9 place-items-center rounded-full bg-(--lp-ink) text-(--lp-bg)"><Minus className="size-4" aria-hidden="true" /></span>
@@ -227,13 +249,15 @@ export function ShopView(props: ShopViewProps) {
             </div>
             <ul className="flex flex-col gap-2">
               {lines.map((line) => (
-                <li key={line.product.id} className="flex items-center gap-3 rounded-[1.25rem] bg-(--lp-surface) p-3 pl-4">
+                <li key={line.variant.id} className="flex items-center gap-3 rounded-[1.25rem] bg-(--lp-surface) p-3">
+                  <ProductImage src={line.variant.image_url ?? line.product.image_url} className="size-12 rounded-[0.75rem]" sizes="48px" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-base font-semibold">{line.product.name}</p>
-                    <p className="text-sm text-(--lp-muted) tabular-nums">{money(line.product.price_minor)} each</p>
+                    <p className="line-clamp-2 text-base font-semibold [overflow-wrap:anywhere]">{line.product.name}</p>
+                    {line.variant.label && <p className="truncate text-sm text-(--lp-muted)">{line.variant.label}</p>}
+                    <p className="text-sm text-(--lp-muted) tabular-nums">{money(line.variant.price_minor)} each</p>
                   </div>
                   <div className="w-32 shrink-0">
-                    <Stepper quantity={line.quantity} disabled={locked} onChange={(delta) => props.onChange(line.product, delta)} />
+                    <Stepper quantity={line.quantity} disabled={locked} onChange={(delta) => props.onChange(line.product, line.variant, delta)} />
                   </div>
                 </li>
               ))}
@@ -287,6 +311,17 @@ export function ShopView(props: ShopViewProps) {
             )}
           </div>
         </div>
+      )}
+      {pickerProduct && (
+        <ShopVariantSheet
+          key={pickerProduct.id}
+          product={pickerProduct}
+          currency={shop.currency}
+          quantities={variantQuantities}
+          locked={locked}
+          onChange={props.onChange}
+          onClose={() => setPickerId(null)}
+        />
       )}
     </div>
   );

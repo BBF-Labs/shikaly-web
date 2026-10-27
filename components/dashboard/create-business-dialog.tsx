@@ -40,7 +40,7 @@ export function CreateBusinessDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-(--lp-ink,var(--ink))">
             Create a new business
@@ -51,7 +51,7 @@ export function CreateBusinessDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 py-2">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label
               htmlFor="create-business-name"
@@ -76,7 +76,7 @@ export function CreateBusinessDialog({
             </p>
           ) : null}
 
-          <DialogFooter className="mt-4 gap-2 sm:justify-end">
+          <DialogFooter className="gap-2 sm:justify-end">
             <Button
               type="button"
               variant="outline"

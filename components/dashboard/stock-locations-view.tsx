@@ -350,7 +350,7 @@ export function StockLocationsView({
 
       {/* Add Location Modal */}
       <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Add Stock Location</DialogTitle>
             <DialogDescription>
@@ -358,7 +358,7 @@ export function StockLocationsView({
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSaveLocation} className="space-y-4 py-2">
+          <form onSubmit={handleSaveLocation} className="space-y-4">
             <div>
               <label htmlFor={nameInputId} className="mb-1 block text-sm font-medium text-(--lp-ink)">
                 Name *
@@ -424,7 +424,7 @@ export function StockLocationsView({
               </label>
             </div>
 
-            <DialogFooter className="pt-4">
+            <DialogFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -443,7 +443,7 @@ export function StockLocationsView({
 
       {/* Archive Location Confirmation Modal */}
       <Dialog open={Boolean(locationToArchive)} onOpenChange={(open) => !open && setLocationToArchive(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Archive Stock Location</DialogTitle>
             <DialogDescription>
@@ -452,7 +452,7 @@ export function StockLocationsView({
             </DialogDescription>
           </DialogHeader>
 
-          <DialogFooter className="pt-4">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"

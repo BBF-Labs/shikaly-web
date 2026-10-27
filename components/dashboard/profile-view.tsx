@@ -1364,7 +1364,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
 
       {/* Dialog for Enrolling New Passkey */}
       <Dialog open={isPasskeyModalOpen} onOpenChange={setIsPasskeyModalOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogIcon>
               <Fingerprint className="size-6 text-(--lp-ink)" />
@@ -1424,7 +1424,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
 
       {/* Dialog for Revoking Other Sessions */}
       <Dialog open={isRevokeOthersModalOpen} onOpenChange={setIsRevokeOthersModalOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogIcon className="bg-(--lp-ember) text-(--lp-ember-ink) ">
               <XCircle className="size-6" />
@@ -1463,7 +1463,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
 
       {/* Dialog for Setting Up / Reconfiguring Authenticator App */}
       <Dialog open={isTwoFactorSetupModalOpen} onOpenChange={setIsTwoFactorSetupModalOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogIcon className="bg-(--lp-mint) text-(--lp-ink)">
               <Smartphone className="size-6" />
@@ -1650,7 +1650,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
 
       {/* Dialog for Turning off 2FA */}
       <Dialog open={isDisableTwoFactorModalOpen} onOpenChange={setIsDisableTwoFactorModalOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogIcon className="bg-(--lp-ember) text-(--lp-ember-ink) ">
               <ShieldAlert className="size-6" />
@@ -1686,7 +1686,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
 
       {/* Dialog for Regenerating Recovery Codes */}
       <Dialog open={isRegenerateRecoveryModalOpen} onOpenChange={setIsRegenerateRecoveryModalOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogIcon className="bg-(--lp-ember) text-(--lp-ember-ink) ">
               <RefreshCw className="size-6" />

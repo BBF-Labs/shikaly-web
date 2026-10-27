@@ -26,6 +26,7 @@ export * from "./modules.interface";
 export * from "./notifications.interface";
 export * from "./pos.interface";
 export * from "./products.interface";
+export * from "./product-variants.interface";
 export * from "./referenceData.interface";
 export * from "./subscription.interface";
 export * from "./sync.interface";

@@ -39,6 +39,8 @@ export { RefundDialog } from "./refund-dialog";
 export type { IRefundSubmission, RefundDialogProps } from "./refund-dialog";
 export { SellCatalogue } from "./sell-catalogue";
 export type { SellCatalogueProps } from "./sell-catalogue";
+export { VariantPicker } from "./variant-picker";
+export type { VariantPickerProps } from "./variant-picker";
 export { SellDialog } from "./sell-dialog";
 export type { SellDialogProps } from "./sell-dialog";
 export { SellKeypad } from "./sell-keypad";

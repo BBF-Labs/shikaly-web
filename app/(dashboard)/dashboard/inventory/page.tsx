@@ -12,20 +12,21 @@ import {
 } from "@/hooks/use-inventory";
 import {
   useCategoriesQuery,
-  useCreateProductMutation,
-  useProductsPageQuery,
+  useExportProductsCsvMutation,
+  useImportProductsCsvMutation,
+  useProductsWithVariantsPageQuery,
 } from "@/hooks/use-products";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import type {
   IAdjustStockRequest,
-  ICreateProductRequest,
   IReceiveBatchRequest,
   TStockAdjustmentReason,
 } from "@/interface";
 import { describeRequestError, useScopeStore } from "@/lib";
 
 const EMPTY_ITEMS: IInventoryItem[] = [];
+const DEFAULT_LOW_STOCK_THRESHOLD = 10;
 
 export default function InventoryPage() {
   const businessId = useScopeStore((state) => state.businessId);
@@ -48,7 +49,7 @@ export default function InventoryPage() {
   const stockQuery = useStockQuery(activeBranchId);
   const categoriesQuery = useCategoriesQuery();
 
-  const productsQuery = useProductsPageQuery({
+  const productsQuery = useProductsWithVariantsPageQuery({
     branch_id: activeBranchId,
     page: itemPage,
     per_page: itemPageSize,
@@ -64,40 +65,35 @@ export default function InventoryPage() {
   });
 
   const adjustMutation = useAdjustStockMutation();
-  const createProductMutation = useCreateProductMutation();
   const receiveBatchMutation = useReceiveBatchMutation();
 
   const items = useMemo(() => {
-    if (!productsQuery.data && !stockQuery.data) return undefined;
-
-    const stockMap = new Map<string, number>();
-    if (stockQuery.data) {
-      for (const item of stockQuery.data) {
-        const pId = item.product_id || item.id;
-        if (pId) {
-          const qty = (item as { quantity_on_hand?: number }).quantity_on_hand ?? item.current_stock ?? item.on_hand ?? 0;
-          stockMap.set(pId, (stockMap.get(pId) ?? 0) + Number(qty));
-        }
-      }
-    }
-
-    const result: IInventoryItem[] = [];
-
-    const products = productsQuery.data?.items ?? [];
-    for (const prod of products) {
-      result.push({
-        id: prod.id,
-        name: prod.name || "Unnamed Product",
-        barcode: prod.barcode || prod.sku || "",
-        priceMinor: prod.price_minor ?? 0,
-        onHand: (prod as { stock_qty?: number }).stock_qty ?? stockMap.get(prod.id) ?? 0,
-        minThreshold: prod.low_stock_threshold ?? 10,
-        category: prod.category_name || prod.category?.name || "General",
-      });
-    }
-
-    return result;
-  }, [productsQuery.data, stockQuery.data]);
+    if (!productsQuery.data) return undefined;
+    return productsQuery.data.items.map((product): IInventoryItem => {
+      const variants = product.variants.map((variant) => ({
+        id: variant.id,
+        productId: product.id,
+        name: variant.display_name || product.name,
+        label: variant.label ?? "",
+        sku: variant.sku ?? "",
+        barcode: variant.barcode ?? "",
+        priceMinor: variant.price_minor ?? 0,
+        onHand: Number(variant.stock_qty ?? 0),
+        minThreshold: Number(variant.low_stock_threshold ?? product.low_stock_threshold ?? DEFAULT_LOW_STOCK_THRESHOLD),
+      }));
+      const prices = variants.map((variant) => variant.priceMinor);
+      return {
+        id: product.id,
+        name: product.name || "Unnamed Product",
+        category: product.category_name || product.category?.name || "General",
+        imageUrl: product.thumbnail_url ?? product.image_url ?? null,
+        variants,
+        priceMinMinor: prices.length > 0 ? Math.min(...prices) : (product.price_minor ?? 0),
+        priceMaxMinor: prices.length > 0 ? Math.max(...prices) : (product.price_minor ?? 0),
+        onHand: variants.reduce((sum, variant) => sum + variant.onHand, 0),
+      };
+    });
+  }, [productsQuery.data]);
 
   const batches = useMemo(() => {
     const rawBatches = batchesQuery.data?.items;
@@ -128,17 +124,37 @@ export default function InventoryPage() {
     });
   }, [batchesQuery.data]);
 
-  const handleAddProduct = async (data: ICreateProductRequest) => {
-    try {
-      await createProductMutation.mutateAsync(data);
-      toast.success(`Product "${data.name}" created successfully`);
-      void productsQuery.refetch();
-      void stockQuery.refetch();
-      void categoriesQuery.refetch();
-    } catch (error) {
-      toast.error(describeRequestError(error) || "Failed to create product");
-      throw error;
-    }
+  const importCsv = useImportProductsCsvMutation();
+  const exportCsv = useExportProductsCsvMutation();
+
+  const handleImportCsv = (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    importCsv.mutate(form, {
+      onSuccess: (result) => {
+        const summary = `Imported ${result.imported}, updated ${result.updated}, failed ${result.failed}.`;
+        if (result.failed > 0) {
+          toast.warning(`${summary} ${result.errors[0] ?? ""}`.trim());
+        } else {
+          toast.success(summary);
+        }
+      },
+      onError: (error) => toast.error(describeRequestError(error) || "Could not import the file"),
+    });
+  };
+
+  const handleExportCsv = () => {
+    exportCsv.mutate(undefined, {
+      onSuccess: ({ filename, csv }) => {
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(url);
+      },
+      onError: (error) => toast.error(describeRequestError(error) || "Could not export products"),
+    });
   };
 
   const handleReceiveStock = async (data: IReceiveBatchRequest) => {
@@ -207,7 +223,7 @@ export default function InventoryPage() {
         reason: reason ?? "count",
         note: note || `Physical count adjustment (${itemsWithVariance.length} items adjusted)`,
         items: itemsWithVariance.map((c) => ({
-          product_id: c.id,
+          variant_id: c.id,
           quantity_delta: c.variance,
         })),
       })
@@ -225,6 +241,10 @@ export default function InventoryPage() {
   return (
     <InventoryView
       authorities={profile.data?.authorities}
+      onImportCsv={handleImportCsv}
+      onExportCsv={handleExportCsv}
+      isImportingCsv={importCsv.isPending}
+      isExportingCsv={exportCsv.isPending}
       businessType={membership?.category}
       categories={categoriesQuery.data}
       items={items ?? EMPTY_ITEMS}
@@ -234,8 +254,6 @@ export default function InventoryPage() {
         batchesQuery.isLoading ||
         categoriesQuery.isLoading
       }
-      onAddProduct={handleAddProduct}
-      isAddingProduct={createProductMutation.isPending}
       onReceiveStock={handleReceiveStock}
       isReceivingStock={receiveBatchMutation.isPending}
       onAdjustStockSubmit={handleAdjustStock}

@@ -5,11 +5,13 @@ import type {
   IPosCartTotals,
   IPosCheckoutRequest,
   IPosHeldCart,
+  IPosHeldLine,
   IPosHoldCartRequest,
   IPosLinePayload,
   IPosPayment,
   IPosProduct,
   IPosSale,
+  IPosSellable,
   TPosDiscount,
   TPosPaymentMethod,
 } from "@/interface";
@@ -35,7 +37,7 @@ export function discountAmount(discount: TPosDiscount | null, baseMinor: number)
 }
 
 export function lineGross(line: IPosCartLine): number {
-  return line.product.price_minor * line.quantity;
+  return line.item.price_minor * line.quantity;
 }
 
 export function lineDiscount(line: IPosCartLine): number {
@@ -60,7 +62,7 @@ export function computeCartTotals(state: IPosCartState, inclusiveTaxBps = 0): IP
     itemCount += line.quantity;
     grossMinor += lineGross(line);
     lineDiscountMinor += lineDiscount(line);
-    if (line.product.is_taxable) taxableNetMinor += lineTotal(line);
+    if (line.item.is_taxable) taxableNetMinor += lineTotal(line);
   }
 
   const afterLinesMinor = grossMinor - lineDiscountMinor;
@@ -89,7 +91,7 @@ export function percentToBps(percent: number): number {
 }
 
 export type TPosCartAction =
-  | { type: "add"; product: IPosProduct; lineId: string; override?: IPosApprovalStamp | null }
+  | { type: "add"; item: IPosSellable; lineId: string; override?: IPosApprovalStamp | null }
   | { type: "increment"; lineId: string }
   | { type: "decrement"; lineId: string }
   | { type: "set_quantity"; lineId: string; quantity: number }
@@ -108,19 +110,19 @@ function mapLine(state: IPosCartState, lineId: string, update: (line: IPosCartLi
 
 const clampQuantity = (quantity: number) => Math.min(Math.max(Math.trunc(quantity), 1), MAX_LINE_QUANTITY);
 
-/** The cart reducer. Adding a product already in the cart (with no override) bumps its quantity. */
+/** The cart reducer. Adding a variant already in the cart (with no override) bumps its quantity. */
 export function cartReducer(state: IPosCartState, action: TPosCartAction): IPosCartState {
   switch (action.type) {
     case "add": {
       const existing = !action.override
-        ? state.lines.find((line) => line.product.id === action.product.id && !line.override)
+        ? state.lines.find((line) => line.item.variant_id === action.item.variant_id && !line.override)
         : undefined;
       if (existing) {
         return mapLine(state, existing.lineId, (line) => ({ ...line, quantity: clampQuantity(line.quantity + 1) }));
       }
       const line: IPosCartLine = {
         lineId: action.lineId,
-        product: action.product,
+        item: action.item,
         quantity: 1,
         discount: null,
         override: action.override ?? null,
@@ -153,10 +155,10 @@ export function cartReducer(state: IPosCartState, action: TPosCartAction): IPosC
 /** The lines as checkout takes them. */
 export function toLinePayloads(state: IPosCartState): IPosLinePayload[] {
   return state.lines.map((line) => ({
-    product_id: line.product.id,
-    name: line.product.name,
+    variant_id: line.item.variant_id,
+    display_name: line.item.display_name,
     quantity: line.quantity,
-    unit_price_minor: line.product.price_minor,
+    unit_price_minor: line.item.price_minor,
     discount_minor: lineDiscount(line),
     override_ticket: line.override?.ticket ?? null,
   }));
@@ -180,31 +182,45 @@ export function toHoldRequest(
 }
 
 /**
- * A held cart back as cart state. Prices come from today's catalogue when the product is still
+ * A held cart back as cart state. Prices come from today's catalogue when the variant is still
  * there; override tickets are single-use and per-sale, so overrides and approvals don't carry over.
  */
-export function fromHeldCart(held: IPosHeldCart, catalogue: IPosProduct[], makeLineId: () => string): IPosCartState {
-  const byId = new Map(catalogue.map((product) => [product.id, product]));
-  const lines: IPosCartLine[] = (held.lines ?? []).map((line: any) => ({
+export function fromHeldCart(
+  held: Pick<IPosHeldCart, "lines" | "cart_discount">,
+  catalogue: IPosSellable[],
+  makeLineId: () => string,
+): IPosCartState {
+  const byId = new Map(catalogue.map((item) => [item.variant_id, item]));
+  const lines: IPosCartLine[] = (held.lines ?? []).map((line: IPosHeldLine) => ({
     lineId: makeLineId(),
-    product: byId.get(line.product_id) ?? {
-      id: line.product_id,
-      name: line.name ?? line.product_name ?? "Item",
-      sku: line.sku ?? "",
-      barcode: null,
-      category: null,
-      unit: null,
-      price_minor: line.unit_price_minor ?? 0,
-      stock_qty: 0,
-      is_regulated: false,
-      is_taxable: false,
-      batch: null,
-    },
+    item: byId.get(line.variant_id) ?? soldItem(line),
     quantity: clampQuantity(line.quantity),
-    discount: line.discount ?? null,
+    discount: line.discount ?? (line.discount_minor ? { type: "amount", value: line.discount_minor } : null),
     override: null,
   }));
   return { lines, cartDiscount: held.cart_discount ?? null, discountApproval: null };
+}
+
+/** A variant rebuilt from a sold or held line, for when today's catalogue no longer lists it. */
+export function soldItem(line: Pick<IPosHeldLine, "product_id" | "variant_id" | "display_name" | "sku" | "unit_price_minor">): IPosSellable {
+  return {
+    variant_id: line.variant_id,
+    product_id: line.product_id,
+    name: line.display_name || "Item",
+    label: "",
+    display_name: line.display_name || "Item",
+    sku: line.sku ?? "",
+    barcode: null,
+    category: null,
+    unit: null,
+    price_minor: line.unit_price_minor ?? 0,
+    stock_qty: 0,
+    image_url: null,
+    option_values: {},
+    is_regulated: false,
+    is_taxable: false,
+    batch: null,
+  };
 }
 
 /** The catalogue's categories, alphabetically, once each. */
@@ -213,20 +229,21 @@ export function catalogueCategories(products: IPosProduct[]): string[] {
 }
 
 /**
- * Products matching a typed search within a category (`null` for all): name words in any order,
- * or an exact SKU / barcode. Products whose name starts with the term come first.
+ * Products matching a typed search within a category (`null` for all): name and option words in any
+ * order, or an exact SKU / barcode of one of its variants. Products whose name starts with the term
+ * come first.
  */
 export function searchCatalogue(products: IPosProduct[], term: string, category: string | null): IPosProduct[] {
   const inCategory = category ? products.filter((product) => product.category === category) : products;
-  const needle = term.trim().toLowerCase();
+  const typed = term.trim();
+  const needle = typed.toLowerCase();
   if (!needle) return inCategory;
   const words = needle.split(/\s+/);
   const matches = inCategory.filter((product) => {
-    const name = product.name.toLowerCase();
+    const haystack = `${product.name} ${product.variants.map((variant) => variant.label).join(" ")}`.toLowerCase();
     return (
-      product.sku.toLowerCase() === needle ||
-      product.barcode === needle ||
-      words.every((word) => name.includes(word))
+      product.variants.some((variant) => variant.sku.toLowerCase() === needle || variant.barcode === typed) ||
+      words.every((word) => haystack.includes(word))
     );
   });
   const startsWith = (product: IPosProduct) => (product.name.toLowerCase().startsWith(needle) ? 0 : 1);
@@ -270,10 +287,12 @@ export function buildOfflineSale({
     ...meta,
     lines: state.lines.map((line) => ({
       id: line.lineId,
-      product_id: line.product.id,
-      name: line.product.name,
+      product_id: line.item.product_id,
+      variant_id: line.item.variant_id,
+      display_name: line.item.display_name,
+      sku: line.item.sku,
       quantity: line.quantity,
-      unit_price_minor: line.product.price_minor,
+      unit_price_minor: line.item.price_minor,
       discount_minor: lineDiscount(line),
       total_minor: lineTotal(line),
       refunded_qty: 0,

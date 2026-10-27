@@ -59,7 +59,9 @@ export interface IDailySalesReportResponse {
 }
 
 export interface IStockValuationReportItem {
+  variant_id: string;
   product_id: string;
+  display_name?: string;
   name: string;
   sku: string | null;
   barcode: string | null;
@@ -139,8 +141,12 @@ export interface IExportJobDetail {
   download_url?: string | null;
 }
 
-export interface ISalesBreakdownProductItem {
+export interface ISalesBreakdownVariantItem {
+  variant_id: string;
   product_id: string;
+  /** Product and variant, e.g. "iPhone XR, Red / 128GB"; null when the variant was removed. */
+  display_name: string | null;
+  sku: string | null;
   quantity: number;
   sales_minor: number;
 }

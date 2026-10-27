@@ -81,7 +81,7 @@ test.describe("offline queue entries", () => {
   test("sends the checkout contract: items, normalized payments and discount_minor", () => {
     const request = {
       ...REQUEST,
-      lines: [{ product_id: "p-1", quantity: 2, unit_price_minor: 2500, discount_minor: 0 }],
+      lines: [{ variant_id: "v-1", display_name: "Tee, Red / M", quantity: 2, unit_price_minor: 2500, discount_minor: 0 }],
       cart_discount_minor: 300,
       payments: [{ method: "cash", amount_minor: 4700, tendered_minor: 5000 }],
     } as unknown as IPosCheckoutRequest;
@@ -89,7 +89,7 @@ test.describe("offline queue entries", () => {
     expect(operation.payload).toMatchObject({
       operation_id: "op-2",
       discount_minor: 300,
-      items: [{ product_id: "p-1", quantity: 2, unit_price_minor: 2500 }],
+      items: [{ variant_id: "v-1", quantity: 2, unit_price_minor: 2500 }],
       payments: [{ method: "cash", amount_minor: 5000 }],
     });
   });
