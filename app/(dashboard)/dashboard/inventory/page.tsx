@@ -10,7 +10,12 @@ import {
   useReceiveBatchMutation,
   useStockQuery,
 } from "@/hooks/use-inventory";
-import { useCategoriesQuery, useProductsWithVariantsPageQuery } from "@/hooks/use-products";
+import {
+  useCategoriesQuery,
+  useExportProductsCsvMutation,
+  useImportProductsCsvMutation,
+  useProductsWithVariantsPageQuery,
+} from "@/hooks/use-products";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import type {
@@ -119,6 +124,39 @@ export default function InventoryPage() {
     });
   }, [batchesQuery.data]);
 
+  const importCsv = useImportProductsCsvMutation();
+  const exportCsv = useExportProductsCsvMutation();
+
+  const handleImportCsv = (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    importCsv.mutate(form, {
+      onSuccess: (result) => {
+        const summary = `Imported ${result.imported}, updated ${result.updated}, failed ${result.failed}.`;
+        if (result.failed > 0) {
+          toast.warning(`${summary} ${result.errors[0] ?? ""}`.trim());
+        } else {
+          toast.success(summary);
+        }
+      },
+      onError: (error) => toast.error(describeRequestError(error) || "Could not import the file"),
+    });
+  };
+
+  const handleExportCsv = () => {
+    exportCsv.mutate(undefined, {
+      onSuccess: ({ filename, csv }) => {
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(url);
+      },
+      onError: (error) => toast.error(describeRequestError(error) || "Could not export products"),
+    });
+  };
+
   const handleReceiveStock = async (data: IReceiveBatchRequest) => {
     const branchToUse = activeBranchId ?? membership?.branch_id;
     if (!branchToUse) {
@@ -203,6 +241,10 @@ export default function InventoryPage() {
   return (
     <InventoryView
       authorities={profile.data?.authorities}
+      onImportCsv={handleImportCsv}
+      onExportCsv={handleExportCsv}
+      isImportingCsv={importCsv.isPending}
+      isExportingCsv={exportCsv.isPending}
       businessType={membership?.category}
       categories={categoriesQuery.data}
       items={items ?? EMPTY_ITEMS}

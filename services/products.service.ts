@@ -6,6 +6,8 @@ import type {
   IImportCsvRequest,
   IOptionsPreview,
   IProduct,
+  IProductCsvExport,
+  IProductCsvImportResult,
   IProductMedia,
   IProductWithVariants,
   ISaveProductOptionsRequest,
@@ -66,9 +68,9 @@ export async function deleteProductRequest(productId: string): Promise<unknown> 
 }
 
 /** `POST /v1/products/import/csv` — bulk imports products from CSV payload or file. */
-export async function importProductsCsvRequest(data: FormData | IImportCsvRequest): Promise<unknown> {
+export async function importProductsCsvRequest(data: FormData | IImportCsvRequest): Promise<IProductCsvImportResult> {
   const isFormData = typeof FormData !== "undefined" && data instanceof FormData;
-  const res = await Axios.post<IApiEnvelope<unknown>>(PRODUCT_ENDPOINTS.importCsv, data, {
+  const res = await Axios.post<IApiEnvelope<IProductCsvImportResult>>(PRODUCT_ENDPOINTS.importCsv, data, {
     headers: isFormData ? { "Content-Type": "multipart/form-data" } : undefined,
   });
   return res.data.data;
@@ -147,6 +149,12 @@ export async function reorderProductMediaRequest(productId: string, ids: string[
 /** `DELETE /v1/products/{id}/media/{media}` — removes a photo. */
 export async function deleteProductMediaRequest(productId: string, mediaId: string): Promise<unknown> {
   const res = await Axios.delete<IApiEnvelope<unknown>>(PRODUCT_ENDPOINTS.mediaItem(productId, mediaId));
+  return res.data.data;
+}
+
+/** `GET /v1/products/export/csv` — the catalogue as CSV in the Shopify layout. */
+export async function exportProductsCsvRequest(): Promise<IProductCsvExport> {
+  const res = await Axios.get<IApiEnvelope<IProductCsvExport>>(PRODUCT_ENDPOINTS.exportCsv);
   return res.data.data;
 }
 

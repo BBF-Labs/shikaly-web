@@ -29,3 +29,15 @@ export interface IOptionsPreview {
   total: number;
   limit: number;
 }
+
+export interface IProductCsvImportResult {
+  imported: number;
+  updated: number;
+  failed: number;
+  errors: string[];
+}
+
+export interface IProductCsvExport {
+  filename: string;
+  csv: string;
+}

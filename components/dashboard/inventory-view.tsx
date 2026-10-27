@@ -23,6 +23,7 @@ import type {
 } from "@/interface";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "./page-header";
+import { ProductCsvActions } from "./product-csv-actions";
 import { PillTabs } from "./pill-tabs";
 import { StockSubnav } from "./stock-subnav";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -133,6 +134,10 @@ export interface InventoryViewProps {
   onAdjustStockSubmit?: (data: IAdjustStockRequest) => Promise<unknown> | void;
   isAdjustingStock?: boolean;
   onAdjustStock?: () => void;
+  onImportCsv?: (file: File) => void;
+  onExportCsv?: () => void;
+  isImportingCsv?: boolean;
+  isExportingCsv?: boolean;
   onSubmitCount?: (payload: {
     counts: { id: string; counted: number; variance: number }[];
     reason: TStockAdjustmentReason;
@@ -175,6 +180,10 @@ export function InventoryView({
   onAdjustStockSubmit,
   isAdjustingStock = false,
   onAdjustStock,
+  onImportCsv,
+  onExportCsv,
+  isImportingCsv = false,
+  isExportingCsv = false,
   onSubmitCount,
   itemPage,
   itemPageSize = 10,
@@ -779,6 +788,15 @@ export function InventoryView({
                 <Sliders className="size-4" aria-hidden="true" />
                 <span>Adjust Stock</span>
               </Button>
+            )}
+
+            {isManager && onImportCsv && onExportCsv && (
+              <ProductCsvActions
+                onImport={onImportCsv}
+                onExport={onExportCsv}
+                isImporting={isImportingCsv}
+                isExporting={isExportingCsv}
+              />
             )}
 
             {isManager && (

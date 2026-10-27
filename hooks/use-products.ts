@@ -8,6 +8,7 @@ import {
   createProductRequest,
   deleteProductRequest,
   getProductRequest,
+  exportProductsCsvRequest,
   importProductsCsvRequest,
   listCategoriesRequest,
   listProductsPageRequest,
@@ -191,6 +192,11 @@ export function useImportProductsCsvMutation() {
       queryClient.invalidateQueries({ queryKey: queryKeys.categories.all });
     },
   });
+}
+
+/** Fetches the catalogue as CSV text. */
+export function useExportProductsCsvMutation() {
+  return useMutation({ mutationFn: () => exportProductsCsvRequest() });
 }
 
 /** Reads product categories for categorizing items in the catalogue. */

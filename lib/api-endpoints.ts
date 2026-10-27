@@ -348,6 +348,7 @@ export const PRODUCT_ENDPOINTS = {
   products: "/v1/products",
   product: (productId: string) => `/v1/products/${productId}`,
   importCsv: "/v1/products/import/csv",
+  exportCsv: "/v1/products/export/csv",
   optionsPreview: (productId: string) => `/v1/products/${productId}/options/preview`,
   options: (productId: string) => `/v1/products/${productId}/options`,
   variants: (productId: string) => `/v1/products/${productId}/variants`,
