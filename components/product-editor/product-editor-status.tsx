@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function ProductEditorSkeleton() {
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4" aria-busy="true" aria-label="Loading product">
+    <div className="mx-auto flex w-full flex-col gap-4" aria-busy="true" aria-label="Loading product">
       <Skeleton className="h-9 w-32 rounded-full" />
       <Skeleton className="h-10 w-72 max-w-full" />
       <Skeleton className="h-80 w-full rounded-[1.25rem]" />

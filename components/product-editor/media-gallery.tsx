@@ -243,7 +243,7 @@ export function MediaGallery({ media, options, variants, pending, onDismissPendi
   };
 
   return (
-    <EditorSection
+    <EditorSection id="photos"
       title="Photos"
       description={`JPEG, PNG or WebP, up to 5 MB each, ${PRODUCT_EDITOR_LIMITS.MAX_PHOTOS} per product. The first photo is the cover. Drag to reorder, or use the arrows.`}
       action={<Badge variant="outline">{media.length + pending.length} of {PRODUCT_EDITOR_LIMITS.MAX_PHOTOS}</Badge>}

@@ -1,10 +1,11 @@
 import { ArrowLeft, Check, LoaderCircle } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { CategoryCombobox } from "@/components/dashboard";
 import { EditorSection, Field, FIELD_INPUT_CLASS } from "@/components/product-editor/field";
 import { MediaGallery } from "@/components/product-editor/media-gallery";
 import { OptionEditor, type MapChoice } from "@/components/product-editor/option-editor";
+import { SectionNav } from "@/components/product-editor/section-nav";
 import { VariantGrid } from "@/components/product-editor/variant-grid";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -192,13 +193,41 @@ export function ProductEditor({ mode, product, categories, businessType, capabil
     }
   };
 
+  const sectionLinks = [
+    { id: "details", label: "Details" },
+    { id: "options", label: "Options" },
+    { id: "variants", label: isPlain ? "Pricing" : "Variants" },
+    { id: "photos", label: "Photos" },
+  ];
+  const [activeSection, setActiveSection] = useState("details");
+
+  useEffect(() => {
+    const targets = sectionLinks.map((link) => document.getElementById(link.id)).filter((node): node is HTMLElement => node !== null);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActiveSection(visible[0].target.id);
+      },
+      { rootMargin: "-90px 0px -60% 0px" },
+    );
+    targets.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPlain, mode]);
+
+  const jumpToSection = (id: string) => {
+    setActiveSection(id);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
+
   const variantsDirty = mode === "edit" && variants.some((draft) => isVariantDirty(draft, originals.find((original) => original.key === draft.key)));
   const patchDetails = (changes: Partial<IProductDetailsDraft>) => setDetails((current) => ({ ...current, ...changes }));
   const units = unitChoices(details.unit, capabilities.weightUnits);
   const productVariants = (product?.variants ?? []).map((variant) => ({ id: variant.id, label: variant.label || variant.display_name }));
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 pb-28 md:pb-8">
+    <div className="mx-auto flex w-full flex-col gap-4 pb-28 md:pb-8">
       <div className="flex flex-col gap-3">
         <Button type="button" variant="ghost" size="sm" className="w-fit" onClick={actions.onCancel}>
           <ArrowLeft className="size-4" aria-hidden="true" />
@@ -214,7 +243,10 @@ export function ProductEditor({ mode, product, categories, businessType, capabil
         </div>
       </div>
 
+      <SectionNav sections={sectionLinks} activeId={activeSection} onSelect={jumpToSection} />
+
       <EditorSection
+        id="details"
         title="Details"
         action={
           mode === "edit" ? (
@@ -373,7 +405,7 @@ export function ProductEditor({ mode, product, categories, businessType, capabil
           onDelete={actions.onDeletePhoto}
         />
       ) : (
-        <EditorSection title="Photos" description="Save the product first, then add photos and link them to colours or variants." >
+        <EditorSection id="photos" title="Photos" description="Save the product first, then add photos and link them to colours or variants." >
           <p className="text-sm text-stone dark:text-muted-foreground">You will land on the product page to add photos.</p>
         </EditorSection>
       )}

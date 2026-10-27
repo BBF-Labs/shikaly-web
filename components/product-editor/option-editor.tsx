@@ -127,7 +127,7 @@ export function OptionEditor(props: OptionEditorProps) {
 
   if (!enabled && options.length === 0) {
     return (
-      <EditorSection title="Options" description="Sell one product in several colours, sizes or storage tiers.">
+      <EditorSection id="options" title="Options" description="Sell one product in several colours, sizes or storage tiers.">
         <div className="flex items-start gap-3 rounded-2xl bg-(--lp-raise,var(--bg-2)) p-4 text-sm">
           <Layers className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
           <p className="text-stone dark:text-muted-foreground">
@@ -145,7 +145,7 @@ export function OptionEditor(props: OptionEditorProps) {
   const canPreview = mode === "edit" && enabled && !error && !overLimit && options.length > 0;
 
   return (
-    <EditorSection
+    <EditorSection id="options"
       title="Options"
       description={`Up to ${PRODUCT_EDITOR_LIMITS.MAX_OPTIONS} options, such as Colour or Storage. Every combination becomes a variant with its own price and stock.`}
       action={

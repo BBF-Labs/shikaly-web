@@ -89,7 +89,7 @@ export function VariantGrid(props: VariantGridProps) {
     const draft = drafts[0];
     if (!draft) return null;
     return (
-      <EditorSection title="Price and codes" description="How this product is priced and found at the till." action={saveButton}>
+      <EditorSection id="variants" title="Price and codes" description="How this product is priced and found at the till." action={saveButton}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label={`Selling price (${currencySymbol})`}>
             {(id) => (
@@ -117,7 +117,7 @@ export function VariantGrid(props: VariantGridProps) {
   }
 
   return (
-    <EditorSection
+    <EditorSection id="variants"
       title="Variants"
       description={`${drafts.length} ${drafts.length === 1 ? "variant" : "variants"}. Each has its own price, codes and stock.`}
       action={saveButton}

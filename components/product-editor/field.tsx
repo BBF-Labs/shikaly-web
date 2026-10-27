@@ -25,6 +25,7 @@ export function Field({ label, hint, className, children }: FieldProps) {
 }
 
 export interface EditorSectionProps {
+  id?: string;
   title: string;
   description?: string;
   action?: ReactNode;
@@ -32,9 +33,9 @@ export interface EditorSectionProps {
   className?: string;
 }
 
-export function EditorSection({ title, description, action, children, className }: EditorSectionProps) {
+export function EditorSection({ id, title, description, action, children, className }: EditorSectionProps) {
   return (
-    <section className={cn("rounded-[1.25rem] bg-card p-4 ring-1 ring-border md:p-6", className)}>
+    <section id={id} className={cn("scroll-mt-20 rounded-[1.25rem] bg-card p-4 ring-1 ring-border md:p-6", className)}>
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="font-display text-lg font-bold text-foreground">{title}</h2>
