@@ -15,12 +15,14 @@ interface StoredMfaState {
 interface AuthState {
   accessToken: string | null;
   isAuthenticated: boolean;
+  locked: boolean;
   mfaTicket: string | null;
   mfaAvailableFactors: TMfaFactor[] | null;
   mfaIdentifier: string | null;
   mfaPhone: string | null;
   /** Kept for callers that used to trigger a rehydrate explicitly — the store now hydrates itself at creation time, so this is a no-op. */
   hydrate: () => void;
+  lock: () => void;
   setTokens: (tokens: { access_token: string; refresh_token?: string }) => void;
   setMfaTicket: (
     ticket: string | null,
@@ -46,7 +48,7 @@ interface AuthState {
  */
 function readInitialState(): Pick<
   AuthState,
-  "accessToken" | "isAuthenticated" | "mfaTicket" | "mfaAvailableFactors" | "mfaIdentifier" | "mfaPhone"
+  "accessToken" | "isAuthenticated" | "locked" | "mfaTicket" | "mfaAvailableFactors" | "mfaIdentifier" | "mfaPhone"
 > {
   const accessToken = getItem<string>(STORAGE_KEYS.ACCESS_TOKEN);
   const mfaState = getItem<StoredMfaState>(STORAGE_KEYS.MFA_STATE);
@@ -54,6 +56,7 @@ function readInitialState(): Pick<
   return {
     accessToken,
     isAuthenticated: !!accessToken,
+    locked: !!accessToken && getItem<boolean>(STORAGE_KEYS.TILL_LOCKED) === true,
     mfaTicket: mfaState?.mfaTicket ?? null,
     mfaAvailableFactors: mfaState?.mfaAvailableFactors ?? null,
     mfaIdentifier: mfaState?.identifier ?? null,
@@ -68,13 +71,20 @@ export const useAuthStore = create<AuthState>((set) => ({
   // callers of `hydrate()` don't need to change.
   hydrate: () => {},
 
+  lock: () => {
+    setItem(STORAGE_KEYS.TILL_LOCKED, true);
+    set({ locked: true });
+  },
+
   setTokens: ({ access_token, refresh_token }) => {
+    removeItem(STORAGE_KEYS.TILL_LOCKED);
     if (access_token) setItem(STORAGE_KEYS.ACCESS_TOKEN, access_token);
     if (refresh_token) setItem(STORAGE_KEYS.REFRESH_TOKEN, refresh_token);
     removeItem(STORAGE_KEYS.MFA_STATE);
     set({
       accessToken: access_token ?? null,
       isAuthenticated: !!access_token,
+      locked: false,
       mfaTicket: null,
       mfaAvailableFactors: null,
       mfaIdentifier: null,
@@ -100,9 +110,11 @@ export const useAuthStore = create<AuthState>((set) => ({
     removeItem(STORAGE_KEYS.ACCESS_TOKEN);
     removeItem(STORAGE_KEYS.REFRESH_TOKEN);
     removeItem(STORAGE_KEYS.MFA_STATE);
+    removeItem(STORAGE_KEYS.TILL_LOCKED);
     set({
       accessToken: null,
       isAuthenticated: false,
+      locked: false,
       mfaTicket: null,
       mfaAvailableFactors: null,
       mfaIdentifier: null,
@@ -111,3 +123,12 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 }));
 
+// A lock in another tab, or a page restored by Back from the browser cache, must not show stale unlocked state.
+if (typeof window !== "undefined") {
+  const syncLocked = () => {
+    const locked = !!useAuthStore.getState().accessToken && getItem<boolean>(STORAGE_KEYS.TILL_LOCKED) === true;
+    if (useAuthStore.getState().locked !== locked) useAuthStore.setState({ locked });
+  };
+  window.addEventListener("storage", syncLocked);
+  window.addEventListener("pageshow", syncLocked);
+}

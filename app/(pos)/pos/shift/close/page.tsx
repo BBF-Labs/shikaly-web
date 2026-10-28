@@ -42,12 +42,13 @@ export default function ShiftClosePage() {
   const queryClient = useQueryClient();
   const hydrated = useIsHydrated();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const locked = useAuthStore((state) => state.locked);
   const clearAuth = useAuthStore((state) => state.clearAuth);
   const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
   const [device] = usePairedDevice();
 
-  const signedIn = hydrated && isAuthenticated;
+  const signedIn = hydrated && isAuthenticated && !locked;
   const shift = useCurrentShiftQuery(signedIn, device?.device_id);
   const profile = useProfileQuery(signedIn);
   const businesses = useBusinessesQuery(signedIn);
@@ -83,7 +84,7 @@ export default function ShiftClosePage() {
   const { resolved: capabilitiesResolved, hasDrawerShifts } = useBusinessCapabilities();
 
   let redirectTo: string | null = null;
-  if (hydrated && !isAuthenticated) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
+  if (hydrated && (!isAuthenticated || locked)) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
   else if (hydrated && (!device || device.business_id !== businessId)) redirectTo = ROUTES.POS;
   // No open shift to count (and not mid sign-out or cashing-up): open one first.
   else if (

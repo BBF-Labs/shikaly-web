@@ -5,6 +5,8 @@
 export const STORAGE_KEYS = {
   ACCESS_TOKEN: "auth.access_token",
   REFRESH_TOKEN: "auth.refresh_token",
+  /** Set when a till or the back office is locked; any sign-in clears it. */
+  TILL_LOCKED: "auth.till_locked",
   MFA_STATE: "auth.mfa_state",
   SCOPE_STATE: "tenancy.scope",
   THEME_PREFERENCE: "ui.theme",
