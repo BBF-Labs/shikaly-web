@@ -7,6 +7,7 @@ import {
   Clock,
   Filter,
   LifeBuoy,
+  Percent,
   PowerOff,
   RotateCcw,
   Search,
@@ -43,7 +44,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { IAdminTenant, ICreateSupportGrantRequest } from "@/interface";
+import type { IAdminTenant, ICreateSupportGrantRequest, ITenantPlatformFee } from "@/interface";
+import { formatFeePercent, MAX_PLATFORM_FEE_PERCENT, parseFeePercentInput } from "@/lib";
 import { cn, formatDate } from "@/lib/utils";
 
 import { chipClass } from "./status-chip";
@@ -54,6 +56,11 @@ export interface AdminTenantsCardProps {
   onSuspendTenant: (tenantId: string, reason: string) => Promise<void>;
   onReactivateTenant: (tenantId: string, reason: string) => Promise<void>;
   onCreateSupportGrant: (data: ICreateSupportGrantRequest) => Promise<void>;
+  feeTenantId: string | null;
+  onFeeTenantChange: (tenantId: string | null) => void;
+  platformFee?: ITenantPlatformFee;
+  isLoadingPlatformFee?: boolean;
+  onSavePlatformFee: (tenantId: string, basisPoints: number | null) => Promise<void>;
 }
 
 export function AdminTenantsCard({
@@ -62,6 +69,11 @@ export function AdminTenantsCard({
   onSuspendTenant,
   onReactivateTenant,
   onCreateSupportGrant,
+  feeTenantId,
+  onFeeTenantChange,
+  platformFee,
+  isLoadingPlatformFee = false,
+  onSavePlatformFee,
 }: AdminTenantsCardProps) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -71,6 +83,28 @@ export function AdminTenantsCard({
   const [reason, setReason] = useState("");
   const [grantDuration, setGrantDuration] = useState<string>("60");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [feeText, setFeeText] = useState("");
+  const [feeSaving, setFeeSaving] = useState(false);
+  const [syncedFee, setSyncedFee] = useState<ITenantPlatformFee | undefined>(undefined);
+  if (platformFee !== syncedFee) {
+    setSyncedFee(platformFee);
+    setFeeText(platformFee?.override_bp != null ? String(platformFee.override_bp / 100) : "");
+  }
+  const feeTenant = tenants.find((tenant) => tenant.id === feeTenantId) ?? null;
+  const parsedFee = parseFeePercentInput(feeText);
+  const feeId = useId();
+
+  const handleSaveFee = async () => {
+    if (!feeTenantId || !parsedFee.ok) return;
+    setFeeSaving(true);
+    try {
+      await onSavePlatformFee(feeTenantId, parsedFee.basisPoints);
+      onFeeTenantChange(null);
+    } finally {
+      setFeeSaving(false);
+    }
+  };
 
   const searchInputId = useId();
   const reasonInputId = useId();
@@ -307,6 +341,16 @@ export function AdminTenantsCard({
                               variant="outline"
                               size="sm"
                               className="h-8 gap-1 text-xs rounded-full"
+                              onClick={() => onFeeTenantChange(tenant.id)}
+                            >
+                              <Percent className="size-3.5 text-(--lp-ink)" aria-hidden="true" />
+                              <span>Fee</span>
+                            </Button>
+
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-8 gap-1 text-xs rounded-full"
                               onClick={() => handleOpenGrant(tenant)}
                             >
                               <LifeBuoy className="size-3.5 text-(--lp-ink)" aria-hidden="true" />
@@ -344,6 +388,47 @@ export function AdminTenantsCard({
             </Table>
           </div>
         </div>
+
+      <Dialog open={feeTenantId !== null} onOpenChange={(open) => !open && !feeSaving && onFeeTenantChange(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Percent className="size-5 text-(--lp-ink)" aria-hidden="true" />
+              Platform fee for {feeTenant?.name ?? "this business"}
+            </DialogTitle>
+            <DialogDescription>
+              {platformFee
+                ? `Currently ${formatFeePercent(platformFee.platform_fee_bp)}${platformFee.override_bp === null ? " (the default)" : " (a custom rate)"}. The default is ${formatFeePercent(platformFee.default_bp)}.`
+                : "Loading the current rate."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1.5">
+            <Label htmlFor={feeId}>Custom rate (%)</Label>
+            <Input
+              id={feeId}
+              inputMode="decimal"
+              placeholder={platformFee ? `Use the default (${formatFeePercent(platformFee.default_bp)})` : ""}
+              value={feeText}
+              disabled={isLoadingPlatformFee || feeSaving}
+              onChange={(event) => setFeeText(event.target.value)}
+              aria-invalid={!parsedFee.ok}
+            />
+            {!parsedFee.ok ? (
+              <p role="alert" className="text-xs font-semibold text-alert-ink">{parsedFee.message}</p>
+            ) : (
+              <p className="text-xs text-(--lp-muted)">From 0 to {MAX_PLATFORM_FEE_PERCENT}. Leave empty to use the default.</p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" disabled={feeSaving} onClick={() => onFeeTenantChange(null)}>
+              Cancel
+            </Button>
+            <Button variant="forest" pending={feeSaving} disabled={!parsedFee.ok || isLoadingPlatformFee || feeSaving} onClick={handleSaveFee}>
+              Save
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Action Dialog */}
       <Dialog open={activeModal !== null} onOpenChange={(open) => !open && handleCloseModal()}>

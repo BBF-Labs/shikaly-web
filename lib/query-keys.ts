@@ -26,9 +26,6 @@ export const queryKeys = {
     businessTypes: () => [...queryKeys.reference.all, "business-types"] as const,
     units: () => [...queryKeys.reference.all, "units"] as const,
     taxCodes: (country?: string) => [...queryKeys.reference.all, "tax-codes", country ?? "all"] as const,
-    banks: (country?: string) => [...queryKeys.reference.all, "banks", country ?? "all"] as const,
-    mobileMoneyNetworks: (country?: string) =>
-      [...queryKeys.reference.all, "mobile-money-networks", country ?? "all"] as const,
     paymentProviders: (country?: string) =>
       [...queryKeys.reference.all, "payment-providers", country ?? "all"] as const,
     paymentModes: () => [...queryKeys.reference.all, "payment-modes"] as const,
@@ -166,6 +163,7 @@ export const queryKeys = {
     role: (id: string) => [...queryKeys.admin.all, "role", id] as const,
     tenants: (params?: Record<string, unknown>) => [...queryKeys.admin.all, "tenants", params ?? {}] as const,
     tenant: (id: string) => [...queryKeys.admin.all, "tenant", id] as const,
+    tenantPlatformFee: (id: string) => [...queryKeys.admin.all, "tenant-platform-fee", id] as const,
     queuesHealth: () => [...queryKeys.admin.all, "queues-health"] as const,
     supportGrants: () => [...queryKeys.admin.all, "support-grants"] as const,
     plans: () => [...queryKeys.admin.all, "plans"] as const,

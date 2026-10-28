@@ -200,6 +200,7 @@ export interface IOrder {
 
 /** `PaymentOptionsRequest` */
 export interface IPaymentOptionsRequest {
+  fee_bearer?: TFeeBearer;
   manual_momo: boolean;
   manual_momo_number?: string | null;
   online: boolean;
@@ -286,6 +287,9 @@ export interface IStartDisplayPairingRequest {
   /** Format: uuid */
   shift_id?: string | null;
 }
+
+/** `FeeBearer` */
+export type TFeeBearer = "merchant" | "customer";
 
 // </api:types>
 

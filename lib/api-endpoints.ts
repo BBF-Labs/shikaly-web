@@ -37,8 +37,6 @@ export const REFERENCE_ENDPOINTS = {
   businessTypes: "/v1/reference/business-types",
   units: "/v1/reference/units",
   taxCodes: "/v1/reference/tax-codes",
-  banks: "/v1/reference/banks",
-  mobileMoneyNetworks: "/v1/reference/mobile-money-networks",
   paymentProviders: "/v1/reference/payment-providers",
   paymentModes: "/v1/reference/payment-modes",
 } as const;
@@ -311,8 +309,6 @@ export const UNAUTHENTICATED_ENDPOINTS: string[] = [
   REFERENCE_ENDPOINTS.businessTypes,
   REFERENCE_ENDPOINTS.units,
   REFERENCE_ENDPOINTS.taxCodes,
-  REFERENCE_ENDPOINTS.banks,
-  REFERENCE_ENDPOINTS.mobileMoneyNetworks,
   REFERENCE_ENDPOINTS.paymentProviders,
   REFERENCE_ENDPOINTS.paymentModes,
 ];
@@ -421,6 +417,8 @@ export const ADMIN_ENDPOINTS = {
   suspendTenant: (tenantId: string) => `/v1/admin/tenants/${tenantId}/suspend`,
   reactivateTenant: (tenantId: string) =>
     `/v1/admin/tenants/${tenantId}/reactivate`,
+  tenantPlatformFee: (tenantId: string) =>
+    `/v1/admin/tenants/${tenantId}/platform-fee`,
   queuesHealth: "/v1/admin/queues/health",
   supportGrants: "/v1/admin/support-grants",
   revokeSupportGrant: (grantId: string) =>

@@ -17,9 +17,22 @@ export interface IReactivateTenantRequest {
   reason: string;
 }
 
+/** `SetTenantPlatformFeeRequest` */
+export interface ISetTenantPlatformFeeRequest {
+  platform_fee_bp: number | null;
+}
+
 /** `SuspendTenantRequest` */
 export interface ISuspendTenantRequest {
   reason: string;
 }
 
 // </api:types>
+
+/** `GET|PUT /v1/admin/tenants/{tenant}/platform-fee` */
+export interface ITenantPlatformFee {
+  business_id: string;
+  override_bp: number | null;
+  default_bp: number;
+  platform_fee_bp: number;
+}

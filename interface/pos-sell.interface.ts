@@ -6,6 +6,7 @@
  */
 
 import type { TMomoNetwork } from "./compliance.interface";
+import type { TPayFeeBearer } from "./pay-link.interface";
 import type { IProductOption, TVariantOptionValues } from "./product-variants.interface";
 
 /** A batch's expiry, for FEFO and the expired-item override. */
@@ -232,6 +233,11 @@ export interface IPosPendingPayment {
   authorization_url: string | null;
   momo_prompt: IPosMomoPrompt | null;
   amount_minor: number;
+  /** The platform fee the customer pays on top of `amount_minor`; 0 when the business bears it. */
+  service_fee_minor?: number;
+  fee_bearer?: TPayFeeBearer;
+  /** What the customer is charged: `amount_minor + service_fee_minor`. */
+  charged_minor?: number;
   currency: string;
   failure_reason: string | null;
   /** ISO timestamp after which the charge can no longer be completed. */

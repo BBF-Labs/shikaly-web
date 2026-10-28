@@ -95,6 +95,7 @@ function PendingBody({
 
   const legs = order.payments;
   const { recorded } = pendingPaymentLegs(order);
+  const serviceFee = payment.fee_bearer === "customer" ? (payment.service_fee_minor ?? 0) : 0;
 
   return (
     <div className="flex flex-col gap-4" aria-live="polite">
@@ -104,6 +105,18 @@ function PendingBody({
           {format(payment.amount_minor)}
         </p>
         <p className="mt-1 text-sm text-(--lp-ember-ink)/70">Sale #{order.order_number}</p>
+        {serviceFee > 0 && (
+          <dl className="mt-3 flex flex-col gap-1 border-t border-(--lp-ember-ink)/20 pt-3 text-sm">
+            <div className="flex justify-between gap-4">
+              <dt className="text-(--lp-ember-ink)/70">Service fee</dt>
+              <dd className="font-semibold tabular-nums">{format(serviceFee)}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-(--lp-ember-ink)/70">Customer pays</dt>
+              <dd className="font-semibold tabular-nums">{format(payment.charged_minor ?? payment.amount_minor + serviceFee)}</dd>
+            </div>
+          </dl>
+        )}
       </div>
 
       {legs.length > 1 && (

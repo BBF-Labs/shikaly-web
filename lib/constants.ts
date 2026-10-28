@@ -198,8 +198,8 @@ export const ONBOARDING = {
 } as const;
 
 /**
- * Journey 4, the payouts verification gate. Banks and mobile-money networks come from
- * `reference/banks` and `reference/mobile-money-networks`.
+ * Journey 4, the payouts verification gate. Banks and mobile-money networks come from the
+ * payment provider through `payments/banks`.
  */
 export const PAYOUTS = {
   /** Roles that may verify the business and set where payouts land. */
