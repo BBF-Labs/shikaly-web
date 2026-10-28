@@ -421,6 +421,8 @@ export const ADMIN_ENDPOINTS = {
   suspendTenant: (tenantId: string) => `/v1/admin/tenants/${tenantId}/suspend`,
   reactivateTenant: (tenantId: string) =>
     `/v1/admin/tenants/${tenantId}/reactivate`,
+  tenantPlatformFee: (tenantId: string) =>
+    `/v1/admin/tenants/${tenantId}/platform-fee`,
   queuesHealth: "/v1/admin/queues/health",
   supportGrants: "/v1/admin/support-grants",
   revokeSupportGrant: (grantId: string) =>

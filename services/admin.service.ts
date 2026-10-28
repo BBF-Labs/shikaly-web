@@ -12,7 +12,9 @@ import type {
   IPlanPrice,
   IReactivateTenantRequest,
   ISubscriptionPlan,
+  ISetTenantPlatformFeeRequest,
   ISuspendTenantRequest,
+  ITenantPlatformFee,
   ISyncRolePermissionsRequest,
   IUpdateRoleRequest,
 } from "@/interface";
@@ -87,6 +89,18 @@ export async function suspendAdminTenantRequest(tenantId: string, data: ISuspend
 /** `POST /v1/admin/tenants/{id}/reactivate` — reactivates a suspended tenant business. */
 export async function reactivateAdminTenantRequest(tenantId: string, data: IReactivateTenantRequest): Promise<unknown> {
   const res = await Axios.post<IApiEnvelope<unknown>>(ADMIN_ENDPOINTS.reactivateTenant(tenantId), data);
+  return res.data.data;
+}
+
+/** `GET /v1/admin/tenants/{id}/platform-fee` — the fee override and default for one business. */
+export async function getAdminTenantPlatformFeeRequest(tenantId: string): Promise<ITenantPlatformFee> {
+  const res = await Axios.get<IApiEnvelope<ITenantPlatformFee>>(ADMIN_ENDPOINTS.tenantPlatformFee(tenantId));
+  return res.data.data;
+}
+
+/** `PUT /v1/admin/tenants/{id}/platform-fee` — sets the override, or clears it with `null`. */
+export async function setAdminTenantPlatformFeeRequest(tenantId: string, data: ISetTenantPlatformFeeRequest): Promise<ITenantPlatformFee> {
+  const res = await Axios.put<IApiEnvelope<ITenantPlatformFee>>(ADMIN_ENDPOINTS.tenantPlatformFee(tenantId), data);
   return res.data.data;
 }
 

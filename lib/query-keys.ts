@@ -166,6 +166,7 @@ export const queryKeys = {
     role: (id: string) => [...queryKeys.admin.all, "role", id] as const,
     tenants: (params?: Record<string, unknown>) => [...queryKeys.admin.all, "tenants", params ?? {}] as const,
     tenant: (id: string) => [...queryKeys.admin.all, "tenant", id] as const,
+    tenantPlatformFee: (id: string) => [...queryKeys.admin.all, "tenant-platform-fee", id] as const,
     queuesHealth: () => [...queryKeys.admin.all, "queues-health"] as const,
     supportGrants: () => [...queryKeys.admin.all, "support-grants"] as const,
     plans: () => [...queryKeys.admin.all, "plans"] as const,

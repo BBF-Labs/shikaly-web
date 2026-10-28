@@ -10,6 +10,7 @@ import type {
   IAdminQueueHealth,
   IAdminSupportGrant,
   IAdminTenant,
+  ITenantPlatformFee,
   IAdminUpdatePlanRequest,
   IAdminUpsertPriceRequest,
   ICreateSupportGrantRequest,
@@ -39,6 +40,11 @@ export interface AdminOverviewViewProps {
   onSuspendTenant: (tenantId: string, reason: string) => Promise<void>;
   onReactivateTenant: (tenantId: string, reason: string) => Promise<void>;
   onCreateSupportGrant: (data: ICreateSupportGrantRequest) => Promise<void>;
+  feeTenantId: string | null;
+  onFeeTenantChange: (tenantId: string | null) => void;
+  platformFee?: ITenantPlatformFee;
+  isLoadingPlatformFee?: boolean;
+  onSavePlatformFee: (tenantId: string, basisPoints: number | null) => Promise<void>;
   onRevokeSupportGrant: (grantId: string) => Promise<void>;
   onCreatePlan: (data: IAdminCreatePlanRequest) => Promise<void>;
   onUpdatePlan: (planId: string, data: IAdminUpdatePlanRequest) => Promise<void>;
@@ -61,6 +67,11 @@ export function AdminOverviewView({
   onSuspendTenant,
   onReactivateTenant,
   onCreateSupportGrant,
+  feeTenantId,
+  onFeeTenantChange,
+  platformFee,
+  isLoadingPlatformFee = false,
+  onSavePlatformFee,
   onRevokeSupportGrant,
   onCreatePlan,
   onUpdatePlan,
@@ -139,6 +150,11 @@ export function AdminOverviewView({
           onSuspendTenant={onSuspendTenant}
           onReactivateTenant={onReactivateTenant}
           onCreateSupportGrant={onCreateSupportGrant}
+          feeTenantId={feeTenantId}
+          onFeeTenantChange={onFeeTenantChange}
+          platformFee={platformFee}
+          isLoadingPlatformFee={isLoadingPlatformFee}
+          onSavePlatformFee={onSavePlatformFee}
         />
       )}
 

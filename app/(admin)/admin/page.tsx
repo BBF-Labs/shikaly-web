@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback } from "react";
+import { Suspense, useCallback, useState } from "react";
 import { toast } from "sonner";
 
 import { AdminOverviewView } from "@/components/dashboard";
@@ -9,6 +9,7 @@ import {
   useAdminPlansQuery,
   useAdminQueuesHealthQuery,
   useAdminSupportGrantsQuery,
+  useAdminTenantPlatformFeeQuery,
   useAdminTenantsQuery,
   useCreateAdminPlanMutation,
   useCreateAdminSupportGrantMutation,
@@ -16,6 +17,7 @@ import {
   useDeleteAdminPlanPriceMutation,
   useReactivateAdminTenantMutation,
   useRevokeAdminSupportGrantMutation,
+  useSetAdminTenantPlatformFeeMutation,
   useSuspendAdminTenantMutation,
   useUpdateAdminPlanMutation,
   useUpsertAdminPlanPriceMutation,
@@ -42,6 +44,10 @@ function AdminPageContent() {
   const supportGrantsQuery = useAdminSupportGrantsQuery();
   const plansQuery = useAdminPlansQuery();
   const currencies = useCurrenciesQuery();
+
+  const [feeTenantId, setFeeTenantId] = useState<string | null>(null);
+  const platformFeeQuery = useAdminTenantPlatformFeeQuery(feeTenantId);
+  const setPlatformFeeMutation = useSetAdminTenantPlatformFeeMutation();
 
   const suspendMutation = useSuspendAdminTenantMutation();
   const reactivateMutation = useReactivateAdminTenantMutation();
@@ -77,6 +83,19 @@ function AdminPageContent() {
       }
     },
     [reactivateMutation]
+  );
+
+  const handleSavePlatformFee = useCallback(
+    async (tenantId: string, basisPoints: number | null) => {
+      try {
+        await setPlatformFeeMutation.mutateAsync({ tenantId, data: { platform_fee_bp: basisPoints } });
+        toast.success(basisPoints === null ? "Business is back on the default fee" : "Platform fee saved");
+      } catch (err) {
+        toast.error(describeRequestError(err));
+        throw err;
+      }
+    },
+    [setPlatformFeeMutation]
   );
 
   const handleCreateSupportGrant = useCallback(
@@ -195,6 +214,11 @@ function AdminPageContent() {
       onSuspendTenant={handleSuspendTenant}
       onReactivateTenant={handleReactivateTenant}
       onCreateSupportGrant={handleCreateSupportGrant}
+      feeTenantId={feeTenantId}
+      onFeeTenantChange={setFeeTenantId}
+      platformFee={platformFeeQuery.data}
+      isLoadingPlatformFee={platformFeeQuery.isLoading}
+      onSavePlatformFee={handleSavePlatformFee}
       onRevokeSupportGrant={handleRevokeSupportGrant}
       onCreatePlan={handleCreatePlan}
       onUpdatePlan={handleUpdatePlan}

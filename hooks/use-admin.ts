@@ -13,6 +13,7 @@ import {
   getAdminPlanRequest,
   getAdminQueuesHealthRequest,
   getAdminRoleRequest,
+  getAdminTenantPlatformFeeRequest,
   getAdminTenantRequest,
   listAdminPermissionsRequest,
   listAdminPlansRequest,
@@ -21,6 +22,7 @@ import {
   listAdminTenantsRequest,
   reactivateAdminTenantRequest,
   revokeAdminSupportGrantRequest,
+  setAdminTenantPlatformFeeRequest,
   suspendAdminTenantRequest,
   syncAdminRolePermissionsRequest,
   updateAdminPlanRequest,
@@ -35,6 +37,7 @@ import type {
   ICreateSupportGrantRequest,
   IListAdminTenantParams,
   IReactivateTenantRequest,
+  ISetTenantPlatformFeeRequest,
   ISuspendTenantRequest,
   ISyncRolePermissionsRequest,
   IUpdateRoleRequest,
@@ -127,6 +130,27 @@ export function useAdminTenantQuery(tenantId: string, enabled = true) {
     queryKey: queryKeys.admin.tenant(tenantId),
     queryFn: () => getAdminTenantRequest(tenantId),
     enabled: enabled && !!tenantId,
+  });
+}
+
+/** Reads a business's platform fee override and the default. */
+export function useAdminTenantPlatformFeeQuery(tenantId: string | null) {
+  return useQuery({
+    queryKey: queryKeys.admin.tenantPlatformFee(tenantId ?? ""),
+    queryFn: () => getAdminTenantPlatformFeeRequest(tenantId as string),
+    enabled: !!tenantId,
+  });
+}
+
+/** Sets or clears a business's platform fee override. */
+export function useSetAdminTenantPlatformFeeMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ tenantId, data }: { tenantId: string; data: ISetTenantPlatformFeeRequest }) =>
+      setAdminTenantPlatformFeeRequest(tenantId, data),
+    onSuccess: (data, variables) => {
+      queryClient.setQueryData(queryKeys.admin.tenantPlatformFee(variables.tenantId), data);
+    },
   });
 }
 
