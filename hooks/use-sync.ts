@@ -81,7 +81,7 @@ export function useRevokeSyncDeviceMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (deviceId: string) => revokeSyncDeviceRequest(deviceId),
-    onSuccess: () => {
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.sync.all });
     },
   });
