@@ -15,6 +15,7 @@ export * from "./dates";
 export * from "./paystack-inline";
 export * from "./payment-callback";
 export * from "./pay-link";
+export * from "./platform-fee";
 export * from "./tones";
 export * from "./constants";
 export * from "./navigation";

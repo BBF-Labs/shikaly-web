@@ -24,14 +24,14 @@ export interface ISubaccountResponse {
   created_at: string;
 }
 
+export type TBankItemType = "bank" | "mobile_money";
+
 export interface IBankItem {
-  id?: string | number;
   name: string;
   code: string;
-  active?: boolean;
-  country?: string;
-  currency?: string;
-  type?: string;
+  type: TBankItemType;
+  country: string;
+  currency: string;
 }
 
 export interface IResolveBankResponse {

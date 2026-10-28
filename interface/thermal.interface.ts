@@ -30,6 +30,9 @@ export interface IThermalSalesReceipt {
     reference?: string | null;
     tendered?: string;
     change_due?: string | null;
+    /** Only when the customer paid the platform fee. */
+    service_fee?: string | null;
+    charged_total?: string | null;
   };
   assets?: IThermalAssets;
   compliance?: { sdc_id?: string | null };

@@ -16,7 +16,7 @@ export interface IDisplayState {
   phase: TDisplayPhase;
   currency?: string | null;
   lines?: IDisplayLine[];
-  totals?: { subtotal_minor?: number; discount_minor?: number; tax_minor?: number; total_minor?: number };
+  totals?: { subtotal_minor?: number; discount_minor?: number; tax_minor?: number; total_minor?: number; service_fee_minor?: number };
   tax_lines?: IDisplayTaxLine[];
   pay_url?: string | null;
   message?: string | null;
