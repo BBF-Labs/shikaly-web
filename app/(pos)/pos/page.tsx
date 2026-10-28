@@ -237,17 +237,20 @@ function PosSellScreen() {
   const hydrated = useIsHydrated();
   const online = useNetworkStatus();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const locked = useAuthStore((state) => state.locked);
+  const lockTillFlag = useAuthStore((state) => state.lock);
   const businessId = useScopeStore((state) => state.businessId);
   const scopeBranchId = useScopeStore((state) => state.branchId);
   const setBusinessId = useScopeStore((state) => state.setBusinessId);
   const queryClient = useQueryClient();
 
   const handleLockTill = useCallback(() => {
+    lockTillFlag();
     clearSessionQueries(queryClient);
     router.replace(ROUTES.CASHIER_PIN_SIGN_IN);
-  }, [queryClient, router]);
+  }, [lockTillFlag, queryClient, router]);
 
-  const signedIn = hydrated && isAuthenticated;
+  const signedIn = hydrated && isAuthenticated && !locked;
   const businesses = useBusinessesQuery(signedIn);
   const profile = useProfileQuery(signedIn);
   const setStaffPin = useSetStaffPinMutation();
@@ -320,7 +323,7 @@ function PosSellScreen() {
 
   // Session guard and business scope.
   let redirectTo: string | null = null;
-  if (hydrated && !isAuthenticated) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
+  if (hydrated && (!isAuthenticated || locked)) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
   else if (memberships && !membership) redirectTo = ROUTES.PORTAL;
   else if (gate.kind === "counted") redirectTo = ROUTES.POS_SHIFT_CLOSE;
   useEffect(() => {

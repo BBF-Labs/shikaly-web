@@ -49,13 +49,14 @@ export default function ShiftOpenPage() {
   const queryClient = useQueryClient();
   const hydrated = useIsHydrated();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const locked = useAuthStore((state) => state.locked);
   const clearAuth = useAuthStore((state) => state.clearAuth);
   const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
   const setBranchId = useScopeStore((state) => state.setBranchId);
   const [device] = usePairedDevice();
 
-  const signedIn = hydrated && isAuthenticated;
+  const signedIn = hydrated && isAuthenticated && !locked;
   const shift = useCurrentShiftQuery(signedIn, device?.device_id);
   const profile = useProfileQuery(signedIn);
   const businesses = useBusinessesQuery(signedIn);
@@ -83,7 +84,7 @@ export default function ShiftOpenPage() {
   });
 
   let redirectTo: string | null = null;
-  if (hydrated && !isAuthenticated) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
+  if (hydrated && (!isAuthenticated || locked)) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
   else if (hydrated && (!device || device.business_id !== activeBusinessId)) redirectTo = ROUTES.POS;
   else if (gate.kind === "open" || gate.kind === "no-shifts") redirectTo = ROUTES.POS;
   else if (gate.kind === "counted") redirectTo = ROUTES.POS_SHIFT_CLOSE;

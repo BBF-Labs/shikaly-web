@@ -126,6 +126,8 @@ export default function DashboardLayout({
   const queryClient = useQueryClient();
   const hydrated = useIsHydrated();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const locked = useAuthStore((state) => state.locked);
+  const lockBackOffice = useAuthStore((state) => state.lock);
   const clearAuth = useAuthStore((state) => state.clearAuth);
   const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
@@ -148,7 +150,7 @@ export default function DashboardLayout({
   const createBusiness = useCreateBusinessMutation();
   const registerPasskey = useRegisterPasskeyMutation();
 
-  const signedIn = hydrated && isAuthenticated;
+  const signedIn = hydrated && isAuthenticated && !locked;
   const businesses = useBusinessesQuery(signedIn);
   const profile = useProfileQuery(signedIn);
   const notificationFeed = useNotificationFeed(signedIn);
@@ -215,6 +217,7 @@ export default function DashboardLayout({
 
   let redirectTo: string | null = null;
   if (hydrated && !isAuthenticated) redirectTo = ROUTES.SIGN_IN;
+  else if (hydrated && locked) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
   else if (memberships && !membership) redirectTo = ROUTES.PORTAL;
   else if (membership && membership.setup_complete === false)
     redirectTo = ROUTES.SIGN_UP_STORE;
@@ -225,6 +228,7 @@ export default function DashboardLayout({
     timeoutMs: 15 * 60 * 1000,
     enabled: signedIn,
     onIdle: () => {
+      lockBackOffice();
       clearSessionQueries(queryClient);
       router.replace(ROUTES.CASHIER_PIN_SIGN_IN);
     },

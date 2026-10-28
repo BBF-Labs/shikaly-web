@@ -27,10 +27,11 @@ export default function AdminRouteGroupLayout({ children }: { children: React.Re
   const queryClient = useQueryClient();
   const hydrated = useIsHydrated();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const locked = useAuthStore((state) => state.locked);
   const clearAuth = useAuthStore((state) => state.clearAuth);
   const resetScope = useScopeStore((state) => state.resetScope);
 
-  const signedIn = hydrated && isAuthenticated;
+  const signedIn = hydrated && isAuthenticated && !locked;
   const profileQuery = useProfileQuery(signedIn);
 
   useEffect(() => {
@@ -38,6 +39,10 @@ export default function AdminRouteGroupLayout({ children }: { children: React.Re
       handleAuthFailure({ redirectUrl: ROUTES.ADMIN });
     }
   }, [hydrated, isAuthenticated]);
+
+  useEffect(() => {
+    if (hydrated && isAuthenticated && locked) router.replace(ROUTES.CASHIER_PIN_SIGN_IN);
+  }, [hydrated, isAuthenticated, locked, router]);
 
   const profile = profileQuery.data;
 
@@ -58,7 +63,7 @@ export default function AdminRouteGroupLayout({ children }: { children: React.Re
     router.replace(ROUTES.SIGN_IN);
   };
 
-  if (!hydrated || !isAuthenticated || profileQuery.isLoading || !isPlatformAdmin) {
+  if (!hydrated || !isAuthenticated || locked || profileQuery.isLoading || !isPlatformAdmin) {
     return (
       <AuthShell variant="app">
         <div role="status" aria-label="Loading" className="flex min-h-dvh items-center justify-center">

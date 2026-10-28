@@ -18,11 +18,12 @@ export default function PendingSalesPage() {
   const hydrated = useIsHydrated();
   const online = useNetworkStatus();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const locked = useAuthStore((state) => state.locked);
   const [device] = usePairedDevice();
   const { entries, syncing, retry, discard } = useOfflineQueue();
   const { flush } = useOfflineSync(false);
 
-  const redirectTo = hydrated && !isAuthenticated ? ROUTES.CASHIER_PIN_SIGN_IN : null;
+  const redirectTo = hydrated && (!isAuthenticated || locked) ? ROUTES.CASHIER_PIN_SIGN_IN : null;
   useEffect(() => {
     if (redirectTo) router.replace(redirectTo);
   }, [redirectTo, router]);

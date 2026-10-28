@@ -227,3 +227,7 @@ this hole, and was deliberately changed to in-memory-only state instead.
 
 - `data-fetching.md` — the query-key factory shape, the `services/`/`hooks/` split.
 - `architecture.md` — where the store and storage helper live in the directory layout.
+
+## Locking a till or the back office
+
+Locking sets `locked` in the auth store (persisted at `auth.till_locked`), not only a navigation to `/login/pin`. Every protected layout or page (POS pages, dashboard, admin) treats `isAuthenticated && locked` like signed out for the PIN screen: it disables session queries and redirects to the PIN sign-in. Any `setTokens` or `clearAuth` clears the flag. The store re-reads the flag on `storage` and `pageshow` so another tab or a page restored by Back cannot show an unlocked till. A new protected route must add the same check.
