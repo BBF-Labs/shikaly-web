@@ -52,8 +52,8 @@ export function FeeCalculator() {
         >
           <p className="text-[18px]">
             {known
-              ? `Fees at ${formatPercent(feeBp / 100)}`
-              : "Fees on card and MoMo sales"}
+              ? `Platform fee at ${formatPercent(feeBp / 100)}`
+              : "Platform fee on card and MoMo sales"}
           </p>
           <p className="lp-display text-[clamp(1.75rem,3.2vw,3.25rem)] tabular-nums [overflow-wrap:anywhere]">
             {known ? formatMoney(toMinor(fee), "GHS") : "See pricing"}
@@ -64,6 +64,7 @@ export function FeeCalculator() {
           className="flex min-w-0 flex-col justify-between gap-6 overflow-hidden rounded-[1.25rem] bg-(--lp-green) p-6 text-(--lp-green-ink) lg:p-8"
         >
           <p className="text-[18px]">Paid to your own account</p>
+          <p className="text-[18px] opacity-80">By default the fee comes out of your payout. Turn on &ldquo;Customers pay the platform fee&rdquo; and it is added to the customer&rsquo;s total instead.</p>
           <p className="lp-display text-[clamp(1.75rem,3.2vw,3.25rem)] tabular-nums [overflow-wrap:anywhere]">
             {formatMoney(toMinor(turnover - fee), "GHS")}
           </p>

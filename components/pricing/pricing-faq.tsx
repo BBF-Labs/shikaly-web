@@ -9,7 +9,7 @@ const FAQS: FaqItem[] = [
   {
     question: "What do mobile money and card payments cost?",
     answer:
-      "Payments are processed through Paystack. The fee for each payment is shown before you take it and again on the receipt, so the amount in your records matches what lands in your account.",
+      "Payments are processed through Paystack, and a platform fee applies to each card or mobile money payment (the current rate is in the calculator above). By default it comes out of your payout. If you would rather pass it on, switch on \"Customers pay the platform fee\" in your payment settings: the customer then sees it as a separate service fee before paying, and you receive the full sale amount.",
   },
   {
     question: "Can I change or cancel my plan?",
