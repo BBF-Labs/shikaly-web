@@ -73,3 +73,39 @@ export function openReceiptBlob(blob: Blob): void {
   window.open(url, "_blank");
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
+
+/** Prints a PDF blob (the backend's receipt) straight away through a hidden frame, at the PDF's own page size. */
+export function printPdfBlob(blob: Blob): Promise<void> {
+  if (typeof window === "undefined" || typeof document === "undefined") return Promise.resolve();
+
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
+    const frame = document.createElement("iframe");
+    frame.setAttribute("aria-hidden", "true");
+    frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none;";
+
+    const cleanup = () => {
+      frame.remove();
+      URL.revokeObjectURL(url);
+    };
+
+    frame.onload = () => {
+      try {
+        frame.contentWindow?.focus();
+        frame.contentWindow?.print();
+        resolve();
+      } catch (error) {
+        reject(error);
+      } finally {
+        window.setTimeout(cleanup, 60_000);
+      }
+    };
+    frame.onerror = () => {
+      cleanup();
+      reject(new Error("The receipt could not be opened for printing."));
+    };
+
+    frame.src = url;
+    document.body.appendChild(frame);
+  });
+}

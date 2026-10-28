@@ -3,6 +3,7 @@ import type {
   IPosSale,
   IShift,
   IShiftSummary,
+  IThermalBusiness,
   IThermalRefundReceipt,
   IThermalSalesReceipt,
   IThermalZReport,
@@ -50,7 +51,7 @@ export function paymentMethodLabel(payment: IPosPayment): string {
 export function saleToThermalReceipt(
   sale: IPosSale,
   format: ThermalFormat,
-  pendingSync = false,
+  business: Omit<IThermalBusiness, "name"> = {},
 ): IThermalSalesReceipt {
   const primary = sale.payments[0];
   const tendered = sale.payments.reduce(
@@ -61,7 +62,7 @@ export function saleToThermalReceipt(
   const customerFee = sale.payment?.fee_bearer === "customer" ? (sale.payment.service_fee_minor ?? 0) : 0;
 
   return {
-    business: { name: sale.business_name },
+    business: { name: sale.business_name, ...business },
     branch: { name: sale.branch_name },
     document: {
       reference:
@@ -102,7 +103,6 @@ export function saleToThermalReceipt(
     assets: { qr: null, business_logo: null },
     compliance: {},
     currencySymbol: format.currency,
-    notice: pendingSync ? "OFFLINE SALE · SYNCS LATER" : null,
   };
 }
 

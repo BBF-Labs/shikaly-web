@@ -17,12 +17,15 @@ export function ThermalStyles() {
 
 function Brand() {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src="/assets/logo/shikaly-landscape-mono.png"
-      alt="shikaly"
-      style={{ height: 9, width: "auto", verticalAlign: "middle" }}
-    />
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/assets/logo/shikaly-icon-thermal.png"
+        alt=""
+        style={{ height: 14, width: 14, verticalAlign: "middle" }}
+      />{" "}
+      Shikaly
+    </>
   );
 }
 
@@ -117,7 +120,6 @@ export function ThermalSalesReceipt({ data }: { data: IThermalSalesReceipt }) {
           {till ? ` Till ${till}` : ""}
         </div>
         {cashier?.name ? <div>Cashier: {cashier.name}</div> : null}
-        {data.notice ? <div className="b">{data.notice}</div> : null}
       </div>
       <div className="sep" />
       <table>
