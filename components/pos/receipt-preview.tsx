@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useMemo } from "react";
+
 import {
   ThermalPaper,
   ThermalPrint,
@@ -7,7 +9,7 @@ import {
   ThermalStyles,
 } from "@/components/documents";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
-import { useReceiptThermalQuery } from "@/hooks/use-pos-sell";
+import { useReceiptPdfPreviewQuery } from "@/hooks/use-pos-sell";
 import { useBranchesQuery, useCurrentMembership } from "@/hooks/use-tenancy";
 import type { IPosSale } from "@/interface";
 import { saleToThermalReceipt } from "@/lib";
@@ -26,9 +28,9 @@ export interface ReceiptPreviewProps {
 }
 
 /**
- * The receipt, drawn from the backend's own thermal template data so the preview, the printout and
- * the PDF match. A sale still waiting to sync has no backend receipt yet, so it is drawn from the
- * sale itself. Printing uses the slip's own height, not a full page.
+ * Online, the receipt is the backend's own PDF, waited for while the backend produces it, so the
+ * preview and the printout are exactly that file. A sale still waiting to sync (or one whose PDF
+ * cannot be fetched) is drawn from the sale with the same template markup and styles.
  */
 export function ReceiptPreview({
   sale,
@@ -37,25 +39,50 @@ export function ReceiptPreview({
   className,
 }: ReceiptPreviewProps) {
   const { formatAmount, currency } = useBusinessCurrency();
-  const backendReceiptId = pendingSync ? null : sale.receipt_id || sale.order_id || null;
-  const backendReceipt = useReceiptThermalQuery(backendReceiptId);
+  const backendReceiptId = pendingSync ? null : sale.receipt_number || sale.id || null;
+  const pdf = useReceiptPdfPreviewQuery(backendReceiptId);
+  const pdfUrl = useMemo(() => (pdf.data ? URL.createObjectURL(pdf.data) : null), [pdf.data]);
+  useEffect(
+    () => () => {
+      if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+    },
+    [pdfUrl],
+  );
+
   const { membership } = useCurrentMembership();
   const branches = useBranchesQuery(membership?.id ?? "");
   const branch = branches.data?.find((candidate) => candidate.name === sale.branch_name);
-  const data =
-    backendReceipt.data ??
-    saleToThermalReceipt(sale, { formatAmount, currency: currency ?? "" }, {
-      address: [branch?.address_line1, branch?.address_line2, branch?.city].filter(Boolean).join(", ") || null,
-      phone: branch?.phone ?? membership?.phone ?? null,
-    });
 
-  if (backendReceiptId && backendReceipt.isPending) {
+  if (backendReceiptId && pdf.isPending) {
     return (
-      <ThermalPaper id={RECEIPT_PRINT_ID} className={cn("min-h-80 animate-pulse", className)}>
-        <span className="sr-only">Loading receipt</span>
-      </ThermalPaper>
+      <div
+        id={RECEIPT_PRINT_ID}
+        role="status"
+        className={cn(
+          "flex h-80 w-[80mm] max-w-full items-center justify-center rounded-[1rem] bg-white text-sm font-medium text-black/60",
+          className,
+        )}
+      >
+        Preparing receipt…
+      </div>
     );
   }
+
+  if (pdfUrl) {
+    return (
+      <iframe
+        id={RECEIPT_PRINT_ID}
+        title="Receipt"
+        src={`${pdfUrl}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
+        className={cn("h-[70vh] w-[80mm] max-w-full rounded-[1rem] border-0 bg-white", className)}
+      />
+    );
+  }
+
+  const data = saleToThermalReceipt(sale, { formatAmount, currency: currency ?? "" }, {
+    address: [branch?.address_line1, branch?.address_line2, branch?.city].filter(Boolean).join(", ") || null,
+    phone: branch?.phone ?? membership?.phone ?? null,
+  });
 
   return (
     <>

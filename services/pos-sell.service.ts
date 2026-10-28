@@ -282,6 +282,22 @@ export async function getReceiptPdfRequest(receipt: string): Promise<Blob> {
   return res.data;
 }
 
+const RECEIPT_PDF_ATTEMPTS = 20;
+const RECEIPT_PDF_DELAY_MS = 1500;
+
+/** `GET /v1/documents/receipts/{receipt}/pdf` — waits while the backend is still producing the file (it answers 202 until then). */
+export async function waitForReceiptPdf(receipt: string): Promise<Blob> {
+  for (let attempt = 0; attempt < RECEIPT_PDF_ATTEMPTS; attempt += 1) {
+    const res = await Axios.get<Blob>(RECEIPT_ENDPOINTS.pdf(receipt), {
+      responseType: "blob",
+      validateStatus: (status) => status === 200 || status === 202,
+    });
+    if (res.status === 200 && res.data.type.includes("pdf")) return res.data;
+    await new Promise((resolve) => setTimeout(resolve, RECEIPT_PDF_DELAY_MS));
+  }
+  throw new Error("The receipt is still being prepared. Try again in a moment.");
+}
+
 const returnAttemptKeys = createAttemptKeys();
 
 /** `POST /v1/pos/returns` — refunds lines from a past sale. A retry of the same return reuses its Idempotency-Key. */

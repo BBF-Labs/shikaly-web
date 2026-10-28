@@ -19,7 +19,7 @@ import {
   getReceiptChannelsRequest,
   getReceiptThermalRequest,
   getRefundThermalRequest,
-  getReceiptPdfRequest,
+  waitForReceiptPdf,
   getReceiptRequest,
   holdCartRequest,
   listHeldCartsRequest,
@@ -231,7 +231,18 @@ export function useReceiptChannelsQuery() {
 
 /** Downloads or streams the printable PDF of a receipt. */
 export function useReceiptPdfMutation() {
-  return useMutation({ mutationFn: getReceiptPdfRequest });
+  return useMutation({ mutationFn: waitForReceiptPdf });
+}
+
+/** The backend's receipt PDF for a synced sale, waited for while it is produced, so the till shows and prints exactly that file. */
+export function useReceiptPdfPreviewQuery(receipt: string | null | undefined) {
+  return useQuery({
+    queryKey: [...queryKeys.sell.all, "receipt-pdf", receipt],
+    queryFn: () => waitForReceiptPdf(receipt as string),
+    enabled: !!receipt,
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  });
 }
 
 /** Refunds lines from a past sale. */
