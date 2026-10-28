@@ -156,6 +156,18 @@ export function ThermalSalesReceipt({ data }: { data: IThermalSalesReceipt }) {
       <div className="sep" />
       <table>
         <tbody>
+          {payment.service_fee ? (
+            <>
+              <tr>
+                <td>Service fee</td>
+                <td className="r">{payment.service_fee}</td>
+              </tr>
+              <tr>
+                <td>Charged</td>
+                <td className="r">{payment.charged_total}</td>
+              </tr>
+            </>
+          ) : null}
           <tr>
             <td>Paid: {payment.method ?? ""}</td>
             <td className="r">{payment.tendered ?? totals.total}</td>

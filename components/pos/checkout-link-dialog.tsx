@@ -13,6 +13,7 @@ import { SellDialog } from "./sell-dialog";
 export interface ICheckoutLinkRow {
   url: string;
   amountLabel: string;
+  feeLabel?: string | null;
   sentTo: string;
   status: TPayLinkStatus;
 }
@@ -53,6 +54,7 @@ function LinkRow({ link }: { link: ICheckoutLinkRow }) {
           </span>
         </span>
       </div>
+      {link.feeLabel && <p className="text-sm text-(--lp-muted)">The customer also pays a {link.feeLabel} service fee.</p>}
       <div className="flex items-center gap-2">
         <Input readOnly value={link.url} aria-label="Checkout link" onFocus={(event) => event.currentTarget.select()} className="h-12 min-w-0 flex-1 rounded-full font-mono text-sm" />
         <Button type="button" variant="outline" onClick={() => void copy()} className="h-12 shrink-0 rounded-full">

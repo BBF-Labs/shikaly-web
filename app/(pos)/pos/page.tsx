@@ -172,7 +172,7 @@ import {
   parsePrinterSimulation,
   printReceipt,
   type TPrinterStatus,
-  sumTaxBps, canManagePayouts, canDecideApprovals } from "@/lib";
+  sumTaxBps, canManagePayouts, canDecideApprovals, platformFeeMinor } from "@/lib";
 import {
   ALL_FILTER_VALUE,
   formatDateTime,
@@ -458,6 +458,8 @@ function PosSellScreen() {
   const linkStates = linkStatuses.map((query) => query.data?.status ?? "open");
   const allLinksPaid = linkStates.length > 0 && linkStates.every((status) => status === "paid");
   const { currency: displayCurrency } = useBusinessCurrency();
+  const paymentOptionsQuery = usePaymentOptionsQuery(true);
+  const customerFeeBp = paymentOptionsQuery.data?.fee_bearer === "customer" ? (paymentOptionsQuery.data.platform_fee_bp ?? 0) : 0;
   const [customerScreenOpen, setCustomerScreenOpen] = useState(false);
   const [screenQrHidden, setScreenQrHidden] = useState(false);
   const [displayTaxLines, setDisplayTaxLines] = useState<IDisplayTaxLine[]>([]);
@@ -472,9 +474,11 @@ function PosSellScreen() {
     if (completed) return { phase: "paid", currency: displayCurrency ?? undefined, totals: { total_minor: completed.sale.total_minor }, order_id: orderIdOf(completed.sale) };
     if (linkSession) {
       const unpaid = linkSession.links.find((_, index) => linkStates[index] !== "paid");
+      const feeMinor = linkSession.links.length === 1 ? platformFeeMinor(linkSession.links[0].amountMinor, customerFeeBp) : 0;
       return {
         phase: "paying",
         ...snapshot,
+        totals: feeMinor > 0 ? { ...snapshot.totals, service_fee_minor: feeMinor } : snapshot.totals,
         pay_url: screenQrHidden ? null : (unpaid?.url ?? null),
         pay_path: screenQrHidden || !unpaid ? null : `/pay/${unpaid.token}`,
         handover: !screenQrHidden,
@@ -483,8 +487,7 @@ function PosSellScreen() {
     if (tenderOpen) return { phase: "paying", ...snapshot, pay_url: null };
     if (lines.length > 0) return { phase: "cart", ...snapshot };
     return { phase: "idle" };
-  }, [cart.lines, totals, completed, linkSession, linkStates, screenQrHidden, tenderOpen, displayCurrency, displayTaxLines]);
-  const paymentOptionsQuery = usePaymentOptionsQuery(true);
+  }, [cart.lines, totals, completed, linkSession, linkStates, screenQrHidden, tenderOpen, displayCurrency, displayTaxLines, customerFeeBp]);
   const shiftSettings = useShiftSettingsQuery(policy.shiftsEnabled ? shift.data?.id : null);
   const updateShiftSettings = useUpdateShiftSettingsMutation();
   const tillDisplay = useTillDisplay(
@@ -1922,6 +1925,7 @@ function PosSellScreen() {
           links={linkSession.links.map((link, index) => ({
             url: link.url,
             amountLabel: formatPrice(link.amountMinor),
+            feeLabel: customerFeeBp > 0 ? formatPrice(platformFeeMinor(link.amountMinor, customerFeeBp)) : null,
             sentTo: link.textedTo,
             status: linkStates[index] ?? "open",
           }))}

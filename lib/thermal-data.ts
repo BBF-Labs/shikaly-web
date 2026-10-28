@@ -58,6 +58,8 @@ export function saleToThermalReceipt(
     0,
   );
 
+  const customerFee = sale.payment?.fee_bearer === "customer" ? (sale.payment.service_fee_minor ?? 0) : 0;
+
   return {
     business: { name: sale.business_name },
     branch: { name: sale.branch_name },
@@ -94,6 +96,8 @@ export function saleToThermalReceipt(
       tendered: format.formatAmount(tendered),
       change_due:
         sale.change_minor > 0 ? format.formatAmount(sale.change_minor) : null,
+      service_fee: customerFee > 0 ? format.formatAmount(customerFee) : null,
+      charged_total: customerFee > 0 ? format.formatAmount(sale.total_minor + customerFee) : null,
     },
     assets: { qr: null, business_logo: null },
     compliance: {},

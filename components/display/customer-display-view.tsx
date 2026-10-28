@@ -96,7 +96,9 @@ export function CustomerDisplayView({ storeName, state: liveState, taxInclusive 
 
   const currency = state.currency ?? "GHS";
   const lines = state.lines ?? [];
-  const total = state.totals?.total_minor ?? 0;
+  const orderTotal = state.totals?.total_minor ?? 0;
+  const serviceFee = state.phase === "paying" ? (state.totals?.service_fee_minor ?? 0) : 0;
+  const total = orderTotal + serviceFee;
   const money = (minor: number) => formatMoney(minor, currency);
 
   if (state.phase === "idle" || (state.phase === "paid" && stage === "closed")) {
@@ -172,6 +174,12 @@ export function CustomerDisplayView({ storeName, state: liveState, taxInclusive 
               <dd className="shrink-0 font-semibold tabular-nums">{money(tax.amount_minor)}</dd>
             </div>
           ))}
+          {serviceFee > 0 && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-(--lp-muted)">Service fee</dt>
+              <dd className="font-semibold tabular-nums">{money(serviceFee)}</dd>
+            </div>
+          )}
         </dl>
         {state.phase === "paying" && state.pay_url && !state.handover && (
           <div className="flex flex-col items-center gap-3 text-center">
