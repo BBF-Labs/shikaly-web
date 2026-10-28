@@ -17,6 +17,11 @@ export interface IReactivateTenantRequest {
   reason: string;
 }
 
+/** `SetTenantPlatformFeeRequest` */
+export interface ISetTenantPlatformFeeRequest {
+  platform_fee_bp: number | null;
+}
+
 /** `SuspendTenantRequest` */
 export interface ISuspendTenantRequest {
   reason: string;
