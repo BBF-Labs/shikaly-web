@@ -25,8 +25,9 @@ export interface ReceiptPreviewProps {
 }
 
 /**
- * The receipt, drawn by the same layout and styles as the backend's thermal sales receipt so the
- * preview, the printout and the PDF match. Printing uses the slip's own height, not a full page.
+ * The receipt, drawn from the backend's own thermal template data so the preview, the printout and
+ * the PDF match. A sale still waiting to sync has no backend receipt yet, so it is drawn from the
+ * sale itself. Printing uses the slip's own height, not a full page.
  */
 export function ReceiptPreview({
   sale,
@@ -35,11 +36,19 @@ export function ReceiptPreview({
   className,
 }: ReceiptPreviewProps) {
   const { formatAmount, currency } = useBusinessCurrency();
-  const data = saleToThermalReceipt(
-    sale,
-    { formatAmount, currency: currency ?? "" },
-    pendingSync,
-  );
+  const backendReceiptId = pendingSync ? null : sale.receipt_id || sale.order_id || null;
+  const backendReceipt = useReceiptThermalQuery(backendReceiptId);
+  const data =
+    backendReceipt.data ??
+    saleToThermalReceipt(sale, { formatAmount, currency: currency ?? "" }, pendingSync);
+
+  if (backendReceiptId && backendReceipt.isPending) {
+    return (
+      <ThermalPaper id={RECEIPT_PRINT_ID} className={cn("min-h-80 animate-pulse", className)}>
+        <span className="sr-only">Loading receipt</span>
+      </ThermalPaper>
+    );
+  }
 
   return (
     <>
