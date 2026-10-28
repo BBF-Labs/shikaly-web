@@ -26,9 +26,6 @@ export const queryKeys = {
     businessTypes: () => [...queryKeys.reference.all, "business-types"] as const,
     units: () => [...queryKeys.reference.all, "units"] as const,
     taxCodes: (country?: string) => [...queryKeys.reference.all, "tax-codes", country ?? "all"] as const,
-    banks: (country?: string) => [...queryKeys.reference.all, "banks", country ?? "all"] as const,
-    mobileMoneyNetworks: (country?: string) =>
-      [...queryKeys.reference.all, "mobile-money-networks", country ?? "all"] as const,
     paymentProviders: (country?: string) =>
       [...queryKeys.reference.all, "payment-providers", country ?? "all"] as const,
     paymentModes: () => [...queryKeys.reference.all, "payment-modes"] as const,
