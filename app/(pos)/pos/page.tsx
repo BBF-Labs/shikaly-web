@@ -170,6 +170,7 @@ import {
   describePrinterProblem,
   listPrinters,
   parsePrinterSimulation,
+  printPdfBlob,
   printReceipt,
   type TPrinterStatus,
   sumTaxBps, canManagePayouts, canDecideApprovals } from "@/lib";
@@ -1220,10 +1221,29 @@ function PosSellScreen() {
 
   // Printing.
   const printers = listPrinters(counterStatus);
-  const handlePrint = (printerId: string = selectedPrinterId) => {
+  const handlePrint = async (printerId: string = selectedPrinterId) => {
     const printer =
       printers.find((candidate) => candidate.id === printerId) ?? printers[0];
-    const result = printReceipt(printer, () => window.print());
+    const receiptRef =
+      online && completed && !completed.pendingSync
+        ? completed.sale.receipt_number || completed.sale.id
+        : null;
+    let backendPdf: Blob | null = null;
+    if (receiptRef) {
+      try {
+        const blob = await receiptPdf.mutateAsync(receiptRef);
+        backendPdf = blob.type.includes("pdf") ? blob : null;
+      } catch {
+        backendPdf = null;
+      }
+    }
+    const result = printReceipt(printer, () => {
+      if (backendPdf) {
+        void printPdfBlob(backendPdf).catch(() => window.print());
+      } else {
+        window.print();
+      }
+    });
     if (result.ok) {
       setPrinterFailure(null);
       setSelectedPrinterId(printer.id);

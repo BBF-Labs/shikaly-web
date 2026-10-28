@@ -120,7 +120,6 @@ export function ThermalSalesReceipt({ data }: { data: IThermalSalesReceipt }) {
           {till ? ` Till ${till}` : ""}
         </div>
         {cashier?.name ? <div>Cashier: {cashier.name}</div> : null}
-        {data.notice ? <div className="b">{data.notice}</div> : null}
       </div>
       <div className="sep" />
       <table>

@@ -8,6 +8,7 @@ import {
 } from "@/components/documents";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 import { useReceiptThermalQuery } from "@/hooks/use-pos-sell";
+import { useBranchesQuery, useCurrentMembership } from "@/hooks/use-tenancy";
 import type { IPosSale } from "@/interface";
 import { saleToThermalReceipt } from "@/lib";
 import { cn } from "@/lib/utils";
@@ -38,9 +39,15 @@ export function ReceiptPreview({
   const { formatAmount, currency } = useBusinessCurrency();
   const backendReceiptId = pendingSync ? null : sale.receipt_id || sale.order_id || null;
   const backendReceipt = useReceiptThermalQuery(backendReceiptId);
+  const { membership } = useCurrentMembership();
+  const branches = useBranchesQuery(membership?.id ?? "");
+  const branch = branches.data?.find((candidate) => candidate.name === sale.branch_name);
   const data =
     backendReceipt.data ??
-    saleToThermalReceipt(sale, { formatAmount, currency: currency ?? "" }, pendingSync);
+    saleToThermalReceipt(sale, { formatAmount, currency: currency ?? "" }, {
+      address: [branch?.address_line1, branch?.address_line2, branch?.city].filter(Boolean).join(", ") || null,
+      phone: branch?.phone ?? membership?.phone ?? null,
+    });
 
   if (backendReceiptId && backendReceipt.isPending) {
     return (
