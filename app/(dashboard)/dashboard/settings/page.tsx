@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { PaymentOptionsCard, SettingsView, type TSettingsTab } from "@/components/dashboard";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 import { usePaymentOptionsQuery, useUpdatePaymentOptionsMutation } from "@/hooks/use-payment-options";
 import {
   useAuditCategoriesQuery,
@@ -40,6 +41,7 @@ import {
   describeRequestError,
   formatDayISO,
   summarizeSmsUsage,
+  canChooseFeeBearer,
   canManagePayouts,
   canManageSettings,
   useScopeStore,
@@ -52,6 +54,8 @@ export default function SettingsPage() {
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const { authorities: accessList } = useAccess();
   const canEditPayments = canManagePayouts(accessList);
+  const canEditFeeBearer = canChooseFeeBearer(membership?.role);
+  const { currency: businessCurrency, exponent: currencyExponent } = useBusinessCurrency();
   const paymentOptions = usePaymentOptionsQuery(!!businessId);
   const updatePaymentOptions = useUpdatePaymentOptionsMutation();
   const settingsQuery = useBusinessSettingsQuery(businessId || undefined);
@@ -185,6 +189,9 @@ export default function SettingsPage() {
         <PaymentOptionsCard
           options={paymentOptions.data}
           canEdit={canEditPayments}
+          canEditFeeBearer={canEditFeeBearer}
+          currency={businessCurrency}
+          exponent={currencyExponent}
           saving={updatePaymentOptions.isPending}
           error={updatePaymentOptions.isError ? describeRequestError(updatePaymentOptions.error) : null}
           onSave={(body) => updatePaymentOptions.mutate(body, { onSuccess: () => toast.success("Payment options saved") })}

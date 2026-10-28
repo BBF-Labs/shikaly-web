@@ -5,10 +5,14 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { IPaymentOptions, IUpdatePaymentOptionsRequest } from "@/interface";
+import { describeFeeExample, formatFeePercent } from "@/lib";
 
 export interface PaymentOptionsCardProps {
   options: IPaymentOptions | undefined;
   canEdit: boolean;
+  canEditFeeBearer: boolean;
+  currency: string | null;
+  exponent: number;
   saving: boolean;
   error: string | null;
   onSave: (body: IUpdatePaymentOptionsRequest) => void;
@@ -27,12 +31,13 @@ function Switch({ label, hint, checked, disabled, onChange }: { label: string; h
 }
 
 /** Which ways a customer can pay when a sale is sent to their screen. The customer picks; the cashier doesn't. */
-export function PaymentOptionsCard({ options, canEdit, saving, error, onSave }: PaymentOptionsCardProps) {
+export function PaymentOptionsCard({ options, canEdit, canEditFeeBearer, currency, exponent, saving, error, onSave }: PaymentOptionsCardProps) {
   const [online, setOnline] = useState(true);
   const [manualMomo, setManualMomo] = useState(true);
   const [split, setSplit] = useState(true);
   const [number, setNumber] = useState("");
   const [selfCheckout, setSelfCheckout] = useState(false);
+  const [customerPaysFee, setCustomerPaysFee] = useState(false);
 
   useEffect(() => {
     if (!options) return;
@@ -41,9 +46,12 @@ export function PaymentOptionsCard({ options, canEdit, saving, error, onSave }: 
     setSplit(options.split);
     setNumber(options.manual_momo_number ?? "");
     setSelfCheckout(options.self_checkout);
+    setCustomerPaysFee(options.fee_bearer === "customer");
   }, [options]);
 
   const locked = !canEdit || saving || !options;
+  const feeBp = options?.platform_fee_bp ?? 0;
+  const example = currency ? describeFeeExample(customerPaysFee, feeBp, currency, exponent) : null;
 
   return (
     <section className="flex flex-col gap-4 rounded-[1.25rem] border-0 bg-card p-5 sm:p-6">
@@ -71,6 +79,22 @@ export function PaymentOptionsCard({ options, canEdit, saving, error, onSave }: 
         onChange={setSelfCheckout}
       />
 
+      <div className="flex flex-col gap-2">
+        <Switch
+          label="Customers pay the platform fee"
+          hint={`The ${formatFeePercent(feeBp)} platform fee on card and MoMo payments is added to what the customer pays, instead of coming out of your payout.`}
+          checked={customerPaysFee}
+          disabled={locked || !canEditFeeBearer}
+          onChange={setCustomerPaysFee}
+        />
+        {example && (
+          <p className="px-1 text-sm" aria-live="polite">
+            <span className="font-semibold">{example.headline}.</span> <span className="text-(--lp-muted)">{example.detail}</span>
+          </p>
+        )}
+        {canEdit && !canEditFeeBearer && <p className="px-1 text-xs text-(--lp-muted)">Only the business owner or an administrator can change who pays the fee.</p>}
+      </div>
+
       {error && (
         <p role="alert" className="text-sm font-semibold text-alert-ink">
           {error}
@@ -78,7 +102,7 @@ export function PaymentOptionsCard({ options, canEdit, saving, error, onSave }: 
       )}
 
       {canEdit ? (
-        <Button type="button" variant="forest" pending={saving} disabled={locked} onClick={() => onSave({ online, manual_momo: manualMomo, split, manual_momo_number: number.trim() || null, self_checkout: online && selfCheckout })} className="h-11 self-start rounded-[1rem] px-6">
+        <Button type="button" variant="forest" pending={saving} disabled={locked} onClick={() => onSave({ online, manual_momo: manualMomo, split, manual_momo_number: number.trim() || null, self_checkout: online && selfCheckout, ...(canEditFeeBearer ? { fee_bearer: customerPaysFee ? "customer" : "merchant" } : {}) })} className="h-11 self-start rounded-[1rem] px-6">
           Save
         </Button>
       ) : (
