@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle2, CreditCard, Loader2 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import type { IBankItem, ISettlementAccount } from "@/interface";
@@ -42,6 +42,9 @@ export interface PayoutsViewProps {
   beingSentMinor?: number;
   earnedAllTimeMinor?: number;
   banks?: IBankItem[];
+  networks?: IBankItem[];
+  /** Who pays the platform fee, e.g. "5% comes out of each card and MoMo payment unless customers pay it." */
+  platformFeeNote?: string;
   onResolveAccount?: (params: { accountNumber: string; bankCode: string }) => Promise<string | null> | void;
   onWithdraw?: () => void;
   onSaveAccount?: (data: {
@@ -65,6 +68,8 @@ export function PayoutsView({
   beingSentMinor = 0,
   earnedAllTimeMinor = 0,
   banks = [],
+  networks = [],
+  platformFeeNote = "",
   onResolveAccount,
   onWithdraw,
   onSaveAccount,
@@ -79,8 +84,8 @@ export function PayoutsView({
   );
   const [provider, setProvider] = useState<string>(
     settlementAccount?.method === "bank"
-      ? (settlementAccount.bank_code ?? "GCB")
-      : (settlementAccount?.momo_network ?? "MTN"),
+      ? (settlementAccount.bank_code ?? "")
+      : (settlementAccount?.momo_network ?? ""),
   );
   const [accountNumber, setAccountNumber] = useState<string>(
     settlementAccount?.account_number_masked ?? "",
@@ -95,35 +100,7 @@ export function PayoutsView({
     settlementAccount?.account_name ?? null,
   );
 
-  const availableProviders = useMemo(() => {
-    if (banks && banks.length > 0) {
-      if (payoutType === "momo") {
-        const momo = banks.filter(
-          (b) => b.type === "mobile_money" || /momo|mtn|telecel|airtel/i.test(b.name),
-        );
-        if (momo.length > 0) return momo;
-      } else {
-        const bankList = banks.filter(
-          (b) => b.type !== "mobile_money" && !/momo|telecel|airtel/i.test(b.name),
-        );
-        if (bankList.length > 0) return bankList;
-      }
-    }
-    return payoutType === "momo"
-      ? [
-          { code: "MTN", name: "MTN MoMo" },
-          { code: "VOD", name: "Telecel Cash" },
-          { code: "ATL", name: "AirtelTigo Money" },
-        ]
-      : [
-          { code: "GCB", name: "GCB Bank" },
-          { code: "ECO", name: "Ecobank Ghana" },
-          { code: "STA", name: "Stanbic Bank" },
-          { code: "ABS", name: "Absa Bank Ghana" },
-          { code: "FID", name: "Fidelity Bank" },
-          { code: "CAL", name: "CalBank" },
-        ];
-  }, [banks, payoutType]);
+  const availableProviders = payoutType === "momo" ? networks : banks;
 
   useEffect(() => {
     const rawDigits = accountNumber.replace(/\D/g, "");
@@ -273,7 +250,7 @@ export function PayoutsView({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold tracking-tight">Payout history</h2>
-            <p className="text-sm text-(--lp-muted)">Paystack fees are shown on each payout.</p>
+            <p className="text-sm text-(--lp-muted)">The platform fee is shown on each payout. {platformFeeNote}</p>
           </div>
           <PillTabs<TFilterOption>
             label="Filter payouts"
@@ -316,7 +293,7 @@ export function PayoutsView({
             value={payoutType}
             onChange={(next) => {
               setPayoutType(next);
-              setProvider(next === "bank" ? "GCB" : "MTN");
+              setProvider("");
             }}
             className="bg-(--lp-bg)"
             options={[

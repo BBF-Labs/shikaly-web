@@ -53,20 +53,6 @@ export async function getTaxCodesRequest(country?: string): Promise<ITaxCode[]> 
   return unwrapArray<ITaxCode>(res.data);
 }
 
-export async function getBanksRequest(country?: string): Promise<IReferenceOption[]> {
-  const res = await Axios.get<IApiEnvelope<IReferenceOption[]>>(REFERENCE_ENDPOINTS.banks, {
-    params: country ? { country } : undefined,
-  });
-  return unwrapArray<IReferenceOption>(res.data);
-}
-
-export async function getMobileMoneyNetworksRequest(country?: string): Promise<IReferenceOption[]> {
-  const res = await Axios.get<IApiEnvelope<IReferenceOption[]>>(REFERENCE_ENDPOINTS.mobileMoneyNetworks, {
-    params: country ? { country } : undefined,
-  });
-  return unwrapArray<IReferenceOption>(res.data);
-}
-
 export async function getPaymentModesRequest(): Promise<IPaymentMode[]> {
   const res = await Axios.get<IApiEnvelope<IPaymentMode[]>>(REFERENCE_ENDPOINTS.paymentModes);
   return unwrapArray<IPaymentMode>(res.data);

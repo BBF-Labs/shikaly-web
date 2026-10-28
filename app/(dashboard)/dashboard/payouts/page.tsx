@@ -10,13 +10,14 @@ import { PayoutsAccessDenied, PayoutsLoadError, PayoutsSkeleton } from "@/compon
 import { PaymentProviderCard, PayoutsView } from "@/components/dashboard";
 import { useComplianceStatusQuery } from "@/hooks/use-compliance";
 import {
-  useBanksQuery,
   useResolveBankMutation,
   useSetupSubaccountMutation,
 } from "@/hooks/use-payments";
+import { useSettlementProviders } from "@/hooks/use-settlement-providers";
+import { usePaymentOptionsQuery } from "@/hooks/use-payment-options";
 import { usePaymentProvidersQuery } from "@/hooks/use-reference";
 import { useBusinessesQuery, useUpdateBusinessMutation } from "@/hooks/use-tenancy";
-import { describeRequestError, isForbiddenError, ROUTES, useScopeStore, canManagePayouts } from "@/lib";
+import { describeFeeBearerNote, describeRequestError, isForbiddenError, ROUTES, useScopeStore, canManagePayouts } from "@/lib";
 
 /**
  * Get paid (Payouts): Card and MoMo payout balances, recent settlement history,
@@ -30,7 +31,8 @@ export default function PayoutsPage() {
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const allowed = canManagePayouts(authorities);
   const compliance = useComplianceStatusQuery(businessId, allowed);
-  const banksQuery = useBanksQuery("GH", allowed);
+  const settlementProviders = useSettlementProviders(allowed);
+  const paymentOptions = usePaymentOptionsQuery(allowed);
   const resolveBankMutation = useResolveBankMutation();
   const setupSubaccountMutation = useSetupSubaccountMutation();
   const providersQuery = usePaymentProvidersQuery("GH");
@@ -117,7 +119,9 @@ export default function PayoutsPage() {
       notice={notice}
       after={providerCard}
       settlementAccount={compliance.data.settlement_account}
-      banks={banksQuery.data}
+      banks={settlementProviders.banks}
+      networks={settlementProviders.networks}
+      platformFeeNote={paymentOptions.data ? describeFeeBearerNote(paymentOptions.data.fee_bearer === "customer", paymentOptions.data.platform_fee_bp) : undefined}
       onResolveAccount={handleResolveAccount}
       onSaveAccount={handleSaveAccount}
       isSavingAccount={setupSubaccountMutation.isPending}

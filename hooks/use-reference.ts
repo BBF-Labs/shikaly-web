@@ -5,11 +5,9 @@ import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/lib";
 import {
   detectGeoRequest,
-  getBanksRequest,
   getBusinessTypesRequest,
   getCountriesRequest,
   getCurrenciesRequest,
-  getMobileMoneyNetworksRequest,
   getPaymentModesRequest,
   getPaymentProvidersRequest,
   getRegionsRequest,
@@ -77,24 +75,6 @@ export function useTaxCodesQuery(country?: string) {
   });
 }
 
-export function useBanksQuery(country?: string) {
-  return useQuery({
-    queryKey: queryKeys.reference.banks(country),
-    queryFn: () => getBanksRequest(country),
-    enabled: !!country,
-    staleTime: REFERENCE_STALE_TIME,
-  });
-}
-
-export function useMobileMoneyNetworksQuery(country?: string) {
-  return useQuery({
-    queryKey: queryKeys.reference.mobileMoneyNetworks(country),
-    queryFn: () => getMobileMoneyNetworksRequest(country),
-    enabled: !!country,
-    staleTime: REFERENCE_STALE_TIME,
-  });
-}
-
 export function usePaymentModesQuery() {
   return useQuery({
     queryKey: queryKeys.reference.paymentModes(),
@@ -118,8 +98,6 @@ export function useReferenceData(country?: string) {
   const businessTypes = useBusinessTypesQuery();
   const units = useUnitsQuery();
   const taxCodes = useTaxCodesQuery(country);
-  const banks = useBanksQuery(country);
-  const mobileMoneyNetworks = useMobileMoneyNetworksQuery(country);
   const paymentProviders = usePaymentProvidersQuery(country);
   const paymentModes = usePaymentModesQuery();
   const geo = useGeoDetectQuery();
@@ -130,8 +108,6 @@ export function useReferenceData(country?: string) {
     businessTypes,
     units,
     taxCodes,
-    banks,
-    mobileMoneyNetworks,
     paymentProviders,
     paymentModes,
     geo,
@@ -141,8 +117,6 @@ export function useReferenceData(country?: string) {
       businessTypes.isLoading ||
       units.isLoading ||
       taxCodes.isLoading ||
-      banks.isLoading ||
-      mobileMoneyNetworks.isLoading ||
       paymentProviders.isLoading ||
       paymentModes.isLoading ||
       geo.isLoading,
