@@ -37,6 +37,7 @@ import { cn, formatDateTime } from "@/lib/utils";
 
 import { SellDialog } from "./sell-dialog";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
+import { useTillPaperWidth } from "@/hooks/use-till-paper-width";
 
 const REFUND_REASONS = [
   "Damaged or faulty",
@@ -460,6 +461,7 @@ function RefundSlip({
   currency: string;
 }) {
   const backend = useRefundThermalQuery(result.documentId);
+  const paperWidthMm = useTillPaperWidth();
   const data =
     backend.data ??
     refundToThermalReceipt(
@@ -485,16 +487,17 @@ function RefundSlip({
 
   return (
     <>
-      <ThermalStyles />
-      <ThermalPaper className="max-h-72 overflow-y-auto">
-        <ThermalRefundReceipt data={data} />
+      <ThermalStyles paperWidthMm={paperWidthMm} />
+      <ThermalPaper className="max-h-72 overflow-y-auto" paperWidthMm={paperWidthMm}>
+        <ThermalRefundReceipt data={data} paperWidthMm={paperWidthMm} />
       </ThermalPaper>
       <ThermalPrint
         rootClass={REFUND_PRINT_ROOT_CLASS}
         slipClass={REFUND_SLIP_CLASS}
+        paperWidthMm={paperWidthMm}
       >
-        <ThermalStyles />
-        <ThermalRefundReceipt data={data} />
+        <ThermalStyles paperWidthMm={paperWidthMm} />
+        <ThermalRefundReceipt data={data} paperWidthMm={paperWidthMm} />
       </ThermalPrint>
     </>
   );

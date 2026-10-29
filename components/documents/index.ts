@@ -6,6 +6,6 @@ export {
 } from "./thermal-documents";
 export { ThermalPaper, ThermalPrint } from "./thermal-print";
 export {
-  THERMAL_CONTENT_WIDTH_MM,
-  THERMAL_PAPER_WIDTH_MM,
+  THERMAL_DEFAULT_PAPER_WIDTH_MM,
+  thermalPrintableWidthMm,
 } from "./thermal-styles";

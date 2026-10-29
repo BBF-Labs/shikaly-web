@@ -1,3 +1,5 @@
+import type { TPaperWidthMm } from "./sync.interface";
+
 /**
  * Till pairing (MOD-SYN `syn_devices`). No backend route exists yet: `POST /v1/sync/devices/claim`
  * and `GET /v1/businesses/lookup` are planned, and these shapes are guesses from the §21.4 spec.
@@ -44,4 +46,6 @@ export interface IPairedDevice {
   branch_name: string;
   pin_length: number | null;
   paired_at: string;
+  // The till's receipt roll width, kept here so offline receipts print on the right paper.
+  paper_width_mm?: TPaperWidthMm;
 }

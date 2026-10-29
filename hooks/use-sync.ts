@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   IRegisterDeviceRequest,
   ISyncBatchRequest,
+  IUpdateDeviceSettingsRequest,
 } from "@/interface";
 import { queryKeys, useScopeStore } from "@/lib";
 import {
@@ -17,6 +18,7 @@ import {
   registerSyncDeviceRequest,
   revokeSyncDeviceRequest,
   syncOperationsRequest,
+  updateSyncDeviceRequest,
 } from "@/services/sync.service";
 
 /** Reads paired terminal devices and synchronization status for the business. */
@@ -72,6 +74,19 @@ export function useRegisterSyncDeviceMutation() {
     mutationFn: (data: IRegisterDeviceRequest) => registerSyncDeviceRequest(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.sync.all });
+    },
+  });
+}
+
+// Saves a till's settings, such as the paper width its receipts print on.
+export function useUpdateSyncDeviceMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ deviceId, data }: { deviceId: string; data: IUpdateDeviceSettingsRequest }) =>
+      updateSyncDeviceRequest(deviceId, data),
+    onSuccess: (device) => {
+      queryClient.setQueryData(queryKeys.sync.device(device.id), device);
+      queryClient.invalidateQueries({ queryKey: [...queryKeys.sync.all, "devices"] });
     },
   });
 }

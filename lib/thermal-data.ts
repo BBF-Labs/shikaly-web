@@ -47,11 +47,18 @@ export function paymentMethodLabel(payment: IPosPayment): string {
     : "Cash";
 }
 
-/** A sale (online or offline) as the backend's `thermal.sales_receipt` template data. */
+export interface ThermalBranchDetails {
+  address?: string | null;
+  phone?: string | null;
+  receiptFooter?: string | null;
+}
+
+// A sale (online or offline) as the backend's `documents.thermal_receipt` template data.
 export function saleToThermalReceipt(
   sale: IPosSale,
   format: ThermalFormat,
   business: Omit<IThermalBusiness, "name"> = {},
+  branch: ThermalBranchDetails = {},
 ): IThermalSalesReceipt {
   const primary = sale.payments[0];
   const tendered = sale.payments.reduce(
@@ -60,10 +67,15 @@ export function saleToThermalReceipt(
   );
 
   const customerFee = sale.payment?.fee_bearer === "customer" ? (sale.payment.service_fee_minor ?? 0) : 0;
+  const allCash = sale.payments.length > 0 && sale.payments.every((payment) => payment.method === "cash");
 
   return {
-    business: { name: sale.business_name, ...business },
-    branch: { name: sale.branch_name },
+    business: {
+      name: sale.business_name,
+      ...business,
+      receipt_footer: branch.receiptFooter ?? business.receipt_footer ?? null,
+    },
+    branch: { name: sale.branch_name, address: branch.address ?? null, phone: branch.phone ?? null },
     document: {
       reference:
         sale.receipt_number ||
@@ -74,12 +86,14 @@ export function saleToThermalReceipt(
     cashier: { name: sale.cashier_name },
     lines: sale.lines.map((line) => ({
       name: line.display_name,
+      sku: line.sku ?? null,
       qty: line.quantity,
       unit: format.formatAmount(line.unit_price_minor),
       amount: format.formatAmount(line.total_minor),
     })),
     totals: {
       subtotal: format.formatAmount(sale.subtotal_minor),
+      discount: sale.discount_minor > 0 ? format.formatAmount(sale.discount_minor) : null,
       total: format.formatAmount(sale.total_minor),
     },
     taxLines:
@@ -92,7 +106,8 @@ export function saleToThermalReceipt(
           ]
         : [],
     payment: {
-      method: sale.payments.map(paymentMethodLabel).join(" + "),
+      method: allCash ? "cash" : (primary?.method ?? undefined),
+      method_label: sale.payments.map(paymentMethodLabel).join(" + "),
       reference: primary?.reference ?? null,
       tendered: format.formatAmount(tendered),
       change_due:
@@ -125,7 +140,7 @@ export interface RefundThermalInput {
   issuedAt: string;
 }
 
-/** A refund as the backend's `thermal.refund_receipt` template data. */
+// A refund as the backend's `documents.thermal.refund_receipt` template data.
 export function refundToThermalReceipt(
   input: RefundThermalInput,
   format: ThermalFormat,
@@ -159,7 +174,7 @@ export function refundToThermalReceipt(
   };
 }
 
-/** A closed shift as the backend's `thermal.z_report` template data. */
+// A closed shift as the backend's `documents.thermal.z_report` template data.
 export function shiftToThermalZReport(
   input: {
     shift: IShift;

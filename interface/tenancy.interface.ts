@@ -32,8 +32,12 @@ export interface IBusinessMembership {
   payment_collection_mode?: "manual_only" | "integrated";
   vat_registered?: boolean;
   vat_number?: string | null;
+  tin?: string | null;
+  default_return_window_days?: number;
   phone?: string | null;
   email?: string | null;
+  city?: string | null;
+  region?: string | null;
 }
 
 /** `PUT /v1/businesses/{business}`: the sign-up's store setup step. */

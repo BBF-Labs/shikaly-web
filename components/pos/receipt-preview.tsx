@@ -11,6 +11,7 @@ import {
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 import { useReceiptPdfPreviewQuery } from "@/hooks/use-pos-sell";
 import { useBranchesQuery, useCurrentMembership } from "@/hooks/use-tenancy";
+import { useTillPaperWidth } from "@/hooks/use-till-paper-width";
 import type { IPosSale } from "@/interface";
 import { saleToThermalReceipt } from "@/lib";
 import { cn } from "@/lib/utils";
@@ -22,7 +23,6 @@ export const RECEIPT_SLIP_CLASS = "shk-receipt-slip";
 export interface ReceiptPreviewProps {
   sale: IPosSale;
   pendingSync?: boolean;
-  paperWidth?: 80 | 58;
   showPrintPortal?: boolean;
   className?: string;
 }
@@ -39,6 +39,7 @@ export function ReceiptPreview({
   className,
 }: ReceiptPreviewProps) {
   const { formatAmount, currency } = useBusinessCurrency();
+  const paperWidthMm = useTillPaperWidth();
   const backendReceiptId = pendingSync ? null : sale.receipt_number || sale.id || null;
   const pdf = useReceiptPdfPreviewQuery(backendReceiptId);
   const pdfUrl = useMemo(() => (pdf.data ? URL.createObjectURL(pdf.data) : null), [pdf.data]);
@@ -58,8 +59,9 @@ export function ReceiptPreview({
       <div
         id={RECEIPT_PRINT_ID}
         role="status"
+        style={{ width: `${paperWidthMm}mm` }}
         className={cn(
-          "flex h-80 w-[80mm] max-w-full items-center justify-center rounded-[1rem] bg-white text-sm font-medium text-black/60",
+          "flex h-80 max-w-full items-center justify-center rounded-[1rem] bg-white text-sm font-medium text-black/60",
           className,
         )}
       >
@@ -74,30 +76,38 @@ export function ReceiptPreview({
         id={RECEIPT_PRINT_ID}
         title="Receipt"
         src={`${pdfUrl}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
-        className={cn("h-[70vh] w-[80mm] max-w-full rounded-[1rem] border-0 bg-white", className)}
+        style={{ width: `${paperWidthMm}mm` }}
+        className={cn("h-[70vh] max-w-full rounded-[1rem] border-0 bg-white", className)}
       />
     );
   }
 
   const data = saleToThermalReceipt(sale, { formatAmount, currency: currency ?? "" }, {
-    address: [branch?.address_line1, branch?.address_line2, branch?.city].filter(Boolean).join(", ") || null,
-    phone: branch?.phone ?? membership?.phone ?? null,
+    address: [membership?.city, membership?.region].filter(Boolean).join(", ") || null,
+    phone: membership?.phone ?? null,
+    tin: membership?.tin ?? null,
+    default_return_window_days: membership?.default_return_window_days ?? null,
+  }, {
+    address: [branch?.address_line1, branch?.address_line2, branch?.city, branch?.region].filter(Boolean).join(", ") || null,
+    phone: branch?.phone ?? null,
+    receiptFooter: branch?.receipt_footer_text ?? null,
   });
 
   return (
     <>
-      <ThermalStyles />
-      <ThermalPaper id={RECEIPT_PRINT_ID} className={cn(className)}>
-        <ThermalSalesReceipt data={data} />
+      <ThermalStyles paperWidthMm={paperWidthMm} />
+      <ThermalPaper id={RECEIPT_PRINT_ID} className={cn(className)} paperWidthMm={paperWidthMm}>
+        <ThermalSalesReceipt data={data} paperWidthMm={paperWidthMm} />
       </ThermalPaper>
 
       <ThermalPrint
         rootClass={RECEIPT_PRINT_ROOT_CLASS}
         slipClass={RECEIPT_SLIP_CLASS}
         enabled={showPrintPortal}
+        paperWidthMm={paperWidthMm}
       >
-        <ThermalStyles />
-        <ThermalSalesReceipt data={data} />
+        <ThermalStyles paperWidthMm={paperWidthMm} />
+        <ThermalSalesReceipt data={data} paperWidthMm={paperWidthMm} />
       </ThermalPrint>
     </>
   );

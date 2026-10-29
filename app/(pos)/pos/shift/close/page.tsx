@@ -16,6 +16,7 @@ import { usePairedDevice } from "@/hooks/use-paired-device";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useCashUpShiftMutation, useCurrentShiftQuery, useEndShiftMutation } from "@/hooks/use-shifts";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
+import { useTillPaperWidth } from "@/hooks/use-till-paper-width";
 import type { ICashUpRequest } from "@/interface";
 import {
   clearSessionQueries,
@@ -35,7 +36,6 @@ import {
 import { formatTime } from "@/lib/utils";
 
 const CASH_UP_ACTION = "cash-up";
-const DEFAULT_SLIP_WIDTH: TSlipWidth = 80;
 
 export default function ShiftClosePage() {
   const router = useRouter();
@@ -60,7 +60,9 @@ export default function ShiftClosePage() {
 
   const [count, setCount] = useState<TCashCount>({});
   const [note, setNote] = useState("");
-  const [slipWidth, setSlipWidth] = useState<TSlipWidth>(DEFAULT_SLIP_WIDTH);
+  const tillPaperWidth = useTillPaperWidth();
+  const [chosenSlipWidth, setSlipWidth] = useState<TSlipWidth | null>(null);
+  const slipWidth = chosenSlipWidth ?? tillPaperWidth;
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
 
   const currentBusiness =

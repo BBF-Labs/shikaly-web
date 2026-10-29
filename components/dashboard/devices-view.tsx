@@ -46,7 +46,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { IBranch, IPairedDevice, ISyncStatus } from "@/interface";
+import type { IBranch, IPairedDevice, ISyncStatus, TPaperWidthMm } from "@/interface";
 import {
   BROWSER_PRINTER_ID,
   COUNTER_PRINTER_ID,
@@ -73,6 +73,10 @@ export interface DevicesViewProps {
   onOpenTill: () => void;
   planLimit?: IPlanLimitGuard | null;
   onPlanLimitReached?: () => void;
+  // This till's receipt roll width, saved on its device record.
+  paperWidthMm: TPaperWidthMm;
+  onPaperWidthChange: (paperWidthMm: TPaperWidthMm) => void;
+  isSavingPaperWidth?: boolean;
 }
 
 export type TPaperWidth = "80mm" | "58mm";
@@ -113,6 +117,9 @@ export function DevicesView({
   onOpenTill,
   planLimit,
   onPlanLimitReached,
+  paperWidthMm,
+  onPaperWidthChange,
+  isSavingPaperWidth = false,
 }: DevicesViewProps) {
   const [printers, setPrinters] = useState<IConfiguredPrinter[]>(() => {
     const saved = getItem<IConfiguredPrinter[]>("shikaly_printers");
@@ -126,7 +133,7 @@ export function DevicesView({
     setItem("shikaly_printers", printers);
   }, [printers]);
 
-  const [defaultPaperWidth, setDefaultPaperWidth] = useState<TPaperWidth>("80mm");
+  const defaultPaperWidth: TPaperWidth = paperWidthMm === 58 ? "58mm" : "80mm";
   const [autoCutGlobal, setAutoCutGlobal] = useState(true);
   const [drawerKickGlobal, setDrawerKickGlobal] = useState(true);
 
@@ -884,7 +891,8 @@ export function DevicesView({
                 </label>
                 <Select
                   value={defaultPaperWidth}
-                  onValueChange={(val) => setDefaultPaperWidth(val as TPaperWidth)}
+                  onValueChange={(val) => onPaperWidthChange(val === "58mm" ? 58 : 80)}
+                  disabled={!pairedDevice || isSavingPaperWidth}
                 >
                   <SelectTrigger className="h-10 text-sm">
                     <SelectValue placeholder="Paper width" />
@@ -894,6 +902,9 @@ export function DevicesView({
                     <SelectItem value="58mm">58 mm (Compact mobile roll)</SelectItem>
                   </SelectContent>
                 </Select>
+                {!pairedDevice ? (
+                  <p className="mt-1.5 text-sm text-(--lp-muted)">Pair this browser as a till to set its roll width.</p>
+                ) : null}
               </div>
 
               <div className="pb-2.5">
