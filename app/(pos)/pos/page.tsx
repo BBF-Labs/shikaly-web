@@ -174,7 +174,7 @@ import {
   printPdfBlob,
   printReceipt,
   type TPrinterStatus,
-  sumTaxBps, canManagePayouts, canDecideApprovals, platformFeeMinor, displayCartRevision, toDisplayCheckoutCart, toDisplayLines , type TSoundEvent } from "@/lib";
+  sumTaxBps, canManagePayouts, canDecideApprovals, platformFeeMinor, displayCartRevision, toDisplayCheckoutCart, toDisplayLines, type TSoundEvent } from "@/lib";
 import {
   ALL_FILTER_VALUE,
   formatDateTime,
