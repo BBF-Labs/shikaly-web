@@ -194,3 +194,13 @@ store-branded by the link's `store_name`). Contract: `GET /v1/pay/links/{token}`
   `GenerateIdentifierButton` (`Hash` icon) beside the input.
 - **Preview vs reserve.** SKUs and barcodes are previewed (nothing reserved; the backend re-checks uniqueness on save).
   Sequence-backed numbers (batch, invoice, purchase order, supplier reference) are reserved, so each click is a new number.
+
+## Phone numbers
+
+The backend stores every phone as E.164 (`+233244123456`). Phone fields use `PhoneInput`
+(`components/ui/phone-input.tsx`): it formats as you type in the region's national format and hands
+the form E.164 once the number parses, or the raw text until then so validation can flag it. The
+region defaults to `DEFAULT_PHONE_REGION` (`GH`) unless the screen knows the country. Validate with
+`isValidPhone`, send with `toE164`, show stored numbers with `formatNational`, and pass an
+email-or-phone field through `normalizeIdentifier` (all in `lib/phone.ts`). Don't hand-roll dial-code
+prefixes or digit counts.

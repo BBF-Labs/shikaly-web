@@ -10,6 +10,7 @@ import { useGeoDetectQuery } from "@/hooks/use-reference";
 import type { IMfaPending } from "@/interface";
 import {
   AUTH_ENDPOINTS,
+  DEFAULT_PHONE_REGION,
   describeRequestError,
   getFieldErrors,
   ONBOARDING,
@@ -20,8 +21,6 @@ import {
   type RegisterValues,
 } from "@/lib";
 import { CONFIG } from "@/utils/config";
-
-const FALLBACK_DIAL_CODE = "+233";
 
 /** The backend's field names, mapped onto the form's. */
 const FIELD_NAMES: Record<string, keyof RegisterValues> = {
@@ -55,7 +54,7 @@ export default function RegisterPage() {
   }, []);
   const geo = useGeoDetectQuery();
 
-  const dialCode = geo.data?.detected_country.dial_code ?? FALLBACK_DIAL_CODE;
+  const phoneRegion = geo.data?.detected_country.code ?? DEFAULT_PHONE_REGION;
 
   const { error, fieldErrors } = useMemo(() => {
     if (!registerAccount.error) return { error: null, fieldErrors: undefined };
@@ -79,7 +78,7 @@ export default function RegisterPage() {
         name: values.name,
         business_name: values.businessName?.trim() || values.name,
         email: values.email,
-        phone: `${dialCode}${values.phone.replace(/\D/g, "").replace(/^0/, "")}`,
+        phone: values.phone,
         password: values.password,
         password_confirmation: values.passwordConfirmation,
       },
@@ -93,7 +92,7 @@ export default function RegisterPage() {
               result.mfa_ticket,
               parseAvailableFactors(result.available_factors),
               values.email,
-              `${dialCode}${values.phone.replace(/\D/g, "").replace(/^0/, "")}`,
+              values.phone,
             );
             router.push(`${ROUTES.MFA}?redirect=${encodeURIComponent(ROUTES.SIGN_UP_STORE)}&signup=1`);
             return;
@@ -124,8 +123,7 @@ export default function RegisterPage() {
         pending={registerAccount.isPending}
         error={error}
         fieldErrors={fieldErrors}
-        dialCode={dialCode}
-        flag={geo.data?.detected_country.flag}
+        phoneRegion={phoneRegion}
         googleHref={`${CONFIG.API_BASE_URL}${AUTH_ENDPOINTS.googleRedirect}`}
         signInHref={ROUTES.SIGN_IN}
       />

@@ -30,7 +30,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
-import { formatMoney, type IPlanLimitGuard } from "@/lib";
+import { formatMoney, normalizeIdentifier, type IPlanLimitGuard } from "@/lib";
 import { cn } from "@/lib/utils";
 
 import { PlanLimitNote } from "./plan-limit-note";
@@ -124,7 +124,7 @@ export function StaffShiftsView({
     setInviteModalOpen(false);
     onInviteStaff?.({
       name: inviteName.trim() || "Staff Member",
-      phone: invitePhone.trim(),
+      phone: normalizeIdentifier(invitePhone),
       role: inviteRole,
     });
     showToast(`Invitation sent to ${invitePhone}`);
@@ -430,7 +430,7 @@ export function StaffShiftsView({
                 <Input
                   type="text"
                   size="sm"
-                  placeholder="+233 24 123 4567 or email"
+                  placeholder="024 123 4567 or email"
                   value={invitePhone}
                   onChange={(e) => setInvitePhone(e.target.value)}
                   className="mt-1.5"

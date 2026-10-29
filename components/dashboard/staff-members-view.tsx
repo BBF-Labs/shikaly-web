@@ -22,7 +22,7 @@ import Link from "next/link";
 import React, { useId, useMemo, useState } from "react";
 
 import type { TMembershipRole } from "@/interface";
-import { ROUTES } from "@/lib";
+import { formatNational, ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -35,6 +35,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface StaffMember {
@@ -102,7 +103,7 @@ export function StaffMembersView({
 
     setMembers((prev) => [newMember, ...prev]);
     setInviteModalOpen(false);
-    showToast(`Invitation sent to ${inviteName} (${invitePhone})`);
+    showToast(`Invitation sent to ${inviteName} (${formatNational(invitePhone)})`);
     setInviteName("");
     setInvitePhone("");
   };
@@ -137,7 +138,7 @@ export function StaffMembersView({
             <div className="font-medium text-(--lp-ink)">{row.name}</div>
             <div className="font-mono text-sm text-(--lp-muted) flex items-center gap-1 mt-0.5">
               <Phone className="size-3" />
-              <span>{row.phone}</span>
+              <span>{formatNational(row.phone)}</span>
             </div>
           </div>
         ),
@@ -429,16 +430,9 @@ export function StaffMembersView({
 
             <div>
               <label className="block text-sm font-semibold text-(--lp-ink) mb-1">
-                Phone Number (Ghana Mobile)
+                Phone number
               </label>
-              <Input
-                size="sm"
-                required
-                value={invitePhone}
-                onChange={(e) => setInvitePhone(e.target.value)}
-                placeholder="+233 24 000 0000"
-                className="font-mono"
-              />
+              <PhoneInput size="sm" required value={invitePhone} onChange={setInvitePhone} placeholder="024 123 4567" />
             </div>
 
             <div className="grid grid-cols-2 gap-3">

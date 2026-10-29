@@ -39,6 +39,7 @@ export * from "./pos-pending-payment";
 export * from "./pos-policy";
 export * from "./receipt-printer";
 export * from "./receipt-share";
+export * from "./phone";
 export * from "./thermal-data";
 export * from "./idempotency";
 export * from "./webauthn";

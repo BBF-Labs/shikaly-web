@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { PAYOUTS } from "./constants";
+import { isValidPhone, normalizeIdentifier } from "./phone";
 
 export type TMfaFactor = "totp" | "recovery_code" | "sms" | "passkey";
 
@@ -24,7 +25,7 @@ export const waitlistSchema = z.object({
   phone: z
     .string()
     .trim()
-    .refine(isPhoneNumber, {
+    .refine((value) => isValidPhone(value), {
       message: "Please enter a valid phone number",
     }),
   businessName: z.string().trim().min(2, "Please enter your business name"),
@@ -55,7 +56,8 @@ export const identifierSchema = z
   .min(1, "Enter your email or phone number")
   .refine((value) => z.email().safeParse(value).success || isPhoneNumber(value), {
     message: "Enter a valid email address or phone number",
-  });
+  })
+  .transform((value) => normalizeIdentifier(value));
 
 export const loginSchema = z.object({
   identifier: identifierSchema,
@@ -68,7 +70,7 @@ export const registerSchema = z
     name: z.string().trim().min(2, "Enter your full name"),
     businessName: z.string().trim().min(2, "Enter your business name").optional().or(z.literal("")),
     email: emailSchema,
-    phone: z.string().trim().refine(isPhoneNumber, { message: "Enter a valid phone number" }),
+    phone: z.string().trim().refine((value) => isValidPhone(value), { message: "Enter a valid phone number" }),
     password: passwordSchema,
     passwordConfirmation: z.string().min(1, "Type your password again"),
   })
@@ -166,22 +168,6 @@ export function isNationalPhone(value: string, countryCode: string): boolean {
   return rule ? digits.length === rule.digits : digits.length >= 7 && digits.length <= 15;
 }
 
-/** Strips country dial code or leading symbols from a phone string to get the national number. */
-export function toNationalPhone(phone: string | null | undefined, dialCode?: string | null): string {
-  if (!phone) return "";
-  const cleaned = phone.trim();
-  if (dialCode) {
-    const rawDial = dialCode.replace(/\D/g, "");
-    if (cleaned.startsWith(`+${rawDial}`)) {
-      return cleaned.slice(rawDial.length + 1).trim();
-    }
-    if (cleaned.startsWith(rawDial)) {
-      return cleaned.slice(rawDial.length).trim();
-    }
-  }
-  return cleaned.replace(/^\+/, "");
-}
-
 export const STAFF_SIZES = [
   { value: "1-5", label: "1–5 staff", hint: "Single counter / solo owner" },
   { value: "6-20", label: "6–20 staff", hint: "Shift cashiers & floor staff" },
@@ -259,7 +245,7 @@ export function storeSetupSchema(options: {
       .string()
       .trim()
       .min(1, "Enter your shop phone number")
-      .refine((value) => isNationalPhone(value, options.countryCode), {
+      .refine((value) => isValidPhone(value, options.countryCode), {
         message: "Enter a valid phone number for this country",
       }),
     email: z
