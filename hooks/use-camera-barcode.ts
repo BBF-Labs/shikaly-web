@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { isPlausibleBarcode, type TBarcodeFormat } from "@/lib";
+import { isPlausibleBarcode, playSound, type TBarcodeFormat } from "@/lib";
 
 /** The formats asked of the detector: retail codes and Code-128 store labels. */
 const WANTED_FORMATS: TBarcodeFormat[] = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"];
@@ -10,10 +10,6 @@ const WANTED_FORMATS: TBarcodeFormat[] = ["ean_13", "ean_8", "upc_a", "upc_e", "
 const SCAN_INTERVAL_MS = 150;
 /** The same code seen again within this window is the same scan, not a second one. */
 const REPEAT_WINDOW_MS = 2500;
-const VIBRATE_MS = 60;
-const BEEP_HZ = 1760;
-const BEEP_SECONDS = 0.09;
-const BEEP_GAIN = 0.08;
 
 /** The slice of the (not yet in lib.dom) Shape Detection API this hook uses. */
 interface IDetectedBarcode {
@@ -53,31 +49,6 @@ function statusForError(error: unknown): TCameraScanStatus {
   if (name === "NotAllowedError" || name === "SecurityError") return "denied";
   if (name === "NotFoundError" || name === "OverconstrainedError") return "no-camera";
   return "error";
-}
-
-/** A short beep and a buzz, so the scan is noticed on a noisy shop floor. */
-function confirmScan() {
-  try {
-    navigator.vibrate?.(VIBRATE_MS);
-  } catch {
-    // Not every browser lets a page vibrate; the beep still plays.
-  }
-  try {
-    const AudioContextClass =
-      window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioContextClass) return;
-    const context = new AudioContextClass();
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.frequency.value = BEEP_HZ;
-    gain.gain.value = BEEP_GAIN;
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start();
-    oscillator.stop(context.currentTime + BEEP_SECONDS);
-    oscillator.onended = () => void context.close();
-  } catch {
-    // Audio blocked: the vibration (or the result on screen) is enough.
-  }
 }
 
 /**
@@ -154,7 +125,7 @@ export function useCameraBarcode({ onDetected, enabled = true }: IUseCameraBarco
                 const now = Date.now();
                 if (code === last.code && now - last.at < REPEAT_WINDOW_MS) continue;
                 last = { code, at: now };
-                confirmScan();
+                playSound("scan_ok");
                 onDetectedRef.current(code, format);
                 break;
               }

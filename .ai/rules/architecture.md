@@ -185,3 +185,10 @@ store-branded by the link's `store_name`). Contract: `GET /v1/pay/links/{token}`
   decided per variant from its own threshold (falling back to the product's). Dialogs pick a variant with `VariantSelect`.
 - **Reports name variants from the server** (`sales-by-variant` carries `display_name` and `sku`); never rebuild names
   from the stock valuation list.
+
+## Till sounds
+
+- Sound effects go through `playSound(event)` (`lib/sounds.ts`) or `useSound()` in a component; never a new `AudioContext` or `navigator.vibrate` call elsewhere. Events are a fixed list (`TSoundEvent`); a new one gets a file and a level there.
+- The files are `public/sounds/*.wav`, made by `node scripts/generate-sounds.mjs` (keep each under 30KB). Change a sound by editing the script and regenerating, not by hand.
+- Browsers only play audio after a person interacts: the files are fetched up front and the context is created and resumed on the first tap or key press, so a sound before that is silently skipped.
+- Mute and volume are per till, at `STORAGE_KEYS.POS_SOUND`, changed from the till header's Sounds menu. Muting stops sound but not the buzz on scan, payment and error.

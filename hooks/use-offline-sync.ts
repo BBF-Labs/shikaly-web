@@ -15,6 +15,7 @@ import {
   markFailed,
   markPending,
   markSyncing,
+  playSound,
   OFFLINE_SYNC_INTERVAL_MS,
   queryKeys,
   readOfflineQueue,
@@ -110,6 +111,7 @@ export function useOfflineSync(autoFlush = true) {
       void queryClient.invalidateQueries({ queryKey: queryKeys.sync.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.sell.all });
     }
+    if (synced > 0) playSound("sync_complete");
     if (synced > 0) toast.success(`${synced} offline ${synced === 1 ? "sale" : "sales"} synced.`);
     if (needsReview > 0) {
       toast.warning(`${needsReview} offline ${needsReview === 1 ? "sale needs" : "sales need"} your attention.`);
