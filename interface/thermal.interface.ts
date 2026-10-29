@@ -1,9 +1,21 @@
-/** Pre-formatted money and text, shaped exactly like the backend's thermal template data. */
+import type { TPaperWidthMm } from "./sync.interface";
+
+// Pre-formatted money and text, shaped exactly like the backend's thermal template data
+// (`GET /v1/receipts/{id}` → `thermal`). See shikaly-docs/pages/thermal-receipt-spec.md.
 export interface IThermalBusiness {
   name?: string;
   address?: string | null;
   phone?: string | null;
   tin?: string | null;
+  receipt_footer?: string | null;
+  return_policy?: string | null;
+  default_return_window_days?: number | null;
+}
+
+export interface IThermalBranch {
+  name?: string;
+  address?: string | null;
+  phone?: string | null;
 }
 
 export interface IThermalTaxLine {
@@ -18,16 +30,26 @@ export interface IThermalAssets {
 
 export interface IThermalSalesReceipt {
   business: IThermalBusiness;
-  branch?: { name?: string; address?: string | null };
+  branch?: IThermalBranch;
   document: { reference: string; issued_at: string };
   cashier?: { name?: string };
   till?: string | null;
-  lines: { name: string; qty: string | number; unit: string; amount: string }[];
-  totals: { subtotal: string; total: string };
+  customer?: { name?: string | null };
+  lines: {
+    name: string;
+    sku?: string | null;
+    qty: string | number;
+    unit: string;
+    amount: string;
+    non_returnable?: boolean;
+  }[];
+  totals: { subtotal: string; discount?: string | null; total: string };
   taxLines: IThermalTaxLine[];
   payment: {
     method?: string;
+    method_label?: string | null;
     reference?: string | null;
+    wallet_masked?: string | null;
     tendered?: string;
     change_due?: string | null;
     /** Only when the customer paid the platform fee. */
@@ -37,22 +59,25 @@ export interface IThermalSalesReceipt {
   assets?: IThermalAssets;
   compliance?: { sdc_id?: string | null };
   currencySymbol: string;
+  paperWidthMm?: TPaperWidthMm;
   notice?: string | null;
 }
 
 export interface IThermalRefundReceipt {
   business: IThermalBusiness;
-  branch?: { name?: string; address?: string | null };
+  branch?: IThermalBranch;
   document: { reference: string; issued_at: string };
   refund: {
     original_receipt: string;
     method: string;
+    method_label?: string | null;
     approved_by?: string | null;
     total: string;
     store_credit?: string | null;
   };
   lines: {
     name: string;
+    sku?: string | null;
     qty: string | number;
     unit?: string | null;
     amount: string;
@@ -66,11 +91,13 @@ export interface IThermalRefundReceipt {
   assets?: IThermalAssets;
   compliance?: { sdc_id?: string | null };
   currencySymbol: string;
+  paperWidthMm?: TPaperWidthMm;
 }
 
 export interface IThermalZReport {
-  business: { name?: string };
-  branch?: { name?: string };
+  business: IThermalBusiness;
+  branch?: IThermalBranch;
+  assets?: IThermalAssets;
   report: {
     number: string;
     shift_id: string;

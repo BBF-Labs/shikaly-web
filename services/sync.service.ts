@@ -5,7 +5,9 @@ import type {
   ISyncBatchResponse,
   ISyncDeltasResponse,
   ISyncManifest,
+  ISyncDevice,
   ISyncStatus,
+  IUpdateDeviceSettingsRequest,
 } from "@/interface";
 import { SYNC_ENDPOINTS, unwrapArray } from "@/lib";
 import Axios from "@/utils/axios";
@@ -23,8 +25,17 @@ export async function listSyncDevicesRequest(params?: { business_id?: string }):
 }
 
 /** `GET /v1/sync/devices/{id}` — retrieves paired till device heartbeat and configuration. */
-export async function getSyncDeviceRequest(deviceId: string): Promise<unknown> {
-  const res = await Axios.get<IApiEnvelope<unknown>>(SYNC_ENDPOINTS.device(deviceId));
+export async function getSyncDeviceRequest(deviceId: string): Promise<ISyncDevice> {
+  const res = await Axios.get<IApiEnvelope<ISyncDevice>>(SYNC_ENDPOINTS.device(deviceId));
+  return res.data.data;
+}
+
+// `PATCH /v1/sync/devices/{id}`: saves a till's settings (its receipt paper width).
+export async function updateSyncDeviceRequest(
+  deviceId: string,
+  data: IUpdateDeviceSettingsRequest,
+): Promise<ISyncDevice> {
+  const res = await Axios.patch<IApiEnvelope<ISyncDevice>>(SYNC_ENDPOINTS.device(deviceId), data);
   return res.data.data;
 }
 

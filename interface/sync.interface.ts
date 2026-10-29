@@ -16,9 +16,25 @@ export interface IRegisterDeviceRequest {
   /** @enum {string} */
   mode: "dual" | "cloud";
   name: string;
+  paper_width_mm?: TPaperWidthMm | null;
+}
+
+/** `UpdateDeviceSettingsRequest` */
+export interface IUpdateDeviceSettingsRequest {
+  paper_width_mm: TPaperWidthMm;
 }
 
 // </api:types>
+
+// The receipt roll width of a till's printer, in mm.
+export type TPaperWidthMm = 58 | 80;
+
+// `DeviceResource` (`GET /v1/sync/devices/{device}`), the fields the web reads.
+export interface ISyncDevice {
+  id: string;
+  name: string;
+  paper_width_mm: TPaperWidthMm;
+}
 
 export interface ISyncManifest {
   device_id: string;

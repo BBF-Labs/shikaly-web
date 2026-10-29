@@ -48,6 +48,8 @@ export interface IBusiness {
   setup_complete: string;
   staff_size: string;
   tax_pricing_mode: string;
+  tin: string | null;
+  default_return_window_days: number;
   updated_at: string | null;
   vat_number: string | null;
   vat_registered: boolean;
