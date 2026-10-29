@@ -115,6 +115,7 @@ function Tile({ item, index, count, options, variants, disabled, dragging, onMov
             alt={item.alt || "Product photo"}
             fill
             sizes="(min-width: 1024px) 220px, (min-width: 640px) 30vw, 45vw"
+            unoptimized
             className="object-cover"
             draggable={false}
             onError={() => setBroken(true)}
