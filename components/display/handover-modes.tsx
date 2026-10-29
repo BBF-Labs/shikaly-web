@@ -1,12 +1,12 @@
 "use client";
 
-import { Smartphone, Split } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowLeft, Smartphone, Split } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { IPayLink, IPayShare } from "@/interface";
-import { formatMoney } from "@/lib";
-import { getPayLinkRequest, getPayLinkStatusRequest, splitPayLinkRequest, submitManualClaimRequest } from "@/services/pay.service";
+import { formatMoney, getErrorCode } from "@/lib";
+import { getPayLinkRequest, getPayLinkStatusRequest, resetPayLinkRequest, splitPayLinkRequest, submitManualClaimRequest } from "@/services/pay.service";
 
 import { QrCode } from "./qr-code";
 
@@ -18,15 +18,30 @@ function evenShares(total: number, count: number): number[] {
   return Array.from({ length: count }, (_, index) => base + (index < rest ? 1 : 0));
 }
 
-function ShareRow({ share, currency }: { share: IPayShare; currency: string }) {
+function BackButton({ busy, onBack }: { busy: boolean; onBack: () => void }) {
+  return (
+    <Button type="button" variant="outline" disabled={busy} onClick={onBack} className="h-14 self-start px-6 text-lg">
+      <ArrowLeft className="size-5" aria-hidden="true" />
+      Back
+    </Button>
+  );
+}
+
+function ShareRow({ share, currency, onPaid }: { share: IPayShare; currency: string; onPaid: (token: string) => void }) {
   const [paid, setPaid] = useState(false);
   useEffect(() => {
     if (paid) return;
     const timer = window.setInterval(() => {
-      void getPayLinkStatusRequest(share.token).then((status) => setPaid(status.status === "paid")).catch(() => undefined);
+      void getPayLinkStatusRequest(share.token)
+        .then((status) => {
+          if (status.status !== "paid" && status.status !== "pending") return;
+          onPaid(share.token);
+          if (status.status === "paid") setPaid(true);
+        })
+        .catch(() => undefined);
     }, POLL_MS);
     return () => window.clearInterval(timer);
-  }, [share.token, paid]);
+  }, [share.token, paid, onPaid]);
 
   const url = `${window.location.origin}${share.path}`;
   return (
@@ -56,6 +71,8 @@ export function HandoverModes({ payPath, currency, onShares }: { payPath: string
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<"momo" | "split" | null>(null);
+  const [settledShares, setSettledShares] = useState<string[]>([]);
+  const markSettled = useCallback((shareToken: string) => setSettledShares((prev) => (prev.includes(shareToken) ? prev : [...prev, shareToken])), []);
 
   useEffect(() => {
     try {
@@ -118,15 +135,43 @@ export function HandoverModes({ payPath, currency, onShares }: { payPath: string
     }
   };
 
+  const back = async () => {
+    if (!shares && !claimed) {
+      setOpen(null);
+      setError(null);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await resetPayLinkRequest(token);
+      try {
+        window.sessionStorage.removeItem(storeKey);
+      } catch {
+        // Nothing stored to clear.
+      }
+      setShares(null);
+      setSettledShares([]);
+      setClaimed(false);
+      setOpen(null);
+    } catch (caught) {
+      setError(getErrorCode(caught) === "PAY_LINK_SHARE_PAID" ? "Part of the bill is already paid, so the rest has to be paid as shares." : "We could not go back. Please ask the cashier.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (shares) {
     return (
       <div className="flex flex-col gap-3" aria-label="Pay your share">
         <p className="text-2xl font-semibold">Each person pays their share</p>
         <ul className="flex flex-col gap-3">
           {shares.map((share) => (
-            <ShareRow key={share.token} share={share} currency={currency} />
+            <ShareRow key={share.token} share={share} currency={currency} onPaid={markSettled} />
           ))}
         </ul>
+        {settledShares.length === 0 && <BackButton busy={busy} onBack={() => void back()} />}
+        {error && <p className="text-base font-medium text-(--lp-ink)">{error}</p>}
       </div>
     );
   }
@@ -156,6 +201,7 @@ export function HandoverModes({ payPath, currency, onShares }: { payPath: string
                   {busy ? "Telling the cashier…" : "I've paid"}
                 </Button>
               )}
+              <BackButton busy={busy} onBack={() => void back()} />
               {error && <p className="text-base font-medium text-(--lp-ink)">{error}</p>}
             </div>
           )}
@@ -183,6 +229,7 @@ export function HandoverModes({ payPath, currency, onShares }: { payPath: string
               <Button type="button" variant="dark" disabled={busy} onClick={() => void split()} className="h-14 text-lg">
                 {busy ? "Splitting…" : `Split between ${count}`}
               </Button>
+              <BackButton busy={busy} onBack={() => void back()} />
               {error && <p className="text-base font-medium text-(--lp-ink)">{error}</p>}
             </div>
           )}

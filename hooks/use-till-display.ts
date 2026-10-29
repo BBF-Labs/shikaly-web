@@ -46,6 +46,11 @@ function writeLastScreen(deviceId: string, screenId: string): void {
   }
 }
 const PUSH_DEBOUNCE_MS = 300;
+const POPUP_NAME = "shikaly-customer-screen";
+
+function screenUrl(pairing: IDisplayPairing): string {
+  return `${window.location.origin}/display#code=${pairing.code}&session=${pairing.session_id}`;
+}
 
 /** The till's side of the customer screen: one code for the whole shift, approvals, remembered screens and the live sale. */
 export function useTillDisplay(deviceId: string, branchId: string | null, shiftId: string | null, state: IDisplayState) {
@@ -100,7 +105,7 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
         })
         .catch((caught) => {
           if (cancelled || getErrorStatus(caught) !== 404) return;
-          postDisplaySync({ type: "close" });
+          postDisplaySync(sessionId, { type: "close" });
           setPairing(null);
           setStatus(null);
         });
@@ -163,7 +168,7 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
     } finally {
       clearLastScreen(deviceId);
       popupRef.current = null;
-      postDisplaySync({ type: "close" });
+      postDisplaySync(sessionId, { type: "close" });
       setPairing(null);
       setStatus(null);
       startedFor.current = null;
@@ -172,9 +177,20 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
     }
   }, [sessionId, start, deviceId]);
 
+  const pendingOpen = useRef(false);
+
   const openHere = useCallback(() => {
-    if (!pairing) return;
-    popupRef.current = window.open(`${window.location.origin}/display#code=${pairing.code}`, "shikaly-customer-screen", "popup,width=1024,height=768");
+    const popup = window.open(pairing ? screenUrl(pairing) : `${window.location.origin}/display?opening=1`, POPUP_NAME, "popup,width=1024,height=768");
+    popup?.focus();
+    popupRef.current = popup;
+    pendingOpen.current = !pairing;
+  }, [pairing]);
+
+  useEffect(() => {
+    const popup = popupRef.current;
+    if (!pairing || !pendingOpen.current || !popup || popup.closed) return;
+    pendingOpen.current = false;
+    popup.location.replace(screenUrl(pairing));
   }, [pairing]);
 
   const paired = !!status?.paired;
@@ -183,12 +199,12 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
 
   useEffect(() => {
     if (!sessionId) return;
-    return listenDisplaySync((message) => {
+    return listenDisplaySync(sessionId, (message) => {
       if (message.type !== "hello" || Date.now() - lastAttach.current < 1500) return;
       lastAttach.current = Date.now();
       attachDisplayHereRequest(sessionId)
         .then((result) => {
-          postDisplaySync({ type: "attach", token: result.token, channel: result.channel });
+          postDisplaySync(sessionId, { type: "attach", token: result.token, channel: result.channel });
           setStatus((prev) =>
             prev
               ? { ...prev, paired: true, online: true }
@@ -217,7 +233,7 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
     if (!paired) return;
     const sentAt = Date.now();
     const stamped = { ...(JSON.parse(serialized) as IDisplayState), sent_at: sentAt };
-    postDisplaySync({ type: "state", state: stamped });
+    postDisplaySync(sessionId, { type: "state", state: stamped });
     if (!sessionId || serialized === lastSent.current) return;
     const timer = window.setTimeout(() => {
       lastSent.current = serialized;

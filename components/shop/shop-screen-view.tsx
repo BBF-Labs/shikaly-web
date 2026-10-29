@@ -2,7 +2,7 @@ import type { IShopScreen } from "@/hooks/use-shop-screen";
 
 import { ShopView } from "./shop-view";
 
-export function ShopScreenView({ screen }: { screen: IShopScreen }) {
+export function ShopScreenView({ screen, fullBleed = false }: { screen: IShopScreen; fullBleed?: boolean }) {
   if (screen.loading) {
     return (
       <p role="status" className="grid min-h-dvh place-items-center text-lg text-(--lp-muted)">
@@ -20,5 +20,5 @@ export function ShopScreenView({ screen }: { screen: IShopScreen }) {
     );
   }
 
-  return <ShopView {...screen.view} />;
+  return <ShopView {...screen.view} fullBleed={fullBleed} />;
 }

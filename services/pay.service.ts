@@ -54,6 +54,10 @@ export async function submitManualClaimRequest(token: string): Promise<void> {
   await Axios.post(PAY_ENDPOINTS.manualClaim(token));
 }
 
+export async function resetPayLinkRequest(token: string): Promise<void> {
+  await Axios.post(PAY_ENDPOINTS.reset(token));
+}
+
 /** `POST /v1/pay/links/{token}/split` — public; splits what is due into shares, each with its own link. */
 export async function splitPayLinkRequest(token: string, shares: number[]): Promise<IPayShare[]> {
   const res = await Axios.post<IApiEnvelope<IPayShare[]>>(PAY_ENDPOINTS.split(token), { shares });

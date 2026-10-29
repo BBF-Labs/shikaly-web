@@ -121,7 +121,7 @@ export function CustomerScreenDialog(props: CustomerScreenDialogProps) {
               </div>
             )}
 
-            <Button type="button" variant="outline" onClick={props.onOpenHere} disabled={!code} className="h-12 rounded-full">
+            <Button type="button" variant="outline" onClick={props.onOpenHere} className="h-12 rounded-full">
               Open on this device
             </Button>
 

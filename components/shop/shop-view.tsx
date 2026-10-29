@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { ShopVariantSheet } from "./shop-variant-sheet";
 
 export interface ShopViewProps {
+  fullBleed?: boolean;
   shop: IShop;
   products: IShopProduct[];
   loading: boolean;
@@ -75,6 +76,7 @@ function Stepper({ quantity, onChange, disabled = false }: { quantity: number; o
 }
 
 export function ShopView(props: ShopViewProps) {
+  const width = props.fullBleed ? "w-full" : "mx-auto max-w-7xl";
   const { shop, products, loading, hasMore, loadingMore, search, category, lines, totalMinor, itemCount, sending, sendError, status, needsPharmacist, approved, locked, canCancel, showSent, notice } = props;
   const [cartOpen, setCartOpen] = useState(false);
   const [name, setName] = useState("");
@@ -116,7 +118,7 @@ export function ShopView(props: ShopViewProps) {
         </p>
       )}
       <header className="sticky top-0 z-30 bg-(--lp-bg)">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-6 py-3 lg:px-12">
+        <div className={`${width} flex items-center gap-3 px-6 py-3 lg:px-12`}>
           <span className="grid size-12 shrink-0 place-items-center rounded-full bg-(--lp-ember) text-(--lp-ember-ink)">
             <Store className="size-6" aria-hidden="true" />
           </span>
@@ -124,7 +126,7 @@ export function ShopView(props: ShopViewProps) {
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-6 lg:px-12">
+      <main className={`${width} flex flex-col gap-6 px-6 py-6 lg:px-12`}>
         {notice && (
           <p role="status" className="flex items-center justify-between gap-3 rounded-[1.25rem] bg-(--lp-mint) px-5 py-4 text-base font-semibold text-(--lp-mint-ink)">
             <span>{notice}</span>
