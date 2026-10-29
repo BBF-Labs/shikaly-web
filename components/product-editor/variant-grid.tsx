@@ -1,10 +1,9 @@
-import { Barcode, Check, LoaderCircle, Trash2 } from "lucide-react";
+import { Barcode } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EditorSection, Field, FIELD_INPUT_CLASS } from "@/components/product-editor/field";
@@ -17,12 +16,7 @@ export interface VariantGridProps {
   mode: "create" | "edit";
   currencySymbol: string;
   canGenerateBarcode: boolean;
-  dirty: boolean;
-  isSaving: boolean;
   error: string | null;
-  onSave: () => void;
-  onArchive: (variantId: string) => Promise<void>;
-  unsavedOptions: boolean;
 }
 
 type TDraftField = "sku" | "barcode" | "price" | "cost" | "threshold";
@@ -33,36 +27,13 @@ function formatStock(stock: number | null): string {
 }
 
 export function VariantGrid(props: VariantGridProps) {
-  const { drafts, onChange, isPlain, mode, currencySymbol, canGenerateBarcode, dirty, isSaving, error, unsavedOptions } = props;
+  const { drafts, onChange, isPlain, mode, currencySymbol, canGenerateBarcode, error } = props;
   const [bulkPrice, setBulkPrice] = useState("");
-  const [archiving, setArchiving] = useState<IVariantDraft | null>(null);
-  const [isArchiving, setIsArchiving] = useState(false);
 
   const patch = (key: string, changes: Partial<IVariantDraft>) =>
     onChange(drafts.map((draft) => (draft.key === key ? { ...draft, ...changes } : draft)));
 
   const setField = (key: string, field: TDraftField, value: string) => patch(key, { [field]: value });
-
-  const confirmArchive = async () => {
-    if (!archiving?.id) return;
-    setIsArchiving(true);
-    try {
-      await props.onArchive(archiving.id);
-    } catch {
-      // The action already showed the reason.
-    } finally {
-      setIsArchiving(false);
-      setArchiving(null);
-    }
-  };
-
-  const saveButton =
-    mode === "edit" ? (
-      <Button type="button" variant="forest" onClick={props.onSave} disabled={!dirty || isSaving || unsavedOptions}>
-        {isSaving ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Check className="size-4" aria-hidden="true" />}
-        <span>{isPlain ? "Save pricing" : "Save variants"}</span>
-      </Button>
-    ) : null;
 
   const barcodeCell = (draft: IVariantDraft, id: string) => (
     <div className="flex flex-col gap-1.5">
@@ -89,7 +60,7 @@ export function VariantGrid(props: VariantGridProps) {
     const draft = drafts[0];
     if (!draft) return null;
     return (
-      <EditorSection id="variants" title="Price and codes" description="How this product is priced and found at the till." action={saveButton}>
+      <EditorSection id="variants" title="Price and codes" description="How this product is priced and found at the till.">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label={`Selling price (${currencySymbol})`}>
             {(id) => (
@@ -118,9 +89,8 @@ export function VariantGrid(props: VariantGridProps) {
 
   return (
     <EditorSection id="variants"
-      title="Variants"
-      description={`${drafts.length} ${drafts.length === 1 ? "variant" : "variants"}. Each has its own price, codes and stock.`}
-      action={saveButton}
+      title="Pricing and stock"
+      description={`${drafts.length} ${drafts.length === 1 ? "variant" : "variants"}. Each has its own price, codes and stock. To stop selling one, untick it under Options.`}
     >
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end">
         <Field label={`Set price for all (${currencySymbol})`} className="sm:w-56">
@@ -133,12 +103,6 @@ export function VariantGrid(props: VariantGridProps) {
         </Button>
       </div>
 
-      {unsavedOptions ? (
-        <p className="mb-3 rounded-2xl bg-(--lp-raise,var(--bg-2)) p-3 text-sm text-stone dark:text-muted-foreground">
-          Save the options above first. The variants below match the saved options.
-        </p>
-      ) : null}
-
       <div className="hidden overflow-x-auto rounded-[1.25rem] ring-1 ring-border md:block">
         <Table>
           <TableHeader className="bg-stone-50/50 dark:bg-muted/30">
@@ -150,7 +114,6 @@ export function VariantGrid(props: VariantGridProps) {
               <TableHead>Cost ({currencySymbol})</TableHead>
               <TableHead>Low stock</TableHead>
               <TableHead>Stock</TableHead>
-              {mode === "edit" ? <TableHead className="w-12"><span className="sr-only">Actions</span></TableHead> : null}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -163,13 +126,6 @@ export function VariantGrid(props: VariantGridProps) {
                 <TableCell><Input aria-label={`Cost for ${draft.label}`} value={draft.cost} className={`${FIELD_INPUT_CLASS} w-28 font-mono`} inputMode="decimal" onChange={(event) => setField(draft.key, "cost", event.target.value)} /></TableCell>
                 <TableCell><Input aria-label={`Low-stock level for ${draft.label}`} value={draft.threshold} className={`${FIELD_INPUT_CLASS} w-24 font-mono`} inputMode="numeric" placeholder="Same" onChange={(event) => setField(draft.key, "threshold", event.target.value)} /></TableCell>
                 <TableCell className="pt-5 font-mono">{formatStock(draft.stock)}</TableCell>
-                {mode === "edit" ? (
-                  <TableCell>
-                    <Button type="button" variant="ghost" size="icon" disabled={drafts.length < 2} onClick={() => setArchiving(draft)} aria-label={`Remove ${draft.label}`}>
-                      <Trash2 className="size-4" aria-hidden="true" />
-                    </Button>
-                  </TableCell>
-                ) : null}
               </TableRow>
             ))}
           </TableBody>
@@ -181,14 +137,7 @@ export function VariantGrid(props: VariantGridProps) {
           <li key={draft.key} className="flex flex-col gap-3 rounded-2xl p-3 ring-1 ring-border">
             <div className="flex items-center justify-between gap-2">
               <p className="min-w-0 font-semibold">{draft.label || "Default"}</p>
-              <div className="flex items-center gap-1">
-                <Badge variant="outline">Stock {formatStock(draft.stock)}</Badge>
-                {mode === "edit" ? (
-                  <Button type="button" variant="ghost" size="icon" disabled={drafts.length < 2} onClick={() => setArchiving(draft)} aria-label={`Remove ${draft.label}`}>
-                    <Trash2 className="size-4" aria-hidden="true" />
-                  </Button>
-                ) : null}
-              </div>
+              <Badge variant="outline">Stock {formatStock(draft.stock)}</Badge>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <Field label={`Price (${currencySymbol})`}>{(id) => <Input id={id} value={draft.price} className={`${FIELD_INPUT_CLASS} font-mono`} inputMode="decimal" onChange={(event) => setField(draft.key, "price", event.target.value)} />}</Field>
@@ -203,17 +152,6 @@ export function VariantGrid(props: VariantGridProps) {
 
       {error ? <p role="alert" className="mt-3 text-sm font-medium text-destructive">{error}</p> : null}
 
-      <ConfirmDialog
-        open={archiving !== null}
-        onOpenChange={(open) => !open && setArchiving(null)}
-        title={`Remove ${archiving?.label ?? "this variant"}?`}
-        description="It stops showing at the till and in the shop. Its sales history stays. A variant that still has stock cannot be removed."
-        confirmLabel="Remove variant"
-        pendingLabel="Removing…"
-        variant="destructive"
-        isPending={isArchiving}
-        onConfirm={() => void confirmArchive()}
-      />
     </EditorSection>
   );
 }

@@ -208,8 +208,17 @@ All draft logic lives in `lib/product-editor.ts` (combinations, money text to mi
 unit tests; money is typed as major-unit text and converted with the currency exponent, never floats.
 
 - **Options need the `variants` capability** (`useBusinessCapabilities`); without it the section is an upgrade hint, and a product
-  that already has options shows them read only. Saving options in edit mode is preview first (`options/preview`), then save; the
-  first time a plain product gets options, the person picks which combination today's variant becomes (`map_default_to`).
+  that already has options shows them read only. The first time a plain product gets options, the person picks which combination
+  today's variant becomes (`map_default_to`).
+- **Combinations are sparse; variant rows are the source of truth.** Options only define the allowed values. The Options tab shows
+  a tick grid (`CombinationPicker`: rows by columns for two options, a list otherwise); a `null` selection means every combination
+  and is used only on first setup and in create mode. Save sends `combinations` (the ticked option-value maps) and the backend
+  creates, revives (same row id) or archives to match. Edits to options carry ticks over with `migrateSelection` (rename keeps the
+  value, a new option takes its first value, a removed value drops the combination), mirroring the backend's `migrateValues`.
+- **Edit mode has one Save bar.** Tabs are Details, Options, Pricing & stock, Photos. A sticky bar appears only while something is
+  dirty and saves in order: details, then options plus combinations, then variant rows (new combinations are matched to the rows
+  the options save created, by combination key). Photos save instantly. `useUnsavedChangesGuard` asks before leaving (browser
+  `beforeunload` plus in-app links and the back button).
 - **A product's `media` only contains `ready` photos.** The detail response never lists `processing` ones, so the action hook
   tracks each upload's returned id, shows a "Processing" tile until that id appears in `media` (polling the product detail every
   `MEDIA_POLL_MS`), and offers Remove after `MEDIA_STALL_MS`. A photo still processing when the page reloads is not shown until

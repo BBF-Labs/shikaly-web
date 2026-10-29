@@ -21,12 +21,14 @@ export interface IOptionCombination {
   option_values: TVariantOptionValues;
   label: string;
   exists: boolean;
+  selected: boolean;
 }
 
 export interface IOptionsPreview {
   options: IProductOption[];
   combinations: IOptionCombination[];
   total: number;
+  selected: number;
   limit: number;
 }
 
