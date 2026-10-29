@@ -17,6 +17,7 @@ import {
   useImportProductsCsvMutation,
   useProductsWithVariantsPageQuery,
 } from "@/hooks/use-products";
+import { useIdentifierActions } from "@/hooks/use-identifier-actions";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import type {
@@ -50,6 +51,7 @@ export default function InventoryPage() {
   const stockQuery = useStockQuery(activeBranchId);
   const categoriesQuery = useCategoriesQuery();
   const suppliersQuery = useSuppliersQuery();
+  const { generateIdentifier } = useIdentifierActions();
 
   const productsQuery = useProductsWithVariantsPageQuery({
     branch_id: activeBranchId,
@@ -259,6 +261,7 @@ export default function InventoryPage() {
         categoriesQuery.isLoading
       }
       onReceiveStock={handleReceiveStock}
+      onGenerateIdentifier={generateIdentifier}
       isReceivingStock={receiveBatchMutation.isPending}
       onAdjustStockSubmit={handleAdjustStock}
       isAdjustingStock={adjustMutation.isPending}

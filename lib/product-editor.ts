@@ -7,6 +7,7 @@ import type {
   IUpdateProductRequest,
   IUpdateVariantsRequest,
   IVariant,
+  TGenerateIdentifier,
   TVariantOptionValues,
 } from "@/interface";
 
@@ -86,6 +87,7 @@ export interface IProductEditorActions {
   onReorderPhotos: (ids: string[]) => Promise<void>;
   onDeletePhoto: (mediaId: string) => Promise<void>;
   onDismissPendingPhoto: (mediaId: string) => Promise<void>;
+  onGenerateIdentifier: TGenerateIdentifier;
   onCancel: () => void;
 }
 

@@ -67,6 +67,10 @@ export const queryKeys = {
     order: (orderId: string) => [...queryKeys.sell.all, "order", orderId] as const,
     receipt: (receipt: string) => [...queryKeys.sell.all, "receipt", receipt] as const,
   },
+  identifiers: {
+    all: ["identifiers"] as const,
+    templates: () => [...queryKeys.identifiers.all, "templates"] as const,
+  },
   inventory: {
     all: ["inventory"] as const,
     stock: (branchId?: string) => [...queryKeys.inventory.all, "stock", branchId ?? "all"] as const,

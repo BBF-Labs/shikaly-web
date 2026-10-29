@@ -2,11 +2,16 @@
 
 import { useAccess } from "@/hooks/use-access";
 import { usePushAlerts } from "@/hooks/use-push-alerts";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { PaymentOptionsCard, SettingsView, type TSettingsTab } from "@/components/dashboard";
+import { NumberingTemplatesCard, PaymentOptionsCard, SettingsView, type TSettingsTab } from "@/components/dashboard";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
+import {
+  useIdentifierTemplatesQuery,
+  usePreviewIdentifierTemplateMutation,
+  useUpdateIdentifierTemplatesMutation,
+} from "@/hooks/use-identifiers";
 import { usePaymentOptionsQuery, useUpdatePaymentOptionsMutation } from "@/hooks/use-payment-options";
 import {
   useAuditCategoriesQuery,
@@ -32,7 +37,7 @@ import { useStaffListQuery } from "@/hooks/use-staff";
 import { useRevokeSyncDeviceMutation, useSyncDevicesQuery } from "@/hooks/use-sync";
 import { useBusinessTypesQuery, useTaxCodesQuery } from "@/hooks/use-reference";
 import { useBranchesQuery, useBusinessesQuery, useUpdateBusinessMutation } from "@/hooks/use-tenancy";
-import type { IBusinessSettings, INotificationPreferenceUpdate } from "@/interface";
+import type { IBusinessSettings, INotificationPreferenceUpdate, IPreviewIdentifierTemplateRequest } from "@/interface";
 import type { DateRangeValue } from "@/components/ui/date-picker";
 import {
   AUDIT_ALL_CATEGORIES,
@@ -54,6 +59,20 @@ export default function SettingsPage() {
   const membership = businesses.data?.find((candidate) => candidate.id === businessId);
   const { authorities: accessList } = useAccess();
   const canEditPayments = canManagePayouts(accessList);
+  const identifierTemplates = useIdentifierTemplatesQuery();
+  const updateIdentifierTemplates = useUpdateIdentifierTemplatesMutation();
+  const { mutateAsync: previewIdentifierTemplate } = usePreviewIdentifierTemplateMutation();
+  const handlePreviewIdentifierTemplate = useCallback(
+    async (body: IPreviewIdentifierTemplateRequest) => {
+      try {
+        const result = await previewIdentifierTemplate(body);
+        return { preview: result.preview, error: null };
+      } catch (error) {
+        return { preview: null, error: describeRequestError(error) || "This template can't be used." };
+      }
+    },
+    [previewIdentifierTemplate],
+  );
   const canEditFeeBearer = canChooseFeeBearer(membership?.role);
   const { currency: businessCurrency, exponent: currencyExponent } = useBusinessCurrency();
   const paymentOptions = usePaymentOptionsQuery(!!businessId);
@@ -195,6 +214,18 @@ export default function SettingsPage() {
           saving={updatePaymentOptions.isPending}
           error={updatePaymentOptions.isError ? describeRequestError(updatePaymentOptions.error) : null}
           onSave={(body) => updatePaymentOptions.mutate(body, { onSuccess: () => toast.success("Payment options saved") })}
+        />
+      }
+      numbering={
+        <NumberingTemplatesCard
+          templates={identifierTemplates.data}
+          canEdit={canManageSettings(accessList)}
+          saving={updateIdentifierTemplates.isPending}
+          error={updateIdentifierTemplates.isError ? describeRequestError(updateIdentifierTemplates.error) : null}
+          onPreview={handlePreviewIdentifierTemplate}
+          onSave={(templates) =>
+            updateIdentifierTemplates.mutate({ templates }, { onSuccess: () => toast.success("Number formats saved") })
+          }
         />
       }
       authorities={profile.data?.authorities}

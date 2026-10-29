@@ -131,6 +131,13 @@ export const PAYMENTS_ENDPOINTS = {
 } as const;
 
 /** Inventory, stock levels, batches, and adjustments endpoints. */
+/** Identifier generator: SKUs, barcodes, batch, invoice and reference numbers from per-business templates. */
+export const IDENTIFIER_ENDPOINTS = {
+  generate: "/v1/identifiers/generate",
+  templates: "/v1/identifiers/templates",
+  previewTemplate: "/v1/identifiers/templates/preview",
+} as const;
+
 export const INVENTORY_ENDPOINTS = {
   stock: "/v1/inventory/stock",
   lowStock: "/v1/inventory/low-stock",

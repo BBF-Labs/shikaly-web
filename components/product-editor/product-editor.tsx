@@ -416,6 +416,8 @@ export function ProductEditor({ mode, product, categories, businessType, capabil
             currencySymbol={symbol}
             canGenerateBarcode={mode === "edit" || isPlain}
             error={variantsError}
+            productName={details.name}
+            onGenerateIdentifier={actions.onGenerateIdentifier}
           />
         </TabsContent>
 

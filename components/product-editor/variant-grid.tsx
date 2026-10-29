@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { GenerateIdentifierButton } from "@/components/dashboard/generate-identifier-button";
 import { EditorSection, Field, FIELD_INPUT_CLASS } from "@/components/product-editor/field";
+import type { TGenerateIdentifier } from "@/interface";
 import { applyPriceToAll, type IVariantDraft } from "@/lib";
 
 export interface VariantGridProps {
@@ -17,6 +19,8 @@ export interface VariantGridProps {
   currencySymbol: string;
   canGenerateBarcode: boolean;
   error: string | null;
+  productName: string;
+  onGenerateIdentifier: TGenerateIdentifier;
 }
 
 type TDraftField = "sku" | "barcode" | "price" | "cost" | "threshold";
@@ -35,17 +39,44 @@ export function VariantGrid(props: VariantGridProps) {
 
   const setField = (key: string, field: TDraftField, value: string) => patch(key, { [field]: value });
 
+  const generateSku = (draft: IVariantDraft) =>
+    props.onGenerateIdentifier("sku", { name: props.productName, options: Object.values(draft.optionValues) });
+
+  const skuInput = (draft: IVariantDraft, inputProps: { id?: string; "aria-label"?: string; placeholder?: string; className?: string }) => (
+    <div className="flex items-center gap-1.5">
+      <Input
+        {...inputProps}
+        value={draft.sku}
+        className={`${FIELD_INPUT_CLASS} font-mono ${inputProps.className ?? ""}`}
+        autoCapitalize="characters"
+        onChange={(event) => setField(draft.key, "sku", event.target.value)}
+      />
+      <GenerateIdentifierButton
+        label={`SKU${draft.label ? ` for ${draft.label}` : ""}`}
+        onGenerate={() => generateSku(draft)}
+        onGenerated={(value) => setField(draft.key, "sku", value)}
+      />
+    </div>
+  );
+
   const barcodeCell = (draft: IVariantDraft, id: string) => (
     <div className="flex flex-col gap-1.5">
-      <Input
-        id={id}
-        value={draft.autoBarcode && !draft.barcode ? "" : draft.barcode}
-        className={`${FIELD_INPUT_CLASS} font-mono`}
-        placeholder={draft.autoBarcode ? "Generated on save" : "Scan or type"}
-        disabled={draft.autoBarcode}
-        inputMode="numeric"
-        onChange={(event) => setField(draft.key, "barcode", event.target.value)}
-      />
+      <div className="flex items-center gap-1.5">
+        <Input
+          id={id}
+          value={draft.autoBarcode && !draft.barcode ? "" : draft.barcode}
+          className={`${FIELD_INPUT_CLASS} font-mono`}
+          placeholder={draft.autoBarcode ? "Generated on save" : "Scan or type"}
+          disabled={draft.autoBarcode}
+          inputMode="numeric"
+          onChange={(event) => setField(draft.key, "barcode", event.target.value)}
+        />
+        <GenerateIdentifierButton
+          label={`barcode${draft.label ? ` for ${draft.label}` : ""}`}
+          onGenerate={() => props.onGenerateIdentifier("barcode")}
+          onGenerated={(value) => patch(draft.key, { barcode: value, autoBarcode: false })}
+        />
+      </div>
       {canGenerateBarcode && !draft.barcode ? (
         <label className="flex min-h-6 cursor-pointer items-center gap-2 text-xs font-medium">
           <Checkbox checked={draft.autoBarcode} onChange={(event) => patch(draft.key, { autoBarcode: event.target.checked })} />
@@ -73,7 +104,7 @@ export function VariantGrid(props: VariantGridProps) {
             )}
           </Field>
           <Field label="SKU" hint="Leave blank and one is made for you.">
-            {(id) => <Input id={id} value={draft.sku} className={`${FIELD_INPUT_CLASS} font-mono`} placeholder="e.g. PARA-500" autoCapitalize="characters" onChange={(event) => setField(draft.key, "sku", event.target.value)} />}
+            {(id) => skuInput(draft, { id, placeholder: "e.g. PARA-500" })}
           </Field>
           <Field label="Barcode">{(id) => barcodeCell(draft, id)}</Field>
           {mode === "edit" ? (
@@ -120,7 +151,7 @@ export function VariantGrid(props: VariantGridProps) {
             {drafts.map((draft) => (
               <TableRow key={draft.key} className="align-top transition-colors hover:bg-muted/40">
                 <TableCell className="font-semibold">{draft.label || "Default"}</TableCell>
-                <TableCell><Input aria-label={`SKU for ${draft.label}`} value={draft.sku} className={`${FIELD_INPUT_CLASS} min-w-32 font-mono`} onChange={(event) => setField(draft.key, "sku", event.target.value)} /></TableCell>
+                <TableCell>{skuInput(draft, { "aria-label": `SKU for ${draft.label}`, className: "min-w-32" })}</TableCell>
                 <TableCell>{barcodeCell(draft, `${draft.key}-barcode-d`)}</TableCell>
                 <TableCell><Input aria-label={`Price for ${draft.label}`} value={draft.price} className={`${FIELD_INPUT_CLASS} w-28 font-mono`} inputMode="decimal" onChange={(event) => setField(draft.key, "price", event.target.value)} /></TableCell>
                 <TableCell><Input aria-label={`Cost for ${draft.label}`} value={draft.cost} className={`${FIELD_INPUT_CLASS} w-28 font-mono`} inputMode="decimal" onChange={(event) => setField(draft.key, "cost", event.target.value)} /></TableCell>
@@ -142,7 +173,7 @@ export function VariantGrid(props: VariantGridProps) {
             <div className="grid grid-cols-2 gap-3">
               <Field label={`Price (${currencySymbol})`}>{(id) => <Input id={id} value={draft.price} className={`${FIELD_INPUT_CLASS} font-mono`} inputMode="decimal" onChange={(event) => setField(draft.key, "price", event.target.value)} />}</Field>
               <Field label={`Cost (${currencySymbol})`}>{(id) => <Input id={id} value={draft.cost} className={`${FIELD_INPUT_CLASS} font-mono`} inputMode="decimal" onChange={(event) => setField(draft.key, "cost", event.target.value)} />}</Field>
-              <Field label="SKU">{(id) => <Input id={id} value={draft.sku} className={`${FIELD_INPUT_CLASS} font-mono`} onChange={(event) => setField(draft.key, "sku", event.target.value)} />}</Field>
+              <Field label="SKU" className="col-span-2">{(id) => skuInput(draft, { id })}</Field>
               <Field label="Low stock">{(id) => <Input id={id} value={draft.threshold} className={`${FIELD_INPUT_CLASS} font-mono`} inputMode="numeric" placeholder="Same" onChange={(event) => setField(draft.key, "threshold", event.target.value)} />}</Field>
               <Field label="Barcode" className="col-span-2">{(id) => barcodeCell(draft, id)}</Field>
             </div>
