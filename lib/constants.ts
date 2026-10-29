@@ -62,6 +62,8 @@ export const ROUTES = {
   INVENTORY_LOCATIONS: "/dashboard/inventory/locations",
   /** Stock transfer orders and dispatches between locations. */
   INVENTORY_TRANSFERS: "/dashboard/inventory/transfers",
+  /** Suppliers named on stock receipts: rename and merge duplicates. */
+  INVENTORY_SUPPLIERS: "/dashboard/inventory/suppliers",
   /** Store settings: tax, receipts, devices, plan. */
   SETTINGS: "/dashboard/settings",
   /** Staff roster, cashier PINs, and member invites. */

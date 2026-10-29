@@ -13,6 +13,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import type { IEntityOption } from "./entity-combobox";
+import { SupplierCombobox } from "./supplier-combobox";
 
 export interface ILowStockItem {
   id: string;
@@ -28,24 +30,33 @@ export interface RestockDialogProps {
   item: ILowStockItem | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (itemId: string, quantity: number, supplier: string, note: string) => void;
+  suppliers?: IEntityOption[];
+  onSubmit: (itemId: string, quantity: number, supplier: IRestockSupplier | null, note: string) => void;
+}
+
+export interface IRestockSupplier {
+  id?: string;
+  name: string;
 }
 
 export function RestockDialog({
   item,
   open,
   onOpenChange,
+  suppliers,
   onSubmit,
 }: RestockDialogProps) {
   const [quantity, setQuantity] = useState<number>(item ? item.reorderAt * 2 : 20);
   const [supplier, setSupplier] = useState<string>("");
+  const [supplierId, setSupplierId] = useState<string | undefined>(undefined);
   const [note, setNote] = useState<string>("");
 
   if (!item) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(item.id, quantity, supplier, note);
+    const supplierName = supplier.trim();
+    onSubmit(item.id, quantity, supplierName ? { id: supplierId, name: supplierName } : null, note);
     toast.success(`Restock request sent for ${item.name}`);
     onOpenChange(false);
   };
@@ -82,12 +93,15 @@ export function RestockDialog({
               <label htmlFor="restock-supplier" className="block text-sm font-semibold text-(--lp-ink,var(--ink)) mb-1.5">
                 Supplier
               </label>
-              <Input
+              <SupplierCombobox
                 id="restock-supplier"
-                type="text"
-                placeholder="Supplier name"
+                size="default"
                 value={supplier}
-                onChange={(e) => setSupplier(e.target.value)}
+                suppliers={suppliers}
+                onChange={(name, id) => {
+                  setSupplier(name);
+                  setSupplierId(id);
+                }}
               />
             </div>
           </div>

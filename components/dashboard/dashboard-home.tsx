@@ -38,6 +38,7 @@ import { ActivityFeedCard, type IActivityItem } from "./activity-feed-card";
 import { CashierShiftCard } from "./cashier-shift-card";
 import { HomeInsights } from "./home-insights";
 import { OperationsStrip } from "./operations-strip";
+import type { IEntityOption } from "./entity-combobox";
 import { LowStockCard } from "./low-stock-card";
 import { QuickActions, type TQuickActionId } from "./quick-actions";
 import type { ILowStockItem } from "./restock-dialog";
@@ -70,6 +71,8 @@ export interface DashboardHomeProps {
   onDateRangeChange: (range: DateRangeValue | undefined) => void;
   onRangePresetSelect: (presetKey: string) => void;
   lowStockItems?: ILowStockItem[];
+  /** Suppliers offered when a restock request is raised from the low-stock card. */
+  suppliers?: IEntityOption[];
   activityItems?: IActivityItem[];
   activityLoading?: boolean;
   activityError?: boolean;
@@ -202,6 +205,7 @@ export function DashboardHome({
   onDateRangeChange,
   onRangePresetSelect,
   lowStockItems = DEFAULT_LOW_STOCK_ITEMS,
+  suppliers,
   activityItems = [],
   activityLoading = false,
   activityError = false,
@@ -373,7 +377,7 @@ export function DashboardHome({
       <motion.div variants={item} className="grid grid-cols-1 gap-2 xl:grid-cols-3">
         {canViewStock(authorities) && (
           <div className="flex min-w-0 flex-col xl:col-span-2">
-            <LowStockCard items={lowStockItems} onViewInventory={onViewInventory} className="h-full flex-1" />
+            <LowStockCard items={lowStockItems} suppliers={suppliers} onViewInventory={onViewInventory} className="h-full flex-1" />
           </div>
         )}
         <div className={canViewStock(authorities) ? "flex min-w-0 flex-col gap-2" : "flex min-w-0 flex-col gap-2 xl:col-span-3"}>

@@ -65,6 +65,8 @@ import {
 } from "@/lib";
 import { cn } from "@/lib/utils";
 import { CategoryCombobox } from "./category-combobox";
+import type { IEntityOption } from "./entity-combobox";
+import { SupplierCombobox } from "./supplier-combobox";
 import { VariantSelect, type IVariantOption } from "./variant-select";
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
@@ -126,6 +128,7 @@ export interface InventoryViewProps {
   initialTab?: TInventoryTab;
   businessType?: string | null;
   categories?: (string | { id?: string; name: string; slug?: string })[];
+  suppliers?: IEntityOption[];
   items?: IInventoryItem[];
   batches?: IBatchRecord[];
   isLoading?: boolean;
@@ -172,6 +175,7 @@ export function InventoryView({
   initialTab = "items",
   businessType = "retail",
   categories: categoriesProp = DEFAULT_CATEGORIES,
+  suppliers,
   items = DEFAULT_ITEMS,
   batches = DEFAULT_BATCHES,
   isLoading = false,
@@ -243,6 +247,7 @@ export function InventoryView({
   const [receiveQuantity, setReceiveQuantity] = useState("");
   const [receiveCostPriceGhs, setReceiveCostPriceGhs] = useState("");
   const [receiveSupplier, setReceiveSupplier] = useState("");
+  const [receiveSupplierId, setReceiveSupplierId] = useState<string | undefined>(undefined);
   const [receiveInvoiceNo, setReceiveInvoiceNo] = useState("");
 
   // Adjust Stock form state
@@ -443,8 +448,8 @@ export function InventoryView({
       return;
     }
     const costNum = receiveCostPriceGhs ? parseFloat(receiveCostPriceGhs) : null;
-    const noteText =
-      [receiveSupplier.trim(), receiveInvoiceNo.trim()].filter(Boolean).join(" - ") || undefined;
+    const supplierName = receiveSupplier.trim();
+    const invoiceNo = receiveInvoiceNo.trim();
     const batchNo = receiveBatchNo.trim() || uuidv4();
     const payload: IReceiveBatchRequest = {
       branch_id: "",
@@ -453,7 +458,9 @@ export function InventoryView({
       expires_on: tracksBatchExpiry ? receiveExpiresOn : null,
       quantity: qty,
       cost_price: costNum,
-      note: noteText,
+      note: invoiceNo ? `Invoice ${invoiceNo}` : undefined,
+      supplier_id: receiveSupplierId ?? null,
+      supplier_name: receiveSupplierId ? null : supplierName || null,
     };
     try {
       await onReceiveStock?.(payload);
@@ -463,6 +470,7 @@ export function InventoryView({
       setReceiveQuantity("");
       setReceiveCostPriceGhs("");
       setReceiveSupplier("");
+      setReceiveSupplierId(undefined);
       setReceiveInvoiceNo("");
     } catch {
       // Error handled by parent
@@ -1170,14 +1178,16 @@ export function InventoryView({
                 <label htmlFor="inv-recv-supplier" className="text-foreground">
                   Supplier / Wholesaler
                 </label>
-                <Input
+                <SupplierCombobox
                   id="inv-recv-supplier"
-                  size="sm"
-                  type="text"
-                  placeholder="e.g. Accra Wholesale Ltd"
                   className="mt-1"
+                  placeholder="e.g. Accra Wholesale Ltd"
                   value={receiveSupplier}
-                  onChange={(e) => setReceiveSupplier(e.target.value)}
+                  suppliers={suppliers}
+                  onChange={(name, id) => {
+                    setReceiveSupplier(name);
+                    setReceiveSupplierId(id);
+                  }}
                 />
               </div>
 

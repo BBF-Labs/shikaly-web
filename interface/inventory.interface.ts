@@ -81,6 +81,8 @@ export interface IAdjustStockRequest {
   quantity_delta?: number;
   reason?: TStockAdjustmentReason;
   note?: string | null;
+  supplier_id?: string | null;
+  supplier_name?: string | null;
   items?: IAdjustStockItem[];
 }
 
@@ -92,6 +94,31 @@ export interface IReceiveBatchRequest {
   quantity: number;
   cost_price?: number | null;
   note?: string | null;
+  supplier_id?: string | null;
+  supplier_name?: string | null;
+}
+
+export interface ISupplier {
+  id: string;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  notes: string | null;
+  last_used_at: string | null;
+  created_at: string | null;
+}
+
+export interface ICreateSupplierRequest {
+  name: string;
+  phone?: string | null;
+  email?: string | null;
+  notes?: string | null;
+}
+
+export type TUpdateSupplierRequest = Partial<ICreateSupplierRequest>;
+
+export interface IMergeSuppliersRequest {
+  source_ids: string[];
 }
 
 export interface ITransferStockItem {

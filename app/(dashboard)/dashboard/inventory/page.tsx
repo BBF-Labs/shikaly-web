@@ -9,6 +9,7 @@ import {
   useBatchesPageQuery,
   useReceiveBatchMutation,
   useStockQuery,
+  useSuppliersQuery,
 } from "@/hooks/use-inventory";
 import {
   useCategoriesQuery,
@@ -48,6 +49,7 @@ export default function InventoryPage() {
 
   const stockQuery = useStockQuery(activeBranchId);
   const categoriesQuery = useCategoriesQuery();
+  const suppliersQuery = useSuppliersQuery();
 
   const productsQuery = useProductsWithVariantsPageQuery({
     branch_id: activeBranchId,
@@ -172,6 +174,7 @@ export default function InventoryPage() {
       void batchesQuery.refetch();
       void stockQuery.refetch();
       void productsQuery.refetch();
+      void suppliersQuery.refetch();
     } catch (error) {
       toast.error(describeRequestError(error) || "Failed to receive stock batch");
       throw error;
@@ -247,6 +250,7 @@ export default function InventoryPage() {
       isExportingCsv={exportCsv.isPending}
       businessType={membership?.category}
       categories={categoriesQuery.data}
+      suppliers={suppliersQuery.data}
       items={items ?? EMPTY_ITEMS}
       batches={batches}
       isLoading={

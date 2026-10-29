@@ -9,6 +9,7 @@ import {
   archiveStockLocationRequest,
   cancelStockTransferRequest,
   createStockLocationRequest,
+  createSupplierRequest,
   createStockTransferOrderRequest,
   dispatchStockTransferRequest,
   getBatchesPageRequest,
@@ -19,9 +20,12 @@ import {
   getStockTransferRequest,
   getStockTransfersPageRequest,
   getStockTransfersRequest,
+  getSuppliersRequest,
+  mergeSuppliersRequest,
   receiveBatchRequest,
   receiveStockTransferRequest,
   transferStockRequest,
+  updateSupplierRequest,
 } from "@/services/inventory.service";
 
 /** Reads product stock levels for the selected branch or across all branches. */
@@ -210,3 +214,47 @@ export function useCancelStockTransferMutation() {
   });
 }
 
+
+/** Lists suppliers, most recently used first, filtered by an optional name search. */
+export function useSuppliersQuery(search = "", enabled = true) {
+  const q = search.trim();
+  return useQuery({
+    queryKey: queryKeys.inventory.supplierSearch(q),
+    queryFn: () => getSuppliersRequest({ q: q || undefined, limit: 200 }),
+    enabled,
+    staleTime: 60_000,
+  });
+}
+
+/** Creates a supplier (or returns the existing one with an equivalent name). */
+export function useCreateSupplierMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createSupplierRequest,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.suppliers() });
+    },
+  });
+}
+
+/** Renames a supplier or updates its contact details. */
+export function useUpdateSupplierMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateSupplierRequest,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.all });
+    },
+  });
+}
+
+/** Merges duplicate suppliers into one. */
+export function useMergeSuppliersMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: mergeSuppliersRequest,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.all });
+    },
+  });
+}
