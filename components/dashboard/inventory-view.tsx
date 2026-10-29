@@ -18,6 +18,7 @@ import type {
   IAdjustStockRequest,
   IAuthority,
   IReceiveBatchRequest,
+  TGenerateIdentifier,
   TMembershipRole,
   TStockAdjustmentReason,
 } from "@/interface";
@@ -38,6 +39,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { GenerateIdentifierButton } from "./generate-identifier-button";
 import { ProductImage } from "@/components/ui/product-image";
 import {
   Select,
@@ -133,6 +135,7 @@ export interface InventoryViewProps {
   batches?: IBatchRecord[];
   isLoading?: boolean;
   onReceiveStock?: (data: IReceiveBatchRequest) => Promise<unknown> | void;
+  onGenerateIdentifier?: TGenerateIdentifier;
   isReceivingStock?: boolean;
   onAdjustStockSubmit?: (data: IAdjustStockRequest) => Promise<unknown> | void;
   isAdjustingStock?: boolean;
@@ -180,6 +183,7 @@ export function InventoryView({
   batches = DEFAULT_BATCHES,
   isLoading = false,
   onReceiveStock,
+  onGenerateIdentifier,
   isReceivingStock = false,
   onAdjustStockSubmit,
   isAdjustingStock = false,
@@ -1108,15 +1112,24 @@ export function InventoryView({
                   Batch Number{" "}
                   <span className="text-sm font-normal text-(--lp-muted)">(optional)</span>
                 </label>
-                <Input
-                  id="inv-recv-batch"
-                  size="sm"
-                  type="text"
-                  placeholder="e.g. BAT-2026-001"
-                  className="mt-1 font-mono"
-                  value={receiveBatchNo}
-                  onChange={(e) => setReceiveBatchNo(e.target.value)}
-                />
+                <div className="mt-1 flex items-center gap-1.5">
+                  <Input
+                    id="inv-recv-batch"
+                    size="sm"
+                    type="text"
+                    placeholder="e.g. BAT-2026-001"
+                    className="font-mono"
+                    value={receiveBatchNo}
+                    onChange={(e) => setReceiveBatchNo(e.target.value)}
+                  />
+                  {onGenerateIdentifier ? (
+                    <GenerateIdentifierButton
+                      label="batch number"
+                      onGenerate={() => onGenerateIdentifier("batch")}
+                      onGenerated={setReceiveBatchNo}
+                    />
+                  ) : null}
+                </div>
               </div>
 
               {tracksBatchExpiry && (
@@ -1195,15 +1208,23 @@ export function InventoryView({
                 <label htmlFor="inv-recv-po" className="text-foreground">
                   Invoice / PO Number
                 </label>
-                <Input
-                  id="inv-recv-po"
-                  size="sm"
-                  type="text"
-                  placeholder="INV-8812"
-                  className="mt-1"
-                  value={receiveInvoiceNo}
-                  onChange={(e) => setReceiveInvoiceNo(e.target.value)}
-                />
+                <div className="mt-1 flex items-center gap-1.5">
+                  <Input
+                    id="inv-recv-po"
+                    size="sm"
+                    type="text"
+                    placeholder="INV-8812"
+                    value={receiveInvoiceNo}
+                    onChange={(e) => setReceiveInvoiceNo(e.target.value)}
+                  />
+                  {onGenerateIdentifier ? (
+                    <GenerateIdentifierButton
+                      label="purchase order number"
+                      onGenerate={() => onGenerateIdentifier("purchase_order")}
+                      onGenerated={setReceiveInvoiceNo}
+                    />
+                  ) : null}
+                </div>
               </div>
             </div>
 

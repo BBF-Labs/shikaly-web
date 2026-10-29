@@ -116,6 +116,8 @@ export interface SettingsViewProps {
   notifications?: NotificationPreferencesPanelProps;
   /** The payment options card: how customers pay on their own screen, including self-checkout. */
   paymentOptions?: React.ReactNode;
+  /** Per-business numbering templates, shown on the General tab. */
+  numbering?: React.ReactNode;
 }
 
 const NO_BUSINESS_TYPES: IBusinessType[] = [];
@@ -147,6 +149,7 @@ export function SettingsView({
   billingUsage,
   notifications = { rows: [], smsUsage: null },
   paymentOptions,
+  numbering,
 }: SettingsViewProps) {
   const { has, hasDrawerShifts } = useBusinessCapabilities();
   const [confirmDrawerOff, setConfirmDrawerOff] = useState(false);
@@ -437,6 +440,21 @@ export function SettingsView({
                 </p>
               </div>
               {paymentOptions}
+            </section>
+          )}
+
+          {numbering && (
+            <section className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
+              <div>
+                <h2 className="flex items-center gap-2 font-semibold tracking-[-0.02em] text-base font-semibold text-(--lp-ink)">
+                  <Hash className="size-4 text-(--lp-ink)" />
+                  <span>Numbering</span>
+                </h2>
+                <p className="mt-1 text-sm text-(--lp-ink)">
+                  How new SKUs, barcodes, batch, invoice and purchase order numbers are made.
+                </p>
+              </div>
+              {numbering}
             </section>
           )}
 

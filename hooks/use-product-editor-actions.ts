@@ -18,6 +18,7 @@ import {
   useUpdateProductVariantsMutation,
   useUploadProductMediaMutation,
 } from "@/hooks/use-products";
+import { useIdentifierActions } from "@/hooks/use-identifier-actions";
 import { useProfileQuery } from "@/hooks/use-profile";
 import type { ICreateProductRequest, IProductWithVariants } from "@/interface";
 import {
@@ -55,6 +56,7 @@ export function useProductEditorActions(productId?: string) {
   const updateProduct = useUpdateProductMutation();
   const saveOptions = useSaveProductOptionsMutation();
   const updateVariants = useUpdateProductVariantsMutation();
+  const { generateIdentifier } = useIdentifierActions();
   const uploadMedia = useUploadProductMediaMutation();
   const updateMedia = useUpdateProductMediaMutation();
   const reorderMedia = useReorderProductMediaMutation();
@@ -159,6 +161,7 @@ export function useProductEditorActions(productId?: string) {
       }
       setTracked((current) => current.filter((upload) => upload.id !== mediaId));
     },
+    onGenerateIdentifier: generateIdentifier,
     onCancel: () => router.push(ROUTES.INVENTORY),
   };
 

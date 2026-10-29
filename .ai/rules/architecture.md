@@ -185,3 +185,12 @@ store-branded by the link's `store_name`). Contract: `GET /v1/pay/links/{token}`
   decided per variant from its own threshold (falling back to the product's). Dialogs pick a variant with `VariantSelect`.
 - **Reports name variants from the server** (`sales-by-variant` carries `display_name` and `sku`); never rebuild names
   from the stock valuation list.
+
+## Generated codes and numbers (decisions)
+
+- **One generator, server-side.** SKU, barcode, batch, invoice, purchase-order and supplier-reference values come from
+  `POST /v1/identifiers/generate` using the business's templates (Settings > General > Numbering). Never build a code in
+  the client. Pages pass a `TGenerateIdentifier` callback (from `useIdentifierActions`) down; fields render
+  `GenerateIdentifierButton` (`Hash` icon) beside the input.
+- **Preview vs reserve.** SKUs and barcodes are previewed (nothing reserved; the backend re-checks uniqueness on save).
+  Sequence-backed numbers (batch, invoice, purchase order, supplier reference) are reserved, so each click is a new number.
