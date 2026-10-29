@@ -53,7 +53,7 @@ import type {
   TDocumentKind,
   TMembershipRole,
 } from "@/interface";
-import { canGenerateDocuments, downloadReceiptBlob, formatMoney, majorToMinor } from "@/lib";
+import { canGenerateDocuments, downloadReceiptBlob, formatMoney, majorToMinor, normalizeIdentifier } from "@/lib";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export interface DocumentsViewProps {
@@ -273,7 +273,7 @@ export function DocumentsView({
     try {
       const snapshot: Record<string, unknown> = {
         customer_name: genCustomerName.trim() || undefined,
-        customer_phone: genCustomerPhone.trim() || undefined,
+        customer_phone: genCustomerPhone.trim() ? normalizeIdentifier(genCustomerPhone) : undefined,
         order_number: genOrderNumber.trim() || undefined,
         items: validLines.map((l) => ({
           name: l.name.trim(),
@@ -622,7 +622,7 @@ export function DocumentsView({
                   id={customerPhoneId}
                   value={genCustomerPhone}
                   onChange={(e) => setGenCustomerPhone(e.target.value)}
-                  placeholder="0244123456 or info@hotel.com"
+                  placeholder="024 412 3456 or info@hotel.com"
                 />
               </div>
             </div>

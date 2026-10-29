@@ -7,10 +7,10 @@ import { useId, useState } from "react";
 
 import { RequestErrorBanner } from "@/components/auth";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PhoneInput } from "@/components/ui/phone-input";
 import type { IPayCheckoutRequest, TPayChannel } from "@/interface";
 import { cn } from "@/lib/utils";
-import { isValidWalletNumber, MOMO_NETWORK_OPTIONS, normalizeWalletNumber } from "@/lib";
+import { isValidPhone, MOMO_NETWORK_OPTIONS, phoneValueFromInput } from "@/lib";
 
 export interface PayChannelFormProps {
   channels: TPayChannel[];
@@ -31,7 +31,7 @@ export function PayChannelForm({ channels, submitting, error, payLabel, onSubmit
   const [network, setNetwork] = useState<string>(MOMO_NETWORK_OPTIONS[0].value);
   const [phone, setPhone] = useState("");
   const channel = picked && channels.includes(picked) ? picked : (channels[0] ?? null);
-  const ready = channel === "card" || (channel === "mobile_money" && isValidWalletNumber(phone));
+  const ready = channel === "card" || (channel === "mobile_money" && isValidPhone(phone));
 
   if (!channel) {
     return <RequestErrorBanner error={{ title: "No payment method available", messages: ["Ask the store for a new payment link."] }} />;
@@ -46,7 +46,7 @@ export function PayChannelForm({ channels, submitting, error, payLabel, onSubmit
         onSubmit(
           channel === "card"
             ? { channel }
-            : { channel, customer_phone: normalizeWalletNumber(phone), network },
+            : { channel, customer_phone: phoneValueFromInput(phone), network },
         );
       }}
     >
@@ -104,13 +104,10 @@ export function PayChannelForm({ channels, submitting, error, payLabel, onSubmit
           <label htmlFor={phoneId} className="text-[0.9375rem] font-semibold">
             Mobile money number
           </label>
-          <Input
+          <PhoneInput
             id={phoneId}
-            type="tel"
-            inputMode="tel"
             value={phone}
-            onChange={(event) => setPhone(event.target.value)}
-            autoComplete="tel"
+            onChange={setPhone}
             placeholder="e.g. 024 123 4567"
             className="h-14 rounded-full px-5 font-mono text-base"
           />

@@ -185,3 +185,13 @@ store-branded by the link's `store_name`). Contract: `GET /v1/pay/links/{token}`
   decided per variant from its own threshold (falling back to the product's). Dialogs pick a variant with `VariantSelect`.
 - **Reports name variants from the server** (`sales-by-variant` carries `display_name` and `sku`); never rebuild names
   from the stock valuation list.
+
+## Phone numbers
+
+The backend stores every phone as E.164 (`+233244123456`). Phone fields use `PhoneInput`
+(`components/ui/phone-input.tsx`): it formats as you type in the region's national format and hands
+the form E.164 once the number parses, or the raw text until then so validation can flag it. The
+region defaults to `DEFAULT_PHONE_REGION` (`GH`) unless the screen knows the country. Validate with
+`isValidPhone`, send with `toE164`, show stored numbers with `formatNational`, and pass an
+email-or-phone field through `normalizeIdentifier` (all in `lib/phone.ts`). Don't hand-roll dial-code
+prefixes or digit counts.

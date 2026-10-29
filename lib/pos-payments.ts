@@ -33,8 +33,6 @@ export const MOMO_NETWORK_OPTIONS = [
   { value: "at", label: "AT Money" },
 ] as const;
 
-const MIN_WALLET_DIGITS = 9;
-const MAX_WALLET_DIGITS = 13;
 
 export interface IPosCheckoutResponse {
   httpStatus: number;
@@ -89,17 +87,6 @@ export function describeTenderBlock(blockedBy: TProviderTenderBlock): string | n
 
 export function toProviderNetwork(network: string | null | undefined): TPosProviderNetwork {
   return PROVIDER_NETWORKS[(network ?? "").toLowerCase()] ?? "MTN";
-}
-
-export function normalizeWalletNumber(input: string): string {
-  const trimmed = input.trim();
-  const plus = trimmed.startsWith("+") ? "+" : "";
-  return `${plus}${trimmed.replace(/\D/g, "")}`;
-}
-
-export function isValidWalletNumber(input: string): boolean {
-  const digits = normalizeWalletNumber(input).replace(/\D/g, "");
-  return digits.length >= MIN_WALLET_DIGITS && digits.length <= MAX_WALLET_DIGITS;
 }
 
 export function classifyCheckoutResponse(response: IPosCheckoutResponse): TPosCheckoutResult {

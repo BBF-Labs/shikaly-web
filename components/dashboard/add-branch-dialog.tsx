@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { PhoneInput } from "@/components/ui/phone-input";
 import {
   Select,
   SelectContent,
@@ -22,7 +23,7 @@ import {
 } from "@/components/ui/select";
 import { useCountriesQuery, useRegionsQuery } from "@/hooks/use-reference";
 import type { ICreateBranchRequest } from "@/interface";
-import { describeRequestError } from "@/lib";
+import { DEFAULT_PHONE_REGION, describeRequestError, toE164 } from "@/lib";
 
 export interface AddBranchDialogProps {
   open: boolean;
@@ -62,7 +63,7 @@ export function AddBranchDialog({
       name: trimmed,
       city: city.trim() || null,
       region: region || null,
-      phone: phone.trim() || null,
+      phone: toE164(phone, countryCode ?? DEFAULT_PHONE_REGION),
       email: email.trim() || null,
     });
   };
@@ -146,12 +147,11 @@ export function AddBranchDialog({
               >
                 Phone (optional)
               </label>
-              <Input
+              <PhoneInput
                 id="add-branch-phone"
-                type="tel"
-                inputMode="tel"
+                region={countryCode ?? DEFAULT_PHONE_REGION}
                 value={phone}
-                onChange={(event) => setPhone(event.target.value)}
+                onChange={setPhone}
               />
             </div>
             <div>
