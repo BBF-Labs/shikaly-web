@@ -18,6 +18,7 @@ import type {
   IAdjustStockRequest,
   IAuthority,
   IReceiveBatchRequest,
+  TGenerateIdentifier,
   TMembershipRole,
   TStockAdjustmentReason,
 } from "@/interface";
@@ -38,6 +39,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { GenerateIdentifierButton } from "./generate-identifier-button";
 import { ProductImage } from "@/components/ui/product-image";
 import {
   Select,
@@ -65,6 +67,8 @@ import {
 } from "@/lib";
 import { cn } from "@/lib/utils";
 import { CategoryCombobox } from "./category-combobox";
+import type { IEntityOption } from "./entity-combobox";
+import { SupplierCombobox } from "./supplier-combobox";
 import { VariantSelect, type IVariantOption } from "./variant-select";
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
@@ -126,10 +130,12 @@ export interface InventoryViewProps {
   initialTab?: TInventoryTab;
   businessType?: string | null;
   categories?: (string | { id?: string; name: string; slug?: string })[];
+  suppliers?: IEntityOption[];
   items?: IInventoryItem[];
   batches?: IBatchRecord[];
   isLoading?: boolean;
   onReceiveStock?: (data: IReceiveBatchRequest) => Promise<unknown> | void;
+  onGenerateIdentifier?: TGenerateIdentifier;
   isReceivingStock?: boolean;
   onAdjustStockSubmit?: (data: IAdjustStockRequest) => Promise<unknown> | void;
   isAdjustingStock?: boolean;
@@ -172,10 +178,12 @@ export function InventoryView({
   initialTab = "items",
   businessType = "retail",
   categories: categoriesProp = DEFAULT_CATEGORIES,
+  suppliers,
   items = DEFAULT_ITEMS,
   batches = DEFAULT_BATCHES,
   isLoading = false,
   onReceiveStock,
+  onGenerateIdentifier,
   isReceivingStock = false,
   onAdjustStockSubmit,
   isAdjustingStock = false,
@@ -243,6 +251,7 @@ export function InventoryView({
   const [receiveQuantity, setReceiveQuantity] = useState("");
   const [receiveCostPriceGhs, setReceiveCostPriceGhs] = useState("");
   const [receiveSupplier, setReceiveSupplier] = useState("");
+  const [receiveSupplierId, setReceiveSupplierId] = useState<string | undefined>(undefined);
   const [receiveInvoiceNo, setReceiveInvoiceNo] = useState("");
 
   // Adjust Stock form state
@@ -443,8 +452,8 @@ export function InventoryView({
       return;
     }
     const costNum = receiveCostPriceGhs ? parseFloat(receiveCostPriceGhs) : null;
-    const noteText =
-      [receiveSupplier.trim(), receiveInvoiceNo.trim()].filter(Boolean).join(" - ") || undefined;
+    const supplierName = receiveSupplier.trim();
+    const invoiceNo = receiveInvoiceNo.trim();
     const batchNo = receiveBatchNo.trim() || uuidv4();
     const payload: IReceiveBatchRequest = {
       branch_id: "",
@@ -453,7 +462,9 @@ export function InventoryView({
       expires_on: tracksBatchExpiry ? receiveExpiresOn : null,
       quantity: qty,
       cost_price: costNum,
-      note: noteText,
+      note: invoiceNo ? `Invoice ${invoiceNo}` : undefined,
+      supplier_id: receiveSupplierId ?? null,
+      supplier_name: receiveSupplierId ? null : supplierName || null,
     };
     try {
       await onReceiveStock?.(payload);
@@ -463,6 +474,7 @@ export function InventoryView({
       setReceiveQuantity("");
       setReceiveCostPriceGhs("");
       setReceiveSupplier("");
+      setReceiveSupplierId(undefined);
       setReceiveInvoiceNo("");
     } catch {
       // Error handled by parent
@@ -1100,15 +1112,24 @@ export function InventoryView({
                   Batch Number{" "}
                   <span className="text-sm font-normal text-(--lp-muted)">(optional)</span>
                 </label>
-                <Input
-                  id="inv-recv-batch"
-                  size="sm"
-                  type="text"
-                  placeholder="e.g. BAT-2026-001"
-                  className="mt-1 font-mono"
-                  value={receiveBatchNo}
-                  onChange={(e) => setReceiveBatchNo(e.target.value)}
-                />
+                <div className="mt-1 flex items-center gap-1.5">
+                  <Input
+                    id="inv-recv-batch"
+                    size="sm"
+                    type="text"
+                    placeholder="e.g. BAT-2026-001"
+                    className="font-mono"
+                    value={receiveBatchNo}
+                    onChange={(e) => setReceiveBatchNo(e.target.value)}
+                  />
+                  {onGenerateIdentifier ? (
+                    <GenerateIdentifierButton
+                      label="batch number"
+                      onGenerate={() => onGenerateIdentifier("batch")}
+                      onGenerated={setReceiveBatchNo}
+                    />
+                  ) : null}
+                </div>
               </div>
 
               {tracksBatchExpiry && (
@@ -1170,14 +1191,16 @@ export function InventoryView({
                 <label htmlFor="inv-recv-supplier" className="text-foreground">
                   Supplier / Wholesaler
                 </label>
-                <Input
+                <SupplierCombobox
                   id="inv-recv-supplier"
-                  size="sm"
-                  type="text"
-                  placeholder="e.g. Accra Wholesale Ltd"
                   className="mt-1"
+                  placeholder="e.g. Accra Wholesale Ltd"
                   value={receiveSupplier}
-                  onChange={(e) => setReceiveSupplier(e.target.value)}
+                  suppliers={suppliers}
+                  onChange={(name, id) => {
+                    setReceiveSupplier(name);
+                    setReceiveSupplierId(id);
+                  }}
                 />
               </div>
 
@@ -1185,15 +1208,23 @@ export function InventoryView({
                 <label htmlFor="inv-recv-po" className="text-foreground">
                   Invoice / PO Number
                 </label>
-                <Input
-                  id="inv-recv-po"
-                  size="sm"
-                  type="text"
-                  placeholder="INV-8812"
-                  className="mt-1"
-                  value={receiveInvoiceNo}
-                  onChange={(e) => setReceiveInvoiceNo(e.target.value)}
-                />
+                <div className="mt-1 flex items-center gap-1.5">
+                  <Input
+                    id="inv-recv-po"
+                    size="sm"
+                    type="text"
+                    placeholder="INV-8812"
+                    value={receiveInvoiceNo}
+                    onChange={(e) => setReceiveInvoiceNo(e.target.value)}
+                  />
+                  {onGenerateIdentifier ? (
+                    <GenerateIdentifierButton
+                      label="purchase order number"
+                      onGenerate={() => onGenerateIdentifier("purchase_order")}
+                      onGenerated={setReceiveInvoiceNo}
+                    />
+                  ) : null}
+                </div>
               </div>
             </div>
 

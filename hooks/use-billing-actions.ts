@@ -41,7 +41,7 @@ import {
   IDLE_BILLING_PAYMENT,
   INVOICE_STATUS_FILTERS,
   isAwaitingBillingPayment,
-  normalizeWalletNumber,
+  phoneValueFromInput,
   queryKeys,
   secondsUntil,
   SUBSCRIPTIONS_MANAGE_PERMISSION,
@@ -145,7 +145,7 @@ export function useBillingActions(): IBillingActions {
         type: "started",
         invoice,
         payment: charge,
-        walletNumber: details.customer_phone ? normalizeWalletNumber(details.customer_phone) : null,
+        walletNumber: details.customer_phone ? phoneValueFromInput(details.customer_phone) : null,
       });
     },
     [],

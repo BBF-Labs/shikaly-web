@@ -23,6 +23,7 @@ import {
   ShieldCheck,
   ShoppingCart,
   Tag,
+  Truck,
   Users,
   UserCog,
   Wallet,
@@ -115,6 +116,12 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         icon: ArrowLeftRight,
         href: ROUTES.INVENTORY_TRANSFERS,
         requiredPermission: "inventory.transfer",
+      },
+      {
+        label: "Suppliers",
+        icon: Truck,
+        href: ROUTES.INVENTORY_SUPPLIERS,
+        requiredPermission: "inventory.view",
       },
       {
         label: "Barcode Labels",

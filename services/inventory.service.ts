@@ -1,6 +1,10 @@
 import type {
   IDocument,
   IAdjustStockRequest,
+  ICreateSupplierRequest,
+  IMergeSuppliersRequest,
+  ISupplier,
+  TUpdateSupplierRequest,
   IApiEnvelope,
   IBatchItem,
   ICreateStockLocationRequest,
@@ -242,6 +246,58 @@ export async function issueTransferDocumentRequest(
 ): Promise<IDocument> {
   const res = await Axios.post<IApiEnvelope<IDocument>>(
     INVENTORY_ENDPOINTS.transferDocument(transferId),
+  );
+  return res.data.data;
+}
+
+/** `GET /v1/inventory/suppliers` — suppliers, most recently used first, optionally filtered by name. */
+export async function getSuppliersRequest(
+  params: { q?: string; limit?: number } = {},
+): Promise<ISupplier[]> {
+  const res = await Axios.get<IApiEnvelope<ISupplier[]>>(
+    INVENTORY_ENDPOINTS.suppliers,
+    { params },
+  );
+  return unwrapArray<ISupplier>(res.data);
+}
+
+/** `POST /v1/inventory/suppliers` — creates a supplier, or returns the one with an equivalent name. */
+export async function createSupplierRequest(
+  body: ICreateSupplierRequest,
+): Promise<ISupplier> {
+  const res = await Axios.post<IApiEnvelope<ISupplier>>(
+    INVENTORY_ENDPOINTS.suppliers,
+    body,
+  );
+  return res.data.data;
+}
+
+/** `PATCH /v1/inventory/suppliers/{id}` — renames a supplier or updates its contact details. */
+export async function updateSupplierRequest({
+  id,
+  body,
+}: {
+  id: string;
+  body: TUpdateSupplierRequest;
+}): Promise<ISupplier> {
+  const res = await Axios.patch<IApiEnvelope<ISupplier>>(
+    INVENTORY_ENDPOINTS.supplier(id),
+    body,
+  );
+  return res.data.data;
+}
+
+/** `POST /v1/inventory/suppliers/{id}/merge` — folds duplicate suppliers into this one. */
+export async function mergeSuppliersRequest({
+  id,
+  body,
+}: {
+  id: string;
+  body: IMergeSuppliersRequest;
+}): Promise<ISupplier> {
+  const res = await Axios.post<IApiEnvelope<ISupplier>>(
+    INVENTORY_ENDPOINTS.mergeSuppliers(id),
+    body,
   );
   return res.data.data;
 }

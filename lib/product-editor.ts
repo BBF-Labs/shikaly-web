@@ -1,6 +1,5 @@
 import type {
   ICreateProductRequest,
-  IOptionsPreview,
   IProductMedia,
   IProductOption,
   IProductWithVariants,
@@ -8,6 +7,7 @@ import type {
   IUpdateProductRequest,
   IUpdateVariantsRequest,
   IVariant,
+  TGenerateIdentifier,
   TVariantOptionValues,
 } from "@/interface";
 
@@ -15,6 +15,7 @@ export const PRODUCT_EDITOR_LIMITS = {
   MAX_OPTIONS: 3,
   MAX_VALUES_PER_OPTION: 50,
   MAX_VARIANTS: 100,
+  MAX_CANDIDATES: 1000,
   MAX_PHOTOS: 10,
   MAX_PHOTO_BYTES: 5 * 1024 * 1024,
   PHOTO_TYPES: ["image/jpeg", "image/png", "image/webp"],
@@ -72,27 +73,27 @@ export interface IPendingPhoto {
   stalled: boolean;
 }
 
+export interface IProductSavePlan {
+  details: IUpdateProductRequest | null;
+  options: ISaveProductOptionsRequest | null;
+  variants: (product: IProductWithVariants) => IUpdateVariantsRequest;
+}
+
 export interface IProductEditorActions {
   onCreate: (data: ICreateProductRequest) => Promise<void>;
-  onSaveDetails: (data: IUpdateProductRequest) => Promise<void>;
-  onPreviewOptions: (data: ISaveProductOptionsRequest) => Promise<IOptionsPreview>;
-  onSaveOptions: (data: ISaveProductOptionsRequest) => Promise<void>;
-  onSaveVariants: (data: IUpdateVariantsRequest) => Promise<void>;
-  onArchiveVariant: (variantId: string) => Promise<void>;
+  onSaveChanges: (plan: IProductSavePlan) => Promise<void>;
   onUploadPhotos: (files: File[]) => Promise<void>;
   onUpdatePhoto: (mediaId: string, data: IMediaLinkPayload & { alt?: string | null; is_primary?: boolean }) => Promise<void>;
   onReorderPhotos: (ids: string[]) => Promise<void>;
   onDeletePhoto: (mediaId: string) => Promise<void>;
   onDismissPendingPhoto: (mediaId: string) => Promise<void>;
+  onGenerateIdentifier: TGenerateIdentifier;
   onCancel: () => void;
 }
 
 export interface IProductEditorPending {
   creating: boolean;
-  savingDetails: boolean;
-  savingOptions: boolean;
-  previewing: boolean;
-  savingVariants: boolean;
+  saving: boolean;
   uploading: boolean;
   mutatingPhotos: boolean;
 }
@@ -282,27 +283,100 @@ export function variantDraftsFromProduct(product: IProductWithVariants, exponent
   return product.variants.map((variant) => variantDraftFromVariant(variant, product.options, exponent));
 }
 
-export function draftsFromCombinations(options: IProductOption[], previous: IVariantDraft[]): IVariantDraft[] {
-  const byKey = new Map(previous.map((draft) => [draft.key, draft]));
-  const fallback = previous.length > 0 ? previous[0] : null;
-  return buildCombinations(options).map((values, index) => {
-    const key = combinationKey(values, options) || "default";
+function migrateOptionValues(values: TVariantOptionValues, options: IProductOption[]): TVariantOptionValues | null {
+  const positional = Object.values(values);
+  const migrated: TVariantOptionValues = {};
+  for (const [index, option] of options.entries()) {
+    const byName = values[option.name];
+    const byPosition = byName === undefined ? positional[index] : undefined;
+    if (byName !== undefined && option.values.includes(byName)) migrated[option.name] = byName;
+    else if (byPosition !== undefined && option.values.includes(byPosition)) migrated[option.name] = byPosition;
+    else if (index >= positional.length) migrated[option.name] = option.values[0];
+    else return null;
+  }
+  return migrated;
+}
+
+/** Carries ticked combinations over an options edit: renamed options keep their values, a new option takes its first value, a removed value drops the combination. */
+export function migrateSelection(selection: TVariantOptionValues[], options: IProductOption[]): TVariantOptionValues[] {
+  const seen = new Set<string>();
+  const migrated: TVariantOptionValues[] = [];
+  for (const values of selection) {
+    const next = migrateOptionValues(values, options);
+    if (!next) continue;
+    const key = combinationKey(next, options);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    migrated.push(next);
+  }
+  return migrated;
+}
+
+/** The ticked combinations in grid order; a null selection means every combination (first setup). */
+export function selectedCombinations(options: IProductOption[], selection: TVariantOptionValues[] | null): TVariantOptionValues[] {
+  const all = buildCombinations(options);
+  if (selection === null || options.length === 0) return all;
+  const keys = new Set(selection.map((values) => combinationKey(values, options)));
+  return all.filter((values) => keys.has(combinationKey(values, options)));
+}
+
+export function toggleCombinations(
+  options: IProductOption[],
+  selection: TVariantOptionValues[] | null,
+  targets: TVariantOptionValues[],
+  ticked: boolean,
+): TVariantOptionValues[] {
+  const keys = new Set(selectedCombinations(options, selection).map((values) => combinationKey(values, options)));
+  for (const target of targets) {
+    const key = combinationKey(target, options);
+    if (ticked) keys.add(key);
+    else keys.delete(key);
+  }
+  return buildCombinations(options).filter((values) => keys.has(combinationKey(values, options)));
+}
+
+export function selectionSignature(combinations: TVariantOptionValues[], options: IProductOption[]): string {
+  return combinations.map((values) => combinationKey(values, options)).sort().join("\n");
+}
+
+/** One draft per ticked combination, reusing what was typed (or saved) for it before so unticking and re-ticking keeps it. */
+export function draftsFromCombinations(combinations: TVariantOptionValues[], options: IProductOption[], pool: IVariantDraft[]): IVariantDraft[] {
+  const byKey = new Map<string, IVariantDraft>();
+  for (const draft of pool) {
+    const values = options.length === 0 ? {} : migrateOptionValues(draft.optionValues, options);
+    if (!values) continue;
+    const key = combinationKey(values, options);
+    if (!byKey.has(key)) byKey.set(key, draft);
+  }
+  const fallback = pool.length > 0 ? pool[0] : null;
+  return combinations.map((values, index) => {
+    const key = combinationKey(values, options);
     const kept = byKey.get(key);
+    const label = combinationLabel(values, options);
+    if (kept) return { ...kept, label, optionValues: values, isDefault: kept.id ? kept.isDefault : index === 0 };
     return {
-      key,
+      key: `new:${key || "default"}`,
       id: null,
-      label: combinationLabel(values, options),
+      label,
       optionValues: values,
-      sku: kept?.sku ?? "",
-      barcode: kept?.barcode ?? "",
+      sku: "",
+      barcode: "",
       autoBarcode: false,
-      price: kept?.price ?? fallback?.price ?? "",
-      cost: kept?.cost ?? fallback?.cost ?? "",
-      threshold: kept?.threshold ?? "",
+      price: fallback?.price ?? "",
+      cost: fallback?.cost ?? "",
+      threshold: "",
       stock: null,
       isDefault: index === 0,
     };
   });
+}
+
+/** Folds edited drafts back into the pool by their stable key. */
+export function mergeDraftPool(pool: IVariantDraft[], edited: IVariantDraft[]): IVariantDraft[] {
+  const byKey = new Map(edited.map((draft) => [draft.key, draft]));
+  const merged = pool.map((draft) => byKey.get(draft.key) ?? draft);
+  const known = new Set(pool.map((draft) => draft.key));
+  return [...merged, ...edited.filter((draft) => !known.has(draft.key))];
 }
 
 export function validateVariantDrafts(drafts: IVariantDraft[], exponent: number): string | null {
@@ -333,25 +407,36 @@ export function isVariantDirty(draft: IVariantDraft, original: IVariantDraft | u
   );
 }
 
-export function variantsToUpdateRequest(
-  drafts: IVariantDraft[],
-  originals: IVariantDraft[],
-  exponent: number,
-): IUpdateVariantsRequest {
-  const originalByKey = new Map(originals.map((original) => [original.key, original]));
+/** Rows to send for the drafts that differ from the saved product; new combinations are matched to the rows the options save just created. */
+export function variantsToUpdateRequest(drafts: IVariantDraft[], product: IProductWithVariants, exponent: number): IUpdateVariantsRequest {
+  const byId = new Map(product.variants.map((variant) => [variant.id, variant]));
+  const byCombination = new Map(product.variants.map((variant) => [combinationKey(variant.option_values, product.options), variant]));
   const variants: IUpdateVariantsRequest["variants"] = [];
 
   for (const draft of drafts) {
-    if (!draft.id || !isVariantDirty(draft, originalByKey.get(draft.key))) continue;
-    const row: IUpdateVariantsRequest["variants"][number] = { id: draft.id };
-    const price = parseAmountMinor(draft.price, exponent);
-    const cost = parseAmountMinor(draft.cost, exponent);
-    if (draft.sku.trim()) row.sku = draft.sku.trim();
-    if (draft.autoBarcode && !draft.barcode.trim()) row.auto_generate_barcode = true;
-    else row.barcode = draft.barcode.trim() || null;
+    const saved = draft.id ? byId.get(draft.id) : byCombination.get(combinationKey(draft.optionValues, product.options));
+    if (!saved) continue;
+    const original = variantDraftFromVariant(saved, product.options, exponent);
+    const compared = draft.id
+      ? draft
+      : {
+          ...draft,
+          sku: draft.sku || original.sku,
+          barcode: draft.barcode || original.barcode,
+          price: draft.price || original.price,
+          cost: draft.cost || original.cost,
+          threshold: draft.threshold || original.threshold,
+        };
+    if (!isVariantDirty(compared, original)) continue;
+    const row: IUpdateVariantsRequest["variants"][number] = { id: saved.id };
+    const price = parseAmountMinor(compared.price, exponent);
+    const cost = parseAmountMinor(compared.cost, exponent);
+    if (compared.sku.trim()) row.sku = compared.sku.trim();
+    if (draft.autoBarcode && !compared.barcode.trim()) row.auto_generate_barcode = true;
+    else row.barcode = compared.barcode.trim() || null;
     if (price !== null) row.price_minor = price;
     if (cost !== null) row.cost_price_minor = cost;
-    row.low_stock_threshold = nonNegativeInt(draft.threshold);
+    row.low_stock_threshold = nonNegativeInt(compared.threshold);
     variants.push(row);
   }
 

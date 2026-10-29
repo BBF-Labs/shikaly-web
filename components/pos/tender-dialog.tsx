@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { RequestErrorBanner } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PhoneInput } from "@/components/ui/phone-input";
 import type { IPosPayment, TMomoNetwork, TPosPaymentMethod } from "@/interface";
 import {
   appendAmountKey,
@@ -16,11 +17,11 @@ import {
   describeTenderBlock,
   hasProviderTender,
   isProviderMethod,
-  isValidWalletNumber,
+  isValidPhone,
   MOMO_NETWORK_OPTIONS,
   minorToAmountString,
   parseAmountToMinor,
-  normalizeWalletNumber,
+  phoneValueFromInput,
   quickTenderAmounts,
   ROUTES,
   toProviderNetwork,
@@ -144,7 +145,7 @@ export function TenderDialog({
     mode === "single" ? totalMinor : currentTenderedMinor > 0 ? Math.min(currentTenderedMinor, activeRemainingMinor) : activeRemainingMinor;
   const singleCashReady = currentTenderedMinor >= totalMinor;
   const momoReady = reference.trim().length >= MIN_MOMO_REFERENCE_LENGTH;
-  const promptReady = isValidWalletNumber(walletNumber);
+  const promptReady = isValidPhone(walletNumber);
   const singleReady =
     !pending &&
     (method === "cash"
@@ -158,7 +159,7 @@ export function TenderDialog({
             : false);
   const linkValid =
     (linkChannel === "screen" && screenAvailable) ||
-    (linkChannel === "sms" ? isValidWalletNumber(linkValue) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(linkValue.trim()));
+    (linkChannel === "sms" ? isValidPhone(linkValue) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(linkValue.trim()));
   const [prevSentLinksCount, setPrevSentLinksCount] = useState(sentLinks.length);
   if (sentLinks.length !== prevSentLinksCount) {
     setPrevSentLinksCount(sentLinks.length);
@@ -188,7 +189,7 @@ export function TenderDialog({
     amount_minor: amountMinor,
     network: toProviderNetwork(network),
     momo_network: network,
-    wallet_number: normalizeWalletNumber(walletNumber),
+    wallet_number: phoneValueFromInput(walletNumber),
   });
 
   const handleAddSplitTender = () => {
@@ -275,7 +276,7 @@ export function TenderDialog({
   const handleSendSplitLink = async () => {
     if (!onSendLinks || !linkValid || overAmount || linkAmountMinor <= 0) return;
     const sent = await onSendLinks(
-      [{ amount_minor: linkAmountMinor, channel: linkChannel, value: linkChannel === "sms" ? normalizeWalletNumber(linkValue) : linkChannel === "screen" ? "" : linkValue.trim() }],
+      [{ amount_minor: linkAmountMinor, channel: linkChannel, value: linkChannel === "sms" ? phoneValueFromInput(linkValue) : linkChannel === "screen" ? "" : linkValue.trim() }],
       splitPayments,
       { split: true },
     );
@@ -804,12 +805,10 @@ export function TenderDialog({
                     <label htmlFor={walletId} className="text-sm font-semibold">
                       Customer&apos;s MoMo number
                     </label>
-                    <Input
+                    <PhoneInput
                       id={walletId}
-                      type="tel"
-                      inputMode="tel"
                       value={walletNumber}
-                      onChange={(event) => setWalletNumber(event.target.value)}
+                      onChange={setWalletNumber}
                       autoComplete="off"
                       placeholder="e.g. 024 123 4567"
                       className="h-12 rounded-full font-mono text-base"
@@ -991,7 +990,7 @@ export function TenderDialog({
                       {
                         amount_minor: null,
                         channel: linkChannel,
-                        value: linkChannel === "sms" ? normalizeWalletNumber(linkValue) : linkChannel === "screen" ? "" : linkValue.trim(),
+                        value: linkChannel === "sms" ? phoneValueFromInput(linkValue) : linkChannel === "screen" ? "" : linkValue.trim(),
                       },
                     ], [], { split: false })
                   }

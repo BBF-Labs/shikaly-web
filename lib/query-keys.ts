@@ -67,6 +67,10 @@ export const queryKeys = {
     order: (orderId: string) => [...queryKeys.sell.all, "order", orderId] as const,
     receipt: (receipt: string) => [...queryKeys.sell.all, "receipt", receipt] as const,
   },
+  identifiers: {
+    all: ["identifiers"] as const,
+    templates: () => [...queryKeys.identifiers.all, "templates"] as const,
+  },
   inventory: {
     all: ["inventory"] as const,
     stock: (branchId?: string) => [...queryKeys.inventory.all, "stock", branchId ?? "all"] as const,
@@ -76,6 +80,8 @@ export const queryKeys = {
     location: (id: string) => [...queryKeys.inventory.all, "location", id] as const,
     transfers: (params?: Record<string, unknown>) => [...queryKeys.inventory.all, "transfers", params ?? {}] as const,
     transfer: (id: string) => [...queryKeys.inventory.all, "transfer", id] as const,
+    suppliers: () => [...queryKeys.inventory.all, "suppliers"] as const,
+    supplierSearch: (search: string) => [...queryKeys.inventory.suppliers(), search] as const,
   },
   staff: {
     all: ["staff"] as const,

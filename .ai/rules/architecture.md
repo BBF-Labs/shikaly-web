@@ -192,3 +192,22 @@ store-branded by the link's `store_name`). Contract: `GET /v1/pay/links/{token}`
 - The files are `public/sounds/*.wav`, made by `node scripts/generate-sounds.mjs` (keep each under 30KB). Change a sound by editing the script and regenerating, not by hand.
 - Browsers only play audio after a person interacts: the files are fetched up front and the context is created and resumed on the first tap or key press, so a sound before that is silently skipped.
 - Mute and volume are per till, at `STORAGE_KEYS.POS_SOUND`, changed from the till header's Sounds menu. Muting stops sound but not the buzz on scan, payment and error.
+
+## Generated codes and numbers (decisions)
+
+- **One generator, server-side.** SKU, barcode, batch, invoice, purchase-order and supplier-reference values come from
+  `POST /v1/identifiers/generate` using the business's templates (Settings > General > Numbering). Never build a code in
+  the client. Pages pass a `TGenerateIdentifier` callback (from `useIdentifierActions`) down; fields render
+  `GenerateIdentifierButton` (`Hash` icon) beside the input.
+- **Preview vs reserve.** SKUs and barcodes are previewed (nothing reserved; the backend re-checks uniqueness on save).
+  Sequence-backed numbers (batch, invoice, purchase order, supplier reference) are reserved, so each click is a new number.
+
+## Phone numbers
+
+The backend stores every phone as E.164 (`+233244123456`). Phone fields use `PhoneInput`
+(`components/ui/phone-input.tsx`): it formats as you type in the region's national format and hands
+the form E.164 once the number parses, or the raw text until then so validation can flag it. The
+region defaults to `DEFAULT_PHONE_REGION` (`GH`) unless the screen knows the country. Validate with
+`isValidPhone`, send with `toE164`, show stored numbers with `formatNational`, and pass an
+email-or-phone field through `normalizeIdentifier` (all in `lib/phone.ts`). Don't hand-roll dial-code
+prefixes or digit counts.

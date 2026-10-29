@@ -9,6 +9,7 @@ import {
   useBatchesPageQuery,
   useReceiveBatchMutation,
   useStockQuery,
+  useSuppliersQuery,
 } from "@/hooks/use-inventory";
 import {
   useCategoriesQuery,
@@ -16,6 +17,7 @@ import {
   useImportProductsCsvMutation,
   useProductsWithVariantsPageQuery,
 } from "@/hooks/use-products";
+import { useIdentifierActions } from "@/hooks/use-identifier-actions";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
 import type {
@@ -48,6 +50,8 @@ export default function InventoryPage() {
 
   const stockQuery = useStockQuery(activeBranchId);
   const categoriesQuery = useCategoriesQuery();
+  const suppliersQuery = useSuppliersQuery();
+  const { generateIdentifier } = useIdentifierActions();
 
   const productsQuery = useProductsWithVariantsPageQuery({
     branch_id: activeBranchId,
@@ -172,6 +176,7 @@ export default function InventoryPage() {
       void batchesQuery.refetch();
       void stockQuery.refetch();
       void productsQuery.refetch();
+      void suppliersQuery.refetch();
     } catch (error) {
       toast.error(describeRequestError(error) || "Failed to receive stock batch");
       throw error;
@@ -247,6 +252,7 @@ export default function InventoryPage() {
       isExportingCsv={exportCsv.isPending}
       businessType={membership?.category}
       categories={categoriesQuery.data}
+      suppliers={suppliersQuery.data}
       items={items ?? EMPTY_ITEMS}
       batches={batches}
       isLoading={
@@ -255,6 +261,7 @@ export default function InventoryPage() {
         categoriesQuery.isLoading
       }
       onReceiveStock={handleReceiveStock}
+      onGenerateIdentifier={generateIdentifier}
       isReceivingStock={receiveBatchMutation.isPending}
       onAdjustStockSubmit={handleAdjustStock}
       isAdjustingStock={adjustMutation.isPending}

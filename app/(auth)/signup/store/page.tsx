@@ -17,7 +17,7 @@ import {
   PasskeyError,
   ROUTES,
   slugifyBusinessCode,
-  toNationalPhone,
+  toE164,
   useAuthStore,
   userAgentLabel,
   useScopeStore,
@@ -126,7 +126,7 @@ export default function StoreSetupPage() {
   const handleSubmit = (values: StoreSetupValues) => {
     if (!business) return;
     const country = countries.data?.find((item) => item.code === values.countryCode);
-    const phoneDigits = values.phone ? values.phone.replace(/\D/g, "").replace(/^0/, "") : "";
+    const phone = toE164(values.phone, values.countryCode);
     const rawCode = (values.businessCode || "").trim().toUpperCase().replace(/^SHKLY-?/i, "");
     const businessCode = rawCode ? `SHKLY-${rawCode}` : "";
     save.mutate(
@@ -138,7 +138,7 @@ export default function StoreSetupPage() {
           currency: values.currency || country?.currency || "",
           business_code: businessCode,
           category: values.category,
-          phone: phoneDigits ? `${country?.dial_code ?? ""}${phoneDigits}` : null,
+          phone,
           email: values.email?.trim() || null,
           city: values.city?.trim() || null,
           region: values.region || null,
@@ -152,7 +152,7 @@ export default function StoreSetupPage() {
             region: values.region,
             city: values.city?.trim() || null,
             digital_address: values.digitalAddress || null,
-            phone: phoneDigits ? `${country?.dial_code ?? ""}${phoneDigits}` : null,
+            phone,
             email: values.email?.trim() || null,
           },
         },
@@ -207,11 +207,7 @@ export default function StoreSetupPage() {
       ? business.business_code.replace(/^SHKLY-?/i, "")
       : slugifyBusinessCode(business.name),
     email: business.email || profile.data?.email || "",
-    phone: business.phone
-      ? toNationalPhone(business.phone, detectedCountryObj?.dial_code ?? "+233")
-      : profile.data?.phone
-        ? toNationalPhone(profile.data.phone, detectedCountryObj?.dial_code ?? "+233")
-        : "",
+    phone: business.phone || profile.data?.phone || "",
     mainBranchName: `${business.name} Main Branch`,
     staffSize: "1-5",
     taxPricingMode: (business.tax_pricing_mode as "exclusive" | "inclusive") || "exclusive",

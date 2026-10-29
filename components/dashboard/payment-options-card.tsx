@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PhoneInput } from "@/components/ui/phone-input";
 import type { IPaymentOptions, IUpdatePaymentOptionsRequest } from "@/interface";
-import { describeFeeExample, formatFeePercent } from "@/lib";
+import { describeFeeExample, formatFeePercent, toE164 } from "@/lib";
 
 export interface PaymentOptionsCardProps {
   options: IPaymentOptions | undefined;
@@ -65,7 +65,7 @@ export function PaymentOptionsCard({ options, canEdit, canEditFeeBearer, currenc
       {manualMomo && (
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-semibold">Your MoMo number</span>
-          <Input value={number} onChange={(event) => setNumber(event.target.value)} placeholder="055 123 4567" inputMode="tel" disabled={locked} className="h-11 max-w-xs rounded-[1rem]" />
+          <PhoneInput value={number} onChange={setNumber} placeholder="055 123 4567" disabled={locked} className="h-11 max-w-xs rounded-[1rem]" />
           <span className="text-xs text-(--lp-muted)">Customers only see this option once a number is added.</span>
         </label>
       )}
@@ -102,7 +102,7 @@ export function PaymentOptionsCard({ options, canEdit, canEditFeeBearer, currenc
       )}
 
       {canEdit ? (
-        <Button type="button" variant="forest" pending={saving} disabled={locked} onClick={() => onSave({ online, manual_momo: manualMomo, split, manual_momo_number: number.trim() || null, self_checkout: online && selfCheckout, ...(canEditFeeBearer ? { fee_bearer: customerPaysFee ? "customer" : "merchant" } : {}) })} className="h-11 self-start rounded-[1rem] px-6">
+        <Button type="button" variant="forest" pending={saving} disabled={locked} onClick={() => onSave({ online, manual_momo: manualMomo, split, manual_momo_number: toE164(number) ?? (number.trim() || null), self_checkout: online && selfCheckout, ...(canEditFeeBearer ? { fee_bearer: customerPaysFee ? "customer" : "merchant" } : {}) })} className="h-11 self-start rounded-[1rem] px-6">
           Save
         </Button>
       ) : (

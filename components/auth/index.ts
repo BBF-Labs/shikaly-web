@@ -21,8 +21,6 @@ export type { NoticeBannerProps } from "./notice-banner";
 export { OtpCodeInput } from "./otp-code-input";
 export type { OtpCodeInputProps } from "./otp-code-input";
 export { PasswordStrengthMeter } from "./password-strength-meter";
-export { PhoneInput } from "./phone-input";
-export type { PhoneInputProps } from "./phone-input";
 export { PillButton, PillButtonLink } from "./pill-button";
 export type { PillButtonLinkProps, PillButtonProps } from "./pill-button";
 export { RegisterForm } from "./register-form";

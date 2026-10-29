@@ -14,7 +14,7 @@ import {
   type TQuickActionId,
 } from "@/components/dashboard";
 import { useAuditLogsQuery } from "@/hooks/use-audit";
-import { useLowStockQuery } from "@/hooks/use-inventory";
+import { useLowStockQuery, useSuppliersQuery } from "@/hooks/use-inventory";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useHomeMetrics } from "@/hooks/use-home-metrics";
 import { useCurrentShiftQuery } from "@/hooks/use-shifts";
@@ -188,6 +188,7 @@ function DashboardPageContent() {
   const lowStockQuery = useLowStockQuery(
     branchId && branchId !== SCOPE_ALL_VALUE ? branchId : undefined,
   );
+  const suppliersQuery = useSuppliersQuery("", (lowStockQuery.data?.length ?? 0) > 0);
 
   const lowStockItems: ILowStockItem[] = useMemo(() => {
     return (lowStockQuery.data ?? []).map((alert) => ({
@@ -463,6 +464,7 @@ function DashboardPageContent() {
       }}
       onRangePresetSelect={(key) => setRangePreset(toServerRangePreset(key))}
       lowStockItems={lowStockItems}
+      suppliers={suppliersQuery.data}
       activityItems={activityItems}
       activityLoading={auditLogsQuery.isLoading}
       activityError={auditLogsQuery.isError}

@@ -3,17 +3,19 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Check, Users } from "lucide-react";
 import React from "react";
-import type { FieldErrors, UseFormRegister } from "react-hook-form";
+import { Controller, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
 
 import { AuthHeading } from "@/components/auth/auth-heading";
 import { FormField, TextInput } from "@/components/auth/form-field";
 import { Checkbox } from "@/components/ui/checkbox";
+import { PhoneInput } from "@/components/ui/phone-input";
 import type { ICountry } from "@/interface";
-import { EASINGS, PHONE_RULES, STAFF_SIZES, type StoreSetupValues } from "@/lib";
+import { EASINGS, formatNational, STAFF_SIZES, type StoreSetupValues } from "@/lib";
 import { cn } from "@/lib/utils";
 
 export interface StoreSetupDetailsStepProps {
   register: UseFormRegister<StoreSetupValues>;
+  control: Control<StoreSetupValues>;
   businessCode?: string;
   staffSize: string;
   onStaffSizeChange: (size: string) => void;
@@ -31,6 +33,7 @@ export interface StoreSetupDetailsStepProps {
 
 export function StoreSetupDetailsStep({
   register,
+  control,
   businessCode,
   staffSize,
   onStaffSizeChange,
@@ -46,7 +49,6 @@ export function StoreSetupDetailsStep({
   errors,
 }: StoreSetupDetailsStepProps) {
   const reduceMotion = useReducedMotion();
-  const phoneRule = PHONE_RULES[countryCode];
 
   return (
     <section className="flex flex-col gap-10">
@@ -157,33 +159,26 @@ export function StoreSetupDetailsStep({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField label="Shop phone" htmlFor="phone-input" error={errors.phone?.message}>
-              <div className="relative">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 flex items-center gap-2 pl-4 text-[18px] font-semibold text-(--lp-ink)"
-                >
-                  {currentCountryObj?.flag && <span className="leading-none">{currentCountryObj.flag}</span>}
-                  <span>{currentCountryObj?.dial_code ?? ""}</span>
-                </span>
-                <TextInput
-                  id="phone-input"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel-national"
-                  invalid={!!errors.phone}
-                  placeholder={
-                    currentCountryObj?.phone_placeholder
-                      ? currentCountryObj.phone_placeholder.replace(currentCountryObj.dial_code || "", "").trim()
-                      : (phoneRule?.example ?? "")
-                  }
-                  className={currentCountryObj?.flag ? "pl-28" : "pl-20"}
-                  {...register("phone")}
-                  onChange={(e) => {
-                    void register("phone").onChange(e);
-                    onContactInputChange();
-                  }}
-                />
-              </div>
+              <Controller
+                control={control}
+                name="phone"
+                render={({ field }) => (
+                  <PhoneInput
+                    id="phone-input"
+                    region={countryCode}
+                    invalid={!!errors.phone}
+                    placeholder={formatNational(currentCountryObj?.phone_placeholder, countryCode)}
+                    className="h-14 rounded-[0.75rem] bg-(--lp-surface) px-4 text-[18px] md:text-[18px]"
+                    name={field.name}
+                    value={field.value}
+                    onBlur={field.onBlur}
+                    onChange={(value) => {
+                      field.onChange(value);
+                      onContactInputChange();
+                    }}
+                  />
+                )}
+              />
             </FormField>
 
             <FormField label="Shop email" htmlFor="email-input" error={errors.email?.message}>

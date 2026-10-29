@@ -7,11 +7,9 @@ import { toast } from "sonner";
 
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import {
-  useArchiveProductVariantMutation,
   useCategoriesQuery,
   useCreateProductMutation,
   useDeleteProductMediaMutation,
-  usePreviewProductOptionsMutation,
   useProductQuery,
   useReorderProductMediaMutation,
   useSaveProductOptionsMutation,
@@ -20,8 +18,9 @@ import {
   useUpdateProductVariantsMutation,
   useUploadProductMediaMutation,
 } from "@/hooks/use-products";
+import { useIdentifierActions } from "@/hooks/use-identifier-actions";
 import { useProfileQuery } from "@/hooks/use-profile";
-import type { ICreateProductRequest, ISaveProductOptionsRequest, IUpdateProductRequest, IUpdateVariantsRequest } from "@/interface";
+import type { ICreateProductRequest, IProductWithVariants } from "@/interface";
 import {
   CAPABILITIES,
   canManageProducts,
@@ -36,6 +35,7 @@ import {
   type IProductEditorActions,
   type IProductEditorCapabilities,
   type IProductEditorPending,
+  type IProductSavePlan,
 } from "@/lib";
 
 function fail(error: unknown, fallback: string): never {
@@ -54,10 +54,9 @@ export function useProductEditorActions(productId?: string) {
 
   const createProduct = useCreateProductMutation();
   const updateProduct = useUpdateProductMutation();
-  const previewOptions = usePreviewProductOptionsMutation();
   const saveOptions = useSaveProductOptionsMutation();
   const updateVariants = useUpdateProductVariantsMutation();
-  const archiveVariant = useArchiveProductVariantMutation();
+  const { generateIdentifier } = useIdentifierActions();
   const uploadMedia = useUploadProductMediaMutation();
   const updateMedia = useUpdateProductMediaMutation();
   const reorderMedia = useReorderProductMediaMutation();
@@ -104,43 +103,17 @@ export function useProductEditorActions(productId?: string) {
         fail(error, "Could not add this product.");
       }
     },
-    onSaveDetails: async (data: IUpdateProductRequest) => {
+    onSaveChanges: async (plan: IProductSavePlan) => {
+      const id = requireId();
       try {
-        await updateProduct.mutateAsync({ productId: requireId(), data });
-        toast.success("Details saved.");
+        let saved: IProductWithVariants | undefined = product;
+        if (plan.details) await updateProduct.mutateAsync({ productId: id, data: plan.details });
+        if (plan.options) saved = await saveOptions.mutateAsync({ productId: id, data: plan.options });
+        const variants = saved ? plan.variants(saved) : { variants: [] };
+        if (variants.variants.length > 0) await updateVariants.mutateAsync({ productId: id, data: variants });
+        toast.success("Changes saved.");
       } catch (error) {
-        fail(error, "Could not save the details.");
-      }
-    },
-    onPreviewOptions: async (data: ISaveProductOptionsRequest) => {
-      try {
-        return await previewOptions.mutateAsync({ productId: requireId(), data });
-      } catch (error) {
-        return fail(error, "Could not preview these options.");
-      }
-    },
-    onSaveOptions: async (data: ISaveProductOptionsRequest) => {
-      try {
-        await saveOptions.mutateAsync({ productId: requireId(), data });
-        toast.success("Options saved.");
-      } catch (error) {
-        fail(error, "Could not save the options.");
-      }
-    },
-    onSaveVariants: async (data: IUpdateVariantsRequest) => {
-      try {
-        await updateVariants.mutateAsync({ productId: requireId(), data });
-        toast.success("Variants saved.");
-      } catch (error) {
-        fail(error, "Could not save the variants.");
-      }
-    },
-    onArchiveVariant: async (variantId: string) => {
-      try {
-        await archiveVariant.mutateAsync({ productId: requireId(), variantId });
-        toast.success("Variant removed.");
-      } catch (error) {
-        fail(error, "Could not remove this variant.");
+        fail(error, "Could not save your changes.");
       }
     },
     onUploadPhotos: async (files: File[]) => {
@@ -188,15 +161,13 @@ export function useProductEditorActions(productId?: string) {
       }
       setTracked((current) => current.filter((upload) => upload.id !== mediaId));
     },
+    onGenerateIdentifier: generateIdentifier,
     onCancel: () => router.push(ROUTES.INVENTORY),
   };
 
   const pending: IProductEditorPending = {
     creating: createProduct.isPending,
-    savingDetails: updateProduct.isPending,
-    savingOptions: saveOptions.isPending,
-    previewing: previewOptions.isPending,
-    savingVariants: updateVariants.isPending || archiveVariant.isPending,
+    saving: updateProduct.isPending || saveOptions.isPending || updateVariants.isPending,
     uploading: uploadMedia.isPending,
     mutatingPhotos: updateMedia.isPending || reorderMedia.isPending || deleteMedia.isPending,
   };

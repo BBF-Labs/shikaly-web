@@ -9,6 +9,7 @@ export * from "./reference.interface";
 export * from "./shift.interface";
 export * from "./step-up.interface";
 export * from "./tenancy.interface";
+export * from "./identifiers.interface";
 export * from "./inventory.interface";
 export * from "./staff.interface";
 export * from "./reports.interface";

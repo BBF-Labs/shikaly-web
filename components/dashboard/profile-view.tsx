@@ -50,6 +50,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
+import { PhoneInput } from "@/components/ui/phone-input";
 import {
   Select,
   SelectContent,
@@ -66,7 +67,7 @@ import type {
   ITwoFactorSetup,
   IUpdateProfileRequest,
 } from "@/interface";
-import { describeRequestError, getItem, ROUTES, setItem } from "@/lib";
+import { describeRequestError, formatNational, getItem, ROUTES, setItem } from "@/lib";
 import { cn, formatReferenceCode } from "@/lib/utils";
 
 export type TProfileTab = "profile" | "security" | "passkeys" | "sessions" | "authorities";
@@ -526,7 +527,7 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
                 {profile.phone && (
                   <span className="inline-flex items-center gap-1.5 shrink-0">
                     <Phone className="size-3.5 shrink-0" aria-hidden="true" />
-                    <span>{profile.phone}</span>
+                    <span>{formatNational(profile.phone)}</span>
                   </span>
                 )}
                 <span className="inline-flex items-center gap-1.5 shrink-0">
@@ -625,16 +626,10 @@ ${displayRecoveryCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}
 
               <div className="space-y-1.5">
                 <Label htmlFor="profile-phone">Phone number</Label>
-                <Input
-                  id="profile-phone"
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+233 24 000 0000"
-                />
+                <PhoneInput id="profile-phone" value={phone} onChange={setPhone} placeholder="024 123 4567" />
                 <AvailabilityHint field="phone" status={phoneStatus} />
                 <p className="text-sm text-(--lp-muted)">
-                  International format with country code (e.g. +233 for Ghana).
+                  Type it as you dial it. Start with + for a number from another country.
                 </p>
               </div>
 

@@ -10,10 +10,9 @@ import {
   EASINGS,
   getExchangeRateSummary,
   summarizeTaxCodes,
-  isNationalPhone,
+  isValidPhone,
   slugifyBusinessCode,
   storeSetupSchema,
-  toNationalPhone,
   type StoreSetupValues,
 } from "@/lib";
 import { cn } from "@/lib/utils";
@@ -61,16 +60,13 @@ export function StoreSetupForm({
 
   const availableCountries = countries;
 
-  const initialCountryObj = availableCountries.find((item) => item.code === defaultValues.countryCode);
-  const initialPhone =
-    defaultValues.phone ||
-    (userPhone ? toNationalPhone(userPhone, initialCountryObj?.dial_code) : "");
+  const initialPhone = defaultValues.phone || userPhone || "";
   const initialEmail = defaultValues.email || userEmail || "";
 
   const initialSameAsAccount = Boolean(
     (userEmail || userPhone) &&
       (!userEmail || initialEmail === userEmail) &&
-      (!userPhone || initialPhone === toNationalPhone(userPhone, initialCountryObj?.dial_code)),
+      (!userPhone || initialPhone === userPhone),
   );
 
   const [sameAsAccount, setSameAsAccount] = useState<boolean>(initialSameAsAccount);
@@ -183,8 +179,7 @@ export function StoreSetupForm({
         clearErrors("email");
       }
       if (userPhone) {
-        const national = toNationalPhone(userPhone, currentCountryObj?.dial_code);
-        setValue("phone", national, { shouldValidate: true, shouldDirty: true });
+        setValue("phone", userPhone, { shouldValidate: true, shouldDirty: true });
         clearErrors("phone");
       }
     }
@@ -255,7 +250,7 @@ export function StoreSetupForm({
       clearErrors("businessCode");
 
       const ph = getValues("phone");
-      if (!ph || !ph.trim() || !isNationalPhone(ph, countryCode)) {
+      if (!ph || !ph.trim() || !isValidPhone(ph, countryCode)) {
         setError("phone", {
           type: "manual",
           message: "Enter a valid shop phone number",
@@ -396,6 +391,7 @@ export function StoreSetupForm({
                 {step === 3 && (
                   <StoreSetupDetailsStep
                     register={register}
+                    control={control}
                     businessCode={businessCode}
                     staffSize={staffSize}
                     onStaffSizeChange={(size) => setValue("staffSize", size, { shouldDirty: true })}

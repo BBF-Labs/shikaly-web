@@ -14,8 +14,8 @@ import {
   hasProviderTender,
   IDLE_PENDING_PAYMENT,
   isIntegratedNotReady,
-  isValidWalletNumber,
-  normalizeWalletNumber,
+  isValidPhone,
+  phoneValueFromInput,
   pendingPaymentReducer,
   secondsUntil,
   shouldPollOrder,
@@ -230,11 +230,11 @@ test.describe("provider tender details", () => {
   });
 
   test("validates and normalises the wallet number", () => {
-    expect(isValidWalletNumber("024 123 4567")).toBe(true);
-    expect(isValidWalletNumber("+233 24 123 4567")).toBe(true);
-    expect(isValidWalletNumber("0241")).toBe(false);
-    expect(normalizeWalletNumber(" 024-123-4567 ")).toBe("0241234567");
-    expect(normalizeWalletNumber("+233 24 123 4567")).toBe("+233241234567");
+    expect(isValidPhone("024 123 4567")).toBe(true);
+    expect(isValidPhone("+233 24 123 4567")).toBe(true);
+    expect(isValidPhone("0241")).toBe(false);
+    expect(phoneValueFromInput(" 024-123-4567 ")).toBe("+233241234567");
+    expect(phoneValueFromInput("+233 24 123 4567")).toBe("+233241234567");
   });
 
   test("the checkout payload carries wallet, network and email for a MoMo prompt", () => {

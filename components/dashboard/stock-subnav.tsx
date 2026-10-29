@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Boxes, MapPin, Tag } from "lucide-react";
+import { ArrowLeftRight, Boxes, MapPin, Tag, Truck } from "lucide-react";
 import Link from "next/link";
 
 import { ROUTES } from "@/lib";
@@ -8,6 +8,7 @@ const LINKS = [
   { id: "catalogue", label: "Products", href: ROUTES.INVENTORY, icon: Boxes },
   { id: "locations", label: "Locations", href: ROUTES.INVENTORY_LOCATIONS, icon: MapPin },
   { id: "transfers", label: "Transfers", href: ROUTES.INVENTORY_TRANSFERS, icon: ArrowLeftRight },
+  { id: "suppliers", label: "Suppliers", href: ROUTES.INVENTORY_SUPPLIERS, icon: Truck },
   { id: "labels", label: "Barcode labels", href: ROUTES.LABELS, icon: Tag },
 ] as const;
 
