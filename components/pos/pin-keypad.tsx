@@ -1,6 +1,9 @@
+"use client";
+
 import { Delete } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useSound } from "@/hooks/use-sound";
 import { cn } from "@/lib/utils";
 
 const DIGIT_ROWS = [
@@ -42,6 +45,11 @@ function keepFocus(event: React.MouseEvent) {
  * the physical keyboard's digits itself.
  */
 export function PinKeypad({ onKey, leftKey, disabled, label, className, compact }: PinKeypadProps) {
+  const { play } = useSound();
+  const press = (key: string) => {
+    play("keypad");
+    onKey(key);
+  };
   const keyClass = compact ? COMPACT_KEY_CLASS : DEFAULT_KEY_CLASS;
 
   return (
@@ -53,7 +61,7 @@ export function PinKeypad({ onKey, leftKey, disabled, label, className, compact 
           variant="outline"
           disabled={disabled}
           onMouseDown={keepFocus}
-          onClick={() => onKey(digit)}
+          onClick={() => press(digit)}
           className={cn(keyClass, "border-[1.5px] border-(--lp-ink)/35 bg-(--lp-bg) text-(--lp-ink) hover:bg-(--lp-raise)")}
         >
           {digit}
@@ -65,7 +73,7 @@ export function PinKeypad({ onKey, leftKey, disabled, label, className, compact 
         disabled={disabled}
         aria-label={leftKey.ariaLabel}
         onMouseDown={keepFocus}
-        onClick={() => onKey(leftKey.key)}
+        onClick={() => press(leftKey.key)}
         className={cn(
           keyClass,
           "border-[1.5px] border-(--lp-ink)/20 bg-(--lp-surface) text-(--lp-muted) hover:text-(--lp-ink)",
@@ -79,7 +87,7 @@ export function PinKeypad({ onKey, leftKey, disabled, label, className, compact 
         variant="outline"
         disabled={disabled}
         onMouseDown={keepFocus}
-        onClick={() => onKey("0")}
+        onClick={() => press("0")}
         className={cn(keyClass, "border-[1.5px] border-(--lp-ink)/35 bg-(--lp-bg) text-(--lp-ink) hover:bg-(--lp-raise)")}
       >
         0
@@ -90,7 +98,7 @@ export function PinKeypad({ onKey, leftKey, disabled, label, className, compact 
         disabled={disabled}
         aria-label="Delete last digit"
         onMouseDown={keepFocus}
-        onClick={() => onKey("backspace")}
+        onClick={() => press("backspace")}
         className={cn(keyClass, "border-[1.5px] border-(--lp-ink)/20 bg-(--lp-surface) text-(--lp-ink) hover:text-(--lp-ink)")}
       >
         <Delete className={compact ? "size-6" : "size-7"} aria-hidden="true" />

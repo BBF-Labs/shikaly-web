@@ -3,6 +3,7 @@
 import { Delete } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useSound } from "@/hooks/use-sound";
 import { cn } from "@/lib/utils";
 
 export type TSellKeypadKey = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "00" | "." | "clear" | "backspace";
@@ -21,6 +22,11 @@ const DIGITS: TSellKeypadKey[] = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
 /** A 3×4 touch keypad with 56px keys. Physical keyboards type straight into the same handler. */
 export function SellKeypad({ onKey, variant = "amount", disabled, label, className }: SellKeypadProps) {
+  const { play } = useSound();
+  const press = (key: TSellKeypadKey) => {
+    play("keypad");
+    onKey(key);
+  };
   const lastRow: TSellKeypadKey[] = variant === "amount" ? [".", "0", "backspace"] : ["clear", "0", "backspace"];
 
   return (
@@ -31,7 +37,7 @@ export function SellKeypad({ onKey, variant = "amount", disabled, label, classNa
           type="button"
           variant={key === "backspace" || key === "clear" ? "secondary" : "outline"}
           disabled={disabled}
-          onClick={() => onKey(key)}
+          onClick={() => press(key)}
           aria-label={key === "backspace" ? "Delete last digit" : key === "clear" ? "Clear" : undefined}
           className={cn(
             "h-13 sm:h-14 rounded-full text-xl sm:text-2xl font-semibold",

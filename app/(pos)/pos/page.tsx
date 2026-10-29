@@ -58,6 +58,7 @@ import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { useTaxCodesQuery } from "@/hooks/use-reference";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useNetworkStatus } from "@/hooks/use-network-status";
+import { useSound } from "@/hooks/use-sound";
 import { useNotificationFeed } from "@/hooks/use-notifications";
 import { useOfflineQueue } from "@/hooks/use-offline-queue";
 import {
@@ -173,7 +174,7 @@ import {
   printPdfBlob,
   printReceipt,
   type TPrinterStatus,
-  sumTaxBps, canManagePayouts, canDecideApprovals, platformFeeMinor, displayCartRevision, toDisplayCheckoutCart, toDisplayLines } from "@/lib";
+  sumTaxBps, canManagePayouts, canDecideApprovals, platformFeeMinor, displayCartRevision, toDisplayCheckoutCart, toDisplayLines, type TSoundEvent } from "@/lib";
 import {
   ALL_FILTER_VALUE,
   formatDateTime,
@@ -237,6 +238,7 @@ function PosSellScreen() {
   const params = useSearchParams();
   const hydrated = useIsHydrated();
   const online = useNetworkStatus();
+  const sound = useSound();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const locked = useAuthStore((state) => state.locked);
   const lockTillFlag = useAuthStore((state) => state.lock);
@@ -562,6 +564,17 @@ function PosSellScreen() {
   const receiptPdf = useReceiptPdfMutation();
   const processReturn = useReturnMutation();
 
+  const playSound = sound.play;
+  const wasOnline = useRef(online);
+  useEffect(() => {
+    if (wasOnline.current === online) return;
+    wasOnline.current = online;
+    playSound(online ? "online" : "offline");
+  }, [online, playSound]);
+  useEffect(() => {
+    if (tenderError) playSound("error");
+  }, [tenderError, playSound]);
+
   const pendingPayments = usePendingPaymentActions({
     deviceId: pairedDevice?.device_id,
     onCompleted: (sale) => finishSale(sale, false),
@@ -569,6 +582,10 @@ function PosSellScreen() {
       toast.message("Payment cancelled. The cart is still here."),
   });
   const paymentPending = isPendingPaymentOpen(pendingPayments.state);
+  const paymentFailed = pendingPayments.state.phase === "failed";
+  useEffect(() => {
+    if (paymentFailed) playSound("error");
+  }, [paymentFailed, playSound]);
 
   const anyDialogOpen =
     !!discountTarget ||
@@ -588,9 +605,11 @@ function PosSellScreen() {
   const addToCart = (
     item: IPosSellable,
     override: IPosApprovalStamp | null = null,
+    cue: TSoundEvent = "item_added",
   ) => {
     const stock = item.stock_qty;
     if (Number.isNaN(stock) || stock <= 0) {
+      sound.play("error");
       toast.error(`${item.display_name} is out of stock.`);
       return;
     }
@@ -600,12 +619,14 @@ function PosSellScreen() {
         )
       : undefined;
     if (existing && existing.quantity >= stock) {
+      sound.play("error");
       toast.warning(
         `Cannot add more than ${stock} in stock for ${item.display_name}.`,
       );
       return;
     }
     const lineId = newLineId();
+    sound.play(cue);
     dispatch({ type: "add", item, lineId, override });
     setHighlightLineId(existing?.lineId ?? lineId);
   };
@@ -617,7 +638,7 @@ function PosSellScreen() {
   };
 
   /** Adds a variant, routing an expired regulated batch through the manager override first. */
-  const handleAddItem = (item: IPosSellable) => {
+  const handleAddItem = (item: IPosSellable, cue: TSoundEvent = "item_added") => {
     if (completed) setCompleted(null);
     if (needsExpiredOverride(item, today, expiryBlock)) {
       setApprovalError(null);
@@ -625,7 +646,7 @@ function PosSellScreen() {
       setPendingApproval({ kind: "expired", item });
       return;
     }
-    addToCart(item);
+    addToCart(item, null, cue);
     setSearch("");
   };
 
@@ -647,16 +668,20 @@ function PosSellScreen() {
     if (source.fromField) setSearch("");
     const match = findSellableByCode(products, code);
     if (match) {
-      handleAddItem(match);
+      handleAddItem(match, "scan_ok");
       return;
     }
     if (!online) {
+      sound.play("scan_unknown");
       toast.error(`${code} isn't in this till's offline catalogue.`);
       return;
     }
     barcodeLookup.mutate(code, {
-      onSuccess: ({ variant }) => handleAddItem(variant),
-      onError: () => toast.error(`No product has the barcode ${code}.`),
+      onSuccess: ({ variant }) => handleAddItem(variant, "scan_ok"),
+      onError: () => {
+        sound.play("scan_unknown");
+        toast.error(`No product has the barcode ${code}.`);
+      },
     });
   };
 
@@ -831,6 +856,7 @@ function PosSellScreen() {
   };
 
   const finishSale = (sale: IPosSale, pendingSync: boolean) => {
+    sound.play("payment_success");
     setCompleted({
       sale,
       pendingSync,
@@ -1692,15 +1718,20 @@ function PosSellScreen() {
         const candidate = cart.lines.find((line) => line.lineId === lineId);
         const stock = candidate?.item.stock_qty ?? 0;
         if (candidate && candidate.quantity >= stock) {
+          sound.play("error");
           toast.warning(
             `Cannot add more than ${stock} in stock for ${candidate.item.display_name}.`,
           );
           return;
         }
+        sound.play("keypad");
         dispatch({ type: "increment", lineId });
         setHighlightLineId(lineId);
       }}
-      onDecrement={(lineId) => dispatch({ type: "decrement", lineId })}
+      onDecrement={(lineId) => {
+        sound.play("keypad");
+        dispatch({ type: "decrement", lineId });
+      }}
       onRemove={(lineId) => dispatch({ type: "remove", lineId })}
       onLineDiscount={(lineId) => setDiscountTarget({ kind: "line", lineId })}
       onCartDiscount={() => setDiscountTarget({ kind: "cart" })}
@@ -1730,6 +1761,9 @@ function PosSellScreen() {
             cashierName={cashierName}
             canBackOffice={canBackOffice}
             onLock={handleLockTill}
+            sound={sound.settings}
+            onSoundMuted={sound.setMuted}
+            onSoundVolume={sound.setVolume}
             shiftLabel={
               shift.data
                 ? `Shift open since ${formatDateTime(shift.data.opened_at)}`

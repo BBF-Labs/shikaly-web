@@ -19,8 +19,10 @@ import { NotificationsPopover } from "@/components/dashboard";
 import { BrandLockup } from "@/components/layout";
 import { Button, ButtonLink } from "@/components/ui/button";
 import type { INotificationItem } from "@/interface";
-import { ROUTES } from "@/lib";
+import { ROUTES, type ISoundSettings } from "@/lib";
 import { cn } from "@/lib/utils";
+
+import { SoundMenu } from "./sound-menu";
 
 export interface SellTopBarProps {
   businessName: string;
@@ -49,6 +51,10 @@ export interface SellTopBarProps {
   onEndShift?: () => void;
   canBackOffice?: boolean;
   onLock?: () => void;
+  // This till's sound settings; the menu is left out without them.
+  sound?: ISoundSettings;
+  onSoundMuted?: (muted: boolean) => void;
+  onSoundVolume?: (volume: number) => void;
 }
 
 /** The till's header: where and who, shift and connection state, held carts and returns. */
@@ -76,6 +82,9 @@ export function SellTopBar({
   onEndShift,
   canBackOffice = true,
   onLock,
+  sound,
+  onSoundMuted,
+  onSoundVolume,
 }: SellTopBarProps) {
   return (
     <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 bg-(--lp-bg) px-3 py-2.5 text-(--lp-ink) sm:px-4 print:hidden">
@@ -246,6 +255,10 @@ export function SellTopBar({
         >
           <span className="hidden xl:inline">Returns</span>
         </Button>
+
+        {sound && onSoundMuted && onSoundVolume && (
+          <SoundMenu settings={sound} onMuted={onSoundMuted} onVolume={onSoundVolume} />
+        )}
 
         {onLock && (
           <Button

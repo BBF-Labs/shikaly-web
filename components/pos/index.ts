@@ -59,6 +59,8 @@ export { SellKbd, SellShortcutBar } from "./sell-shortcut-bar";
 export { SellSuccessView } from "./sell-success-view";
 export type { SellSuccessViewProps } from "./sell-success-view";
 export { SellTopBar } from "./sell-top-bar";
+export { SoundMenu } from "./sound-menu";
+export type { SoundMenuProps } from "./sound-menu";
 export type { SellTopBarProps } from "./sell-top-bar";
 export { ShiftFloatForm } from "./shift-float-form";
 export type { ShiftFloatFormProps } from "./shift-float-form";
