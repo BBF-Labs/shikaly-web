@@ -36,7 +36,7 @@ export default function CustomerDisplayPage() {
           Reconnecting…
         </p>
       )}
-      <CustomerDisplayView storeName={display.storeName} state={display.state} taxInclusive={display.taxMode !== "exclusive"} feedback={display.feedback} onFeedback={display.submitFeedback} idleSlot={display.shopCode ? <ShopScreenView screen={shop} /> : undefined} />
+      <CustomerDisplayView storeName={display.storeName} state={display.state} taxInclusive={display.taxMode !== "exclusive"} feedback={display.feedback} onFeedback={display.submitFeedback} idleSlot={display.shopCode ? <ShopScreenView screen={shop} fullBleed /> : undefined} />
     </>
   );
 }

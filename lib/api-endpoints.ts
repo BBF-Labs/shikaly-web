@@ -216,6 +216,8 @@ export const PAY_ENDPOINTS = {
     `/v1/pay/links/${encodeURIComponent(token)}/manual-claim`,
   split: (token: string) =>
     `/v1/pay/links/${encodeURIComponent(token)}/split`,
+  reset: (token: string) =>
+    `/v1/pay/links/${encodeURIComponent(token)}/reset`,
 } as const;
 
 export const PUBLIC_DOCUMENT_ENDPOINTS = {

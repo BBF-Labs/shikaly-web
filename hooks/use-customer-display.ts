@@ -4,15 +4,17 @@ import Pusher from "pusher-js";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { IDisplayPairResult, IDisplaySnapshot, IDisplayState, IFeedbackSubmission } from "@/interface";
-import { getErrorStatus, listenDisplaySync, postDisplaySync } from "@/lib";
+import { getErrorStatus, listenDisplaySync, postDisplaySync, scopedDisplayKey } from "@/lib";
 import { getDisplayStateRequest, pairDisplayRequest, standbyDisplayRequest, submitFeedbackRequest } from "@/services/display.service";
 import { CONFIG } from "@/utils/config";
 
 const TOKEN_KEY = "shikaly_display_token";
 const CHANNEL_KEY = "shikaly_display_channel";
 const SCREEN_KEY = "shikaly_display_screen";
+const SESSION_KEY = "shikaly_display_session";
 const POLL_MS = 3000;
 const CLAIM_MS = 2000;
+const LOST_AFTER_MISSES = 3;
 
 interface IScreenCredentials {
   screen_id: string;
@@ -36,6 +38,16 @@ function write(key: string, value: string | null): void {
   }
 }
 
+function readSession(): string | null {
+  const fromHash = /session=([0-9a-f-]{36})/i.exec(window.location.hash)?.[1] ?? null;
+  try {
+    if (fromHash) window.sessionStorage.setItem(SESSION_KEY, fromHash);
+    return fromHash ?? window.sessionStorage.getItem(SESSION_KEY);
+  } catch {
+    return fromHash;
+  }
+}
+
 function readScreen(): IScreenCredentials | null {
   try {
     const raw = read(SCREEN_KEY);
@@ -49,6 +61,7 @@ export type TDisplayConnection = "loading" | "pairing" | "pending" | "standby" |
 
 /** The customer-facing screen: connects by code, by the cashier's tap, or by a remembered pairing, then follows the till live. */
 export function useCustomerDisplay() {
+  const [session, setSession] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [channel, setChannel] = useState<string | null>(null);
   const [screen, setScreen] = useState<IScreenCredentials | null>(null);
@@ -65,6 +78,8 @@ export function useCustomerDisplay() {
   const [pairing, setPairing] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
   const autoCode = useRef<string | null>(null);
+  const byCode = useRef(false);
+  const misses = useRef(0);
   const latestStamp = useRef(0);
 
   const accept = useCallback((next: IDisplayState) => {
@@ -88,18 +103,22 @@ export function useCustomerDisplay() {
     }
   }, [accept]);
 
+  const tokenKey = scopedDisplayKey(TOKEN_KEY, session);
+  const channelKey = scopedDisplayKey(CHANNEL_KEY, session);
+
   const attach = useCallback((result: IDisplayPairResult) => {
     if (!result.token || !result.channel) return;
-    write(TOKEN_KEY, result.token);
-    write(CHANNEL_KEY, result.channel);
+    write(tokenKey, result.token);
+    write(channelKey, result.channel);
+    misses.current = 0;
     setToken(result.token);
     setChannel(result.channel);
     setClaim(null);
-  }, []);
+  }, [tokenKey, channelKey]);
 
   const lose = useCallback(() => {
-    write(TOKEN_KEY, null);
-    write(CHANNEL_KEY, null);
+    write(tokenKey, null);
+    write(channelKey, null);
     write(SCREEN_KEY, null);
     setScreen(null);
     setToken(null);
@@ -107,45 +126,44 @@ export function useCustomerDisplay() {
     setState({ phase: "idle" });
     latestStamp.current = 0;
     if (window.name === "shikaly-customer-screen") window.close();
-  }, []);
+  }, [tokenKey, channelKey]);
 
   const tokenRef = useRef<string | null>(token);
   tokenRef.current = token;
 
   useEffect(() => {
-    return listenDisplaySync((message) => {
+    return listenDisplaySync(session, (message) => {
       if (message.type === "state") {
         if (tokenRef.current) accept(message.state);
       } else if (message.type === "close") {
         lose();
       } else if (message.type === "attach") {
-        if (!tokenRef.current) {
-          write(TOKEN_KEY, message.token);
-          write(CHANNEL_KEY, message.channel);
-          setToken(message.token);
-          setChannel(message.channel);
-          setClaim(null);
-        }
+        if (tokenRef.current !== message.token) attach({ status: "paired", token: message.token, channel: message.channel });
       }
     });
-  }, [lose, accept]);
+  }, [session, lose, accept, attach]);
 
+  // Only a screen the till opened on this device says hello, and never while its code pairing is still in flight:
+  // the code alone connects it, and a hello on top used to hand out a second token.
   useEffect(() => {
-    if (!ready || token || claim) return;
-    postDisplaySync({ type: "hello" });
-    const timer = window.setInterval(() => postDisplaySync({ type: "hello" }), 2000);
+    if (!ready || !session || token || pairing || (byCode.current && !claim)) return;
+    postDisplaySync(session, { type: "hello" });
+    const timer = window.setInterval(() => postDisplaySync(session, { type: "hello" }), 2000);
     return () => window.clearInterval(timer);
-  }, [ready, token, claim]);
+  }, [ready, session, token, claim, pairing]);
 
   useEffect(() => {
-    setToken(read(TOKEN_KEY));
-    setChannel(read(CHANNEL_KEY));
+    const scope = readSession();
+    setSession(scope);
+    setToken(read(scopedDisplayKey(TOKEN_KEY, scope)));
+    setChannel(read(scopedDisplayKey(CHANNEL_KEY, scope)));
     setScreen(readScreen());
     const hashCode = /code=(\d{6})/.exec(window.location.hash)?.[1];
     if (hashCode) {
       autoCode.current = hashCode;
-      window.history.replaceState(null, "", window.location.pathname);
+      byCode.current = true;
     }
+    if (window.location.hash || window.location.search) window.history.replaceState(null, "", window.location.pathname);
     setReady(true);
   }, []);
 
@@ -209,12 +227,13 @@ export function useCustomerDisplay() {
       getDisplayStateRequest(token)
         .then((snapshot) => {
           if (cancelled) return;
+          misses.current = 0;
           setReconnecting(false);
           apply(snapshot);
         })
         .catch((caught) => {
           if (cancelled) return;
-          if (getErrorStatus(caught) === 404) lose();
+          if (getErrorStatus(caught) === 404 && ++misses.current >= LOST_AFTER_MISSES) lose();
           else setReconnecting(true);
         });
     void poll();
