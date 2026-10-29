@@ -21,6 +21,8 @@ export interface IShopVariant {
   price_minor: number;
   in_stock: boolean;
   image_url: string | null;
+  /** Every photo for this variant: its own first, then ones matching its options, then the product's. */
+  media: string[];
 }
 
 export interface IShopProduct {
@@ -34,6 +36,8 @@ export interface IShopProduct {
   currency: string;
   in_stock: boolean;
   image_url: string | null;
+  /** Every photo of the product, general ones first. */
+  media: string[];
   variants: IShopVariant[];
 }
 

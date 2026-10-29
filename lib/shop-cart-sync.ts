@@ -7,7 +7,7 @@ export function quantitiesOfShopLines(lines: IShopCartLine[]): Record<string, nu
 }
 
 function variantOfLine(line: ICustomerCartLine): IShopVariant {
-  return { id: line.variant_id, label: "", option_values: {}, sku: null, price_minor: line.unit_price_minor, in_stock: true, image_url: line.image_url };
+  return { id: line.variant_id, label: "", option_values: {}, sku: null, price_minor: line.unit_price_minor, in_stock: true, image_url: line.image_url, media: line.image_url ? [line.image_url] : [] };
 }
 
 function productOfLine(line: ICustomerCartLine, currency: string): IShopProduct {
@@ -22,6 +22,7 @@ function productOfLine(line: ICustomerCartLine, currency: string): IShopProduct 
     currency,
     in_stock: true,
     image_url: line.image_url,
+    media: variant.media,
     variants: [variant],
   };
 }

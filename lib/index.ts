@@ -62,3 +62,4 @@ export * from "./customer-routes";
 export * from "./product-editor";
 export * from "./pos-catalogue";
 export * from "./variant-options";
+export * from "./display-checkout";

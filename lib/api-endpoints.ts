@@ -239,6 +239,7 @@ export const DISPLAY_ENDPOINTS = {
   connect: (session: string) => `/v1/pos/display/${encodeURIComponent(session)}/connect`,
   forget: (screen: string) => `/v1/pos/display/screens/${encodeURIComponent(screen)}`,
   state: "/v1/display/state",
+  checkout: "/v1/display/checkout",
   start: "/v1/pos/display/pairing",
   status: (session: string) => `/v1/pos/display/${encodeURIComponent(session)}/status`,
   push: (session: string) => `/v1/pos/display/${encodeURIComponent(session)}/state`,

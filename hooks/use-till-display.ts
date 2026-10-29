@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { describeRequestError, getErrorStatus, listenDisplaySync, postDisplaySync } from "@/lib";
 
-import type { IDisplayPairing, IDisplayScreen, IDisplayState, IDisplayStatus } from "@/interface";
+import type { IDisplayCheckoutCart, IDisplayPairing, IDisplayScreen, IDisplayState, IDisplayStatus } from "@/interface";
 import {
   attachDisplayHereRequest,
   connectDisplayScreenRequest,
@@ -53,7 +53,7 @@ function screenUrl(pairing: IDisplayPairing): string {
 }
 
 /** The till's side of the customer screen: one code for the whole shift, approvals, remembered screens and the live sale. */
-export function useTillDisplay(deviceId: string, branchId: string | null, shiftId: string | null, state: IDisplayState) {
+export function useTillDisplay(deviceId: string, branchId: string | null, shiftId: string | null, state: IDisplayState, checkout: IDisplayCheckoutCart | null = null) {
   const [pairing, setPairing] = useState<IDisplayPairing | null>(null);
   const [status, setStatus] = useState<IDisplayStatus | null>(null);
   const [screens, setScreens] = useState<IDisplayScreen[]>([]);
@@ -229,20 +229,22 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
     if (online) lastSent.current = "";
   }, [online]);
   const serialized = JSON.stringify(state);
+  const serializedCheckout = JSON.stringify(checkout);
   useEffect(() => {
     if (!paired) return;
     const sentAt = Date.now();
     const stamped = { ...(JSON.parse(serialized) as IDisplayState), sent_at: sentAt };
     postDisplaySync(sessionId, { type: "state", state: stamped });
-    if (!sessionId || serialized === lastSent.current) return;
+    const sending = `${serialized}|${serializedCheckout}`;
+    if (!sessionId || sending === lastSent.current) return;
     const timer = window.setTimeout(() => {
-      lastSent.current = serialized;
-      void pushDisplayStateRequest(sessionId, stamped).catch(() => {
+      lastSent.current = sending;
+      void pushDisplayStateRequest(sessionId, stamped, JSON.parse(serializedCheckout) as IDisplayCheckoutCart | null).catch(() => {
         lastSent.current = "";
       });
     }, PUSH_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
-  }, [sessionId, paired, online, serialized]);
+  }, [sessionId, paired, online, serialized, serializedCheckout]);
 
   return {
     pairing,
@@ -250,6 +252,7 @@ export function useTillDisplay(deviceId: string, branchId: string | null, shiftI
     paired,
     online,
     pending: status?.pending ?? null,
+    customerCheckout: status?.customer_checkout ?? null,
     screens,
     busy,
     error,

@@ -4,6 +4,7 @@ import { Monitor } from "lucide-react";
 
 import { CustomerDisplayView } from "@/components/display/customer-display-view";
 import { DisplayPairForm } from "@/components/display/display-pair-form";
+import { PromoCarousel } from "@/components/display/promo-carousel";
 import { ShopScreenView } from "@/components/shop/shop-screen-view";
 import { useCustomerDisplay } from "@/hooks/use-customer-display";
 import { useShopScreen } from "@/hooks/use-shop-screen";
@@ -36,7 +37,23 @@ export default function CustomerDisplayPage() {
           Reconnecting…
         </p>
       )}
-      <CustomerDisplayView storeName={display.storeName} state={display.state} taxInclusive={display.taxMode !== "exclusive"} feedback={display.feedback} onFeedback={display.submitFeedback} idleSlot={display.shopCode ? <ShopScreenView screen={shop} fullBleed /> : undefined} />
+      <CustomerDisplayView
+        storeName={display.storeName}
+        state={display.state}
+        taxInclusive={display.taxMode !== "exclusive"}
+        feedback={display.feedback}
+        onFeedback={display.submitFeedback}
+        payModes={display.selfCheckout ? display.payModes : []}
+        onStartCheckout={display.startCheckout}
+        idleSlot={
+          display.shopCode ? (
+            <>
+              {shop.view && shop.view.itemCount === 0 && <PromoCarousel products={shop.view.products} />}
+              <ShopScreenView screen={shop} fullBleed />
+            </>
+          ) : undefined
+        }
+      />
     </>
   );
 }
