@@ -47,6 +47,7 @@ export * from "./auth-redirect";
 export * from "./subscription-plans";
 export * from "./user-agent";
 export * from "./categories";
+export * from "./name-key";
 export * from "./pos-gate";
 export * from "./offline-queue";
 export * from "./notifications";

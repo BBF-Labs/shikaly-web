@@ -1,16 +1,14 @@
 "use client";
 
-import { Check, ChevronDown, Plus, Store, Tag, X } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Store, Tag } from "lucide-react";
+import { useMemo } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
-  type ICategorySuggestion,
+  getCategoryKey,
   mergeAndDeduplicateCategories,
   normalizeCategoryName,
 } from "@/lib";
-import { cn } from "@/lib/utils";
+import { EntityCombobox, type IEntityOptionGroup } from "./entity-combobox";
 
 export interface CategoryComboboxProps {
   id?: string;
@@ -27,404 +25,48 @@ export interface CategoryComboboxProps {
   allowCustom?: boolean;
 }
 
+const categoryCreateLabel = (name: string) => `Use "${name}"`;
+
 export function CategoryCombobox({
-  id,
-  value,
-  onChange,
   businessType = "retail",
   existingCategories = [],
   placeholder = "Search or enter category…",
-  disabled = false,
-  className,
-  size = "sm",
-  allowAll = false,
   allLabel = "All Categories",
-  allowCustom = true,
+  ...props
 }: CategoryComboboxProps) {
-  const generatedId = useId();
-  const inputId = id ?? `cat-combobox-${generatedId}`;
-  const containerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const groups = useMemo((): IEntityOptionGroup[] => {
+    const { all } = mergeAndDeduplicateCategories({ businessType, existingCategories });
+    const cleaned = businessType ? businessType.replace(/[_-]/g, " ") : "";
+    const displayBusinessType = cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : "General Store";
 
-  const [open, setOpen] = useState(false);
-  const [highlightedIndex, setHighlightedIndex] = useState<number>(-1);
-
-  const displayBusinessType = useMemo(() => {
-    if (!businessType) return "General Store";
-    const cleaned = businessType.replace(/[_-]/g, " ");
-    return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
-  }, [businessType]);
-
-  const { all, filtered, exactMatch, normalizedCustom } = useMemo(() => {
-    return mergeAndDeduplicateCategories({
-      businessType,
-      existingCategories,
-      query: value,
-    });
-  }, [businessType, existingCategories, value]);
-
-  const suggestedList = useMemo(() => {
-    return filtered.filter((item) => item.isSuggested);
-  }, [filtered]);
-
-  const existingList = useMemo(() => {
-    return filtered.filter((item) => item.isExisting);
-  }, [filtered]);
-
-  const allVisibleItems = useMemo(() => {
-    const items: Array<{
-      type: "all" | "custom" | "suggested" | "existing";
-      name: string;
-      id?: string;
-      category?: ICategorySuggestion;
-    }> = [];
-
-    if (allowAll) {
-      items.push({ type: "all", name: allLabel, id: "all" });
-    }
-
-    if (allowCustom && normalizedCustom) {
-      items.push({ type: "custom", name: normalizedCustom });
-    }
-
-    for (const cat of suggestedList) {
-      items.push({ type: "suggested", name: cat.name, id: cat.id, category: cat });
-    }
-
-    for (const cat of existingList) {
-      items.push({ type: "existing", name: cat.name, id: cat.id, category: cat });
-    }
-
-    return items;
-  }, [allowAll, allLabel, allowCustom, normalizedCustom, suggestedList, existingList]);
-
-  useEffect(() => {
-    setHighlightedIndex(-1);
-  }, [value, open]);
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setOpen(false);
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
-
-  const handleSelect = (category: ICategorySuggestion) => {
-    const normalized = normalizeCategoryName(category.name);
-    onChange(normalized, category.id);
-    setOpen(false);
-    inputRef.current?.focus();
-  };
-
-  const handleSelectAll = () => {
-    onChange("all", undefined);
-    setOpen(false);
-    inputRef.current?.focus();
-  };
-
-  const handleSelectCustom = (customName: string) => {
-    const normalized = normalizeCategoryName(customName);
-    if (!normalized) return;
-
-    const matched = all.find(
-      (item) => item.name.toLowerCase() === normalized.toLowerCase(),
-    );
-
-    onChange(normalized, matched?.id);
-    setOpen(false);
-    inputRef.current?.focus();
-  };
-
-  const handleInputBlur = () => {
-    if (value && value !== "all") {
-      const normalized = normalizeCategoryName(value);
-      if (normalized !== value) {
-        const matched = all.find(
-          (item) => item.name.toLowerCase() === normalized.toLowerCase(),
-        );
-        onChange(normalized, matched?.id);
-      }
-    }
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!open && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
-      e.preventDefault();
-      setOpen(true);
-      return;
-    }
-
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setHighlightedIndex((prev) =>
-        prev < allVisibleItems.length - 1 ? prev + 1 : 0,
-      );
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setHighlightedIndex((prev) =>
-        prev > 0 ? prev - 1 : allVisibleItems.length - 1,
-      );
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      if (highlightedIndex >= 0 && allVisibleItems[highlightedIndex]) {
-        const item = allVisibleItems[highlightedIndex];
-        if (item.type === "all") {
-          handleSelectAll();
-        } else if (item.type === "custom") {
-          handleSelectCustom(item.name);
-        } else if (item.category) {
-          handleSelect(item.category);
-        }
-      } else if (exactMatch) {
-        handleSelect(exactMatch);
-      } else if (allowCustom && normalizedCustom) {
-        handleSelectCustom(normalizedCustom);
-      } else if (filtered[0]) {
-        handleSelect(filtered[0]);
-      } else if (value.trim()) {
-        const normalized = normalizeCategoryName(value);
-        const matched = all.find(
-          (it) => it.name.toLowerCase() === normalized.toLowerCase(),
-        );
-        onChange(normalized, matched?.id);
-        setOpen(false);
-      }
-    } else if (e.key === "Escape") {
-      setOpen(false);
-    }
-  };
+    return [
+      {
+        key: "suggested",
+        label: `Suggested for ${displayBusinessType}`,
+        icon: Store,
+        items: all.filter((item) => item.isSuggested),
+      },
+      {
+        key: "existing",
+        label: "Store Categories",
+        icon: Tag,
+        items: all.filter((item) => item.isExisting),
+      },
+    ];
+  }, [businessType, existingCategories]);
 
   return (
-    <div ref={containerRef} className={cn("relative w-full", className)}>
-      <Input
-        id={inputId}
-        ref={inputRef}
-        type="text"
-        size={size}
-        disabled={disabled}
-        value={value}
-        onChange={(e) => {
-          onChange(e.target.value);
-          if (!open) setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-        onBlur={handleInputBlur}
-        onKeyDown={handleKeyDown}
-        placeholder={placeholder}
-        aria-expanded={open}
-        aria-haspopup="listbox"
-        autoComplete="off"
-        leftIcon={
-          <Tag
-            className="size-3.5 text-(--lp-muted) dark:text-(--lp-muted)"
-            aria-hidden="true"
-          />
-        }
-        rightIcon={
-          value && value !== "all" && !disabled ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              tabIndex={-1}
-              onClick={(e) => {
-                e.stopPropagation();
-                onChange(allowAll ? "all" : "", undefined);
-                inputRef.current?.focus();
-              }}
-              className="size-7 rounded-[8px] text-(--lp-muted) hover:bg-(--lp-raise) hover:text-(--lp-ink) dark:hover:text-foreground cursor-pointer outline-none transition-colors border-0 shadow-none"
-              aria-label="Clear category"
-              title="Clear category"
-            >
-              <X className="size-3.5 opacity-70 hover:opacity-100" />
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              tabIndex={-1}
-              disabled={disabled}
-              onClick={() => {
-                setOpen((prev) => !prev);
-                inputRef.current?.focus();
-              }}
-              className="size-7 rounded-[8px] text-(--lp-muted) hover:bg-(--lp-raise) hover:text-(--lp-ink) dark:hover:text-foreground cursor-pointer outline-none transition-colors border-0 shadow-none"
-              aria-label="Toggle category options"
-            >
-              <ChevronDown
-                className={cn(
-                  "size-3.5 opacity-60 transition-transform duration-150",
-                  open && "rotate-180",
-                )}
-              />
-            </Button>
-          )
-        }
-      />
-
-      {open && (
-        <div
-          ref={dropdownRef}
-          role="listbox"
-          className="absolute left-0 top-[calc(100%+6px)] z-50 max-h-64 w-full overflow-y-auto overflow-x-hidden rounded-[1rem] border-0 bg-card p-1.5 text-ink outline-none"
-        >
-          {allowAll && (
-            <div className="mb-1">
-              <Button
-                type="button"
-                role="option"
-                variant="ghost"
-                aria-selected={value === "all"}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={handleSelectAll}
-                className={cn(
-                  "relative flex h-auto w-full cursor-pointer justify-start items-center gap-2 rounded-[7px] py-1.5 pl-2.5 pr-7 text-xs font-medium text-ink outline-none select-none transition-all duration-150 border-0 hover:bg-(--lp-surface) hover:text-ink .5  dark:hover:bg-(--lp-surface) shadow-none hover:shadow-none",
-                  highlightedIndex === 0 &&
-                    "bg-(--lp-surface) text-ink translate-x-0.5 ",
-                  value === "all" &&
-                    "bg-emerald-50 text-green-3 font-semibold",
-                )}
-              >
-                <Tag className="size-3 text-(--lp-muted) dark:text-(--lp-muted) shrink-0" />
-                <span className="truncate">{allLabel}</span>
-                {value === "all" && (
-                  <span className="absolute right-2 flex size-3.5 items-center justify-center text-green-3">
-                    <Check className="size-3.5" />
-                  </span>
-                )}
-              </Button>
-            </div>
-          )}
-
-          {allowCustom && normalizedCustom && (
-            <div className="mb-1 border-b border-border pb-1">
-              <Button
-                type="button"
-                role="option"
-                variant="ghost"
-                aria-selected={false}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => handleSelectCustom(normalizedCustom)}
-                className={cn(
-                  "relative flex h-auto w-full cursor-pointer justify-start items-center gap-2 rounded-[7px] py-1.5 pl-2.5 pr-7 text-xs font-semibold text-green-3 outline-none select-none transition-all duration-150 border-0 hover:bg-emerald-50 .5 dark:hover:bg-emerald-950/40 shadow-none hover:shadow-none",
-                  allVisibleItems[highlightedIndex]?.type === "custom" &&
-                    "bg-emerald-50 translate-x-0.5",
-                )}
-              >
-                <Plus className="size-3.5 shrink-0 text-green-3" />
-                <span className="truncate">Use &quot;{normalizedCustom}&quot;</span>
-              </Button>
-            </div>
-          )}
-
-          {suggestedList.length > 0 && (
-            <div className="mb-1">
-              <div className="px-2 py-1 text-[10px] font-semibold text-(--lp-muted)">
-                Suggested for {displayBusinessType}
-              </div>
-              <div className="space-y-0.5">
-                {suggestedList.map((item) => {
-                  const isChecked =
-                    value.toLowerCase() === item.name.toLowerCase();
-                  const itemIndex = allVisibleItems.findIndex(
-                    (it) => it.type === "suggested" && it.name === item.name,
-                  );
-                  const isHighlighted = itemIndex === highlightedIndex;
-
-                  return (
-                    <Button
-                      key={`sug-${item.name}`}
-                      type="button"
-                      role="option"
-                      variant="ghost"
-                      aria-selected={isChecked}
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => handleSelect(item)}
-                      className={cn(
-                        "relative flex h-auto w-full cursor-pointer justify-start items-center gap-2 rounded-[7px] py-1.5 pl-2.5 pr-7 text-xs font-medium text-ink outline-none select-none transition-all duration-150 border-0 hover:bg-(--lp-surface) hover:text-ink .5  dark:hover:bg-(--lp-surface) shadow-none hover:shadow-none",
-                        isHighlighted &&
-                          "bg-(--lp-surface) text-ink translate-x-0.5 ",
-                        isChecked &&
-                          "bg-emerald-50 text-green-3 font-semibold",
-                      )}
-                    >
-                      <Store className="size-3 text-(--lp-muted) dark:text-(--lp-muted) shrink-0" />
-                      <span className="truncate">{item.name}</span>
-                      {isChecked && (
-                        <span className="absolute right-2 flex size-3.5 items-center justify-center text-green-3">
-                          <Check className="size-3.5" />
-                        </span>
-                      )}
-                    </Button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {existingList.length > 0 && (
-            <div className="mb-1">
-              <div className="px-2 py-1 text-[10px] font-semibold text-(--lp-muted)">
-                Store Categories
-              </div>
-              <div className="space-y-0.5">
-                {existingList.map((item) => {
-                  const isChecked =
-                    value.toLowerCase() === item.name.toLowerCase();
-                  const itemIndex = allVisibleItems.findIndex(
-                    (it) => it.type === "existing" && it.name === item.name,
-                  );
-                  const isHighlighted = itemIndex === highlightedIndex;
-
-                  return (
-                    <Button
-                      key={`store-${item.id ?? item.name}`}
-                      type="button"
-                      role="option"
-                      variant="ghost"
-                      aria-selected={isChecked}
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => handleSelect(item)}
-                      className={cn(
-                        "relative flex h-auto w-full cursor-pointer justify-start items-center gap-2 rounded-[7px] py-1.5 pl-2.5 pr-7 text-xs font-medium text-ink outline-none select-none transition-all duration-150 border-0 hover:bg-(--lp-surface) hover:text-ink .5  dark:hover:bg-(--lp-surface) shadow-none hover:shadow-none",
-                        isHighlighted &&
-                          "bg-(--lp-surface) text-ink translate-x-0.5 ",
-                        isChecked &&
-                          "bg-emerald-50 text-green-3 font-semibold",
-                      )}
-                    >
-                      <Tag className="size-3 text-(--lp-muted) dark:text-(--lp-muted) shrink-0" />
-                      <span className="truncate">{item.name}</span>
-                      {isChecked && (
-                        <span className="absolute right-2 flex size-3.5 items-center justify-center text-green-3">
-                          <Check className="size-3.5" />
-                        </span>
-                      )}
-                    </Button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {filtered.length === 0 && !normalizedCustom && (
-            <div className="py-5 text-center text-xs text-(--lp-muted)">
-              No matching categories found. Type a name to create one.
-            </div>
-          )}
-        </div>
-      )}
-    </div>
+    <EntityCombobox
+      {...props}
+      groups={groups}
+      icon={Tag}
+      entityLabel="category"
+      normalize={normalizeCategoryName}
+      matchKey={getCategoryKey}
+      createLabel={categoryCreateLabel}
+      emptyText="No matching categories found. Type a name to create one."
+      placeholder={placeholder}
+      allLabel={allLabel}
+    />
   );
 }

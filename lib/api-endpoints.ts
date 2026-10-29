@@ -143,6 +143,9 @@ export const INVENTORY_ENDPOINTS = {
   archiveLocation: (id: string) =>
     `/v1/inventory/locations/${encodeURIComponent(id)}/archive`,
   transferOrders: "/v1/inventory/transfers/orders",
+  suppliers: "/v1/inventory/suppliers",
+  supplier: (id: string) => `/v1/inventory/suppliers/${encodeURIComponent(id)}`,
+  mergeSuppliers: (id: string) => `/v1/inventory/suppliers/${encodeURIComponent(id)}/merge`,
   transfer: (id: string) => `/v1/inventory/transfers/${encodeURIComponent(id)}`,
   dispatchTransfer: (id: string) =>
     `/v1/inventory/transfers/${encodeURIComponent(id)}/dispatch`,

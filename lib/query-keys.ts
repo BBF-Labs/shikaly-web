@@ -76,6 +76,8 @@ export const queryKeys = {
     location: (id: string) => [...queryKeys.inventory.all, "location", id] as const,
     transfers: (params?: Record<string, unknown>) => [...queryKeys.inventory.all, "transfers", params ?? {}] as const,
     transfer: (id: string) => [...queryKeys.inventory.all, "transfer", id] as const,
+    suppliers: () => [...queryKeys.inventory.all, "suppliers"] as const,
+    supplierSearch: (search: string) => [...queryKeys.inventory.suppliers(), search] as const,
   },
   staff: {
     all: ["staff"] as const,

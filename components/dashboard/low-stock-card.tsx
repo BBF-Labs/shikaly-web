@@ -15,10 +15,12 @@ import {
 } from "@/components/ui/table";
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { cn } from "@/lib/utils";
+import type { IEntityOption } from "./entity-combobox";
 import { RestockDialog, type ILowStockItem } from "./restock-dialog";
 
 export interface LowStockCardProps {
   items?: ILowStockItem[];
+  suppliers?: IEntityOption[];
   onViewInventory?: () => void;
   className?: string;
 }
@@ -27,6 +29,7 @@ const DEFAULT_LOW_STOCK_ITEMS: ILowStockItem[] = [];
 
 export function LowStockCard({
   items: initialItems = DEFAULT_LOW_STOCK_ITEMS,
+  suppliers,
   onViewInventory,
   className,
 }: LowStockCardProps) {
@@ -184,6 +187,7 @@ export function LowStockCard({
         item={activeItem}
         open={modalOpen}
         onOpenChange={setModalOpen}
+        suppliers={suppliers}
         onSubmit={handleRestockSubmit}
       />
     </>

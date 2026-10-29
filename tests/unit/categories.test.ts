@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
 import {
+  displayName,
   getCategoryKey,
   getSuggestedCategories,
   mergeAndDeduplicateCategories,
+  nameKey,
   normalizeCategoryName,
 } from "@/lib";
 
@@ -61,4 +63,12 @@ test("mergeAndDeduplicateCategories prevents duplicate categories and normalizes
 
   expect(customResult.exactMatch).toBeNull();
   expect(customResult.normalizedCustom).toBe("Natural Supplements & Oils");
+});
+
+test("nameKey matches the backend name normalizer", () => {
+  expect(nameKey(" coca-cola ")).toBe("coca cola");
+  expect(nameKey("Coca  Cola")).toBe("coca cola");
+  expect(nameKey("ＣＯＣＡ－ＣＯＬＡ")).toBe("coca cola");
+  expect(nameKey("Kofi’s Shop")).toBe("kofis shop");
+  expect(displayName("  Accra   Wholesale ")).toBe("Accra Wholesale");
 });
