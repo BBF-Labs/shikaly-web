@@ -1,5 +1,7 @@
 import type {
   IApiEnvelope,
+  IDisplayCheckoutCart,
+  IDisplayCheckoutResult,
   IDisplayPairResult,
   IDisplayPairing,
   IDisplayScreen,
@@ -43,8 +45,13 @@ export async function getDisplayStatusRequest(session: string): Promise<IDisplay
   return res.data.data;
 }
 
-export async function pushDisplayStateRequest(session: string, state: IDisplayState): Promise<void> {
-  await Axios.put(DISPLAY_ENDPOINTS.push(session), state);
+export async function pushDisplayStateRequest(session: string, state: IDisplayState, checkout: IDisplayCheckoutCart | null): Promise<void> {
+  await Axios.put(DISPLAY_ENDPOINTS.push(session), { ...state, ...(checkout ? { checkout } : {}) });
+}
+
+export async function startDisplayCheckoutRequest(token: string, revision: string): Promise<IDisplayCheckoutResult> {
+  const res = await Axios.post<IApiEnvelope<IDisplayCheckoutResult>>(DISPLAY_ENDPOINTS.checkout, { revision }, { headers: { "X-Display-Token": token } });
+  return res.data.data;
 }
 
 export async function endDisplayRequest(session: string): Promise<void> {

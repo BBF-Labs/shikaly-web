@@ -3,9 +3,9 @@ import { expect, test } from "@playwright/test";
 import { describeCartStatus, quantitiesOfShopLines, shopLinesFromSession } from "@/lib/shop-cart-sync";
 import type { ICustomerCartLine, IShopCartLine, IShopProduct, IShopVariant } from "@/interface";
 
-const variant = (id: string, label = "", price = 1000): IShopVariant => ({ id, label, option_values: {}, sku: null, price_minor: price, in_stock: true, image_url: null });
+const variant = (id: string, label = "", price = 1000): IShopVariant => ({ id, label, option_values: {}, sku: null, price_minor: price, in_stock: true, image_url: null, media: [] });
 const product = (id: string, name = id, variants: IShopVariant[] = [variant(`${id}-v`)]): IShopProduct => ({
-  id, name, unit: "each", category: "General", options: [], price_minor: 1000, currency: "GHS", in_stock: true, image_url: null, variants,
+  id, name, unit: "each", category: "General", options: [], price_minor: 1000, currency: "GHS", in_stock: true, image_url: null, media: [], variants,
 });
 const sessionLine = (variantId: string, quantity: number, price = 1000, productId = variantId): ICustomerCartLine => ({
   product_id: productId, variant_id: variantId, name: variantId, display_name: variantId, image_url: null, quantity, unit_price_minor: price, total_minor: price * quantity, requires_pharmacist: false,

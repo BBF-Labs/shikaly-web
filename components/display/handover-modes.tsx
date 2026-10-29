@@ -61,7 +61,7 @@ function ShareRow({ share, currency, onPaid }: { share: IPayShare; currency: str
   );
 }
 
-export function HandoverModes({ payPath, currency, onShares }: { payPath: string; currency: string; onShares: (active: boolean) => void }) {
+export function HandoverModes({ payPath, currency, onShares, initialOpen = null }: { payPath: string; currency: string; onShares: (active: boolean) => void; initialOpen?: "momo" | "split" | null }) {
   const token = payPath.split("/").pop() ?? "";
   const storeKey = `shikaly_display_split_${token}`;
   const [link, setLink] = useState<IPayLink | null>(null);
@@ -70,7 +70,7 @@ export function HandoverModes({ payPath, currency, onShares }: { payPath: string
   const [claimed, setClaimed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [open, setOpen] = useState<"momo" | "split" | null>(null);
+  const [open, setOpen] = useState<"momo" | "split" | null>(initialOpen);
   const [settledShares, setSettledShares] = useState<string[]>([]);
   const markSettled = useCallback((shareToken: string) => setSettledShares((prev) => (prev.includes(shareToken) ? prev : [...prev, shareToken])), []);
 

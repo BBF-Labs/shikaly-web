@@ -173,7 +173,7 @@ import {
   printPdfBlob,
   printReceipt,
   type TPrinterStatus,
-  sumTaxBps, canManagePayouts, canDecideApprovals, platformFeeMinor } from "@/lib";
+  sumTaxBps, canManagePayouts, canDecideApprovals, platformFeeMinor, displayCartRevision, toDisplayCheckoutCart, toDisplayLines } from "@/lib";
 import {
   ALL_FILTER_VALUE,
   formatDateTime,
@@ -346,7 +346,16 @@ function PosSellScreen() {
   const [today] = useState(() => formatDayISO(new Date()));
 
   // Cart.
-  const [cart, dispatch] = useReducer(cartReducer, EMPTY_CART);
+  const [cart, applyCart] = useReducer(cartReducer, EMPTY_CART);
+  // While a customer is paying on their screen the cart is locked; this says why and offers to stop their payment.
+  const cartLock = useRef<(() => void) | null>(null);
+  const dispatch = useCallback((action: TPosCartAction) => {
+    if (cartLock.current && action.type !== "clear") {
+      cartLock.current();
+      return;
+    }
+    applyCart(action);
+  }, []);
   const totals = useMemo(
     () => computeCartTotals(cart, policy.inclusiveTaxBps),
     [cart, policy.inclusiveTaxBps],
@@ -403,6 +412,7 @@ function PosSellScreen() {
   const [holdOpen, setHoldOpen] = useState(false);
   const [heldOpen, setHeldOpen] = useState(false);
   const [tenderOpen, setTenderOpen] = useState(false);
+  const [reviseOrderId, setReviseOrderId] = useState<string | null>(null);
   const [refundOpen, setRefundOpen] = useState(false);
   const [pendingApproval, setPendingApproval] =
     useState<TPendingApproval | null>(null);
@@ -447,9 +457,15 @@ function PosSellScreen() {
   const checkout = useCheckoutMutation();
   const issueLink = useIssuePaymentLinkMutation();
   const cancelLink = useCancelPaymentMutation();
+  const tenderOptions = decideTenderOptions({
+    collectionMode: membership?.payment_collection_mode,
+    online,
+  });
   const [linkSession, setLinkSession] = useState<{
     order: IPosSale;
     viaScreen: boolean;
+    /** The customer started this payment by tapping a way to pay on their screen. */
+    byCustomer?: boolean;
     links: { url: string; token: string; textedTo: string; amountMinor: number }[];
   } | null>(null);
   const linkStatuses = useQueries({
@@ -467,13 +483,22 @@ function PosSellScreen() {
   const [customerScreenOpen, setCustomerScreenOpen] = useState(false);
   const [screenQrHidden, setScreenQrHidden] = useState(false);
   const [displayTaxLines, setDisplayTaxLines] = useState<IDisplayTaxLine[]>([]);
+  const shiftSettings = useShiftSettingsQuery(policy.shiftsEnabled ? shift.data?.id : null);
+  const updateShiftSettings = useUpdateShiftSettingsMutation();
+  const selfCheckoutOn = policy.shiftsEnabled ? !!shiftSettings.data?.self_checkout : !!paymentOptionsQuery.data?.self_checkout;
+  // Moves on each time the cashier stops a payment the customer started, so their next tap is a new order.
+  const [customerAttempt, setCustomerAttempt] = useState(0);
+  const customerCanPay = selfCheckoutOn && online && !completed && !reviseOrderId && !serving && tenderOptions.blockedBy === null && cart.lines.length > 0 && (!linkSession || !!linkSession.byCustomer);
+  const cartRevision = customerCanPay ? displayCartRevision(cart, totals.cartDiscountMinor, customerAttempt) : null;
+  const displayCheckout = useMemo(() => (customerCanPay ? toDisplayCheckoutCart(cart, totals.cartDiscountMinor) : null), [customerCanPay, cart, totals.cartDiscountMinor]);
   const displayState = useMemo<IDisplayState>(() => {
-    const lines = cart.lines.map((line) => ({ name: line.item.display_name, quantity: line.quantity, total_minor: lineTotal(line) }));
+    const lines = toDisplayLines(cart);
     const snapshot = {
       currency: displayCurrency ?? undefined,
       lines,
       totals: { subtotal_minor: totals.grossMinor, discount_minor: totals.discountMinor, tax_minor: totals.taxMinor, total_minor: totals.totalMinor },
       tax_lines: displayTaxLines,
+      cart_revision: cartRevision,
     };
     if (completed) return { phase: "paid", currency: displayCurrency ?? undefined, totals: { total_minor: completed.sale.total_minor }, order_id: orderIdOf(completed.sale) };
     if (linkSession) {
@@ -491,16 +516,27 @@ function PosSellScreen() {
     if (tenderOpen) return { phase: "paying", ...snapshot, pay_url: null };
     if (lines.length > 0) return { phase: "cart", ...snapshot };
     return { phase: "idle" };
-  }, [cart.lines, totals, completed, linkSession, linkStates, screenQrHidden, tenderOpen, displayCurrency, displayTaxLines, customerFeeBp]);
-  const shiftSettings = useShiftSettingsQuery(policy.shiftsEnabled ? shift.data?.id : null);
-  const updateShiftSettings = useUpdateShiftSettingsMutation();
+  }, [cart, totals, completed, linkSession, linkStates, screenQrHidden, tenderOpen, displayCurrency, displayTaxLines, customerFeeBp, cartRevision]);
   const tillDisplay = useTillDisplay(
     pairedDevice?.device_id ?? (typeof window === "undefined" ? "" : getOrCreateBrowserTerminalId()),
     pairedDevice?.branch_id ?? branch?.id ?? null,
     policy.shiftsEnabled ? (shift.data?.id ?? null) : null,
     displayState,
+    displayCheckout,
   );
   const displayConnected = tillDisplay.connected;
+  const customerStarted = tillDisplay.customerCheckout;
+  useEffect(() => {
+    if (!customerStarted || linkSession || completed || customerStarted.revision !== cartRevision) return;
+    setTenderOpen(false);
+    setScreenQrHidden(false);
+    setLinkSession({
+      order: customerStarted.order,
+      viaScreen: true,
+      byCustomer: true,
+      links: [{ url: customerStarted.link.url, token: customerStarted.link.token, textedTo: "Customer screen", amountMinor: customerStarted.link.amount_minor }],
+    });
+  }, [customerStarted, linkSession, completed, cartRevision]);
   useEffect(() => {
     if (!linkSession) setScreenQrHidden(false);
   }, [linkSession]);
@@ -533,10 +569,6 @@ function PosSellScreen() {
       toast.message("Payment cancelled. The cart is still here."),
   });
   const paymentPending = isPendingPaymentOpen(pendingPayments.state);
-  const tenderOptions = decideTenderOptions({
-    collectionMode: membership?.payment_collection_mode,
-    online,
-  });
 
   const anyDialogOpen =
     !!discountTarget ||
@@ -716,7 +748,6 @@ function PosSellScreen() {
       onError: (error) => setHoldError(describeRequestError(error)),
     });
   };
-  const [reviseOrderId, setReviseOrderId] = useState<string | null>(null);
   useEffect(() => {
     if (cart.lines.length === 0) setReviseOrderId(null);
   }, [cart.lines.length]);
@@ -871,6 +902,32 @@ function PosSellScreen() {
     // finishSale is recreated every render; the order completing is the only trigger.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screenOrder.data, screenOrderId]);
+
+  const handleStopCustomerPayment = () => {
+    if (!linkSession?.byCustomer) return;
+    cancelLink.mutate(orderIdOf(linkSession.order), {
+      onSuccess: (result) => {
+        if (result.kind === "completed") {
+          setLinkSession(null);
+          finishSale(result.sale, false);
+          return;
+        }
+        setLinkSession(null);
+        setCustomerAttempt((attempt) => attempt + 1);
+        toast.message("Customer payment stopped. You can change the sale now.");
+      },
+      onError: (error) => toast.error(describeRequestError(error)),
+    });
+  };
+  const stopCustomerPaymentRef = useRef(handleStopCustomerPayment);
+  useEffect(() => {
+    stopCustomerPaymentRef.current = handleStopCustomerPayment;
+  });
+  useEffect(() => {
+    cartLock.current = linkSession?.byCustomer
+      ? () => toast.info("The customer is paying on their screen.", { description: "Stop their payment to change the sale.", action: { label: "Stop payment", onClick: () => stopCustomerPaymentRef.current() } })
+      : null;
+  }, [linkSession?.byCustomer]);
 
   const handleCancelLink = () => {
     if (!linkSession) return;
@@ -1086,7 +1143,6 @@ function PosSellScreen() {
   };
 
   // With customer self-payment allowed and a customer screen on, Pay puts the payment options on that screen by itself.
-  const selfCheckoutOn = policy.shiftsEnabled ? !!shiftSettings.data?.self_checkout : !!paymentOptionsQuery.data?.self_checkout;
   const autoOffered = useRef<string | null>(null);
   const cartSignature = cart.lines.map((line) => `${line.item.variant_id}:${line.quantity}`).join("|");
   useEffect(() => {
@@ -1725,6 +1781,8 @@ function PosSellScreen() {
           {tillDisplay.connected && !completed ? (
             <DisplayControlBar
               hasSale={cart.lines.length > 0 || !!linkSession}
+              customerPaying={!!linkSession?.byCustomer}
+              onStopCustomerPayment={handleStopCustomerPayment}
               selfCheckout={shiftSettings.data?.business_default ? { effective: shiftSettings.data.self_checkout } : null}
               onToggleSelfCheckout={(next) => shift.data?.id && updateShiftSettings.mutate({ shiftId: shift.data.id, selfCheckout: next ? null : false }, { onError: (error) => toast.error(describeRequestError(error)) })}
               online={tillDisplay.online}

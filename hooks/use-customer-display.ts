@@ -3,9 +3,9 @@
 import Pusher from "pusher-js";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { IDisplayPairResult, IDisplaySnapshot, IDisplayState, IFeedbackSubmission } from "@/interface";
+import type { IDisplayCheckoutResult, IDisplayPairResult, IDisplaySnapshot, IDisplayState, IFeedbackSubmission, TDisplayPayMode } from "@/interface";
 import { getErrorStatus, listenDisplaySync, postDisplaySync, scopedDisplayKey } from "@/lib";
-import { getDisplayStateRequest, pairDisplayRequest, standbyDisplayRequest, submitFeedbackRequest } from "@/services/display.service";
+import { getDisplayStateRequest, pairDisplayRequest, standbyDisplayRequest, startDisplayCheckoutRequest, submitFeedbackRequest } from "@/services/display.service";
 import { CONFIG } from "@/utils/config";
 
 const TOKEN_KEY = "shikaly_display_token";
@@ -70,6 +70,7 @@ export function useCustomerDisplay() {
   const [shopCode, setShopCode] = useState<string | null>(null);
   const [taxMode, setTaxMode] = useState("inclusive");
   const [selfCheckout, setSelfCheckout] = useState(false);
+  const [payModes, setPayModes] = useState<TDisplayPayMode[]>([]);
   const [shiftId, setShiftId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ enabled: boolean; served_by: string | null }>({ enabled: false, served_by: null });
   const [state, setState] = useState<IDisplayState>({ phase: "idle" });
@@ -94,6 +95,7 @@ export function useCustomerDisplay() {
     if (snapshot.shop_code !== undefined) setShopCode(snapshot.shop_code);
     if (snapshot.tax_pricing_mode) setTaxMode(snapshot.tax_pricing_mode);
     if (snapshot.self_checkout !== undefined) setSelfCheckout(snapshot.self_checkout);
+    if (snapshot.pay_modes !== undefined) setPayModes(snapshot.pay_modes);
     if (snapshot.shift_id !== undefined) setShiftId(snapshot.shift_id);
     if (snapshot.feedback) setFeedback(snapshot.feedback);
     if (snapshot.state) accept(snapshot.state);
@@ -291,7 +293,15 @@ export function useCustomerDisplay() {
     [token],
   );
 
+  const startCheckout = useCallback(
+    async (revision: string): Promise<IDisplayCheckoutResult> => {
+      if (!token) throw new Error("This screen is not connected.");
+      return startDisplayCheckoutRequest(token, revision);
+    },
+    [token],
+  );
+
   const connection: TDisplayConnection = !ready ? "loading" : token ? "connected" : claim ? "pending" : screen ? "standby" : "pairing";
 
-  return { connection, reconnecting, storeName, shopCode, selfCheckout, shiftId, taxMode, state, feedback, submitFeedback, pair, pairing, pairError };
+  return { connection, reconnecting, storeName, shopCode, selfCheckout, payModes, startCheckout, shiftId, taxMode, state, feedback, submitFeedback, pair, pairing, pairError };
 }

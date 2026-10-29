@@ -4,11 +4,12 @@ import { Minus, Plus, X } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ProductImage } from "@/components/ui/product-image";
 import type { IShopProduct, IShopVariant } from "@/interface";
 import { defaultSelection, findVariantBySelection, formatMoney, isColourOption, optionValueState, swatchColour } from "@/lib";
 import type { TOptionSelection } from "@/lib";
 import { cn } from "@/lib/utils";
+
+import { MediaGallery } from "./media-gallery";
 
 export interface ShopVariantSheetProps {
   product: IShopProduct;
@@ -27,6 +28,7 @@ export function ShopVariantSheet({ product, currency, quantities, locked, onChan
   const [selection, setSelection] = useState<TOptionSelection>(() => defaultSelection(product.variants, isAvailable));
   const chosen = findVariantBySelection(product.options, product.variants, selection);
   const quantity = chosen ? (quantities[chosen.id] ?? 0) : 0;
+  const gallery = chosen?.media.length ? chosen.media : product.media.length ? product.media : [chosen?.image_url ?? product.image_url].filter((src): src is string => !!src);
   const options = [...product.options].sort((a, b) => Number(isColourOption(b.name)) - Number(isColourOption(a.name)));
 
   const choose = (name: string, value: string) => {
@@ -44,8 +46,8 @@ export function ShopVariantSheet({ product, currency, quantities, locked, onChan
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-(--lp-ink)/50 sm:items-center" role="dialog" aria-modal="true" aria-label={`Choose ${product.name}`}>
       <div className="flex max-h-[90dvh] w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-t-[1.25rem] bg-(--lp-bg) p-6 text-(--lp-ink) sm:rounded-[1.25rem] motion-safe:starting:translate-y-4 motion-safe:starting:opacity-0 motion-safe:transition-[opacity,translate] motion-safe:duration-300">
+        <MediaGallery key={gallery.join("|")} images={gallery} alt={chosen ? `${product.name}, ${chosen.label}` : product.name} className="mx-auto max-w-[min(100%,45dvh)] shrink-0 rounded-[1rem]" />
         <div className="flex items-start gap-4">
-          <ProductImage src={chosen?.image_url ?? product.image_url} alt={product.name} className="size-24 rounded-[1rem]" sizes="96px" />
           <div className="min-w-0 flex-1">
             <h2 className="text-xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere]">{product.name}</h2>
             <p className="mt-1 text-base text-(--lp-muted) [overflow-wrap:anywhere]">{chosen?.label || "Choose an option"}</p>
