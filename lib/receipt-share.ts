@@ -1,25 +1,17 @@
 import type { IPosSale } from "@/interface";
 
+import { toE164 } from "./phone";
+
 /**
  * Digital receipts for customers who'd rather not take paper, and for solo / social-media sellers
  * (§21.1): a WhatsApp or SMS message with the receipt link, built as `wa.me` / `sms:` links so it
  * works from the seller's own phone with no gateway.
  */
 
-const GHANA_DIAL_CODE = "233";
 const WHATSAPP_BASE_URL = "https://wa.me";
 
-/**
- * A phone number as international digits (no `+`): Ghana's local `0XX XXX XXXX` becomes
- * `233XXXXXXXXX`. Null unless it looks like a real number.
- */
 export function normalizePhone(value: string): string | null {
-  const digits = value.replace(/[^\d+]/g, "");
-  let national = digits.startsWith("+") ? digits.slice(1) : digits;
-  if (national.startsWith("00")) national = national.slice(2);
-  if (/^0\d{9}$/.test(national)) national = `${GHANA_DIAL_CODE}${national.slice(1)}`;
-  if (/^\d{9}$/.test(national)) national = `${GHANA_DIAL_CODE}${national}`;
-  return /^\d{11,15}$/.test(national) ? national : null;
+  return toE164(value)?.slice(1) ?? null;
 }
 
 /** The message a customer receives with their receipt. */

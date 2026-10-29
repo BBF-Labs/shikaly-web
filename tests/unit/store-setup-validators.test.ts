@@ -7,7 +7,6 @@ import {
   isNationalPhone,
   slugifyBusinessCode,
   storeSetupSchema,
-  toNationalPhone,
 } from "@/lib";
 
 const GHANAPOST = "^[A-Z]{2}-[0-9]{3,4}-[0-9]{4}$";
@@ -49,15 +48,6 @@ test("isNationalPhone checks the country's digit count, allowing a leading 0", (
   // No rule for the country: 7-15 digits.
   expect(isNationalPhone("5551234", "US")).toBe(true);
   expect(isNationalPhone("12345", "US")).toBe(false);
-});
-
-test("toNationalPhone strips country dial codes or leading plus", () => {
-  expect(toNationalPhone("+233241234567", "+233")).toBe("241234567");
-  expect(toNationalPhone("233241234567", "+233")).toBe("241234567");
-  expect(toNationalPhone("024 123 4567", "+233")).toBe("024 123 4567");
-  expect(toNationalPhone("+2348031234567", "+234")).toBe("8031234567");
-  expect(toNationalPhone(null)).toBe("");
-  expect(toNationalPhone("")).toBe("");
 });
 
 test.describe("storeSetupSchema", () => {

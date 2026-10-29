@@ -14,7 +14,7 @@ import {
 import { usePlanLimitGuard } from "@/hooks/use-plan-limits";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type { IStaffMember, IUpdateStaffRequest } from "@/interface";
-import { describeRequestError, useScopeStore } from "@/lib";
+import { describeRequestError, formatNational, useScopeStore } from "@/lib";
 
 export default function StaffPage() {
   const businessId = useScopeStore((state) => state.businessId);
@@ -60,7 +60,7 @@ export default function StaffPage() {
         branch_id: data.branch_id || (branchId !== "all" ? branchId : membership?.branch_id) || null,
         business_id: businessId || null,
       });
-      toast.success(`Invitation sent to ${data.phone}`);
+      toast.success(`Invitation sent to ${formatNational(data.phone)}`);
     } catch (error) {
       const msg = describeRequestError(error);
       toast.error(msg || "Failed to send staff invitation");

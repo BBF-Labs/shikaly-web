@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, Check, Store } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { registerSchema, scorePassword, type RegisterValues } from "@/lib";
 
@@ -12,13 +12,13 @@ import { AvailabilityHint } from "@/components/ui/availability-hint";
 import { Input } from "@/components/ui/input";
 import type { TAvailabilityStatus } from "@/hooks/use-availability";
 import { PasswordInput } from "@/components/ui/password-input";
+import { PhoneInput } from "@/components/ui/phone-input";
 
 import { AuthHeading } from "./auth-heading";
 import { FormField } from "./form-field";
 import { GoogleButton } from "./google-button";
 import { RequestErrorBanner } from "./notice-banner";
 import { PasswordStrengthMeter } from "./password-strength-meter";
-import { PhoneInput } from "./phone-input";
 import { TextDivider } from "./text-divider";
 import { PromptLine, TextLink } from "./text-link";
 import { cn } from "@/lib/utils";
@@ -33,9 +33,7 @@ export interface RegisterFormProps {
   error?: { title: string; messages: string[] } | null;
   /** Per-field messages from a rejected request, keyed by form field. */
   fieldErrors?: Partial<Record<keyof RegisterValues, string>>;
-  /** The visitor's country dial code (edge-detected, Ghana by default). */
-  dialCode: string;
-  flag?: string | null;
+  phoneRegion: string;
   googleHref: string;
   signInHref: string;
 }
@@ -60,8 +58,7 @@ export function RegisterForm({
   pending,
   error,
   fieldErrors,
-  dialCode,
-  flag,
+  phoneRegion,
   googleHref,
   signInHref,
 }: RegisterFormProps) {
@@ -194,14 +191,22 @@ export function RegisterForm({
               <AvailabilityHint field="email" status={emailStatus} className="mt-1.5" />
             </FormField>
             <FormField label="Phone number" htmlFor="phone" error={errors.phone?.message}>
-              <PhoneInput
-                id="phone"
-                dialCode={dialCode}
-                flag={flag}
-                placeholder="24 123 4567"
-                className={INPUT_CLASS}
-                invalid={!!errors.phone}
-                {...register("phone")}
+              <Controller
+                control={control}
+                name="phone"
+                render={({ field }) => (
+                  <PhoneInput
+                    id="phone"
+                    region={phoneRegion}
+                    placeholder="024 123 4567"
+                    className={cn(INPUT_CLASS, "bg-(--lp-surface)")}
+                    invalid={!!errors.phone}
+                    name={field.name}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                  />
+                )}
               />
               <AvailabilityHint field="phone" status={phoneStatus} className="mt-1.5" />
             </FormField>

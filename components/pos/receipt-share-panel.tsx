@@ -11,6 +11,7 @@ import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PhoneInput } from "@/components/ui/phone-input";
 import type { IPosSale, TReceiptChannel } from "@/interface";
 import { normalizePhone } from "@/lib";
 import { cn } from "@/lib/utils";
@@ -81,6 +82,13 @@ export function ReceiptSharePanel({
     onSend(active, recipient);
   };
 
+  const submitOnEnter = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      submit();
+    }
+  };
+
   return (
     <section
       aria-labelledby={`${fieldId}-title`}
@@ -144,28 +152,35 @@ export function ReceiptSharePanel({
               {meta.field}
             </label>
             <div className="flex flex-col gap-2.5 sm:flex-row">
-              <Input
-                ref={phoneRef}
-                id={fieldId}
-                type={isEmail ? "email" : "tel"}
-                inputMode={isEmail ? "email" : "tel"}
-                autoComplete="off"
-                value={value}
-                onChange={(event) => setValue(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    submit();
-                  }
-                }}
-                placeholder={meta.placeholder}
-                aria-invalid={invalid || undefined}
-                aria-describedby={invalid ? `${fieldId}-error` : undefined}
-                className={cn(
-                  "h-12 w-full rounded-full bg-(--lp-surface) px-4 text-base focus: focus:ring-0",
-                  !isEmail && "font-mono",
-                )}
-              />
+              {isEmail ? (
+                <Input
+                  ref={phoneRef}
+                  id={fieldId}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="off"
+                  value={value}
+                  onChange={(event) => setValue(event.target.value)}
+                  onKeyDown={submitOnEnter}
+                  placeholder={meta.placeholder}
+                  aria-invalid={invalid || undefined}
+                  aria-describedby={invalid ? `${fieldId}-error` : undefined}
+                  className="h-12 w-full rounded-full bg-(--lp-surface) px-4 text-base focus: focus:ring-0"
+                />
+              ) : (
+                <PhoneInput
+                  ref={phoneRef}
+                  id={fieldId}
+                  autoComplete="off"
+                  value={value}
+                  onChange={setValue}
+                  onKeyDown={submitOnEnter}
+                  placeholder={meta.placeholder}
+                  invalid={invalid}
+                  aria-describedby={invalid ? `${fieldId}-error` : undefined}
+                  className="h-12 w-full rounded-full bg-(--lp-surface) px-4 font-mono text-base focus: focus:ring-0"
+                />
+              )}
               <Button
                 type="button"
                 variant="dark"

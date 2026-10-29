@@ -17,6 +17,7 @@ import {
 } from "@/components/auth";
 import { useForgotPasswordMutation, useResetPasswordMutation } from "@/hooks/use-auth";
 import { ROUTES } from "@/lib/constants";
+import { normalizeIdentifier } from "@/lib/phone";
 
 type Step = "ask" | "reset" | "done";
 
@@ -38,7 +39,7 @@ export default function ForgotPasswordPage() {
     event.preventDefault();
     setProblem(null);
     forgot.mutate(
-      { identifier: identifier.trim() },
+      { identifier: normalizeIdentifier(identifier) },
       {
         onSuccess: () => setStep("reset"),
         onError: () => setProblem("We could not send a code just now. Please try again."),
@@ -53,7 +54,7 @@ export default function ForgotPasswordPage() {
     if (password.length < MIN_PASSWORD) return setProblem("Use at least 8 characters for your new password.");
     if (password !== confirm) return setProblem("The two passwords do not match.");
     reset.mutate(
-      { identifier: identifier.trim(), code, password, password_confirmation: confirm },
+      { identifier: normalizeIdentifier(identifier), code, password, password_confirmation: confirm },
       {
         onSuccess: () => setStep("done"),
         onError: () => setProblem("That code did not work. Check it and try again, or ask for a new one."),

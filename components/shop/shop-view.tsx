@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { ProductImage } from "@/components/ui/product-image";
 import type { IShop, IShopCartLine, IShopProduct, IShopVariant, TCartSessionStatus } from "@/interface";
 import { describeCartStatus, formatMoney } from "@/lib";
@@ -268,7 +269,7 @@ export function ShopView(props: ShopViewProps) {
             </div>
             <div className="flex flex-col gap-3">
               <Input value={name} maxLength={80} onChange={(event) => setName(event.target.value)} placeholder="Your name, so the cashier knows it is you" aria-label="Your name" className="h-14 rounded-full px-5 text-base" />
-              <Input type="tel" inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder={props.selfCheckout ? "Your phone number (for payment and receipt)" : "Your phone number (optional)"} aria-label="Your phone number" className="h-14 rounded-full px-5 text-base" />
+              <PhoneInput value={phone} onChange={setPhone} placeholder={props.selfCheckout ? "Your phone number (for payment and receipt)" : "Your phone number (optional)"} aria-label="Your phone number" className="h-14 rounded-full px-5 text-base" />
               <Input value={note} maxLength={200} onChange={(event) => setNote(event.target.value)} placeholder="Note for the cashier (optional)" aria-label="Note for the cashier (optional)" className="h-14 rounded-full px-5 text-base" />
             </div>
             {sendError && (
