@@ -180,6 +180,9 @@ export interface IReorderProductMediaRequest {
 
 /** `SaveProductOptionsRequest` */
 export interface ISaveProductOptionsRequest {
+  combinations?: {
+    [key: string]: string;
+  }[] | null;
   cost_price_minor?: number | null;
   map_default_to?: string[] | null;
   options: {

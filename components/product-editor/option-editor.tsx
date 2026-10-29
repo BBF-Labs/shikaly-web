@@ -1,12 +1,10 @@
-import { ArrowLeft, ArrowRight, Check, Eye, Layers, LoaderCircle, Plus, Trash2, X } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, ArrowRight, Layers, Plus, Trash2, X } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EditorSection, Field, FIELD_INPUT_CLASS } from "@/components/product-editor/field";
-import type { IOptionsPreview } from "@/interface";
 import { moveItem, PRODUCT_EDITOR_LIMITS, type IOptionDraft } from "@/lib";
 
 export interface MapChoice {
@@ -20,14 +18,8 @@ export interface OptionEditorProps {
   enabled: boolean;
   total: number;
   error: string | null;
-  mode: "create" | "edit";
-  preview: IOptionsPreview | null;
-  previewStale: boolean;
-  isPreviewing: boolean;
-  isSaving: boolean;
-  dirty: boolean;
-  onPreview: () => void;
-  onSave: () => void;
+  combinations: ReactNode;
+  removingAll: boolean;
   firstTime: boolean;
   mapChoices: MapChoice[];
   mapKey: string;
@@ -123,7 +115,7 @@ function ValueChips({ index, option, onChange }: ValueChipsProps) {
 }
 
 export function OptionEditor(props: OptionEditorProps) {
-  const { options, onChange, enabled, total, error, mode, preview, previewStale, isPreviewing, isSaving, dirty } = props;
+  const { options, onChange, enabled, total, error } = props;
 
   if (!enabled && options.length === 0) {
     return (
@@ -140,14 +132,12 @@ export function OptionEditor(props: OptionEditorProps) {
   }
 
   const update = (index: number, option: IOptionDraft) => onChange(options.map((item, i) => (i === index ? option : item)));
-  const overLimit = total > PRODUCT_EDITOR_LIMITS.MAX_VARIANTS;
-  const newCount = preview ? preview.combinations.filter((combination) => !combination.exists).length : null;
-  const canPreview = mode === "edit" && enabled && !error && !overLimit && options.length > 0;
+  const overLimit = total > PRODUCT_EDITOR_LIMITS.MAX_CANDIDATES;
 
   return (
     <EditorSection id="options"
-      title="Options"
-      description={`Up to ${PRODUCT_EDITOR_LIMITS.MAX_OPTIONS} options, such as Colour or Storage. Every combination becomes a variant with its own price and stock.`}
+      title="Options and combinations"
+      description={`Up to ${PRODUCT_EDITOR_LIMITS.MAX_OPTIONS} options, such as Colour or Storage. Then tick the combinations you actually sell. Each one becomes a variant with its own price and stock.`}
       action={
         enabled && options.length < PRODUCT_EDITOR_LIMITS.MAX_OPTIONS ? (
           <Button type="button" variant="outline" size="sm" onClick={() => onChange([...options, { name: "", values: [] }])}>
@@ -204,39 +194,23 @@ export function OptionEditor(props: OptionEditorProps) {
       )}
 
       {options.length > 0 ? (
-        <div className="mt-4 flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <Badge variant={overLimit ? "destructive" : "outline"}>
-              {total} {total === 1 ? "combination" : "combinations"} of {PRODUCT_EDITOR_LIMITS.MAX_VARIANTS} allowed
-            </Badge>
-            {newCount !== null && !previewStale ? <Badge variant="forest">{newCount} new</Badge> : null}
-            {previewStale && preview ? <span className="text-stone dark:text-muted-foreground">Options changed, preview again.</span> : null}
-          </div>
+        <div className="mt-5 flex flex-col gap-3">
           {error ? (
             <p role="alert" className="text-sm font-medium text-destructive">
               {error}
             </p>
-          ) : null}
-          {overLimit ? (
+          ) : overLimit ? (
             <p role="alert" className="text-sm font-medium text-destructive">
-              Remove some values: a product can have at most {PRODUCT_EDITOR_LIMITS.MAX_VARIANTS} variants.
+              These options make {total} combinations. Keep it under {PRODUCT_EDITOR_LIMITS.MAX_CANDIDATES} by removing some values.
             </p>
-          ) : null}
+          ) : (
+            <>
+              <h3 className="font-display text-base font-bold text-foreground">Combinations you sell</h3>
+              {props.combinations}
+            </>
+          )}
 
-          {preview && !previewStale ? (
-            <ul className="flex max-h-48 flex-wrap gap-1.5 overflow-y-auto text-xs" aria-label="Combinations">
-              {preview.combinations.map((combination) => (
-                <li key={combination.label}>
-                  <Badge variant={combination.exists ? "muted" : "success"}>
-                    {combination.label || "Default"}
-                    {combination.exists ? "" : " (new)"}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-
-          {mode === "edit" && props.firstTime ? (
+          {props.firstTime && props.mapChoices.length > 0 ? (
             <Field label="Which combination is today's product?" hint="Its stock, SKU, barcode and price move to the combination you pick.">
               {(id) => (
                 <Select value={props.mapKey} onValueChange={(next) => props.onMapChange(next ?? "")}>
@@ -254,33 +228,9 @@ export function OptionEditor(props: OptionEditorProps) {
               )}
             </Field>
           ) : null}
-
-          {mode === "edit" && enabled ? (
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" onClick={props.onPreview} disabled={!canPreview || isPreviewing || isSaving}>
-                {isPreviewing ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
-                <span>Preview combinations</span>
-              </Button>
-              <Button
-                type="button"
-                variant="forest"
-                onClick={props.onSave}
-                disabled={!dirty || !canPreview || !preview || previewStale || isSaving || (props.firstTime && !props.mapKey)}
-              >
-                {isSaving ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Check className="size-4" aria-hidden="true" />}
-                <span>Save options</span>
-              </Button>
-            </div>
-          ) : null}
         </div>
-      ) : mode === "edit" && enabled && dirty ? (
-        <div className="mt-4">
-          <p className="mb-2 text-sm text-stone dark:text-muted-foreground">Removing every option turns this back into a plain product.</p>
-          <Button type="button" variant="forest" onClick={props.onSave} disabled={isSaving}>
-            {isSaving ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Check className="size-4" aria-hidden="true" />}
-            <span>Save options</span>
-          </Button>
-        </div>
+      ) : props.removingAll ? (
+        <p className="mt-4 text-sm text-stone dark:text-muted-foreground">Removing every option turns this back into a plain product when you save.</p>
       ) : null}
     </EditorSection>
   );
