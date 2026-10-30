@@ -305,6 +305,7 @@ function PosSellScreen() {
     // Offline, the shift kept in IndexedDB (or the persisted query) is the answer; online it is re-read first.
     shiftFetchedThisMount: shift.isFetchedAfterMount || (!online && shift.data !== undefined),
     shiftError: shift.isError,
+    shiftUnreachable: shift.isError && getErrorStatus(shift.error) === undefined,
     shift: shift.data,
   });
   const tillReady = ready && !!pairedDevice && isTillGateOpen(gate);
