@@ -53,7 +53,7 @@ function product(id: string): ITillProduct {
 }
 
 function outbox(operationId: string, queuedAt: string) {
-  return createOutboxEntry({ operationId, kind: "shift_open", payload: { opening_cash_minor: 1000 }, queuedAt });
+  return createOutboxEntry({ operationId, kind: "shift_open", payload: { opening_cash_minor: 1000 }, queuedAt, cashierUserId: "cashier-a" });
 }
 
 test.beforeEach(async () => {

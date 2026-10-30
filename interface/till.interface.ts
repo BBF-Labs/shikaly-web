@@ -173,6 +173,7 @@ export interface IOutboxEntry {
   amountMinor: number | null;
   reference: string | null;
   dependsOn: string | null;
+  cashierUserId: string | null;
   request: IPosCheckoutRequest | null;
   preview: IPosSale | null;
   payload: Record<string, unknown> | null;

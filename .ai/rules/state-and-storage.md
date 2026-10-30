@@ -246,8 +246,14 @@ refunds and reprints).
   it in memory, writes through to IndexedDB on every change and tells other tabs over a
   `BroadcastChannel`. Entries carry a `kind` (`sale`, `shift_open`, `shift_close`, `refund`), a
   human-readable `reference` and amount for the Sync screen, and `dependsOn` when they need an
-  earlier entry first (a sale on a shift opened offline). Flushing (`hooks/use-offline-sync.ts`)
-  needs the till identity and a signed-in cashier; it never needs dashboard auth. There is no cash
+  earlier entry first (a sale on a shift opened offline). Every entry records who rang it up when
+  it is queued: `cashierUserId` (the signed-in cashier), `shiftId` and `queuedAt`, sent as
+  `cashier_user_id`, `shift_id` and `recorded_at`. Flushing only copies them out and never stamps
+  the cashier who happens to be signed in at flush time, so a queue left by cashier A and flushed
+  after B signs in still credits A. Flushing (`hooks/use-offline-sync.ts`) needs only the till
+  identity: it sends `X-Device-Token` always and the cashier's bearer only while one is signed in
+  and the till is unlocked (`outboxAuthorization`), and a 401 on a device-token-only request never
+  triggers the session refresh or sign-in redirect. There is no cash
   movement kind: neither the backend nor the web has cash movements yet.
 - **React Query hydrates from IndexedDB first.** `providers/query-provider.tsx` persists only the
   till's query roots (`identity`, `tenancy`, `reference`, `shifts`, `sell`, `payment-options`) with

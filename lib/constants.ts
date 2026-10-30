@@ -141,6 +141,8 @@ export const API_ERROR_CODES = {
   DEVICE_TOKEN_INVALID: "DEVICE_TOKEN_INVALID",
   /** The till was revoked from the dashboard: its local data is wiped on the next contact. */
   DEVICE_REVOKED: "DEVICE_REVOKED",
+  // A queued sync operation whose cashier is no longer a member, lost branch access or the authority it needs.
+  SYNC_CASHIER_INVALID: "SYNC_CASHIER_INVALID",
   /** A wrong authenticator or backup code on `POST /v1/auth/step-up` (HTTP 401). */
   MFA_CHALLENGE_FAILED: "MFA_CHALLENGE_FAILED",
   /** A wrong password on `POST /v1/auth/step-up` (HTTP 422). */

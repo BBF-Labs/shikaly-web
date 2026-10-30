@@ -72,7 +72,7 @@ export function SyncQueuePanel({
             <span>{lastSyncAt ? `Last synced ${formatDateTime(lastSyncAt)}` : "Not synced yet on this till"}</span>
           </p>
           {!canSync && entries.length > 0 && (
-            <p className="mt-1 text-sm text-(--lp-muted)">A cashier has to sign in on this till before anything can sync.</p>
+            <p className="mt-1 text-sm text-(--lp-muted)">This browser has to be paired as a till before anything can sync.</p>
           )}
         </div>
         <Button

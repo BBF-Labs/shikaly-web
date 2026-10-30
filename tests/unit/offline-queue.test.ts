@@ -12,12 +12,15 @@ import {
   CLOSED_SHIFT_REASON,
   classifyRequestFailure,
   countByStatus,
+  canFlushOutbox,
+  CASHIER_INVALID_REASON,
   createOfflineEntry,
   findClosedShiftConflict,
   latestSyncTime,
   markPending,
   markSyncing,
   normalizeQueue,
+  outboxAuthorization,
   recoverInterrupted,
   replaceEntry,
   resolveOperationResult,
@@ -39,7 +42,7 @@ const REQUEST = {
 const PREVIEW = { receipt_number: "OFF-0481", total_minor: 5000, lines: [], created_at: "2026-10-19T08:00:00Z" } as unknown as IPosSale;
 
 function entry(operationId: string, overrides: Partial<IOutboxEntry> = {}): IOutboxEntry {
-  return { ...createOfflineEntry({ operationId, request: REQUEST, preview: PREVIEW, queuedAt: "2026-10-19T08:00:00Z" }), ...overrides };
+  return { ...createOfflineEntry({ operationId, request: REQUEST, preview: PREVIEW, queuedAt: "2026-10-19T08:00:00Z", cashierUserId: "cashier-a" }), ...overrides };
 }
 
 test.describe("offline queue entries", () => {
@@ -198,6 +201,7 @@ test.describe("outbox beyond sales", () => {
     kind: "shift_open",
     payload: { opening_cash_minor: 2000 },
     queuedAt: "2026-10-30T08:00:00Z",
+    cashierUserId: "cashier-a",
     amountMinor: 2000,
     shiftId: "local:op-shift",
   });
@@ -215,6 +219,7 @@ test.describe("outbox beyond sales", () => {
       kind: "refund",
       payload: { order_id: "order-1", items: [], reason: "Damaged" },
       queuedAt: "2026-10-30T08:00:00Z",
+      cashierUserId: "cashier-a",
     });
     expect(toSyncOperation(refund)).toMatchObject({ operation_id: "op-refund", type: "return", depends_on: null });
   });
@@ -271,5 +276,66 @@ test.describe("outbox beyond sales", () => {
     });
     expect(product).toMatchObject({ category: "Pharmacy", price_min_minor: 1500, stock_qty: 7 });
     expect(product.variants[0]).toMatchObject({ display_name: "Paracetamol", is_regulated: true, barcode: "123" });
+  });
+});
+
+test.describe("offline cashier attribution", () => {
+  test("each queued operation keeps the cashier, shift and time it was rung up with", () => {
+    const first = createOfflineEntry({
+      operationId: "op-a",
+      request: REQUEST,
+      preview: PREVIEW,
+      queuedAt: "2026-10-30T08:00:00Z",
+      cashierUserId: "cashier-a",
+    });
+    const second = createOfflineEntry({
+      operationId: "op-b",
+      request: REQUEST,
+      preview: PREVIEW,
+      queuedAt: "2026-10-30T09:00:00Z",
+      cashierUserId: "cashier-b",
+    });
+    const refund = createOutboxEntry({
+      operationId: "op-r",
+      kind: "refund",
+      payload: { order_id: "order-1", items: [], reason: "Damaged" },
+      queuedAt: "2026-10-30T10:00:00Z",
+      cashierUserId: "cashier-b",
+      shiftId: "shift-1",
+    });
+    const queue = normalizeQueue(JSON.parse(JSON.stringify([first, second, refund])));
+    expect(queue.map((item) => toSyncOperation(item).payload)).toEqual([
+      expect.objectContaining({ cashier_user_id: "cashier-a", shift_id: "shift-1", recorded_at: "2026-10-30T08:00:00Z" }),
+      expect.objectContaining({ cashier_user_id: "cashier-b", shift_id: "shift-1", recorded_at: "2026-10-30T09:00:00Z" }),
+      expect.objectContaining({ cashier_user_id: "cashier-b", shift_id: "shift-1", recorded_at: "2026-10-30T10:00:00Z" }),
+    ]);
+  });
+
+  test("a shift opened offline sends no local shift id", () => {
+    const open = createOutboxEntry({
+      operationId: "op-shift",
+      kind: "shift_open",
+      payload: { opening_cash_minor: 0 },
+      queuedAt: "2026-10-30T08:00:00Z",
+      cashierUserId: "cashier-a",
+      shiftId: "local:op-shift",
+    });
+    expect(toSyncOperation(open).payload).toMatchObject({ shift_id: null, cashier_user_id: "cashier-a" });
+  });
+
+  test("flushes on the device token with no cashier signed in", () => {
+    expect(canFlushOutbox({ online: true, deviceToken: "device-token" })).toBe(true);
+    expect(canFlushOutbox({ online: false, deviceToken: "device-token" })).toBe(false);
+    expect(canFlushOutbox({ online: true, deviceToken: null })).toBe(false);
+    expect(outboxAuthorization({ accessToken: null, isAuthenticated: false, locked: false })).toBeNull();
+    expect(outboxAuthorization({ accessToken: "stale", isAuthenticated: true, locked: true })).toBeNull();
+    expect(outboxAuthorization({ accessToken: "live", isAuthenticated: true, locked: false })).toBe("Bearer live");
+  });
+
+  test("a rejected cashier reads as a sentence, not a code", () => {
+    const results: ISyncOperationResult[] = [
+      { operation_id: "op-a", result: "rejected", detail: { error_code: "SYNC_CASHIER_INVALID", message: "Cashier invalid." } },
+    ] as ISyncOperationResult[];
+    expect(resolveOperationResult(results, "op-a")).toEqual({ kind: "rejected", reason: CASHIER_INVALID_REASON });
   });
 });

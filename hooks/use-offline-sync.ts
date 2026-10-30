@@ -9,6 +9,7 @@ import {
   API_ERROR_CODES,
   applyResolution,
   blockedByDependency,
+  canFlushOutbox,
   classifyRequestFailure,
   describeRequestError,
   findClosedShiftConflict,
@@ -38,24 +39,20 @@ import { useTillIdentity } from "./use-till";
 
 let flushing = false;
 
-/** Sends the till's outbox with its device token and the signed-in cashier's session. */
+// Sends the till's outbox with its device token, plus the cashier's session when one is signed in.
 export function useOfflineSync(autoFlush = true) {
   const queryClient = useQueryClient();
   const online = useNetworkStatus();
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const locked = useAuthStore((state) => state.locked);
   const { identity } = useTillIdentity();
   const { entries, counts, syncing, lastSyncAt } = useOfflineQueue();
-  const signedIn = isAuthenticated && !locked;
-  const latest = useRef({ online, signedIn });
+  const latest = useRef({ online });
   useEffect(() => {
-    latest.current = { online, signedIn };
-  }, [online, signedIn]);
+    latest.current = { online };
+  }, [online]);
 
   const flush = useCallback(async () => {
     const till = useTillStore.getState().identity;
-    const { online: isOnline, signedIn: hasCashier } = latest.current;
-    if (flushing || !isOnline || !hasCashier || !till) return;
+    if (flushing || !till || !canFlushOutbox({ online: latest.current.online, deviceToken: till.device_token })) return;
     flushing = true;
     const outbox = useOutboxStore.getState();
     const update = outbox.update;
@@ -73,7 +70,9 @@ export function useOfflineSync(autoFlush = true) {
     let reachedServer = false;
     try {
       let shifts: IShift[] = [];
-      if (queued.some((entry) => entry.kind === "sale" && entry.shiftId)) {
+      // Reading shifts needs a cashier session; without one the server's own closed-shift check still applies.
+      const { isAuthenticated, locked } = useAuthStore.getState();
+      if (isAuthenticated && !locked && queued.some((entry) => entry.kind === "sale" && entry.shiftId)) {
         try {
           shifts = await listShiftsRequest({ device_id: till.device_id });
         } catch {
@@ -132,8 +131,8 @@ export function useOfflineSync(autoFlush = true) {
   const pendingCount = counts.pending;
   const tillId = identity?.device_id ?? null;
   useEffect(() => {
-    if (autoFlush && online && signedIn && tillId && pendingCount > 0) void flush();
-  }, [autoFlush, online, signedIn, tillId, pendingCount, flush]);
+    if (autoFlush && online && tillId && pendingCount > 0) void flush();
+  }, [autoFlush, online, tillId, pendingCount, flush]);
 
   useEffect(() => {
     if (!autoFlush) return;
@@ -141,5 +140,5 @@ export function useOfflineSync(autoFlush = true) {
     return () => window.clearInterval(timer);
   }, [autoFlush, flush]);
 
-  return { entries, counts, syncing, lastSyncAt, canSync: signedIn && !!identity, flush };
+  return { entries, counts, syncing, lastSyncAt, canSync: !!identity, flush };
 }

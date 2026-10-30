@@ -135,6 +135,7 @@ export default function ShiftClosePage() {
           kind: "shift_close",
           payload: { shift_id: localId ? null : current.id, counted_cash_minor: countedMinor, notes },
           queuedAt: closedAt,
+          cashierUserId: profile.data?.id ?? null,
           amountMinor: countedMinor,
           shiftId: current.id,
           dependsOn: localId,
