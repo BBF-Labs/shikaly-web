@@ -5,12 +5,13 @@ import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ProductImage } from "@/components/ui/product-image";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
 import type { IPosCartLine, IPosCartTotals, TPosDiscount } from "@/interface";
 import { lineDiscount, lineGross, lineTotal } from "@/lib";
+import { playSound } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
 import { SellKbd } from "./sell-shortcut-bar";
-import { useBusinessCurrency } from "@/hooks/use-business-currency";
 
 export interface CartPanelProps {
   lines: IPosCartLine[];
@@ -186,7 +187,10 @@ export function CartPanel({
           type="button"
           variant="accent"
           size="lg"
-          onClick={onPay}
+          onClick={() => {
+            playSound("keypad");
+            onPay();
+          }}
           disabled={empty}
           aria-keyshortcuts="F8"
           className="h-16 justify-between px-6 text-lg font-semibold"

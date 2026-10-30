@@ -44,6 +44,7 @@ export default function PosSyncPage() {
     <PosKioskFrame
       branchName={ready ? (identity?.branch_name ?? null) : null}
       terminalName={ready ? (identity?.name ?? null) : null}
+      className="justify-start"
       actions={
         <KioskHeaderLink href={ROUTES.POS} icon={<ArrowLeft aria-hidden="true" />}>
           Back to till

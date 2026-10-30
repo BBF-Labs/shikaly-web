@@ -853,6 +853,7 @@ function PosSellScreen() {
   // Paying.
   const openTender = () => {
     if (cart.lines.length === 0) return;
+    sound.play("keypad");
     setMobileCartOpen(false);
     if (needsDiscountApproval(cart, totals, policy, canApproveCarts)) {
       openApproval({
