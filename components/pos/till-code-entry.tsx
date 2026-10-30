@@ -18,10 +18,10 @@ export interface TillCodeEntryProps {
 export function TillCodeEntry({ code, onCodeChange, onSubmit, pending, error, notice }: TillCodeEntryProps) {
   const complete = isCompletePairingCode(code);
   return (
-    <AuthCard className="flex flex-col gap-6">
+    <AuthCard className="flex flex-col gap-4 py-4 sm:px-6 sm:py-5">
       <AuthHeading
         title="Pair this till"
-        description="On the dashboard, open Devices and choose Pair till. Type the 8-character code here, or scan its QR with this device."
+        description="Enter the 8-character code from Devices, or scan its QR."
         descriptionClassName="max-w-md"
       />
       {notice && <NoticeBanner title="This till was unpaired">{notice}</NoticeBanner>}

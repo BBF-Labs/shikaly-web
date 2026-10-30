@@ -4,13 +4,14 @@ import { Check } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ProductImage } from "@/components/ui/product-image";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 import type { IPosProduct, IPosSellable } from "@/interface";
 import { defaultSelection, findVariantBySelection, isColourOption, optionValueState, swatchColour } from "@/lib";
 import type { TOptionSelection } from "@/lib";
 import { cn } from "@/lib/utils";
+
+import { SellDialog } from "./sell-dialog";
 
 export interface VariantPickerProps {
   /** The product being picked; `null` keeps the dialog closed. */
@@ -27,14 +28,26 @@ const inStock = (item: IPosSellable) => item.stock_qty > 0;
 
 /** Picks one variant of a product for the cart: colour swatches first, then the other option chips. */
 export function VariantPicker({ product, cartQuantities, isExpired, onPick, onClose }: VariantPickerProps) {
+  if (!product) return null;
   return (
-    <Dialog open={!!product} onOpenChange={(open) => !open && onClose()}>
-      {product && <PickerBody key={product.id} product={product} cartQuantities={cartQuantities} isExpired={isExpired} onPick={onPick} />}
-    </Dialog>
+    <PickerBody
+      key={product.id}
+      product={product}
+      cartQuantities={cartQuantities}
+      isExpired={isExpired}
+      onPick={onPick}
+      onClose={onClose}
+    />
   );
 }
 
-function PickerBody({ product, cartQuantities, isExpired, onPick }: Omit<VariantPickerProps, "onClose" | "product"> & { product: IPosProduct }) {
+function PickerBody({
+  product,
+  cartQuantities,
+  isExpired,
+  onPick,
+  onClose,
+}: Omit<VariantPickerProps, "product"> & { product: IPosProduct }) {
   const { format: formatPrice } = useBusinessCurrency();
   const [selection, setSelection] = useState<TOptionSelection>(() => defaultSelection(product.variants, inStock));
 
@@ -50,22 +63,36 @@ function PickerBody({ product, cartQuantities, isExpired, onPick }: Omit<Variant
       setSelection(next);
       return;
     }
-    const fallback = product.variants.find((variant) => variant.option_values[name] === value && Object.entries(next).every(([key, chosenValue]) => key === name || variant.option_values[key] === chosenValue)) ??
+    const fallback =
+      product.variants.find((variant) => variant.option_values[name] === value && Object.entries(next).every(([key, chosenValue]) => key === name || variant.option_values[key] === chosenValue)) ??
       product.variants.find((variant) => variant.option_values[name] === value && inStock(variant)) ??
       product.variants.find((variant) => variant.option_values[name] === value);
     if (fallback) setSelection({ ...fallback.option_values });
   };
 
   return (
-    <DialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto">
-      <DialogHeader className="flex-row items-center gap-4 pr-10">
-        <ProductImage src={chosen?.image_url ?? product.image_url} alt="" className="size-20 rounded-[1rem]" sizes="80px" />
-        <div className="min-w-0">
-          <DialogTitle className="text-xl leading-tight [overflow-wrap:anywhere]">{product.name}</DialogTitle>
-          <DialogDescription className="mt-1 text-base [overflow-wrap:anywhere]">{chosen?.label || "Choose an option"}</DialogDescription>
-        </div>
-      </DialogHeader>
-
+    <SellDialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={product.name}
+      description={chosen?.label || "Choose an option"}
+      icon={<ProductImage src={chosen?.image_url ?? product.image_url} alt="" className="size-11 rounded-[0.75rem]" sizes="44px" />}
+      size="sm"
+      bodyClassName="space-y-4"
+      footer={
+        <Button
+          type="button"
+          variant="forest"
+          size="lg"
+          disabled={!chosen || soldOut || atMax}
+          onClick={() => chosen && onPick(chosen)}
+          className="h-12 w-full"
+        >
+          <Check className="size-4" aria-hidden="true" />
+          Add to sale
+        </Button>
+      }
+    >
       <div className="flex flex-col gap-4">
         {options.map((option) => {
           const colour = isColourOption(option.name);
@@ -115,13 +142,6 @@ function PickerBody({ product, cartQuantities, isExpired, onPick }: Omit<Variant
           {chosen && isExpired(chosen) ? <span className="block text-(--lp-ember-ink)">Expired batch</span> : null}
         </p>
       </div>
-
-      <DialogFooter>
-        <Button type="button" variant="forest" size="lg" disabled={!chosen || soldOut || atMax} onClick={() => chosen && onPick(chosen)} className="h-12 w-full">
-          <Check className="size-4" aria-hidden="true" />
-          Add to sale
-        </Button>
-      </DialogFooter>
-    </DialogContent>
+    </SellDialog>
   );
 }

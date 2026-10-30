@@ -262,14 +262,15 @@ export function detailsToRequest(draft: IProductDetailsDraft, capabilities: IPro
   };
 }
 
-export function variantDraftFromVariant(variant: IVariant, options: IProductOption[], exponent: number): IVariantDraft {
+export function variantDraftFromVariant(variant: IVariant, options: IProductOption[], exponent: number, fallbackBarcode = ""): IVariantDraft {
+  const barcode = variant.barcode ?? fallbackBarcode ?? "";
   return {
     key: variant.id,
     id: variant.id,
     label: variant.label || combinationLabel(variant.option_values, options),
     optionValues: variant.option_values,
     sku: variant.sku ?? "",
-    barcode: variant.barcode ?? "",
+    barcode,
     autoBarcode: false,
     price: minorToAmountText(variant.price_minor, exponent),
     cost: minorToAmountText(variant.cost_price_minor, exponent),
@@ -280,7 +281,15 @@ export function variantDraftFromVariant(variant: IVariant, options: IProductOpti
 }
 
 export function variantDraftsFromProduct(product: IProductWithVariants, exponent: number): IVariantDraft[] {
-  return product.variants.map((variant) => variantDraftFromVariant(variant, product.options, exponent));
+  const rootBarcode = (product as unknown as { barcode?: string | null })?.barcode ?? "";
+  return product.variants.map((variant, index) =>
+    variantDraftFromVariant(
+      variant,
+      product.options,
+      exponent,
+      index === 0 && !variant.barcode?.trim() ? rootBarcode : "",
+    ),
+  );
 }
 
 function migrateOptionValues(values: TVariantOptionValues, options: IProductOption[]): TVariantOptionValues | null {

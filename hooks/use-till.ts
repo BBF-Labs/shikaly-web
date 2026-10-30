@@ -113,21 +113,32 @@ export function useTillBootstrap() {
       return next;
     });
     try {
-      for (const { section } of TILL_SECTIONS.slice(startIndex)) {
-        setProgress((current) => ({ ...current, [section]: { status: "loading", page: 0, lastPage: null, error: null } }));
-        try {
-          await fetchSection(section, deviceToken, (page, lastPage) =>
-            setProgress((current) => ({ ...current, [section]: { ...current[section], page, lastPage } })),
-          );
-          setProgress((current) => ({ ...current, [section]: { ...current[section], status: "done", error: null } }));
-        } catch (error) {
-          setProgress((current) => ({
-            ...current,
-            [section]: { ...current[section], status: "failed", error: describeRequestError(error) },
-          }));
-          return false;
+      const sections = TILL_SECTIONS.slice(startIndex);
+      setProgress((current) => {
+        const next = { ...current };
+        for (const [index, { section }] of sections.entries()) {
+          next[section] = { status: index === 0 ? "loading" : "waiting", page: 0, lastPage: null, error: null };
         }
-      }
+        return next;
+      });
+      const results = await Promise.all(
+        sections.map(async ({ section }) => {
+          try {
+            await fetchSection(section, deviceToken, (page, lastPage) =>
+              setProgress((current) => ({ ...current, [section]: { ...current[section], page, lastPage } })),
+            );
+            setProgress((current) => ({ ...current, [section]: { ...current[section], status: "done", error: null } }));
+            return true;
+          } catch (error) {
+            setProgress((current) => ({
+              ...current,
+              [section]: { ...current[section], status: "failed", error: describeRequestError(error) },
+            }));
+            return false;
+          }
+        }),
+      );
+      if (results.some((ok) => !ok)) return false;
       await storeChangesCursor(deviceToken).catch(() => undefined);
       return true;
     } finally {

@@ -5,7 +5,8 @@ import { useEffect, useId } from "react";
 
 import { AuthCard, AuthHeading, FormField, NoticeBanner, PillButton } from "@/components/auth";
 import { PhoneInput } from "@/components/ui/phone-input";
-import { OFFLINE_SIGN_IN_COPY, PIN_RULES } from "@/lib";
+import { useSound } from "@/hooks/use-sound";
+import { isValidPhone, OFFLINE_SIGN_IN_COPY, PIN_RULES } from "@/lib";
 import { cn, formatCountdown } from "@/lib/utils";
 
 export interface TillSignInProps {
@@ -28,7 +29,7 @@ export interface TillSignInProps {
 
 const DIGIT_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
 const KEY_BASE =
-  "flex h-14 items-center justify-center rounded-full text-[22px] font-semibold outline-none transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-(--lp-ink) disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100";
+  "flex h-16 items-center justify-center rounded-full text-2xl font-semibold outline-none transition-[transform,background-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_5px_14px_rgb(20_21_20/0.1)] active:translate-y-0 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-(--lp-ink) disabled:opacity-60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
 
 function isTypingTarget(target: EventTarget | null) {
   return (
@@ -60,8 +61,15 @@ export function TillSignIn({
   offline,
 }: TillSignInProps) {
   const phoneId = useId();
+  const { play } = useSound();
   const locked = lockedSeconds > 0;
   const disabled = checking || locked;
+  const phoneReady = isValidPhone(phone, phoneRegion);
+
+  // Once the number is complete, typing moves on to the PIN without a click.
+  useEffect(() => {
+    if (phoneReady && document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
+  }, [phoneReady]);
 
   useEffect(() => {
     if (disabled) return;
@@ -80,11 +88,11 @@ export function TillSignIn({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [disabled, onKey, onSubmit]);
 
-  const keyClass = cn(KEY_BASE, "bg-(--lp-surface) text-(--lp-ink)");
-  const utilityClass = cn(KEY_BASE, "bg-(--lp-raise) text-(--lp-muted)");
+  const keyClass = cn(KEY_BASE, "border-[1.5px] border-(--lp-ink)/45 bg-(--lp-surface) text-(--lp-ink)");
+  const utilityClass = cn(KEY_BASE, "border-[1.5px] border-(--lp-ink)/35 bg-(--lp-raise) text-(--lp-muted)");
 
   return (
-    <AuthCard className="flex flex-col gap-5">
+    <AuthCard className="mx-auto flex w-full max-w-full flex-col gap-4 py-4 sm:px-6 sm:py-5">
       <AuthHeading
         title="Sign in to sell"
         description={`${tillName} · ${branchName}, ${businessName}`}
@@ -97,17 +105,17 @@ export function TillSignIn({
           onChange={onPhoneChange}
           region={phoneRegion}
           invalid={!!phoneError}
-          className="h-14 rounded-[0.75rem] border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface) px-4 text-[18px] text-(--lp-ink) placeholder:text-(--lp-muted)"
+          className="h-14 rounded-full bg-(--lp-bg) px-4 text-lg"
           placeholder="024 412 3456"
           disabled={checking}
         />
       </FormField>
 
-      <section aria-label="PIN entry" className="mx-auto flex w-full max-w-[20rem] flex-col gap-3">
+      <section aria-label="PIN entry" className="flex w-full flex-col gap-3">
         <div
           key={shakeSignal}
           aria-hidden="true"
-          className={cn("flex justify-center gap-3.5", shakeSignal > 0 && "animate-shake motion-reduce:animate-none")}
+          className={cn("flex justify-start gap-3.5", shakeSignal > 0 && "animate-shake motion-reduce:animate-none")}
         >
           {Array.from({ length: PIN_RULES.MAX_LENGTH }, (_, index) => {
             const filled = index < pin.length;
@@ -116,7 +124,7 @@ export function TillSignIn({
               <span
                 key={index}
                 className={cn(
-                  "size-4 rounded-full transition-[background-color,transform] duration-[120ms] ease-out motion-reduce:transition-none",
+                  "size-5 rounded-full transition-[background-color,transform] duration-[120ms] ease-out motion-reduce:transition-none",
                   filled ? "scale-110 bg-(--lp-ink)" : optional ? "bg-(--lp-surface) opacity-60" : "bg-(--lp-raise)",
                   error && !filled && "bg-(--lp-danger)/30",
                 )}
@@ -140,9 +148,9 @@ export function TillSignIn({
           ) : null}
         </div>
 
-        <div role="group" aria-label="PIN keypad" className="grid grid-cols-3 gap-2.5">
+        <div role="group" aria-label="PIN keypad" className="grid w-full grid-cols-3 gap-2.5">
           {DIGIT_KEYS.map((digit) => (
-            <button key={digit} type="button" disabled={disabled} onMouseDown={keepFocus} onClick={() => onKey(digit)} className={keyClass}>
+            <button key={digit} type="button" disabled={disabled} onMouseDown={keepFocus} onClick={() => { play("keypad"); onKey(digit); }} className={keyClass}>
               {digit}
             </button>
           ))}
@@ -151,12 +159,12 @@ export function TillSignIn({
             disabled={disabled}
             aria-label="Clear PIN"
             onMouseDown={keepFocus}
-            onClick={() => onKey("clear")}
+            onClick={() => { play("keypad"); onKey("clear"); }}
             className={cn(utilityClass, "text-[17px]")}
           >
             Clear
           </button>
-          <button type="button" disabled={disabled} onMouseDown={keepFocus} onClick={() => onKey("0")} className={keyClass}>
+          <button type="button" disabled={disabled} onMouseDown={keepFocus} onClick={() => { play("keypad"); onKey("0"); }} className={keyClass}>
             0
           </button>
           <button
@@ -164,14 +172,14 @@ export function TillSignIn({
             disabled={disabled}
             aria-label="Delete last digit"
             onMouseDown={keepFocus}
-            onClick={() => onKey("backspace")}
+            onClick={() => { play("keypad"); onKey("backspace"); }}
             className={utilityClass}
           >
             <Delete className="size-6" aria-hidden="true" />
           </button>
         </div>
 
-        <PillButton pending={checking} disabled={disabled || pin.length < PIN_RULES.MIN_LENGTH} onClick={onSubmit} icon={locked ? <Lock /> : undefined}>
+        <PillButton className="w-full" pending={checking} disabled={disabled || pin.length < PIN_RULES.MIN_LENGTH} onClick={onSubmit} icon={locked ? <Lock /> : undefined}>
           Unlock till
         </PillButton>
       </section>

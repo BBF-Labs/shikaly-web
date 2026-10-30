@@ -1,12 +1,13 @@
 "use client";
 
 import { BadgePercent, CreditCard, LoaderCircle, QrCode as QrIcon, ShoppingBasket, Smartphone, Split } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { PaymentSuccess } from "@/components/pay/payment-success";
 import { ProductImage } from "@/components/ui/product-image";
 import type { IDisplayCheckoutResult, IDisplayState, IFeedbackSubmission, TDisplayPayMode } from "@/interface";
 import { formatMoney, getErrorCode } from "@/lib";
+import { useSound } from "@/hooks/use-sound";
 
 import { HandoverModes } from "./handover-modes";
 import { FeedbackPrompt } from "./feedback-prompt";
@@ -107,6 +108,22 @@ export function CustomerDisplayView({ storeName, state: liveState, taxInclusive 
   const [started, setStarted] = useState<IStartedCheckout | null>(null);
   const [starting, setStarting] = useState<TPayIntent | null>(null);
   const [startError, setStartError] = useState<string | null>(null);
+  const sound = useSound();
+
+  const prevPhase = useRef<string>(liveState.phase);
+  const prevItemCount = useRef<number>(liveState.lines?.reduce((sum, l) => sum + l.quantity, 0) ?? 0);
+
+  useEffect(() => {
+    if (liveState.phase === "paid" && prevPhase.current !== "paid") {
+      sound.play("payment_success");
+    }
+    const currentItemCount = liveState.lines?.reduce((sum, l) => sum + l.quantity, 0) ?? 0;
+    if (liveState.phase === "cart" && currentItemCount > prevItemCount.current) {
+      sound.play("item_added");
+    }
+    prevPhase.current = liveState.phase;
+    prevItemCount.current = currentItemCount;
+  }, [liveState, sound.play]);
 
   useEffect(() => {
     if (liveState.phase === "paid") {

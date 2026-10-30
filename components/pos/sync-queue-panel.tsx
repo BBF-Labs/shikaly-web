@@ -60,7 +60,7 @@ export function SyncQueuePanel({
   const [discarding, setDiscarding] = useState<IOutboxEntry | null>(null);
 
   return (
-    <section className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 sm:p-6">
+    <section className="flex w-full flex-col gap-4 p-4 sm:p-6">
       <header className="flex flex-wrap items-center gap-3">
         <div className="flex min-w-0 flex-1 flex-col">
           <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">Sync</h1>

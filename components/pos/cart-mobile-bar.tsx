@@ -4,8 +4,9 @@ import { ChevronUp, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import type { IPosCartTotals } from "@/interface";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
+import type { IPosCartTotals } from "@/interface";
+import { playSound } from "@/lib/sounds";
 
 
 export interface CartMobileBarProps {
@@ -44,7 +45,10 @@ export function CartMobileBar({ totals, open, onOpenChange, onPay, children }: C
           <Button
             type="button"
             variant="accent"
-            onClick={onPay}
+            onClick={() => {
+              playSound("keypad");
+              onPay();
+            }}
             disabled={empty}
             className="h-16 px-8 text-lg font-semibold"
           >

@@ -76,9 +76,25 @@ export function CashMovementDialog({ open, onOpenChange, onSubmit, pending, offl
       title="Cash in/out"
       description={offline ? "This till is offline. It's saved here and syncs when the connection is back." : "Record cash added to or taken from the drawer."}
       icon={<ArrowLeftRight className="text-(--lp-ink)" aria-hidden="true" />}
+      size="lg"
       initialFocus={bodyRef}
     >
-      <div ref={bodyRef} tabIndex={-1} className="flex flex-col gap-4 outline-none" onKeyDown={handleKeyDown}>
+      <div ref={bodyRef} tabIndex={-1} className="grid min-w-0 gap-5 outline-none md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]" onKeyDown={handleKeyDown}>
+        <section className="flex min-w-0 flex-col justify-between gap-4 rounded-[1.25rem] bg-(--lp-surface) p-4 sm:p-5">
+          <div>
+            <p className="text-sm font-semibold text-(--lp-muted)">Cash movement</p>
+            <p className="mt-1 text-lg font-semibold">{CASH_MOVEMENT_TYPES.find((option) => option.value === type)?.label}</p>
+            <p className="mt-1 text-sm leading-relaxed text-(--lp-muted)">{hint}</p>
+          </div>
+          <div aria-live="polite">
+            <p className="text-sm text-(--lp-muted)">Amount</p>
+            <span className="mt-1 block break-words text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
+              {type === "pay_in" ? "+" : "−"} {formatPrice(amountMinor)}
+            </span>
+          </div>
+        </section>
+
+        <div className="flex min-w-0 flex-col gap-4">
         <div role="radiogroup" aria-label="Type" className="grid grid-cols-3 gap-1 rounded-[1.25rem] bg-(--lp-surface) p-1">
           {CASH_MOVEMENT_TYPES.map((option) => (
             <Button
@@ -93,13 +109,6 @@ export function CashMovementDialog({ open, onOpenChange, onSubmit, pending, offl
               {option.label}
             </Button>
           ))}
-        </div>
-        {hint && <p className="-mt-2 text-sm text-(--lp-muted)">{hint}</p>}
-
-        <div className="rounded-[1.25rem] bg-(--lp-surface) px-4 py-3" aria-live="polite">
-          <span className="block min-w-0 max-w-full text-4xl font-semibold tracking-tight tabular-nums">
-            {type === "pay_in" ? "+" : "−"} {formatPrice(amountMinor)}
-          </span>
         </div>
 
         <SellKeypad label="Amount keypad" variant="pin" onKey={(key: TSellKeypadKey) => setAmountMinor((current) => pressAmountKey(current, key))} />
@@ -144,6 +153,7 @@ export function CashMovementDialog({ open, onOpenChange, onSubmit, pending, offl
             {pending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
             Save {CASH_MOVEMENT_TYPES.find((option) => option.value === type)?.label.toLowerCase()}
           </Button>
+        </div>
         </div>
       </div>
     </SellDialog>

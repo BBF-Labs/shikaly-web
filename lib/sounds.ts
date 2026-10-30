@@ -66,7 +66,7 @@ let context: AudioContext | null = null;
 let unlockInstalled = false;
 const bytes = new Map<TSoundEvent, Promise<ArrayBuffer | null>>();
 const buffers = new Map<TSoundEvent, AudioBuffer>();
-const decoding = new Set<TSoundEvent>();
+const decoding = new Map<TSoundEvent, Promise<AudioBuffer | null>>();
 
 export function normalizeSoundSettings(value: unknown): ISoundSettings {
   if (!value || typeof value !== "object") return DEFAULT_SOUND_SETTINGS;
@@ -103,38 +103,75 @@ function fetchSound(event: TSoundEvent): Promise<ArrayBuffer | null> {
 }
 
 function decodeSound(audio: AudioContext, event: TSoundEvent) {
-  if (buffers.has(event) || decoding.has(event)) return;
-  decoding.add(event);
-  void fetchSound(event)
+  const cached = buffers.get(event);
+  if (cached) return Promise.resolve(cached);
+  const pending = decoding.get(event);
+  if (pending) return pending;
+  const request = fetchSound(event)
     .then((data) => (data ? audio.decodeAudioData(data.slice(0)) : null))
     .then((buffer) => {
       if (buffer) buffers.set(event, buffer);
+      return buffer;
     })
-    .catch(() => undefined)
+    .catch(() => null)
     .finally(() => decoding.delete(event));
+  decoding.set(event, request);
+  return request;
 }
 
-function unlock() {
+function playBuffer(audio: AudioContext, event: TSoundEvent, settings: ISoundSettings, buffer: AudioBuffer) {
+  try {
+    const source = audio.createBufferSource();
+    const gain = audio.createGain();
+    source.buffer = buffer;
+    gain.gain.value = settings.volume * EVENT_LEVEL[event];
+    source.connect(gain).connect(audio.destination);
+    source.start();
+  } catch {
+    // Audio failed this time; the screen still shows what happened.
+  }
+}
+
+function unlock(): Promise<boolean> {
   const AudioContextClass = audioContextClass();
-  if (!AudioContextClass) return;
+  if (!AudioContextClass) return Promise.resolve(false);
   try {
     context ??= new AudioContextClass();
   } catch {
-    return;
+    return Promise.resolve(false);
   }
   const audio = context;
   (Object.keys(SOUND_FILES) as TSoundEvent[]).forEach((event) => decodeSound(audio, event));
-  if (audio.state === "running") return removeUnlockListeners();
-  void audio
+  if (audio.state === "running") {
+    removeUnlockListeners();
+    return Promise.resolve(true);
+  }
+  return audio
     .resume()
     .then(() => {
       if (audio.state === "running") removeUnlockListeners();
+      return audio.state === "running";
     })
-    .catch(() => undefined);
+    .catch(() => false);
+}
+
+// A screen nobody touches (the customer screen) never unlocks audio by itself, so it offers a tap that
+// calls this. Resolves true once sounds can play.
+export function unlockSounds(): Promise<boolean> {
+  installSoundUnlock();
+  return unlock();
+}
+
+export function soundsUnlocked(): boolean {
+  return context?.state === "running";
+}
+
+function unlockListener() {
+  void unlock();
 }
 
 function removeUnlockListeners() {
-  UNLOCK_EVENTS.forEach((name) => window.removeEventListener(name, unlock, true));
+  UNLOCK_EVENTS.forEach((name) => window.removeEventListener(name, unlockListener, true));
 }
 
 // Browsers only start audio after a person interacts with the page: the sound files are fetched now,
@@ -143,7 +180,7 @@ export function installSoundUnlock() {
   if (unlockInstalled || typeof window === "undefined") return;
   unlockInstalled = true;
   (Object.keys(SOUND_FILES) as TSoundEvent[]).forEach((event) => void fetchSound(event));
-  UNLOCK_EVENTS.forEach((name) => window.addEventListener(name, unlock, { capture: true, passive: true }));
+  UNLOCK_EVENTS.forEach((name) => window.addEventListener(name, unlockListener, { capture: true, passive: true }));
 }
 
 function vibrate(event: TSoundEvent) {
@@ -163,17 +200,12 @@ export function playSound(event: TSoundEvent, settings: ISoundSettings = readSou
   if (settings.muted || settings.volume <= 0) return;
   installSoundUnlock();
   const audio = context;
-  if (!audio || audio.state !== "running") return;
-  const buffer = buffers.get(event);
-  if (!buffer) return decodeSound(audio, event);
-  try {
-    const source = audio.createBufferSource();
-    const gain = audio.createGain();
-    source.buffer = buffer;
-    gain.gain.value = settings.volume * EVENT_LEVEL[event];
-    source.connect(gain).connect(audio.destination);
-    source.start();
-  } catch {
-    // Audio failed this time; the screen still shows what happened.
-  }
+  if (!audio) return;
+  const resume = audio.state === "running" ? Promise.resolve() : audio.resume();
+  void resume
+    .then(() => decodeSound(audio, event))
+    .then((buffer) => {
+      if (buffer && audio.state === "running") playBuffer(audio, event, settings, buffer);
+    })
+    .catch(() => undefined);
 }

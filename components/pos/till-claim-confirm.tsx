@@ -18,7 +18,7 @@ export function TillClaimConfirm({ preview, onConfirm, onBack, pending, error }:
   const business = preview.business.name ?? "this business";
   const branch = preview.branch.name ?? "its branch";
   return (
-    <AuthCard className="flex flex-col gap-6">
+    <AuthCard className="flex flex-col gap-4 py-4 sm:px-6 sm:py-5">
       <div className="flex items-center gap-4">
         {preview.business.logo_url ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -28,11 +28,10 @@ export function TillClaimConfirm({ preview, onConfirm, onBack, pending, error }:
             <Store className="size-6" />
           </span>
         )}
-        <AuthHeading title={`Pair to ${business} · ${branch}?`} />
+        <AuthHeading title="Pair this till?" className="min-w-0" />
       </div>
       <p className="text-[18px] text-(--lp-muted)">
-        This browser becomes {preview.till_name ? <strong className="text-(--lp-ink)">{preview.till_name}</strong> : "a till"} for{" "}
-        {branch}. It downloads the catalogue, staff and settings so it keeps selling when the internet drops.
+        <strong className="text-(--lp-ink)">{business}</strong> · {branch}{preview.till_name ? ` · ${preview.till_name}` : ""}. It downloads the catalogue and settings for offline sales.
       </p>
       {error && (
         <NoticeBanner live title="Couldn't pair this till">

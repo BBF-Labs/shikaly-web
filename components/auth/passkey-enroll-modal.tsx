@@ -29,12 +29,12 @@ const BENEFITS = [
   {
     icon: Zap,
     title: "Instant one-tap login",
-    body: "Unlock your cash register and store dashboard in seconds without typing passwords.",
+    body: "Use your fingerprint, face or screen lock.",
   },
   {
     icon: KeyRound,
     title: "Phishing-resistant security",
-    body: "Passkeys can never be guessed, stolen in a data breach, or tricked by fake websites.",
+    body: "Passkeys help block fake sign-in pages.",
   },
 ] as const;
 
@@ -59,29 +59,31 @@ export function PasskeyEnrollModal({
       <DialogContent
         showClose={false}
         data-theme={theme}
-        className="lp max-w-md gap-0 rounded-[1.25rem] border-0 bg-(--lp-bg) p-6 text-(--lp-ink) sm:p-8"
+        className="lp max-w-md gap-0 rounded-[1.25rem] border-0 bg-(--lp-bg) p-5 text-(--lp-ink) sm:p-6"
       >
-        <IconBadge>
-          <FingerprintPattern strokeWidth={1.75} />
-        </IconBadge>
-
-        <DialogHeader className="mt-6 gap-3">
-          <DialogTitle className="text-[1.75rem] leading-[1.05] font-semibold tracking-[-0.035em] text-(--lp-ink) sm:text-[2rem]">
+        <div className="flex items-center gap-3">
+          <IconBadge className="size-11 shrink-0 [&_svg]:size-5">
+            <FingerprintPattern strokeWidth={1.75} />
+          </IconBadge>
+          <DialogTitle className="text-xl font-bold tracking-tight text-(--lp-ink) sm:text-2xl">
             {title}
           </DialogTitle>
-          <DialogDescription className="text-[17px] leading-relaxed text-(--lp-muted)">
+        </div>
+
+        <DialogHeader className="mt-3 gap-1">
+          <DialogDescription className="text-sm leading-relaxed text-(--lp-muted)">
             {description}
           </DialogDescription>
         </DialogHeader>
 
-        <ul className="mt-6 flex flex-col gap-3">
+        <ul className="mt-4 flex flex-col gap-2">
           {BENEFITS.map(({ icon: Icon, title: benefit, body }) => (
             <li
               key={benefit}
-              className="flex items-start gap-3 rounded-[0.75rem] bg-(--lp-surface) p-4"
+              className="flex items-start gap-2.5 rounded-[0.75rem] bg-(--lp-surface) p-3"
             >
-              <Icon className="mt-1 size-5 shrink-0 text-(--lp-ink)" aria-hidden="true" />
-              <div className="text-[17px] leading-snug text-(--lp-muted)">
+              <Icon className="mt-0.5 size-4 shrink-0 text-(--lp-ink)" aria-hidden="true" />
+              <div className="text-xs leading-snug text-(--lp-muted)">
                 <span className="block font-semibold text-(--lp-ink)">{benefit}</span>
                 {body}
               </div>
@@ -89,16 +91,17 @@ export function PasskeyEnrollModal({
           ))}
         </ul>
 
-        <div className="mt-7 flex flex-col gap-3">
+        <div className="mt-5 flex flex-col sm:flex-row gap-2.5">
           <PillButton
             variant="primary"
             pending={pending}
             onClick={onEnroll}
             icon={<FingerprintPattern />}
+            className="flex-1"
           >
             {confirmText}
           </PillButton>
-          <PillButton variant="outline" disabled={pending} onClick={onSkip}>
+          <PillButton variant="outline" disabled={pending} onClick={onSkip} className="sm:w-auto">
             {cancelText}
           </PillButton>
         </div>

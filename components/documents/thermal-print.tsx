@@ -7,7 +7,7 @@ import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import type { TPaperWidthMm } from "@/interface";
 import { cn } from "@/lib/utils";
 
-import { THERMAL_DEFAULT_PAPER_WIDTH_MM } from "./thermal-styles";
+import { thermalPrintableWidthMm, THERMAL_DEFAULT_PAPER_WIDTH_MM } from "./thermal-styles";
 
 const PX_PER_MM = 96 / 25.4;
 const PAGE_STYLE_ID = "shk-thermal-page-size";
@@ -46,7 +46,7 @@ export function ThermalPaper({
 function useThermalPageHeight(
   rootClass: string,
   slipClass: string,
-  widthMm: number,
+  printWidthMm: number,
   enabled: boolean,
 ): void {
   useEffect(() => {
@@ -63,7 +63,7 @@ function useThermalPageHeight(
         ["visibility", "hidden"],
         ["position", "absolute"],
         ["left", "-9999px"],
-        ["width", `${widthMm}mm`],
+        ["width", `${printWidthMm}mm`],
       ]) {
         root.style.setProperty(property, value, "important");
       }
@@ -75,7 +75,7 @@ function useThermalPageHeight(
         document.getElementById(PAGE_STYLE_ID) ??
         document.head.appendChild(document.createElement("style"));
       style.id = PAGE_STYLE_ID;
-      style.textContent = `@media print { @page { size: ${widthMm}mm ${heightMm}mm; margin: 0; } html, body { height: ${heightMm}mm !important; } }`;
+      style.textContent = `@media print { @page { size: ${printWidthMm}mm ${heightMm}mm; margin: 0; } html, body { display: block !important; height: ${heightMm}mm !important; min-height: 0 !important; } }`;
     };
     const clear = () => document.getElementById(PAGE_STYLE_ID)?.remove();
 
@@ -86,12 +86,11 @@ function useThermalPageHeight(
       window.removeEventListener("afterprint", clear);
       clear();
     };
-  }, [rootClass, slipClass, widthMm, enabled]);
+  }, [rootClass, slipClass, printWidthMm, enabled]);
 }
 
-// Renders the slip off-screen and shows only it when printing. The page is the roll (80 or 58 mm,
-// margin 0, the slip's own height); the slip keeps its printable width (72 or 48 mm) centred on it,
-// so nothing falls past the head's right edge.
+// Renders the slip off-screen and prints only its head-width content (72 mm or 48 mm) at its own
+// height, matching the printable paper size selected in the browser dialog.
 export function ThermalPrint({
   rootClass,
   slipClass,
@@ -106,10 +105,11 @@ export function ThermalPrint({
   children: ReactNode;
 }) {
   const hydrated = useIsHydrated();
+  const printWidthMm = thermalPrintableWidthMm(paperWidthMm);
   useThermalPageHeight(
     rootClass,
     slipClass,
-    paperWidthMm,
+    printWidthMm,
     hydrated && enabled,
   );
 
@@ -119,10 +119,11 @@ export function ThermalPrint({
 @media screen { .${rootClass} { display: none !important; } }
 @media print {
   @page { margin: 0; }
-  html, body { margin: 0 !important; padding: 0 !important; background: #ffffff !important; min-height: 0 !important; height: auto !important; overflow: visible !important; width: ${paperWidthMm}mm !important; }
+  html, body { display: block !important; margin: 0 !important; padding: 0 !important; background: #ffffff !important; min-height: 0 !important; height: auto !important; overflow: visible !important; width: ${printWidthMm}mm !important; }
   body > *:not(.${rootClass}) { display: none !important; }
-  .${rootClass} { display: block !important; width: ${paperWidthMm}mm !important; max-width: ${paperWidthMm}mm !important; margin: 0 auto !important; padding: 0 !important; background: #ffffff !important; }
-  .${slipClass} { width: ${paperWidthMm}mm !important; box-sizing: border-box !important; margin: 0 auto !important; padding: 0 !important; background: #ffffff !important; break-inside: avoid; page-break-inside: avoid; }
+  .${rootClass} { display: block !important; position: static !important; width: ${printWidthMm}mm !important; max-width: ${printWidthMm}mm !important; margin: 0 auto !important; padding: 0 !important; background: #ffffff !important; }
+  .${slipClass} { width: ${printWidthMm}mm !important; box-sizing: border-box !important; margin: 0 auto !important; padding: 0 !important; background: #ffffff !important; break-inside: avoid; page-break-inside: avoid; }
+  .${slipClass} .shk-thermal { transform: scale(${printWidthMm / paperWidthMm}); transform-origin: top center; }
   .${rootClass} * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }`;
 

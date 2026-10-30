@@ -37,15 +37,15 @@ export function StatTile({ title, value, fullValue, change, against, trend, note
         {change !== undefined && <DeltaChip change={change} against={against} />}
       </div>
       <div className="flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <p title={fullValue} className="text-[clamp(1.5rem,2.2vw,2rem)] leading-none font-semibold tracking-[-0.03em] tabular-nums [overflow-wrap:anywhere]">{value}</p>
+        <div className="min-w-0 flex-1">
+          <p title={fullValue} className="whitespace-nowrap text-[clamp(1.25rem,11cqi,2.75rem)] leading-none font-semibold tracking-[-0.03em] tabular-nums">{value}</p>
           {note && <p className="mt-2 text-sm opacity-80">{note}</p>}
         </div>
         {trend && trend.length > 1 && <Sparkline values={trend} label={`${title} trend`} />}
       </div>
     </>
   );
-  const classes = cn("flex min-h-36 min-w-0 flex-col justify-between gap-4 rounded-[1.25rem] p-5 text-left", TONES[tone], className);
+  const classes = cn("@container flex min-h-36 min-w-0 flex-col justify-between gap-4 rounded-[1.25rem] p-5 text-left", TONES[tone], className);
   return href ? (
     <Link href={href} className={cn(classes, "outline-none transition-[filter,transform] duration-150 hover:brightness-[1.03] active:scale-[0.99] focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30")}>
       {body}

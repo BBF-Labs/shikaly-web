@@ -5,6 +5,7 @@ import { Monitor } from "lucide-react";
 import { CustomerDisplayView } from "@/components/display/customer-display-view";
 import { DisplayPairForm } from "@/components/display/display-pair-form";
 import { PromoCarousel } from "@/components/display/promo-carousel";
+import { SoundUnlockButton } from "@/components/display/sound-unlock-button";
 import { ShopScreenView } from "@/components/shop/shop-screen-view";
 import { useCustomerDisplay } from "@/hooks/use-customer-display";
 import { useShopScreen } from "@/hooks/use-shop-screen";
@@ -37,6 +38,7 @@ export default function CustomerDisplayPage() {
           Reconnecting…
         </p>
       )}
+      <SoundUnlockButton />
       <CustomerDisplayView
         storeName={display.storeName}
         state={display.state}

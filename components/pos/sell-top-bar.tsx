@@ -3,7 +3,6 @@
 import {
   ArrowLeft,
   ArrowLeftRight,
-  Clock3,
   CloudUpload,
   LoaderCircle,
   Lock,
@@ -63,10 +62,6 @@ export interface SellTopBarProps {
 /** The till's header: where and who, shift and connection state, held carts and returns. */
 export function SellTopBar({
   businessName,
-  branchName,
-  tillName,
-  cashierName,
-  shiftLabel,
   online,
   queuedCount,
   attentionCount,
@@ -91,52 +86,27 @@ export function SellTopBar({
   onSoundVolume,
 }: SellTopBarProps) {
   return (
-    <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 bg-(--lp-bg) px-3 py-2.5 text-(--lp-ink) sm:px-4 print:hidden">
-      {canBackOffice && (
-        <ButtonLink
-          href={ROUTES.DASHBOARD}
-          aria-label="Back to office"
-          title="Back to office"
-          variant="ghost"
-          size="sm"
-          className="h-11 rounded-full bg-(--lp-surface) px-4 text-(--lp-ink) hover:bg-(--lp-raise) hover:text-(--lp-ink) flex items-center gap-2"
-        >
-          <ArrowLeft className="size-5 shrink-0" aria-hidden="true" />
-          <span className="hidden xl:inline font-semibold text-sm">
-            Back to office
-          </span>
-        </ButtonLink>
-      )}
-      <div className="hidden shrink-0 sm:block">
-        <span className="lp-logo-on-dark shrink-0 items-center">
-          <BrandLockup inverse size="sm" href="" />
-        </span>
-        <span className="lp-logo-on-light shrink-0 items-center">
-          <BrandLockup size="sm" href="" />
-        </span>
+    <header className="flex h-16 shrink-0 items-center gap-2 border-b border-charcoal/5 bg-(--lp-bg) px-3 text-(--lp-ink) print:hidden sm:gap-3 sm:px-4">
+        {canBackOffice && (
+          <ButtonLink
+            href={ROUTES.DASHBOARD}
+            aria-label="Back to office"
+            title="Back to office"
+            variant="ghost"
+            size="sm"
+            className="h-11 rounded-full bg-(--lp-surface) px-4 text-(--lp-ink) hover:bg-(--lp-raise) hover:text-(--lp-ink) flex items-center gap-2"
+          >
+            <ArrowLeft className="size-5 shrink-0" aria-hidden="true" />
+            <span className="hidden font-semibold text-sm xl:inline">Back to office</span>
+          </ButtonLink>
+        )}
+      <div className="flex shrink-0 flex-col items-start gap-0.5 leading-none">
+        <span className="lp-logo-on-dark shrink-0 items-center"><BrandLockup inverse size="sm" href="" /></span>
+        <span className="lp-logo-on-light shrink-0 items-center"><BrandLockup size="sm" href="" /></span>
+        <p className="max-w-32 truncate text-sm font-semibold tracking-tight sm:max-w-48 sm:text-base">{businessName}</p>
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col leading-tight">
-        <p className="truncate text-lg font-semibold tracking-tight sm:text-xl">
-          {businessName}
-          <span className="font-body text-base font-medium text-(--lp-muted)">
-            {" "}
-            · {branchName}
-            {tillName ? ` · ${tillName}` : ""}
-          </span>
-        </p>
-        <div className="flex min-w-0 items-center gap-1.5 truncate text-sm text-(--lp-muted)">
-          <Clock3
-            className="size-3.5 shrink-0 text-(--lp-muted)"
-            aria-hidden="true"
-          />
-          <span>{shiftLabel}</span>
-          <span aria-hidden="true">·</span>
-          <span className="truncate">{cashierName}</span>
-        </div>
-      </div>
-
-      <div className="flex w-full min-w-0 flex-wrap items-center gap-1.5 py-0.5 sm:gap-2 lg:w-auto">
+      <div className="no-scrollbar ml-auto flex h-12 min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto overscroll-x-contain sm:gap-2">
         <span
           role="status"
           aria-label={online ? (syncing ? "Syncing" : "Online") : "Offline"}
@@ -160,7 +130,7 @@ export function SellTopBar({
             <WifiOff className="size-5" aria-hidden="true" />
           )}
           {queuedCount > 0 && (
-            <span className="hidden xl:inline">
+            <span className="hidden lg:inline">
               · {queuedCount} to sync
             </span>
           )}
@@ -185,7 +155,7 @@ export function SellTopBar({
             )}
             icon={<CloudUpload className="size-4" aria-hidden="true" />}
           >
-            <span className="hidden xl:inline">{attentionCount > 0 ? "Needs review" : "Sync"}</span>
+            <span className="hidden lg:inline">{attentionCount > 0 ? "Needs review" : "Sync"}</span>
             {(queuedCount > 0 || attentionCount > 0) && (
               <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-(--lp-ink)/10 px-2 text-sm font-semibold">
                 {attentionCount > 0 ? attentionCount : queuedCount}
@@ -225,7 +195,7 @@ export function SellTopBar({
             icon={<ShoppingBasket className="size-4" aria-hidden="true" />}
             title="Waiting list"
           >
-            <span className="hidden xl:inline">Waiting</span>
+              <span className="hidden lg:inline">Waiting</span>
             {customerCartCount > 0 && (
               <span className="ml-1 rounded-full bg-(--lp-ember) px-2 py-0.5 text-sm font-semibold leading-none text-(--lp-ember-ink)">
                 {customerCartCount}
@@ -250,7 +220,7 @@ export function SellTopBar({
             }
             title="Customer screen"
           >
-            <span className="hidden xl:inline">Customer screen</span>
+            <span className="hidden lg:inline">Customer screen</span>
           </Button>
         )}
         <Button
@@ -262,7 +232,7 @@ export function SellTopBar({
           className="h-11 shrink-0 rounded-full bg-(--lp-surface) text-(--lp-ink) hover:bg-(--lp-raise) hover:text-(--lp-ink) font-semibold text-sm"
           icon={<RotateCcw className="size-4" aria-hidden="true" />}
         >
-          <span className="hidden xl:inline">Returns</span>
+          <span className="hidden lg:inline">Returns</span>
         </Button>
         {onOpenCashMovement && (
           <Button
@@ -274,7 +244,7 @@ export function SellTopBar({
             icon={<ArrowLeftRight className="size-4" aria-hidden="true" />}
             title="Cash in/out"
           >
-            <span className="hidden xl:inline">Cash in/out</span>
+            <span className="hidden lg:inline">Cash in/out</span>
           </Button>
         )}
 
@@ -292,7 +262,7 @@ export function SellTopBar({
             icon={<Lock className="size-4" aria-hidden="true" />}
             title="Lock the till"
           >
-            <span className="hidden xl:inline">Lock</span>
+            <span className="hidden lg:inline">Lock</span>
           </Button>
         )}
 

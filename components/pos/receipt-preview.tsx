@@ -53,35 +53,6 @@ export function ReceiptPreview({
   const { membership } = useCurrentMembership();
   const branches = useBranchesQuery(membership?.id ?? "");
   const branch = branches.data?.find((candidate) => candidate.name === sale.branch_name);
-
-  if (backendReceiptId && pdf.isPending) {
-    return (
-      <div
-        id={RECEIPT_PRINT_ID}
-        role="status"
-        style={{ width: `${paperWidthMm}mm` }}
-        className={cn(
-          "flex h-80 max-w-full items-center justify-center rounded-[1rem] bg-white text-sm font-medium text-black/60",
-          className,
-        )}
-      >
-        Preparing receipt…
-      </div>
-    );
-  }
-
-  if (pdfUrl) {
-    return (
-      <iframe
-        id={RECEIPT_PRINT_ID}
-        title="Receipt"
-        src={`${pdfUrl}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
-        style={{ width: `${paperWidthMm}mm` }}
-        className={cn("h-[70vh] max-w-full rounded-[1rem] border-0 bg-white", className)}
-      />
-    );
-  }
-
   const data = saleToThermalReceipt(sale, { formatAmount, currency: currency ?? "" }, {
     address: [membership?.city, membership?.region].filter(Boolean).join(", ") || null,
     phone: membership?.phone ?? null,
@@ -92,6 +63,51 @@ export function ReceiptPreview({
     phone: branch?.phone ?? null,
     receiptFooter: branch?.receipt_footer_text ?? null,
   });
+  const printPortal = (
+    <ThermalPrint
+      rootClass={RECEIPT_PRINT_ROOT_CLASS}
+      slipClass={RECEIPT_SLIP_CLASS}
+      enabled={showPrintPortal}
+      paperWidthMm={paperWidthMm}
+    >
+      <ThermalStyles paperWidthMm={paperWidthMm} />
+      <ThermalSalesReceipt data={data} paperWidthMm={paperWidthMm} />
+    </ThermalPrint>
+  );
+
+  if (backendReceiptId && pdf.isPending) {
+    return (
+      <>
+        <div
+          id={RECEIPT_PRINT_ID}
+          role="status"
+          style={{ width: `${paperWidthMm}mm` }}
+          className={cn(
+            "flex h-80 max-w-full items-center justify-center rounded-[1rem] bg-white text-sm font-medium text-black/60",
+            className,
+          )}
+        >
+          Preparing receipt…
+        </div>
+        {printPortal}
+      </>
+    );
+  }
+
+  if (pdfUrl) {
+    return (
+      <>
+        <iframe
+          id={RECEIPT_PRINT_ID}
+          title="Receipt"
+          src={`${pdfUrl}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
+          style={{ width: `${paperWidthMm}mm` }}
+          className={cn("h-[70vh] max-w-full rounded-[1rem] border-0 bg-white", className)}
+        />
+        {printPortal}
+      </>
+    );
+  }
 
   return (
     <>
@@ -100,15 +116,7 @@ export function ReceiptPreview({
         <ThermalSalesReceipt data={data} paperWidthMm={paperWidthMm} />
       </ThermalPaper>
 
-      <ThermalPrint
-        rootClass={RECEIPT_PRINT_ROOT_CLASS}
-        slipClass={RECEIPT_SLIP_CLASS}
-        enabled={showPrintPortal}
-        paperWidthMm={paperWidthMm}
-      >
-        <ThermalStyles paperWidthMm={paperWidthMm} />
-        <ThermalSalesReceipt data={data} paperWidthMm={paperWidthMm} />
-      </ThermalPrint>
+      {printPortal}
     </>
   );
 }

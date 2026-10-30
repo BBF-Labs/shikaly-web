@@ -286,6 +286,8 @@ export function TenderDialog({
     }
   };
 
+  const showKeypad = !(linkMode && mode === "single") && ((mode === "single" && method === "cash") || (mode === "split" && activeRemainingMinor > 0));
+
   const pressKey = (key: TSellKeypadKey) => {
     setTenderedInput((current) => appendAmountKey(current, key, exponent));
   };
@@ -346,7 +348,8 @@ export function TenderDialog({
         className="flex w-full min-w-0 max-w-full flex-col gap-4 outline-none focus:outline-none focus-visible:outline-none"
         onKeyDown={handleKeyDown}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+        <div className="grid w-full min-w-0 max-w-full gap-x-5 gap-y-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:grid-rows-[auto_1fr]">
+        <div className="flex flex-wrap items-center justify-between gap-2 md:col-start-1 md:row-start-1">
           <div className="flex max-w-full items-center gap-1 rounded-[1.25rem] bg-(--lp-surface) p-1">
             <Button
               type="button"
@@ -396,8 +399,7 @@ export function TenderDialog({
           )}
         </div>
 
-        <div className="grid w-full min-w-0 max-w-full gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="flex w-full min-w-0 max-w-full flex-col gap-4">
+          <div className="flex w-full min-w-0 max-w-full flex-col gap-4 md:col-start-1 md:row-start-2">
             {mode === "single" ? (
               <div className="min-w-0 rounded-[1.25rem] bg-(--lp-ember) px-5 py-4 text-(--lp-ember-ink)">
                 <p className="text-sm text-(--lp-ember-ink)/70">Amount due</p>
@@ -847,7 +849,41 @@ export function TenderDialog({
             )}
           </div>
 
-          <div className="flex w-full min-w-0 max-w-full flex-col gap-3">
+          {showKeypad && (
+            <div className="relative flex min-h-16 items-center md:col-start-2 md:row-start-1">
+              <span className="pointer-events-none absolute left-5 text-lg font-semibold text-(--lp-muted)">
+                {currency ?? ""}
+              </span>
+              <Input
+                id="tender-amount-input"
+                type="text"
+                inputMode="decimal"
+                value={tenderedInput}
+                onChange={(event) => {
+                  const val = event.target.value.replace(/[^0-9.]/g, "");
+                  const dotCount = (val.match(/\./g) || []).length;
+                  if (dotCount <= 1) {
+                    const parts = val.split(".");
+                    if (parts[1] && parts[1].length > 2) return;
+                    setTenderedInput(val);
+                  }
+                }}
+                placeholder={mode === "split" ? minorToAmountString(activeRemainingMinor, exponent) : formatAmount(0)}
+                className="h-16 md:h-full rounded-full pl-20 pr-16 text-4xl font-semibold tracking-tight tabular-nums text-(--lp-ink)"
+              />
+              {tenderedInput && (
+                <button
+                  type="button"
+                  onClick={() => setTenderedInput("")}
+                  className="absolute right-5 text-sm font-semibold text-(--lp-muted) hover:text-(--lp-ink) transition-colors"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+          )}
+
+          <div className="flex w-full min-w-0 max-w-full flex-col gap-3 md:col-start-2 md:row-start-2">
             {linkMode && mode === "single" ? (
               <div className="flex flex-1 flex-col justify-center gap-4 rounded-[1.25rem] bg-(--lp-surface) p-5">
                 <span className="grid size-12 place-items-center rounded-[1.25rem] bg-(--lp-surface)">
@@ -863,45 +899,14 @@ export function TenderDialog({
                   <li>3. Keep this till open. It completes by itself once they pay.</li>
                 </ul>
               </div>
-            ) : (mode === "single" && method === "cash") || (mode === "split" && activeRemainingMinor > 0) ? (
-              <div className="flex flex-col gap-2.5">
-                <div className="relative flex items-center">
-                  <span className="pointer-events-none absolute left-3.5 text-sm font-semibold text-(--lp-muted)">
-                    {currency ?? ""}
-                  </span>
-                  <Input
-                    id="tender-amount-input"
-                    type="text"
-                    inputMode="decimal"
-                    value={tenderedInput}
-                    onChange={(event) => {
-                      const val = event.target.value.replace(/[^0-9.]/g, "");
-                      const dotCount = (val.match(/\./g) || []).length;
-                      if (dotCount <= 1) {
-                        const parts = val.split(".");
-                        if (parts[1] && parts[1].length > 2) return;
-                        setTenderedInput(val);
-                      }
-                    }}
-                    placeholder={mode === "split" ? minorToAmountString(activeRemainingMinor, exponent) : formatAmount(0)}
-                    className="h-12 rounded-full pl-14 pr-14 text-2xl font-semibold tracking-tight tabular-nums text-(--lp-ink)"
-                  />
-                  {tenderedInput && (
-                    <button
-                      type="button"
-                      onClick={() => setTenderedInput("")}
-                      className="absolute right-3.5 text-sm font-semibold text-(--lp-muted) hover:text-(--lp-ink) transition-colors"
-                    >
-                      Clear
-                    </button>
-                  )}
-                </div>
+            ) : showKeypad ? (
+              <div className="flex flex-1 flex-col gap-2.5">
                 {overAmount && (
                   <p role="alert" className="text-sm font-semibold text-alert-ink">
                     That is more than the {formatPrice(activeRemainingMinor)} still to collect. Only cash can go over, because of change.
                   </p>
                 )}
-                <SellKeypad label="Cash keypad" onKey={pressKey} disabled={pending} />
+                <SellKeypad label="Cash keypad" onKey={pressKey} disabled={pending} className="flex-1 auto-rows-fr" />
               </div>
             ) : mode === "single" && method === "momo" ? (
               <div className="flex flex-1 flex-col justify-center items-center gap-3 rounded-[1.25rem] bg-(--lp-surface) p-6 text-center">
@@ -982,7 +987,7 @@ export function TenderDialog({
               </p>
             )}
 
-            <div className="sticky bottom-0 -mx-5 px-5 pt-2.5 pb-[max(0.875rem,calc(env(safe-area-inset-bottom)+0.5rem))] bg-(--lp-bg)/95 backdrop-blur-md z-20 sm:static sm:bg-transparent sm:p-0 sm: sm:mx-0">
+            <div className="sticky bottom-0 -mx-5 px-5 pt-2.5 pb-[max(0.875rem,calc(env(safe-area-inset-bottom)+0.5rem))] bg-(--lp-bg)/95 backdrop-blur-md z-20 sm:static sm:bg-transparent sm:p-0 sm:mx-0 md:mt-auto">
               {linkMode && onSendLinks && mode === "single" ? (
                 <Button
                   onClick={() =>

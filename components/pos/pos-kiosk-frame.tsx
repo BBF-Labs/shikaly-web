@@ -129,7 +129,7 @@ export function PosKioskFrame({ branchName, terminalName, actions, children, cla
   return (
     <div className="flex min-h-dvh flex-col bg-(--lp-bg) font-body text-(--lp-ink) print:min-h-0 print:bg-card">
       <header className="sticky top-0 z-30 border-b border-charcoal/5 bg-(--lp-bg)/95 backdrop-blur-md print:hidden">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:px-6 sm:py-2.5">
+        <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:px-6 sm:py-2.5">
           <div className="order-1 flex shrink-0 items-center">
             <BrandLockup size="sm" href="" />
           </div>

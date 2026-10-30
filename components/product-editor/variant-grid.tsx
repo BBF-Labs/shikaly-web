@@ -51,11 +51,13 @@ export function VariantGrid(props: VariantGridProps) {
         autoCapitalize="characters"
         onChange={(event) => setField(draft.key, "sku", event.target.value)}
       />
-      <GenerateIdentifierButton
-        label={`SKU${draft.label ? ` for ${draft.label}` : ""}`}
-        onGenerate={() => generateSku(draft)}
-        onGenerated={(value) => setField(draft.key, "sku", value)}
-      />
+      {!draft.sku.trim() && (
+        <GenerateIdentifierButton
+          label={`SKU${draft.label ? ` for ${draft.label}` : ""}`}
+          onGenerate={() => generateSku(draft)}
+          onGenerated={(value) => setField(draft.key, "sku", value)}
+        />
+      )}
     </div>
   );
 
@@ -71,11 +73,13 @@ export function VariantGrid(props: VariantGridProps) {
           inputMode="numeric"
           onChange={(event) => setField(draft.key, "barcode", event.target.value)}
         />
-        <GenerateIdentifierButton
-          label={`barcode${draft.label ? ` for ${draft.label}` : ""}`}
-          onGenerate={() => props.onGenerateIdentifier("barcode")}
-          onGenerated={(value) => patch(draft.key, { barcode: value, autoBarcode: false })}
-        />
+        {!draft.barcode.trim() && (
+          <GenerateIdentifierButton
+            label={`barcode${draft.label ? ` for ${draft.label}` : ""}`}
+            onGenerate={() => props.onGenerateIdentifier("barcode")}
+            onGenerated={(value) => patch(draft.key, { barcode: value, autoBarcode: false })}
+          />
+        )}
       </div>
       {canGenerateBarcode && !draft.barcode ? (
         <label className="flex min-h-6 cursor-pointer items-center gap-2 text-xs font-medium">

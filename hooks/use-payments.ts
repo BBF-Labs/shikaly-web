@@ -20,6 +20,7 @@ export function useSubaccountQuery(provider?: string, enabled = true) {
     queryKey: queryKeys.payments.subaccount(provider),
     queryFn: () => getSubaccountRequest(provider),
     enabled,
+    retry: false,
   });
 }
 
@@ -29,8 +30,11 @@ export function useSetupSubaccountMutation() {
   return useMutation({
     mutationFn: ({ body, stepUpTicket }: { body: Parameters<typeof setupSubaccountRequest>[0]; stepUpTicket?: string }) =>
       setupSubaccountRequest(body, stepUpTicket),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.payments.subaccount() });
+    onSuccess: (saved) => {
+      queryClient.setQueryData(queryKeys.payments.subaccount(saved.provider), saved);
+      void queryClient.invalidateQueries({
+        queryKey: [...queryKeys.payments.all, "subaccount"],
+      });
     },
   });
 }

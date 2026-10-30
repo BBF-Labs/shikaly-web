@@ -403,7 +403,7 @@ function TillScreen() {
   }
 
   return (
-    <AuthChapter tone="green" title={title} intro="Shikaly till">
+    <AuthChapter tone="green" title={title} intro={identity?.business_name ?? "Pair this browser with a till"} compact>
       {content}
     </AuthChapter>
   );
