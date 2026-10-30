@@ -156,17 +156,6 @@ export interface ITillPinLoginResult extends IAuthTokens {
   refresh_token_expires_at?: string;
 }
 
-/** A cashier's offline PIN verifier on this till (IndexedDB `pin_verifiers`, keyed by phone). */
-export interface IOfflinePinVerifier {
-  phone: string;
-  user_id: string;
-  name: string;
-  authorities: IAuthority[];
-  hash: string;
-  iterations: number;
-  saved_at: string;
-}
-
 /** Who is signed in on this till without a server session (offline PIN sign-in). */
 export interface IOfflineCashier {
   user_id: string;

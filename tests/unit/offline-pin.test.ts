@@ -3,18 +3,15 @@ import { expect, test } from "@playwright/test";
 import type { ITillStoredSection } from "@/interface";
 import {
   clearOfflinePinFailures,
-  createOfflinePinVerifier,
   createOutboxEntry,
   DEFAULT_OFFLINE_HOURS,
   isOfflineSignInExpired,
   OFFLINE_PIN_LOCKOUT,
   recordOfflinePinFailure,
   resolveOfflineHours,
-  resolveOfflineSalt,
   staffLoginEntryFor,
   verifyServerPinHash,
   toSyncOperation,
-  verifyOfflinePin,
   type TOfflinePinFailures,
 } from "@/lib";
 
@@ -23,39 +20,6 @@ const PHONE = "+233244123456";
 function section(name: ITillStoredSection["section"], data: Record<string, unknown>): ITillStoredSection {
   return { section: name, version: "v1", data, fetched_at: "2026-10-30T08:00:00.000Z" };
 }
-
-async function verifierFor(pin: string, salt = "device-salt") {
-  return createOfflinePinVerifier({
-    pin,
-    offlineSalt: salt,
-    phone: PHONE,
-    userId: "user-1",
-    name: "Ama",
-    authorities: [],
-    now: "2026-10-30T08:00:00.000Z",
-  });
-}
-
-test.describe("offline PIN verifier", () => {
-  test("accepts the PIN it was made from and never stores the PIN", async () => {
-    const verifier = await verifierFor("4821");
-    expect(verifier.hash).not.toContain("4821");
-    expect(await verifyOfflinePin(verifier, "4821", "device-salt")).toBe(true);
-  });
-
-  test("rejects a wrong PIN, another device's salt and another phone", async () => {
-    const verifier = await verifierFor("4821");
-    expect(await verifyOfflinePin(verifier, "4822", "device-salt")).toBe(false);
-    expect(await verifyOfflinePin(verifier, "4821", "other-device")).toBe(false);
-    expect(await verifyOfflinePin({ ...verifier, phone: "+233200000000" }, "4821", "device-salt")).toBe(false);
-  });
-
-  test("reads the salt from a bootstrap section before the pairing", () => {
-    expect(resolveOfflineSalt("from-claim", [section("staff_login", { offline_salt: "from-bootstrap" })])).toBe("from-bootstrap");
-    expect(resolveOfflineSalt("from-claim", [section("staff_login", { staff: [] })])).toBe("from-claim");
-    expect(resolveOfflineSalt(null, [])).toBeNull();
-  });
-});
 
 test.describe("offline sign-in expiry", () => {
   const lastOnline = "2026-10-30T08:00:00.000Z";

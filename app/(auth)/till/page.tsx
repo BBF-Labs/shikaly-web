@@ -262,7 +262,7 @@ function TillScreen() {
               return;
             }
             setPinError(
-              outcome.kind === "expired" ? OFFLINE_SIGN_IN_COPY.expired : outcome.kind === "no_salt" ? OFFLINE_SIGN_IN_COPY.noSalt : OFFLINE_SIGN_IN_COPY.unknown,
+              outcome.kind === "expired" ? OFFLINE_SIGN_IN_COPY.expired : OFFLINE_SIGN_IN_COPY.unknown,
             );
           });
         return;
@@ -273,10 +273,7 @@ function TillScreen() {
           onSuccess: (result) => {
             setLockouts(clearPinLockout(lockouts, e164));
             setOfflineFailures(clearOfflinePinFailures(offlineFailures, e164));
-            // This till can now check this cashier's PIN offline; a failure here never blocks the sign-in.
-            void offlinePin
-              .remember({ identity: tillIdentity, phone: e164, pin: value, userId: result.user.id, name: result.user.name ?? "Cashier" })
-              .catch(() => undefined);
+            void offlinePin.markOnline().catch(() => undefined);
             // Nothing cached for the last cashier may leak into this one's till.
             clearSessionQueries(queryClient);
             setTokens(result);

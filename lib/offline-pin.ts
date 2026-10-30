@@ -5,20 +5,13 @@ import type {
   IAuthority,
   IBranch,
   IBusinessMembership,
-  IOfflinePinVerifier,
   IProfile,
   ITillIdentity,
   ITillStoredSection,
   TMembershipRole,
 } from "@/interface";
 
-/**
- * Offline PIN sign-in on a paired till. The staff section carries each member's server PIN hash, checked
- * here (argon2id or bcrypt); after a success this till keeps its own verifier, also made at an online
- * sign-in here: PBKDF2-SHA256(pin, salt = the device's `offline_salt` + phone E.164), via WebCrypto.
- */
-export const OFFLINE_PIN_ITERATIONS = 310_000;
-
+/** Offline PIN sign-in on a paired till: the PIN is checked only against the staff section's current server `pin_hash` (argon2id or bcrypt). */
 /** How long a till may go without reaching the server before offline sign-in stops (`offline_hours`). */
 export const DEFAULT_OFFLINE_HOURS = 12;
 
@@ -28,80 +21,8 @@ export const OFFLINE_PIN_LOCKOUT = {
   LOCKOUT_SECONDS: 15 * 60,
 } as const;
 
-const encoder = new TextEncoder();
-
-function toBase64(bytes: Uint8Array): string {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary);
-}
-
-export async function deriveOfflinePinHash(
-  pin: string,
-  offlineSalt: string,
-  phone: string,
-  iterations: number = OFFLINE_PIN_ITERATIONS,
-): Promise<string> {
-  const key = await crypto.subtle.importKey("raw", encoder.encode(pin), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", hash: "SHA-256", salt: encoder.encode(`${offlineSalt}${phone}`), iterations },
-    key,
-    256,
-  );
-  return toBase64(new Uint8Array(bits));
-}
-
-export async function createOfflinePinVerifier({
-  pin,
-  offlineSalt,
-  phone,
-  userId,
-  name,
-  authorities,
-  now,
-}: {
-  pin: string;
-  offlineSalt: string;
-  phone: string;
-  userId: string;
-  name: string;
-  authorities: IAuthority[];
-  now: string;
-}): Promise<IOfflinePinVerifier> {
-  return {
-    phone,
-    user_id: userId,
-    name,
-    authorities,
-    hash: await deriveOfflinePinHash(pin, offlineSalt, phone),
-    iterations: OFFLINE_PIN_ITERATIONS,
-    saved_at: now,
-  };
-}
-
-function sameText(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let index = 0; index < a.length; index += 1) diff |= a.charCodeAt(index) ^ b.charCodeAt(index);
-  return diff === 0;
-}
-
-export async function verifyOfflinePin(verifier: IOfflinePinVerifier, pin: string, offlineSalt: string): Promise<boolean> {
-  const hash = await deriveOfflinePinHash(pin, offlineSalt, verifier.phone, verifier.iterations);
-  return sameText(hash, verifier.hash);
-}
-
 function readString(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
-}
-
-/** The device's `offline_salt`, from the pairing or any bootstrap section that carries it. */
-export function resolveOfflineSalt(identitySalt: string | null | undefined, sections: readonly ITillStoredSection[]): string | null {
-  for (const section of sections) {
-    const salt = readString(section.data?.offline_salt);
-    if (salt) return salt;
-  }
-  return readString(identitySalt);
 }
 
 /** The business's `offline_hours` from the settings section, else the default. */
@@ -183,9 +104,8 @@ export function clearOfflinePinFailures(failures: TOfflinePinFailures, phone: st
 }
 
 export const OFFLINE_SIGN_IN_COPY = {
-  unknown: "This PIN is not set up for this till. Ask a manager to set your PIN, then reconnect once.",
+  unknown: "This staff member has no PIN yet.",
   expired: "This till has been offline too long to sign in. Reconnect to the internet, then sign in.",
-  noSalt: "This till needs to reconnect once before anyone can sign in offline.",
   notice: "This till is offline. Sign in with your PIN.",
   blocked: "You signed in while offline, so only sales are allowed. Refunds, voids and cash payouts wait until you sign in online.",
 } as const;
@@ -208,12 +128,12 @@ function sectionData(sections: readonly ITillStoredSection[], name: ITillStoredS
 export function buildOfflineSessionData(
   identity: ITillIdentity,
   sections: readonly ITillStoredSection[],
-  verifier: IOfflinePinVerifier,
+  staff: IStaffLoginEntry,
 ): { profile: IProfile; membership: IBusinessMembership; branch: IBranch } {
   const settings = sectionData(sections, "settings_tax");
   const business = sectionData(sections, "business");
   const branch = sectionData(sections, "branch");
-  const role = verifier.authorities.map((authority) => authority.role).find((value): value is TMembershipRole =>
+  const role = staff.authorities.map((authority) => authority.role).find((value): value is TMembershipRole =>
     MEMBERSHIP_ROLES.includes(value as TMembershipRole),
   );
   const capabilities = Array.isArray(settings.capabilities)
@@ -222,15 +142,15 @@ export function buildOfflineSessionData(
   const text = (value: unknown): string => (typeof value === "string" ? value : "");
   return {
     profile: {
-      id: verifier.user_id,
-      name: verifier.name,
+      id: staff.user_id,
+      name: staff.display_name,
       email: null,
-      phone: verifier.phone,
+      phone: staff.phone,
       status: "active",
       email_verified: false,
       two_factor_enabled: false,
       passkeys_count: 0,
-      authorities: verifier.authorities,
+      authorities: staff.authorities,
       created_at: null,
     },
     membership: {
