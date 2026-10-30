@@ -1,3 +1,7 @@
+export { CashMovementList } from "./cash-movement-list";
+export type { CashMovementListProps } from "./cash-movement-list";
+export { CashMovementDialog } from "./cash-movement-dialog";
+export type { CashMovementDialogProps, ICashMovementDraft } from "./cash-movement-dialog";
 export { CartDiscountDialog } from "./cart-discount-dialog";
 export type { CartDiscountDialogProps, ICartDiscountTarget } from "./cart-discount-dialog";
 export { CartHeldListDialog } from "./cart-held-list-dialog";

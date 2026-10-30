@@ -49,6 +49,7 @@ export const queryKeys = {
     all: ["shifts"] as const,
     current: (deviceId?: string | null) => [...queryKeys.shifts.all, "current", deviceId ?? "any"] as const,
     list: (filters?: Record<string, unknown>) => [...queryKeys.shifts.all, "list", filters ?? {}] as const,
+    cashMovements: (shiftId: string) => [...queryKeys.shifts.all, "cash-movements", shiftId] as const,
   },
   devices: {
     all: ["devices"] as const,

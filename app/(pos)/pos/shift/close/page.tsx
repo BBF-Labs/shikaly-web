@@ -8,7 +8,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { CashCountForm, KioskHeaderLink, KioskStatus, PosKioskFrame, ShiftSummary, type TSlipWidth } from "@/components/pos";
+import { CashCountForm, CashMovementList, KioskHeaderLink, KioskStatus, PosKioskFrame, ShiftSummary, type TSlipWidth } from "@/components/pos";
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useLazyRef } from "@/hooks/use-lazy-ref";
@@ -16,7 +16,7 @@ import { useNetworkStatus } from "@/hooks/use-network-status";
 import { useOfflineQueue } from "@/hooks/use-offline-queue";
 import { useTillIdentity } from "@/hooks/use-till";
 import { useProfileQuery } from "@/hooks/use-profile";
-import { useCashUpShiftMutation, useCurrentShiftQuery, useEndShiftMutation } from "@/hooks/use-shifts";
+import { useCashMovementsQuery, useCashUpShiftMutation, useCurrentShiftQuery, useEndShiftMutation } from "@/hooks/use-shifts";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import { useTillPaperWidth } from "@/hooks/use-till-paper-width";
 import type { ICashUpRequest } from "@/interface";
@@ -25,6 +25,7 @@ import {
   createOutboxEntry,
   isLocalShiftId,
   LOCAL_SHIFT_PREFIX,
+  mergeCashMovements,
   saveTillSection,
   describePosError,
   describeRequestError,
@@ -59,6 +60,12 @@ export default function ShiftClosePage() {
 
   const signedIn = hydrated && isAuthenticated && !locked;
   const shift = useCurrentShiftQuery(signedIn, device?.device_id);
+  const shiftId = shift.data?.id ?? null;
+  const savedMovements = useCashMovementsQuery(shiftId, signedIn && online && !!shiftId && !shiftId.startsWith(LOCAL_SHIFT_PREFIX));
+  const movements = shiftId ? mergeCashMovements(shiftId, savedMovements.data ?? [], offlineQueue.entries) : [];
+  const pendingMovementIds = new Set(
+    offlineQueue.entries.filter((entry) => entry.kind === "cash_movement").map((entry) => String(entry.payload?.client_operation_id ?? entry.operationId)),
+  );
   const profile = useProfileQuery(signedIn);
   const businesses = useBusinessesQuery(signedIn);
   const activeBusinessId = businessId || (device?.business_id === businessId ? device.business_id : "");
@@ -262,6 +269,7 @@ export default function ShiftClosePage() {
         onEndShift={() => setShowCloseConfirm(true)}
         ending={endShift.isPending}
         error={endShift.error ? describePosError(endShift.error) : null}
+        movements={movements}
       />
     );
   } else {
@@ -306,6 +314,11 @@ export default function ShiftClosePage() {
         }
       >
         {content}
+        {signedIn && shift.data && hasDrawerShifts && !cashUp.isPending && !endShift.isPending && (
+          <div className="mx-auto mt-4 w-full max-w-3xl">
+            <CashMovementList movements={movements} pendingIds={pendingMovementIds} />
+          </div>
+        )}
       </PosKioskFrame>
 
       <ConfirmDialog

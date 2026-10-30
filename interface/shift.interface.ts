@@ -36,6 +36,10 @@ export interface IShiftSummary {
   cash_difference_minor: number;
   cash_sales_minor: number;
   cash_refunds_minor: number;
+  // Cash movements over the shift; expected cash = float + cash sales − cash refunds + pay-ins − payouts − drops.
+  pay_ins_minor?: number;
+  payouts_minor?: number;
+  drops_minor?: number;
   /** Every tender's takings, cash included. */
   tenders: IShiftTenderTotal[];
   gross_sales_minor: number;
@@ -86,4 +90,28 @@ export interface IEndShiftRequest {
   device_id?: string | null;
   counted_cash_minor?: number | null;
   notes?: string | null;
+}
+
+/** Cash put into or taken out of the drawer during a shift, outside a sale. */
+export type TCashMovementType = "pay_in" | "payout" | "drop";
+
+/** `GET /v1/pos/shifts/{shift}/cash-movements`. */
+export interface ICashMovement {
+  id: string;
+  shift_id: string;
+  type: TCashMovementType;
+  amount_minor: number;
+  reason: string;
+  note: string | null;
+  actor_name?: string | null;
+  recorded_at: string;
+}
+
+/** `POST /v1/pos/shifts/{shift}/cash-movements` (also the `cash_movement` sync operation's payload). */
+export interface ICreateCashMovementRequest {
+  type: TCashMovementType;
+  amount_minor: number;
+  reason: string;
+  note: string | null;
+  client_operation_id: string;
 }

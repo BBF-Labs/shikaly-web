@@ -33,6 +33,8 @@ import {
   PrinterAlert,
   ReceiptSharePanel,
   RefundDialog,
+  CashMovementDialog,
+  type ICashMovementDraft,
   PosGateLoader,
   SellCatalogue,
   VariantPicker,
@@ -78,7 +80,7 @@ import {
   useSellCatalogueQuery,
   useSendReceiptMutation,
 } from "@/hooks/use-pos-sell";
-import { useCurrentShiftQuery } from "@/hooks/use-shifts";
+import { useCreateCashMovementMutation, useCurrentShiftQuery } from "@/hooks/use-shifts";
 import { useTillIdentity, useTillRefresh, useTillSeed } from "@/hooks/use-till";
 import { PushPrompt } from "@/components/layout/push-prompt";
 import { usePendingPaymentActions } from "@/hooks/use-pending-payment-actions";
@@ -118,7 +120,10 @@ import type {
 } from "@/interface";
 import {
   canAccessBackOffice,
+  canMoveCash,
   canPairTerminal,
+  describeCashMovement,
+  toCashMovementRequest,
   clearSessionQueries,
   createAttemptKeys,
   describeRequestError,
@@ -422,6 +427,9 @@ function PosSellScreen() {
   const [tenderOpen, setTenderOpen] = useState(false);
   const [reviseOrderId, setReviseOrderId] = useState<string | null>(null);
   const [refundOpen, setRefundOpen] = useState(false);
+  const [cashMovementOpen, setCashMovementOpen] = useState(false);
+  const [cashMovementError, setCashMovementError] = useState<string | null>(null);
+  const createCashMovement = useCreateCashMovementMutation();
   const [pendingApproval, setPendingApproval] =
     useState<TPendingApproval | null>(null);
   const [approvalKey, setApprovalKey] = useState(0);
@@ -1438,6 +1446,62 @@ function PosSellScreen() {
       formatAmount: formatPrice,
     });
 
+  // Pay-ins, payouts and drops need a drawer, an open shift and `pos.cash.move`.
+  const canRecordCashMovement = has(DRAWER_SHIFTS_CAPABILITY) && !!shift.data && canMoveCash(authorities);
+
+  const queueCashMovement = (draft: ICashMovementDraft, operationId: string) => {
+    const current = shift.data;
+    if (!current) return;
+    const body = toCashMovementRequest(draft, operationId);
+    void offlineQueue
+      .enqueue(
+        createOutboxEntry({
+          operationId,
+          kind: "cash_movement",
+          payload: { ...body },
+          queuedAt: new Date().toISOString(),
+          cashierUserId: profile.data?.id ?? null,
+          amountMinor: draft.amountMinor,
+          reference: describeCashMovement({ type: draft.type, reason: body.reason }),
+          shiftId: current.id,
+          dependsOn: isLocalShiftId(current.id) ? current.id.slice(LOCAL_SHIFT_PREFIX.length) : null,
+        }),
+      )
+      .then(() => {
+        setCashMovementOpen(false);
+        toast.success(`${describeCashMovement({ type: draft.type, reason: body.reason })} saved. It syncs when the connection is back.`);
+      });
+  };
+
+  const handleCashMovement = (draft: ICashMovementDraft) => {
+    const current = shift.data;
+    if (!current) return;
+    setCashMovementError(null);
+    const operationId = crypto.randomUUID();
+    if (!online || isLocalShiftId(current.id)) {
+      queueCashMovement(draft, operationId);
+      return;
+    }
+    const body = toCashMovementRequest(draft, operationId);
+    createCashMovement.mutate(
+      { shiftId: current.id, body },
+      {
+        onSuccess: () => {
+          setCashMovementOpen(false);
+          toast.success(`${describeCashMovement({ type: draft.type, reason: body.reason })} recorded.`);
+        },
+        onError: (error) => {
+          // No answer at all: keep it on the till and let the outbox deliver it (the id makes a replay safe).
+          if (getErrorStatus(error) === undefined) {
+            queueCashMovement(draft, operationId);
+            return;
+          }
+          setCashMovementError(describeRequestError(error));
+        },
+      },
+    );
+  };
+
   const openRefund = () => {
     if (offlineSession) {
       toast.error(OFFLINE_SIGN_IN_COPY.blocked);
@@ -1795,6 +1859,15 @@ function PosSellScreen() {
               setHeldOpen(true);
             }}
             onOpenRefund={openRefund}
+            onOpenCashMovement={
+              canRecordCashMovement
+                ? () => {
+                    setMobileCartOpen(false);
+                    setCashMovementError(null);
+                    setCashMovementOpen(true);
+                  }
+                : undefined
+            }
             onEndShift={handleEndShift}
           />
         }
@@ -2118,6 +2191,17 @@ function PosSellScreen() {
         }}
         onBackToCart={pendingPayments.dismiss}
       />
+
+      {cashMovementOpen && (
+        <CashMovementDialog
+          open
+          onOpenChange={setCashMovementOpen}
+          onSubmit={handleCashMovement}
+          pending={createCashMovement.isPending}
+          offline={!online}
+          error={cashMovementError}
+        />
+      )}
 
       {refundOpen && (
         <RefundDialog
