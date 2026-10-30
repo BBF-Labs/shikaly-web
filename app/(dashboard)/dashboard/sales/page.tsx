@@ -35,6 +35,7 @@ function SalesPageContent() {
   const [pageSize, setPageSize] = useState(10);
   const [search, setSearch] = useState("");
   const [method, setMethod] = useState<TSalesFilterMethod>("all");
+  const [offlineSessionOnly, setOfflineSessionOnly] = useState(false);
 
   const backendPaymentMethod =
     method === "Cash"
@@ -51,6 +52,7 @@ function SalesPageContent() {
     page,
     per_page: pageSize,
     search: search.trim() || undefined,
+    offline_session: offlineSessionOnly || undefined,
   });
   const heldCartsQuery = useHeldCartsQuery();
   const sendReceiptMutation = useSendReceiptMutation();
@@ -102,6 +104,7 @@ function SalesPageContent() {
         method: paymentMethodName,
         totalMinor: Number(order.total_minor ?? 0),
         items,
+        offlineSession: order.offline_session === true,
       };
     });
   }, [ordersPageQuery.data?.items]);
@@ -188,6 +191,11 @@ function SalesPageContent() {
       methodFilter={method}
       onMethodFilterChange={(newMethod) => {
         setMethod(newMethod);
+        setPage(1);
+      }}
+      offlineSessionOnly={offlineSessionOnly}
+      onOfflineSessionOnlyChange={(only) => {
+        setOfflineSessionOnly(only);
         setPage(1);
       }}
       heldCarts={heldCarts}

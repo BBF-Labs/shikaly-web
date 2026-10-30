@@ -23,6 +23,10 @@ export const STORAGE_KEYS = {
   BROWSER_TERMINAL_ID: "pos.browser_terminal_id",
   /** When each locked phone's PIN unlocks again on this till, `{ [e164]: epoch ms }`: display only, the server owns the lockout. */
   POS_PIN_LOCKED_UNTIL: "pos.pin_locked_until",
+  /** Wrong offline PINs per phone on this till, `{ [e164]: count }` (the till enforces the offline lockout itself). */
+  POS_OFFLINE_PIN_FAILURES: "pos.offline_pin_failures",
+  /** The cashier signed in offline with a PIN (no server session): `IOfflineCashier`. */
+  POS_OFFLINE_SESSION: "pos.offline_session",
   // This till's sound effects (`ISoundSettings`): mute and volume.
   POS_SOUND: "pos.sound",
   PASSKEY_NUDGE_SNOOZED_UNTIL: "auth.passkey_nudge_snoozed_until",

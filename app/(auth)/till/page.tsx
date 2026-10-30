@@ -10,6 +10,7 @@ import { useCountdown } from "@/hooks/use-countdown";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useNetworkStatus } from "@/hooks/use-network-status";
+import { useOfflinePin } from "@/hooks/use-offline-pin";
 import {
   useClaimTillMutation,
   useTillBootstrap,
@@ -22,6 +23,7 @@ import type { ITillClaimPreview, ITillIdentity, TTillSection } from "@/interface
 import {
   API_ERROR_CODES,
   appendPinDigit,
+  clearOfflinePinFailures,
   clearPinLockout,
   clearSessionQueries,
   DEFAULT_PHONE_REGION,
@@ -32,8 +34,11 @@ import {
   listTillSections,
   mapPinLoginFailure,
   normalizePairingCode,
+  OFFLINE_SIGN_IN_COPY,
   PIN_RULES,
   pinLockoutSecondsLeft,
+  queryKeys,
+  recordOfflinePinFailure,
   recordPinLockout,
   ROUTES,
   STORAGE_KEYS,
@@ -42,12 +47,15 @@ import {
   useAuthStore,
   useScopeStore,
   useTillStore,
+  wrongOfflinePinMessage,
+  type TOfflinePinFailures,
   type TPinLockouts,
 } from "@/lib";
 
 type TPairStep = "code" | "confirm" | "bootstrap";
 
 const NO_LOCKOUTS: TPinLockouts = {};
+const NO_FAILURES: TOfflinePinFailures = {};
 
 function describeClaimError(error: unknown): string {
   switch (getErrorCode(error)) {
@@ -77,6 +85,7 @@ function toIdentity(result: Awaited<ReturnType<ReturnType<typeof useClaimTillMut
     branch_id: result.branch.id,
     branch_name: result.branch.name,
     paired_at: result.device.registered_at ?? new Date().toISOString(),
+    offline_salt: result.offline_salt ?? null,
   };
 }
 
@@ -100,6 +109,10 @@ function TillScreen() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const locked = useAuthStore((state) => state.locked);
   const setTokens = useAuthStore((state) => state.setTokens);
+  const startOfflineSession = useAuthStore((state) => state.startOfflineSession);
+  const offlinePin = useOfflinePin();
+  const [checkingOffline, setCheckingOffline] = useState(false);
+  const [offlineFailures, setOfflineFailures] = useLocalStorage<TOfflinePinFailures>(STORAGE_KEYS.POS_OFFLINE_PIN_FAILURES, NO_FAILURES);
   const setBusinessId = useScopeStore((state) => state.setBusinessId);
   const setBranchId = useScopeStore((state) => state.setBranchId);
 
@@ -200,7 +213,7 @@ function TillScreen() {
 
   const submitPin = useCallback(
     (value: string) => {
-      if (!identity || pinLogin.isPending || lockout.isActive) return;
+      if (!identity || pinLogin.isPending || checkingOffline || lockout.isActive) return;
       if (!isValidPhone(phone, region) || !e164) {
         setPhoneError("Enter the phone number on your staff profile.");
         return;
@@ -210,11 +223,60 @@ function TillScreen() {
         return;
       }
       const tillIdentity = identity;
+      if (!online) {
+        setCheckingOffline(true);
+        void offlinePin
+          .check({ identity: tillIdentity, phone: e164, pin: value })
+          .catch(() => ({ kind: "unknown" as const }))
+          .then((outcome) => {
+            setCheckingOffline(false);
+            if (outcome.kind === "ok") {
+              setOfflineFailures(clearOfflinePinFailures(offlineFailures, e164));
+              clearSessionQueries(queryClient);
+              // No server to ask: the till's own bootstrap stands in for the profile, business and branch reads.
+              queryClient.setQueryData(queryKeys.identity.profile(), outcome.profile, { updatedAt: 0 });
+              queryClient.setQueryData(queryKeys.tenancy.businesses(), [outcome.membership], { updatedAt: 0 });
+              queryClient.setQueryData(queryKeys.tenancy.branches(tillIdentity.business_id), [outcome.branch], { updatedAt: 0 });
+              startOfflineSession({
+                user_id: outcome.userId,
+                name: outcome.name,
+                phone: e164,
+                started_at: new Date().toISOString(),
+              });
+              setBusinessId(tillIdentity.business_id);
+              setBranchId(tillIdentity.branch_id);
+              router.replace(ROUTES.POS);
+              return;
+            }
+            setPin("");
+            setShakeSignal((signal) => signal + 1);
+            if (outcome.kind === "wrong_pin") {
+              const next = recordOfflinePinFailure(offlineFailures, e164);
+              setOfflineFailures(next.failures);
+              if (next.lockSeconds > 0) {
+                setPinError(null);
+                setLockouts(recordPinLockout(lockouts, e164, next.lockSeconds, Date.now()));
+                return;
+              }
+              setPinError(wrongOfflinePinMessage(next.attemptsRemaining));
+              return;
+            }
+            setPinError(
+              outcome.kind === "expired" ? OFFLINE_SIGN_IN_COPY.expired : outcome.kind === "no_salt" ? OFFLINE_SIGN_IN_COPY.noSalt : OFFLINE_SIGN_IN_COPY.unknown,
+            );
+          });
+        return;
+      }
       pinLogin.mutate(
         { phone: e164, pin: value },
         {
           onSuccess: (result) => {
             setLockouts(clearPinLockout(lockouts, e164));
+            setOfflineFailures(clearOfflinePinFailures(offlineFailures, e164));
+            // This till can now check this cashier's PIN offline; a failure here never blocks the sign-in.
+            void offlinePin
+              .remember({ identity: tillIdentity, phone: e164, pin: value, userId: result.user.id, name: result.user.name ?? "Cashier" })
+              .catch(() => undefined);
             // Nothing cached for the last cashier may leak into this one's till.
             clearSessionQueries(queryClient);
             setTokens(result);
@@ -236,7 +298,27 @@ function TillScreen() {
         },
       );
     },
-    [identity, pinLogin, lockout.isActive, phone, region, e164, lockouts, setLockouts, queryClient, setTokens, setBusinessId, setBranchId, router],
+    [
+      identity,
+      pinLogin,
+      checkingOffline,
+      lockout.isActive,
+      phone,
+      region,
+      e164,
+      online,
+      offlinePin,
+      offlineFailures,
+      setOfflineFailures,
+      startOfflineSession,
+      lockouts,
+      setLockouts,
+      queryClient,
+      setTokens,
+      setBusinessId,
+      setBranchId,
+      router,
+    ],
   );
 
   const handleKey = useCallback(
@@ -287,7 +369,7 @@ function TillScreen() {
         pin={pin}
         onKey={handleKey}
         onSubmit={() => submitPin(pin)}
-        checking={pinLogin.isPending}
+        checking={pinLogin.isPending || checkingOffline}
         error={pinError}
         lockedSeconds={lockout.secondsLeft}
         shakeSignal={shakeSignal}

@@ -135,7 +135,9 @@ Axios.interceptors.response.use(
       !(sentDeviceToken && !originalRequest.headers?.Authorization) &&
       !isAuthEndpoint(originalRequest.url) &&
       // Public endpoints (the customer pay page) carry no session, so a 401 there must never refresh or bounce to sign-in.
-      !isUnauthenticatedEndpoint(originalRequest.url);
+      !isUnauthenticatedEndpoint(originalRequest.url) &&
+      // An offline PIN sign-in has no session to refresh; the till hands over to an online sign-in itself.
+      !useAuthStore.getState().offlineCashier;
 
     // `_retry` only lives on this one request config. A React Query retry builds a fresh config, so
     // a 401 that survives the refresh must never be retried by the query layer — `shouldRetryQuery`

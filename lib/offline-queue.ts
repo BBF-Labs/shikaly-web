@@ -19,6 +19,9 @@ export const OFFLINE_SYNC_INTERVAL_MS = 30_000;
 
 export const CASHIER_INVALID_REASON = "The cashier on this sale can no longer sell at this branch.";
 
+export const OFFLINE_NOT_ALLOWED_REASON =
+  "This was done by a cashier who signed in offline, and only sales are allowed that way. Redo it after signing in online.";
+
 export const CLOSED_SHIFT_REASON =
   "The shift this sale was rung up on has been closed. Ask a manager to review it before it is retried.";
 
@@ -64,6 +67,7 @@ export function normalizeQueue(raw: unknown): IOutboxEntry[] {
       reference: candidate.reference ?? candidate.preview?.receipt_number ?? null,
       dependsOn: candidate.dependsOn ?? null,
       cashierUserId: candidate.cashierUserId ?? null,
+      offlineSession: candidate.offlineSession === true,
     });
   }
   return entries;
@@ -75,6 +79,7 @@ export function createOfflineEntry({
   preview,
   queuedAt,
   cashierUserId,
+  offlineSession = false,
   dependsOn = null,
 }: {
   operationId: string;
@@ -82,6 +87,7 @@ export function createOfflineEntry({
   preview: IPosSale;
   queuedAt: string;
   cashierUserId: string | null;
+  offlineSession?: boolean;
   dependsOn?: string | null;
 }): IOutboxEntry {
   return {
@@ -100,6 +106,7 @@ export function createOfflineEntry({
     reference: preview.receipt_number,
     dependsOn,
     cashierUserId,
+    offlineSession,
   };
 }
 
@@ -109,6 +116,7 @@ export function createOutboxEntry({
   payload,
   queuedAt,
   cashierUserId,
+  offlineSession = false,
   amountMinor = null,
   reference = null,
   shiftId = null,
@@ -119,6 +127,7 @@ export function createOutboxEntry({
   payload: Record<string, unknown>;
   queuedAt: string;
   cashierUserId: string | null;
+  offlineSession?: boolean;
   amountMinor?: number | null;
   reference?: string | null;
   shiftId?: string | null;
@@ -140,6 +149,7 @@ export function createOutboxEntry({
     reference,
     dependsOn,
     cashierUserId,
+    offlineSession,
   };
 }
 
@@ -182,7 +192,11 @@ function withoutLocalShift<T extends Record<string, unknown>>(payload: T): T {
 
 // The cashier, shift and time were captured when the entry was queued; flushing only copies them out.
 function attribution(entry: IOutboxEntry) {
-  return { cashier_user_id: entry.cashierUserId, recorded_at: entry.queuedAt };
+  return {
+    cashier_user_id: entry.cashierUserId,
+    recorded_at: entry.queuedAt,
+    ...(entry.offlineSession ? { offline_session: true } : {}),
+  };
 }
 
 export function toSyncOperation(entry: IOutboxEntry): ISyncPushRequest["operations"][number] {
@@ -246,6 +260,7 @@ export type TOfflineResolution =
 
 function detailMessage(detail: ISyncOperationResult["detail"]): string | null {
   if (detail?.error_code === API_ERROR_CODES.SYNC_CASHIER_INVALID) return CASHIER_INVALID_REASON;
+  if (detail?.error_code === API_ERROR_CODES.SYNC_OFFLINE_NOT_ALLOWED) return OFFLINE_NOT_ALLOWED_REASON;
   return detail?.message || detail?.error_code || null;
 }
 

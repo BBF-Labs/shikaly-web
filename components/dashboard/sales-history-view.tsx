@@ -9,6 +9,7 @@ import {
   Send,
   ShoppingBag,
   LoaderCircle,
+  WifiOff,
 } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 
@@ -44,6 +45,7 @@ export interface ISaleRecord {
   method: "Cash" | "MoMo" | "Card" | "Voided";
   totalMinor: number;
   items?: { name: string; qty: number; priceMinor: number }[];
+  offlineSession?: boolean;
 }
 
 export interface IHeldCartSummary {
@@ -81,6 +83,8 @@ export interface SalesHistoryViewProps {
   onSearchChange?: (search: string) => void;
   methodFilter?: TSalesFilterMethod;
   onMethodFilterChange?: (method: TSalesFilterMethod) => void;
+  offlineSessionOnly?: boolean;
+  onOfflineSessionOnlyChange?: (only: boolean) => void;
 }
 
 const METHOD_FILTERS: { value: TSalesFilterMethod; label: string }[] = [
@@ -111,6 +115,8 @@ export function SalesHistoryView({
   onSearchChange,
   methodFilter: controlledMethod,
   onMethodFilterChange,
+  offlineSessionOnly = false,
+  onOfflineSessionOnlyChange,
 }: SalesHistoryViewProps) {
   const { format: formatPrice } = useBusinessCurrency();
   const [internalSearchQuery, setInternalSearchQuery] = useState("");
@@ -162,8 +168,13 @@ export function SalesHistoryView({
         accessorKey: "receiptNumber",
         sortable: true,
         cell: ({ row }) => (
-          <span className="font-mono font-semibold text-sm text-(--lp-ink)">
-            {row.receiptNumber}
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <span className="font-mono font-semibold text-sm text-(--lp-ink)">{row.receiptNumber}</span>
+            {row.offlineSession ? (
+              <Badge variant="outline" title="The cashier signed in with their PIN while the till was offline">
+                Offline sign-in
+              </Badge>
+            ) : null}
           </span>
         ),
       },
@@ -374,6 +385,17 @@ export function SalesHistoryView({
                   );
                 })}
               </div>
+              {onOfflineSessionOnlyChange ? (
+                <Button
+                  type="button"
+                  variant={offlineSessionOnly ? "forest" : "outline"}
+                  aria-pressed={offlineSessionOnly}
+                  onClick={() => onOfflineSessionOnlyChange(!offlineSessionOnly)}
+                >
+                  <WifiOff className="size-4" aria-hidden="true" />
+                  Offline sign-in
+                </Button>
+              ) : null}
               <Button
                 type="button"
                 variant="outline"

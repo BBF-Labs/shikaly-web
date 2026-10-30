@@ -143,6 +143,8 @@ export const API_ERROR_CODES = {
   DEVICE_REVOKED: "DEVICE_REVOKED",
   // A queued sync operation whose cashier is no longer a member, lost branch access or the authority it needs.
   SYNC_CASHIER_INVALID: "SYNC_CASHIER_INVALID",
+  // A refund or other non-sale operation queued by a cashier who signed in offline.
+  SYNC_OFFLINE_NOT_ALLOWED: "SYNC_OFFLINE_NOT_ALLOWED",
   /** A wrong authenticator or backup code on `POST /v1/auth/step-up` (HTTP 401). */
   MFA_CHALLENGE_FAILED: "MFA_CHALLENGE_FAILED",
   /** A wrong password on `POST /v1/auth/step-up` (HTTP 422). */

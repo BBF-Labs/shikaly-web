@@ -230,8 +230,8 @@ opened only through `lib/till-db.ts` (the `idb` package). Never call `indexedDB`
 Stores: `meta` (the till identity with its device token, the bootstrap `changes_cursor`,
 `last_sync_at`, and the persisted React Query cache), `sections` (one record per bootstrap section),
 `products` (the catalogue, keyed by product id), `outbox` (every till write waiting to sync, keyed by
-operation id) and `receipts` (sales rung up on this till, keyed by receipt number, for offline
-refunds and reprints).
+operation id), `receipts` (sales rung up on this till, keyed by receipt number, for offline
+refunds and reprints) and `pin_verifiers` (offline PIN verifiers, keyed by phone).
 
 - **The device token lives only in IndexedDB**, never in `localStorage`. It is a bearer-capable
   credential for the till's own endpoints; the rule above about tokens in web storage still applies
@@ -255,6 +255,22 @@ refunds and reprints).
   and the till is unlocked (`outboxAuthorization`), and a 401 on a device-token-only request never
   triggers the session refresh or sign-in redirect. There is no cash
   movement kind: neither the backend nor the web has cash movements yet.
+- **Offline PIN sign-in (decision).** The server never sends PIN hashes. After a successful online
+  `/v1/till/pin-login` the till stores its own verifier, PBKDF2-SHA256 (WebCrypto, 310,000
+  iterations) of the PIN with salt = the device's `offline_salt` (from the claim or a bootstrap
+  section) + the phone in E.164 (`lib/offline-pin.ts`, `hooks/use-offline-pin.ts`). PBKDF2 was
+  chosen over argon2id to avoid a WASM dependency; the per-device salt and lockout carry the
+  weight. Offline, `/till` checks phone + PIN against it: unknown staff are told to sign in once
+  online on this till; sign-in is refused once `offline_hours` (settings section, default 12) have
+  passed since the till last reached the server (`last_sync_at`, `last_online_at`, section
+  `fetched_at`); 5 wrong PINs lock that phone on this till for 15 minutes (the server's `iam.pin`
+  values, counted at `pos.offline_pin_failures`, shown through the same lockout countdown). An
+  offline sign-in has no tokens: `offlineCashier` in the auth store (`pos.offline_session`) counts as
+  signed in, the profile, business and branch queries are seeded from the bootstrap, a 401 never
+  bounces it to sign-in, and once the connection is back and no sale is open the till locks so the
+  cashier signs in online. Every entry queued in it carries `offlineSession` (sent as
+  `offline_session: true`); refunds are blocked in the UI and the server rejects them with
+  `SYNC_OFFLINE_NOT_ALLOWED`.
 - **React Query hydrates from IndexedDB first.** `providers/query-provider.tsx` persists only the
   till's query roots (`identity`, `tenancy`, `reference`, `shifts`, `sell`, `payment-options`) with
   `PersistQueryClientProvider`; `useTillSeed` fills the catalogue and current shift from the
