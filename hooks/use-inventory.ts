@@ -134,7 +134,7 @@ export function useArchiveStockLocationMutation() {
 }
 
 /** Lists inter-location stock transfer orders. */
-export function useStockTransfersQuery(params: { status?: string; branch_id?: string } = {}) {
+export function useStockTransfersQuery(params: { status?: string } = {}) {
   return useQuery({
     queryKey: queryKeys.inventory.transfers(params),
     queryFn: () => getStockTransfersRequest(params),
@@ -145,7 +145,6 @@ export function useStockTransfersQuery(params: { status?: string; branch_id?: st
 export function useStockTransfersPageQuery(
   params: {
     status?: string;
-    branch_id?: string;
     page?: number;
     per_page?: number;
     search?: string;

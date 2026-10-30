@@ -19,7 +19,7 @@ export interface ICreateLocationRequest {
   digital_address?: string | null;
   is_sellable?: boolean | null;
   /** @enum {string|null} */
-  kind?: "branch_store" | "distribution_center" | "warehouse" | "quarantine" | "backroom" | "transit" | "consignment" | "damaged" | null;
+  kind?: "branch_store" | "distribution_center" | "warehouse" | "quarantine" | "backroom" | "transit" | "consignment" | "damaged" | "sub_location" | null;
   name: string;
   /** Format: uuid */
   parent_location_id?: string | null;
@@ -35,9 +35,9 @@ export interface ICreateTransferOrderRequest {
   lines: {
     /** Format: uuid */
     batch_id: string;
-    /** Format: uuid */
-    product_id: string;
     quantity: number;
+    /** Format: uuid */
+    variant_id: string;
   }[];
   notes?: string | null;
   single_step?: boolean | null;
@@ -46,13 +46,14 @@ export interface ICreateTransferOrderRequest {
 }
 
 /** `GET /v1/reports/export/csv` query params. */
-export interface IExportCsv150ReportingReportingParams {
+export interface IExportCsv247ReportingReportingParams {
   branch_id?: string | null;
   cashier_user_id?: string | null;
-  from?: string | null;
-  interval?: "daily" | "weekly" | "monthly" | null;
-  report_type: "daily-sales" | "stock-valuation" | "cashier-performance" | "sales-by-product" | "sales-by-payment-method" | "sales-by-staff";
-  to?: string | null;
+  end_date?: string | null;
+  group_by?: "daily" | "weekly" | "monthly" | null;
+  range_preset?: "day" | "week" | "month" | "year" | "custom" | null;
+  report_type: "daily-sales" | "stock-valuation" | "cashier-performance" | "sales-by-product" | "sales-by-variant" | "sales-by-payment-method" | "sales-by-staff" | "sales-by-hour";
+  start_date?: string | null;
 }
 
 /** `ExportCsvRequest` */
@@ -62,13 +63,35 @@ export interface IExportCsvRequest {
   /** Format: uuid */
   cashier_user_id?: string | null;
   /** Format: date-time */
-  from?: string | null;
+  end_date?: string | null;
   /** @enum {string|null} */
-  interval?: "daily" | "weekly" | "monthly" | null;
+  group_by?: "daily" | "weekly" | "monthly" | null;
+  /** @enum {string|null} */
+  range_preset?: "day" | "week" | "month" | "year" | "custom" | null;
   /** @enum {string} */
-  report_type: "daily-sales" | "stock-valuation" | "cashier-performance" | "sales-by-product" | "sales-by-payment-method" | "sales-by-staff";
+  report_type: "daily-sales" | "stock-valuation" | "cashier-performance" | "sales-by-product" | "sales-by-variant" | "sales-by-payment-method" | "sales-by-staff" | "sales-by-hour";
   /** Format: date-time */
-  to?: string | null;
+  start_date?: string | null;
+}
+
+/** `GET /v1/stock/transfers` query params. */
+export interface IIndex104InventoryStockTransferParams {
+  destination_location_id?: string;
+  page?: number;
+  per_page?: number;
+  search?: string;
+  source_location_id?: string;
+  status?: string;
+}
+
+/** `GET /v1/inventory/transfers` query params. */
+export interface IIndex87InventoryStockTransferParams {
+  destination_location_id?: string;
+  page?: number;
+  per_page?: number;
+  search?: string;
+  source_location_id?: string;
+  status?: string;
 }
 
 /** `Location` */
@@ -92,11 +115,6 @@ export interface ILocation {
   updated_at: string;
 }
 
-/** `GET /v1/sync/pull` query params. */
-export interface IPullDeltas142SyncSyncParams {
-  checkpoint?: string;
-}
-
 /** `ReceiveTransferRequest` */
 export interface IReceiveTransferRequest {
   lines?: {
@@ -107,54 +125,19 @@ export interface IReceiveTransferRequest {
   }[] | null;
 }
 
-/** `SyncPushRequest` */
-export interface ISyncPushRequest {
-  app_version?: string | null;
-  /** Format: uuid */
-  business_id?: string | null;
-  /** Format: uuid */
-  device_id: string;
-  operations: {
-    /** Format: uuid */
-    depends_on?: string | null;
-    /** Format: uuid */
-    operation_id: string;
-    payload?: string[] | null;
-    type: string;
-  }[];
-}
-
-/** `Transfer` */
-export interface ITransfer {
-  business_id: string;
-  /** Format: date-time */
-  created_at: string;
-  destination_location_id: string;
-  /** Format: date-time */
-  dispatched_at: string | null;
-  dispatched_by: string | null;
-  id: string;
-  note: string | null;
-  /** Format: date-time */
-  received_at: string | null;
-  received_by: string | null;
-  reference_no: string;
-  source_location_id: string;
-  status: string;
-  /** Format: date-time */
-  updated_at: string;
-}
-
 /** `GET /v1/updates/version-policy` query params. */
-export interface IVersionPolicy174UpdateUpdateParams {
+export interface IVersionPolicy273UpdateUpdateParams {
   app_version: string;
   channel?: "staging" | "stable" | null;
 }
 
 /** `GET /v1/client/version-policy` query params. */
-export interface IVersionPolicy175UpdateUpdateParams {
+export interface IVersionPolicy274UpdateUpdateParams {
   app_version: string;
   channel?: "staging" | "stable" | null;
 }
+
+/** `StockTransferResource` */
+export type TStockTransfer = unknown[];
 
 // </api:types>

@@ -4,6 +4,7 @@ import type {
   ICreateCategoryRequest,
   ICreateProductRequest,
   IImportCsvRequest,
+  IListProductsParams,
   IOptionsPreview,
   IProduct,
   IProductCsvExport,
@@ -18,17 +19,8 @@ import type {
 import { CATEGORY_ENDPOINTS, PRODUCT_ENDPOINTS, unwrapArray, unwrapPage } from "@/lib";
 import Axios from "@/utils/axios";
 
-export interface IListProductsQuery {
-  search?: string;
-  category?: string;
-  category_id?: string;
-  branch_id?: string;
-  page?: number;
-  per_page?: number;
-}
-
 /** `GET /v1/products` — retrieves list of catalogue products. */
-export async function listProductsRequest(params: IListProductsQuery = {}): Promise<IProduct[]> {
+export async function listProductsRequest(params: IListProductsParams = {}): Promise<IProduct[]> {
   const res = await Axios.get<IApiEnvelope<IProduct[]>>(PRODUCT_ENDPOINTS.products, {
     params,
   });
@@ -36,7 +28,7 @@ export async function listProductsRequest(params: IListProductsQuery = {}): Prom
 }
 
 /** `GET /v1/products` — retrieves paginated list of catalogue products. */
-export async function listProductsPageRequest(params: IListProductsQuery = {}): Promise<IPage<IProduct>> {
+export async function listProductsPageRequest(params: IListProductsParams = {}): Promise<IPage<IProduct>> {
   const res = await Axios.get<IApiEnvelope<IProduct[]>>(PRODUCT_ENDPOINTS.products, {
     params,
   });
@@ -171,7 +163,7 @@ export async function createCategoryRequest(data: ICreateCategoryRequest): Promi
 }
 
 /** `GET /v1/products` — a page of products with their typed variants, options and stock. */
-export async function listProductsWithVariantsPageRequest(params: IListProductsQuery = {}): Promise<IPage<IProductWithVariants>> {
+export async function listProductsWithVariantsPageRequest(params: IListProductsParams = {}): Promise<IPage<IProductWithVariants>> {
   const res = await Axios.get<IApiEnvelope<IProductWithVariants[]>>(PRODUCT_ENDPOINTS.products, {
     params,
   });

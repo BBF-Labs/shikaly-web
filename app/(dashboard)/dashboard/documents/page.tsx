@@ -12,7 +12,7 @@ import {
 } from "@/hooks/use-documents";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useBusinessesQuery } from "@/hooks/use-tenancy";
-import type { IGenerateDocumentRequest } from "@/interface";
+import type { IGenerateDocumentRequest, ISendDocumentRequest } from "@/interface";
 import { describeRequestError, downloadReceiptBlob, useScopeStore } from "@/lib";
 
 export default function DocumentsPage() {
@@ -31,7 +31,6 @@ export default function DocumentsPage() {
     per_page: pageSize,
     search: searchQuery.trim() || undefined,
     kind: kindFilter !== "all" ? kindFilter : undefined,
-    branch_id: branchId && branchId !== "all" ? branchId : undefined,
   });
 
   const downloadPdfMutation = useDocumentPdfMutation();
@@ -52,7 +51,7 @@ export default function DocumentsPage() {
 
   const handleSendDocument = async (
     documentId: string,
-    channel: "email" | "sms" | "whatsapp",
+    channel: ISendDocumentRequest["channel"],
     recipient: string
   ) => {
     try {

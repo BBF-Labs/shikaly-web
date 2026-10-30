@@ -40,15 +40,12 @@ const SILENT_NOT_FOR_WEB = new Set(["POST /v1/webhooks/payments/{}"]);
 const SPEC_GAPS = {
   "GET /v1/admin/users": ["search", "business_id", "branch_id"],
   "GET /v1/admin/role-bindings": ["business_id", "branch_id"],
-  "GET /v1/products": ["search", "category", "per_page", "page"],
   "GET /v1/inventory/stock": ["branch_id", "per_page", "page"],
-  "GET /v1/inventory/batches": ["branch_id", "per_page", "page"],
   "GET /v1/sync/deltas": ["checkpoint", "limit", "device_id", "business_id"],
   "GET /v1/sync/manifest": ["device_id", "business_id"],
   "GET /v1/audit/logs": ["actor_user_id", "action", "target_type", "from_date", "to_date", "per_page", "page", "business_id"],
   "GET /v1/audit/export": ["from_date", "to_date", "business_id"],
   "GET /v1/stock/locations": ["branch_id", "active_only"],
-  "GET /v1/stock/transfers": ["status", "branch_id"],
 };
 
 /**

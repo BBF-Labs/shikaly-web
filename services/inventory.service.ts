@@ -159,7 +159,7 @@ export async function archiveStockLocationRequest(
 
 /** `GET /v1/stock/transfers` — lists inter-location stock transfer orders. */
 export async function getStockTransfersRequest(
-  params: { status?: string; branch_id?: string } = {},
+  params: { status?: string } = {},
 ): Promise<IStockTransfer[]> {
   const res = await Axios.get<IApiEnvelope<IStockTransfer[]>>(
     STOCK_ENDPOINTS.transfers,
@@ -172,7 +172,6 @@ export async function getStockTransfersRequest(
 export async function getStockTransfersPageRequest(
   params: {
     status?: string;
-    branch_id?: string;
     page?: number;
     per_page?: number;
     search?: string;

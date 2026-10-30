@@ -64,7 +64,7 @@ export interface DocumentsViewProps {
   onDownloadPdf?: (documentId: string, formattedNumber: string) => Promise<unknown>;
   onSendDocument?: (
     documentId: string,
-    channel: "email" | "sms" | "whatsapp",
+    channel: ISendDocumentRequest["channel"],
     recipient: string,
   ) => Promise<unknown>;
   onGenerateDocument?: (data: IGenerateDocumentRequest) => Promise<unknown>;
@@ -152,7 +152,7 @@ export function DocumentsView({
 
   // Send Modal State
   const [sendingDocument, setSendingDocument] = useState<IDocument | null>(null);
-  const [sendChannel, setSendChannel] = useState<"sms" | "whatsapp" | "email">("sms");
+  const [sendChannel, setSendChannel] = useState<ISendDocumentRequest["channel"]>("sms");
   const [sendRecipient, setSendRecipient] = useState("");
   const [isSending, setIsSending] = useState(false);
 
@@ -515,14 +515,13 @@ export function DocumentsView({
               <label className="text-sm font-semibold text-(--lp-ink)">Delivery Channel *</label>
               <Select
                 value={sendChannel}
-                onValueChange={(val) => setSendChannel(val as "sms" | "whatsapp" | "email")}
+                onValueChange={(val) => setSendChannel(val as ISendDocumentRequest["channel"])}
               >
                 <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="sms">SMS Text Message</SelectItem>
-                  <SelectItem value="whatsapp">WhatsApp Message</SelectItem>
                   <SelectItem value="email">Email with PDF Attachment</SelectItem>
                 </SelectContent>
               </Select>

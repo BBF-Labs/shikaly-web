@@ -1,4 +1,5 @@
 import type {
+  IListProductsParams,
   IManualClaim,
   IThermalRefundReceipt,
   IThermalSalesReceipt,
@@ -15,7 +16,6 @@ import type {
   IListOrdersParams,
   IPosBarcodeMatch,
   IPosProduct,
-  IPosProductQuery,
   IProductWithVariants,
   IPosReturnRequest,
   IPosReturnResult,
@@ -49,7 +49,7 @@ import Axios from "@/utils/axios";
 
 /** `GET /v1/products` — the branch's sellable products with their variants, optionally searched or filtered. */
 export async function listProductsRequest(
-  query: IPosProductQuery = {},
+  query: IListProductsParams = {},
 ): Promise<IPosProduct[]> {
   const res = await Axios.get<IApiEnvelope<IProductWithVariants[]>>(
     CATALOGUE_ENDPOINTS.products,

@@ -8,50 +8,52 @@
 
 /** `BranchResource` */
 export interface IBranch {
-  address_line1: string | null;
-  address_line2: string | null;
+  address_line1: string;
+  address_line2: string;
   business_id: string;
-  city: string | null;
+  city: string;
   code: string;
   created_at: string | null;
-  digital_address: string | null;
-  email: string | null;
+  digital_address: string;
+  email: string;
   id: string;
   is_main: boolean;
   name: string;
-  phone: string | null;
-  receipt_footer_text: string | null;
-  receipt_header_text: string | null;
-  region: string | null;
-  whatsapp: string | null;
+  phone: string;
+  receipt_footer_text: string;
+  receipt_header_text: string;
+  region: string;
+  whatsapp: string;
 }
 
 /** `BusinessResource` */
 export interface IBusiness {
-  branch_count: string | number;
+  branch_count: string | 1;
   branch_id: string | null;
   branches?: IBranch[];
-  business_code: string | null;
+  business_code: string;
+  capabilities: string;
   category: string;
-  city: string | null;
+  city: string;
   country_code: string;
   created_at: string | null;
   currency: string;
-  email: string | null;
+  default_return_window_days: number;
+  email: string;
   id: string;
   name: string;
-  status?: string;
-  payment_collection_mode: "manual_only" | "integrated";
-  phone: string | null;
-  region: string | null;
+  payment_collection_mode: string;
+  phone: string;
+  region: string;
+  region_id: string;
   role: string;
   setup_complete: string;
   staff_size: string;
+  status: string | "active";
   tax_pricing_mode: string;
-  tin: string | null;
-  default_return_window_days: number;
+  tin: string;
   updated_at: string | null;
-  vat_number: string | null;
+  vat_number: string;
   vat_registered: boolean;
 }
 
@@ -77,7 +79,6 @@ export interface ICreateBranchRequest {
 
 /** `CreateBusinessRequest` */
 export interface ICreateBusinessRequest {
-  business_code?: string | null;
   business_name?: string | null;
   category?: string | null;
   city?: string | null;
@@ -107,10 +108,27 @@ export interface ICreateBusinessRequest {
   vat_registered?: boolean | null;
 }
 
+/** `SetDrawerShiftsRequest` */
+export interface ISetDrawerShiftsRequest {
+  enabled: boolean;
+}
+
+/** `GET /v1/businesses/{business}/checklist` query params. */
+export interface IShowChecklistParams {
+  branch_id?: string;
+}
+
+/** `ToggleChecklistTaskRequest` */
+export interface IToggleChecklistTaskRequest {
+  /** Format: uuid */
+  branch_id?: string | null;
+  done?: boolean | null;
+  task_id: string;
+}
+
 /** `UpdateBusinessRequest` */
 export interface IUpdateBusinessRequest {
   base_currency?: string | null;
-  business_code?: string | null;
   business_name?: string | null;
   category?: string | null;
   city?: string | null;
@@ -139,6 +157,15 @@ export interface IUpdateBusinessRequest {
   tax_pricing_mode?: "inclusive" | "exclusive" | null;
   vat_number?: string | null;
   vat_registered?: boolean | null;
+}
+
+/** `UpdateChecklistRequest` */
+export interface IUpdateChecklistRequest {
+  /** Format: uuid */
+  branch_id?: string | null;
+  completed_tasks: string[];
+  /** @enum {string|null} */
+  view_mode?: "auto" | "fresh" | "active" | null;
 }
 
 // </api:types>

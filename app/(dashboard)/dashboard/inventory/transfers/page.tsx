@@ -46,7 +46,6 @@ export default function StockTransfersPage() {
   const activeBranchId = branchId && branchId !== "all" ? branchId : undefined;
 
   const transfersQuery = useStockTransfersPageQuery({
-    branch_id: activeBranchId,
     status: status !== "all" ? status : undefined,
     page,
     per_page: pageSize,

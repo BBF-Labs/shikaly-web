@@ -4,7 +4,7 @@ import {
   SYNC_ENDPOINTS,
   queryKeys,
 } from "@/lib";
-import type { ISyncBatchRequest, ISyncManifest } from "@/interface";
+import type { ISyncPushRequest, ISyncManifest } from "@/interface";
 
 test.describe("MOD-SYN offline sync protocol and contracts", () => {
   test("SYNC_ENDPOINTS defines all specification endpoints", () => {
@@ -26,8 +26,8 @@ test.describe("MOD-SYN offline sync protocol and contracts", () => {
     expect(queryKeys.sync.status()).toEqual(["sync", "status"]);
   });
 
-  test("ISyncBatchRequest shapes correctly construct operations payload", () => {
-    const payload: ISyncBatchRequest = {
+  test("ISyncPushRequest shapes correctly construct operations payload", () => {
+    const payload: ISyncPushRequest = {
       device_id: "00000000-0000-0000-0000-000000000001",
       business_id: "00000000-0000-0000-0000-000000000002",
       app_version: "1.0.0",

@@ -171,8 +171,7 @@ export function ProductEditor({ mode, product, categories, businessType, capabil
     if (cleaned.options.length > 0) request.combinations = combinations;
     if (firstTime) {
       const chosen = combinations.find((values) => combinationKey(values, validOptions) === effectiveMapKey);
-      // The generated spec types `map_default_to` as a list, but the API takes the option name to value map.
-      if (chosen) request.map_default_to = chosen as unknown as string[];
+      if (chosen) request.map_default_to = chosen;
     }
     return request;
   };

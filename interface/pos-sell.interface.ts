@@ -62,12 +62,6 @@ export interface IPosBarcodeMatch {
 }
 
 /** `GET /v1/products` filters. */
-export interface IPosProductQuery {
-  search?: string;
-  category?: string;
-  branch_id?: string;
-}
-
 /** A discount on a line or the whole sale: a percentage (0-100) or a fixed amount in pesewas. */
 export type TPosDiscount =
   { type: "percent"; value: number } | { type: "amount"; value: number };

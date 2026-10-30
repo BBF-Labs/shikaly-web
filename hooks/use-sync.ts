@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   ICreatePairingCodeRequest,
   IRegisterDeviceRequest,
-  ISyncBatchRequest,
+  ISyncPushRequest,
   IUpdateDeviceSettingsRequest,
 } from "@/interface";
 import { queryKeys, useScopeStore } from "@/lib";
@@ -119,7 +119,7 @@ export function usePushSyncOperationsMutation() {
 export function useSyncOperationsMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: ISyncBatchRequest) => syncOperationsRequest(data),
+    mutationFn: (data: ISyncPushRequest) => syncOperationsRequest(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.sync.all });
     },
