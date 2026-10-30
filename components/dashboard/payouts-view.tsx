@@ -43,6 +43,7 @@ export interface PayoutsViewProps {
   earnedAllTimeMinor?: number;
   banks?: IBankItem[];
   networks?: IBankItem[];
+  isLoadingProviders?: boolean;
   /** Who pays the platform fee, e.g. "5% comes out of each card and MoMo payment unless customers pay it." */
   platformFeeNote?: string;
   onResolveAccount?: (params: { accountNumber: string; bankCode: string }) => Promise<string | null> | void;
@@ -69,6 +70,7 @@ export function PayoutsView({
   earnedAllTimeMinor = 0,
   banks = [],
   networks = [],
+  isLoadingProviders = false,
   platformFeeNote = "",
   onResolveAccount,
   onWithdraw,
@@ -87,9 +89,8 @@ export function PayoutsView({
       ? (settlementAccount.bank_code ?? "")
       : (settlementAccount?.momo_network ?? ""),
   );
-  const [accountNumber, setAccountNumber] = useState<string>(
-    settlementAccount?.account_number_masked ?? "",
-  );
+  const [accountNumber, setAccountNumber] = useState("");
+  const [editingAccount, setEditingAccount] = useState(!settlementAccount);
 
   const onResolveRef = useRef(onResolveAccount);
   useEffect(() => {
@@ -97,8 +98,20 @@ export function PayoutsView({
   });
   const [isResolving, setIsResolving] = useState<boolean>(false);
   const [resolvedName, setResolvedName] = useState<string | null>(
-    settlementAccount?.account_name ?? null,
+    null,
   );
+
+  useEffect(() => {
+    if (!settlementAccount) {
+      setEditingAccount(true);
+      return;
+    }
+    setEditingAccount(false);
+    setPayoutType(settlementAccount.method);
+    setProvider(settlementAccount.method === "bank" ? settlementAccount.bank_code ?? "" : settlementAccount.momo_network ?? "");
+    setAccountNumber("");
+    setResolvedName(null);
+  }, [settlementAccount?.method, settlementAccount?.bank_code, settlementAccount?.momo_network, settlementAccount?.account_number_masked]);
 
   const availableProviders = payoutType === "momo" ? networks : banks;
 
@@ -288,27 +301,60 @@ export function PayoutsView({
             <h2 className="text-lg font-semibold tracking-tight">Payout account</h2>
             <p className="text-sm text-(--lp-muted)">Where Paystack sends your money. The account name must match the owner or the business.</p>
           </div>
-          <PillTabs<"bank" | "momo">
+          {(!settlementAccount || editingAccount) && <PillTabs<"bank" | "momo">
             label="Payout type"
             value={payoutType}
             onChange={(next) => {
               setPayoutType(next);
               setProvider("");
+              setAccountNumber("");
+              setResolvedName(null);
             }}
             className="bg-(--lp-bg)"
             options={[
               { value: "momo", label: "Mobile money" },
               { value: "bank", label: "Bank account" },
             ]}
-          />
+          />}
         </div>
 
+        {settlementAccount && !editingAccount ? (
+          <div className="flex flex-wrap items-end justify-between gap-4 rounded-[1rem] bg-(--lp-bg) p-4 sm:p-5">
+            <dl className="grid min-w-0 flex-1 grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
+              <div>
+                <dt className="text-sm text-(--lp-muted)">Account type</dt>
+                <dd className="mt-0.5 font-medium">{settlementAccount.method === "momo" ? "Mobile money" : "Bank account"}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-(--lp-muted)">{settlementAccount.method === "momo" ? "Network" : "Bank"}</dt>
+                <dd className="mt-0.5 font-medium">
+                  {(settlementAccount.method === "momo" ? networks : banks).find((item) => item.code === (settlementAccount.method === "momo" ? settlementAccount.momo_network : settlementAccount.bank_code))?.name
+                    ?? (settlementAccount.method === "momo" ? settlementAccount.momo_network : settlementAccount.bank_code)
+                    ?? "—"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm text-(--lp-muted)">Account name</dt>
+                <dd className="mt-0.5 truncate font-medium">{settlementAccount.account_name || "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-(--lp-muted)">{settlementAccount.method === "momo" ? "Phone number" : "Account number"}</dt>
+                <dd className="mt-0.5 font-medium tabular-nums">{settlementAccount.account_number_masked || "—"}</dd>
+              </div>
+            </dl>
+            <Button type="button" variant="ghost" onClick={() => setEditingAccount(true)} className="h-11 rounded-full px-5">
+              Edit account
+            </Button>
+          </div>
+        ) : (
+          <>
+        {settlementAccount && <div className="flex justify-end"><Button type="button" variant="ghost" onClick={() => setEditingAccount(false)} className="h-10 rounded-full px-4">Cancel</Button></div>}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-medium">{payoutType === "momo" ? "Network" : "Bank"}</label>
             <Select value={provider} onValueChange={(value) => value && setProvider(value as string)}>
-              <SelectTrigger className="h-12 rounded-full bg-(--lp-bg) px-4 text-base">
-                <SelectValue placeholder="Select" />
+              <SelectTrigger className="h-12 rounded-full bg-(--lp-bg) px-4 text-base" disabled={isLoadingProviders || availableProviders.length === 0}>
+                <SelectValue placeholder={isLoadingProviders ? "Loading…" : availableProviders.length ? "Select" : "No options available"} />
               </SelectTrigger>
               <SelectContent>
                 {availableProviders.map((item) => (
@@ -327,7 +373,7 @@ export function PayoutsView({
               id="payout-number"
               value={accountNumber}
               onChange={(event) => setAccountNumber(event.target.value)}
-              placeholder={payoutType === "momo" ? "0XX XXX XXXX" : "Account number"}
+              placeholder={payoutType === "momo" ? "0XX XXX XXXX" : "Enter account number"}
               inputMode="numeric"
               className="h-12 rounded-full border-[1.5px] border-(--lp-ink)/35 bg-(--lp-bg) px-4 text-base tabular-nums"
             />
@@ -347,9 +393,11 @@ export function PayoutsView({
           </div>
         </div>
 
-        <Button type="button" variant="dark" disabled={isSavingAccount || isResolving} onClick={handleSaveAccount} className="h-12 self-start rounded-full px-6 text-base">
+        <Button type="button" variant="dark" disabled={isSavingAccount || isResolving || !provider || !accountNumber.trim()} onClick={handleSaveAccount} className="h-12 self-start rounded-full px-6 text-base">
           {isSavingAccount ? "Saving…" : "Save payout account"}
         </Button>
+          </>
+        )}
       </section>
 
       {after}

@@ -20,6 +20,10 @@ const CHANNEL_LABELS: Record<string, string> = {
   card: "Card",
   mobile_money: "MoMo",
   bank_transfer: "Bank transfer",
+  apple_pay: "Apple Pay",
+  google_pay: "Google Pay",
+  ussd: "USSD",
+  qr: "QR",
 };
 
 export function PaymentProviderCard({ providers, integratedOn, verified, saving, onSave, onStartVerification }: PaymentProviderCardProps) {
@@ -61,7 +65,7 @@ export function PaymentProviderCard({ providers, integratedOn, verified, saving,
                 {provider.badge && <span className="shrink-0 rounded-full bg-(--lp-ember) px-2 py-0.5 text-xs font-medium text-(--lp-ember-ink)">{provider.badge}</span>}
               </span>
               <span className={cn("truncate text-sm", active ? "opacity-75" : "text-(--lp-muted)")}>
-                {provider.supported_channels.map((channel) => CHANNEL_LABELS[channel] ?? channel).join(" · ")}
+                {provider.supported_channels.map((channel) => CHANNEL_LABELS[channel] ?? channel.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())).join(" · ")}
                 {provider.fee ? ` · ${provider.fee}` : ""}
               </span>
             </button>

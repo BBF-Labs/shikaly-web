@@ -11,6 +11,7 @@ import { PaymentProviderCard, PayoutsView } from "@/components/dashboard";
 import { useComplianceStatusQuery } from "@/hooks/use-compliance";
 import {
   useResolveBankMutation,
+  useSubaccountQuery,
   useSetupSubaccountMutation,
 } from "@/hooks/use-payments";
 import { useSettlementProviders } from "@/hooks/use-settlement-providers";
@@ -34,6 +35,7 @@ export default function PayoutsPage() {
   const settlementProviders = useSettlementProviders(allowed);
   const paymentOptions = usePaymentOptionsQuery(allowed);
   const resolveBankMutation = useResolveBankMutation();
+  const subaccount = useSubaccountQuery("paystack", allowed);
   const setupSubaccountMutation = useSetupSubaccountMutation();
   const providersQuery = usePaymentProvidersQuery("GH");
   const updateBusiness = useUpdateBusinessMutation();
@@ -69,7 +71,6 @@ export default function PayoutsPage() {
         },
       });
       toast.success("Payout settlement account updated successfully");
-      void compliance.refetch();
     } catch (error) {
       toast.error(describeRequestError(error) || "Failed to update payout settlement account");
       throw error;
@@ -103,6 +104,21 @@ export default function PayoutsPage() {
     compliance.data.status === "approved" ||
     (compliance.data.status as string) === "verified";
 
+  const bankCode = subaccount.data?.settlement_bank ?? null;
+  const momoNetwork = settlementProviders.networks.find((network) => network.code === bankCode);
+  const hasSavedAccount = Boolean(subaccount.data);
+  const savedNumber = subaccount.data?.account_number ?? "";
+  const settlementAccount = hasSavedAccount
+    ? {
+        method: momoNetwork ? ("momo" as const) : ("bank" as const),
+        bank_code: momoNetwork ? null : bankCode,
+        momo_network: momoNetwork ? bankCode : null,
+        account_number_masked: savedNumber ? `•••• ${savedNumber.slice(-4)}` : "",
+        account_name: subaccount.data?.account_name ?? "",
+        updated_at: subaccount.data?.verified_at ?? subaccount.data?.created_at ?? "",
+      }
+    : compliance.data.settlement_account;
+
   const providerCard = (
     <PaymentProviderCard
       providers={(providersQuery.data ?? []).filter((provider) => provider.is_active && provider.code !== "simulated")}
@@ -118,13 +134,14 @@ export default function PayoutsPage() {
     <PayoutsView
       notice={notice}
       after={providerCard}
-      settlementAccount={compliance.data.settlement_account}
+      settlementAccount={settlementAccount}
       banks={settlementProviders.banks}
       networks={settlementProviders.networks}
       platformFeeNote={paymentOptions.data ? describeFeeBearerNote(paymentOptions.data.fee_bearer === "customer", paymentOptions.data.platform_fee_bp) : undefined}
       onResolveAccount={handleResolveAccount}
       onSaveAccount={handleSaveAccount}
       isSavingAccount={setupSubaccountMutation.isPending}
+      isLoadingProviders={settlementProviders.isLoading}
     />
   );
 
