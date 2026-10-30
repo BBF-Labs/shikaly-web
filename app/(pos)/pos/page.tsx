@@ -37,7 +37,6 @@ import {
   SellCatalogue,
   VariantPicker,
   SellLayout,
-  SellDeviceGate,
   SellShiftGate,
   SellShortcutBar,
   SellSkeleton,
@@ -80,8 +79,7 @@ import {
   useSendReceiptMutation,
 } from "@/hooks/use-pos-sell";
 import { useCurrentShiftQuery } from "@/hooks/use-shifts";
-import { useClaimDeviceMutation } from "@/hooks/use-devices";
-import { usePairedDevice } from "@/hooks/use-paired-device";
+import { useTillIdentity, useTillRefresh, useTillSeed } from "@/hooks/use-till";
 import { PushPrompt } from "@/components/layout/push-prompt";
 import { usePendingPaymentActions } from "@/hooks/use-pending-payment-actions";
 import {
@@ -101,7 +99,6 @@ import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { getPayLinkStatusRequest } from "@/services/pay.service";
 import { calculateCartRequest, getOrderRequest } from "@/services/pos-sell.service";
 import { useProfileQuery } from "@/hooks/use-profile";
-import { useSetStaffPinMutation, useStaffListQuery } from "@/hooks/use-staff";
 import { useSellShortcuts } from "@/hooks/use-sell-shortcuts";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
 import type {
@@ -128,7 +125,11 @@ import {
   downloadReceiptBlob,
   formatDayISO,
   getErrorCode,
-  getOrCreateBrowserTerminalId,
+  findTillReceipt,
+  isLocalShiftId,
+  LOCAL_SHIFT_PREFIX,
+  saveTillReceipt,
+  createOutboxEntry,
   getErrorStatus,
   ROUTES,
   SEARCH,
@@ -250,17 +251,12 @@ function PosSellScreen() {
   const handleLockTill = useCallback(() => {
     lockTillFlag();
     clearSessionQueries(queryClient);
-    router.replace(ROUTES.CASHIER_PIN_SIGN_IN);
+    router.replace(ROUTES.TILL);
   }, [lockTillFlag, queryClient, router]);
 
   const signedIn = hydrated && isAuthenticated && !locked;
   const businesses = useBusinessesQuery(signedIn);
   const profile = useProfileQuery(signedIn);
-  const setStaffPin = useSetStaffPinMutation();
-  const staffList = useStaffListQuery(businessId, signedIn && !!businessId);
-  const myStaffRecord = staffList.data?.staff.find((member) => member.user_id === profile.data?.id);
-  const requirePin =
-    !!myStaffRecord && !(myStaffRecord.has_pin === true || myStaffRecord.has_pin === "true" || myStaffRecord.has_pin === "1");
   const memberships = businesses.data;
   const membership =
     memberships?.find((candidate) => candidate.id === businessId) ??
@@ -285,8 +281,10 @@ function PosSellScreen() {
   );
 
   const ready = signedIn && !!membership && businessId === membership.id;
-  const [pairedDevice, setPairedDevice] = usePairedDevice();
-  const claimDevice = useClaimDeviceMutation();
+  // The till's identity lives in IndexedDB; until that read resolves only the neutral loader shows.
+  const { identity: pairedDevice, resolved: tillResolved } = useTillIdentity();
+  useTillSeed(pairedDevice?.device_id, pairedDevice?.branch_id);
+  useTillRefresh(signedIn && online && !!pairedDevice);
   const capabilitiesResolved = ready && membershipCapabilitiesResolved;
   const shiftsEnabled = capabilitiesResolved;
   const policy = useMemo(
@@ -304,7 +302,8 @@ function PosSellScreen() {
   const gate = decidePosShiftGate({
     capabilitiesResolved,
     shiftsEnabled,
-    shiftFetchedThisMount: shift.isFetchedAfterMount,
+    // Offline, the shift kept in IndexedDB (or the persisted query) is the answer; online it is re-read first.
+    shiftFetchedThisMount: shift.isFetchedAfterMount || (!online && shift.data !== undefined),
     shiftError: shift.isError,
     shift: shift.data,
   });
@@ -326,16 +325,17 @@ function PosSellScreen() {
 
   // Session guard and business scope.
   let redirectTo: string | null = null;
-  if (hydrated && (!isAuthenticated || locked)) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
-  else if (memberships && !membership) redirectTo = ROUTES.PORTAL;
+  if (hydrated && (!isAuthenticated || locked)) redirectTo = ROUTES.TILL;
+  else if (tillResolved && !pairedDevice) redirectTo = ROUTES.TILL;
+  else if (memberships && !membership) redirectTo = ROUTES.TILL;
   else if (gate.kind === "counted") redirectTo = ROUTES.POS_SHIFT_CLOSE;
   useEffect(() => {
     if (redirectTo) router.replace(redirectTo);
   }, [redirectTo, router]);
   useEffect(() => {
-    if (membership && businessId !== membership.id)
-      setBusinessId(membership.id);
-  }, [membership, businessId, setBusinessId]);
+    if (pairedDevice && businessId !== pairedDevice.business_id) setBusinessId(pairedDevice.business_id);
+    else if (!pairedDevice && membership && businessId !== membership.id) setBusinessId(membership.id);
+  }, [pairedDevice, membership, businessId, setBusinessId]);
 
   const branchList = branches.data ?? [];
   const branch =
@@ -452,6 +452,19 @@ function PosSellScreen() {
   } | null>(null);
   const [refundError, setRefundError] = useState<string | null>(null);
   const receiptQuery = useReceiptQuery(online ? lookupNumber : "");
+  const [offlineReceipt, setOfflineReceipt] = useState<IPosSale | null>(null);
+  useEffect(() => {
+    if (online || !lookupNumber) return;
+    let active = true;
+    void findTillReceipt(lookupNumber)
+      .catch(() => null)
+      .then((sale) => {
+        if (active) setOfflineReceipt(sale);
+      });
+    return () => {
+      active = false;
+    };
+  }, [online, lookupNumber]);
 
   const barcodeLookup = useBarcodeLookupMutation();
   const holdCart = useHoldCartMutation();
@@ -520,7 +533,7 @@ function PosSellScreen() {
     return { phase: "idle" };
   }, [cart, totals, completed, linkSession, linkStates, screenQrHidden, tenderOpen, displayCurrency, displayTaxLines, customerFeeBp, cartRevision]);
   const tillDisplay = useTillDisplay(
-    pairedDevice?.device_id ?? (typeof window === "undefined" ? "" : getOrCreateBrowserTerminalId()),
+    pairedDevice?.device_id ?? "",
     pairedDevice?.branch_id ?? branch?.id ?? null,
     policy.shiftsEnabled ? (shift.data?.id ?? null) : null,
     displayState,
@@ -744,7 +757,7 @@ function PosSellScreen() {
   };
   const buildHoldPayload = (reason: string) => {
     const effectiveDeviceId =
-      pairedDevice?.device_id ?? getOrCreateBrowserTerminalId();
+      pairedDevice?.device_id ?? "";
     const effectiveBranchId = pairedDevice?.branch_id ?? branch?.id ?? "";
     const cleanReason = reason.trim();
     return {
@@ -863,6 +876,8 @@ function PosSellScreen() {
       durationMs: pendingSync ? null : performance.now() - payStartedAt.current,
     });
     setRecentSales((current) => [sale, ...current]);
+    // Kept on the till so a refund or reprint can find it offline.
+    void saveTillReceipt(sale).catch(() => undefined);
     setTenderOpen(false);
     setPrinterFailure(null);
     setSentMessage(null);
@@ -890,12 +905,14 @@ function PosSellScreen() {
       },
       recordedAt,
     });
-    offlineQueue.enqueue(
+    const shiftId = request.shift_id ?? null;
+    void offlineQueue.enqueue(
       createOfflineEntry({
         operationId: idempotencyKey,
         request,
         preview,
         queuedAt: recordedAt,
+        dependsOn: isLocalShiftId(shiftId) ? (shiftId as string).slice(LOCAL_SHIFT_PREFIX.length) : null,
       }),
     );
     finishSale(preview, true);
@@ -1195,7 +1212,7 @@ function PosSellScreen() {
     const payByLink = opts?.payByLink === true;
     const paymentList = Array.isArray(payment) ? payment : [payment];
     const effectiveDeviceId =
-      pairedDevice?.device_id ?? getOrCreateBrowserTerminalId();
+      pairedDevice?.device_id ?? "";
     const effectiveBranchId = pairedDevice?.branch_id ?? branch?.id ?? "";
     const request: IPosCheckoutRequest = {
       operation_id:
@@ -1386,14 +1403,19 @@ function PosSellScreen() {
   const refundReceipt = online
     ? (receiptQuery.data ?? null)
     : (recentSales.find((sale) => sale.receipt_number === lookupNumber) ??
-      null);
+      (offlineReceipt?.receipt_number === lookupNumber ? offlineReceipt : null));
+  const refundReceiptUnsynced =
+    !!refundReceipt &&
+    offlineQueue.entries.some((entry) => entry.kind === "sale" && entry.reference === refundReceipt.receipt_number);
   const refundLookupError = online
     ? receiptQuery.isError
       ? describeRequestError(receiptQuery.error)
       : null
     : lookupNumber && !refundReceipt
-      ? "Offline, only receipts from this till's current session can be found."
-      : null;
+      ? "Offline, only receipts rung up on this till can be found."
+      : refundReceiptUnsynced
+        ? "This sale hasn't synced yet. Refund it once it has reached the server."
+        : null;
   const assessRefund = (amountMinor: number) =>
     checkRefund({
       online,
@@ -1417,6 +1439,10 @@ function PosSellScreen() {
   ) => {
     setRefundError(null);
     if (!refundReceipt) return;
+    if (refundReceiptUnsynced) {
+      setRefundError("This sale hasn't synced yet. Refund it once it has reached the server.");
+      return;
+    }
     const items = submission.lines.flatMap((line) => {
       const saleLine = refundReceipt.lines.find(
         (candidate) => candidate.id === line.line_id,
@@ -1425,6 +1451,34 @@ function PosSellScreen() {
         ? [{ variant_id: saleLine.variant_id, quantity: line.quantity }]
         : [];
     });
+    if (!online) {
+      const operationId = crypto.randomUUID();
+      void offlineQueue
+        .enqueue(
+          createOutboxEntry({
+            operationId,
+            kind: "refund",
+            payload: {
+              order_id: refundReceipt.id,
+              items,
+              reason: submission.reason,
+              approved_by: stamp?.approvedById ?? null,
+            },
+            queuedAt: new Date().toISOString(),
+            amountMinor: submission.amountMinor,
+            reference: refundReceipt.receipt_number,
+          }),
+        )
+        .then(() =>
+          setRefundResult({
+            refundNumber: `Refund for ${refundReceipt.receipt_number} (waiting to sync)`,
+            documentId: null,
+            amountMinor: submission.amountMinor,
+            approvedBy: stamp?.approvedBy ?? null,
+          }),
+        );
+      return;
+    }
     processReturn.mutate(
       {
         order_id: refundReceipt.id,
@@ -1565,61 +1619,9 @@ function PosSellScreen() {
   );
 
   // Gates.
-  if (!signedIn || Boolean(redirectTo)) {
+  if (!signedIn || Boolean(redirectTo) || !tillResolved || !pairedDevice) {
     return <PosGateLoader message="Connecting till session…" />;
   }
-
-  const handlePairFromGate = ({
-    branchId: pairBranchId,
-    name,
-    pin,
-  }: {
-    branchId: string;
-    name: string;
-    pin?: string;
-  }) => {
-    if (!businessId) return;
-    claimDevice.mutate(
-      {
-        business_id: businessId,
-        branch_id: pairBranchId,
-        name,
-        mode: "cloud",
-        platform: "web",
-        user_agent:
-          typeof navigator === "undefined" ? null : navigator.userAgent,
-      },
-      {
-        onSuccess: (result) => {
-          setPairedDevice({
-            device_id: result.device.id,
-            device_token: result.device_token,
-            name: result.device.name,
-            business_id: result.device.business_id,
-            business_name: membership?.name ?? "Your shop",
-            business_code: membership?.business_code ?? null,
-            branch_id: result.device.branch_id,
-            branch_name:
-              branchList.find((b) => b.id === result.device.branch_id)?.name ??
-              "Your branch",
-            pin_length: result.pin_length,
-            paired_at: result.device.paired_at,
-          });
-          if (pin && profile.data?.id) {
-            setStaffPin
-              .mutateAsync({ staffId: profile.data.id, body: { pin, action: "set" } })
-              .then(() => toast.success(`This browser is now paired as ${result.device.name}. Your PIN is set.`))
-              .catch(() => toast.success(`This browser is now paired as ${result.device.name}.`));
-          } else {
-            toast.success(`This browser is now paired as ${result.device.name}.`);
-          }
-        },
-        onError: (err) => {
-          toast.error(describeRequestError(err));
-        },
-      },
-    );
-  };
 
   // Suspension gate: suspended businesses cannot trade or open shifts.
   if (membership?.status && membership.status !== "active") {
@@ -1631,26 +1633,9 @@ function PosSellScreen() {
     );
   }
 
-  // Pre-gate: if device is not paired yet for this business, NEVER render SellSkeleton or till layout!
-  if (!pairedDevice || pairedDevice.business_id !== businessId) {
-    if (!membership || businessId !== membership.id || branches.isPending) {
-      return <PosGateLoader message="Loading till registration…" />;
-    }
-    return (
-      <SellDeviceGate
-        businessName={membership.name ?? "Your shop"}
-        branches={branchList}
-        defaultBranchId={branch?.id ?? branchList[0]?.id ?? ""}
-        canPair={canPair}
-        canBackOffice={canBackOffice}
-        requirePin={requirePin}
-        onPair={handlePairFromGate}
-        pending={claimDevice.isPending}
-        error={
-          claimDevice.error ? describeRequestError(claimDevice.error) : null
-        }
-      />
-    );
+  // The till belongs to one business: the scope follows it before anything of the till renders.
+  if (pairedDevice.business_id !== businessId) {
+    return <PosGateLoader message="Loading till registration…" />;
   }
 
   const resolvedBranchName =

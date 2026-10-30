@@ -11,17 +11,21 @@ import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { useBusinessCurrency } from "@/hooks/use-business-currency";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useLazyRef } from "@/hooks/use-lazy-ref";
-import { usePairedDevice } from "@/hooks/use-paired-device";
+import { useNetworkStatus } from "@/hooks/use-network-status";
+import { useOfflineQueue } from "@/hooks/use-offline-queue";
+import { useTillIdentity } from "@/hooks/use-till";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useCurrentShiftQuery, useStartShiftMutation } from "@/hooks/use-shifts";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
-import type { IStartShiftRequest } from "@/interface";
+import type { IShift, IStartShiftRequest } from "@/interface";
 import {
   API_ERROR_CODES,
   clearSessionQueries,
   describeRequestError,
   getErrorCode,
-  getOrCreateBrowserTerminalId,
+  createOutboxEntry,
+  LOCAL_SHIFT_PREFIX,
+  saveTillSection,
   queryKeys,
   ROUTES,
   SCOPE_ALL_VALUE,
@@ -54,7 +58,9 @@ export default function ShiftOpenPage() {
   const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
   const setBranchId = useScopeStore((state) => state.setBranchId);
-  const [device] = usePairedDevice();
+  const { identity: device, resolved: tillResolved } = useTillIdentity();
+  const online = useNetworkStatus();
+  const offlineQueue = useOfflineQueue();
 
   const signedIn = hydrated && isAuthenticated && !locked;
   const shift = useCurrentShiftQuery(signedIn, device?.device_id);
@@ -78,14 +84,14 @@ export default function ShiftOpenPage() {
   const gate = decidePosShiftGate({
     capabilitiesResolved,
     shiftsEnabled: capabilitiesResolved,
-    shiftFetchedThisMount: shift.isFetchedAfterMount,
+    shiftFetchedThisMount: shift.isFetchedAfterMount || (!online && shift.data !== undefined),
     shiftError: shift.isError,
     shift: shift.data,
   });
 
   let redirectTo: string | null = null;
-  if (hydrated && (!isAuthenticated || locked)) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
-  else if (hydrated && (!device || device.business_id !== activeBusinessId)) redirectTo = ROUTES.POS;
+  if (hydrated && (!isAuthenticated || locked)) redirectTo = ROUTES.TILL;
+  else if (tillResolved && (!device || device.business_id !== activeBusinessId)) redirectTo = ROUTES.POS;
   else if (gate.kind === "open" || gate.kind === "no-shifts") redirectTo = ROUTES.POS;
   else if (gate.kind === "counted") redirectTo = ROUTES.POS_SHIFT_CLOSE;
 
@@ -96,7 +102,7 @@ export default function ShiftOpenPage() {
   const handleLock = () => {
     clearAuth();
     clearSessionQueries(queryClient);
-    router.replace(ROUTES.CASHIER_PIN_SIGN_IN);
+    router.replace(ROUTES.TILL);
   };
 
   const isDeviceValid = Boolean(device && device.business_id === activeBusinessId);
@@ -120,12 +126,51 @@ export default function ShiftOpenPage() {
       setBranchId(effectiveBranchId);
     }
 
-    const effectiveDeviceId = device?.device_id ?? getOrCreateBrowserTerminalId();
+    if (!device) return;
+    const effectiveDeviceId = device.device_id;
     const body: IStartShiftRequest = {
       opening_cash_minor: amountMinor,
       branch_id: effectiveBranchId,
       device_id: effectiveDeviceId,
     };
+    if (!online) {
+      // Offline: the shift opens on this till now and reaches the server from the outbox.
+      const operationId = crypto.randomUUID();
+      const openedAtNow = new Date().toISOString();
+      const localShift: IShift = {
+        id: `${LOCAL_SHIFT_PREFIX}${operationId}`,
+        business_id: device.business_id,
+        branch_id: effectiveBranchId,
+        device_id: effectiveDeviceId,
+        user_id: profile.data?.id ?? "",
+        cashier_name: profile.data?.name ?? null,
+        status: "open",
+        opening_cash_minor: amountMinor,
+        opened_at: openedAtNow,
+        closed_at: null,
+        summary: null,
+      };
+      void offlineQueue
+        .enqueue(
+          createOutboxEntry({
+            operationId,
+            kind: "shift_open",
+            payload: { opening_cash_minor: amountMinor, currency: device.currency },
+            queuedAt: openedAtNow,
+            amountMinor,
+            shiftId: localShift.id,
+          }),
+        )
+        .then(() =>
+          saveTillSection({ section: "open_shift", version: "local", data: { shift: localShift }, fetched_at: openedAtNow }),
+        )
+        .catch(() => undefined)
+        .finally(() => {
+          queryClient.setQueryData(queryKeys.shifts.current(effectiveDeviceId), localShift);
+          router.replace(ROUTES.POS);
+        });
+      return;
+    }
     startShift.mutate(
       { body, idempotencyKey: attemptKeys.current.keyFor(START_ACTION, body) },
       {
@@ -174,7 +219,7 @@ export default function ShiftOpenPage() {
         }
       />
     );
-  } else if (!signedIn || redirectTo || gate.kind === "loading") {
+  } else if (!signedIn || !tillResolved || redirectTo || gate.kind === "loading") {
     content = <KioskStatus pending title="Checking your shift…" />;
   } else if (capabilitiesResolved && !hasDrawerShifts) {
     content = startShift.error ? (

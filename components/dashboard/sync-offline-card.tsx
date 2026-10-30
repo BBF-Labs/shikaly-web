@@ -131,8 +131,8 @@ export function SyncOfflineCard({
           <span>{syncing ? "Syncing…" : "Sync now"}</span>
         </Button>
         {hasQueue && (
-          <ButtonLink href={ROUTES.POS_PENDING_SALES} variant="ghost" size="default" className="w-full">
-            Review pending sales
+          <ButtonLink href={ROUTES.POS_SYNC} variant="ghost" size="default" className="w-full">
+            Open sync queue
           </ButtonLink>
         )}
       </div>
