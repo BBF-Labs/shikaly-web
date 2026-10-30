@@ -344,6 +344,10 @@ export interface IPosOrderPayment {
 
 export interface IPosOrder {
   id: string;
+  // Rung up by a cashier who signed in offline with their PIN (no server session).
+  offline_session?: boolean;
+  // Recorded on the till while offline and synced later.
+  recorded_offline?: boolean;
   order_number: string;
   receipt_number: string;
   status: "completed" | "open" | "voided" | "cancelled" | "awaiting_payment";
@@ -377,6 +381,8 @@ export interface IListOrdersParams {
   page?: number;
   per_page?: number;
   search?: string;
+  // Only sales rung up by a cashier who signed in offline with their PIN.
+  offline_session?: boolean;
 }
 
 

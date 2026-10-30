@@ -49,6 +49,7 @@ export default function ShiftClosePage() {
   const hydrated = useIsHydrated();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const locked = useAuthStore((state) => state.locked);
+  const offlineSession = useAuthStore((state) => !!state.offlineCashier);
   const clearAuth = useAuthStore((state) => state.clearAuth);
   const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
@@ -136,6 +137,7 @@ export default function ShiftClosePage() {
           payload: { shift_id: localId ? null : current.id, counted_cash_minor: countedMinor, notes },
           queuedAt: closedAt,
           cashierUserId: profile.data?.id ?? null,
+          offlineSession,
           amountMinor: countedMinor,
           shiftId: current.id,
           dependsOn: localId,
