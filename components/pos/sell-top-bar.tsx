@@ -2,6 +2,7 @@
 
 import {
   ArrowLeft,
+  ArrowLeftRight,
   Clock3,
   CloudUpload,
   LoaderCircle,
@@ -44,6 +45,8 @@ export interface SellTopBarProps {
   onMarkAllNotificationsRead: () => void;
   onOpenHeld: () => void;
   onOpenRefund: () => void;
+  // Pay-ins, payouts and drops; left out when the business has no drawer or the cashier can't move cash.
+  onOpenCashMovement?: () => void;
   onOpenCustomerCarts?: () => void;
   customerCartCount?: number;
   onOpenCustomerScreen?: () => void;
@@ -75,6 +78,7 @@ export function SellTopBar({
   onMarkAllNotificationsRead,
   onOpenHeld,
   onOpenRefund,
+  onOpenCashMovement,
   onOpenCustomerCarts,
   customerCartCount = 0,
   onOpenCustomerScreen,
@@ -260,6 +264,19 @@ export function SellTopBar({
         >
           <span className="hidden xl:inline">Returns</span>
         </Button>
+        {onOpenCashMovement && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="default"
+            onClick={onOpenCashMovement}
+            className="h-11 shrink-0 rounded-full bg-(--lp-surface) text-(--lp-ink) hover:bg-(--lp-raise) hover:text-(--lp-ink) font-semibold text-sm"
+            icon={<ArrowLeftRight className="size-4" aria-hidden="true" />}
+            title="Cash in/out"
+          >
+            <span className="hidden xl:inline">Cash in/out</span>
+          </Button>
+        )}
 
         {sound && onSoundMuted && onSoundVolume && (
           <SoundMenu settings={sound} onMuted={onSoundMuted} onVolume={onSoundVolume} />

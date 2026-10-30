@@ -8,8 +8,8 @@ import {
 
 import { Eyebrow, NoticeBanner } from "@/components/auth";
 import { Button } from "@/components/ui/button";
-import type { IShift, IShiftSummary, TTenderMethod } from "@/interface";
-import { type TVariance, classifyVariance } from "@/lib";
+import type { ICashMovement, IShift, IShiftSummary, TTenderMethod } from "@/interface";
+import { type TVariance, cashMovementTotals, classifyVariance } from "@/lib";
 import { cn, formatDateTime, formatTime } from "@/lib/utils";
 
 import { TENDER_LABELS } from "./shift-summary-labels";
@@ -29,6 +29,8 @@ export interface ShiftSummaryProps {
   onEndShift: () => void;
   ending: boolean;
   error?: string | null;
+  // The shift's cash movements; the summary's own totals win when the server sends them.
+  movements?: ICashMovement[];
 }
 
 const TENDER_ORDER: TTenderMethod[] = ["cash", "momo", "card"];
@@ -95,6 +97,7 @@ const CARD_CLASS =
 export function ShiftSummary({
   shift,
   summary,
+  movements = [],
   businessName,
   branchName,
   terminalName,
@@ -198,6 +201,19 @@ export function ShiftSummary({
                 value={`− ${formatPrice(summary.cash_refunds_minor)}`}
                 muted
               />
+              {(() => {
+                const totals = cashMovementTotals(movements);
+                const payIns = summary.pay_ins_minor ?? totals.payInsMinor;
+                const payouts = summary.payouts_minor ?? totals.payoutsMinor;
+                const drops = summary.drops_minor ?? totals.dropsMinor;
+                return (
+                  <>
+                    {payIns > 0 && <Row label="Pay-ins" value={`+ ${formatPrice(payIns)}`} muted />}
+                    {payouts > 0 && <Row label="Payouts" value={`− ${formatPrice(payouts)}`} muted />}
+                    {drops > 0 && <Row label="Drops" value={`− ${formatPrice(drops)}`} muted />}
+                  </>
+                );
+              })()}
               <Row
                 label="Expected cash"
                 value={formatPrice(summary.expected_cash_minor)}

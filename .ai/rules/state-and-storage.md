@@ -244,7 +244,7 @@ refunds and reprints).
   read resolves.
 - **The outbox replaces the old `pos.offline_queue` localStorage key.** `lib/outbox-store.ts` mirrors
   it in memory, writes through to IndexedDB on every change and tells other tabs over a
-  `BroadcastChannel`. Entries carry a `kind` (`sale`, `shift_open`, `shift_close`, `refund`), a
+  `BroadcastChannel`. Entries carry a `kind` (`sale`, `shift_open`, `shift_close`, `refund`, `cash_movement`), a
   human-readable `reference` and amount for the Sync screen, and `dependsOn` when they need an
   earlier entry first (a sale on a shift opened offline). Every entry records who rang it up when
   it is queued: `cashierUserId` (the signed-in cashier), `shiftId` and `queuedAt`, sent as
@@ -253,8 +253,13 @@ refunds and reprints).
   after B signs in still credits A. Flushing (`hooks/use-offline-sync.ts`) needs only the till
   identity: it sends `X-Device-Token` always and the cashier's bearer only while one is signed in
   and the till is unlocked (`outboxAuthorization`), and a 401 on a device-token-only request never
-  triggers the session refresh or sign-in redirect. There is no cash
-  movement kind: neither the backend nor the web has cash movements yet.
+  triggers the session refresh or sign-in redirect. Cash movements
+  (pay-in, payout, drop; `lib/cash-movements.ts`) go to `POST /v1/pos/shifts/{shift}/cash-movements`
+  online and queue as `cash_movement` offline, on a shift opened offline, or when the request gets no
+  response at all; `client_operation_id` is the operation id, so a replay is safe. The entry's
+  `reference` is the human label ("Payout: Fuel"), which the Sync screen shows. The shift close
+  screen lists the server's movements plus the queued ones for that shift (`mergeCashMovements`);
+  expected cash stays blind until the count, then the summary shows pay-ins, payouts and drops.
 - **React Query hydrates from IndexedDB first.** `providers/query-provider.tsx` persists only the
   till's query roots (`identity`, `tenancy`, `reference`, `shifts`, `sell`, `payment-options`) with
   `PersistQueryClientProvider`; `useTillSeed` fills the catalogue and current shift from the

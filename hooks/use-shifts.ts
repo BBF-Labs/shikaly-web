@@ -6,6 +6,8 @@ import type { IPage, IShift } from "@/interface";
 import { queryKeys } from "@/lib";
 import {
   cashUpShiftRequest,
+  createCashMovementRequest,
+  listCashMovementsRequest,
   endShiftRequest,
   getCurrentShiftRequest,
   listShiftsPageRequest,
@@ -72,6 +74,27 @@ export function useEndShiftMutation() {
       queryClient.setQueryData(queryKeys.shifts.current(), null);
       void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.sell.all });
+    },
+  });
+}
+
+/** The pay-ins, payouts and drops recorded on a shift. */
+export function useCashMovementsQuery(shiftId: string | null | undefined, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.shifts.cashMovements(shiftId ?? ""),
+    queryFn: () => listCashMovementsRequest(shiftId ?? ""),
+    enabled: enabled && !!shiftId,
+    staleTime: 30 * 1000,
+  });
+}
+
+/** Records cash put into or taken out of the drawer. */
+export function useCreateCashMovementMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createCashMovementRequest,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
     },
   });
 }
