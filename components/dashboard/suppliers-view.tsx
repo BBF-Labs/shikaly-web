@@ -369,9 +369,15 @@ export function SuppliersView({
 
           <div>
             <label className="mb-1 block text-sm font-medium text-(--lp-ink)">Keep this supplier</label>
-            <Select value={mergeTargetId} onValueChange={(val) => setMergeTargetId(val ?? "")}>
+            <Select
+              value={mergeTargetId}
+              items={mergeTargets.map((s) => ({ value: s.id, label: s.name }))}
+              onValueChange={(val) => setMergeTargetId(val ?? "")}
+            >
               <SelectTrigger>
-                <SelectValue placeholder="Choose a supplier">{mergeTarget?.name}</SelectValue>
+                <SelectValue placeholder="Choose a supplier">
+                  {mergeTarget?.name || undefined}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {mergeTargets.map((supplier) => (
