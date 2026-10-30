@@ -1,5 +1,7 @@
 import type {
   IApiEnvelope,
+  ICashMovement,
+  ICreateCashMovementRequest,
   ICashUpRequest,
   IEndShiftRequest,
   IPage,
@@ -108,5 +110,25 @@ export async function endShiftRequest(body: IEndShiftRequest): Promise<IShift> {
     notes: body.notes ?? null,
   };
   const res = await Axios.post<IApiEnvelope<IShift>>(SHIFT_ENDPOINTS.end, payload);
+  return res.data.data;
+}
+
+/** `GET /v1/pos/shifts/{shift}/cash-movements` — pay-ins, payouts and drops on a shift. */
+export async function listCashMovementsRequest(shiftId: string): Promise<ICashMovement[]> {
+  const res = await Axios.get<IApiEnvelope<ICashMovement[]>>(SHIFT_ENDPOINTS.cashMovements(shiftId));
+  return unwrapArray<ICashMovement>(res.data);
+}
+
+/** `POST /v1/pos/shifts/{shift}/cash-movements` — `client_operation_id` makes a replay safe. */
+export async function createCashMovementRequest({
+  shiftId,
+  body,
+}: {
+  shiftId: string;
+  body: ICreateCashMovementRequest;
+}): Promise<ICashMovement> {
+  const res = await Axios.post<IApiEnvelope<ICashMovement>>(SHIFT_ENDPOINTS.cashMovements(shiftId), body, {
+    headers: { [IDEMPOTENCY_HEADER]: body.client_operation_id },
+  });
   return res.data.data;
 }

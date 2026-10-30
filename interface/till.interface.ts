@@ -153,7 +153,7 @@ export interface ITillPinLoginResult extends IAuthTokens {
   refresh_token_expires_at?: string;
 }
 
-export type TOutboxKind = "sale" | "shift_open" | "shift_close" | "refund";
+export type TOutboxKind = "sale" | "shift_open" | "shift_close" | "refund" | "cash_movement";
 
 export type TOutboxStatus = "pending" | "syncing" | "failed" | "conflict";
 

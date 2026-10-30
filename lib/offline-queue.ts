@@ -32,7 +32,7 @@ function isStatus(value: unknown): value is TOutboxStatus {
   return value === "pending" || value === "syncing" || value === "failed" || value === "conflict";
 }
 
-const KINDS: readonly TOutboxKind[] = ["sale", "shift_open", "shift_close", "refund"];
+const KINDS: readonly TOutboxKind[] = ["sale", "shift_open", "shift_close", "refund", "cash_movement"];
 
 function isKind(value: unknown): value is TOutboxKind {
   return KINDS.includes(value as TOutboxKind);
@@ -148,12 +148,14 @@ const KIND_LABELS: Record<TOutboxKind, string> = {
   shift_open: "Shift opened",
   shift_close: "Shift closed",
   refund: "Refund",
+  cash_movement: "Cash in/out",
 };
 
 export function outboxLabel(entry: Pick<IOutboxEntry, "kind" | "reference">): string {
   const base = KIND_LABELS[entry.kind];
   if (!entry.reference) return base;
   if (entry.kind === "refund") return `${base} for #${entry.reference}`;
+  if (entry.kind === "cash_movement") return entry.reference;
   return `${base} #${entry.reference}`;
 }
 
@@ -174,6 +176,7 @@ const SYNC_TYPES: Record<TOutboxKind, string> = {
   shift_open: "shift_open",
   shift_close: "shift_close",
   refund: "return",
+  cash_movement: "cash_movement",
 };
 
 function withoutLocalShift<T extends Record<string, unknown>>(payload: T): T {

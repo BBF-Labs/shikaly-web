@@ -18,6 +18,7 @@ export const canManagePrices = (a: TAuthorities): boolean => holds(a, "catalog.p
 export const canViewShifts = (a: TAuthorities): boolean => holds(a, "pos.shifts.view");
 export const canOpenShifts = (a: TAuthorities): boolean => holds(a, "pos.shifts.open");
 export const canSell = (a: TAuthorities): boolean => holds(a, "pos.checkout");
+export const canMoveCash = (a: TAuthorities): boolean => holds(a, "pos.cash.move");
 export const canViewLedger = (a: TAuthorities): boolean => holds(a, "ledger.view");
 export const canPostLedger = (a: TAuthorities): boolean => holds(a, "ledger.post");
 export const canViewStaff = (a: TAuthorities): boolean => holds(a, "staff.view");

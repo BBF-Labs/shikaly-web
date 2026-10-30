@@ -57,6 +57,7 @@ export const PERMISSIONS = {
   SHIFTS_CLOSE: "pos.shifts.close",
   SHIFTS_VIEW: "pos.shifts.view",
   CHECKOUT: "pos.checkout",
+  CASH_MOVE: "pos.cash.move",
   REPORTS_VIEW: "reports.view",
   REPORTS_EXPORT: "reports.export",
 } as const;

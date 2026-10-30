@@ -46,6 +46,7 @@ export const SHIFT_ENDPOINTS = {
   current: "/v1/shifts/current",
   cashUp: "/v1/shifts/cash-up",
   end: "/v1/shifts/end",
+  cashMovements: (shiftId: string) => `/v1/pos/shifts/${shiftId}/cash-movements`,
 } as const;
 
 /** Till pairing (MOD-SYN, `syn_devices`). */
