@@ -5,7 +5,7 @@ import { useEffect, useId } from "react";
 
 import { AuthCard, AuthHeading, FormField, NoticeBanner, PillButton } from "@/components/auth";
 import { PhoneInput } from "@/components/ui/phone-input";
-import { PIN_RULES } from "@/lib";
+import { OFFLINE_SIGN_IN_COPY, PIN_RULES } from "@/lib";
 import { cn, formatCountdown } from "@/lib/utils";
 
 export interface TillSignInProps {
@@ -61,7 +61,7 @@ export function TillSignIn({
 }: TillSignInProps) {
   const phoneId = useId();
   const locked = lockedSeconds > 0;
-  const disabled = checking || locked || offline;
+  const disabled = checking || locked;
 
   useEffect(() => {
     if (disabled) return;
@@ -129,14 +129,14 @@ export function TillSignIn({
         </p>
 
         <div className="min-h-7 text-center" aria-live="assertive">
-          {offline ? (
-            <NoticeBanner>This till is offline. Signing in needs a connection; a signed-in till keeps selling offline.</NoticeBanner>
-          ) : locked ? (
+          {locked ? (
             <NoticeBanner>Too many wrong PINs. Try again in {formatCountdown(lockedSeconds)}, or ask your manager.</NoticeBanner>
           ) : error ? (
             <NoticeBanner>{error}</NoticeBanner>
           ) : checking ? (
             <p className="text-[17px] text-(--lp-muted)">Checking your PIN…</p>
+          ) : offline ? (
+            <NoticeBanner>{OFFLINE_SIGN_IN_COPY.notice}</NoticeBanner>
           ) : null}
         </div>
 

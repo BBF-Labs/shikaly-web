@@ -1,4 +1,4 @@
-import type { IAuthTokens } from "./auth.interface";
+import type { IAuthority, IAuthTokens } from "./auth.interface";
 import type { IPosCheckoutRequest, IPosSale } from "./pos-sell.interface";
 import type { TPaperWidthMm } from "./sync.interface";
 
@@ -50,6 +50,8 @@ export interface ITillClaimResult {
     country_code: string | null;
   };
   branch: { id: string; name: string; code: string | null };
+  // This device's random salt for offline PIN verifiers; returned once here and again in the bootstrap.
+  offline_salt?: string | null;
 }
 
 /** What this browser remembers about its till pairing (IndexedDB `meta.identity`). */
@@ -67,6 +69,7 @@ export interface ITillIdentity {
   paired_at: string;
   // The till's receipt roll width, kept here so offline receipts print on the right paper.
   paper_width_mm?: TPaperWidthMm;
+  offline_salt?: string | null;
 }
 
 export type TTillSection =
@@ -153,6 +156,25 @@ export interface ITillPinLoginResult extends IAuthTokens {
   refresh_token_expires_at?: string;
 }
 
+/** A cashier's offline PIN verifier on this till (IndexedDB `pin_verifiers`, keyed by phone). */
+export interface IOfflinePinVerifier {
+  phone: string;
+  user_id: string;
+  name: string;
+  authorities: IAuthority[];
+  hash: string;
+  iterations: number;
+  saved_at: string;
+}
+
+/** Who is signed in on this till without a server session (offline PIN sign-in). */
+export interface IOfflineCashier {
+  user_id: string;
+  name: string;
+  phone: string;
+  started_at: string;
+}
+
 export type TOutboxKind = "sale" | "shift_open" | "shift_close" | "refund" | "cash_movement";
 
 export type TOutboxStatus = "pending" | "syncing" | "failed" | "conflict";
@@ -174,6 +196,8 @@ export interface IOutboxEntry {
   reference: string | null;
   dependsOn: string | null;
   cashierUserId: string | null;
+  // Rung up by a cashier who signed in offline; sent as `offline_session: true`.
+  offlineSession?: boolean;
   request: IPosCheckoutRequest | null;
   preview: IPosSale | null;
   payload: Record<string, unknown> | null;

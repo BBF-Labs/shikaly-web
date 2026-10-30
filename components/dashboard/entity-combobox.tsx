@@ -268,7 +268,7 @@ export function EntityCombobox({
       {open && (
         <div
           role="listbox"
-          className="absolute left-0 top-[calc(100%+6px)] z-50 max-h-64 w-full overflow-y-auto overflow-x-hidden rounded-[1rem] border-[1.5px] border-border bg-card p-1.5 text-ink shadow-[3px_3px_0_var(--ink)] outline-none"
+          className="absolute left-0 top-[calc(100%+6px)] z-50 max-h-64 w-full overflow-y-auto overflow-x-hidden rounded-[1rem] bg-card p-1.5 text-ink shadow-lg ring-1 ring-border outline-none"
         >
           {allowAll && (
             <div className="mb-1">

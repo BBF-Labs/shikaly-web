@@ -55,6 +55,7 @@ export default function ShiftOpenPage() {
   const hydrated = useIsHydrated();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const locked = useAuthStore((state) => state.locked);
+  const offlineSession = useAuthStore((state) => !!state.offlineCashier);
   const clearAuth = useAuthStore((state) => state.clearAuth);
   const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
@@ -160,6 +161,7 @@ export default function ShiftOpenPage() {
             payload: { opening_cash_minor: amountMinor, currency: device.currency },
             queuedAt: openedAtNow,
             cashierUserId: profile.data?.id ?? null,
+            offlineSession,
             amountMinor,
             shiftId: localShift.id,
           }),

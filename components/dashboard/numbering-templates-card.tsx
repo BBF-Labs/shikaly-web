@@ -83,7 +83,7 @@ function TemplateRow({
   const usesPrefix = draft.template.includes("{PREFIX}");
 
   return (
-    <li className="flex flex-col gap-3 rounded-[1rem] border-[1.5px] border-border bg-background p-4 transition-transform hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--ink)]">
+    <li className="flex flex-col gap-3 rounded-[1rem] bg-card p-4 ring-1 ring-border">
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="font-semibold">{label}</span>

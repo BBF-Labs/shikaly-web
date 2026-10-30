@@ -2,6 +2,8 @@
 
 import { create } from "zustand";
 
+import type { IOfflineCashier } from "@/interface";
+
 import type { TMfaFactor } from "./validators";
 import { getItem, removeItem, setItem, STORAGE_KEYS } from "@/lib";
 
@@ -16,6 +18,8 @@ interface AuthState {
   accessToken: string | null;
   isAuthenticated: boolean;
   locked: boolean;
+  // A cashier signed in offline with their PIN on this till: no tokens, sales only.
+  offlineCashier: IOfflineCashier | null;
   mfaTicket: string | null;
   mfaAvailableFactors: TMfaFactor[] | null;
   mfaIdentifier: string | null;
@@ -24,6 +28,7 @@ interface AuthState {
   hydrate: () => void;
   lock: () => void;
   setTokens: (tokens: { access_token: string; refresh_token?: string }) => void;
+  startOfflineSession: (cashier: IOfflineCashier) => void;
   setMfaTicket: (
     ticket: string | null,
     availableFactors?: TMfaFactor[] | null,
@@ -48,15 +53,18 @@ interface AuthState {
  */
 function readInitialState(): Pick<
   AuthState,
-  "accessToken" | "isAuthenticated" | "locked" | "mfaTicket" | "mfaAvailableFactors" | "mfaIdentifier" | "mfaPhone"
+  "accessToken" | "isAuthenticated" | "locked" | "offlineCashier" | "mfaTicket" | "mfaAvailableFactors" | "mfaIdentifier" | "mfaPhone"
 > {
   const accessToken = getItem<string>(STORAGE_KEYS.ACCESS_TOKEN);
   const mfaState = getItem<StoredMfaState>(STORAGE_KEYS.MFA_STATE);
+  const offlineCashier = accessToken ? null : getItem<IOfflineCashier>(STORAGE_KEYS.POS_OFFLINE_SESSION);
+  const signedIn = !!accessToken || !!offlineCashier;
 
   return {
     accessToken,
-    isAuthenticated: !!accessToken,
-    locked: !!accessToken && getItem<boolean>(STORAGE_KEYS.TILL_LOCKED) === true,
+    isAuthenticated: signedIn,
+    locked: signedIn && getItem<boolean>(STORAGE_KEYS.TILL_LOCKED) === true,
+    offlineCashier,
     mfaTicket: mfaState?.mfaTicket ?? null,
     mfaAvailableFactors: mfaState?.mfaAvailableFactors ?? null,
     mfaIdentifier: mfaState?.identifier ?? null,
@@ -78,6 +86,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   setTokens: ({ access_token, refresh_token }) => {
     removeItem(STORAGE_KEYS.TILL_LOCKED);
+    removeItem(STORAGE_KEYS.POS_OFFLINE_SESSION);
     if (access_token) setItem(STORAGE_KEYS.ACCESS_TOKEN, access_token);
     if (refresh_token) setItem(STORAGE_KEYS.REFRESH_TOKEN, refresh_token);
     removeItem(STORAGE_KEYS.MFA_STATE);
@@ -85,11 +94,20 @@ export const useAuthStore = create<AuthState>((set) => ({
       accessToken: access_token ?? null,
       isAuthenticated: !!access_token,
       locked: false,
+      offlineCashier: null,
       mfaTicket: null,
       mfaAvailableFactors: null,
       mfaIdentifier: null,
       mfaPhone: null,
     });
+  },
+
+  startOfflineSession: (cashier) => {
+    removeItem(STORAGE_KEYS.TILL_LOCKED);
+    removeItem(STORAGE_KEYS.ACCESS_TOKEN);
+    removeItem(STORAGE_KEYS.REFRESH_TOKEN);
+    setItem(STORAGE_KEYS.POS_OFFLINE_SESSION, cashier);
+    set({ accessToken: null, isAuthenticated: true, locked: false, offlineCashier: cashier });
   },
 
   setMfaTicket: (mfaTicket, availableFactors = null, identifier = null, phone = null) => {
@@ -111,10 +129,12 @@ export const useAuthStore = create<AuthState>((set) => ({
     removeItem(STORAGE_KEYS.REFRESH_TOKEN);
     removeItem(STORAGE_KEYS.MFA_STATE);
     removeItem(STORAGE_KEYS.TILL_LOCKED);
+    removeItem(STORAGE_KEYS.POS_OFFLINE_SESSION);
     set({
       accessToken: null,
       isAuthenticated: false,
       locked: false,
+      offlineCashier: null,
       mfaTicket: null,
       mfaAvailableFactors: null,
       mfaIdentifier: null,
@@ -126,7 +146,8 @@ export const useAuthStore = create<AuthState>((set) => ({
 // A lock in another tab, or a page restored by Back from the browser cache, must not show stale unlocked state.
 if (typeof window !== "undefined") {
   const syncLocked = () => {
-    const locked = !!useAuthStore.getState().accessToken && getItem<boolean>(STORAGE_KEYS.TILL_LOCKED) === true;
+    const { accessToken, offlineCashier } = useAuthStore.getState();
+    const locked = (!!accessToken || !!offlineCashier) && getItem<boolean>(STORAGE_KEYS.TILL_LOCKED) === true;
     if (useAuthStore.getState().locked !== locked) useAuthStore.setState({ locked });
   };
   window.addEventListener("storage", syncLocked);

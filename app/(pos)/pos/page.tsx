@@ -133,6 +133,7 @@ import {
   findTillReceipt,
   isLocalShiftId,
   LOCAL_SHIFT_PREFIX,
+  OFFLINE_SIGN_IN_COPY,
   saveTillReceipt,
   createOutboxEntry,
   getErrorStatus,
@@ -247,6 +248,7 @@ function PosSellScreen() {
   const sound = useSound();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const locked = useAuthStore((state) => state.locked);
+  const offlineSession = useAuthStore((state) => !!state.offlineCashier);
   const lockTillFlag = useAuthStore((state) => state.lock);
   const businessId = useScopeStore((state) => state.businessId);
   const scopeBranchId = useScopeStore((state) => state.branchId);
@@ -260,6 +262,9 @@ function PosSellScreen() {
   }, [lockTillFlag, queryClient, router]);
 
   const signedIn = hydrated && isAuthenticated && !locked;
+
+  // An offline sign-in has no server session; once the connection is back (and no sale is open) the cashier signs in online.
+  const offlineHandoffDue = offlineSession && online;
   const businesses = useBusinessesQuery(signedIn);
   const profile = useProfileQuery(signedIn);
   const memberships = businesses.data;
@@ -594,6 +599,11 @@ function PosSellScreen() {
     playSound(online ? "online" : "offline");
   }, [online, playSound]);
   useEffect(() => {
+    if (!offlineHandoffDue || cart.lines.length > 0 || tenderOpen || completed) return;
+    toast.info("This till is back online. Sign in again with your PIN to carry on.");
+    handleLockTill();
+  }, [offlineHandoffDue, cart.lines.length, tenderOpen, completed, handleLockTill]);
+  useEffect(() => {
     if (tenderError) playSound("error");
   }, [tenderError, playSound]);
 
@@ -922,6 +932,7 @@ function PosSellScreen() {
         preview,
         queuedAt: recordedAt,
         cashierUserId: profile.data?.id ?? null,
+        offlineSession,
         dependsOn: isLocalShiftId(shiftId) ? (shiftId as string).slice(LOCAL_SHIFT_PREFIX.length) : null,
       }),
     );
@@ -1492,6 +1503,10 @@ function PosSellScreen() {
   };
 
   const openRefund = () => {
+    if (offlineSession) {
+      toast.error(OFFLINE_SIGN_IN_COPY.blocked);
+      return;
+    }
     setMobileCartOpen(false);
     setLookupNumber("");
     setRefundResult(null);
@@ -1532,6 +1547,7 @@ function PosSellScreen() {
             },
             queuedAt: new Date().toISOString(),
             cashierUserId: profile.data?.id ?? null,
+            offlineSession,
             amountMinor: submission.amountMinor,
             reference: refundReceipt.receipt_number,
             shiftId: shift.data?.id ?? null,

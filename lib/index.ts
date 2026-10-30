@@ -29,6 +29,7 @@ export * from "./barcodes";
 export * from "./label-layout";
 export * from "./cash-count";
 export * from "./pin-entry";
+export * from "./offline-pin";
 export * from "./barcode-scanner";
 export * from "./pos-cart";
 export * from "./cart-session-sync";
