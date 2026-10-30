@@ -80,7 +80,7 @@ test.describe("/login", () => {
     );
     await expect(page.getByRole("link", { name: /Cashier\? Sign in with your PIN/ })).toHaveAttribute(
       "href",
-      "/login/pin",
+      "/till",
     );
   });
 });

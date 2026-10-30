@@ -36,11 +36,11 @@ business capability (`useBusinessCapabilities`), not by permission.
 - `DashboardLayout` checks `meetsAccessRequirement(userAuthorities, routeAccess)` before rendering children.
 - If unauthorized, render `<AccessDenied />` rather than a blank screen or broken redirect.
 - Cashiers on registered devices can unlock the POS using their 4-6 digit cashier PIN (SRS-IAM-FR-005).
-  `/login/pin` needs a paired till: it lists the branch's staff (`GET /v1/auth/pin-login/staff`, names and roles
-  only), then sends the chosen `user_id` with the PIN. The server owns the attempt counter and lockout (401
-  `INVALID_PIN` with `attempts_remaining`, 423 `PIN_LOCKED` with `retry_after_seconds`, read by
-  `mapPinLoginFailure`); the browser only keeps the per-person countdown on screen. An unpaired browser can't
-  PIN-sign-in, so there is no shop-code lookup.
+  `/till` needs a paired till (its device token goes in `X-Device-Token`): the cashier types their phone number
+  and PIN and `POST /v1/till/pin-login` returns the session. No staff list is ever shown. The server owns the
+  attempt counter and lockout per phone and till (401 `INVALID_PIN` with `attempts_remaining`, 423 `PIN_LOCKED`
+  with `retry_after_seconds`, read by `mapPinLoginFailure`); the browser only keeps the per-phone countdown on
+  screen. Pairing codes are created only by `sync.devices.manage` or `settings.manage` holders.
 
 ---
 

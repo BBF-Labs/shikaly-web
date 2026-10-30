@@ -17,7 +17,7 @@ Local run: `make up` or `npm run dev` → <http://localhost:3000>.
 |---|---|---|
 | `/` | Live UI | Responsive landing page with Hero, live countdown timer, interactive product preview, feature grid, launch roadmap, waitlist form, FAQ, header, and footer. |
 | `/login` | Live UI | Sign-in (email/phone + password) with passkey and cashier quick PIN toggle. MFA users route to `/verify`, single-store users skip to `/dashboard`, multi-store users route to `/portal`. |
-| `/login/pin` | Live UI | Fast cashier till unlock with numeric keypad for store personnel on shared POS terminals. |
+| `/till` | Live UI | Till pairing with a one-time code, offline data download, then cashier phone and PIN sign-in. |
 | `/signup` | Live UI | Business owner onboarding (Step 1/3): full name, business name, work email, phone, confirmed password, Google OAuth trigger. |
 | `/signup/verify` | Live UI | Verification code challenge (Step 2/3): 6-digit OTP via SMS or email with auto-resend cooldown. |
 | `/signup/store` | Live UI | Store configuration (Step 3/3): country selection, statutory currency, business code, category, main branch region, and Ghana digital address. |
