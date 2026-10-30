@@ -248,7 +248,7 @@ export function ProductEditor({ mode, product, categories, businessType, capabil
   return (
     <div className="mx-auto flex w-full flex-col gap-4 pb-28 md:pb-8">
       <div className="flex flex-col gap-3">
-        <Button type="button" variant="ghost" size="sm" className="w-fit" onClick={() => guard.request(actions.onCancel)}>
+        <Button type="button" variant="ghost" size="sm" className="-ml-3 w-fit px-3" onClick={() => guard.request(actions.onCancel)}>
           <ArrowLeft className="size-4" aria-hidden="true" />
           <span>Inventory</span>
         </Button>

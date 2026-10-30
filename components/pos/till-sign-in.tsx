@@ -6,7 +6,7 @@ import { useEffect, useId } from "react";
 import { AuthCard, AuthHeading, FormField, NoticeBanner, PillButton } from "@/components/auth";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { useSound } from "@/hooks/use-sound";
-import { OFFLINE_SIGN_IN_COPY, PIN_RULES } from "@/lib";
+import { isValidPhone, OFFLINE_SIGN_IN_COPY, PIN_RULES } from "@/lib";
 import { cn, formatCountdown } from "@/lib/utils";
 
 export interface TillSignInProps {
@@ -64,6 +64,12 @@ export function TillSignIn({
   const { play } = useSound();
   const locked = lockedSeconds > 0;
   const disabled = checking || locked;
+  const phoneReady = isValidPhone(phone, phoneRegion);
+
+  // Once the number is complete, typing moves on to the PIN without a click.
+  useEffect(() => {
+    if (phoneReady && document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
+  }, [phoneReady]);
 
   useEffect(() => {
     if (disabled) return;
