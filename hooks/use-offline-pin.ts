@@ -16,7 +16,9 @@ import {
   saveOfflinePinVerifier,
   setTillMeta,
   staffAuthoritiesFor,
+  staffLoginEntryFor,
   verifyOfflinePin,
+  verifyServerPinHash,
 } from "@/lib";
 
 export type TOfflinePinCheck =
@@ -59,9 +61,23 @@ export function useOfflinePin() {
     if (isOfflineSignInExpired(lastOnlineAt, resolveOfflineHours(sections), Date.now())) return { kind: "expired" };
     const salt = resolveOfflineSalt(identity.offline_salt, sections);
     if (!salt) return { kind: "no_salt" };
-    const verifier = await getOfflinePinVerifier(phone);
-    if (!verifier) return { kind: "unknown" };
-    if (!(await verifyOfflinePin(verifier, pin, salt))) return { kind: "wrong_pin" };
+    const stored = await getOfflinePinVerifier(phone);
+    if (stored && (await verifyOfflinePin(stored, pin, salt))) {
+      return { kind: "ok", userId: stored.user_id, name: stored.name, ...buildOfflineSessionData(identity, sections, stored) };
+    }
+    const entry = staffLoginEntryFor(sections, phone);
+    if (!entry) return stored ? { kind: "wrong_pin" } : { kind: "unknown" };
+    if (!(await verifyServerPinHash(pin, entry.pin_hash))) return { kind: "wrong_pin" };
+    const verifier = await createOfflinePinVerifier({
+      pin,
+      offlineSalt: salt,
+      phone,
+      userId: entry.user_id,
+      name: entry.display_name || stored?.name || "",
+      authorities: entry.authorities,
+      now: new Date().toISOString(),
+    });
+    await saveOfflinePinVerifier(verifier);
     return { kind: "ok", userId: verifier.user_id, name: verifier.name, ...buildOfflineSessionData(identity, sections, verifier) };
   }, []);
 

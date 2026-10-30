@@ -11,6 +11,8 @@ import {
   recordOfflinePinFailure,
   resolveOfflineHours,
   resolveOfflineSalt,
+  staffLoginEntryFor,
+  verifyServerPinHash,
   toSyncOperation,
   verifyOfflinePin,
   type TOfflinePinFailures,
@@ -102,4 +104,25 @@ test.describe("offline session stamping", () => {
     expect(toSyncOperation(createOutboxEntry({ ...base, offlineSession: true })).payload).toMatchObject({ offline_session: true, cashier_user_id: "user-1" });
     expect(toSyncOperation(createOutboxEntry(base)).payload).not.toHaveProperty("offline_session");
   });
+});
+
+test("server PIN hash: argon2id and bcrypt verify offline, wrong PIN rejected", async () => {
+  const { argon2id } = await import("hash-wasm");
+  const { hash } = await import("bcryptjs");
+  const salt = new Uint8Array(16).fill(7);
+  const argon = await argon2id({ password: "4321", salt, parallelism: 1, iterations: 2, memorySize: 1024, hashLength: 32, outputType: "encoded" });
+  expect(await verifyServerPinHash("4321", argon)).toBe(true);
+  expect(await verifyServerPinHash("0000", argon)).toBe(false);
+  const bcrypt = (await hash("4321", 4)).replace("$2b$", "$2y$");
+  expect(await verifyServerPinHash("4321", bcrypt)).toBe(true);
+  expect(await verifyServerPinHash("0000", bcrypt)).toBe(false);
+  expect(await verifyServerPinHash("4321", "garbage")).toBe(false);
+});
+
+test("staff login entry needs a pin_hash and matches by phone", () => {
+  const staff = [{ user_id: "u1", display_name: "Abena", phone: PHONE, pin_hash: "$2y$x", authorities: [] }, { user_id: "u2", phone: "+2330", authorities: [] }];
+  const sections = [section("staff_login", { staff })];
+  expect(staffLoginEntryFor(sections, PHONE)?.user_id).toBe("u1");
+  expect(staffLoginEntryFor(sections, "+2330")).toBeNull();
+  expect(staffLoginEntryFor(sections, "+999")).toBeNull();
 });

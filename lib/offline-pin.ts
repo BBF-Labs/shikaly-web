@@ -1,3 +1,6 @@
+import { compare as bcryptCompare } from "bcryptjs";
+import { argon2Verify } from "hash-wasm";
+
 import type {
   IAuthority,
   IBranch,
@@ -10,9 +13,9 @@ import type {
 } from "@/interface";
 
 /**
- * Offline PIN sign-in on a paired till. The server never sends PIN hashes; this till keeps its own
- * verifier, made from the PIN a cashier typed at a successful online sign-in here:
- * PBKDF2-SHA256(pin, salt = the device's `offline_salt` + phone E.164), via WebCrypto.
+ * Offline PIN sign-in on a paired till. The staff section carries each member's server PIN hash, checked
+ * here (argon2id or bcrypt); after a success this till keeps its own verifier, also made at an online
+ * sign-in here: PBKDF2-SHA256(pin, salt = the device's `offline_salt` + phone E.164), via WebCrypto.
  */
 export const OFFLINE_PIN_ITERATIONS = 310_000;
 
@@ -109,6 +112,38 @@ export function resolveOfflineHours(sections: readonly ITillStoredSection[]): nu
   return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : DEFAULT_OFFLINE_HOURS;
 }
 
+export interface IStaffLoginEntry {
+  user_id: string;
+  display_name: string;
+  phone: string;
+  pin_hash: string;
+  authorities: IAuthority[];
+}
+
+export function staffLoginEntryFor(sections: readonly ITillStoredSection[], phone: string): IStaffLoginEntry | null {
+  const staff = sections.find((section) => section.section === "staff_login")?.data?.staff;
+  if (!Array.isArray(staff)) return null;
+  const match = staff.find((member) => (member as { phone?: unknown })?.phone === phone) as Partial<IStaffLoginEntry> | undefined;
+  if (!match || !readString(match.pin_hash) || !readString(match.user_id)) return null;
+  return {
+    user_id: match.user_id as string,
+    display_name: readString(match.display_name) ?? "",
+    phone,
+    pin_hash: match.pin_hash as string,
+    authorities: Array.isArray(match.authorities) ? match.authorities : [],
+  };
+}
+
+export async function verifyServerPinHash(pin: string, pinHash: string): Promise<boolean> {
+  try {
+    if (pinHash.startsWith("$argon2")) return await argon2Verify({ password: pin, hash: pinHash });
+    if (pinHash.startsWith("$2")) return await bcryptCompare(pin, pinHash.replace(/^\$2y\$/, "$2b$"));
+  } catch {
+    return false;
+  }
+  return false;
+}
+
 /** The staff member's authorities as the staff section lists them, matched by phone. */
 export function staffAuthoritiesFor(sections: readonly ITillStoredSection[], phone: string): IAuthority[] {
   const staff = sections.find((section) => section.section === "staff_login")?.data?.staff;
@@ -148,10 +183,10 @@ export function clearOfflinePinFailures(failures: TOfflinePinFailures, phone: st
 }
 
 export const OFFLINE_SIGN_IN_COPY = {
-  unknown: "Sign in once while online on this till. After that your PIN works here offline too.",
+  unknown: "This PIN is not set up for this till. Ask a manager to set your PIN, then reconnect once.",
   expired: "This till has been offline too long to sign in. Reconnect to the internet, then sign in.",
   noSalt: "This till needs to reconnect once before anyone can sign in offline.",
-  notice: "This till is offline. Sign in with the PIN you last used online on this till.",
+  notice: "This till is offline. Sign in with your PIN.",
   blocked: "You signed in while offline, so only sales are allowed. Refunds, voids and cash payouts wait until you sign in online.",
 } as const;
 
