@@ -11,11 +11,24 @@ export interface IListNotificationsParams {
   severity?: string;
 }
 
+/** `PushSubscriptionRequest` */
+export interface IPushSubscriptionRequest {
+  /** Format: uri */
+  endpoint: string;
+  keys: {
+    auth: string;
+    p256dh: string;
+  };
+}
+
 /** `UpdatePreferencesRequest` */
 export interface IUpdatePreferencesRequest {
   preferences: {
-    channels: ("in_app" | "sms" | "email" | "push")[];
+    channels: ("in_app" | "sms" | "email" | "whatsapp" | "push")[];
     notification_type: string;
+    options?: {
+      min_amount_minor?: number | null;
+    } | null;
   }[];
 }
 

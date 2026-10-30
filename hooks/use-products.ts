@@ -24,20 +24,20 @@ import {
   deleteProductMediaRequest,
   type IUploadProductMediaInput,
   type IUpdateProductMediaInput,
-  type IListProductsQuery,
   updateProductRequest,
 } from "@/services/products.service";
 import type {
   ICreateCategoryRequest,
   ICreateProductRequest,
   IImportCsvRequest,
+  IListProductsParams,
   ISaveProductOptionsRequest,
   IUpdateProductRequest,
   IUpdateVariantsRequest,
 } from "@/interface";
 
 /** Reads products from the catalogue with optional search and category filters. */
-export function useProductsQuery(params: IListProductsQuery = {}) {
+export function useProductsQuery(params: IListProductsParams = {}) {
   return useQuery({
     queryKey: queryKeys.products.list(params as Record<string, unknown>),
     queryFn: () => listProductsRequest(params),
@@ -45,7 +45,7 @@ export function useProductsQuery(params: IListProductsQuery = {}) {
 }
 
 /** Reads paginated products from the catalogue with server-side pagination. */
-export function useProductsPageQuery(params: IListProductsQuery = {}, enabled = true) {
+export function useProductsPageQuery(params: IListProductsParams = {}, enabled = true) {
   return useQuery({
     queryKey: queryKeys.products.list(params as Record<string, unknown>),
     queryFn: () => listProductsPageRequest(params),
@@ -219,7 +219,7 @@ export function useCreateCategoryMutation() {
 }
 
 /** Reads a page of products with their typed variants, options and per-variant stock. */
-export function useProductsWithVariantsPageQuery(params: IListProductsQuery = {}, enabled = true) {
+export function useProductsWithVariantsPageQuery(params: IListProductsParams = {}, enabled = true) {
   return useQuery({
     queryKey: queryKeys.products.list({ ...params, withVariants: true } as Record<string, unknown>),
     queryFn: () => listProductsWithVariantsPageRequest(params),

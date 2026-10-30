@@ -14,6 +14,25 @@ export interface ICheckEntitlementSubscriptionParams {
   feature: string;
 }
 
+/** `GET /v1/subscriptions/invoices` query params. */
+export interface IInvoicesSubscriptionParams {
+  status?: "draft" | "open" | "paid" | "failed" | "void" | null;
+}
+
+/** `ManageSubscriptionRequest` */
+export interface IManageSubscriptionRequest {
+  /** Format: uuid */
+  business_id?: string | null;
+}
+
+/** `PurchaseAddonRequest` */
+export interface IPurchaseAddonRequest {
+  addon_code: string;
+  /** Format: uuid */
+  business_id?: string | null;
+  quantity: number;
+}
+
 // </api:types>
 
 export interface IPlanPrice {

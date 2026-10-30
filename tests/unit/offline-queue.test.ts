@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import type { IOutboxEntry, IPosCheckoutRequest, IPosSale, ISyncStatus } from "@/interface";
+import type { IOutboxEntry, IPosCheckoutRequest, IPosSale, ISyncOperationResult, ISyncStatus } from "@/interface";
 import {
   applyResolution,
   blockedByDependency,
@@ -83,15 +83,18 @@ test.describe("offline queue entries", () => {
 
 test.describe("replaying results", () => {
   test("an applied operation is removed, a duplicate without error counts as accepted", () => {
-    const results = [{ operation_id: "op-1", result: "applied" }, { operation_id: "op-2", result: "duplicate", detail: { status: "recorded" } }];
+    const results: ISyncOperationResult[] = [
+      { operation_id: "op-1", result: "applied", detail: null },
+      { operation_id: "op-2", result: "duplicate", detail: { error_code: null, message: null, status: "recorded" } },
+    ];
     expect(applyResolution(entry("op-1"), resolveOperationResult(results, "op-1"))).toBeNull();
     expect(applyResolution(entry("op-2"), resolveOperationResult(results, "op-2"))).toBeNull();
   });
 
   test("a rejected operation keeps the server reason and does not block others", () => {
-    const results = [
+    const results: ISyncOperationResult[] = [
       { operation_id: "op-1", result: "rejected", detail: { error_code: "OPERATION_FAILED", message: "Negative stock for Paracetamol" } },
-      { operation_id: "op-2", result: "applied" },
+      { operation_id: "op-2", result: "applied", detail: null },
     ];
     const first = applyResolution(entry("op-1"), resolveOperationResult(results, "op-1"));
     expect(first).toMatchObject({ status: "conflict", lastError: "Negative stock for Paracetamol" });
@@ -101,7 +104,7 @@ test.describe("replaying results", () => {
   test("a non-stock rejection is a failure, and a replayed rejection stays rejected", () => {
     const failed = applyResolution(
       entry("op-1"),
-      resolveOperationResult([{ operation_id: "op-1", result: "rejected", detail: { message: "Validation exploded" } }], "op-1"),
+      resolveOperationResult([{ operation_id: "op-1", result: "rejected", detail: { error_code: null, message: "Validation exploded" } }], "op-1"),
     );
     expect(failed?.status).toBe("failed");
     const replay = resolveOperationResult(

@@ -4,9 +4,9 @@ import type {
   IRevokeDeviceResult,
   ITillPairingCode,
   IRegisterDeviceRequest,
-  ISyncBatchRequest,
-  ISyncBatchResponse,
-  ISyncDeltasResponse,
+  ISyncPushRequest,
+  ISyncPushResult,
+  ISyncDeltas,
   ISyncManifest,
   ISyncDevice,
   ISyncStatus,
@@ -61,8 +61,8 @@ export async function pushSyncOperationsRequest(data: unknown): Promise<unknown>
 }
 
 /** `POST /v1/sync/operations` — pushes a batch of offline operations with conflict resolution. */
-export async function syncOperationsRequest(data: ISyncBatchRequest): Promise<ISyncBatchResponse> {
-  const res = await Axios.post<IApiEnvelope<ISyncBatchResponse>>(SYNC_ENDPOINTS.operations, data);
+export async function syncOperationsRequest(data: ISyncPushRequest): Promise<ISyncPushResult> {
+  const res = await Axios.post<IApiEnvelope<ISyncPushResult>>(SYNC_ENDPOINTS.operations, data);
   return res.data.data;
 }
 
@@ -79,8 +79,8 @@ export async function getSyncManifestRequest(params?: { device_id?: string; busi
 }
 
 /** `GET /v1/sync/deltas` — pulls incremental synchronization deltas after a given checkpoint. */
-export async function getSyncDeltasRequest(params?: { checkpoint?: string; limit?: number; device_id?: string; business_id?: string }): Promise<ISyncDeltasResponse> {
-  const res = await Axios.get<IApiEnvelope<ISyncDeltasResponse>>(SYNC_ENDPOINTS.deltas, { params });
+export async function getSyncDeltasRequest(params?: { checkpoint?: string; limit?: number; device_id?: string; business_id?: string }): Promise<ISyncDeltas> {
+  const res = await Axios.get<IApiEnvelope<ISyncDeltas>>(SYNC_ENDPOINTS.deltas, { params });
   return res.data.data;
 }
 

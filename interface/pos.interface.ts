@@ -72,9 +72,25 @@ export interface IConnectDisplayScreenRequest {
 
 /** `DisplayStateRequest` */
 export interface IDisplayStateRequest {
+  cart_revision?: string | null;
+  checkout: {
+    /** Format: uuid */
+    discount_approved_by?: string | null;
+    discount_minor?: number | null;
+    items?: {
+      discount_minor?: number | null;
+      quantity: number;
+      unit_price_minor?: number | null;
+      /** Format: uuid */
+      variant_id: string;
+    }[];
+  };
   currency?: string | null;
   handover?: boolean | null;
   lines?: {
+    discount_minor?: number | null;
+    /** Format: uri */
+    image_url?: string | null;
     name: string;
     quantity: number;
     total_minor: number;
@@ -95,6 +111,7 @@ export interface IDisplayStateRequest {
   }[] | null;
   totals?: {
     discount_minor?: number | null;
+    service_fee_minor?: number | null;
     subtotal_minor?: number | null;
     tax_minor?: number | null;
     total_minor?: number | null;
@@ -231,12 +248,24 @@ export interface IRememberDisplayScreenRequest {
   name: string;
 }
 
+/** `GET /v1/pos/feedback` query params. */
+export interface IReportFeedbackParams {
+  branch_id?: string;
+  from?: string;
+  to?: string;
+}
+
 /** `ResumeCartRequest` */
 export interface IResumeCartRequest {
   /** Format: uuid */
   held_cart_id?: string | null;
   /** Format: uuid */
   order_id?: string | null;
+}
+
+/** `GET /v1/pos/display/screens` query params. */
+export interface IScreensDisplayParams {
+  branch_id?: string;
 }
 
 /** `ShiftSettingsRequest` */

@@ -41,3 +41,4 @@ export * from "./shop.interface";
 export * from "./payment-options.interface";
 export * from "./cart-session.interface";
 export * from "./contact.interface";
+export * from "./suppliers.interface";

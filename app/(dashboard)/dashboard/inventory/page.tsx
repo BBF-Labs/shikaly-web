@@ -58,7 +58,7 @@ export default function InventoryPage() {
     page: itemPage,
     per_page: itemPageSize,
     search: itemSearch.trim() || undefined,
-    category: itemCategory !== "all" ? itemCategory : undefined,
+    category_id: categoriesQuery.data?.find((category) => category.name === itemCategory)?.id,
   });
 
   const batchesQuery = useBatchesPageQuery({

@@ -4,8 +4,8 @@ import type {
   IPosCheckoutRequest,
   IPosSale,
   IShift,
-  ISyncOperationPayload,
   ISyncOperationResult,
+  ISyncPushRequest,
   ISyncStatus,
   TOutboxKind,
   TOutboxStatus,
@@ -170,7 +170,7 @@ function withoutLocalShift<T extends Record<string, unknown>>(payload: T): T {
   return isLocalShiftId(payload.shift_id as string | null | undefined) ? { ...payload, shift_id: null } : payload;
 }
 
-export function toSyncOperation(entry: IOutboxEntry): ISyncOperationPayload {
+export function toSyncOperation(entry: IOutboxEntry): ISyncPushRequest["operations"][number] {
   const base = { operation_id: entry.operationId, type: SYNC_TYPES[entry.kind], depends_on: entry.dependsOn ?? null };
   if (entry.kind === "sale" && entry.request && entry.preview) {
     return {
@@ -212,10 +212,7 @@ export type TOfflineResolution =
   | { kind: "unknown" };
 
 function detailMessage(detail: ISyncOperationResult["detail"]): string | null {
-  const message = detail?.message;
-  if (typeof message === "string" && message !== "") return message;
-  const code = detail?.error_code;
-  return typeof code === "string" && code !== "" ? code : null;
+  return detail?.message || detail?.error_code || null;
 }
 
 export function resolveOperationResult(
