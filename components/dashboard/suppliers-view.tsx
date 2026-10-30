@@ -226,7 +226,7 @@ export function SuppliersView({
           canManage ? (
             <Button
               variant="dark"
-              className="h-10 border-[1.5px] border-ink px-4 text-sm shadow-[3px_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5"
+              className="h-10 px-4 text-sm"
               onClick={() => openEditor("new")}
             >
               <Plus className="size-4" aria-hidden="true" />

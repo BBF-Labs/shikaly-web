@@ -38,10 +38,7 @@ export function GenerateIdentifierButton({ label, onGenerate, onGenerated, disab
       aria-label={`Generate ${label}`}
       disabled={disabled || isGenerating}
       onClick={() => void handleClick()}
-      className={cn(
-        "shrink-0 rounded-lg border-[1.5px] border-border shadow-[2px_2px_0_var(--ink)] transition-transform hover:-translate-y-0.5 active:translate-y-0 active:shadow-none",
-        className,
-      )}
+      className={cn("shrink-0", className)}
     >
       {isGenerating ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Hash className="size-4" aria-hidden="true" />}
     </Button>
