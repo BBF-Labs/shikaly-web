@@ -15,14 +15,18 @@ export interface IPosShiftGateInput {
   shiftsEnabled: boolean;
   shiftFetchedThisMount: boolean;
   shiftError: boolean;
+  // The last shift read got no response at all (server down or no route), as opposed to an error reply.
+  shiftUnreachable?: boolean;
   shift: Pick<IShift, "id" | "status" | "summary"> | null | undefined;
 }
 
 export function decidePosShiftGate(input: IPosShiftGateInput): TPosShiftGate {
   if (!input.capabilitiesResolved) return { kind: "loading" };
   if (!input.shiftsEnabled) return { kind: "no-shifts" };
-  if (input.shiftError) return { kind: "error" };
-  if (!input.shiftFetchedThisMount) return { kind: "loading" };
+  // An unreachable server is the same as being offline: the kept shift answers. An error reply never does.
+  const unreachableWithCache = input.shiftError && !!input.shiftUnreachable && input.shift != null;
+  if (input.shiftError && !unreachableWithCache) return { kind: "error" };
+  if (!input.shiftFetchedThisMount && !unreachableWithCache) return { kind: "loading" };
   if (!input.shift || input.shift.status !== "open") return { kind: "no-shift" };
   if (input.shift.summary != null) return { kind: "counted" };
   return { kind: "open", shiftId: input.shift.id };

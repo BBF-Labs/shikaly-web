@@ -38,6 +38,7 @@ import {
   createAttemptKeys,
   decidePosShiftGate,
   canAccessBackOffice,
+  getErrorStatus,
 } from "@/lib";
 import { formatDate, formatTime } from "@/lib/utils";
 
@@ -86,6 +87,7 @@ export default function ShiftOpenPage() {
     shiftsEnabled: capabilitiesResolved,
     shiftFetchedThisMount: shift.isFetchedAfterMount || (!online && shift.data !== undefined),
     shiftError: shift.isError,
+    shiftUnreachable: shift.isError && getErrorStatus(shift.error) === undefined,
     shift: shift.data,
   });
 

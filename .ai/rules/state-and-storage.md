@@ -253,7 +253,7 @@ refunds and reprints).
   till's query roots (`identity`, `tenancy`, `reference`, `shifts`, `sell`, `payment-options`) with
   `PersistQueryClientProvider`; `useTillSeed` fills the catalogue and current shift from the
   bootstrap data when the cache has nothing, marked stale so the network refreshes them when online.
-  Offline, a shift gate treats seeded or persisted data as fetched.
+  Offline, a shift gate treats seeded or persisted data as fetched. A shift read that got no response at all (server down while the browser is online) counts as offline too, so the kept open shift opens the till; an error reply (4xx/5xx) still never does.
 - **No migration of the old keys** (`pos.device`, `pos.offline_queue`): the app is not in production.
 
 ## Related

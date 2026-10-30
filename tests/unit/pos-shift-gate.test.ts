@@ -60,6 +60,15 @@ test.describe("POS shift gate decision", () => {
 });
 
 test.describe("shared shift query key", () => {
+  test("an unreachable server falls back to the kept open shift, like being offline", () => {
+    const gate = decidePosShiftGate(input({ shiftError: true, shiftUnreachable: true, shiftFetchedThisMount: false }));
+    expect(gate).toEqual({ kind: "open", shiftId: "shift-1" });
+  });
+
+  test("an unreachable server with no kept shift is still an error", () => {
+    expect(decidePosShiftGate(input({ shiftError: true, shiftUnreachable: true, shift: undefined })).kind).toBe("error");
+  });
+
   test("is keyed by device and sits under the shifts root", () => {
     expect(queryKeys.shifts.current("device-1")).toEqual(["shifts", "current", "device-1"]);
     expect(queryKeys.shifts.current()).toEqual(["shifts", "current", "any"]);
