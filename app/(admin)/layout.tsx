@@ -41,7 +41,7 @@ export default function AdminRouteGroupLayout({ children }: { children: React.Re
   }, [hydrated, isAuthenticated]);
 
   useEffect(() => {
-    if (hydrated && isAuthenticated && locked) router.replace(ROUTES.CASHIER_PIN_SIGN_IN);
+    if (hydrated && isAuthenticated && locked) router.replace(ROUTES.TILL);
   }, [hydrated, isAuthenticated, locked, router]);
 
   const profile = profileQuery.data;

@@ -97,6 +97,8 @@ export { AdminPlansCard } from "./admin-plans-card";
 export type { AdminPlansCardProps } from "./admin-plans-card";
 export { DevicesView } from "./devices-view";
 export type { DevicesViewProps } from "./devices-view";
+export { PairTillDialog } from "./pair-till-dialog";
+export type { PairTillDialogProps } from "./pair-till-dialog";
 export { CategoryCombobox } from "./category-combobox";
 export type { CategoryComboboxProps } from "./category-combobox";
 export { EntityCombobox } from "./entity-combobox";

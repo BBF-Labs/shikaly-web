@@ -30,9 +30,8 @@ export function usePushAlerts() {
   useEffect(() => {
     if (!isSupported()) return;
     setPermission(Notification.permission);
-    void navigator.serviceWorker
-      .getRegistration("/sw.js")
-      .then((registration) => registration?.pushManager.getSubscription())
+    void navigator.serviceWorker.ready
+      .then((registration) => registration.pushManager.getSubscription())
       .then((subscription) => setSubscribed(!!subscription));
   }, []);
 
@@ -54,8 +53,8 @@ export function usePushAlerts() {
       const result = await Notification.requestPermission();
       setPermission(result);
       if (result !== "granted") return;
-      const registration = await navigator.serviceWorker.register("/sw.js");
-      await navigator.serviceWorker.ready;
+      // The app registers the service worker at start-up (providers/service-worker-provider.tsx).
+      const registration = await navigator.serviceWorker.ready;
       const subscription =
         (await registration.pushManager.getSubscription()) ??
         (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toUint8Array(key.data.public_key) }));
@@ -72,7 +71,7 @@ export function usePushAlerts() {
     setBusy(true);
     setError(null);
     try {
-      const registration = await navigator.serviceWorker.getRegistration("/sw.js");
+      const registration = await navigator.serviceWorker.getRegistration();
       const subscription = await registration?.pushManager.getSubscription();
       if (subscription) {
         await removePushSubscriptionRequest(subscription.endpoint);

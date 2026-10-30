@@ -43,7 +43,7 @@ shikaly-web/
 1. **Pages are Pure**: `app/**/page.tsx` renders a single route container component. No business logic, direct API calls, or ad-hoc layouts inside `app/` files.
 2. **Writes in Route Containers**: Only route containers (in `components/dashboard/`) or dedicated action hooks trigger mutations and state updates. Child components receive data and callback props purely.
 3. **Table State in URL**: Search queries, filters, and pagination are stored in URL search parameters via `nuqs` and `useTableUrlState` so URLs remain shareable and state survives page reload.
-4. **Offline Queue with Idempotency**: Offline writes (sales, shifts) queue in local storage with client-generated UUID idempotency keys before sync (SRS-SYN-FR-003, SRS-SYN-FR-007).
+4. **Offline Outbox with Idempotency**: Offline till writes (sales, shift open/close, refunds) queue in the IndexedDB outbox with client-generated UUID operation ids before sync (SRS-SYN-FR-003, SRS-SYN-FR-007). See `state-and-storage.md`, "Till data → IndexedDB".
 5. **No Floating Point Money**: Monetary values are integer minor units. Format with `formatMoney` / `useBusinessCurrency().format` and convert typed amounts with `parseMoney` / `majorToMinor` using the currency exponent (`ref_currencies.decimals`); never divide by a hardcoded 100 and never hardcode a currency. Never do math with raw floats.
 
    Recorded decision: components may call the read-only presentation hooks `useBusinessCurrency` and `useBusinessCapabilities` (cache-backed, no fetching of their own); migrating ~40 components to receive formatters as props would have been churn with no gain. Direct `use*Query` calls in components stay banned (`tests/architecture`). The same goes for `useTillPaperWidth` (`hooks/use-till-paper-width.ts`): every thermal slip (receipt, refund, Z-report) sizes itself to this till's roll, so the slips read it rather than threading the width through each route.
@@ -201,6 +201,24 @@ store-branded by the link's `store_name`). Contract: `GET /v1/pay/links/{token}`
   `GenerateIdentifierButton` (`Hash` icon) beside the input.
 - **Preview vs reserve.** SKUs and barcodes are previewed (nothing reserved; the backend re-checks uniqueness on save).
   Sequence-backed numbers (batch, invoice, purchase order, supplier reference) are reserved, so each click is a new number.
+
+## Till pairing and offline (decisions)
+
+- A till is paired with a one-time code from the dashboard's Devices page ("Pair till"), entered or
+  scanned on the public `/till` page; no account login happens on the till. `/till` then downloads
+  every bootstrap section with one progress row each, and cashiers sign in with phone (E.164) and PIN.
+  There is no staff picker and no `/login/pin`; a locked or signed-out till goes to `/till`.
+- The service worker is Serwist via `@serwist/turbopack`: the source is `service-worker/sw.ts`
+  (its own `tsconfig.json`, excluded from the app's), served by the route handler
+  `app/serwist/[path]/route.ts` at `/serwist/sw.js` and registered on every page by
+  `providers/service-worker-provider.tsx` (with `reloadOnOnline` off, so a returning connection never
+  throws away a cart). It precaches `_next/static`, the till shells (`/till`, `/pos`, `/pos/sync`,
+  `/pos/shift/*`), fonts, logos and sounds; navigations and RSC payloads are network first with the
+  cache as fallback; cross-origin API responses are never cached. The push and notification-click
+  handlers live in the same worker; `hooks/use-push-alerts.ts` only subscribes.
+- In development the worker registers but caches nothing (every route is `NetworkOnly` and there is
+  no precache manifest). To test offline, run `npm run build && npm run start`, open `/till`, pair,
+  then switch DevTools → Network to Offline and reload.
 
 ## Phone numbers
 

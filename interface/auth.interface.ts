@@ -52,29 +52,6 @@ export interface ILoginRequest {
   password: string;
 }
 
-/** `POST /v1/auth/pin-login`: the chosen staff member's PIN on a paired till. */
-export interface ICashierPinLoginRequest {
-  user_id: string;
-  pin: string;
-  business_id: string;
-  branch_id: string;
-  device_id: string;
-}
-
-/** `GET /v1/auth/pin-login/staff` query: the till whose staff are listed. */
-export interface IPinLoginStaffParams {
-  business_id: string;
-  branch_id: string;
-  device_id: string;
-}
-
-/** One active staff member with a PIN in the till's branch; `user_id` is sent back, never shown. */
-export interface IPinLoginStaff {
-  user_id: string;
-  display_name: string;
-  role_label: string;
-}
-
 /** What a refused PIN sign-in means for the keypad: the server owns the attempt counter and lockout. */
 export type TPinLoginFailure =
   | { kind: "wrong_pin"; message: string; attemptsRemaining: number | null }

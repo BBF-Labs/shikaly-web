@@ -46,7 +46,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { IBranch, IPairedDevice, ISyncStatus, TPaperWidthMm } from "@/interface";
+import type { IBranch, ITillIdentity, ISyncStatus, TPaperWidthMm } from "@/interface";
 import {
   BROWSER_PRINTER_ID,
   COUNTER_PRINTER_ID,
@@ -64,13 +64,14 @@ import { PlanLimitNote } from "./plan-limit-note";
 export interface DevicesViewProps {
   businessName: string;
   branches: IBranch[];
-  pairedDevice: IPairedDevice | null;
+  pairedDevice: ITillIdentity | null;
   devices: ISyncStatus[];
   isLoading?: boolean;
   onRevokeDevice: (deviceId: string) => Promise<void> | void;
   isRevokingDevice?: boolean;
   onUnpairThisBrowser: () => void;
   onOpenTill: () => void;
+  onPairTill: () => void;
   planLimit?: IPlanLimitGuard | null;
   onPlanLimitReached?: () => void;
   // This till's receipt roll width, saved on its device record.
@@ -115,6 +116,7 @@ export function DevicesView({
   isRevokingDevice = false,
   onUnpairThisBrowser,
   onOpenTill,
+  onPairTill,
   planLimit,
   onPlanLimitReached,
   paperWidthMm,
@@ -185,7 +187,7 @@ export function DevicesView({
                 )}
                 {isRevoked && (
                   <span className="inline-flex items-center gap-1 rounded-md bg-(--lp-surface) px-2 py-0.5 text-sm font-semibold text-(--lp-muted)">
-                    Unpaired
+                    Revoked
                   </span>
                 )}
               </div>
@@ -227,7 +229,7 @@ export function DevicesView({
             return (
               <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-semibold bg-(--lp-surface) text-(--lp-muted)">
                 <span className="size-1.5 rounded-full bg-(--lp-muted)" aria-hidden="true" />
-                Unpaired
+                Revoked
               </span>
             );
           }
@@ -274,7 +276,7 @@ export function DevicesView({
             pairedDevice && (devId === pairedDevice.device_id || device.name === pairedDevice.name),
           );
           if (isRevoked) {
-            return <span className="text-sm text-(--lp-muted) italic">Unpaired</span>;
+            return <span className="text-sm text-(--lp-muted) italic">Revoked</span>;
           }
           return (
             <Button
@@ -290,7 +292,7 @@ export function DevicesView({
               }
               className="text-sm text-ember hover:bg-(--lp-ember)/10"
             >
-              Unpair
+              Revoke
             </Button>
           );
         },
@@ -452,10 +454,10 @@ export function DevicesView({
       if (targetUnpairDevice.id) {
         await onRevokeDevice(targetUnpairDevice.id);
       }
-      toast.success(`Till ${targetUnpairDevice.name} was unpaired.`);
+      toast.success(`${targetUnpairDevice.name} was revoked. It wipes its data the next time it connects.`);
       setTargetUnpairDevice(null);
     } catch {
-      toast.error("Failed to unpair terminal device.");
+      toast.error("We couldn't revoke that till. Try again.");
     }
   };
 
@@ -594,14 +596,15 @@ export function DevicesView({
                 Pair till
               </Button>
             ) : (
-              <ButtonLink
-                href={ROUTES.DEVICE_PAIR}
+              <Button
+                type="button"
+                onClick={onPairTill}
                 variant="dark"
                 className="h-10 px-4 text-sm"
                 icon={<Laptop className="size-3.5" aria-hidden="true" />}
               >
                 Pair till
-              </ButtonLink>
+              </Button>
             )}
           </>
         }
@@ -663,7 +666,7 @@ export function DevicesView({
                 </p>
                 <p className="mt-1.5 text-sm text-(--lp-ink)/80 flex items-center gap-1.5">
                   <CheckCircle2 className="size-3.5 text-(--lp-ink) shrink-0" aria-hidden="true" />
-                  <span>Cashiers unlock this screen using their secure 4–6 digit PIN code.</span>
+                  <span>Cashiers unlock this till with their phone number and PIN.</span>
                 </p>
               </div>
             </div>
@@ -693,7 +696,7 @@ export function DevicesView({
                 icon={<Unlink className="size-4" aria-hidden="true" />}
                 className="w-full sm:w-auto justify-center text-ember hover:bg-(--lp-ember)/10"
               >
-                Unpair till
+                Revoke till
               </Button>
             </div>
           </Card>
@@ -712,20 +715,21 @@ export function DevicesView({
                 </h2>
               </div>
               <p className="text-sm sm:text-sm text-(--lp-ink) max-w-xl">
-                Pair this computer or tablet to your branch so cashiers can unlock the register with
-                their PIN without needing your owner password.
+                Get a one-time code, then open /till on this computer or tablet and enter it. Cashiers
+                sign in there with their phone number and PIN.
               </p>
             </div>
 
-            <ButtonLink
-              href={ROUTES.DEVICE_PAIR}
+            <Button
+              type="button"
+              onClick={onPairTill}
               variant="dark"
               size="default"
               icon={<Plus className="size-4" aria-hidden="true" />}
               className="w-full sm:w-auto justify-center"
             >
               Pair this device now
-            </ButtonLink>
+            </Button>
           </Card>
         )}
       </section>
@@ -953,15 +957,16 @@ export function DevicesView({
             outbox and signs sales cryptographically.
           </p>
 
-          <ButtonLink
-            href={ROUTES.DEVICE_PAIR}
+          <Button
+            type="button"
+            onClick={onPairTill}
             variant="dark"
             size="sm"
             className="mt-4 w-full sm:w-auto"
             icon={<Plus className="size-3.5" aria-hidden="true" />}
           >
             Pair new till
-          </ButtonLink>
+          </Button>
         </div>
 
         {/* Mobile cards view */}
@@ -976,16 +981,16 @@ export function DevicesView({
               {pairedDevice ? (
                 <div className="flex flex-col items-center gap-2">
                   <p>Currently 1 till registered ({pairedDevice.name}).</p>
-                  <ButtonLink href={ROUTES.DEVICE_PAIR} variant="outline" size="sm">
+                  <Button type="button" onClick={onPairTill} variant="outline" size="sm">
                     Pair another till
-                  </ButtonLink>
+                  </Button>
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-2">
                   <p>No registered tills yet. Pair your first counter terminal.</p>
-                  <ButtonLink href={ROUTES.DEVICE_PAIR} variant="dark" size="sm">
+                  <Button type="button" onClick={onPairTill} variant="dark" size="sm">
                     Pair first till
-                  </ButtonLink>
+                  </Button>
                 </div>
               )}
             </Card>
@@ -1027,7 +1032,7 @@ export function DevicesView({
                         )}
                         {isRevoked && (
                           <span className="inline-flex items-center rounded-md bg-(--lp-raise) px-2 py-0.5 text-sm font-semibold text-(--lp-muted)">
-                            Unpaired
+                            Revoked
                           </span>
                         )}
                       </div>
@@ -1041,7 +1046,7 @@ export function DevicesView({
                     <div>
                       {isRevoked ? (
                         <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-sm font-semibold bg-(--lp-raise) text-(--lp-muted)">
-                          Unpaired
+                          Revoked
                         </span>
                       ) : (
                         <span
@@ -1091,7 +1096,7 @@ export function DevicesView({
                         }
                         className="text-sm text-ember hover:bg-(--lp-ember)/10 h-8"
                       >
-                        Unpair this till
+                        Revoke this till
                       </Button>
                     </div>
                   )}
@@ -1116,14 +1121,15 @@ export function DevicesView({
                 : "Pair your first counter terminal to enable fast offline-tolerant checkout."
             }
             emptyAction={
-              <ButtonLink
-                href={ROUTES.DEVICE_PAIR}
+              <Button
+                type="button"
+                onClick={onPairTill}
                 variant={pairedDevice ? "outline" : "dark"}
                 size="sm"
                 className="mt-2"
               >
                 {pairedDevice ? "Pair another till" : "Pair first till"}
-              </ButtonLink>
+              </Button>
             }
             showPagination={devices.length > 10}
             pageSize={10}
@@ -1304,9 +1310,9 @@ export function DevicesView({
       <ConfirmDialog
         open={targetUnpairDevice !== null}
         onOpenChange={(open) => !open && setTargetUnpairDevice(null)}
-        title={`Unpair till ${targetUnpairDevice?.name ?? ""}?`}
-        description="This terminal will no longer be authorized to sign sales or sync offline transactions. Cashiers will be signed out on this till."
-        confirmLabel="Unpair till"
+        title={`Revoke ${targetUnpairDevice?.name ?? "this till"}?`}
+        description="The till stops syncing and signing sales. The next time it connects, it wipes its local data and goes back to the pairing screen."
+        confirmLabel="Revoke till"
         cancelLabel="Keep paired"
         variant="destructive"
         isPending={isRevokingDevice}

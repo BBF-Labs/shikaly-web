@@ -12,7 +12,9 @@ import { CashCountForm, KioskHeaderLink, KioskStatus, PosKioskFrame, ShiftSummar
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
 import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { useLazyRef } from "@/hooks/use-lazy-ref";
-import { usePairedDevice } from "@/hooks/use-paired-device";
+import { useNetworkStatus } from "@/hooks/use-network-status";
+import { useOfflineQueue } from "@/hooks/use-offline-queue";
+import { useTillIdentity } from "@/hooks/use-till";
 import { useProfileQuery } from "@/hooks/use-profile";
 import { useCashUpShiftMutation, useCurrentShiftQuery, useEndShiftMutation } from "@/hooks/use-shifts";
 import { useBranchesQuery, useBusinessesQuery } from "@/hooks/use-tenancy";
@@ -20,6 +22,10 @@ import { useTillPaperWidth } from "@/hooks/use-till-paper-width";
 import type { ICashUpRequest } from "@/interface";
 import {
   clearSessionQueries,
+  createOutboxEntry,
+  isLocalShiftId,
+  LOCAL_SHIFT_PREFIX,
+  saveTillSection,
   describePosError,
   describeRequestError,
   queryKeys,
@@ -46,7 +52,9 @@ export default function ShiftClosePage() {
   const clearAuth = useAuthStore((state) => state.clearAuth);
   const businessId = useScopeStore((state) => state.businessId);
   const branchId = useScopeStore((state) => state.branchId);
-  const [device] = usePairedDevice();
+  const { identity: device, resolved: tillResolved } = useTillIdentity();
+  const online = useNetworkStatus();
+  const offlineQueue = useOfflineQueue();
 
   const signedIn = hydrated && isAuthenticated && !locked;
   const shift = useCurrentShiftQuery(signedIn, device?.device_id);
@@ -79,15 +87,15 @@ export default function ShiftClosePage() {
     } else {
       clearAuth();
       clearSessionQueries(queryClient);
-      router.replace(device && device.business_id === businessId ? ROUTES.CASHIER_PIN_SIGN_IN : ROUTES.SIGN_IN);
+      router.replace(device && device.business_id === businessId ? ROUTES.TILL : ROUTES.SIGN_IN);
     }
   };
 
   const { resolved: capabilitiesResolved, hasDrawerShifts } = useBusinessCapabilities();
 
   let redirectTo: string | null = null;
-  if (hydrated && (!isAuthenticated || locked)) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
-  else if (hydrated && (!device || device.business_id !== businessId)) redirectTo = ROUTES.POS;
+  if (hydrated && (!isAuthenticated || locked)) redirectTo = ROUTES.TILL;
+  else if (tillResolved && (!device || device.business_id !== businessId)) redirectTo = ROUTES.POS;
   // No open shift to count (and not mid sign-out or cashing-up): open one first.
   else if (
     capabilitiesResolved &&
@@ -114,9 +122,40 @@ export default function ShiftClosePage() {
   const cashierName = shift.data?.cashier_name ?? profile.data?.name ?? "You";
   const totalMinor = countTotalMinor(count);
 
+  // Offline: the close is queued, the till forgets its shift now and the server catches up from the outbox.
+  const closeOffline = (countedMinor: number | null, notes: string | null) => {
+    const current = shift.data;
+    if (!current || !device) return;
+    const localId = isLocalShiftId(current.id) ? current.id.slice(LOCAL_SHIFT_PREFIX.length) : null;
+    const closedAt = new Date().toISOString();
+    void offlineQueue
+      .enqueue(
+        createOutboxEntry({
+          operationId: crypto.randomUUID(),
+          kind: "shift_close",
+          payload: { shift_id: localId ? null : current.id, counted_cash_minor: countedMinor, notes },
+          queuedAt: closedAt,
+          amountMinor: countedMinor,
+          shiftId: current.id,
+          dependsOn: localId,
+        }),
+      )
+      .then(() => saveTillSection({ section: "open_shift", version: "local", data: { shift: null }, fetched_at: closedAt }))
+      .catch(() => undefined)
+      .finally(() => {
+        queryClient.setQueryData(queryKeys.shifts.current(device.device_id), null);
+        toast.success("Shift closed on this till. It syncs when the connection is back.");
+        router.replace(ROUTES.POS);
+      });
+  };
+
   const handleCashUp = () => {
     if (!shift.data || cashUp.isPending) return;
     const trimmedNote = note.trim();
+    if (!online) {
+      closeOffline(totalMinor, trimmedNote === "" ? null : trimmedNote);
+      return;
+    }
     const body: ICashUpRequest = {
       shift_id: shift.data.id,
       counted_cash_minor: totalMinor,
@@ -140,6 +179,10 @@ export default function ShiftClosePage() {
 
   const handleEndWithoutCount = () => {
     if (!shift.data || endShift.isPending) return;
+    if (!online) {
+      closeOffline(null, null);
+      return;
+    }
     endShift.mutate(
       { shift_id: shift.data.id },
       {
@@ -187,7 +230,7 @@ export default function ShiftClosePage() {
     content = <KioskStatus pending title="Shift ended" description={canBackOffice ? "Redirecting to dashboard…" : "Signing you out…"} />;
   } else if (cashUp.isPending || endShift.isPending) {
     content = <KioskStatus pending title="Closing shift…" description="Reconciling counted cash drawer float…" />;
-  } else if (!signedIn || redirectTo || !capabilitiesResolved || !shift.data) {
+  } else if (!signedIn || !tillResolved || redirectTo || !capabilitiesResolved || !shift.data) {
     content = <KioskStatus pending title="Loading your shift…" />;
   } else if (!hasDrawerShifts) {
     content = (

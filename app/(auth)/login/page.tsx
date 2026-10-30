@@ -160,7 +160,7 @@ function LoginContent() {
         passkeyPending={passkeyPending}
         error={error}
         forgotPasswordHref={ROUTES.FORGOT_PASSWORD}
-        cashierSignInHref={ROUTES.CASHIER_PIN_SIGN_IN}
+        cashierSignInHref={ROUTES.TILL}
         signUpHref={ROUTES.SIGN_UP}
         googleHref={`${CONFIG.API_BASE_URL}${AUTH_ENDPOINTS.googleRedirect}`}
       />

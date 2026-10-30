@@ -1,8 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-import type { IOfflineSaleEntry, IPosCheckoutRequest, IPosSale, ISyncStatus } from "@/interface";
+import type { IOutboxEntry, IPosCheckoutRequest, IPosSale, ISyncStatus } from "@/interface";
 import {
   applyResolution,
+  blockedByDependency,
+  createOutboxEntry,
+  discardFromQueue,
+  outboxLabel,
+  retryInQueue,
+  tillProductToPosProduct,
   CLOSED_SHIFT_REASON,
   classifyRequestFailure,
   countByStatus,
@@ -12,7 +18,6 @@ import {
   markPending,
   markSyncing,
   normalizeQueue,
-  readOfflineQueue,
   recoverInterrupted,
   replaceEntry,
   resolveOperationResult,
@@ -20,9 +25,7 @@ import {
   syncableEntries,
   toDeviceSyncStates,
   toSyncOperation,
-  writeOfflineQueue,
 } from "@/lib";
-import { FakeLocalStorage } from "@/tests/unit/support/fake-browser-globals";
 
 const REQUEST = {
   operation_id: "11111111-1111-4111-8111-111111111111",
@@ -35,19 +38,9 @@ const REQUEST = {
 
 const PREVIEW = { receipt_number: "OFF-0481", total_minor: 5000, lines: [], created_at: "2026-10-19T08:00:00Z" } as unknown as IPosSale;
 
-function entry(operationId: string, overrides: Partial<IOfflineSaleEntry> = {}): IOfflineSaleEntry {
+function entry(operationId: string, overrides: Partial<IOutboxEntry> = {}): IOutboxEntry {
   return { ...createOfflineEntry({ operationId, request: REQUEST, preview: PREVIEW, queuedAt: "2026-10-19T08:00:00Z" }), ...overrides };
 }
-
-test.beforeEach(() => {
-  (globalThis as unknown as { window: unknown }).window = globalThis;
-  (globalThis as unknown as { localStorage: unknown }).localStorage = new FakeLocalStorage();
-});
-
-test.afterEach(() => {
-  delete (globalThis as { window?: unknown }).window;
-  delete (globalThis as { localStorage?: unknown }).localStorage;
-});
 
 test.describe("offline queue entries", () => {
   test("binds the sale to the shift it was rung up on", () => {
@@ -62,13 +55,6 @@ test.describe("offline queue entries", () => {
     expect(normalized).toHaveLength(1);
     expect(normalized[0]).toMatchObject({ operationId: "op-1", status: "pending", attempts: 0, shiftId: "shift-1" });
     expect(normalizeQueue("garbage")).toEqual([]);
-  });
-
-  test("persists and clears through local storage", () => {
-    writeOfflineQueue([entry("op-1"), entry("op-2")]);
-    expect(readOfflineQueue().map((item) => item.operationId)).toEqual(["op-1", "op-2"]);
-    writeOfflineQueue([]);
-    expect(readOfflineQueue()).toEqual([]);
   });
 
   test("builds one sale operation keyed by the entry's operation id", () => {
@@ -200,5 +186,87 @@ test.describe("sync card data", () => {
   test("picks the latest sync time", () => {
     expect(latestSyncTime(null, "2026-10-19T08:00:00Z", "2026-10-19T09:00:00Z", undefined)).toBe("2026-10-19T09:00:00Z");
     expect(latestSyncTime(null, undefined)).toBeNull();
+  });
+});
+
+test.describe("outbox beyond sales", () => {
+  const SHIFT_OPEN = createOutboxEntry({
+    operationId: "op-shift",
+    kind: "shift_open",
+    payload: { opening_cash_minor: 2000 },
+    queuedAt: "2026-10-30T08:00:00Z",
+    amountMinor: 2000,
+    shiftId: "local:op-shift",
+  });
+
+  test("labels items for people, never by id", () => {
+    expect(outboxLabel(entry("op-1"))).toBe("Sale #OFF-0481");
+    expect(outboxLabel(SHIFT_OPEN)).toBe("Shift opened");
+    expect(outboxLabel({ kind: "refund", reference: "SH-0481" })).toBe("Refund for #SH-0481");
+  });
+
+  test("maps each kind to its sync operation, refunds as returns", () => {
+    expect(toSyncOperation(SHIFT_OPEN)).toMatchObject({ type: "shift_open", payload: { opening_cash_minor: 2000 } });
+    const refund = createOutboxEntry({
+      operationId: "op-refund",
+      kind: "refund",
+      payload: { order_id: "order-1", items: [], reason: "Damaged" },
+      queuedAt: "2026-10-30T08:00:00Z",
+    });
+    expect(toSyncOperation(refund)).toMatchObject({ operation_id: "op-refund", type: "return", depends_on: null });
+  });
+
+  test("a sale on a shift opened offline waits for that shift and sends no local id", () => {
+    const sale = entry("op-sale", { dependsOn: "op-shift", request: { ...REQUEST, shift_id: "local:op-shift" } });
+    const operation = toSyncOperation(sale);
+    expect(operation.depends_on).toBe("op-shift");
+    expect(operation.payload).toMatchObject({ shift_id: null });
+    expect(blockedByDependency(sale, [SHIFT_OPEN, sale])).toBe(true);
+    expect(blockedByDependency(sale, [sale])).toBe(false);
+  });
+
+  test("retrying or discarding keeps dependants pointing at a real item", () => {
+    const sale = entry("op-sale", { dependsOn: "op-shift" });
+    const retried = retryInQueue([SHIFT_OPEN, sale], "op-shift", "op-shift-2");
+    expect(retried.map((item) => item.operationId)).toEqual(["op-shift-2", "op-sale"]);
+    expect(retried[1].dependsOn).toBe("op-shift-2");
+    const discarded = discardFromQueue([SHIFT_OPEN, sale], "op-shift");
+    expect(discarded).toHaveLength(1);
+    expect(discarded[0].dependsOn).toBeNull();
+  });
+
+  test("turns a bootstrap product into a till product with stock and regulation", () => {
+    const product = tillProductToPosProduct({
+      id: "p-1",
+      name: "Paracetamol",
+      description: null,
+      unit: "pack",
+      category_id: "c-1",
+      category: "Pharmacy",
+      options: [],
+      tracks_batches: true,
+      prescription_class: "pom",
+      is_returnable: true,
+      return_window_days: null,
+      image_url: null,
+      variants: [
+        {
+          id: "v-1",
+          label: null,
+          display_name: null,
+          option_values: {},
+          sku: "PCM",
+          barcode: "123",
+          is_default: true,
+          price_minor: 1500,
+          currency: "GHS",
+          low_stock_threshold: null,
+          image_url: null,
+          stock_quantity: 7,
+        },
+      ],
+    });
+    expect(product).toMatchObject({ category: "Pharmacy", price_min_minor: 1500, stock_qty: 7 });
+    expect(product.variants[0]).toMatchObject({ display_name: "Paracetamol", is_regulated: true, barcode: "123" });
   });
 });

@@ -4,6 +4,7 @@ import { fontVariables } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { OfflineSyncProvider } from "@/providers/offline-sync-provider";
 import { RealtimeProvider } from "@/providers/realtime-provider";
+import { ServiceWorkerProvider } from "@/providers/service-worker-provider";
 import { QueryProvider } from "@/providers/query-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { CONFIG } from "@/utils/config";
@@ -105,11 +106,13 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <QueryProvider>
-              <RealtimeProvider>
-                <OfflineSyncProvider>{children}</OfflineSyncProvider>
-              </RealtimeProvider>
-            </QueryProvider>
+            <ServiceWorkerProvider>
+              <QueryProvider>
+                <RealtimeProvider>
+                  <OfflineSyncProvider>{children}</OfflineSyncProvider>
+                </RealtimeProvider>
+              </QueryProvider>
+            </ServiceWorkerProvider>
             <Toaster
               position="top-right"
               richColors

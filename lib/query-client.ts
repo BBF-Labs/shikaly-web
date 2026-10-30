@@ -42,6 +42,8 @@ function makeQueryClient() {
     defaultOptions: {
       queries: {
         staleTime: 60 * 1000,
+        // Long enough that the till's persisted queries (providers/query-provider.tsx) survive to be written to IndexedDB.
+        gcTime: 24 * 60 * 60 * 1000,
         retry: shouldRetryQuery,
       },
       mutations: {

@@ -3,12 +3,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type {
+  ICreatePairingCodeRequest,
   IRegisterDeviceRequest,
   ISyncBatchRequest,
   IUpdateDeviceSettingsRequest,
 } from "@/interface";
 import { queryKeys, useScopeStore } from "@/lib";
 import {
+  createPairingCodeRequest,
   getSyncDeltasRequest,
   getSyncDeviceRequest,
   getSyncManifestRequest,
@@ -130,5 +132,12 @@ export function useSyncStatusQuery() {
     queryKey: queryKeys.sync.status(),
     queryFn: () => getSyncStatusRequest(),
     refetchInterval: 15000,
+  });
+}
+
+/** Creates a one-time till pairing code for a branch. */
+export function useCreatePairingCodeMutation() {
+  return useMutation({
+    mutationFn: (body: ICreatePairingCodeRequest) => createPairingCodeRequest(body),
   });
 }

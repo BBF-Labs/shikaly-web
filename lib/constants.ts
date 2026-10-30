@@ -38,20 +38,18 @@ export const ROUTES = {
   COMPLIANCE: "/dashboard/compliance",
   /** Compliance verification wizard. */
   COMPLIANCE_VERIFY: "/dashboard/compliance/verify",
-  /** C1: the till's PIN keypad (the kiosk lock screen). */
-  CASHIER_PIN_SIGN_IN: "/login/pin",
+  /** The till: pairing code entry, bootstrap, then the cashier's phone and PIN (no login needed). */
+  TILL: "/till",
   /** Hardware devices, paired tills and thermal receipt printers. */
   DEVICES: "/dashboard/devices",
-  /** An owner or manager pairs this browser as a till. */
-  DEVICE_PAIR: "/dashboard/devices/pair",
   /** The selling screen (till). */
   POS: "/pos",
   /** C2: count the opening float and open a shift. */
   POS_SHIFT_OPEN: "/pos/shift/open",
   /** C4 and C5: the blind cash-up, then the shift summary. */
   POS_SHIFT_CLOSE: "/pos/shift/close",
-  /** Sales rung up offline that are waiting to sync, failed or in conflict. */
-  POS_PENDING_SALES: "/pos/pending-sales",
+  /** Till writes waiting to sync, failed or in conflict. */
+  POS_SYNC: "/pos/sync",
   /** Every receipt issued across tills and devices. */
   SALES: "/dashboard/sales",
   /** Inventory & stock catalogue with FEFO batches. */
@@ -133,10 +131,16 @@ export const API_ERROR_CODES = {
   VALIDATION_ERROR: "VALIDATION_ERROR",
   NOT_IMPLEMENTED: "NOT_IMPLEMENTED",
   RATE_LIMITED: "RATE_LIMITED",
-  /** A wrong staff PIN on `POST /v1/auth/pin-login` (HTTP 401, with `attempts_remaining`). */
+  /** A wrong staff PIN on `POST /v1/till/pin-login` (HTTP 401, with `attempts_remaining`). */
   INVALID_PIN: "INVALID_PIN",
   /** Too many wrong PINs for this person on this till (HTTP 423, with `retry_after_seconds`). */
   PIN_LOCKED: "PIN_LOCKED",
+  PAIRING_CODE_INVALID: "PAIRING_CODE_INVALID",
+  PAIRING_CODE_USED: "PAIRING_CODE_USED",
+  PAIRING_CODE_EXPIRED: "PAIRING_CODE_EXPIRED",
+  DEVICE_TOKEN_INVALID: "DEVICE_TOKEN_INVALID",
+  /** The till was revoked from the dashboard: its local data is wiped on the next contact. */
+  DEVICE_REVOKED: "DEVICE_REVOKED",
   /** A wrong authenticator or backup code on `POST /v1/auth/step-up` (HTTP 401). */
   MFA_CHALLENGE_FAILED: "MFA_CHALLENGE_FAILED",
   /** A wrong password on `POST /v1/auth/step-up` (HTTP 422). */

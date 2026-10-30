@@ -1,7 +1,5 @@
 export const AUTH_ENDPOINTS = {
   login: "/v1/auth/login",
-  pinLogin: "/v1/auth/pin-login",
-  pinLoginStaff: "/v1/auth/pin-login/staff",
   logout: "/v1/auth/logout",
   register: "/v1/auth/register",
   /** Public live check that an email or phone number is free. */
@@ -51,8 +49,13 @@ export const SHIFT_ENDPOINTS = {
 } as const;
 
 /** Till pairing (MOD-SYN, `syn_devices`). */
-export const DEVICE_ENDPOINTS = {
-  claim: "/v1/sync/devices",
+export const TILL_ENDPOINTS = {
+  base: "/v1/till/",
+  claimPreview: "/v1/till/claim/preview",
+  claim: "/v1/till/claim",
+  bootstrap: "/v1/till/bootstrap",
+  bootstrapChanges: "/v1/till/bootstrap/changes",
+  pinLogin: "/v1/till/pin-login",
 } as const;
 
 /** Catalogue endpoints for POS and barcodes. */
@@ -302,8 +305,7 @@ export const UNAUTHENTICATED_ENDPOINTS: string[] = [
   PAY_ENDPOINTS.base,
   PUBLIC_DOCUMENT_ENDPOINTS.base,
   AUTH_ENDPOINTS.login,
-  AUTH_ENDPOINTS.pinLogin,
-  AUTH_ENDPOINTS.pinLoginStaff,
+  TILL_ENDPOINTS.base,
   AUTH_ENDPOINTS.googleExchange,
   AUTH_ENDPOINTS.register,
   AUTH_ENDPOINTS.availability,
@@ -447,7 +449,7 @@ export const ADMIN_ENDPOINTS = {
 export const SYNC_ENDPOINTS = {
   devices: "/v1/sync/devices",
   device: (deviceId: string) => `/v1/sync/devices/${deviceId}`,
-  revokeDevice: (deviceId: string) => `/v1/sync/devices/${deviceId}/revoke`,
+  pairingCodes: "/v1/sync/devices/pairing-codes",
   push: "/v1/sync/push",
   operations: "/v1/sync/operations",
   pull: "/v1/sync/pull",

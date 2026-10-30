@@ -1,5 +1,8 @@
 import type {
   IApiEnvelope,
+  ICreatePairingCodeRequest,
+  IRevokeDeviceResult,
+  ITillPairingCode,
   IRegisterDeviceRequest,
   ISyncBatchRequest,
   ISyncBatchResponse,
@@ -39,9 +42,15 @@ export async function updateSyncDeviceRequest(
   return res.data.data;
 }
 
-/** `POST /v1/sync/devices/{id}/revoke` — unpairs and revokes terminal device authorization. */
-export async function revokeSyncDeviceRequest(deviceId: string): Promise<unknown> {
-  const res = await Axios.post<IApiEnvelope<unknown>>(SYNC_ENDPOINTS.revokeDevice(deviceId));
+/** `DELETE /v1/sync/devices/{id}` — revokes a till; it wipes its local data on its next contact. */
+export async function revokeSyncDeviceRequest(deviceId: string): Promise<IRevokeDeviceResult> {
+  const res = await Axios.delete<IApiEnvelope<IRevokeDeviceResult>>(SYNC_ENDPOINTS.device(deviceId));
+  return res.data.data;
+}
+
+/** `POST /v1/sync/devices/pairing-codes` — a one-time code a new till types in or scans. */
+export async function createPairingCodeRequest(body: ICreatePairingCodeRequest): Promise<ITillPairingCode> {
+  const res = await Axios.post<IApiEnvelope<ITillPairingCode>>(SYNC_ENDPOINTS.pairingCodes, body);
   return res.data.data;
 }
 

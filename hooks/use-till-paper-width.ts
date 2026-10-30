@@ -3,25 +3,27 @@
 import { useEffect } from "react";
 
 import type { TPaperWidthMm } from "@/interface";
+import { useTillStore } from "@/lib";
 
-import { usePairedDevice } from "./use-paired-device";
 import { useSyncDeviceQuery } from "./use-sync";
+import { useTillIdentity } from "./use-till";
 
 const DEFAULT_PAPER_WIDTH_MM: TPaperWidthMm = 80;
 
 // The paper width this browser's till prints receipts on: the device's setting from the backend,
-// remembered on the pairing so it still applies offline; 80 mm when the browser isn't a till.
+// remembered on the till identity so it still applies offline; 80 mm when the browser isn't a till.
 export function useTillPaperWidth(): TPaperWidthMm {
-  const [pairedDevice, setPairedDevice] = usePairedDevice();
-  const device = useSyncDeviceQuery(pairedDevice?.device_id ?? "", Boolean(pairedDevice));
+  const { identity } = useTillIdentity();
+  const updateIdentity = useTillStore((state) => state.update);
+  const device = useSyncDeviceQuery(identity?.device_id ?? "", Boolean(identity));
   const remote = device.data?.paper_width_mm;
 
   useEffect(() => {
-    if (pairedDevice && (remote === 58 || remote === 80) && pairedDevice.paper_width_mm !== remote) {
-      setPairedDevice({ ...pairedDevice, paper_width_mm: remote });
+    if (identity && (remote === 58 || remote === 80) && identity.paper_width_mm !== remote) {
+      void updateIdentity({ paper_width_mm: remote });
     }
-  }, [pairedDevice, remote, setPairedDevice]);
+  }, [identity, remote, updateIdentity]);
 
-  const width = remote ?? pairedDevice?.paper_width_mm;
+  const width = remote ?? identity?.paper_width_mm;
   return width === 58 ? 58 : DEFAULT_PAPER_WIDTH_MM;
 }

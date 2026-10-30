@@ -223,6 +223,39 @@ reload drops the in-progress flow back to its starting step rather than trying t
 be persisted alongside the identifier under a 15-minute TTL to survive a reload, which was exactly
 this hole, and was deliberately changed to in-memory-only state instead.
 
+## Till data → IndexedDB (`lib/till-db.ts`)
+
+A paired till keeps everything it needs to sell offline in one IndexedDB database, `shikaly-till`,
+opened only through `lib/till-db.ts` (the `idb` package). Never call `indexedDB` directly elsewhere.
+Stores: `meta` (the till identity with its device token, the bootstrap `changes_cursor`,
+`last_sync_at`, and the persisted React Query cache), `sections` (one record per bootstrap section),
+`products` (the catalogue, keyed by product id), `outbox` (every till write waiting to sync, keyed by
+operation id) and `receipts` (sales rung up on this till, keyed by receipt number, for offline
+refunds and reprints).
+
+- **The device token lives only in IndexedDB**, never in `localStorage`. It is a bearer-capable
+  credential for the till's own endpoints; the rule above about tokens in web storage still applies
+  to everything else. Revocation (`DEVICE_REVOKED`, or `DEVICE_TOKEN_INVALID` on a request that sent
+  the token) wipes the whole database and sends the browser to `/till` (`handleTillRevoked`, called
+  from the axios interceptor).
+- **Reads are asynchronous, so gates wait for them.** `useTillStore` (`lib/till-store.ts`) starts
+  `unknown`, reads the identity once per page load, and becomes `paired` or `unpaired`. A till route
+  shows only its neutral loader until then (directive 14); it never assumes "unpaired" before the
+  read resolves.
+- **The outbox replaces the old `pos.offline_queue` localStorage key.** `lib/outbox-store.ts` mirrors
+  it in memory, writes through to IndexedDB on every change and tells other tabs over a
+  `BroadcastChannel`. Entries carry a `kind` (`sale`, `shift_open`, `shift_close`, `refund`), a
+  human-readable `reference` and amount for the Sync screen, and `dependsOn` when they need an
+  earlier entry first (a sale on a shift opened offline). Flushing (`hooks/use-offline-sync.ts`)
+  needs the till identity and a signed-in cashier; it never needs dashboard auth. There is no cash
+  movement kind: neither the backend nor the web has cash movements yet.
+- **React Query hydrates from IndexedDB first.** `providers/query-provider.tsx` persists only the
+  till's query roots (`identity`, `tenancy`, `reference`, `shifts`, `sell`, `payment-options`) with
+  `PersistQueryClientProvider`; `useTillSeed` fills the catalogue and current shift from the
+  bootstrap data when the cache has nothing, marked stale so the network refreshes them when online.
+  Offline, a shift gate treats seeded or persisted data as fetched.
+- **No migration of the old keys** (`pos.device`, `pos.offline_queue`): the app is not in production.
+
 ## Related
 
 - `data-fetching.md` — the query-key factory shape, the `services/`/`hooks/` split.
@@ -230,4 +263,4 @@ this hole, and was deliberately changed to in-memory-only state instead.
 
 ## Locking a till or the back office
 
-Locking sets `locked` in the auth store (persisted at `auth.till_locked`), not only a navigation to `/login/pin`. Every protected layout or page (POS pages, dashboard, admin) treats `isAuthenticated && locked` like signed out for the PIN screen: it disables session queries and redirects to the PIN sign-in. Any `setTokens` or `clearAuth` clears the flag. The store re-reads the flag on `storage` and `pageshow` so another tab or a page restored by Back cannot show an unlocked till. A new protected route must add the same check.
+Locking sets `locked` in the auth store (persisted at `auth.till_locked`), not only a navigation to `/till` (the paired till's phone and PIN screen; there is no staff picker). Every protected layout or page (POS pages, dashboard, admin) treats `isAuthenticated && locked` like signed out for the PIN screen: it disables session queries and redirects to the PIN sign-in. Any `setTokens` or `clearAuth` clears the flag. The store re-reads the flag on `storage` and `pageshow` so another tab or a page restored by Back cannot show an unlocked till. A new protected route must add the same check.

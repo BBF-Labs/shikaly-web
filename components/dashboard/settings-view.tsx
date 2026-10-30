@@ -602,7 +602,7 @@ export function SettingsView({
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <ButtonLink
-                  href={ROUTES.DEVICE_PAIR}
+                  href={ROUTES.DEVICES}
                   variant="dark"
                   size="sm"
                   icon={<Plus className="size-3.5" aria-hidden="true" />}

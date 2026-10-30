@@ -1,0 +1,180 @@
+"use client";
+
+import { Delete, Lock } from "lucide-react";
+import { useEffect, useId } from "react";
+
+import { AuthCard, AuthHeading, FormField, NoticeBanner, PillButton } from "@/components/auth";
+import { PhoneInput } from "@/components/ui/phone-input";
+import { PIN_RULES } from "@/lib";
+import { cn, formatCountdown } from "@/lib/utils";
+
+export interface TillSignInProps {
+  tillName: string;
+  branchName: string;
+  businessName: string;
+  phoneRegion: string;
+  phone: string;
+  onPhoneChange: (phone: string) => void;
+  phoneError: string | null;
+  pin: string;
+  onKey: (key: string) => void;
+  onSubmit: () => void;
+  checking: boolean;
+  error: string | null;
+  lockedSeconds: number;
+  shakeSignal: number;
+  offline: boolean;
+}
+
+const DIGIT_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
+const KEY_BASE =
+  "flex h-14 items-center justify-center rounded-full text-[22px] font-semibold outline-none transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-(--lp-ink) disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100";
+
+function isTypingTarget(target: EventTarget | null) {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+  );
+}
+
+function keepFocus(event: React.MouseEvent) {
+  event.preventDefault();
+}
+
+/** The paired till's lock screen: the cashier's phone number, then their PIN on the keypad. */
+export function TillSignIn({
+  tillName,
+  branchName,
+  businessName,
+  phoneRegion,
+  phone,
+  onPhoneChange,
+  phoneError,
+  pin,
+  onKey,
+  onSubmit,
+  checking,
+  error,
+  lockedSeconds,
+  shakeSignal,
+  offline,
+}: TillSignInProps) {
+  const phoneId = useId();
+  const locked = lockedSeconds > 0;
+  const disabled = checking || locked || offline;
+
+  useEffect(() => {
+    if (disabled) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(event.target)) return;
+      if (/^\d$/.test(event.key)) onKey(event.key);
+      else if (event.key === "Backspace") onKey("backspace");
+      else if (event.key === "Escape" || event.key === "Delete") onKey("clear");
+      else if (event.key === "Enter") {
+        if (event.target instanceof HTMLButtonElement) return;
+        onSubmit();
+      } else return;
+      event.preventDefault();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [disabled, onKey, onSubmit]);
+
+  const keyClass = cn(KEY_BASE, "bg-(--lp-surface) text-(--lp-ink)");
+  const utilityClass = cn(KEY_BASE, "bg-(--lp-raise) text-(--lp-muted)");
+
+  return (
+    <AuthCard className="flex flex-col gap-5">
+      <AuthHeading
+        title="Sign in to sell"
+        description={`${tillName} · ${branchName}, ${businessName}`}
+        descriptionClassName="max-w-md"
+      />
+      <FormField label="Your phone number" htmlFor={phoneId} error={phoneError ?? undefined}>
+        <PhoneInput
+          id={phoneId}
+          value={phone}
+          onChange={onPhoneChange}
+          region={phoneRegion}
+          invalid={!!phoneError}
+          className="h-14 rounded-[0.75rem] border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface) px-4 text-[18px] text-(--lp-ink) placeholder:text-(--lp-muted)"
+          placeholder="024 412 3456"
+          disabled={checking}
+        />
+      </FormField>
+
+      <section aria-label="PIN entry" className="mx-auto flex w-full max-w-[20rem] flex-col gap-3">
+        <div
+          key={shakeSignal}
+          aria-hidden="true"
+          className={cn("flex justify-center gap-3.5", shakeSignal > 0 && "animate-shake motion-reduce:animate-none")}
+        >
+          {Array.from({ length: PIN_RULES.MAX_LENGTH }, (_, index) => {
+            const filled = index < pin.length;
+            const optional = index >= PIN_RULES.MIN_LENGTH;
+            return (
+              <span
+                key={index}
+                className={cn(
+                  "size-4 rounded-full transition-[background-color,transform] duration-[120ms] ease-out motion-reduce:transition-none",
+                  filled ? "scale-110 bg-(--lp-ink)" : optional ? "bg-(--lp-surface) opacity-60" : "bg-(--lp-raise)",
+                  error && !filled && "bg-(--lp-danger)/30",
+                )}
+              />
+            );
+          })}
+        </div>
+        <p className="sr-only" aria-live="polite">
+          {pin.length} {pin.length === 1 ? "digit" : "digits"} entered
+        </p>
+
+        <div className="min-h-7 text-center" aria-live="assertive">
+          {offline ? (
+            <NoticeBanner>This till is offline. Signing in needs a connection; a signed-in till keeps selling offline.</NoticeBanner>
+          ) : locked ? (
+            <NoticeBanner>Too many wrong PINs. Try again in {formatCountdown(lockedSeconds)}, or ask your manager.</NoticeBanner>
+          ) : error ? (
+            <NoticeBanner>{error}</NoticeBanner>
+          ) : checking ? (
+            <p className="text-[17px] text-(--lp-muted)">Checking your PIN…</p>
+          ) : null}
+        </div>
+
+        <div role="group" aria-label="PIN keypad" className="grid grid-cols-3 gap-2.5">
+          {DIGIT_KEYS.map((digit) => (
+            <button key={digit} type="button" disabled={disabled} onMouseDown={keepFocus} onClick={() => onKey(digit)} className={keyClass}>
+              {digit}
+            </button>
+          ))}
+          <button
+            type="button"
+            disabled={disabled}
+            aria-label="Clear PIN"
+            onMouseDown={keepFocus}
+            onClick={() => onKey("clear")}
+            className={cn(utilityClass, "text-[17px]")}
+          >
+            Clear
+          </button>
+          <button type="button" disabled={disabled} onMouseDown={keepFocus} onClick={() => onKey("0")} className={keyClass}>
+            0
+          </button>
+          <button
+            type="button"
+            disabled={disabled}
+            aria-label="Delete last digit"
+            onMouseDown={keepFocus}
+            onClick={() => onKey("backspace")}
+            className={utilityClass}
+          >
+            <Delete className="size-6" aria-hidden="true" />
+          </button>
+        </div>
+
+        <PillButton pending={checking} disabled={disabled || pin.length < PIN_RULES.MIN_LENGTH} onClick={onSubmit} icon={locked ? <Lock /> : undefined}>
+          Unlock till
+        </PillButton>
+      </section>
+    </AuthCard>
+  );
+}

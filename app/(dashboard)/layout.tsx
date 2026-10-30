@@ -217,7 +217,7 @@ export default function DashboardLayout({
 
   let redirectTo: string | null = null;
   if (hydrated && !isAuthenticated) redirectTo = ROUTES.SIGN_IN;
-  else if (hydrated && locked) redirectTo = ROUTES.CASHIER_PIN_SIGN_IN;
+  else if (hydrated && locked) redirectTo = ROUTES.TILL;
   else if (memberships && !membership) redirectTo = ROUTES.PORTAL;
   else if (membership && membership.setup_complete === false)
     redirectTo = ROUTES.SIGN_UP_STORE;
@@ -230,7 +230,7 @@ export default function DashboardLayout({
     onIdle: () => {
       lockBackOffice();
       clearSessionQueries(queryClient);
-      router.replace(ROUTES.CASHIER_PIN_SIGN_IN);
+      router.replace(ROUTES.TILL);
     },
   });
 

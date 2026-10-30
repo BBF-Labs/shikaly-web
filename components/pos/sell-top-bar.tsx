@@ -157,14 +157,20 @@ export function SellTopBar({
           )}
           {queuedCount > 0 && (
             <span className="hidden xl:inline">
-              · {queuedCount} {queuedCount === 1 ? "sale" : "sales"} to sync
+              · {queuedCount} to sync
             </span>
           )}
         </span>
 
-        {(queuedCount > 0 || attentionCount > 0) && (
-          <ButtonLink
-            href={ROUTES.POS_PENDING_SALES}
+        <ButtonLink
+            href={ROUTES.POS_SYNC}
+            aria-label={
+              attentionCount > 0
+                ? `Sync: ${attentionCount} need review`
+                : queuedCount > 0
+                  ? `Sync: ${queuedCount} waiting`
+                  : "Sync"
+            }
             variant="ghost"
             size="default"
             className={cn(
@@ -175,14 +181,13 @@ export function SellTopBar({
             )}
             icon={<CloudUpload className="size-4" aria-hidden="true" />}
           >
-            <span className="hidden xl:inline">
-              {attentionCount > 0 ? "Needs review" : "Pending sales"}
-            </span>
-            <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-(--lp-ink)/10 px-2 text-sm font-semibold">
-              {attentionCount > 0 ? attentionCount : queuedCount}
-            </span>
+            <span className="hidden xl:inline">{attentionCount > 0 ? "Needs review" : "Sync"}</span>
+            {(queuedCount > 0 || attentionCount > 0) && (
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-(--lp-ink)/10 px-2 text-sm font-semibold">
+                {attentionCount > 0 ? attentionCount : queuedCount}
+              </span>
+            )}
           </ButtonLink>
-        )}
         <NotificationsPopover
           items={notifications}
           unreadCount={unreadNotificationsCount}
