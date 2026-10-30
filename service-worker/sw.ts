@@ -1,0 +1,121 @@
+/// <reference lib="webworker" />
+import type { PrecacheEntry, RuntimeCaching, SerwistGlobalConfig } from "serwist";
+import { CacheFirst, ExpirationPlugin, NetworkFirst, NetworkOnly, Serwist, StaleWhileRevalidate } from "serwist";
+
+declare global {
+  interface WorkerGlobalScope extends SerwistGlobalConfig {
+    __SW_MANIFEST: (PrecacheEntry | string)[] | undefined;
+  }
+}
+
+declare const self: ServiceWorkerGlobalScope;
+declare const process: { env: { NODE_ENV?: string } };
+
+const DAY_SECONDS = 24 * 60 * 60;
+const TILL_SHELL = "/till";
+const POS_SHELL = "/pos";
+
+// The API is another origin and every response is scoped to a signed-in person, so it is never
+// cached here: the till keeps its own data in IndexedDB.
+const productionCaching: RuntimeCaching[] = [
+  {
+    matcher: ({ request, sameOrigin }) => sameOrigin && request.mode === "navigate",
+    handler: new NetworkFirst({
+      cacheName: "pages",
+      networkTimeoutSeconds: 4,
+      plugins: [new ExpirationPlugin({ maxEntries: 64, maxAgeSeconds: 7 * DAY_SECONDS })],
+    }),
+  },
+  {
+    matcher: ({ request, sameOrigin }) => sameOrigin && request.headers.get("RSC") === "1",
+    handler: new NetworkFirst({
+      cacheName: "pages-rsc",
+      networkTimeoutSeconds: 4,
+      plugins: [new ExpirationPlugin({ maxEntries: 128, maxAgeSeconds: 7 * DAY_SECONDS })],
+    }),
+  },
+  {
+    matcher: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith("/_next/static/"),
+    handler: new CacheFirst({
+      cacheName: "next-static",
+      plugins: [new ExpirationPlugin({ maxEntries: 512, maxAgeSeconds: 30 * DAY_SECONDS })],
+    }),
+  },
+  {
+    matcher: ({ request, sameOrigin }) =>
+      sameOrigin && ["font", "image", "audio", "style", "script", "manifest"].includes(request.destination),
+    handler: new StaleWhileRevalidate({
+      cacheName: "static-assets",
+      plugins: [new ExpirationPlugin({ maxEntries: 256, maxAgeSeconds: 30 * DAY_SECONDS })],
+    }),
+  },
+  {
+    matcher: ({ request, sameOrigin }) => !sameOrigin && (request.destination === "image" || request.destination === "font"),
+    handler: new StaleWhileRevalidate({
+      cacheName: "remote-media",
+      plugins: [new ExpirationPlugin({ maxEntries: 400, maxAgeSeconds: 14 * DAY_SECONDS })],
+    }),
+  },
+  { matcher: /.*/i, method: "GET", handler: new NetworkOnly() },
+];
+
+const serwist = new Serwist({
+  precacheEntries: self.__SW_MANIFEST,
+  skipWaiting: true,
+  clientsClaim: true,
+  navigationPreload: true,
+  runtimeCaching: process.env.NODE_ENV === "production" ? productionCaching : [{ matcher: /.*/i, handler: new NetworkOnly() }],
+  fallbacks: {
+    entries: [
+      {
+        url: POS_SHELL,
+        matcher: ({ request }) => request.destination === "document" && new URL(request.url).pathname.startsWith(POS_SHELL),
+      },
+      {
+        url: TILL_SHELL,
+        matcher: ({ request }) => request.destination === "document",
+      },
+    ],
+  },
+});
+
+serwist.addEventListeners();
+
+interface IPushPayload {
+  title?: string;
+  body?: string;
+  url?: string;
+}
+
+self.addEventListener("push", (event) => {
+  let data: IPushPayload = {};
+  try {
+    data = event.data ? (event.data.json() as IPushPayload) : {};
+  } catch {
+    data = {};
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title || "Shikaly", {
+      body: data.body || "",
+      icon: "/icon.png",
+      badge: "/icon.png",
+      data: { url: data.url || "/dashboard" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data as { url?: string } | null)?.url || "/dashboard";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      for (const client of windows) {
+        if ("focus" in client) {
+          void client.navigate(url);
+          return client.focus();
+        }
+      }
+      return self.clients.openWindow(url);
+    }),
+  );
+});
