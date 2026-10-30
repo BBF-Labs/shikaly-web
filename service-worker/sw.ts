@@ -16,7 +16,8 @@ const TILL_SHELL = "/till";
 const POS_SHELL = "/pos";
 
 // The API is another origin and every response is scoped to a signed-in person, so it is never
-// cached here: the till keeps its own data in IndexedDB.
+// cached or even routed here: API requests go straight to the network, and the till keeps its own
+// data in IndexedDB.
 const productionCaching: RuntimeCaching[] = [
   {
     matcher: ({ request, sameOrigin }) => sameOrigin && request.mode === "navigate",
@@ -56,7 +57,7 @@ const productionCaching: RuntimeCaching[] = [
       plugins: [new ExpirationPlugin({ maxEntries: 400, maxAgeSeconds: 14 * DAY_SECONDS })],
     }),
   },
-  { matcher: /.*/i, method: "GET", handler: new NetworkOnly() },
+  { matcher: ({ sameOrigin }) => sameOrigin, method: "GET", handler: new NetworkOnly() },
 ];
 
 const serwist = new Serwist({
@@ -64,7 +65,7 @@ const serwist = new Serwist({
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,
-  runtimeCaching: process.env.NODE_ENV === "production" ? productionCaching : [{ matcher: /.*/i, handler: new NetworkOnly() }],
+  runtimeCaching: process.env.NODE_ENV === "production" ? productionCaching : [{ matcher: ({ sameOrigin }) => sameOrigin, handler: new NetworkOnly() }],
   fallbacks: {
     entries: [
       {
