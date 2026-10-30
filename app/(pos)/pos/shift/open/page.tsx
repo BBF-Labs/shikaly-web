@@ -159,6 +159,7 @@ export default function ShiftOpenPage() {
             kind: "shift_open",
             payload: { opening_cash_minor: amountMinor, currency: device.currency },
             queuedAt: openedAtNow,
+            cashierUserId: profile.data?.id ?? null,
             amountMinor,
             shiftId: localShift.id,
           }),

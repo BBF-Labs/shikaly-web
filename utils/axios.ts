@@ -15,6 +15,7 @@ import {
   handleAuthFailure,
   ROUTES,
   getItem,
+  outboxAuthorization,
   STORAGE_KEYS,
   useAuthStore,
   useScopeStore,
@@ -56,8 +57,13 @@ Axios.interceptors.request.use(
     if (!isUnauthenticatedEndpoint(requestConfig.url)) {
       // The *access* token authorizes requests — not the refresh token.
       const token = getItem<string>(STORAGE_KEYS.ACCESS_TOKEN);
-      if (token) {
-        requestConfig.headers.Authorization = `Bearer ${token}`;
+      // A till's outbox still flushes on its device token after the cashier signs out or locks the till.
+      const { isAuthenticated, locked } = useAuthStore.getState();
+      const authorization = requestConfig.url?.includes(SYNC_ENDPOINTS.operations)
+        ? outboxAuthorization({ accessToken: token, isAuthenticated, locked })
+        : token && `Bearer ${token}`;
+      if (authorization) {
+        requestConfig.headers.Authorization = authorization;
       }
       // The active tenant, chosen on /portal: the backend scopes Row-Level Security to it.
       const { businessId } = useScopeStore.getState();
@@ -125,6 +131,8 @@ Axios.interceptors.response.use(
       error.response?.status === 401 &&
       originalRequest &&
       !originalRequest._retry &&
+      // A device-token-only request has no session to refresh; its 401 is the till's, not a cashier's.
+      !(sentDeviceToken && !originalRequest.headers?.Authorization) &&
       !isAuthEndpoint(originalRequest.url) &&
       // Public endpoints (the customer pay page) carry no session, so a 401 there must never refresh or bounce to sign-in.
       !isUnauthenticatedEndpoint(originalRequest.url);

@@ -11,10 +11,13 @@ import type {
   TOutboxStatus,
 } from "@/interface";
 
+import { API_ERROR_CODES } from "./constants";
 import { toCheckoutPayload } from "./pos-checkout-payload";
 import { isLocalShiftId } from "./till-bootstrap";
 
 export const OFFLINE_SYNC_INTERVAL_MS = 30_000;
+
+export const CASHIER_INVALID_REASON = "The cashier on this sale can no longer sell at this branch.";
 
 export const CLOSED_SHIFT_REASON =
   "The shift this sale was rung up on has been closed. Ask a manager to review it before it is retried.";
@@ -60,6 +63,7 @@ export function normalizeQueue(raw: unknown): IOutboxEntry[] {
       amountMinor: candidate.amountMinor ?? candidate.preview?.total_minor ?? null,
       reference: candidate.reference ?? candidate.preview?.receipt_number ?? null,
       dependsOn: candidate.dependsOn ?? null,
+      cashierUserId: candidate.cashierUserId ?? null,
     });
   }
   return entries;
@@ -70,12 +74,14 @@ export function createOfflineEntry({
   request,
   preview,
   queuedAt,
+  cashierUserId,
   dependsOn = null,
 }: {
   operationId: string;
   request: IPosCheckoutRequest;
   preview: IPosSale;
   queuedAt: string;
+  cashierUserId: string | null;
   dependsOn?: string | null;
 }): IOutboxEntry {
   return {
@@ -93,6 +99,7 @@ export function createOfflineEntry({
     amountMinor: preview.total_minor,
     reference: preview.receipt_number,
     dependsOn,
+    cashierUserId,
   };
 }
 
@@ -101,6 +108,7 @@ export function createOutboxEntry({
   kind,
   payload,
   queuedAt,
+  cashierUserId,
   amountMinor = null,
   reference = null,
   shiftId = null,
@@ -110,6 +118,7 @@ export function createOutboxEntry({
   kind: Exclude<TOutboxKind, "sale">;
   payload: Record<string, unknown>;
   queuedAt: string;
+  cashierUserId: string | null;
   amountMinor?: number | null;
   reference?: string | null;
   shiftId?: string | null;
@@ -130,6 +139,7 @@ export function createOutboxEntry({
     amountMinor,
     reference,
     dependsOn,
+    cashierUserId,
   };
 }
 
@@ -170,6 +180,11 @@ function withoutLocalShift<T extends Record<string, unknown>>(payload: T): T {
   return isLocalShiftId(payload.shift_id as string | null | undefined) ? { ...payload, shift_id: null } : payload;
 }
 
+// The cashier, shift and time were captured when the entry was queued; flushing only copies them out.
+function attribution(entry: IOutboxEntry) {
+  return { cashier_user_id: entry.cashierUserId, recorded_at: entry.queuedAt };
+}
+
 export function toSyncOperation(entry: IOutboxEntry): ISyncPushRequest["operations"][number] {
   const base = { operation_id: entry.operationId, type: SYNC_TYPES[entry.kind], depends_on: entry.dependsOn ?? null };
   if (entry.kind === "sale" && entry.request && entry.preview) {
@@ -180,10 +195,28 @@ export function toSyncOperation(entry: IOutboxEntry): ISyncPushRequest["operatio
         receipt_number: entry.preview.receipt_number,
         total_minor: entry.preview.total_minor,
         total_amount: entry.preview.total_minor,
+        ...attribution(entry),
       }),
     };
   }
-  return { ...base, payload: withoutLocalShift({ ...(entry.payload ?? {}) }) };
+  return { ...base, payload: withoutLocalShift({ shift_id: entry.shiftId, ...(entry.payload ?? {}), ...attribution(entry) }) };
+}
+
+// The outbox flushes on the till's device token; the cashier's bearer rides along only while one is signed in.
+export function outboxAuthorization({
+  accessToken,
+  isAuthenticated,
+  locked,
+}: {
+  accessToken: string | null;
+  isAuthenticated: boolean;
+  locked: boolean;
+}): string | null {
+  return accessToken && isAuthenticated && !locked ? `Bearer ${accessToken}` : null;
+}
+
+export function canFlushOutbox({ online, deviceToken }: { online: boolean; deviceToken: string | null | undefined }): boolean {
+  return online && !!deviceToken;
 }
 
 export function markSyncing(entry: IOutboxEntry, at: string): IOutboxEntry {
@@ -212,6 +245,7 @@ export type TOfflineResolution =
   | { kind: "unknown" };
 
 function detailMessage(detail: ISyncOperationResult["detail"]): string | null {
+  if (detail?.error_code === API_ERROR_CODES.SYNC_CASHIER_INVALID) return CASHIER_INVALID_REASON;
   return detail?.message || detail?.error_code || null;
 }
 

@@ -913,6 +913,7 @@ function PosSellScreen() {
         request,
         preview,
         queuedAt: recordedAt,
+        cashierUserId: profile.data?.id ?? null,
         dependsOn: isLocalShiftId(shiftId) ? (shiftId as string).slice(LOCAL_SHIFT_PREFIX.length) : null,
       }),
     );
@@ -1466,8 +1467,11 @@ function PosSellScreen() {
               approved_by: stamp?.approvedById ?? null,
             },
             queuedAt: new Date().toISOString(),
+            cashierUserId: profile.data?.id ?? null,
             amountMinor: submission.amountMinor,
             reference: refundReceipt.receipt_number,
+            shiftId: shift.data?.id ?? null,
+            dependsOn: isLocalShiftId(shift.data?.id) ? (shift.data?.id ?? "").slice(LOCAL_SHIFT_PREFIX.length) : null,
           }),
         )
         .then(() =>
