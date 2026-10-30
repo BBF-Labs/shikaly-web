@@ -19,14 +19,10 @@ export const STORAGE_KEYS = {
   THEME_ACCENT: "ui.theme_accent",
   /** High contrast register mode for low-light shop environments. */
   HIGH_CONTRAST: "ui.high_contrast",
-  /** This browser's till pairing (`IPairedDevice`). Survives sign-out: the till stays paired. */
-  POS_DEVICE: "pos.device",
   /** Stable terminal UUID generated for unpaired browser till sessions. */
   BROWSER_TERMINAL_ID: "pos.browser_terminal_id",
-  /** When each locked staff member's PIN unlocks again, `{ [userId]: epoch ms }`: display only, the server owns the lockout. */
+  /** When each locked phone's PIN unlocks again on this till, `{ [e164]: epoch ms }`: display only, the server owns the lockout. */
   POS_PIN_LOCKED_UNTIL: "pos.pin_locked_until",
-  /** Sales rung up while the till was offline, waiting to sync (`IOfflineSaleEntry[]`). */
-  POS_OFFLINE_QUEUE: "pos.offline_queue",
   // This till's sound effects (`ISoundSettings`): mute and volume.
   POS_SOUND: "pos.sound",
   PASSKEY_NUDGE_SNOOZED_UNTIL: "auth.passkey_nudge_snoozed_until",

@@ -25,7 +25,7 @@ test.describe("getSafeRedirectUrl", () => {
     expect(getSafeRedirectUrl(`${ROUTES.SIGN_IN}?expired=1`)).toBeNull();
     expect(getSafeRedirectUrl(ROUTES.SIGN_UP)).toBeNull();
     expect(getSafeRedirectUrl(ROUTES.MFA)).toBeNull();
-    expect(getSafeRedirectUrl(ROUTES.CASHIER_PIN_SIGN_IN)).toBeNull();
+    expect(getSafeRedirectUrl(ROUTES.TILL)).toBeNull();
   });
 
   test("handles empty and null values gracefully", () => {

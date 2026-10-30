@@ -3,7 +3,7 @@ export * from "./audit.interface";
 export * from "./auth.interface";
 export * from "./barcode-label.interface";
 export * from "./compliance.interface";
-export * from "./device.interface";
+export * from "./till.interface";
 export * from "./pos-sell.interface";
 export * from "./reference.interface";
 export * from "./shift.interface";

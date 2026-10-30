@@ -1,18 +1,18 @@
 import type {
   IDeviceSyncState,
-  IOfflineSaleEntry,
+  IOutboxEntry,
   IPosCheckoutRequest,
   IPosSale,
   IShift,
   ISyncOperationPayload,
   ISyncOperationResult,
   ISyncStatus,
-  TOfflineSaleStatus,
+  TOutboxKind,
+  TOutboxStatus,
 } from "@/interface";
 
-import { getItem, removeItem, setItem } from "./local-storage";
 import { toCheckoutPayload } from "./pos-checkout-payload";
-import { STORAGE_KEYS } from "./storage-keys";
+import { isLocalShiftId } from "./till-bootstrap";
 
 export const OFFLINE_SYNC_INTERVAL_MS = 30_000;
 
@@ -25,27 +25,41 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isStatus(value: unknown): value is TOfflineSaleStatus {
+function isStatus(value: unknown): value is TOutboxStatus {
   return value === "pending" || value === "syncing" || value === "failed" || value === "conflict";
 }
 
-export function normalizeQueue(raw: unknown): IOfflineSaleEntry[] {
+const KINDS: readonly TOutboxKind[] = ["sale", "shift_open", "shift_close", "refund"];
+
+function isKind(value: unknown): value is TOutboxKind {
+  return KINDS.includes(value as TOutboxKind);
+}
+
+export function normalizeQueue(raw: unknown): IOutboxEntry[] {
   if (!Array.isArray(raw)) return [];
-  const entries: IOfflineSaleEntry[] = [];
+  const entries: IOutboxEntry[] = [];
   for (const item of raw as unknown[]) {
     if (!isRecord(item)) continue;
-    const candidate = item as Partial<IOfflineSaleEntry>;
-    if (!candidate.operationId || !candidate.request || !candidate.preview) continue;
+    const candidate = item as Partial<IOutboxEntry>;
+    if (!candidate.operationId) continue;
+    const kind = isKind(candidate.kind) ? candidate.kind : "sale";
+    if (kind === "sale" && (!candidate.request || !candidate.preview)) continue;
+    if (kind !== "sale" && !candidate.payload) continue;
     entries.push({
       operationId: candidate.operationId,
-      request: candidate.request,
-      preview: candidate.preview,
+      kind,
+      request: candidate.request ?? null,
+      preview: candidate.preview ?? null,
+      payload: candidate.payload ?? null,
       status: isStatus(candidate.status) ? candidate.status : "pending",
       attempts: typeof candidate.attempts === "number" ? candidate.attempts : 0,
       lastError: candidate.lastError ?? null,
-      shiftId: candidate.shiftId ?? candidate.request.shift_id ?? null,
-      queuedAt: candidate.queuedAt ?? candidate.request.offline_recorded_at ?? candidate.preview.created_at ?? "",
+      shiftId: candidate.shiftId ?? candidate.request?.shift_id ?? null,
+      queuedAt: candidate.queuedAt ?? candidate.request?.offline_recorded_at ?? candidate.preview?.created_at ?? "",
       lastAttemptAt: candidate.lastAttemptAt ?? null,
+      amountMinor: candidate.amountMinor ?? candidate.preview?.total_minor ?? null,
+      reference: candidate.reference ?? candidate.preview?.receipt_number ?? null,
+      dependsOn: candidate.dependsOn ?? null,
     });
   }
   return entries;
@@ -56,42 +70,88 @@ export function createOfflineEntry({
   request,
   preview,
   queuedAt,
+  dependsOn = null,
 }: {
   operationId: string;
   request: IPosCheckoutRequest;
   preview: IPosSale;
   queuedAt: string;
-}): IOfflineSaleEntry {
+  dependsOn?: string | null;
+}): IOutboxEntry {
   return {
     operationId,
+    kind: "sale",
     request: { ...request, offline_recorded_at: queuedAt },
     preview,
+    payload: null,
     status: "pending",
     attempts: 0,
     lastError: null,
     shiftId: request.shift_id ?? null,
     queuedAt,
     lastAttemptAt: null,
+    amountMinor: preview.total_minor,
+    reference: preview.receipt_number,
+    dependsOn,
   };
 }
 
-export function readOfflineQueue(): IOfflineSaleEntry[] {
-  return normalizeQueue(getItem<unknown>(STORAGE_KEYS.POS_OFFLINE_QUEUE));
+export function createOutboxEntry({
+  operationId,
+  kind,
+  payload,
+  queuedAt,
+  amountMinor = null,
+  reference = null,
+  shiftId = null,
+  dependsOn = null,
+}: {
+  operationId: string;
+  kind: Exclude<TOutboxKind, "sale">;
+  payload: Record<string, unknown>;
+  queuedAt: string;
+  amountMinor?: number | null;
+  reference?: string | null;
+  shiftId?: string | null;
+  dependsOn?: string | null;
+}): IOutboxEntry {
+  return {
+    operationId,
+    kind,
+    request: null,
+    preview: null,
+    payload,
+    status: "pending",
+    attempts: 0,
+    lastError: null,
+    shiftId,
+    queuedAt,
+    lastAttemptAt: null,
+    amountMinor,
+    reference,
+    dependsOn,
+  };
 }
 
-export function writeOfflineQueue(entries: IOfflineSaleEntry[]): void {
-  if (entries.length === 0) {
-    removeItem(STORAGE_KEYS.POS_OFFLINE_QUEUE);
-    return;
-  }
-  setItem(STORAGE_KEYS.POS_OFFLINE_QUEUE, entries);
+const KIND_LABELS: Record<TOutboxKind, string> = {
+  sale: "Sale",
+  shift_open: "Shift opened",
+  shift_close: "Shift closed",
+  refund: "Refund",
+};
+
+export function outboxLabel(entry: Pick<IOutboxEntry, "kind" | "reference">): string {
+  const base = KIND_LABELS[entry.kind];
+  if (!entry.reference) return base;
+  if (entry.kind === "refund") return `${base} for #${entry.reference}`;
+  return `${base} #${entry.reference}`;
 }
 
 export function replaceEntry(
-  entries: IOfflineSaleEntry[],
+  entries: IOutboxEntry[],
   operationId: string,
-  change: (entry: IOfflineSaleEntry) => IOfflineSaleEntry | null,
-): IOfflineSaleEntry[] {
+  change: (entry: IOutboxEntry) => IOutboxEntry | null,
+): IOutboxEntry[] {
   return entries.flatMap((entry) => {
     if (entry.operationId !== operationId) return [entry];
     const next = change(entry);
@@ -99,32 +159,46 @@ export function replaceEntry(
   });
 }
 
-export function toSyncOperation(entry: IOfflineSaleEntry): ISyncOperationPayload {
-  return {
-    operation_id: entry.operationId,
-    type: "sale",
-    payload: {
-      ...toCheckoutPayload(entry.request, entry.operationId),
-      receipt_number: entry.preview.receipt_number,
-      total_minor: entry.preview.total_minor,
-      total_amount: entry.preview.total_minor,
-    },
-  };
+const SYNC_TYPES: Record<TOutboxKind, string> = {
+  sale: "sale",
+  shift_open: "shift_open",
+  shift_close: "shift_close",
+  refund: "return",
+};
+
+function withoutLocalShift<T extends Record<string, unknown>>(payload: T): T {
+  return isLocalShiftId(payload.shift_id as string | null | undefined) ? { ...payload, shift_id: null } : payload;
 }
 
-export function markSyncing(entry: IOfflineSaleEntry, at: string): IOfflineSaleEntry {
+export function toSyncOperation(entry: IOutboxEntry): ISyncOperationPayload {
+  const base = { operation_id: entry.operationId, type: SYNC_TYPES[entry.kind], depends_on: entry.dependsOn ?? null };
+  if (entry.kind === "sale" && entry.request && entry.preview) {
+    return {
+      ...base,
+      payload: withoutLocalShift({
+        ...toCheckoutPayload(entry.request, entry.operationId),
+        receipt_number: entry.preview.receipt_number,
+        total_minor: entry.preview.total_minor,
+        total_amount: entry.preview.total_minor,
+      }),
+    };
+  }
+  return { ...base, payload: withoutLocalShift({ ...(entry.payload ?? {}) }) };
+}
+
+export function markSyncing(entry: IOutboxEntry, at: string): IOutboxEntry {
   return { ...entry, status: "syncing", attempts: entry.attempts + 1, lastAttemptAt: at };
 }
 
-export function markPending(entry: IOfflineSaleEntry, reason: string | null): IOfflineSaleEntry {
+export function markPending(entry: IOutboxEntry, reason: string | null): IOutboxEntry {
   return { ...entry, status: "pending", lastError: reason };
 }
 
-export function markFailed(entry: IOfflineSaleEntry, reason: string): IOfflineSaleEntry {
+export function markFailed(entry: IOutboxEntry, reason: string): IOutboxEntry {
   return { ...entry, status: classifyRejection(reason), lastError: reason };
 }
 
-export function markConflict(entry: IOfflineSaleEntry, reason: string): IOfflineSaleEntry {
+export function markConflict(entry: IOutboxEntry, reason: string): IOutboxEntry {
   return { ...entry, status: "conflict", lastError: reason };
 }
 
@@ -159,18 +233,32 @@ export function resolveOperationResult(
   return { kind: "rejected", reason: detailMessage(match.detail) ?? "The server rejected this sale." };
 }
 
-export function applyResolution(entry: IOfflineSaleEntry, resolution: TOfflineResolution): IOfflineSaleEntry | null {
+export function applyResolution(entry: IOutboxEntry, resolution: TOfflineResolution): IOutboxEntry | null {
   if (resolution.kind === "accepted") return null;
   if (resolution.kind === "rejected") return markFailed(entry, resolution.reason);
   return markPending(entry, "The server did not confirm this sale. It will be tried again.");
 }
 
-export function retryEntry(entry: IOfflineSaleEntry, newOperationId: string): IOfflineSaleEntry {
+export function retryEntry(entry: IOutboxEntry, newOperationId: string): IOutboxEntry {
   return { ...entry, operationId: newOperationId, status: "pending", lastError: null };
 }
 
+export function retryInQueue(entries: readonly IOutboxEntry[], operationId: string, newOperationId: string): IOutboxEntry[] {
+  return entries.map((entry) => {
+    if (entry.operationId === operationId) return retryEntry(entry, newOperationId);
+    if (entry.dependsOn === operationId) return { ...entry, dependsOn: newOperationId };
+    return entry;
+  });
+}
+
+export function discardFromQueue(entries: readonly IOutboxEntry[], operationId: string): IOutboxEntry[] {
+  return entries
+    .filter((entry) => entry.operationId !== operationId)
+    .map((entry) => (entry.dependsOn === operationId ? { ...entry, dependsOn: null } : entry));
+}
+
 export function findClosedShiftConflict(
-  entry: Pick<IOfflineSaleEntry, "shiftId">,
+  entry: Pick<IOutboxEntry, "shiftId">,
   shifts: readonly Pick<IShift, "id" | "status" | "closed_at">[],
 ): string | null {
   if (!entry.shiftId) return null;
@@ -187,7 +275,7 @@ export function classifyRequestFailure(status: number | undefined): TOfflineRequ
   return "reject-sale";
 }
 
-export function countByStatus(entries: readonly IOfflineSaleEntry[]) {
+export function countByStatus(entries: readonly IOutboxEntry[]) {
   return {
     pending: entries.filter((entry) => entry.status === "pending" || entry.status === "syncing").length,
     failed: entries.filter((entry) => entry.status === "failed").length,
@@ -196,11 +284,15 @@ export function countByStatus(entries: readonly IOfflineSaleEntry[]) {
   };
 }
 
-export function syncableEntries(entries: readonly IOfflineSaleEntry[]): IOfflineSaleEntry[] {
+export function syncableEntries(entries: readonly IOutboxEntry[]): IOutboxEntry[] {
   return entries.filter((entry) => entry.status === "pending");
 }
 
-export function recoverInterrupted(entries: readonly IOfflineSaleEntry[]): IOfflineSaleEntry[] {
+export function blockedByDependency(entry: IOutboxEntry, entries: readonly IOutboxEntry[]): boolean {
+  return !!entry.dependsOn && entries.some((other) => other.operationId === entry.dependsOn);
+}
+
+export function recoverInterrupted(entries: readonly IOutboxEntry[]): IOutboxEntry[] {
   return entries.map((entry) => (entry.status === "syncing" ? markPending(entry, entry.lastError) : entry));
 }
 

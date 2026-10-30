@@ -4,124 +4,136 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
 
+import type { IShift } from "@/interface";
 import {
+  API_ERROR_CODES,
   applyResolution,
+  blockedByDependency,
   classifyRequestFailure,
   describeRequestError,
   findClosedShiftConflict,
+  getErrorCode,
   getErrorStatus,
-  getOrCreateBrowserTerminalId,
   markConflict,
   markFailed,
   markPending,
   markSyncing,
-  playSound,
   OFFLINE_SYNC_INTERVAL_MS,
   queryKeys,
-  readOfflineQueue,
   recoverInterrupted,
   replaceEntry,
   resolveOperationResult,
   syncableEntries,
   toSyncOperation,
   useAuthStore,
-  useScopeStore,
+  useOutboxStore,
+  useTillStore,
 } from "@/lib";
-import type { IShift } from "@/interface";
 import { listShiftsRequest } from "@/services/shift.service";
 import { syncOperationsRequest } from "@/services/sync.service";
 
 import { useNetworkStatus } from "./use-network-status";
 import { useOfflineQueue } from "./use-offline-queue";
-import { usePairedDevice } from "./use-paired-device";
+import { useTillIdentity } from "./use-till";
 
 let flushing = false;
 
+/** Sends the till's outbox with its device token and the signed-in cashier's session. */
 export function useOfflineSync(autoFlush = true) {
   const queryClient = useQueryClient();
   const online = useNetworkStatus();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const businessId = useScopeStore((state) => state.businessId);
-  const [pairedDevice] = usePairedDevice();
-  const { entries, counts, syncing, update } = useOfflineQueue();
-  const latest = useRef({ online, isAuthenticated, businessId, deviceId: pairedDevice?.device_id ?? null });
-  const pairedDeviceId = pairedDevice?.device_id ?? null;
+  const locked = useAuthStore((state) => state.locked);
+  const { identity } = useTillIdentity();
+  const { entries, counts, syncing, lastSyncAt } = useOfflineQueue();
+  const signedIn = isAuthenticated && !locked;
+  const latest = useRef({ online, signedIn });
   useEffect(() => {
-    latest.current = { online, isAuthenticated, businessId, deviceId: pairedDeviceId };
-  }, [online, isAuthenticated, businessId, pairedDeviceId]);
+    latest.current = { online, signedIn };
+  }, [online, signedIn]);
 
   const flush = useCallback(async () => {
-    const { online: isOnline, isAuthenticated: signedIn, businessId: activeBusinessId, deviceId } = latest.current;
-    if (flushing || !isOnline || !signedIn || !activeBusinessId) return;
+    const till = useTillStore.getState().identity;
+    const { online: isOnline, signedIn: hasCashier } = latest.current;
+    if (flushing || !isOnline || !hasCashier || !till) return;
     flushing = true;
-    // Nothing is mid-flight when no flush holds the lock, so a "syncing" sale was cut off by a closed tab.
-    if (readOfflineQueue().some((entry) => entry.status === "syncing")) update(recoverInterrupted);
-    const queued = syncableEntries(readOfflineQueue());
+    const outbox = useOutboxStore.getState();
+    const update = outbox.update;
+    // Nothing is mid-flight when no flush holds the lock, so a "syncing" item was cut off by a closed tab.
+    let current = outbox.loaded ? outbox.entries : await outbox.load();
+    if (current.some((entry) => entry.status === "syncing")) current = await update(recoverInterrupted);
+    const queued = syncableEntries(current);
     if (queued.length === 0) {
       flushing = false;
       return;
     }
 
-    const terminalId = deviceId ?? getOrCreateBrowserTerminalId();
     let synced = 0;
     let needsReview = 0;
+    let reachedServer = false;
     try {
       let shifts: IShift[] = [];
-      if (queued.some((entry) => entry.shiftId)) {
+      if (queued.some((entry) => entry.kind === "sale" && entry.shiftId)) {
         try {
-          shifts = await listShiftsRequest({ device_id: terminalId });
+          shifts = await listShiftsRequest({ device_id: till.device_id });
         } catch {
           shifts = [];
         }
       }
 
       for (const entry of queued) {
-        const conflict = findClosedShiftConflict(entry, shifts);
+        if (blockedByDependency(entry, useOutboxStore.getState().entries)) continue;
+        const conflict = entry.kind === "sale" ? findClosedShiftConflict(entry, shifts) : null;
         if (conflict) {
-          update((current) => replaceEntry(current, entry.operationId, (item) => markConflict(item, conflict)));
+          await update((items) => replaceEntry(items, entry.operationId, (item) => markConflict(item, conflict)));
           needsReview += 1;
           continue;
         }
 
-        update((current) =>
-          replaceEntry(current, entry.operationId, (item) => markSyncing(item, new Date().toISOString())),
+        await update((items) =>
+          replaceEntry(items, entry.operationId, (item) => markSyncing(item, new Date().toISOString())),
         );
         try {
           const response = await syncOperationsRequest({
-            device_id: terminalId,
-            business_id: activeBusinessId,
+            device_id: till.device_id,
+            business_id: till.business_id,
             operations: [toSyncOperation(entry)],
           });
+          reachedServer = true;
           const resolution = resolveOperationResult(response.operations, entry.operationId);
-          update((current) => replaceEntry(current, entry.operationId, (item) => applyResolution(item, resolution)));
+          await update((items) => replaceEntry(items, entry.operationId, (item) => applyResolution(item, resolution)));
           if (resolution.kind === "accepted") synced += 1;
           else if (resolution.kind === "rejected") needsReview += 1;
         } catch (error) {
+          if (getErrorCode(error) === API_ERROR_CODES.DEVICE_REVOKED) return;
           const reason = describeRequestError(error);
           if (classifyRequestFailure(getErrorStatus(error)) === "retry-later") {
-            update((current) => replaceEntry(current, entry.operationId, (item) => markPending(item, reason)));
+            await update((items) => replaceEntry(items, entry.operationId, (item) => markPending(item, reason)));
             break;
           }
-          update((current) => replaceEntry(current, entry.operationId, (item) => markFailed(item, reason)));
+          reachedServer = true;
+          await update((items) => replaceEntry(items, entry.operationId, (item) => markFailed(item, reason)));
           needsReview += 1;
         }
       }
     } finally {
       flushing = false;
+      if (reachedServer) void useOutboxStore.getState().markSynced(new Date().toISOString());
       void queryClient.invalidateQueries({ queryKey: queryKeys.sync.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.sell.all });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
     }
-    if (synced > 0) playSound("sync_complete");
-    if (synced > 0) toast.success(`${synced} offline ${synced === 1 ? "sale" : "sales"} synced.`);
+    if (synced > 0) toast.success(`${synced} offline ${synced === 1 ? "change" : "changes"} synced.`);
     if (needsReview > 0) {
-      toast.warning(`${needsReview} offline ${needsReview === 1 ? "sale needs" : "sales need"} your attention.`);
+      toast.warning(`${needsReview} offline ${needsReview === 1 ? "change needs" : "changes need"} your attention on the Sync screen.`);
     }
-  }, [queryClient, update]);
+  }, [queryClient]);
 
   const pendingCount = counts.pending;
+  const tillId = identity?.device_id ?? null;
   useEffect(() => {
-    if (autoFlush && online && isAuthenticated && pendingCount > 0) void flush();
-  }, [autoFlush, online, isAuthenticated, pendingCount, flush]);
+    if (autoFlush && online && signedIn && tillId && pendingCount > 0) void flush();
+  }, [autoFlush, online, signedIn, tillId, pendingCount, flush]);
 
   useEffect(() => {
     if (!autoFlush) return;
@@ -129,5 +141,5 @@ export function useOfflineSync(autoFlush = true) {
     return () => window.clearInterval(timer);
   }, [autoFlush, flush]);
 
-  return { entries, counts, syncing, flush };
+  return { entries, counts, syncing, lastSyncAt, canSync: signedIn && !!identity, flush };
 }

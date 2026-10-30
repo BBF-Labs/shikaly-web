@@ -14,7 +14,7 @@ import {
 test.describe("hardware devices and receipt printers routing & helpers", () => {
   test("ROUTES.DEVICES is correctly defined and linked to connect_printer checklist task", () => {
     expect(ROUTES.DEVICES).toBe("/dashboard/devices");
-    expect(ROUTES.DEVICE_PAIR).toBe("/dashboard/devices/pair");
+    expect(ROUTES.TILL).toBe("/till");
     expect(getChecklistTaskRoute("connect_printer")).toBe(ROUTES.DEVICES);
   });
 

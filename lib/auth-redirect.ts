@@ -9,7 +9,7 @@ const AUTH_PATHS: readonly string[] = [
   ROUTES.SIGN_UP,
   ROUTES.SIGN_UP_VERIFY,
   ROUTES.MFA,
-  ROUTES.CASHIER_PIN_SIGN_IN,
+  ROUTES.TILL,
   "/auth/callback",
 ];
 

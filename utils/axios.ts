@@ -3,7 +3,13 @@ import axios from "axios";
 import type { IRefreshTokenResponse } from "@/interface";
 import {
   ALL_AUTH_ENDPOINTS,
+  API_ERROR_CODES,
   AUTH_ENDPOINTS,
+  currentDeviceToken,
+  getErrorCode,
+  handleTillRevoked,
+  SYNC_ENDPOINTS,
+  TILL_ENDPOINTS,
   UNAUTHENTICATED_ENDPOINTS,
   clearSessionQueries,
   handleAuthFailure,
@@ -36,8 +42,17 @@ function isAuthEndpoint(url?: string) {
   return !!url && ALL_AUTH_ENDPOINTS.some((endpoint) => url.includes(endpoint));
 }
 
+function isTillDeviceEndpoint(url?: string) {
+  return !!url && (url.includes(TILL_ENDPOINTS.base) || url.includes(SYNC_ENDPOINTS.operations));
+}
+
 Axios.interceptors.request.use(
   (requestConfig) => {
+    // A paired till proves itself with its device token; the cashier's bearer (if any) still rides along below.
+    const deviceToken = isTillDeviceEndpoint(requestConfig.url) ? currentDeviceToken() : null;
+    if (deviceToken && !requestConfig.headers["X-Device-Token"]) {
+      requestConfig.headers["X-Device-Token"] = deviceToken;
+    }
     if (!isUnauthenticatedEndpoint(requestConfig.url)) {
       // The *access* token authorizes requests — not the refresh token.
       const token = getItem<string>(STORAGE_KEYS.ACCESS_TOKEN);
@@ -91,6 +106,17 @@ function refreshAccessToken(): Promise<string | null> {
 Axios.interceptors.response.use(
   (response) => response,
   async (error) => {
+    // A revoked till wipes its local data and goes back to pairing, whatever it was doing.
+    const errorCode = getErrorCode(error);
+    const sentDeviceToken = !!error.config?.headers?.["X-Device-Token"];
+    if (
+      errorCode === API_ERROR_CODES.DEVICE_REVOKED ||
+      (sentDeviceToken && errorCode === API_ERROR_CODES.DEVICE_TOKEN_INVALID)
+    ) {
+      void handleTillRevoked();
+      return Promise.reject(error);
+    }
+
     const originalRequest = error.config as
       | (typeof error.config & { _retry?: boolean })
       | undefined;

@@ -14,7 +14,7 @@ test.describe("MOD-SYN offline sync protocol and contracts", () => {
     expect(SYNC_ENDPOINTS.status).toBe("/v1/sync/status");
     expect(SYNC_ENDPOINTS.devices).toBe("/v1/sync/devices");
     expect(SYNC_ENDPOINTS.device("dev-123")).toBe("/v1/sync/devices/dev-123");
-    expect(SYNC_ENDPOINTS.revokeDevice("dev-123")).toBe("/v1/sync/devices/dev-123/revoke");
+    expect(SYNC_ENDPOINTS.pairingCodes).toBe("/v1/sync/devices/pairing-codes");
   });
 
   test("queryKeys.sync formats cache keys consistently", () => {

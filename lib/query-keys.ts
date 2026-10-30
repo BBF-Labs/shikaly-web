@@ -3,11 +3,6 @@
  * Stable, typed hierarchical keys for TanStack Query caching and invalidation.
  */
 export const queryKeys = {
-  pinLogin: {
-    all: ["pin-login"] as const,
-    staff: (businessId: string, branchId: string, deviceId: string) =>
-      [...queryKeys.pinLogin.all, "staff", businessId, branchId, deviceId] as const,
-  },
   identity: {
     all: ["identity"] as const,
     authorities: (businessId?: string | null) =>

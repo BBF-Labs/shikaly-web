@@ -432,16 +432,3 @@ export interface IReceiptSendRequest {
   recipient: string;
 }
 
-export type TOfflineSaleStatus = "pending" | "syncing" | "failed" | "conflict";
-
-export interface IOfflineSaleEntry {
-  operationId: string;
-  request: IPosCheckoutRequest;
-  preview: IPosSale;
-  status: TOfflineSaleStatus;
-  attempts: number;
-  lastError: string | null;
-  shiftId: string | null;
-  queuedAt: string;
-  lastAttemptAt: string | null;
-}
