@@ -3,16 +3,15 @@ import { expect, test } from "@playwright/test";
 import type { ITillStoredSection } from "@/interface";
 import {
   clearOfflinePinFailures,
-  createOfflinePinVerifier,
   createOutboxEntry,
   DEFAULT_OFFLINE_HOURS,
   isOfflineSignInExpired,
   OFFLINE_PIN_LOCKOUT,
   recordOfflinePinFailure,
   resolveOfflineHours,
-  resolveOfflineSalt,
+  staffLoginEntryFor,
+  verifyServerPinHash,
   toSyncOperation,
-  verifyOfflinePin,
   type TOfflinePinFailures,
 } from "@/lib";
 
@@ -21,39 +20,6 @@ const PHONE = "+233244123456";
 function section(name: ITillStoredSection["section"], data: Record<string, unknown>): ITillStoredSection {
   return { section: name, version: "v1", data, fetched_at: "2026-10-30T08:00:00.000Z" };
 }
-
-async function verifierFor(pin: string, salt = "device-salt") {
-  return createOfflinePinVerifier({
-    pin,
-    offlineSalt: salt,
-    phone: PHONE,
-    userId: "user-1",
-    name: "Ama",
-    authorities: [],
-    now: "2026-10-30T08:00:00.000Z",
-  });
-}
-
-test.describe("offline PIN verifier", () => {
-  test("accepts the PIN it was made from and never stores the PIN", async () => {
-    const verifier = await verifierFor("4821");
-    expect(verifier.hash).not.toContain("4821");
-    expect(await verifyOfflinePin(verifier, "4821", "device-salt")).toBe(true);
-  });
-
-  test("rejects a wrong PIN, another device's salt and another phone", async () => {
-    const verifier = await verifierFor("4821");
-    expect(await verifyOfflinePin(verifier, "4822", "device-salt")).toBe(false);
-    expect(await verifyOfflinePin(verifier, "4821", "other-device")).toBe(false);
-    expect(await verifyOfflinePin({ ...verifier, phone: "+233200000000" }, "4821", "device-salt")).toBe(false);
-  });
-
-  test("reads the salt from a bootstrap section before the pairing", () => {
-    expect(resolveOfflineSalt("from-claim", [section("staff_login", { offline_salt: "from-bootstrap" })])).toBe("from-bootstrap");
-    expect(resolveOfflineSalt("from-claim", [section("staff_login", { staff: [] })])).toBe("from-claim");
-    expect(resolveOfflineSalt(null, [])).toBeNull();
-  });
-});
 
 test.describe("offline sign-in expiry", () => {
   const lastOnline = "2026-10-30T08:00:00.000Z";
@@ -102,4 +68,25 @@ test.describe("offline session stamping", () => {
     expect(toSyncOperation(createOutboxEntry({ ...base, offlineSession: true })).payload).toMatchObject({ offline_session: true, cashier_user_id: "user-1" });
     expect(toSyncOperation(createOutboxEntry(base)).payload).not.toHaveProperty("offline_session");
   });
+});
+
+test("server PIN hash: argon2id and bcrypt verify offline, wrong PIN rejected", async () => {
+  const { argon2id } = await import("hash-wasm");
+  const { hash } = await import("bcryptjs");
+  const salt = new Uint8Array(16).fill(7);
+  const argon = await argon2id({ password: "4321", salt, parallelism: 1, iterations: 2, memorySize: 1024, hashLength: 32, outputType: "encoded" });
+  expect(await verifyServerPinHash("4321", argon)).toBe(true);
+  expect(await verifyServerPinHash("0000", argon)).toBe(false);
+  const bcrypt = (await hash("4321", 4)).replace("$2b$", "$2y$");
+  expect(await verifyServerPinHash("4321", bcrypt)).toBe(true);
+  expect(await verifyServerPinHash("0000", bcrypt)).toBe(false);
+  expect(await verifyServerPinHash("4321", "garbage")).toBe(false);
+});
+
+test("staff login entry needs a pin_hash and matches by phone", () => {
+  const staff = [{ user_id: "u1", display_name: "Abena", phone: PHONE, pin_hash: "$2y$x", authorities: [] }, { user_id: "u2", phone: "+2330", authorities: [] }];
+  const sections = [section("staff_login", { staff })];
+  expect(staffLoginEntryFor(sections, PHONE)?.user_id).toBe("u1");
+  expect(staffLoginEntryFor(sections, "+2330")).toBeNull();
+  expect(staffLoginEntryFor(sections, "+999")).toBeNull();
 });
