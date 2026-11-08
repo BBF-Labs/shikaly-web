@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 const ACTIVITY_EVENTS: Array<keyof WindowEventMap> = [
   "pointerdown",
@@ -18,7 +18,9 @@ export interface UseIdleLockOptions {
 
 export function useIdleLock({ timeoutMs, enabled = true, onIdle }: UseIdleLockOptions): void {
   const onIdleRef = useRef(onIdle);
-  onIdleRef.current = onIdle;
+  useLayoutEffect(() => {
+    onIdleRef.current = onIdle;
+  });
 
   useEffect(() => {
     if (!enabled || timeoutMs <= 0 || typeof window === "undefined") return;

@@ -1,6 +1,6 @@
 "use client";
 
-import { type Dispatch, useCallback, useEffect, useRef, useState } from "react";
+import { type Dispatch, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import type { ICartSession, IPosCartState, IPosSellable, TCartSessionStatus } from "@/interface";
@@ -67,8 +67,10 @@ export function useServingCart({ cart, dispatchCart, catalogue, makeLineId, user
   const servingRef = useRef(serving);
   const inFlight = useRef(false);
   const notedRevision = useRef(0);
-  cartRef.current = cart;
-  servingRef.current = serving;
+  useLayoutEffect(() => {
+    cartRef.current = cart;
+    servingRef.current = serving;
+  });
 
   const begin = useCallback(
     (session: ICartSession) => {

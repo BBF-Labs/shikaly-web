@@ -327,7 +327,7 @@ export function BillingPaymentDialog({
     body = (
       <div className={cn("rounded-[1rem] border-0 bg-card p-4 ")}>
         <p className="text-sm font-semibold text-(--lp-ink)">
-          You're on the {state.invoice.plan_name} plan.
+          You&apos;re on the {state.invoice.plan_name} plan.
         </p>
         <p className="mt-1 text-sm text-(--lp-muted)">
           {formatMoney(state.invoice.amount_minor, state.invoice.currency)} paid. New limits are active now.

@@ -1,7 +1,7 @@
 "use client";
 
 import Pusher from "pusher-js";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { IDisplayCheckoutResult, IDisplayPairResult, IDisplaySnapshot, IDisplayState, IFeedbackSubmission, TDisplayPayMode } from "@/interface";
 import { getErrorStatus, listenDisplaySync, postDisplaySync, scopedDisplayKey } from "@/lib";
@@ -131,7 +131,9 @@ export function useCustomerDisplay() {
   }, [tokenKey, channelKey]);
 
   const tokenRef = useRef<string | null>(token);
-  tokenRef.current = token;
+  useLayoutEffect(() => {
+    tokenRef.current = token;
+  });
 
   useEffect(() => {
     return listenDisplaySync(session, (message) => {
