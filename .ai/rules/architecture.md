@@ -214,7 +214,9 @@ store-branded by the link's `store_name`). Contract: `GET /v1/pay/links/{token}`
   `providers/service-worker-provider.tsx` (with `reloadOnOnline` off, so a returning connection never
   throws away a cart). It precaches `_next/static`, the till shells (`/till`, `/pos`, `/pos/sync`,
   `/pos/shift/*`), fonts, logos and sounds; navigations and RSC payloads are network first with the
-  cache as fallback; cross-origin API responses are never cached. The push and notification-click
+  cache as fallback; cross-origin API responses are never cached. A failed page load falls back to
+  a till shell only under `/till` or `/pos`; a catch-all `document` fallback would serve the till for
+  every public page whenever a fetch fails. The push and notification-click
   handlers live in the same worker; `hooks/use-push-alerts.ts` only subscribes.
 - In development the worker registers but caches nothing (every route is `NetworkOnly` and there is
   no precache manifest). To test offline, run `npm run build && npm run start`, open `/till`, pair,
