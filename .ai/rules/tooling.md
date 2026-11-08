@@ -94,4 +94,4 @@ Everything outside the markers is hand-written and left alone.
 ## Other scripts
 
 - `scripts/setup-branch-protection.sh <owner>/<repo>` — applies the required branch protection to
-  `develop`, `staging` and `main`. Run once, by an admin, with `gh` authenticated.
+  `develop` and `main`. Run once, by an admin, with `gh` authenticated.

@@ -31,24 +31,25 @@ container reads the bind-mounted `.env` through `next dev`, which reloads it on 
 deliberately not injected with `env_file`, because a copy frozen at container creation would
 shadow every later edit. On a server `docker-compose.prod.yml` loads it with `env_file`, and
 `NEXT_PUBLIC_*` are compiled into the image at build time — change one, then `make deploy`.
-`.env.example` documents every variable. Each checkout on the server (Dev,
-Staging, Prod) keeps its own `.env` on disk (never committed, never passed
-through CI). CI never sees this file, since deploys only SSH in and run
-`make deploy`, which reads the server's own `.env`.
+`.env.example` documents every variable. Each Coolify application (staging,
+production) keeps its own environment variables in Coolify (never committed,
+never passed through CI). CI never sees them, since GitHub Actions doesn't
+deploy — Coolify does (see §7).
 
 ## 5. Branching strategy
 
 ```
-feature/*  →  develop  →  staging  →  main
+feature/* or fix/*  →  develop  →  main
 ```
 
-- `feature/*` — one branch per unit of work, branched from `develop`.
+- `feature/*` / `fix/*` — one branch per unit of work, branched from `develop`.
 - `develop` — protected. No direct pushes. PR + 1 approval + passing CI required.
-- `staging` — protected. Only receives PRs from `develop` once it's been
-  verified in the Development environment. PR + 1 approval + passing CI required.
-- `main` — protected. Only receives PRs from `staging` once it's been
-  verified there. PR + 1 approval + passing CI required. Merging queues a
-  Production deploy automatically (see §9).
+  Coolify deploys every push to staging (https://staging.shikaly.app, see §9).
+- `main` — protected. Only receives PRs from `develop` once it's been
+  verified on staging. PR + 1 approval + passing CI required. Coolify deploys
+  every push to production (https://shikaly.app, see §10).
+
+There is no `staging` branch — staging is the `develop` deployment.
 
 Branch protection is applied via `scripts/setup-branch-protection.sh`
 (run once, requires repo admin + `gh auth login`).
@@ -64,19 +65,16 @@ Branch protection is applied via `scripts/setup-branch-protection.sh`
    GitHub teams exist — see note in `scripts/setup-branch-protection.sh`.
 4. CI (`Web CI` workflow) runs automatically.
 5. At least 1 approval required; all required checks must pass.
-6. Merge — this triggers the CI pipeline's deploy stage, which deploys to
-   the Development environment automatically (no manual approval gate).
-7. Once verified in Dev, open a second PR: `develop` → `staging`.
-8. Same CI + approval requirements apply; merging queues a Staging deploy,
-   which ships automatically once CI passes.
-9. Once verified in Staging, open a third PR: `staging` → `main`.
-10. Same CI + approval requirements apply; merging queues a Production
-    deploy, which also ships automatically once CI passes.
+6. Merge — Coolify picks up the push to `develop` and deploys staging
+   (https://staging.shikaly.app) automatically.
+7. Once verified on staging, open a second PR: `develop` → `main`.
+8. Same CI + approval requirements apply; merging makes Coolify deploy
+   production (https://shikaly.app).
 
 ## 7. CI pipeline
 
 Defined in `.github/workflows/web-ci.yml`, runs on every PR/push to
-`develop`, `staging`, `main`. It's a staged pipeline:
+`develop` and `main`. It's a staged pipeline:
 
 ```mermaid
 flowchart TD
@@ -87,36 +85,23 @@ flowchart TD
 
     gate{{"ci-status<br/>required status check"}}
 
-    deployDev["deploy-dev<br/>(develop, automatic)<br/>SSH: git pull + make deploy<br/>curl live /"]
-    deployStaging["deploy-staging<br/>(staging, automatic)<br/>SSH: git pull + make deploy<br/>curl live /"]
-    deployProd["deploy-prod<br/>(main, automatic)<br/>SSH: git pull + make deploy<br/>curl live /"]
-
     lint --> build
     typecheck --> build
     build --> gate
-
-    gate -->|"push to develop/staging/main only<br/>(never on PRs)"| deployDev
-    gate -->|"push to develop/staging/main only<br/>(never on PRs)"| deployStaging
-    gate -->|"push to develop/staging/main only<br/>(never on PRs)"| deployProd
 ```
 
-Deploys don't go through a registry — `deploy-dev`/`deploy-staging`/`deploy-prod`
-SSH straight into the target server, `git reset --hard` to the merged
-commit, then run `make deploy` (build the `production` target, restart the
-stack) there, so the server always builds the exact merged commit from
-source. All three run automatically on push — there's no manual approval
-gate on any of them.
+GitHub Actions doesn't deploy. Coolify deploys through its GitHub App:
 
-Dev, Staging, and Prod currently run on the same physical server as
-shikaly-backend, each as its own checkout — all three jobs share the same
-`SSH_HOST`/`SSH_USER`/`SSH_PRIVATE_KEY` secrets, but this repo needs its
-own copies of those secrets even though it's the same box, since GitHub
-secrets are per-repo. Only the checkout path (`{DEV,STAGING,PROD}_APP_PATH`)
-and public hostname (`{DEV,STAGING,PROD}_APP_URL`) differ per environment.
+| Branch    | Environment | Web                          | API                              |
+|-----------|-------------|------------------------------|----------------------------------|
+| `main`    | production  | https://shikaly.app          | https://api.shikaly.app          |
+| `develop` | staging     | https://staging.shikaly.app  | https://staging-api.shikaly.app  |
 
-Deploy jobs are deliberately excluded from `ci-status`'s dependency list —
-they only run post-merge on push events, which is too late to gate the
-merge that triggered them; they verify the already-merged commit instead.
+The workflow still contains the legacy SSH jobs (`deploy-dev`,
+`deploy-staging`, `deploy-prod`), but each checks for its `SSH_*` /
+`*_APP_PATH` / `*_APP_URL` secrets first and this repo has none, so they
+skip. `deploy-staging` can't trigger at all now that there's no `staging`
+branch.
 
 There's no test stage yet — this project has no test framework configured.
 Add one (`vitest`/`@testing-library/react` are the usual Next.js fit) and
@@ -139,42 +124,32 @@ runs this once for each checkout:
 5. Deploy: `make deploy`.
 6. Configure Host Nginx site (e.g. `/etc/nginx/sites-available/shikaly-web`) proxying to `http://127.0.0.1:3001` and reload Nginx.
 7. Cloudflare DNS record pointing to VM IP (initially DNS only), issue SSL with `sudo certbot --nginx -d shikaly.app`, then enable Cloudflare Full (strict) proxying.
-8. Reuse existing deployment SSH key: Add GitHub Actions secrets on this repo (`SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY`, `DEV_APP_PATH`, `DEV_APP_URL`).
+8. No GitHub Actions deploy secrets are needed — staging and production deploy through Coolify (see §7).
 
-## 9. Development deployment process
+## 9. Staging deployment process
 
-- Reaches Next.js via Host Nginx reverse proxy to `127.0.0.1:3001:3000` (app container binds strictly to localhost).
-- Deploy is triggered by the `deploy-dev` CI job on every push to `develop` that passes CI — fully automatic, no manual approval gate.
-- It SSHes into the shared server using the SSH private key, obtains a GitHub App installation token (`sudo /usr/local/bin/github-app-token`), fetches `origin/develop`, runs `git reset --hard origin/develop`, and executes `make deploy`.
-- Single `web` container — deploys briefly interrupt traffic.
+- Coolify deploys the `develop` branch to https://staging.shikaly.app (API: https://staging-api.shikaly.app) on every push, via its GitHub App.
+- Its environment variables live in the Coolify application, not in the repo.
 
-## 10. Staging deployment process
+## 10. Production deployment process
 
-- Same model as Dev, in its own checkout on the same server, with:
-  - Deploys only from the `staging` branch, automatically on every push that passes CI.
-  - `staging` only ever receives merges from `develop` via PR.
-  - Its own `.env`, `COMPOSE_PROJECT_NAME`, port binding, and Nginx vhost.
+- Coolify deploys the `main` branch to https://shikaly.app (API: https://api.shikaly.app) on every push, via its GitHub App.
+- `main` only ever receives merges from `develop` via PR.
+- Its environment variables live in the Coolify application, not in the repo.
 
-## 11. Production deployment process
-
-- Same model as Dev/Staging, in its own checkout on the same server, with:
-  - Deploys only from the `main` branch, automatically on every push that passes CI.
-  - `main` only ever receives merges from `staging` via PR.
-  - Its own `.env`, `COMPOSE_PROJECT_NAME`, port binding, and Nginx vhost.
-
-## 12. Viewing logs
+## 11. Viewing logs
 
 - **On the server:** `make logs-prod` (tails the `web` container).
 - **Compose logs:** `docker compose -f docker-compose.yml -f docker-compose.prod.yml logs -f --tail=100`
 
-## 13. Rollback procedure
+## 12. Rollback procedure
 
-Dev/Staging/Production deploy straight from source (no registry, no immutable image tags) — a rollback means checking out a previous commit and re-running the same deploy:
+Staging and production deploy straight from source through Coolify (no registry, no immutable image tags) — a rollback means redeploying a previous commit:
 
-1. Find the last known-good commit SHA on the relevant branch.
-2. On the server: `git reset --hard <sha>` inside the app path, then `make deploy` — this rebuilds the `production` image and restarts the stack from that commit.
+1. Find the last known-good commit SHA on the relevant branch (`develop` for staging, `main` for production).
+2. Redeploy that commit from the Coolify application, or revert the bad commit on the branch so Coolify deploys the fix.
 
-## 14. Maintaining this setup
+## 13. Maintaining this setup
 
 - Everything that defines the infrastructure is in this repo: `Dockerfile`, `docker-compose.yml`, `docker-compose.override.yml`, `docker-compose.prod.yml`, `Makefile`, `.github/workflows/`, `scripts/setup-branch-protection.sh`.
 - The server-side deployment runbook is documented in `SHIKALY_WEB_NEW_VM_SETUP.md`.
