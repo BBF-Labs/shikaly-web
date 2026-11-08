@@ -15,6 +15,10 @@ const DAY_SECONDS = 24 * 60 * 60;
 const TILL_SHELL = "/till";
 const POS_SHELL = "/pos";
 
+function isUnder(pathname: string, root: string): boolean {
+  return pathname === root || pathname.startsWith(`${root}/`);
+}
+
 // The API is another origin and every response is scoped to a signed-in person, so it is never
 // cached or even routed here: API requests go straight to the network, and the till keeps its own
 // data in IndexedDB.
@@ -66,15 +70,17 @@ const serwist = new Serwist({
   clientsClaim: true,
   navigationPreload: true,
   runtimeCaching: process.env.NODE_ENV === "production" ? productionCaching : [{ matcher: ({ sameOrigin }) => sameOrigin, handler: new NetworkOnly() }],
+  // Only the till's own pages fall back to a till shell. Any other page that fails to load gets the
+  // browser's own error, never the till.
   fallbacks: {
     entries: [
       {
         url: POS_SHELL,
-        matcher: ({ request }) => request.destination === "document" && new URL(request.url).pathname.startsWith(POS_SHELL),
+        matcher: ({ request }) => request.destination === "document" && isUnder(new URL(request.url).pathname, POS_SHELL),
       },
       {
         url: TILL_SHELL,
-        matcher: ({ request }) => request.destination === "document",
+        matcher: ({ request }) => request.destination === "document" && isUnder(new URL(request.url).pathname, TILL_SHELL),
       },
     ],
   },
