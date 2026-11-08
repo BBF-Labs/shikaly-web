@@ -614,7 +614,7 @@ make deploy
 Continue using:
 
 ```text
-feature/* → develop → staging → main
+feature/* or fix/* → develop → main
 ```
 
 For now, because this server checkout is:
@@ -632,9 +632,8 @@ develop
 Recommended current behavior:
 
 ```text
-develop → CI → automatic DEV deployment
-staging → CI only for now
-main    → CI only for now
+develop → CI; Coolify deploys staging (staging.shikaly.app)
+main    → CI; Coolify deploys production (shikaly.app)
 ```
 
 When you later want separate staging and production frontend deployments, create separate checkouts at that time.

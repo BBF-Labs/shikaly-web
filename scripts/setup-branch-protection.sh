@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Applies Shikaly's required branch protection rules to `develop`, `staging`,
-# and `main` on a given repo. Run once by someone with admin access. Requires
+# Applies Shikaly's required branch protection rules to `develop` and `main`
+# on a given repo. Run once by someone with admin access. Requires
 # the GitHub CLI (`gh`) authenticated: `gh auth login`.
 #
 # Usage:
@@ -40,7 +40,6 @@ protect_branch() {
 }
 
 protect_branch "develop"
-protect_branch "staging"
 protect_branch "main"
 
 echo "Done. Verify at: https://github.com/${REPO}/settings/branches"
