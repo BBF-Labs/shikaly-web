@@ -1,0 +1,719 @@
+"use client";
+
+import { KpiCard } from "@/components/ui/kpi-card";
+import { PageHeader } from "@/components/dashboard/page-header";
+import {
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Download,
+  FileCheck,
+  FileSpreadsheet,
+  FileText,
+  Filter,
+  Plus,
+  Receipt,
+  RefreshCw,
+  Search,
+  Send,
+  Share2,
+  Trash2,
+  Truck,
+} from "lucide-react";
+import { useId, useMemo, useState } from "react";
+import { toast } from "sonner";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { DataTable, type ColumnDef } from "@/components/ui/data-table";
+import type { IAuthority } from "@/interface";
+import type {
+  IDocument,
+  IDocumentSnapshot,
+  IDocumentSummary,
+  IGenerateDocumentRequest,
+  ISendDocumentRequest,
+  TDocumentKind,
+  TMembershipRole,
+} from "@/interface";
+import { canGenerateDocuments, downloadReceiptBlob, formatMoney, majorToMinor, normalizeIdentifier } from "@/lib";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
+
+export interface DocumentsViewProps {
+  authorities?: IAuthority[];
+  documents?: IDocument[];
+  summary?: IDocumentSummary;
+  isLoading?: boolean;
+  onDownloadPdf?: (documentId: string, formattedNumber: string) => Promise<unknown>;
+  onSendDocument?: (
+    documentId: string,
+    channel: ISendDocumentRequest["channel"],
+    recipient: string,
+  ) => Promise<unknown>;
+  onGenerateDocument?: (data: IGenerateDocumentRequest) => Promise<unknown>;
+  isDownloadingPdf?: boolean;
+  currentPage?: number;
+  pageSize?: number;
+  totalItems?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
+  searchQuery?: string;
+  onSearchChange?: (query: string) => void;
+  kindFilter?: string;
+  onKindFilterChange?: (kind: string) => void;
+}
+
+interface NewDocumentLine {
+  name: string;
+  quantity: number;
+  unit_price_major: string;
+}
+
+function formatDocumentKind(kind: string): string {
+  switch (kind) {
+    case "invoice":
+      return "Tax Invoice";
+    case "receipt":
+      return "Official Receipt";
+    case "waybill":
+      return "Supplier Waybill";
+    case "credit_note":
+      return "Credit Note";
+    case "refund_receipt":
+      return "Refund Receipt";
+    default:
+      return kind
+        .split("_")
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(" ");
+  }
+}
+
+export function DocumentsView({
+  authorities,
+  documents = [],
+  summary,
+  isLoading = false,
+  onDownloadPdf,
+  onSendDocument,
+  onGenerateDocument,
+  isDownloadingPdf = false,
+  currentPage,
+  pageSize = 10,
+  totalItems,
+  onPageChange,
+  onPageSizeChange,
+  searchQuery: controlledSearch,
+  onSearchChange,
+  kindFilter: controlledKind,
+  onKindFilterChange,
+}: DocumentsViewProps) {
+  const { currency, exponent, format: formatPrice } = useBusinessCurrency();
+  const isOwnerLike = canGenerateDocuments(authorities);
+
+  const [internalSearchQuery, setInternalSearchQuery] = useState("");
+  const [internalKindFilter, setInternalKindFilter] = useState("all");
+
+  const searchQuery = controlledSearch !== undefined ? controlledSearch : internalSearchQuery;
+  const kindFilter = controlledKind !== undefined ? controlledKind : internalKindFilter;
+
+  const handleSearchChange = (val: string) => {
+    if (onSearchChange) {
+      onSearchChange(val);
+    } else {
+      setInternalSearchQuery(val);
+    }
+  };
+
+  const handleKindFilterChange = (val: string) => {
+    if (onKindFilterChange) {
+      onKindFilterChange(val);
+    } else {
+      setInternalKindFilter(val);
+    }
+  };
+
+  // Send Modal State
+  const [sendingDocument, setSendingDocument] = useState<IDocument | null>(null);
+  const [sendChannel, setSendChannel] = useState<ISendDocumentRequest["channel"]>("sms");
+  const [sendRecipient, setSendRecipient] = useState("");
+  const [isSending, setIsSending] = useState(false);
+
+  // Generate Document Modal State
+  const [isGenerateOpen, setIsGenerateOpen] = useState(false);
+  const [genKind, setGenKind] = useState<TDocumentKind>("invoice");
+  const [genCustomerName, setGenCustomerName] = useState("");
+  const [genCustomerPhone, setGenCustomerPhone] = useState("");
+  const [genOrderNumber, setGenOrderNumber] = useState("");
+  const [genLines, setGenLines] = useState<NewDocumentLine[]>([
+    { name: "", quantity: 1, unit_price_major: "" },
+  ]);
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const searchInputId = useId();
+  const sendRecipientId = useId();
+  const customerNameId = useId();
+  const customerPhoneId = useId();
+  const orderNumberId = useId();
+
+  // Metrics: offloaded strictly to backend aggregate summary
+  const totalCount =
+    summary?.total_count ??
+    (summary
+      ? summary.invoice_count + summary.receipt_count + summary.other_count
+      : (totalItems ?? documents.length));
+  const invoiceCount = summary?.invoice_count ?? 0;
+  const receiptCount = summary?.receipt_count ?? 0;
+  const otherCount = summary?.other_count ?? 0;
+  const totalInvoicedMinor = summary?.total_invoiced_minor ?? 0;
+  const totalReceiptsMinor = summary?.total_receipts_minor ?? 0;
+
+  const filteredDocuments = useMemo(() => {
+    if (currentPage !== undefined) {
+      return documents;
+    }
+    return documents.filter((doc) => {
+      if (kindFilter !== "all" && doc.kind !== kindFilter) {
+        return false;
+      }
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matchesNumber = doc.formatted_number.toLowerCase().includes(q);
+        const snap = doc.snapshot as IDocumentSnapshot | undefined;
+        const matchesCustomer = snap?.customer_name?.toLowerCase().includes(q);
+        const matchesOrder = snap?.order_number?.toLowerCase().includes(q);
+        const matchesId = doc.id.toLowerCase().includes(q);
+        return Boolean(matchesNumber || matchesCustomer || matchesOrder || matchesId);
+      }
+      return true;
+    });
+  }, [documents, kindFilter, searchQuery, currentPage]);
+
+  const calculatedGenTotalMinor = useMemo(() => {
+    return genLines.reduce((sum, l) => {
+      const price = parseFloat(l.unit_price_major || "0");
+      if (Number.isNaN(price) || price <= 0) return sum;
+      return sum + majorToMinor(price, exponent) * (l.quantity || 1);
+    }, 0);
+  }, [genLines, exponent]);
+
+  const handleAddLine = () => {
+    setGenLines((prev) => [...prev, { name: "", quantity: 1, unit_price_major: "" }]);
+  };
+
+  const handleRemoveLine = (idx: number) => {
+    if (genLines.length <= 1) return;
+    setGenLines((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const handleLineChange = (
+    idx: number,
+    field: "name" | "quantity" | "unit_price_major",
+    val: string | number,
+  ) => {
+    setGenLines((prev) => prev.map((l, i) => (i === idx ? { ...l, [field]: val } : l)));
+  };
+
+  const handleOpenSend = (doc: IDocument) => {
+    const snap = doc.snapshot as IDocumentSnapshot | undefined;
+    setSendingDocument(doc);
+    setSendChannel("sms");
+    setSendRecipient(snap?.customer_phone || "");
+  };
+
+  const handleConfirmSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!sendingDocument || !onSendDocument) return;
+    if (!sendRecipient.trim()) {
+      toast.error("Please provide a recipient email or phone number.");
+      return;
+    }
+
+    setIsSending(true);
+    try {
+      await onSendDocument(sendingDocument.id, sendChannel, sendRecipient.trim());
+      toast.success(
+        `Document ${sendingDocument.formatted_number} dispatched via ${sendChannel.toUpperCase()}.`,
+      );
+      setSendingDocument(null);
+    } catch {
+      // Toast handled by error interceptor
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  const handleConfirmGenerate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const validLines = genLines.filter((l) => l.name.trim() && parseFloat(l.unit_price_major) > 0);
+    if (validLines.length === 0) {
+      toast.error("Please add at least one line item with a price greater than 0.");
+      return;
+    }
+    if (!onGenerateDocument) return;
+
+    setIsGenerating(true);
+    try {
+      const snapshot: Record<string, unknown> = {
+        customer_name: genCustomerName.trim() || undefined,
+        customer_phone: genCustomerPhone.trim() ? normalizeIdentifier(genCustomerPhone) : undefined,
+        order_number: genOrderNumber.trim() || undefined,
+        items: validLines.map((l) => ({
+          name: l.name.trim(),
+          quantity: l.quantity,
+          unit_price_minor: majorToMinor(parseFloat(l.unit_price_major), exponent),
+          total_minor: majorToMinor(parseFloat(l.unit_price_major), exponent) * l.quantity,
+        })),
+        total_minor: calculatedGenTotalMinor,
+        currency: currency ?? undefined,
+      };
+
+      await onGenerateDocument({
+        kind: genKind,
+        snapshot: snapshot,
+      });
+      toast.success(`${formatDocumentKind(genKind)} issued successfully.`);
+      setIsGenerateOpen(false);
+      setGenCustomerName("");
+      setGenCustomerPhone("");
+      setGenOrderNumber("");
+      setGenLines([{ name: "", quantity: 1, unit_price_major: "" }]);
+    } catch {
+      // Toast handled by error interceptor
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const columns = useMemo<ColumnDef<IDocument>[]>(
+    () => [
+      {
+        id: "documentNumber",
+        header: "Document #",
+        accessorKey: "formatted_number",
+        sortable: true,
+        cell: ({ row }) => (
+          <span className="font-mono text-sm font-semibold text-(--lp-ink)">
+            <span className="rounded border-0 bg-(--lp-raise) px-2 py-0.5">
+              {row.formatted_number || `#DOC-${row.number}`}
+            </span>
+          </span>
+        ),
+      },
+      {
+        id: "kind",
+        header: "Kind",
+        accessorKey: "kind",
+        cell: ({ row }) => {
+          const badgeVariant =
+            row.kind === "invoice"
+              ? "default"
+              : row.kind === "receipt"
+                ? "info"
+                : row.kind === "waybill"
+                  ? "warning"
+                  : "violet";
+          return (
+            <Badge variant={badgeVariant} className="text-sm font-semibold">
+              {formatDocumentKind(row.kind)}
+            </Badge>
+          );
+        },
+      },
+      {
+        id: "customer",
+        header: "Customer / Details",
+        cell: ({ row }) => {
+          const snap = row.snapshot as IDocumentSnapshot | undefined;
+          const customerName = snap?.customer_name || snap?.order_number || "Direct Customer";
+          return <span className="text-sm font-medium text-(--lp-ink)">{customerName}</span>;
+        },
+      },
+      {
+        id: "total",
+        header: "Total Amount",
+        className: "text-right",
+        headerClassName: "text-right",
+        cell: ({ row }) => {
+          const snap = row.snapshot as IDocumentSnapshot | undefined;
+          const totalMinor = snap?.total_minor ?? 0;
+          return (
+            <span className="font-mono text-sm font-semibold text-(--lp-ink)">
+              {totalMinor > 0 ? formatMoney(totalMinor, snap?.currency ?? currency) : "—"}
+            </span>
+          );
+        },
+      },
+      {
+        id: "issuedAt",
+        header: "Issued At",
+        cell: ({ row }) => {
+          const createdTime = row.created_at ? new Date(row.created_at).toLocaleDateString() : "—";
+          return <span className="text-sm text-(--lp-muted)">{createdTime}</span>;
+        },
+      },
+      {
+        id: "actions",
+        header: "Actions",
+        className: "text-center",
+        headerClassName: "text-center",
+        cell: ({ row }) => (
+          <div className="flex items-center justify-center gap-1.5">
+            {onDownloadPdf && (
+              <Button
+                variant="outline"
+                size="xs"
+                disabled={isDownloadingPdf}
+                onClick={() => onDownloadPdf(row.id, row.formatted_number)}
+                aria-label={`Download PDF ${row.formatted_number}`}
+              >
+                <Download className="size-3.5 mr-1" aria-hidden="true" />
+                <span>PDF</span>
+              </Button>
+            )}
+
+            {onSendDocument && (
+              <Button
+                variant="outline"
+                size="xs"
+                onClick={() => handleOpenSend(row)}
+                aria-label={`Send ${row.formatted_number}`}
+              >
+                <Share2 className="size-3.5 mr-1" aria-hidden="true" />
+                <span>Send</span>
+              </Button>
+            )}
+          </div>
+        ),
+      },
+    ],
+    [currency, isDownloadingPdf, onDownloadPdf, onSendDocument],
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* 1. Page Header */}
+      <PageHeader
+        title="Official Documents Register"
+        description="Official tax invoices, waybills, receipts, and customer document dispatch."
+        actions={
+          <>
+            {isOwnerLike && (
+              <Button
+                variant="dark"
+                className="h-10 px-4 text-sm"
+                onClick={() => setIsGenerateOpen(true)}
+              >
+                <Plus className="size-4" aria-hidden="true" />
+                <span>Issue Document</span>
+              </Button>
+            )}
+          </>
+        }
+      />
+
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <KpiCard tone="ember" title="Total documents" value={totalCount} subtext="Records" />
+        <KpiCard
+          tone="green"
+          title="Tax invoices"
+          value={invoiceCount}
+          subtext={
+            totalInvoicedMinor > 0 ? `${formatPrice(totalInvoicedMinor)} invoiced` : "Issued"
+          }
+        />
+        <KpiCard
+          tone="mint"
+          title="Receipts & waybills"
+          value={receiptCount + otherCount}
+          subtext={
+            totalReceiptsMinor > 0 ? `${formatPrice(totalReceiptsMinor)} receipted` : "Issued"
+          }
+        />
+      </div>
+
+      {/* 3. Toolbar */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative min-w-60 flex-1">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-(--lp-muted)"
+            aria-hidden="true"
+          />
+          <Input
+            id={searchInputId}
+            type="search"
+            value={searchQuery}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            placeholder="Search by document number (e.g. INV-000001, REC), customer, or order..."
+            className="pl-10"
+          />
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Select value={kindFilter} onValueChange={(val) => handleKindFilterChange(val ?? "all")}>
+            <SelectTrigger className="w-52">
+              <SelectValue placeholder="All Document Kinds" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Document Kinds</SelectItem>
+              <SelectItem value="invoice">Tax Invoices (INV)</SelectItem>
+              <SelectItem value="receipt">Official Receipts (REC)</SelectItem>
+              <SelectItem value="waybill">Waybills (WAY)</SelectItem>
+              <SelectItem value="credit_note">Credit Notes (CRN)</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* 4. Documents DataTable */}
+      <DataTable<IDocument>
+        columns={columns}
+        data={filteredDocuments}
+        isLoading={isLoading}
+        currentPage={currentPage}
+        pageSize={pageSize}
+        totalItems={totalCount}
+        onPageChange={onPageChange}
+        onPageSizeChange={onPageSizeChange}
+        emptyTitle="No documents found"
+        emptyDescription="Issue a formal invoice or complete a POS order to generate documents."
+        emptyIcon={<FileText className="size-7 text-mint" />}
+      />
+
+      {/* DIALOG 1: SEND DOCUMENT */}
+      <Dialog open={!!sendingDocument} onOpenChange={(open) => !open && setSendingDocument(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="font-semibold tracking-[-0.02em] text-xl font-semibold flex items-center gap-2">
+              <Share2 className="size-5 text-(--lp-ink)" />
+              <span>Send {sendingDocument?.formatted_number}</span>
+            </DialogTitle>
+            <DialogDescription>
+              Dispatch this statutory document directly to the client via SMS, WhatsApp, or Email.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleConfirmSend} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-sm font-semibold text-(--lp-ink)">Delivery Channel *</label>
+              <Select
+                value={sendChannel}
+                onValueChange={(val) => setSendChannel(val as ISendDocumentRequest["channel"])}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="sms">SMS Text Message</SelectItem>
+                  <SelectItem value="email">Email with PDF Attachment</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor={sendRecipientId} className="text-sm font-semibold text-(--lp-ink)">
+                {sendChannel === "email" ? "Recipient Email Address *" : "Recipient Phone Number *"}
+              </label>
+              <Input
+                id={sendRecipientId}
+                required
+                value={sendRecipient}
+                onChange={(e) => setSendRecipient(e.target.value)}
+                placeholder={sendChannel === "email" ? "billing@client.com" : "0244123456"}
+              />
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setSendingDocument(null)}
+                disabled={isSending}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" variant="dark" disabled={isSending}>
+                {isSending ? "Sending..." : "Dispatch Document"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* DIALOG 2: ISSUE FORMAL INVOICE / WAYBILL */}
+      <Dialog open={isGenerateOpen} onOpenChange={setIsGenerateOpen}>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle className="font-semibold tracking-[-0.02em] text-xl font-semibold">
+              Issue Official Document
+            </DialogTitle>
+            <DialogDescription>
+              Create an official invoice, receipt, or waybill for a customer order.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleConfirmGenerate} className="space-y-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-(--lp-ink)">Document Kind *</label>
+                <Select value={genKind} onValueChange={(val) => setGenKind(val as TDocumentKind)}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="invoice">Tax Invoice (INV)</SelectItem>
+                    <SelectItem value="receipt">Official Receipt (REC)</SelectItem>
+                    <SelectItem value="waybill">Supplier Waybill (WAY)</SelectItem>
+                    <SelectItem value="credit_note">Credit Note (CRN)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor={orderNumberId} className="text-sm font-semibold text-(--lp-ink)">
+                  Order / PO Reference
+                </label>
+                <Input
+                  id={orderNumberId}
+                  value={genOrderNumber}
+                  onChange={(e) => setGenOrderNumber(e.target.value)}
+                  placeholder="e.g. PO-8491, ORD-1002"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label htmlFor={customerNameId} className="text-sm font-semibold text-(--lp-ink)">
+                  Customer / Entity Name *
+                </label>
+                <Input
+                  id={customerNameId}
+                  required
+                  value={genCustomerName}
+                  onChange={(e) => setGenCustomerName(e.target.value)}
+                  placeholder="e.g. Accra City Hotel"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor={customerPhoneId} className="text-sm font-semibold text-(--lp-ink)">
+                  Contact Phone / Email
+                </label>
+                <Input
+                  id={customerPhoneId}
+                  value={genCustomerPhone}
+                  onChange={(e) => setGenCustomerPhone(e.target.value)}
+                  placeholder="024 412 3456 or info@hotel.com"
+                />
+              </div>
+            </div>
+
+            {/* Line items */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-(--lp-muted)">Document Line Items</span>
+                <Button type="button" variant="outline" size="xs" onClick={handleAddLine}>
+                  <Plus className="size-3 mr-1" aria-hidden="true" />
+                  <span>Add Line</span>
+                </Button>
+              </div>
+
+              <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                {genLines.map((line, idx) => (
+                  <div
+                    key={idx}
+                    className="flex flex-col gap-2 rounded-[1.25rem] border-0 bg-(--lp-raise) p-3 sm:flex-row sm:items-center"
+                  >
+                    <div className="flex-1">
+                      <Input
+                        required
+                        placeholder="Item name / description"
+                        value={line.name}
+                        onChange={(e) => handleLineChange(idx, "name", e.target.value)}
+                        className="text-sm"
+                      />
+                    </div>
+                    <div className="w-20">
+                      <Input
+                        type="number"
+                        min="1"
+                        required
+                        value={line.quantity}
+                        onChange={(e) =>
+                          handleLineChange(idx, "quantity", parseInt(e.target.value, 10) || 1)
+                        }
+                        className="text-sm font-mono text-center"
+                      />
+                    </div>
+                    <div className="w-28">
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        required
+                        placeholder={formatPrice(0)}
+                        value={line.unit_price_major}
+                        onChange={(e) => handleLineChange(idx, "unit_price_major", e.target.value)}
+                        className="text-sm font-mono text-right"
+                      />
+                    </div>
+                    {genLines.length > 1 && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        onClick={() => handleRemoveLine(idx)}
+                        className="text-(--lp-muted) hover:text-destructive shrink-0"
+                      >
+                        <Trash2 className="size-3.5" aria-hidden="true" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between rounded-[1.25rem] border-0 bg-(--lp-raise) p-3 text-sm font-semibold">
+              <span>Total Amount:</span>
+              <span className="font-mono text-base text-(--lp-ink)">
+                {formatPrice(calculatedGenTotalMinor)}
+              </span>
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsGenerateOpen(false)}
+                disabled={isGenerating}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" variant="dark" disabled={isGenerating}>
+                {isGenerating ? "Generating..." : "Generate Document"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

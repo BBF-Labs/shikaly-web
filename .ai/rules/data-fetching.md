@@ -65,6 +65,8 @@ identical requests and kept the loading state up for ~7s, so `makeQueryClient()`
 - **Mutations never retry** (`mutations.retry: false`, also the library default). A write is retried
   by the user, with the same `Idempotency-Key` where the endpoint takes one.
 
+User-facing error text never shows server internals: `describeRequestError`, `getErrorMessage` and the auth mappers pass the backend's `message`/`recovery_hint` through `userSafeMessage` (drops SQL, class names, status lines, JSON, anything over 220 chars) and fall back to plain copy. Don't render `error.message` directly in a toast or inline error.
+
 Errors are classified with the helpers in `lib/errors.ts` (`getErrorStatus`, `isForbiddenError`,
 `isNotFoundError`). Don't add a per-query `retry` to opt a 4xx out — it's already out; only override
 it to *loosen* the policy for a read that genuinely needs it (`usePublicPropertyQuery`'s `retry: false` is
@@ -803,6 +805,46 @@ means someone else reviewed it first, so the hook invalidates the alerts on sett
 failure) and the page says so instead of a generic error. A run invalidates `queryKeys.intelligence.all`.
 Pure display helpers (money ranges, deviation, severity colours, answer parsing, chart shaping,
 zone bounds) live in `lib/intelligence.ts`, imported by path.
+
+## Realtime (Laravel Reverb)
+
+`lib/realtime.ts` owns one Echo client (Pusher protocol, `laravel-echo` + `pusher-js`, the only socket deps). It is
+not exported from the `lib` barrel (it pulls the socket libraries in); import it by path from hooks only. The pure,
+unit-tested logic (channel names, payload parsing, toast and cache mapping, the poll-or-not decision) is in
+`lib/notifications.ts` and does go through the barrel.
+
+- **Auth** is the standard private-channel call `POST /v1/broadcasting/auth` (`socket_id`, `channel_name`, bearer
+  token) made by pusher-js itself, not through `Axios`. The client is rebuilt when the access token changes and torn
+  down on sign-out (`connectRealtime(null)`). An empty `NEXT_PUBLIC_REVERB_APP_KEY` leaves it disabled and every
+  poll running.
+- **One mount point:** `RealtimeProvider` (root layout) calls `useRealtime`, which subscribes to
+  `private-user.{id}`, `private-business.{id}` and, when a branch is resolved, `private-business.{id}.branch.{id}`.
+  `.notification.created` shows a sonner toast (title and body only, never ids), bumps the unread count and
+  invalidates `queryKeys.notifications.all`; repeated ids are ignored because the same notification can arrive on
+  more than one channel.
+- **Polling is the fallback:** `useUnreadNotificationsCountQuery` polls every 30 s only while
+  `useRealtimeStatus()` is not `connected`.
+- **Other subscriptions** read the client from `useRealtimeSnapshot()` and leave their channel on cleanup, e.g.
+  `usePaymentUpdates(deviceId, handler)` for `.payment.updated` on `private-device.{id}`.
+- **Bell on the till:** `SellTopBar` receives the feed as props from the POS page, which enables
+  `useNotificationFeed` only once the till gates have opened, so nothing renders or fetches before them.
+
+## Audit log, compliance status and notification preferences
+
+- **The audit log is a page, not a list.** `listAuditLogsRequest` returns `unwrapPage` (rows plus `total` and
+  `pageCount`); dropping `meta` the way `unwrapArray` does breaks pagination. Filters (`category`, `from_date`,
+  `to_date`, `page`, `per_page`) are built by `buildAuditFilterParams` (`lib/audit.ts`). The log shows the backend's
+  readable fields (`summary`, `actor_name`, `target_label`); the helpers fall back to humanised action and role,
+  never to ids, and `buildAuditDiff` hides id-like keys and uuid values.
+- **The compliance API keeps its own status enum.** `normalizeComplianceStatus` (`lib/compliance-status.ts`) maps
+  `verified`/`in_review`/`rejected` to `approved`/`under_review`/`needs_changes`, for the record's `status` and every
+  `timeline` event. Add new backend statuses there, not in components. There are no directors anywhere (web or
+  backend); components show human wording only, never enum values or ids.
+- **Notification preference rows come from the API** (`label`, `description`, `allowed_channels`, `default_channels`,
+  `channels`, optional `options`). `buildPreferenceRows` shows only allowed channels, marks SMS and email as opt-in
+  when they are not a default, and falls back to all channels against a backend that doesn't send the new fields.
+  A minimum-amount control appears only for rows whose `options` carries `min_amount_minor`. The SMS meter reads
+  `GET /v1/notifications/usage` through `summarizeSmsUsage`; saves go through the existing update mutation.
 
 ## Related
 

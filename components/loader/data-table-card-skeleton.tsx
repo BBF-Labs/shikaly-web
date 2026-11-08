@@ -28,8 +28,8 @@ export function DataTableCardSkeleton({
         <Skeleton className="h-3 w-44 max-w-full" />
       </CardHeader>
       <CardContent className="flex-1 gap-0 px-0">
-        <div className="overflow-hidden border-t border-border">
-          <div className="flex h-9 items-center gap-4 border-b border-border bg-muted/35 px-5">
+        <div className="overflow-hidden">
+          <div className="flex h-9 items-center gap-4 bg-(--lp-raise,var(--bg-2)) px-5">
             {Array.from({ length: columns }, (_, index) => (
               <Skeleton key={index} className="h-2.5 flex-1" />
             ))}
@@ -37,7 +37,7 @@ export function DataTableCardSkeleton({
           {Array.from({ length: rows }, (_, rowIndex) => (
             <div
               key={rowIndex}
-              className="flex min-h-10 items-center gap-4 border-b border-border px-5 py-3 last:border-b-0"
+              className="flex min-h-10 items-center gap-4 px-5 py-3"
             >
               {Array.from({ length: columns }, (_, columnIndex) => (
                 <Skeleton
@@ -53,7 +53,7 @@ export function DataTableCardSkeleton({
           ))}
         </div>
       </CardContent>
-      <CardFooter className="justify-between border-t border-border px-4 py-3 sm:px-5">
+      <CardFooter className="justify-between px-4 py-3 sm:px-5">
         <Skeleton className="h-3 w-32" />
         <Skeleton className="h-8 w-52 max-w-[45%]" />
       </CardFooter>

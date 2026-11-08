@@ -1,0 +1,261 @@
+"use client";
+
+import { LoaderCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+
+import { PasskeyEnrollModal, PillButton, StoreSetupForm } from "@/components/auth";
+import { useIsHydrated } from "@/hooks/use-is-hydrated";
+import { useProfileQuery, useRegisterPasskeyMutation } from "@/hooks/use-profile";
+import { useGeoDetectQuery, useReferenceData, useRegionsQuery } from "@/hooks/use-reference";
+import { useBusinessesQuery, useSaveStoreSetupMutation } from "@/hooks/use-tenancy";
+import {
+  browserSupportsWebAuthn,
+  describeRequestError,
+  getFieldErrors,
+  PasskeyError,
+  ROUTES,
+  slugifyBusinessCode,
+  toE164,
+  useAuthStore,
+  userAgentLabel,
+  useScopeStore,
+  type StoreSetupValues,
+} from "@/lib";
+
+const FIELD_NAMES: Record<string, keyof StoreSetupValues> = {
+  country_code: "countryCode",
+  currency: "currency",
+  business_code: "businessCode",
+  category: "category",
+  phone: "phone",
+  email: "email",
+  city: "city",
+  staff_size: "staffSize",
+  tax_pricing_mode: "taxPricingMode",
+  payment_collection_mode: "paymentCollectionMode",
+  payment_provider: "paymentProvider",
+  "main_branch.region": "region",
+  "main_branch.city": "city",
+  "main_branch.digital_address": "digitalAddress",
+};
+
+export default function StoreSetupPage() {
+  const router = useRouter();
+  const hydrated = useIsHydrated();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const businessId = useScopeStore((state) => state.businessId);
+  const setBusinessId = useScopeStore((state) => state.setBusinessId);
+  const businesses = useBusinessesQuery(hydrated && isAuthenticated);
+  const profile = useProfileQuery(hydrated && isAuthenticated);
+  const geo = useGeoDetectQuery();
+  const save = useSaveStoreSetupMutation();
+
+  const detectedCountry = geo.data?.detected_country.code ?? "";
+  const [chosenCountry, setChosenCountry] = useState<string | null>(null);
+  const [showPasskeyModal, setShowPasskeyModal] = useState(false);
+  const registerPasskey = useRegisterPasskeyMutation();
+  const countryCode = chosenCountry ?? detectedCountry;
+  const regions = useRegionsQuery(countryCode);
+  const reference = useReferenceData(countryCode);
+  const { countries, currencies, businessTypes, taxCodes, paymentModes, paymentProviders } = reference;
+
+  useEffect(() => {
+    if (hydrated && !isAuthenticated) {
+      router.replace(ROUTES.SIGN_IN);
+    }
+  }, [hydrated, isAuthenticated, router]);
+
+  const business =
+    businesses.data?.find((item) => item.id === businessId) ?? businesses.data?.[0] ?? null;
+
+  useEffect(() => {
+    if (!businessId && business?.id) {
+      setBusinessId(business.id);
+    }
+  }, [businessId, business?.id, setBusinessId]);
+
+  useEffect(() => {
+    if (business?.setup_complete) {
+      router.replace(ROUTES.DASHBOARD);
+    }
+  }, [business?.setup_complete, router]);
+
+  const { error, fieldErrors } = useMemo(() => {
+    if (!save.error) return { error: null, fieldErrors: undefined };
+    const fieldErrors: Partial<Record<keyof StoreSetupValues, string>> = {};
+    for (const [key, messages] of Object.entries(getFieldErrors(save.error) ?? {})) {
+      const field = FIELD_NAMES[key];
+      if (field && messages[0]) fieldErrors[field] = messages[0];
+    }
+    const explained = Object.keys(fieldErrors).length > 0;
+    return {
+      error: explained
+        ? null
+        : { title: "We couldn't save your store", messages: [describeRequestError(save.error)] },
+      fieldErrors,
+    };
+  }, [save.error]);
+
+  const handleEnrollPasskey = async () => {
+    try {
+      const deviceName = userAgentLabel(typeof navigator !== "undefined" ? navigator.userAgent : null);
+      await registerPasskey.mutateAsync(deviceName);
+      toast.success("Passkey saved! You can now sign in in one tap.");
+      setShowPasskeyModal(false);
+      router.replace(ROUTES.DASHBOARD);
+    } catch (caught) {
+      if (caught instanceof PasskeyError) {
+        if (caught.reason === "cancelled") {
+          toast.info("Passkey setup was cancelled.");
+        } else {
+          toast.error(caught.message);
+        }
+      } else {
+        toast.error("Couldn't create the passkey. You can set it up anytime in profile settings.");
+      }
+    }
+  };
+
+  const handleSkipPasskey = () => {
+    setShowPasskeyModal(false);
+    router.replace(ROUTES.DASHBOARD);
+  };
+
+  const handleSubmit = (values: StoreSetupValues) => {
+    if (!business) return;
+    const country = countries.data?.find((item) => item.code === values.countryCode);
+    const phone = toE164(values.phone, values.countryCode);
+    const rawCode = (values.businessCode || "").trim().toUpperCase().replace(/^SHKLY-?/i, "");
+    const businessCode = rawCode ? `SHKLY-${rawCode}` : "";
+    save.mutate(
+      {
+        businessId: business.id,
+        body: {
+          name: values.businessName?.trim() || business.name,
+          country_code: values.countryCode,
+          currency: values.currency || country?.currency || "",
+          business_code: businessCode,
+          category: values.category,
+          phone,
+          email: values.email?.trim() || null,
+          city: values.city?.trim() || null,
+          region: values.region || null,
+          staff_size: values.staffSize || "1-5",
+          tax_pricing_mode: values.taxPricingMode,
+          payment_collection_mode: values.paymentCollectionMode,
+          payment_provider: values.paymentCollectionMode === "integrated" ? values.paymentProvider : null,
+          vat_registered: values.vatRegistered,
+          main_branch: {
+            name: values.mainBranchName?.trim() || `${values.businessName?.trim() || business.name} Main Branch`,
+            region: values.region,
+            city: values.city?.trim() || null,
+            digital_address: values.digitalAddress || null,
+            phone,
+            email: values.email?.trim() || null,
+          },
+        },
+      },
+      {
+        onSuccess: () => {
+          toast.success("Your store is ready. Start selling whenever you like.");
+          if (browserSupportsWebAuthn()) {
+            setShowPasskeyModal(true);
+          } else {
+            router.replace(ROUTES.DASHBOARD);
+          }
+        },
+      },
+    );
+  };
+
+  if (!hydrated || !isAuthenticated || businesses.isLoading || profile.isLoading || geo.isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-(--lp-bg)">
+        <LoaderCircle className="size-8 animate-spin text-(--lp-muted)" aria-label="Loading" />
+      </div>
+    );
+  }
+
+  if (!business) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-(--lp-bg) p-6 text-center">
+        <h2 className="text-[clamp(2rem,4vw,3.5rem)] leading-none font-semibold tracking-[-0.035em] text-(--lp-ink)">
+          No business found
+        </h2>
+        <p className="max-w-md text-[18px] text-(--lp-muted)">
+          We couldn&apos;t locate a business linked to your account. Please sign in again or contact support.
+        </p>
+        <PillButton size="md" className="w-auto" onClick={() => router.replace(ROUTES.SIGN_IN)}>
+          Back to sign in
+        </PillButton>
+      </div>
+    );
+  }
+
+  const detectedCountryObj = countries.data?.find((item) => item.code === countryCode);
+
+  const geoCurrency =
+    geo.data && countryCode === detectedCountry ? geo.data.currency.code : undefined;
+
+  const defaultValues: Partial<StoreSetupValues> = {
+    countryCode: countryCode || business.country_code || "",
+    currency: geoCurrency ?? detectedCountryObj?.currency ?? business.currency ?? "",
+    businessName: business.name,
+    businessCode: business.business_code
+      ? business.business_code.replace(/^SHKLY-?/i, "")
+      : slugifyBusinessCode(business.name),
+    email: business.email || profile.data?.email || "",
+    phone: business.phone || profile.data?.phone || "",
+    mainBranchName: `${business.name} Main Branch`,
+    staffSize: "1-5",
+    taxPricingMode: (business.tax_pricing_mode as "exclusive" | "inclusive") || "exclusive",
+    paymentCollectionMode: business.payment_collection_mode ?? "manual_only",
+    paymentProvider: "paystack",
+  };
+
+  return (
+    <>
+      <StoreSetupForm
+        businessName={business.name}
+        countries={countries.data ?? []}
+        countriesLoading={countries.isLoading}
+        currencies={currencies.data ?? []}
+        currenciesLoading={currencies.isLoading}
+        regions={regions.data?.regions ?? []}
+        regionsLoading={regions.isLoading}
+        businessTypes={businessTypes.data ?? []}
+        businessTypesLoading={businessTypes.isLoading}
+        taxCodes={taxCodes.data ?? []}
+        paymentModes={paymentModes.data ?? []}
+        paymentModesLoading={paymentModes.isLoading}
+        paymentProviders={paymentProviders.data ?? []}
+        paymentProvidersLoading={paymentProviders.isLoading}
+        currency={geo.data && countryCode === detectedCountry ? geo.data.currency : null}
+        userEmail={profile.data?.email ?? null}
+        userPhone={profile.data?.phone ?? null}
+        defaultValues={defaultValues}
+        countryDetected={!!geo.data?.is_edge_detected && chosenCountry === null}
+        onCountryChange={setChosenCountry}
+        onSubmit={handleSubmit}
+        pending={save.isPending}
+        error={error}
+        fieldErrors={fieldErrors}
+      />
+      <PasskeyEnrollModal
+        open={showPasskeyModal}
+        onOpenChange={(open) => {
+          if (!open) handleSkipPasskey();
+        }}
+        onEnroll={handleEnrollPasskey}
+        onSkip={handleSkipPasskey}
+        pending={registerPasskey.isPending}
+        title="Your store is ready! Speed up sign-in?"
+        description="Skip typing passwords each morning. Secure your store account and sign in in one tap with Touch ID, Face ID, or Windows Hello."
+        confirmText="Set up passkey"
+        cancelText="Skip to dashboard"
+      />
+    </>
+  );
+}

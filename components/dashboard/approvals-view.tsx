@@ -1,0 +1,826 @@
+"use client";
+
+import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
+import { KpiCard } from "@/components/ui/kpi-card";
+import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
+import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/dashboard/page-header";
+import {
+  AlertCircle,
+  CheckCircle2,
+  CheckSquare,
+  Clock,
+  Filter,
+  Lock,
+  Plus,
+  RefreshCw,
+  Search,
+  Settings2,
+  Shield,
+  ShieldAlert,
+  ShieldCheck,
+  Sliders,
+  UserCheck,
+  XCircle,
+} from "lucide-react";
+import { useId, useMemo, useState } from "react";
+import { toast } from "sonner";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import type {
+  IApprovalPolicy,
+  IApprovalRequest,
+  IAuthority,
+  IConfigurePolicyRequest,
+  ISubmitApprovalRequest,
+  TApprovalStatus,
+  TMembershipRole,
+} from "@/interface";
+import { canConfigureApprovals, canDecideApprovals, majorToMinor, minorToMajor } from "@/lib";
+import { formatReferenceCode } from "@/lib/utils";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
+
+export interface ApprovalsViewProps {
+  authorities?: IAuthority[];
+  currentUserId?: string;
+  requests?: IApprovalRequest[];
+  policies?: IApprovalPolicy[];
+  isLoading?: boolean;
+  onDecide?: (id: string, decision: "granted" | "rejected", reason?: string) => Promise<unknown>;
+  onConfigurePolicy?: (data: IConfigurePolicyRequest) => Promise<unknown>;
+  onSubmitRequest?: (data: ISubmitApprovalRequest) => Promise<unknown>;
+}
+
+type TApprovalsTab = "pending" | "history" | "policies";
+
+function formatActionType(actionType: string): string {
+  switch (actionType) {
+    case "order_refund":
+      return "Order Refund";
+    case "price_override":
+      return "Price Override";
+    case "discount_exceeded":
+      return "Excess Discount";
+    case "stock_write_off":
+      return "Stock Write-Off";
+    case "drawer_reconciliation":
+      return "Cash Drawer Float Override";
+    case "staff_pin_reset":
+      return "Staff PIN Reset";
+    default:
+      return actionType
+        .split("_")
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(" ");
+  }
+}
+
+export function ApprovalsView({
+  authorities,
+  currentUserId = "",
+  requests = [],
+  policies = [],
+  isLoading = false,
+  onDecide,
+  onConfigurePolicy,
+  onSubmitRequest,
+}: ApprovalsViewProps) {
+  const { hasDrawerShifts } = useBusinessCapabilities();
+  const { currency, exponent, format: formatPrice } = useBusinessCurrency();
+  const canDecide = canDecideApprovals(authorities);
+  const canConfigure = canConfigureApprovals(authorities);
+
+  const [activeTab, setActiveTab] = useState<TApprovalsTab>("pending");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [actionFilter, setActionFilter] = useState("all");
+
+  // Decision Modal State
+  const [decidingRequest, setDecidingRequest] = useState<IApprovalRequest | null>(null);
+  const [decisionType, setDecisionType] = useState<"granted" | "rejected">("granted");
+  const [decisionReason, setDecisionReason] = useState("");
+  const [isDeciding, setIsDeciding] = useState(false);
+
+  // Policy Edit Modal State
+  const [editingPolicy, setEditingPolicy] = useState<IApprovalPolicy | null>(null);
+  const [policyThresholdMajor, setPolicyThresholdMajor] = useState("");
+  const [policyEnabled, setPolicyEnabled] = useState(true);
+  const [isSavingPolicy, setIsSavingPolicy] = useState(false);
+
+  // New Request Modal State
+  const [isNewRequestOpen, setIsNewRequestOpen] = useState(false);
+  const [newActionType, setNewActionType] = useState("price_override");
+  const [newReason, setNewReason] = useState("");
+  const [newExpiresMinutes, setNewExpiresMinutes] = useState("60");
+  const [isSubmittingNew, setIsSubmittingNew] = useState(false);
+
+  const searchInputId = useId();
+  const decisionReasonId = useId();
+  const policyThresholdId = useId();
+  const newReasonId = useId();
+  const newExpiresId = useId();
+
+  const pendingRequests = useMemo(() => {
+    return requests.filter((r) => r.status === "pending" && !r.is_expired);
+  }, [requests]);
+
+  const historyRequests = useMemo(() => {
+    return requests.filter((r) => r.status !== "pending" || r.is_expired);
+  }, [requests]);
+
+  const enabledPoliciesCount = useMemo(() => {
+    return policies.filter((p) => p.enabled).length;
+  }, [policies]);
+
+  const displayedRequests = useMemo(() => {
+    const list = activeTab === "pending" ? pendingRequests : historyRequests;
+    return list.filter((r) => {
+      if (actionFilter !== "all" && r.action_type !== actionFilter) {
+        return false;
+      }
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matchesReason = r.reason?.toLowerCase().includes(q);
+        const matchesAction = r.action_type.toLowerCase().includes(q);
+        const matchesId = r.id.toLowerCase().includes(q);
+        return Boolean(matchesReason || matchesAction || matchesId);
+      }
+      return true;
+    });
+  }, [activeTab, pendingRequests, historyRequests, actionFilter, searchQuery]);
+
+  const handleOpenDecision = (req: IApprovalRequest, type: "granted" | "rejected") => {
+    if (req.maker_user_id === currentUserId) {
+      toast.error("Maker-Checker Rule: You cannot decide your own approval request.");
+      return;
+    }
+    setDecidingRequest(req);
+    setDecisionType(type);
+    setDecisionReason("");
+  };
+
+  const handleConfirmDecision = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!decidingRequest || !onDecide) return;
+
+    if (decisionType === "rejected" && !decisionReason.trim()) {
+      toast.error("Please provide a reason for rejecting this request.");
+      return;
+    }
+
+    setIsDeciding(true);
+    try {
+      await onDecide(decidingRequest.id, decisionType, decisionReason.trim() || undefined);
+      toast.success(
+        decisionType === "granted"
+          ? "Approval request granted successfully."
+          : "Approval request rejected.",
+      );
+      setDecidingRequest(null);
+    } catch {
+      // Toast handled by error interceptor
+    } finally {
+      setIsDeciding(false);
+    }
+  };
+
+  const handleOpenEditPolicy = (policy: IApprovalPolicy) => {
+    setEditingPolicy(policy);
+    setPolicyThresholdMajor(
+      policy.threshold_minor !== null && policy.threshold_minor !== undefined
+        ? minorToMajor(policy.threshold_minor, exponent).toFixed(exponent)
+        : (0).toFixed(exponent),
+    );
+    setPolicyEnabled(policy.enabled);
+  };
+
+  const handleSavePolicy = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPolicy || !onConfigurePolicy) return;
+
+    const thresholdMinor = majorToMinor(parseFloat(policyThresholdMajor || "0"), exponent);
+
+    setIsSavingPolicy(true);
+    try {
+      await onConfigurePolicy({
+        action_type: editingPolicy.action_type,
+        threshold_minor: Number.isNaN(thresholdMinor) ? 0 : thresholdMinor,
+        enabled: policyEnabled,
+      });
+      toast.success(`Policy for ${formatActionType(editingPolicy.action_type)} updated.`);
+      setEditingPolicy(null);
+    } catch {
+      // Toast handled by error interceptor
+    } finally {
+      setIsSavingPolicy(false);
+    }
+  };
+
+  const handleSubmitNewRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newReason.trim()) {
+      toast.error("Please provide a justification for this approval request.");
+      return;
+    }
+    if (!onSubmitRequest) return;
+
+    setIsSubmittingNew(true);
+    try {
+      await onSubmitRequest({
+        action_type: newActionType,
+        details: [newReason.trim()],
+        reason: newReason.trim(),
+        expires_in_minutes: parseInt(newExpiresMinutes, 10) || 60,
+      });
+      toast.success("Approval request submitted for supervisor review.");
+      setIsNewRequestOpen(false);
+      setNewReason("");
+    } catch {
+      // Toast handled by error interceptor
+    } finally {
+      setIsSubmittingNew(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* 1. Header */}
+      <PageHeader
+        title="Approvals & Maker-Checker"
+        description="Review sensitive manager overrides, refunds, and policy thresholds with strict segregation of duties."
+        actions={
+          <>
+            <Button
+              variant="dark"
+              className="h-10 px-4 text-sm"
+              onClick={() => setIsNewRequestOpen(true)}
+            >
+              <Plus className="size-4" aria-hidden="true" />
+              <span>Request Approval</span>
+            </Button>
+          </>
+        }
+      />
+
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <KpiCard
+          tone="ember"
+          title="Pending inbox"
+          value={pendingRequests.length}
+          subtext="Awaiting sign-off"
+        />
+        <KpiCard
+          tone="green"
+          title="Enforced policies"
+          value={`${enabledPoliciesCount} / ${policies.length || 6}`}
+          subtext="Active rules"
+        />
+        <KpiCard tone="mint" title="Duty segregation" value="Two-person" subtext="Strict rule" />
+      </div>
+
+      {/* 3. Segmented Navigation Tabs */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pb-3">
+        <div className={TAB_STRIP}>
+          <button
+            type="button"
+            onClick={() => setActiveTab("pending")}
+            className={cn(TAB_BUTTON, activeTab === "pending" ? TAB_ON : TAB_OFF)}
+          >
+            <Clock className="inline-block size-3.5 mr-1.5" aria-hidden="true" />
+            <span>Pending Approvals ({pendingRequests.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("history")}
+            className={cn(TAB_BUTTON, activeTab === "history" ? TAB_ON : TAB_OFF)}
+          >
+            <CheckSquare className="inline-block size-3.5 mr-1.5" aria-hidden="true" />
+            <span>Decision Audit History ({historyRequests.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("policies")}
+            className={cn(TAB_BUTTON, activeTab === "policies" ? TAB_ON : TAB_OFF)}
+          >
+            <Settings2 className="inline-block size-3.5 mr-1.5" aria-hidden="true" />
+            <span>Threshold Policies ({policies.length})</span>
+          </button>
+        </div>
+      </div>
+
+      {/* TAB 1 & 2: REQUEST LISTINGS */}
+      {(activeTab === "pending" || activeTab === "history") && (
+        <div className="space-y-4">
+          {/* Toolbar */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative min-w-60 flex-1">
+              <Input
+                id={searchInputId}
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search requests by reason, operation, or reference..."
+                leftIcon={<Search className="size-4" />}
+              />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Select value={actionFilter} onValueChange={(val) => setActionFilter(val ?? "all")}>
+                <SelectTrigger size="sm" className="w-52">
+                  <SelectValue placeholder="All Operations" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Operations</SelectItem>
+                  <SelectItem value="order_refund">Order Refund</SelectItem>
+                  <SelectItem value="price_override">Price Override</SelectItem>
+                  <SelectItem value="discount_exceeded">Excess Discount</SelectItem>
+                  <SelectItem value="stock_write_off">Stock Write-Off</SelectItem>
+                  {hasDrawerShifts && (
+                    <SelectItem value="drawer_reconciliation">Cash Drawer Float</SelectItem>
+                  )}
+                  <SelectItem value="staff_pin_reset">Staff PIN Reset</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* Requests Content */}
+          {isLoading ? (
+            <div className="rounded-[1.25rem] bg-(--lp-surface) p-12 text-center text-(--lp-muted) ">
+              <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-(--lp-ink)" />
+              <span>Loading approval requests...</span>
+            </div>
+          ) : displayedRequests.length === 0 ? (
+            <div className="rounded-[1.25rem] bg-(--lp-surface) p-12 text-center text-(--lp-muted) ">
+              <CheckSquare className="size-8 mx-auto mb-2 text-(--lp-muted)" />
+              <p className="font-semibold text-(--lp-ink)">
+                {activeTab === "pending" ? "No pending approvals" : "No decision history found"}
+              </p>
+              <p className="text-sm mt-1">
+                {activeTab === "pending"
+                  ? "All supervisor approval requests have been resolved."
+                  : "Resolved and expired requests will appear here."}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {displayedRequests.map((req) => {
+                const isMaker = req.maker_user_id === currentUserId;
+                const requestedTime = req.requested_at
+                  ? new Date(req.requested_at).toLocaleString()
+                  : "Recently";
+                const isExpired = req.is_expired;
+
+                return (
+                  <div
+                    key={req.id}
+                    className="rounded-[1.25rem] bg-(--lp-surface) p-5 transition-colors hover:bg-(--lp-raise)"
+                  >
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pb-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-sm font-semibold bg-(--lp-raise) px-2 py-0.5 rounded text-(--lp-ink)">
+                          {formatReferenceCode(req.id)}
+                        </span>
+                        <Badge variant="outline" className="text-sm font-semibold">
+                          {formatActionType(req.action_type)}
+                        </Badge>
+                        {req.status === "pending" && !isExpired && (
+                          <Badge variant="warning" className="text-sm font-semibold">
+                            Pending Review
+                          </Badge>
+                        )}
+                        {req.status === "granted" && (
+                          <Badge
+                            variant="default"
+                            className="bg-(--lp-mint) text-(--lp-mint-ink) text-sm font-semibold"
+                          >
+                            Granted
+                          </Badge>
+                        )}
+                        {req.status === "rejected" && (
+                          <Badge variant="destructive" className="text-sm font-semibold">
+                            Rejected
+                          </Badge>
+                        )}
+                        {isExpired && (
+                          <Badge variant="muted" className="text-sm font-semibold">
+                            Expired
+                          </Badge>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1.5 text-sm text-(--lp-muted)">
+                        <Clock className="size-3.5" aria-hidden="true" />
+                        <span>Requested {requestedTime}</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="space-y-1">
+                        <p className="text-sm font-semibold text-(--lp-ink)">
+                          {req.reason || "No explicit explanation provided."}
+                        </p>
+                        {req.details && Object.keys(req.details).length > 0 && (
+                          <div className="flex flex-wrap gap-2 text-sm text-(--lp-muted)">
+                            {Object.entries(req.details).map(([k, v]) => (
+                              <span
+                                key={k}
+                                className="rounded bg-(--lp-raise) px-2 py-0.5 font-mono"
+                              >
+                                {k}: {String(v)}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Action buttons for pending requests */}
+                      {req.status === "pending" && !isExpired && (
+                        <div className="flex items-center gap-2 shrink-0">
+                          {isMaker ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-(--lp-raise) px-2.5 py-1 text-sm font-semibold text-(--lp-muted) ">
+                              <Lock className="size-3" aria-hidden="true" />
+                              <span>Self-Approval Blocked</span>
+                            </span>
+                          ) : canDecide ? (
+                            <>
+                              <Button
+                                variant="dark"
+                                size="sm"
+                                onClick={() => handleOpenDecision(req, "granted")}
+                                className="h-8 text-sm font-semibold"
+                              >
+                                <CheckCircle2 className="size-3.5 mr-1" aria-hidden="true" />
+                                <span>Approve</span>
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleOpenDecision(req, "rejected")}
+                                className="h-8 text-sm font-semibold text-destructive hover:bg-destructive/10"
+                              >
+                                <XCircle className="size-3.5 mr-1" aria-hidden="true" />
+                                <span>Reject</span>
+                              </Button>
+                            </>
+                          ) : (
+                            <span className="text-sm text-(--lp-muted)">
+                              Awaiting Manager Sign-off
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Decision note if resolved */}
+                    {req.decisions && req.decisions.length > 0 && (
+                      <div className="mt-3 rounded-[1.25rem] border-0 bg-(--lp-raise) p-3 text-sm">
+                        <div className="flex items-center justify-between font-semibold text-(--lp-ink)">
+                          <span>
+                            {req.decisions[0].decision === "granted"
+                              ? "✓ Granted by Checker"
+                              : "✕ Rejected by Checker"}
+                          </span>
+                          <span className="text-(--lp-muted) font-normal ">
+                            {req.decisions[0].decided_at
+                              ? new Date(req.decisions[0].decided_at).toLocaleString()
+                              : ""}
+                          </span>
+                        </div>
+                        {req.decisions[0].reason && (
+                          <p className="mt-1 text-(--lp-muted)">Note: {req.decisions[0].reason}</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 3: THRESHOLD POLICIES */}
+      {activeTab === "policies" && (
+        <Card className="overflow-hidden p-0">
+          <Table className="w-full text-left">
+            <TableHeader>
+              <TableRow className="bg-(--lp-raise) text-sm font-semibold text-(--lp-muted) ">
+                <TableHead className="py-3 px-6 font-semibold text-(--lp-muted)">
+                  Operation
+                </TableHead>
+                <TableHead className="py-3 px-4 font-semibold text-(--lp-muted)">
+                  Threshold Amount
+                </TableHead>
+                <TableHead className="py-3 px-4 font-semibold text-(--lp-muted)">
+                  Enforcement Status
+                </TableHead>
+                <TableHead className="py-3 px-6 text-right font-semibold text-(--lp-muted)">
+                  Action
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y divide-border text-sm">
+              {policies.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={4} className="py-12 text-center text-(--lp-muted)">
+                    <p className="font-semibold text-(--lp-ink)">Default policies active</p>
+                    <p className="text-sm mt-1">
+                      Configure custom thresholds for manager approval intercepts.
+                    </p>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                policies.map((policy) => (
+                  <TableRow key={policy.action_type} className="hover:bg-(--lp-raise) ">
+                    <TableCell className="py-3.5 px-6 font-semibold text-(--lp-ink)">
+                      {formatActionType(policy.action_type)}
+                    </TableCell>
+                    <TableCell className="py-3.5 px-4 font-mono font-semibold text-(--lp-ink)">
+                      {policy.threshold_minor !== null &&
+                      policy.threshold_minor !== undefined &&
+                      policy.threshold_minor > 0
+                        ? formatPrice(policy.threshold_minor)
+                        : `Always Required (${formatPrice(0)})`}
+                    </TableCell>
+                    <TableCell className="py-3.5 px-4">
+                      {policy.enabled ? (
+                        <Badge
+                          variant="default"
+                          className="bg-(--lp-mint) text-(--lp-mint-ink) text-sm font-semibold"
+                        >
+                          Enforced
+                        </Badge>
+                      ) : (
+                        <Badge variant="muted" className="text-sm font-semibold">
+                          Disabled
+                        </Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="py-3.5 px-6 text-right">
+                      {canConfigure && (
+                        <Button
+                          variant="outline"
+                          size="xs"
+                          onClick={() => handleOpenEditPolicy(policy)}
+                        >
+                          Edit Rule
+                        </Button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+
+      {/* DIALOG 1: DECIDE APPROVAL REQUEST */}
+      <Dialog open={!!decidingRequest} onOpenChange={(open) => !open && setDecidingRequest(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="font-semibold tracking-[-0.02em] text-xl font-semibold">
+              {decisionType === "granted" ? "Approve Operation" : "Reject Operation"}
+            </DialogTitle>
+            <DialogDescription>
+              {decisionType === "granted"
+                ? "Confirm that you have inspected and authorized this transaction as supervisor."
+                : "Specify the reason this request is being rejected."}
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleConfirmDecision} className="space-y-4">
+            <div className="rounded-[1.25rem] border-0 bg-(--lp-raise) p-3 text-sm space-y-1">
+              <span className="font-semibold text-(--lp-ink)">
+                {decidingRequest && formatActionType(decidingRequest.action_type)}
+              </span>
+              <p className="text-(--lp-muted)">
+                Maker Justification: {decidingRequest?.reason || "—"}
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor={decisionReasonId} className="text-sm font-semibold text-(--lp-ink)">
+                Checker Reason {decisionType === "rejected" ? "*" : "(Optional)"}
+              </label>
+              <Input
+                id={decisionReasonId}
+                required={decisionType === "rejected"}
+                value={decisionReason}
+                onChange={(e) => setDecisionReason(e.target.value)}
+                placeholder={
+                  decisionType === "granted"
+                    ? "e.g. Verified customer receipt and approved refund"
+                    : "e.g. Discount exceeds allowed margin"
+                }
+              />
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setDecidingRequest(null)}
+                disabled={isDeciding}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant={decisionType === "granted" ? "dark" : "destructive"}
+                disabled={isDeciding}
+              >
+                {isDeciding
+                  ? "Resolving..."
+                  : decisionType === "granted"
+                    ? "Confirm Approval"
+                    : "Confirm Rejection"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* DIALOG 2: EDIT THRESHOLD POLICY */}
+      <Dialog open={!!editingPolicy} onOpenChange={(open) => !open && setEditingPolicy(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="font-semibold tracking-[-0.02em] text-xl font-semibold">
+              Configure Approval Policy
+            </DialogTitle>
+            <DialogDescription>
+              Adjust the threshold amount above which manager approval is triggered.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleSavePolicy} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-sm font-semibold text-(--lp-ink)">Operation Type</label>
+              <Input
+                disabled
+                value={editingPolicy ? formatActionType(editingPolicy.action_type) : ""}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor={policyThresholdId} className="text-sm font-semibold text-(--lp-ink)">
+                Threshold Amount ({currency ?? ""}) *
+              </label>
+              <Input
+                id={policyThresholdId}
+                type="number"
+                step={exponent === 0 ? "1" : `0.${"0".repeat(exponent - 1)}1`}
+                min="0"
+                required
+                value={policyThresholdMajor}
+                onChange={(e) => setPolicyThresholdMajor(e.target.value)}
+                placeholder="500.00"
+              />
+              <p className="text-sm text-(--lp-muted)">
+                Operations exceeding this amount will automatically require supervisor sign-off. Set
+                to 0 to require approval on every instance.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 pt-2">
+              <input
+                id="policy-enabled-toggle"
+                type="checkbox"
+                checked={policyEnabled}
+                onChange={(e) => setPolicyEnabled(e.target.checked)}
+                className="size-4 rounded"
+              />
+              <label
+                htmlFor="policy-enabled-toggle"
+                className="text-sm font-semibold text-(--lp-ink)"
+              >
+                Enforce this policy rule
+              </label>
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setEditingPolicy(null)}
+                disabled={isSavingPolicy}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" variant="dark" disabled={isSavingPolicy}>
+                {isSavingPolicy ? "Saving..." : "Save Policy"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* DIALOG 3: SUBMIT NEW APPROVAL REQUEST */}
+      <Dialog open={isNewRequestOpen} onOpenChange={setIsNewRequestOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="font-semibold tracking-[-0.02em] text-xl font-semibold">
+              Submit Approval Request
+            </DialogTitle>
+            <DialogDescription>
+              Request supervisor authorization for a protected action or threshold override.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleSubmitNewRequest} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-sm font-semibold text-(--lp-ink)">Operation Type *</label>
+              <Select
+                value={newActionType}
+                onValueChange={(val) => setNewActionType(val ?? "price_override")}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="price_override">Price Override</SelectItem>
+                  <SelectItem value="order_refund">Order Refund</SelectItem>
+                  <SelectItem value="discount_exceeded">Excess Discount</SelectItem>
+                  <SelectItem value="stock_write_off">Stock Write-Off</SelectItem>
+                  {hasDrawerShifts && (
+                    <SelectItem value="drawer_reconciliation">
+                      Cash Drawer Float Override
+                    </SelectItem>
+                  )}
+                  <SelectItem value="staff_pin_reset">Staff PIN Reset</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor={newReasonId} className="text-sm font-semibold text-(--lp-ink)">
+                Reason & Justification *
+              </label>
+              <Input
+                id={newReasonId}
+                required
+                value={newReason}
+                onChange={(e) => setNewReason(e.target.value)}
+                placeholder="e.g. Customer return with damaged packaging"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor={newExpiresId} className="text-sm font-semibold text-(--lp-ink)">
+                Valid For (Minutes)
+              </label>
+              <Input
+                id={newExpiresId}
+                type="number"
+                min="5"
+                max="1440"
+                value={newExpiresMinutes}
+                onChange={(e) => setNewExpiresMinutes(e.target.value)}
+              />
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsNewRequestOpen(false)}
+                disabled={isSubmittingNew}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" variant="dark" disabled={isSubmittingNew}>
+                {isSubmittingNew ? "Submitting..." : "Submit Request"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

@@ -1,41 +1,43 @@
-import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as React from "react";
+import { cn } from "@/lib/utils";
 
 function Card({
   className,
+  variant = "default",
   size = "default",
   ...props
-}: React.ComponentProps<"div"> & { size?: "default" | "sm" }) {
+}: React.ComponentProps<"div"> & {
+  variant?: "default" | "forest" | "balance" | "interactive" | "dashed";
+  size?: "sm" | "default";
+}) {
   return (
     <div
       data-slot="card"
+      data-variant={variant}
       data-size={size}
       className={cn(
-        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground shadow-xs ring-1 ring-foreground/10 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
+        "rounded-[1.25rem] transition-[background-color,transform] duration-150 ease-out",
+        variant === "default" && "bg-(--lp-surface,var(--card)) text-(--lp-ink,var(--card-foreground))",
+        (variant === "forest" || variant === "balance") &&
+          "relative overflow-hidden bg-(--lp-ember,var(--green)) text-(--lp-ember-ink,#fff)",
+        variant === "interactive" &&
+          "bg-(--lp-surface,var(--card)) text-(--lp-ink,var(--card-foreground)) hover:bg-(--lp-raise,var(--bg-2)) active:scale-[0.99]",
+        variant === "dashed" && "bg-(--lp-surface,var(--card))",
         className
       )}
       {...props}
     />
-  )
+  );
 }
 
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-header"
-      className={cn(
-        // Below `@md`, a card-action stacks under the title/description
-        // (single implicit column, so CardAction just flows into the next
-        // grid row) instead of squeezing into a fixed `auto`-width second
-        // column next to them — the narrow `1fr` that layout left for the
-        // title on a phone-width card wrapped it into a tall, cramped
-        // ladder of single words.
-        "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) @md/card-header:has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
-        className
-      )}
+      className={cn("flex flex-col gap-1.5 p-6", className)}
       {...props}
     />
-  )
+  );
 }
 
 function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
@@ -43,12 +45,12 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-title"
       className={cn(
-        "font-heading text-base leading-normal font-medium group-data-[size=sm]/card:text-sm",
+        "font-heading text-base leading-normal font-semibold text-charcoal dark:text-foreground",
         className
       )}
       {...props}
     />
-  )
+  );
 }
 
 function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
@@ -58,47 +60,50 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
       className={cn("text-sm text-muted-foreground", className)}
       {...props}
     />
-  )
+  );
 }
 
 function CardAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-action"
-      className={cn(
-        // Matches CardHeader's own `@md/card-header:` breakpoint for the
-        // action column — below it, this takes the full header width on
-        // its own row instead of a right-aligned column that assumes room
-        // it doesn't have.
-        "@md/card-header:col-start-2 @md/card-header:row-span-2 @md/card-header:row-start-1 @md/card-header:self-start @md/card-header:justify-self-end",
-        className
-      )}
+      className={cn("self-start justify-self-end", className)}
       {...props}
     />
-  )
+  );
 }
 
 function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-content"
-      className={cn("flex flex-col gap-3 px-(--card-spacing)", className)}
+      className={cn("p-6 pt-0", className)}
       {...props}
     />
-  )
+  );
 }
 
 function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-footer"
+      className={cn("flex items-center p-6 pt-0", className)}
+      {...props}
+    />
+  );
+}
+
+function CardIcon({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="card-icon"
       className={cn(
-        "flex items-center rounded-b-xl px-(--card-spacing) [.border-t]:pt-(--card-spacing)",
+        "size-12 rounded-[12px] bg-stone/10 flex items-center justify-center text-charcoal dark:bg-muted dark:text-foreground shrink-0 mb-3 [&_svg]:size-6",
         className
       )}
       {...props}
     />
-  )
+  );
 }
 
 export {
@@ -109,4 +114,5 @@ export {
   CardAction,
   CardDescription,
   CardContent,
-}
+  CardIcon,
+};

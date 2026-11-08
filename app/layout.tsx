@@ -2,49 +2,82 @@ import { Toaster } from "@/components/ui/sonner";
 import { SIDEBAR_PREFERENCE_SCRIPT } from "@/lib";
 import { fontVariables } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
+import { OfflineSyncProvider } from "@/providers/offline-sync-provider";
+import { RealtimeProvider } from "@/providers/realtime-provider";
+import { ServiceWorkerProvider } from "@/providers/service-worker-provider";
 import { QueryProvider } from "@/providers/query-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
+import { CONFIG } from "@/utils/config";
 import type { Metadata, Viewport } from "next";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "./globals.css";
 
 export const viewport: Viewport = {
-  themeColor: "#09090b",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAF7F2" },
+    { media: "(prefers-color-scheme: dark)", color: "#082A1A" },
+  ],
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(CONFIG.SITE_URL || "http://localhost:3000"),
   title: {
-    default: "Shikaly — We Launch Soon | The Operating System for Ghanaian Commerce",
-    template: "%s · Shikaly",
+    default: "Shikaly | Modular Business Suite for Ghanaian Retail & SMEs",
+    template: "%s | Shikaly",
   },
   description:
-    "Shikaly brings lightning-fast offline POS, multi-branch inventory, instant Paystack & MoMo checkout, and GRA E-VAT compliant receipts to growing businesses across Ghana.",
+    "Sell, track stock, manage staff, and get paid. Shikaly brings offline-capable point of sale, multi-branch inventory, staff management, and Paystack payments to Ghanaian businesses.",
   keywords: [
     "Shikaly",
     "Ghana POS",
     "Point of Sale Ghana",
+    "Retail Business Suite",
     "Inventory Management Ghana",
     "Paystack MoMo POS",
     "BetaForge Labs",
-    "GRA E-VAT receipt software",
+    "Offline POS",
   ],
-  authors: [{ name: "BetaForge Labs", url: "https://shikaly.com" }],
+  authors: [{ name: "BetaForge Labs", url: "https://shikaly.app" }],
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [
+      { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+  },
+  manifest: "/manifest.webmanifest",
   openGraph: {
-    title: "Shikaly — We Launch Soon | The Operating System for Ghanaian Commerce",
+    title: "Shikaly | Modular Business Suite for Ghanaian Retail & SMEs",
     description:
-      "Lightning-fast offline POS, multi-branch inventory, and Paystack & MoMo checkout built for Ghanaian businesses.",
-    url: "https://shikaly.com",
+      "Sell, track stock, manage staff, and get paid. Offline-capable point of sale, multi-branch inventory, staff roles, and Paystack payments.",
+    url: CONFIG.SITE_URL,
     siteName: "Shikaly",
     locale: "en_GH",
     type: "website",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Shikaly | Modular Business Suite for Ghanaian Retail & SMEs",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Shikaly — We Launch Soon",
+    title: "Shikaly | Modular Business Suite for Ghanaian Retail & SMEs",
     description:
-      "Lightning-fast offline POS, multi-branch inventory, and Paystack & MoMo checkout for Ghanaian businesses.",
+      "Sell, track stock, manage staff, and get paid. Offline-capable point of sale, multi-branch inventory, and Paystack payments.",
+    site: "@shikalyapp",
+    creator: "@shikalyapp",
+    images: ["/twitter-image"],
   },
 };
 
@@ -57,7 +90,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("h-full", "antialiased", "font-sans", fontVariables)}
+      className={cn("h-full", "antialiased", "font-sans", "overflow-x-clip", fontVariables)}
     >
       <head>
         <script
@@ -65,19 +98,26 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: SIDEBAR_PREFERENCE_SCRIPT }}
         />
       </head>
-      <body className="min-h-screen flex flex-col overflow-x-hidden antialiased bg-background text-foreground selection:bg-primary/20 selection:text-primary">
+      <body className="min-h-screen flex flex-col w-full max-w-full overflow-x-clip antialiased bg-[#FAF7F2] text-[#191A19] selection:bg-[#EA580C]/20 selection:text-[#EA580C]">
         <NuqsAdapter>
           <ThemeProvider
             attribute="class"
-            defaultTheme="dark"
-            enableSystem={false}
+            defaultTheme="light"
+            enableSystem
+            disableTransitionOnChange
           >
-            <QueryProvider>{children}</QueryProvider>
+            <ServiceWorkerProvider>
+              <QueryProvider>
+                <RealtimeProvider>
+                  <OfflineSyncProvider>{children}</OfflineSyncProvider>
+                </RealtimeProvider>
+              </QueryProvider>
+            </ServiceWorkerProvider>
             <Toaster
-              position="top-center"
+              position="top-right"
               richColors
               closeButton
-              duration={6000}
+              duration={5000}
             />
           </ThemeProvider>
         </NuqsAdapter>

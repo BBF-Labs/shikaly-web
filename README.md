@@ -69,5 +69,6 @@ touching before you change them. The short version:
   fields and `server` mode.
 - **API types come from the spec.** New request/response/params types are generated into the
   group's `.interface.ts` by `npm run api:types`, not typed by hand.
+- **UI primitives are mandatory.** Never use raw `<button>`, `<input>`, `<select>`, or custom modal overlays when a component exists under `components/ui/`. Read [`.ai/rules/ui.md`](.ai/rules/ui.md).
 
 The architecture tests enforce the first two.

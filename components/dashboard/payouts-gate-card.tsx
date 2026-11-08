@@ -1,0 +1,65 @@
+import { CreditCard, FileText, Landmark, ShieldCheck, type LucideIcon } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+const REQUIREMENTS: { label: string; icon: LucideIcon }[] = [
+  { label: "Your business registration number", icon: FileText },
+  { label: "Your tax ID (TIN)", icon: Landmark },
+];
+
+export interface PayoutsGateCardProps {
+  onStartVerification: () => void;
+  className?: string;
+}
+
+/**
+ * Card & MoMo payouts: the one thing behind verification. Makes clear that verifying only turns on
+ * automated Paystack collections and bank settlement; selling never waits on it.
+ */
+export function PayoutsGateCard({ onStartVerification, className }: PayoutsGateCardProps) {
+  return (
+    <section
+      aria-labelledby="payouts-title"
+      className={cn("rounded-[1.25rem] bg-(--lp-surface) p-5 text-(--lp-ink) sm:p-7", className)}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="payouts-title" className="mt-1.5 font-display text-xl font-semibold tracking-tight sm:text-2xl">
+            Card &amp; MoMo payouts
+          </h2>
+        </div>
+        <span
+          aria-hidden="true"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-card text-ember"
+        >
+          <CreditCard className="size-5" />
+        </span>
+      </div>
+
+      <p className="mt-2 text-sm leading-relaxed text-(--lp-ink)/80">
+        Verify your business once to take card and MoMo payments automatically, with
+        your money settled straight into your bank account. You don&apos;t need this to start selling.
+      </p>
+
+      <p className="mt-4 text-xs font-semibold text-(--lp-muted)">What you&apos;ll need</p>
+      <ul className="mt-2 flex flex-col gap-2">
+        {REQUIREMENTS.map(({ label, icon: Icon }) => (
+          <li key={label} className="flex items-center gap-3 rounded-[1rem] bg-(--lp-bg) px-3 py-2.5 text-sm">
+            <Icon className="size-4 shrink-0 text-ember" aria-hidden="true" />
+            {label}
+          </li>
+        ))}
+      </ul>
+
+      <Button size="default" arrow className="mt-5 sm:w-auto" onClick={onStartVerification}>
+        Start verification
+      </Button>
+
+      <p className="mt-3 flex items-start gap-2 text-xs font-medium text-mint-ink">
+        <ShieldCheck className="mt-px size-4 shrink-0" aria-hidden="true" />
+        Cash and manual MoMo sales keep working while you verify.
+      </p>
+    </section>
+  );
+}

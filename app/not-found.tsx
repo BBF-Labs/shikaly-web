@@ -9,7 +9,7 @@ const NotFoundPage = () => {
 
         {/* Centered & Enlarged Image */}
         <div className="flex justify-center w-full" aria-label="Shikaly home">
-          <BrandLockup size="lg" priority />
+          <BrandLockup size="lg" />
         </div>
 
         {/* 404 & Text Stacked & Centered */}
@@ -34,7 +34,7 @@ const NotFoundPage = () => {
             Go back home
           </Link>
           <Link
-            href="mailto:hello@shikaly.com"
+            href="mailto:akwaaba@shikaly.app"
             className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded bg-secondary text-secondary-foreground hover:bg-secondary/80 focus:outline-none focus:ring-3 focus:ring-ring/50 focus:ring-offset-2"
           >
             Contact support

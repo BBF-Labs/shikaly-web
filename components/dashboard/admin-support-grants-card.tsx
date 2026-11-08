@@ -1,0 +1,343 @@
+"use client";
+
+import {
+  AlertTriangle,
+  Clock,
+  History,
+  LifeBuoy,
+  Plus,
+  ShieldCheck,
+  UserCheck,
+  XCircle,
+} from "lucide-react";
+import React, { useId, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import type { IAdminSupportGrant, ICreateSupportGrantRequest } from "@/interface";
+import { formatDate, formatReferenceCode } from "@/lib/utils";
+
+import { chipClass } from "./status-chip";
+
+export interface AdminSupportGrantsCardProps {
+  grants: IAdminSupportGrant[];
+  isLoading?: boolean;
+  onRevokeGrant: (grantId: string) => Promise<void>;
+  onCreateGrant: (data: ICreateSupportGrantRequest) => Promise<void>;
+}
+
+export function AdminSupportGrantsCard({
+  grants,
+  isLoading = false,
+  onRevokeGrant,
+  onCreateGrant,
+}: AdminSupportGrantsCardProps) {
+  const [createOpen, setCreateOpen] = useState(false);
+  const [revokeTarget, setRevokeTarget] = useState<IAdminSupportGrant | null>(null);
+
+  const [businessId, setBusinessId] = useState("");
+  const [reason, setReason] = useState("");
+  const [durationMinutes, setDurationMinutes] = useState("60");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const businessIdInputId = useId();
+  const reasonInputId = useId();
+
+  const handleCreate = async () => {
+    if (!businessId.trim() || !reason.trim()) return;
+    setIsSubmitting(true);
+    try {
+      await onCreateGrant({
+        business_id: businessId.trim(),
+        reason: reason.trim(),
+        duration_minutes: Number.parseInt(durationMinutes, 10) || 60,
+      });
+      setCreateOpen(false);
+      setBusinessId("");
+      setReason("");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleRevokeConfirm = async () => {
+    if (!revokeTarget) return;
+    setIsSubmitting(true);
+    try {
+      await onRevokeGrant(revokeTarget.id);
+      setRevokeTarget(null);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <>
+      <div className="flex flex-col gap-6">
+        {/* Section Header on top */}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-[1rem] bg-(--lp-mint) text-(--lp-ink)">
+              <LifeBuoy className="size-5" aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="font-heading text-xl font-semibold tracking-tight text-(--lp-ink) sm:text-2xl">
+                Support access
+              </h2>
+              <p className="mt-1 text-xs text-(--lp-muted)">
+                Timed sessions that let your team work inside a business. They end by themselves and are recorded.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant="dark"
+              size="sm"
+              onClick={() => setCreateOpen(true)}
+              className="h-8 gap-1.5 text-xs font-semibold"
+            >
+              <Plus className="size-3.5" aria-hidden="true" />
+              <span>New session</span>
+            </Button>
+          </div>
+        </div>
+
+        {/* Standalone Table Container */}
+        <div className="overflow-x-auto rounded-[1.25rem] border-0 bg-(--lp-surface)">
+          <Table fill={false}>
+              <TableHeader className="bg-(--lp-surface)">
+                <TableRow>
+                  <TableHead className="w-[200px]">Business</TableHead>
+                  <TableHead>Opened by</TableHead>
+                  <TableHead>Reason</TableHead>
+                  <TableHead>Expires</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {isLoading ? (
+                  Array.from({ length: 3 }).map((_, idx) => (
+                    <TableRow key={`skeleton-grant-${idx}`}>
+                      <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                      <TableCell><Skeleton className="h-4 w-28" /></TableCell>
+                      <TableCell><Skeleton className="h-4 w-44" /></TableCell>
+                      <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                      <TableCell><Skeleton className="h-5 w-16 rounded-full" /></TableCell>
+                      <TableCell className="text-right"><Skeleton className="ml-auto h-8 w-20" /></TableCell>
+                    </TableRow>
+                  ))
+                ) : grants.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="h-40 text-center">
+                      <div className="flex flex-col items-center justify-center gap-2">
+                        <ShieldCheck className="size-8 text-(--lp-muted)" aria-hidden="true" />
+                        <p className="text-sm font-semibold text-(--lp-ink)">No active support sessions</p>
+                        <p className="text-xs text-(--lp-muted)">
+                          Support access grants will appear here when an authorized operator initiates customer assistance.
+                        </p>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  grants.map((grant) => {
+                    const isRevoked = grant.is_revoked || !!grant.revoked_at;
+                    const isExpired = grant.is_expired || (!isRevoked && new Date(grant.expires_at) <= new Date());
+                    const isActive = !isRevoked && !isExpired;
+
+                    return (
+                      <TableRow key={grant.id} className="transition-colors hover:bg-(--lp-surface)">
+                        <TableCell className="text-xs text-(--lp-ink)">
+                          {grant.business_name || formatReferenceCode(grant.business_id)}
+                        </TableCell>
+
+                        <TableCell>
+                          <div className="inline-flex items-center gap-1.5 text-xs text-(--lp-ink)">
+                            <UserCheck className="size-3.5 text-(--lp-muted)" aria-hidden="true" />
+                            <span className="font-mono">{formatReferenceCode(grant.platform_user_id)}</span>
+                          </div>
+                        </TableCell>
+
+                        <TableCell className="text-xs text-(--lp-ink) max-w-xs truncate">
+                          {grant.reason}
+                        </TableCell>
+
+                        <TableCell className="text-xs text-(--lp-muted)">
+                          {formatDate(grant.expires_at)}
+                        </TableCell>
+
+                        <TableCell>
+                          {isActive ? (
+                            <span className={chipClass("ok", "gap-1 text-sm")}>
+                              <Clock className="size-3" aria-hidden="true" />
+                              Active
+                            </span>
+                          ) : isRevoked ? (
+                            <span className={chipClass("danger", "gap-1 text-sm")}>
+                              <XCircle className="size-3" aria-hidden="true" />
+                              Revoked
+                            </span>
+                          ) : (
+                            <span className={chipClass("neutral", "gap-1 text-sm")}>
+                              <History className="size-3" aria-hidden="true" />
+                              Expired
+                            </span>
+                          )}
+                        </TableCell>
+
+                        <TableCell className="text-right">
+                          {isActive && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-8 gap-1 text-xs text-(--lp-ember) hover:bg-(--lp-raise) rounded-full"
+                              onClick={() => setRevokeTarget(grant)}
+                            >
+                              <XCircle className="size-3.5" aria-hidden="true" />
+                              <span>Revoke</span>
+                            </Button>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                )}
+              </TableBody>
+            </Table>
+        </div>
+      </div>
+
+      {/* Create Support Grant Dialog */}
+      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <LifeBuoy className="size-5 text-(--lp-ink)" aria-hidden="true" />
+              Open a support session
+            </DialogTitle>
+            <DialogDescription>
+              Give your team temporary access to a business to fix a problem or help them get started.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor={businessIdInputId}>Target Business UUID</Label>
+              <Input
+                id={businessIdInputId}
+                placeholder="e.g. 9ba6dd60-4444-4cb4-a131-7b003a3d5b06"
+                value={businessId}
+                onChange={(e) => setBusinessId(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="session-duration">Session Duration</Label>
+              <Select value={durationMinutes} onValueChange={(val) => setDurationMinutes(val ?? "60")}>
+                <SelectTrigger id="session-duration" className="w-full">
+                  <SelectValue placeholder="Select session window" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="15">15 minutes (Quick check)</SelectItem>
+                  <SelectItem value="30">30 minutes (Diagnostics)</SelectItem>
+                  <SelectItem value="60">1 hour (Standard support)</SelectItem>
+                  <SelectItem value="120">2 hours (Deep investigation)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor={reasonInputId}>Operational Justification / Ticket</Label>
+              <Input
+                id={reasonInputId}
+                placeholder="e.g. Zendesk #5281 - Customer reports till thermal printer lock"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" disabled={isSubmitting} onClick={() => setCreateOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="dark"
+              disabled={isSubmitting || !businessId.trim() || !reason.trim()}
+              onClick={handleCreate}
+            >
+              {isSubmitting ? "Opening…" : "Open session"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Revoke Confirm Dialog */}
+      <Dialog open={revokeTarget !== null} onOpenChange={(open) => !open && setRevokeTarget(null)}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-(--lp-ember)">
+              <AlertTriangle className="size-5" aria-hidden="true" />
+              Revoke Support Session Immediately
+            </DialogTitle>
+            <DialogDescription>
+              Are you sure you want to revoke this session? The active operator token will be invalidated immediately.
+            </DialogDescription>
+          </DialogHeader>
+
+          {revokeTarget && (
+            <div className="rounded-lg border-0 bg-(--lp-surface) p-3 text-xs">
+              <p className="font-semibold text-(--lp-ink)">Session Details</p>
+              <p className="text-(--lp-muted) mt-0.5">
+                Business: {revokeTarget.business_id}
+              </p>
+              <p className="text-(--lp-muted) mt-0.5">
+                Reason: {revokeTarget.reason}
+              </p>
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button variant="outline" disabled={isSubmitting} onClick={() => setRevokeTarget(null)}>
+              Keep Active
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={isSubmitting}
+              onClick={handleRevokeConfirm}
+            >
+              {isSubmitting ? "Revoking…" : "Revoke Session Now"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

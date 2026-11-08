@@ -775,7 +775,7 @@ function ColorPickerContent(
         data-slot="color-picker-content"
         {...popoverContentProps}
         style={typeof style === "function" ? undefined : style}
-        className={cn("flex w-[340px] flex-col gap-4 p-4", className)}
+        className={cn("flex w-85 flex-col gap-4 p-4", className)}
       >
         {children}
       </div>
@@ -788,7 +788,7 @@ function ColorPickerContent(
       {...popoverContentProps}
       style={style}
       render={render}
-      className={cn("flex w-[340px] flex-col gap-4 p-4", className)}
+      className={cn("flex w-85 flex-col gap-4 p-4", className)}
     >
       {children}
     </PopoverContent>
@@ -1163,7 +1163,7 @@ interface ColorPickerFormatSelectProps
     Pick<React.ComponentProps<typeof SelectTrigger>, "size" | "className"> {}
 
 function ColorPickerFormatSelect(props: ColorPickerFormatSelectProps) {
-  const { size, disabled, className, ...selectProps } = props;
+  const { size = "sm", disabled, className, ...selectProps } = props;
 
   const context = useColorPickerContext(FORMAT_SELECT_NAME);
   const store = useStoreContext(FORMAT_SELECT_NAME);
@@ -1185,23 +1185,24 @@ function ColorPickerFormatSelect(props: ColorPickerFormatSelectProps) {
 
   return (
     <Select
-      data-slot="color-picker-format-select"
-      {...selectProps}
       value={format}
-      onValueChange={onFormatChange}
+      onValueChange={(val) => {
+        if (val) onFormatChange(val);
+      }}
       disabled={isDisabled}
+      {...selectProps}
     >
       <SelectTrigger
-        data-slot="color-picker-format-select-trigger"
-        size={size ?? "sm"}
-        className={cn(className)}
+        size={size}
+        data-slot="color-picker-format-select"
+        className={cn("w-22.5 uppercase font-mono font-bold", className)}
       >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        {colorFormats.map((format) => (
-          <SelectItem key={format} value={format}>
-            {format.toUpperCase()}
+        {colorFormats.map((f) => (
+          <SelectItem key={f} value={f} className="uppercase font-mono font-medium">
+            {f.toUpperCase()}
           </SelectItem>
         ))}
       </SelectContent>

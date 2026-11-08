@@ -31,6 +31,11 @@ in `NAV_ITEMS` (`lib/navigation.ts` — every dashboard route is private, so a n
 without touching `robots.ts`) plus the private routes that aren't nav items (`ROUTES.PROFILE`) so crawlers don't even request them — but the `robots` metadata on each page is what actually
 controls indexing; the disallow rule alone would not.
 
+**Recorded exception: the public pay pages (`app/(public)/**`, `/pay` and `/pay/[token]`) are
+reachable without auth but are not search content.** Their server `layout.tsx` sets noindex and
+`referrer: "no-referrer"` (the link token is a bearer secret in the URL), and `robots.ts` disallows
+`/pay/`. `tests/architecture/seo.tests.ts` checks the layout.
+
 ## Metadata
 
 - The root layout's `metadata` sets the site-wide default `title`/`description` and a `title`
@@ -56,10 +61,16 @@ Performance is part of SEO. This app already does the two things that matter mos
 images through the framework's image component rather than a bare `<img>`. Keep doing both as new
 UI is added — neither needs revisiting, just not undoing.
 
+## OpenGraph and Social Card Generation
+
+OpenGraph and Twitter summary images are dynamically generated via `@vercel/og` (`next/og`) using native Next.js 16 file-based metadata routes (`app/opengraph-image.tsx` and `app/twitter-image.tsx`) at `1200x630`.
+- Renders with embedded self-hosted brand fonts (`Bricolage Grotesque Bold` and `DM Sans Medium`) synchronously in Node runtime without external font latency or CDNs.
+- Private authenticated routes continue to enforce `robots: { index: false, follow: false }` so crawlers never index private workspace data.
+- Brand favicons and app icons are served in multi-format: vector `icon.svg` for modern browsers, 512x512 `icon.png`, 180x180 `apple-icon.png`, multi-resolution `favicon.ico`, and `manifest.ts` (`/manifest.webmanifest`).
+
 ## Out of scope for now
 
-Structured data (JSON-LD) and Open Graph images are not worth building until there's real public
-content beyond the landing page to describe — adding them now would just be unused boilerplate.
+Structured data (JSON-LD) is not worth building until there is indexed editorial content (such as a public blog or changelog). Adding it now to the landing page would be unnecessary boilerplate.
 
 ## Related
 

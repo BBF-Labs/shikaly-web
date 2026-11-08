@@ -5,7 +5,7 @@
 ## Target branch
 
 - [ ] This targets `develop` (feature work)
-- [ ] This targets `staging` (promoting tested `develop` code)
+- [ ] This targets `main` (promoting tested `develop` code to production)
 
 ## Checklist
 

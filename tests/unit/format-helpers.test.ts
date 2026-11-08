@@ -1,20 +1,76 @@
 import { expect, test } from "@playwright/test";
 
-import { formatCedi, formatCompactNumber, formatDate, formatDateTime, formatGHS, humanize, optionsFrom, parseCediAmount, ALL_FILTER_VALUE } from "@/lib/utils";
+import {
+  currencyExponent,
+  currencySymbol,
+  formatMoney,
+  formatMoneyAmount,
+  formatMoneyShort,
+  formatSignedMoney,
+  parseMoney,
+} from "@/lib/money";
+import { formatCompactNumber, formatDate, formatDateTime, humanize, optionsFrom, describeVariance, ALL_FILTER_VALUE } from "@/lib/utils";
 
 const SCOPE_ALL_VALUE = ALL_FILTER_VALUE;
 
-test.describe("formatGHS", () => {
-  test("states minor units as whole cedis with two decimals", () => {
-    expect(formatGHS(9175000)).toBe("GHS 91,750.00");
-    expect(formatGHS(5)).toBe("GHS 0.05");
+const NBSP = /\u00a0/g;
+const plain = (text: string) => text.replace(NBSP, " ");
+
+test.describe("formatMoney", () => {
+  test("states minor units in the currency's own exponent and symbol", () => {
+    expect(plain(formatMoney(9175000, "GHS"))).toBe("₵91,750.00");
+    expect(formatMoney(5, "GHS")).toBe("₵0.05");
+    expect(formatMoney(12345, "USD")).toBe("$123.45");
+  });
+
+  test("a zero-decimal currency does not divide by 100", () => {
+    expect(currencyExponent("XOF")).toBe(0);
+    expect(plain(formatMoney(1500, "XOF"))).toContain("1,500");
+    expect(plain(formatMoney(1500, "XOF"))).not.toContain("15");
+  });
+
+  test("an explicit exponent from the reference data wins over Intl", () => {
+    expect(formatMoney(1500, "GHS", 0)).toBe("₵1,500");
+  });
+
+  test("handles NaN, undefined and null as zero", () => {
+    expect(formatMoney(NaN, "GHS")).toBe("₵0.00");
+    expect(formatMoney(undefined, "GHS")).toBe("₵0.00");
+    expect(formatMoney(null, "USD")).toBe("$0.00");
+  });
+
+  test("renders a neutral placeholder, never a guessed symbol, while the currency is unknown", () => {
+    expect(formatMoney(1000, null)).toBe("—");
+    expect(formatMoney(1000, undefined)).toBe("—");
+    expect(formatMoney(1000, "")).toBe("—");
+    expect(formatMoney(1000, "not-a-code")).toBe("—");
+  });
+
+  test("formatMoneyAmount is the bare number for a column whose header states the unit", () => {
+    expect(formatMoneyAmount(9175000, "GHS")).toBe("91,750.00");
+    expect(formatMoneyAmount(1500, "XOF")).toBe("1,500");
+  });
+
+  test("currencySymbol comes from Intl", () => {
+    expect(currencySymbol("GHS")).toBe("₵");
+    expect(currencySymbol("USD")).toBe("$");
+    expect(currencySymbol(null)).toBe("");
   });
 });
 
-test.describe("formatCedi", () => {
-  test("uses the Ghana cedi symbol for compact financial summaries", () => {
-    expect(formatCedi(9175000)).toBe("₵91,750.00");
-    expect(formatCedi(5)).toBe("₵0.05");
+test.describe("formatSignedMoney and describeVariance", () => {
+  test("puts the sign before the symbol and leaves zero unsigned", () => {
+    expect(formatSignedMoney(-40000, "GHS")).toBe("-₵400.00");
+    expect(formatSignedMoney(5000, "GHS")).toBe("+₵50.00");
+    expect(formatSignedMoney(0, "GHS")).toBe("₵0.00");
+  });
+
+  test("describeVariance classifies a minor-unit variance", () => {
+    expect(describeVariance(-100)).toEqual({ minor: -100, isNegative: true, isZero: false, isPositive: false });
+    expect(describeVariance(0)).toEqual({ minor: 0, isNegative: false, isZero: true, isPositive: false });
+    expect(describeVariance(250)).toEqual({ minor: 250, isNegative: false, isZero: false, isPositive: true });
+    expect(describeVariance(null)).toBeNull();
+    expect(describeVariance(undefined)).toBeNull();
   });
 });
 
@@ -85,17 +141,34 @@ test.describe("humanize / optionsFrom / ALL_FILTER_VALUE", () => {
   });
 });
 
-test.describe("parseCediAmount", () => {
-  test("converts a typed cedi amount to pesewas", () => {
-    expect(parseCediAmount("100")).toBe(10000);
-    expect(parseCediAmount(" 12.5 ")).toBe(1250);
-    expect(parseCediAmount("0.29")).toBe(29);
-    expect(parseCediAmount("50.")).toBe(5000);
+test.describe("parseMoney", () => {
+  test("converts a typed amount to minor units using the currency exponent", () => {
+    expect(parseMoney("100", "GHS")).toBe(10000);
+    expect(parseMoney(" 12.5 ", "GHS")).toBe(1250);
+    expect(parseMoney("0.29", "GHS")).toBe(29);
+    expect(parseMoney("50.", "GHS")).toBe(5000);
+    expect(parseMoney("1500", "XOF")).toBe(1500);
   });
 
-  test("rejects anything that isn't a positive amount with at most 2 decimals", () => {
+  test("rejects anything that isn't a positive amount with at most the currency's decimals", () => {
     for (const value of ["", "0", "0.00", "-5", "1.234", "abc", "1,000", "1e3"]) {
-      expect(parseCediAmount(value)).toBeNull();
+      expect(parseMoney(value, "GHS")).toBeNull();
     }
+    expect(parseMoney("12.5", "XOF")).toBeNull();
+  });
+
+  test("an unknown currency parses nothing", () => {
+    expect(parseMoney("10", null)).toBeNull();
+  });
+});
+
+test.describe("formatMoneyShort", () => {
+  test("keeps small amounts whole and shortens thousands, millions and billions", () => {
+    expect(formatMoneyShort(25050, "GHS")).toBe("₵250.50");
+    expect(formatMoneyShort(100000, "GHS")).toBe("₵1k");
+    expect(formatMoneyShort(124000, "GHS")).toBe("₵1.2k");
+    expect(formatMoneyShort(140000000, "GHS")).toBe("₵1.4M");
+    expect(formatMoneyShort(250000000000, "GHS")).toBe("₵2.5B");
+    expect(formatMoneyShort(-124000, "GHS")).toBe("-₵1.2k");
   });
 });

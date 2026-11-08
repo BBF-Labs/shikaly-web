@@ -31,8 +31,8 @@ function classifyAuthError(error: unknown): AuthErrorClassification {
   const axiosError = error as AxiosLikeError | undefined;
 
   const httpStatus = axiosError?.response?.status;
-  const backendMessage = axiosError?.response?.data?.message;
-  const recoveryHint = axiosError?.response?.data?.recovery_hint ?? undefined;
+  const backendMessage = userSafeMessage(axiosError?.response?.data?.message);
+  const recoveryHint = userSafeMessage(axiosError?.response?.data?.recovery_hint);
 
   // No response reached the client at all — network error, timeout, CORS.
   if (!axiosError?.response) {
@@ -55,6 +55,20 @@ function classifyAuthError(error: unknown): AuthErrorClassification {
   }
 
   return { category: "invalid", backendMessage, recoveryHint };
+}
+
+const TECHNICAL_MESSAGE =
+  /SQLSTATE|Exception|Stack trace|Illuminate|vendor\/|\.php|\\[A-Z]\w+\\|<\/?\w+>|^\s*[{[]|HTTP \d{3}|ECONN|ETIMEDOUT|\bundefined\b|Validation failed|Server Error|Request failed with status code|unsupported acknowledgement/i;
+
+/** True for server text a shopkeeper shouldn't see: stack traces, SQL, class names, status lines, JSON. */
+export function isTechnicalMessage(message: string | null | undefined): boolean {
+  if (!message) return false;
+  return message.length > 220 || TECHNICAL_MESSAGE.test(message);
+}
+
+/** The message if it reads as plain language, otherwise undefined so the caller falls back to its own copy. */
+export function userSafeMessage(message: string | null | undefined): string | undefined {
+  return message && !isTechnicalMessage(message) ? message : undefined;
 }
 
 /**
@@ -87,17 +101,26 @@ export function describeRequestError(error: unknown): string {
   }
   if (status !== undefined && status >= 500) {
     return (
-      data?.message ??
+      userSafeMessage(data?.message) ??
       "The server hit a problem. Try again in a minute; if it keeps happening, contact support."
     );
   }
   if (status === 403) {
-    return data?.message ?? "You don't have permission to do this.";
+    return userSafeMessage(data?.message) ?? "You don't have permission to do this.";
+  }
+  if (status === 404) {
+    return userSafeMessage(data?.message) ?? "We couldn't find that. It may have been removed.";
+  }
+  if (status === 409) {
+    return userSafeMessage(data?.message) ?? "Someone else changed this at the same time. Refresh and try again.";
+  }
+  if (status === 429) {
+    return "Too many attempts. Wait a moment and try again.";
   }
   return (
-    data?.recovery_hint ??
-    data?.message ??
-    "The registry rejected the details. Check them and try again."
+    userSafeMessage(data?.recovery_hint ?? undefined) ??
+    userSafeMessage(data?.message) ??
+    "We couldn't save that. Check the details and try again."
   );
 }
 
@@ -311,7 +334,8 @@ export function getErrorMessage(error: unknown, fallback: string): string {
     "data" in error.response
   ) {
     const data = (error.response as { data?: { message?: string } }).data;
-    if (data?.message) return data.message;
+    const message = userSafeMessage(data?.message);
+    if (message) return message;
   }
   return fallback;
 }

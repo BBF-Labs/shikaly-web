@@ -72,6 +72,10 @@ const ROUTE_FILE_NAMES = new Set([
   "robots.ts",
   "sitemap.ts",
   "manifest.ts",
+  "opengraph-image.tsx",
+  "twitter-image.tsx",
+  "icon.tsx",
+  "apple-icon.tsx",
 ]);
 
 test("app/ contains only Next.js route files", () => {

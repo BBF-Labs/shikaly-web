@@ -24,16 +24,17 @@ function DropdownMenuContent({
   className,
   sideOffset = 6,
   align = "start",
+  side = "bottom",
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.Popup> &
-  Pick<React.ComponentProps<typeof MenuPrimitive.Positioner>, "sideOffset" | "align">) {
+  Pick<React.ComponentProps<typeof MenuPrimitive.Positioner>, "sideOffset" | "align" | "side">) {
   return (
     <MenuPrimitive.Portal>
-      <MenuPrimitive.Positioner sideOffset={sideOffset} align={align} className="z-50">
+      <MenuPrimitive.Positioner sideOffset={sideOffset} align={align} side={side} className="z-50">
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "min-w-40 overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
+            "min-w-40 overflow-hidden rounded-[1rem] bg-(--lp-surface,var(--card)) p-1 text-(--lp-ink,var(--ink))",
             className,
           )}
           {...props}
@@ -44,7 +45,7 @@ function DropdownMenuContent({
 }
 
 const dropdownMenuItemClassName =
-  "flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[highlighted]:bg-muted data-[disabled]:opacity-50"
+  "flex cursor-pointer items-center gap-2 rounded-full px-3 py-2 text-[0.9375rem] font-medium text-(--lp-ink,var(--ink)) outline-none select-none transition-colors duration-150 data-[disabled]:pointer-events-none data-[highlighted]:bg-(--lp-raise,var(--bg-2)) data-[disabled]:opacity-50"
 
 function DropdownMenuItem({
   className,

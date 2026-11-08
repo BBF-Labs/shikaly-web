@@ -239,9 +239,7 @@ Example:
 
 ```env
 NEXT_PUBLIC_API_BASE_URL=https://dev.shikaly.com/api
-NEXT_PUBLIC_SITE_URL=https://web.shikaly.com
-
-NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
+NEXT_PUBLIC_SITE_URL=https://shikaly.app
 
 # Optional GIS settings
 # NEXT_PUBLIC_GIS_PREFER_OSM=false
@@ -259,7 +257,7 @@ Backend API:
 https://dev.shikaly.com
 
 Frontend:
-https://web.shikaly.com
+https://shikaly.app
 ```
 
 If the backend API hostname changes later, update `NEXT_PUBLIC_API_BASE_URL` and rebuild the Next.js image.
@@ -382,7 +380,7 @@ This allows Nginx to reach Next.js without exposing port `3001` publicly.
 Example hostname:
 
 ```text
-web.shikaly.com
+shikaly.app
 ```
 
 Create:
@@ -398,7 +396,7 @@ server {
     listen 80;
     listen [::]:80;
 
-    server_name web.shikaly.com;
+    server_name shikaly.app;
 
     location / {
         proxy_pass http://127.0.0.1:3001;
@@ -466,7 +464,7 @@ Run:
 
 ```bash
 sudo certbot --nginx \
-  -d web.shikaly.com
+  -d shikaly.app
 ```
 
 Then verify:
@@ -556,7 +554,7 @@ SSH_USER=shikaly
 
 DEV_APP_PATH=/var/www/shikaly-web
 
-DEV_APP_URL=https://web.shikaly.com
+DEV_APP_URL=https://shikaly.app
 ```
 
 For:
@@ -616,7 +614,7 @@ make deploy
 Continue using:
 
 ```text
-feature/* → develop → staging → main
+feature/* or fix/* → develop → main
 ```
 
 For now, because this server checkout is:
@@ -634,9 +632,8 @@ develop
 Recommended current behavior:
 
 ```text
-develop → CI → automatic DEV deployment
-staging → CI only for now
-main    → CI only for now
+develop → CI; Coolify deploys staging (staging.shikaly.app)
+main    → CI; Coolify deploys production (shikaly.app)
 ```
 
 When you later want separate staging and production frontend deployments, create separate checkouts at that time.
@@ -687,13 +684,13 @@ or a valid Next.js redirect.
 Before Cloudflare proxying:
 
 ```bash
-curl -I http://web.shikaly.com
+curl -I http://shikaly.app
 ```
 
 After SSL:
 
 ```bash
-curl -I https://web.shikaly.com
+curl -I https://shikaly.app
 ```
 
 ---

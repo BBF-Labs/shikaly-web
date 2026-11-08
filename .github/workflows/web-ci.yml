@@ -2,9 +2,9 @@ name: Web CI
 
 on:
   pull_request:
-    branches: [develop, staging, main]
+    branches: [develop, main]
   push:
-    branches: [develop, staging, main]
+    branches: [develop, main]
 
 concurrency:
   group: web-ci-${{ github.ref }}
@@ -140,7 +140,7 @@ jobs:
           docker rm -f shikaly-web-ci
 
   # PASS/FAIL gate — the single required status check referenced in branch
-  # protection for develop and staging. Deploy jobs below deliberately don't
+  # protection for develop and main. Deploy jobs below deliberately don't
   # feed into this: they only run post-merge on push events, too late to
   # gate the merge that triggered them.
   ci-status:
@@ -152,6 +152,7 @@ jobs:
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: exit 1
 
+  # Coolify deploys via its GitHub App: `main` → production, `develop` → staging.
   # ---------------------------------------------------------------------
   # Stage 4 — SSH into the self-hosted server (same box as shikaly-backend,
   # separate checkout) and rebuild/restart the stack there. Push events

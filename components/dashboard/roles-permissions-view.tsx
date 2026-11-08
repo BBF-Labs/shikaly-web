@@ -1,0 +1,753 @@
+"use client";
+
+import { KpiCard } from "@/components/ui/kpi-card";
+import { chipClass } from "./status-chip";
+import { TAB_BUTTON, TAB_OFF, TAB_ON, TAB_STRIP } from "./pill-tabs";
+import {
+  Check,
+  CheckCircle2,
+  Info,
+  Lock,
+  Plus,
+  Search,
+  ShieldCheck,
+  Sliders,
+  Trash2,
+  UserCheck,
+  Users,
+  X,
+} from "lucide-react";
+import Link from "next/link";
+import React, { useId, useMemo, useState } from "react";
+
+import { Button, ButtonLink } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ROUTES } from "@/lib";
+import { cn } from "@/lib/utils";
+
+interface PermissionItem {
+  key: string;
+  name: string;
+  description: string;
+}
+
+interface PermissionGroup {
+  module: "pos" | "inventory" | "staff" | "financials";
+  label: string;
+  permissions: PermissionItem[];
+}
+
+const PERMISSION_CATALOGUE: PermissionGroup[] = [
+  {
+    module: "pos",
+    label: "Point of Sale",
+    permissions: [
+      {
+        key: "pos.checkout",
+        name: "Create & Settle Sales",
+        description: "Process customer checkouts with cash, card, and MoMo.",
+      },
+      {
+        key: "pos.discounts.apply",
+        name: "Apply Custom Discounts",
+        description: "Apply percentage or cash discounts to cart lines.",
+      },
+      {
+        key: "pos.refunds.process",
+        name: "Process Refunds",
+        description: "Issue customer returns and refunds to original tender.",
+      },
+      {
+        key: "pos.shifts.close",
+        name: "Shift Cash-Ups",
+        description: "Reconcile shift registers and close drawer float.",
+      },
+    ],
+  },
+  {
+    module: "inventory",
+    label: "Inventory & Stock",
+    permissions: [
+      {
+        key: "inventory.view",
+        name: "View Inventory & Batches",
+        description: "Inspect current stock balances and alerts.",
+      },
+      {
+        key: "catalog.products.manage",
+        name: "Add & Edit Products",
+        description: "Create catalogue items, retail barcodes, and supply prices.",
+      },
+      {
+        key: "inventory.transfer",
+        name: "Stock Transfers",
+        description: "Transfer stock manifests between store locations.",
+      },
+      {
+        key: "inventory.adjust",
+        name: "Stock Adjustments",
+        description: "Record write-offs, breakages, stock takes, and counts.",
+      },
+    ],
+  },
+  {
+    module: "staff",
+    label: "Staff & Shifts",
+    permissions: [
+      {
+        key: "staff.view",
+        name: "View Staff Roster",
+        description: "Access staff member directory and branch assignments.",
+      },
+      {
+        key: "staff.manage",
+        name: "Invite & Manage Staff",
+        description: "Send team invitations and reassign store branches.",
+      },
+      {
+        key: "roles.view",
+        name: "View Role Definitions",
+        description: "Inspect system security roles and capabilities.",
+      },
+      {
+        key: "pos.shifts.view",
+        name: "Review Shift Logs",
+        description: "Audit cashier float counts and approve cash variances.",
+      },
+    ],
+  },
+  {
+    module: "financials",
+    label: "Financials & Settings",
+    permissions: [
+      {
+        key: "reports.view",
+        name: "View Reports & Metrics",
+        description: "Access daily sales summaries and gross turnover figures.",
+      },
+      {
+        key: "ledger.view",
+        name: "View General Ledger",
+        description: "Inspect double-entry journal vouchers and balances.",
+      },
+      {
+        key: "compliance.manage",
+        name: "KYC & Compliance",
+        description: "Upload RGD certificates and director identification.",
+      },
+      {
+        key: "settings.manage",
+        name: "Store & Tax Settings",
+        description: "Configure GRA VAT rates, receipt headers, and branch profiles.",
+      },
+    ],
+  },
+];
+
+export interface RoleRecord {
+  id: string;
+  name: string;
+  description: string;
+  scope: "business" | "branch";
+  isSystem: boolean;
+  userCount: number;
+  permissions: string[];
+}
+
+export const DEFAULT_ROLES: RoleRecord[] = [
+  {
+    id: "role-owner",
+    name: "Owner",
+    description:
+      "Complete unrestricted business authority, ownership transfers, and compliance verification.",
+    scope: "business",
+    isSystem: true,
+    userCount: 0,
+    permissions: ["*"],
+  },
+  {
+    id: "role-admin",
+    name: "Business Administrator",
+    description: "Operations lead with full access across all branches, settlements, and staff settings.",
+    scope: "business",
+    isSystem: true,
+    userCount: 0,
+    permissions: ["*"],
+  },
+  {
+    id: "role-manager",
+    name: "Manager",
+    description: "Branch manager looking after cashiers, inventory, and refunds.",
+    scope: "branch",
+    isSystem: true,
+    userCount: 0,
+    permissions: [
+      "pos.checkout",
+      "pos.discounts.apply",
+      "pos.refunds.process",
+      "inventory.view",
+      "catalog.products.manage",
+      "inventory.transfer",
+      "staff.view",
+      "staff.manage",
+      "pos.shifts.view",
+      "reports.view",
+    ],
+  },
+  {
+    id: "role-cashier",
+    name: "Cashier",
+    description: "Register operator running the POS till and scanning barcodes.",
+    scope: "branch",
+    isSystem: true,
+    userCount: 0,
+    permissions: ["pos.checkout", "inventory.view"],
+  },
+  {
+    id: "role-stock-clerk",
+    name: "Stock Clerk",
+    description: "Receiving clerk handling supplier deliveries, stock counts, and barcode printing.",
+    scope: "branch",
+    isSystem: true,
+    userCount: 0,
+    permissions: ["inventory.view", "catalog.products.manage", "inventory.transfer"],
+  },
+];
+
+type TModuleTab = "all" | "pos" | "inventory" | "staff" | "financials";
+
+export interface RolesPermissionsViewProps {
+  className?: string;
+  roles?: RoleRecord[];
+}
+
+export function RolesPermissionsView({
+  className,
+  roles: initialRoles = DEFAULT_ROLES,
+}: RolesPermissionsViewProps) {
+  const [roles, setRoles] = useState<RoleRecord[]>(initialRoles);
+  const [selectedRoleId, setSelectedRoleId] = useState<string>("role-manager");
+  const [activeModuleTab, setActiveModuleTab] = useState<TModuleTab>("pos");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [scopeFilter, setScopeFilter] = useState<"all" | "business" | "branch">("all");
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  const searchInputId = useId();
+
+  // New Custom Role Modal
+  const [newRoleModalOpen, setNewRoleModalOpen] = useState(false);
+  const [newRoleName, setNewRoleName] = useState("");
+  const [newRoleDescription, setNewRoleDescription] = useState("");
+  const [newRoleScope, setNewRoleScope] = useState<"business" | "branch">("branch");
+  const [baseRoleTemplate, setBaseRoleTemplate] = useState("role-cashier");
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 3000);
+  };
+
+  const selectedRole = roles.find((r) => r.id === selectedRoleId) || roles[0];
+
+  const handleCreateRole = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newRoleName.trim()) return;
+
+    const template = roles.find((r) => r.id === baseRoleTemplate);
+    const newRole: RoleRecord = {
+      id: `role-custom-${Date.now()}`,
+      name: newRoleName,
+      description: newRoleDescription || "Custom defined role position.",
+      scope: newRoleScope,
+      isSystem: false,
+      userCount: 0,
+      permissions: template ? [...template.permissions] : ["pos.checkout"],
+    };
+
+    setRoles((prev) => [...prev, newRole]);
+    setSelectedRoleId(newRole.id);
+    setNewRoleModalOpen(false);
+    showToast(`Role "${newRoleName}" created successfully`);
+    setNewRoleName("");
+    setNewRoleDescription("");
+  };
+
+  const handleTogglePermission = (permKey: string) => {
+    if (selectedRole.isSystem) {
+      showToast("System role permissions are protected and cannot be modified");
+      return;
+    }
+
+    setRoles((prev) =>
+      prev.map((r) => {
+        if (r.id !== selectedRoleId) return r;
+        const has = r.permissions.includes(permKey);
+        const updated = has ? r.permissions.filter((p) => p !== permKey) : [...r.permissions, permKey];
+        return { ...r, permissions: updated };
+      }),
+    );
+  };
+
+  const hasPerm = (permKey: string) => {
+    if (selectedRole.permissions.includes("*")) return true;
+    const mod = permKey.split(".")[0];
+    if (selectedRole.permissions.includes(`${mod}.*`)) return true;
+    return selectedRole.permissions.includes(permKey);
+  };
+
+  const filteredRoles = useMemo(() => {
+    return roles.filter((role) => {
+      const q = searchQuery.toLowerCase().trim();
+      const matchesSearch =
+        !q || role.name.toLowerCase().includes(q) || role.description.toLowerCase().includes(q);
+      const matchesScope = scopeFilter === "all" || role.scope === scopeFilter;
+      return matchesSearch && matchesScope;
+    });
+  }, [roles, searchQuery, scopeFilter]);
+
+  const displayedGroups = useMemo(() => {
+    const groups = PERMISSION_CATALOGUE;
+    if (activeModuleTab === "all") return groups;
+    return groups.filter((g) => g.module === activeModuleTab);
+  }, [activeModuleTab]);
+
+  const totalAssignedStaff = roles.reduce((sum, r) => sum + r.userCount, 0);
+  const customRoleCount = roles.filter((r) => !r.isSystem).length;
+
+  return (
+    <div className={cn("flex flex-col gap-6 w-full", className)}>
+      {/* Toast Alert */}
+      {toastMsg && (
+        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 rounded-[1.25rem] bg-(--lp-ink) px-4 py-3 text-sm font-semibold text-(--lp-bg) animate-in fade-in slide-in-from-top-2">
+          <CheckCircle2 className="size-4 text-(--lp-mint)" aria-hidden="true" />
+          <span>{toastMsg}</span>
+        </div>
+      )}
+
+      {/* Page Header */}
+      <div>
+        <h1 className="text-balance text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
+          Roles &amp; Permissions
+        </h1>
+        <p className="mt-1 text-sm text-(--lp-muted)">
+          Configure system roles, build custom positions, and grant granular till and inventory authority.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard
+          tone="ember"
+          title="Store roles"
+          value={`${roles.length} roles`}
+          subtext="Role-based access control"
+        />
+        <KpiCard
+          tone="green"
+          title="Staff allocated"
+          value={`${totalAssignedStaff} members`}
+          subtext="100% staff coverage"
+        />
+        <KpiCard
+          tone="mint"
+          title="Custom positions"
+          value={`${customRoleCount} custom`}
+          subtext="Tailored scopes"
+        />
+        <KpiCard tone="sand" title="Permissions" value="16 capabilities" subtext="4 core modules" />
+      </div>
+
+      {/* Toolbar: Search, Filter & Buttons beside search (inventory pattern) */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        {/* Search Input - fills remaining space */}
+        <div className="relative min-w-60 flex-1">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-(--lp-muted)"
+            aria-hidden="true"
+          />
+          <input
+            id={searchInputId}
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search roles by title or capability…"
+            className="h-11 w-full min-w-0 rounded-full bg-(--lp-surface) pr-4 pl-10 text-sm text-(--lp-ink) placeholder:text-(--lp-muted) outline-none transition-[background-color,color,transform] sm:text-base"
+          />
+        </div>
+
+        {/* Filters and Buttons beside Search */}
+        <div className="flex flex-wrap items-center gap-2 sm:ml-auto shrink-0 justify-end">
+          <div className={TAB_STRIP}>
+            <button
+              type="button"
+              onClick={() => setScopeFilter("all")}
+              className={cn(TAB_BUTTON, scopeFilter === "all" ? TAB_ON : TAB_OFF)}
+            >
+              All scopes
+            </button>
+            <button
+              type="button"
+              onClick={() => setScopeFilter("business")}
+              className={cn(TAB_BUTTON, scopeFilter === "business" ? TAB_ON : TAB_OFF)}
+            >
+              Business
+            </button>
+            <button
+              type="button"
+              onClick={() => setScopeFilter("branch")}
+              className={cn(TAB_BUTTON, scopeFilter === "branch" ? TAB_ON : TAB_OFF)}
+            >
+              Branch
+            </button>
+          </div>
+
+          <Button type="button" variant="dark" size="sm" onClick={() => setNewRoleModalOpen(true)}>
+            <Plus className="size-3.5" aria-hidden="true" />
+            <span>Create custom role</span>
+          </Button>
+
+          <ButtonLink href={ROUTES.STAFF} variant="outline" size="sm">
+            <Users className="size-3.5 text-(--lp-ink)" aria-hidden="true" />
+            <span>Staff list</span>
+          </ButtonLink>
+        </div>
+      </div>
+
+      {/* Main Grid: Roles List (Left) and Configurable Permissions Matrix (Right) */}
+      <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6 items-start">
+        {/* Roles List - "fix roles cards" */}
+        <div className="flex flex-col gap-2.5">
+          <p className="text-sm font-semibold text-(--lp-muted) px-1">Store Roles ({filteredRoles.length})</p>
+
+          <div className="flex flex-col gap-2.5">
+            {filteredRoles.map((role) => {
+              const active = role.id === selectedRoleId;
+              return (
+                <button
+                  key={role.id}
+                  type="button"
+                  onClick={() => setSelectedRoleId(role.id)}
+                  className={cn(
+                    "text-left p-4 rounded-[1.25rem] transition-[background-color,color,transform] cursor-pointer relative overflow-hidden",
+                    active ? "bg-(--lp-ink) text-(--lp-bg) " : "bg-(--lp-surface) text-(--lp-ink) ",
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <b className="text-base font-semibold leading-tight truncate">{role.name}</b>
+                    {role.isSystem ? (
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-1 text-sm font-semibold px-2 py-0.5 rounded-full",
+                          active ? "bg-(--lp-ink)/10 text-(--lp-ink)" : "bg-(--lp-raise) text-(--lp-muted) ",
+                        )}
+                      >
+                        <Lock className="size-2.5" />
+                        <span>System</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-sm font-semibold px-2 py-0.5 rounded-full bg-(--lp-ink) text-(--lp-bg)">
+                        Custom
+                      </span>
+                    )}
+                  </div>
+
+                  <p
+                    className={cn(
+                      "text-sm leading-normal mt-1.5 line-clamp-2",
+                      active ? "text-(--lp-ink)" : "text-(--lp-muted)",
+                    )}
+                  >
+                    {role.description}
+                  </p>
+
+                  <div
+                    className={cn(
+                      "mt-3 pt-2.5 flex items-center justify-between text-sm font-medium",
+                      active ? " text-(--lp-ink)" : " text-(--lp-muted)",
+                    )}
+                  >
+                    <span className="capitalize">{role.scope} Scope</span>
+                    <span className="flex items-center gap-1 font-semibold">
+                      <Users className="size-3" />
+                      <span>{role.userCount} assigned</span>
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Permissions Configuration Card with Tabbed Sections: "the configurtarble role is too ling, use tabbed sections" */}
+        <section className="rounded-[1.25rem] bg-(--lp-surface) p-5 sm:p-6 flex flex-col gap-5" id="permissions-panel">
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 ">
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-xl font-semibold text-(--lp-ink)">{selectedRole.name}</h2>
+                {selectedRole.isSystem ? (
+                  <span className={chipClass("neutral")}>System Protected</span>
+                ) : (
+                  <span className={chipClass("ok")}>Custom Configurable</span>
+                )}
+              </div>
+              <p className="text-sm text-(--lp-muted) mt-1 max-w-xl">{selectedRole.description}</p>
+            </div>
+
+            {!selectedRole.isSystem && (
+              <button
+                type="button"
+                onClick={() => {
+                  setRoles((prev) => prev.filter((r) => r.id !== selectedRole.id));
+                  setSelectedRoleId("role-cashier");
+                  showToast(`Role "${selectedRole.name}" deleted`);
+                }}
+                className="text-(--lp-ember-ink) hover:text-(--lp-ember-ink) text-sm font-semibold inline-flex items-center gap-1"
+              >
+                <Trash2 className="size-3.5" />
+                <span>Delete role</span>
+              </button>
+            )}
+          </div>
+
+          {selectedRole.isSystem && (
+            <div className="flex items-start gap-2.5 rounded-[1.25rem] bg-(--lp-raise) p-3.5 text-sm text-(--lp-ink) ">
+              <Info className="size-4 shrink-0 text-(--lp-ink) mt-0.5" />
+              <div>
+                <strong className="font-semibold">System Default Role:</strong> Permissions on system roles
+                ensure regulatory and security compliance. To customize specific permissions, click
+                &ldquo;Create custom role&rdquo; to branch off this profile.
+              </div>
+            </div>
+          )}
+
+          {/* TABBED SECTIONS for configurable permissions */}
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-sm font-semibold text-(--lp-muted)">Permission Modules</span>
+              <span className="text-sm text-(--lp-muted)">
+                {selectedRole.permissions.includes("*")
+                  ? "All capabilities granted"
+                  : `${selectedRole.permissions.length} active permissions`}
+              </span>
+            </div>
+
+            <div className={cn(TAB_STRIP, "w-full")} id="permission-tabs">
+              <button
+                type="button"
+                onClick={() => setActiveModuleTab("pos")}
+                className={cn(
+                  TAB_BUTTON,
+                  "flex-1 justify-center",
+                  activeModuleTab === "pos" ? TAB_ON : TAB_OFF,
+                )}
+              >
+                Point of Sale
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveModuleTab("inventory")}
+                className={cn(
+                  TAB_BUTTON,
+                  "flex-1 justify-center",
+                  activeModuleTab === "inventory" ? TAB_ON : TAB_OFF,
+                )}
+              >
+                Inventory &amp; Stock
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveModuleTab("staff")}
+                className={cn(
+                  TAB_BUTTON,
+                  "flex-1 justify-center",
+                  activeModuleTab === "staff" ? TAB_ON : TAB_OFF,
+                )}
+              >
+                Staff &amp; Shifts
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveModuleTab("financials")}
+                className={cn(
+                  TAB_BUTTON,
+                  "flex-1 justify-center",
+                  activeModuleTab === "financials" ? TAB_ON : TAB_OFF,
+                )}
+              >
+                Financials
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveModuleTab("all")}
+                className={cn(
+                  TAB_BUTTON,
+                  "flex-1 justify-center",
+                  activeModuleTab === "all" ? TAB_ON : TAB_OFF,
+                )}
+              >
+                View all
+              </button>
+            </div>
+          </div>
+
+          {/* Active Module Permissions Table / List - scrollable when View all is active */}
+          <div
+            className={cn(
+              "flex flex-col gap-5",
+              activeModuleTab === "all" && "max-h-120 overflow-y-auto pr-2 overscroll-contain scroll-smooth",
+            )}
+          >
+            {displayedGroups.map((group) => (
+              <div key={group.module} className="flex flex-col gap-2">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-semibold text-sm text-(--lp-ink) flex items-center gap-1.5">
+                    <ShieldCheck className="size-4 text-accent" />
+                    <span>{group.label}</span>
+                  </h3>
+                  <span className="text-sm text-(--lp-muted)">
+                    {group.permissions.filter((p) => hasPerm(p.key)).length} of {group.permissions.length}{" "}
+                    granted
+                  </span>
+                </div>
+
+                <div className="rounded-[1.25rem] overflow-hidden bg-(--lp-surface)">
+                  {group.permissions.map((perm) => {
+                    const active = hasPerm(perm.key);
+                    return (
+                      <div
+                        key={perm.key}
+                        onClick={() => handleTogglePermission(perm.key)}
+                        className={cn(
+                          "p-3.5 flex items-start justify-between gap-4 transition-colors",
+                          !selectedRole.isSystem && "cursor-pointer hover:bg-(--lp-raise)",
+                        )}
+                      >
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold text-sm text-(--lp-ink) leading-tight">{perm.name}</p>
+                          <p className="text-sm text-(--lp-muted) mt-0.5">{perm.description}</p>
+                        </div>
+
+                        {/* Toggle Checkbox */}
+                        <div
+                          className={cn(
+                            "size-5 rounded-full grid place-items-center shrink-0 transition-colors mt-0.5",
+                            active ? "bg-(--lp-ink) text-(--lp-bg)" : " bg-(--lp-surface) text-transparent",
+                          )}
+                        >
+                          <Check className="size-3.5 stroke-3" />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* Create Custom Role Modal */}
+      <Dialog open={newRoleModalOpen} onOpenChange={setNewRoleModalOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-semibold text-(--lp-ink)">Create Custom Role</DialogTitle>
+            <DialogDescription className="text-sm text-(--lp-muted) mt-0.5">
+              Define a tailored position with granular permissions.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleCreateRole} className="mt-2 flex flex-col gap-4">
+            <div>
+              <label className="block text-sm font-semibold text-(--lp-ink) mb-1">Role Title</label>
+              <Input
+                type="text"
+                required
+                value={newRoleName}
+                onChange={(e) => setNewRoleName(e.target.value)}
+                placeholder="e.g. Senior Shift Supervisor"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-(--lp-ink) mb-1">Role Scope</label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setNewRoleScope("branch")}
+                  className={cn(
+                    "p-3 rounded-[1.25rem] text-sm font-semibold text-left transition-[background-color,color,transform] cursor-pointer outline-none",
+                    newRoleScope === "branch"
+                      ? " bg-(--lp-surface) text-(--lp-ink) "
+                      : " bg-(--lp-raise) text-(--lp-muted)",
+                  )}
+                >
+                  Branch Scope
+                  <span className="block text-sm font-normal text-(--lp-muted) mt-0.5">
+                    Limited to designated branch
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNewRoleScope("business")}
+                  className={cn(
+                    "p-3 rounded-[1.25rem] text-sm font-semibold text-left transition-[background-color,color,transform] cursor-pointer outline-none",
+                    newRoleScope === "business"
+                      ? " bg-(--lp-surface) text-(--lp-ink) "
+                      : " bg-(--lp-raise) text-(--lp-muted)",
+                  )}
+                >
+                  Business Scope
+                  <span className="block text-sm font-normal text-(--lp-muted) mt-0.5">
+                    Store-wide across all outlets
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-(--lp-ink) mb-1">Base Template</label>
+              <Select value={baseRoleTemplate} onValueChange={(val) => val && setBaseRoleTemplate(val)}>
+                <SelectTrigger size="sm">
+                  <SelectValue placeholder="Base template" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="role-cashier">Start from Cashier template</SelectItem>
+                  <SelectItem value="role-manager">Start from Manager template</SelectItem>
+                  <SelectItem value="role-stock-clerk">Start from Stock Clerk template</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-(--lp-ink) mb-1">Description</label>
+              <textarea
+                rows={2}
+                value={newRoleDescription}
+                onChange={(e) => setNewRoleDescription(e.target.value)}
+                placeholder="Outline responsibilities and till access expectations…"
+                className="w-full px-3.5 py-2 text-sm rounded-[1.25rem] bg-(--lp-surface) text-(--lp-ink) outline-none transition-[background-color,color,transform] placeholder:text-(--lp-muted) "
+              />
+            </div>
+
+            <DialogFooter className="pt-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => setNewRoleModalOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="dark" size="sm">
+                Create Role
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

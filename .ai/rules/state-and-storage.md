@@ -97,10 +97,10 @@ navigation should just be component state or the Zustand store above.
 those paths (`auth.access_token`, `ui.sidebar_collapsed`, …). Rules that follow from it:
 
 - **The name `shikaly` appears once**, as the entry's name (`STORAGE_ROOT_KEY`). Never put a
-  `shikaly.` prefix on a path or a nested key, and never write a `shikaly.*` top-level key — it would
-  be picked up as a legacy key (below). Persisting a new value means adding a `STORAGE_KEYS` path,
+  `shikaly.` prefix on a path or a nested key, and never write a `shikaly.*` top-level key — nothing
+  reads it. Persisting a new value means adding a `STORAGE_KEYS` path,
   not calling `localStorage` (only `lib/local-storage.ts` may; `tests/architecture` enforces it), and
-  never an inline string like the sidebar's old `"sidebar.collapsed"`.
+  never an inline string.
 - **Recorded decision (supersedes the paragraph this replaces): logout wipes *all* persisted
   storage, not just `auth`.** `clearAuth` still removes only the three `auth.*` paths (it's also
   called from the forced-401 path in `utils/axios.ts`, which should keep being narrowly scoped to
@@ -121,12 +121,8 @@ those paths (`auth.access_token`, `ui.sidebar_collapsed`, …). Rules that follo
   value before re-rendering, so a write to `ui.*` doesn't re-render a component that only reads
   `gis.basemap`. A new subscriber must do the same comparison. (The Zustand stores don't listen to
   `storage` events at all, as before.)
-- **Existing users are migrated, not reset.** The first read or write of a page load moves every old
-  top-level `shikaly.<path>` key into the object and deletes it (`shikaly.sidebar.collapsed` becomes
-  `ui.sidebar_collapsed`, via `LEGACY_PATH_RENAMES`; a value already at the new path wins). It runs
-  before any read, so the stores' module-evaluation-time init sees migrated tokens and nobody is
-  signed out. A legacy key with unparseable JSON is dropped. Keep it as long as old sessions might
-  exist; delete it (and `LEGACY_PATH_RENAMES`) once they can't.
+- **No legacy-key migration.** The app is not in production, so old top-level `shikaly.<path>` keys
+  and the misplaced `sidebar.collapsed` path are not read or moved. Don't re-add compatibility shims.
 - **Malformed storage degrades, never throws**: a corrupt or non-object `shikaly` entry reads as
   empty and is replaced by the next write; a failing `localStorage` (private mode, quota, disabled)
   reads as "no value" and writes are dropped. A path that is empty or contains `__proto__`,
@@ -141,7 +137,7 @@ those paths (`auth.access_token`, `ui.sidebar_collapsed`, …). Rules that follo
 in its own code and in the inline script that sets the theme class before first paint (that script
 is what prevents the flash), so it can't be pointed at a path inside a JSON object without giving up
 the anti-flash script. Every other persisted value goes through `lib/local-storage.ts`; `theme` is
-the one deliberate exception, and the migration leaves it alone.
+the one deliberate exception.
 
 **Filter/search state is the one exception that belongs in the URL instead**: it should survive a
 reload *and* be shareable/bookmarkable, and back/forward should step through it — none of which
@@ -227,7 +223,73 @@ reload drops the in-progress flow back to its starting step rather than trying t
 be persisted alongside the identifier under a 15-minute TTL to survive a reload, which was exactly
 this hole, and was deliberately changed to in-memory-only state instead.
 
+## Till data → IndexedDB (`lib/till-db.ts`)
+
+A paired till keeps everything it needs to sell offline in one IndexedDB database, `shikaly-till`,
+opened only through `lib/till-db.ts` (the `idb` package). Never call `indexedDB` directly elsewhere.
+Stores: `meta` (the till identity with its device token, the bootstrap `changes_cursor`,
+`last_sync_at`, and the persisted React Query cache), `sections` (one record per bootstrap section),
+`products` (the catalogue, keyed by product id), `outbox` (every till write waiting to sync, keyed by
+operation id), `receipts` (sales rung up on this till, keyed by receipt number, for offline
+refunds and reprints) and `pin_verifiers` (offline PIN verifiers, keyed by phone).
+
+- **The device token lives only in IndexedDB**, never in `localStorage`. It is a bearer-capable
+  credential for the till's own endpoints; the rule above about tokens in web storage still applies
+  to everything else. Revocation (`DEVICE_REVOKED`, or `DEVICE_TOKEN_INVALID` on a request that sent
+  the token) wipes the whole database and sends the browser to `/till` (`handleTillRevoked`, called
+  from the axios interceptor).
+- **Reads are asynchronous, so gates wait for them.** `useTillStore` (`lib/till-store.ts`) starts
+  `unknown`, reads the identity once per page load, and becomes `paired` or `unpaired`. A till route
+  shows only its neutral loader until then (directive 14); it never assumes "unpaired" before the
+  read resolves.
+- **The outbox replaces the old `pos.offline_queue` localStorage key.** `lib/outbox-store.ts` mirrors
+  it in memory, writes through to IndexedDB on every change and tells other tabs over a
+  `BroadcastChannel`. Entries carry a `kind` (`sale`, `shift_open`, `shift_close`, `refund`, `cash_movement`), a
+  human-readable `reference` and amount for the Sync screen, and `dependsOn` when they need an
+  earlier entry first (a sale on a shift opened offline). Every entry records who rang it up when
+  it is queued: `cashierUserId` (the signed-in cashier), `shiftId` and `queuedAt`, sent as
+  `cashier_user_id`, `shift_id` and `recorded_at`. Flushing only copies them out and never stamps
+  the cashier who happens to be signed in at flush time, so a queue left by cashier A and flushed
+  after B signs in still credits A. Flushing (`hooks/use-offline-sync.ts`) needs only the till
+  identity: it sends `X-Device-Token` always and the cashier's bearer only while one is signed in
+  and the till is unlocked (`outboxAuthorization`), and a 401 on a device-token-only request never
+  triggers the session refresh or sign-in redirect. Cash movements
+  (pay-in, payout, drop; `lib/cash-movements.ts`) go to `POST /v1/pos/shifts/{shift}/cash-movements`
+  online and queue as `cash_movement` offline, on a shift opened offline, or when the request gets no
+  response at all; `client_operation_id` is the operation id, so a replay is safe. The entry's
+  `reference` is the human label ("Payout: Fuel"), which the Sync screen shows. The shift close
+  screen lists the server's movements plus the queued ones for that shift (`mergeCashMovements`);
+  expected cash stays blind until the count, then the summary shows pay-ins, payouts and drops.
+  triggers the session refresh or sign-in redirect. There is no cash
+  movement kind: neither the backend nor the web has cash movements yet.
+- **Offline PIN sign-in (decision).** The server never sends PIN hashes. After a successful online
+  `/v1/till/pin-login` the till stores its own verifier, PBKDF2-SHA256 (WebCrypto, 310,000
+  iterations) of the PIN with salt = the device's `offline_salt` (from the claim or a bootstrap
+  section) + the phone in E.164 (`lib/offline-pin.ts`, `hooks/use-offline-pin.ts`). PBKDF2 was
+  chosen over argon2id to avoid a WASM dependency; the per-device salt and lockout carry the
+  weight. Offline, `/till` checks phone + PIN against it: unknown staff are told to sign in once
+  online on this till; sign-in is refused once `offline_hours` (settings section, default 12) have
+  passed since the till last reached the server (`last_sync_at`, `last_online_at`, section
+  `fetched_at`); 5 wrong PINs lock that phone on this till for 15 minutes (the server's `iam.pin`
+  values, counted at `pos.offline_pin_failures`, shown through the same lockout countdown). An
+  offline sign-in has no tokens: `offlineCashier` in the auth store (`pos.offline_session`) counts as
+  signed in, the profile, business and branch queries are seeded from the bootstrap, a 401 never
+  bounces it to sign-in, and once the connection is back and no sale is open the till locks so the
+  cashier signs in online. Every entry queued in it carries `offlineSession` (sent as
+  `offline_session: true`); refunds are blocked in the UI and the server rejects them with
+  `SYNC_OFFLINE_NOT_ALLOWED`.
+- **React Query hydrates from IndexedDB first.** `providers/query-provider.tsx` persists only the
+  till's query roots (`identity`, `tenancy`, `reference`, `shifts`, `sell`, `payment-options`) with
+  `PersistQueryClientProvider`; `useTillSeed` fills the catalogue and current shift from the
+  bootstrap data when the cache has nothing, marked stale so the network refreshes them when online.
+  Offline, a shift gate treats seeded or persisted data as fetched. A shift read that got no response at all (server down while the browser is online) counts as offline too, so the kept open shift opens the till; an error reply (4xx/5xx) still never does.
+- **No migration of the old keys** (`pos.device`, `pos.offline_queue`): the app is not in production.
+
 ## Related
 
 - `data-fetching.md` — the query-key factory shape, the `services/`/`hooks/` split.
 - `architecture.md` — where the store and storage helper live in the directory layout.
+
+## Locking a till or the back office
+
+Locking sets `locked` in the auth store (persisted at `auth.till_locked`), not only a navigation to `/till` (the paired till's phone and PIN screen; there is no staff picker). Every protected layout or page (POS pages, dashboard, admin) treats `isAuthenticated && locked` like signed out for the PIN screen: it disables session queries and redirects to the PIN sign-in. Any `setTokens` or `clearAuth` clears the flag. The store re-reads the flag on `storage` and `pageshow` so another tab or a page restored by Back cannot show an unlocked till. A new protected route must add the same check.

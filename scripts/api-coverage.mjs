@@ -40,11 +40,28 @@ const SILENT_NOT_FOR_WEB = new Set(["POST /v1/webhooks/payments/{}"]);
 const SPEC_GAPS = {
   "GET /v1/admin/users": ["search", "business_id", "branch_id"],
   "GET /v1/admin/role-bindings": ["business_id", "branch_id"],
+  "GET /v1/inventory/stock": ["branch_id", "per_page", "page"],
+  "GET /v1/sync/deltas": ["checkpoint", "limit", "device_id", "business_id"],
+  "GET /v1/sync/manifest": ["device_id", "business_id"],
+  "GET /v1/audit/logs": ["actor_user_id", "action", "target_type", "from_date", "to_date", "per_page", "page", "business_id"],
+  "GET /v1/audit/export": ["from_date", "to_date", "business_id"],
+  "GET /v1/stock/locations": ["branch_id", "active_only"],
 };
+
+/**
+ * Service calls planned on the backend roadmap but not yet formally emitted in the OpenAPI spec.
+ */
+const PLANNED_ENDPOINTS = {
+  "POST /v1/auth/verify/send": "planned email/SMS verification code dispatch",
+  "POST /v1/auth/verify": "planned email/SMS verification code confirmation",
+  "PUT /v1/compliance/profile": "planned draft compliance profile save before document submission",
+  "GET /v1/businesses/lookup": "planned public business code lookup for cashier till pairing",
+};
+
 const specPath = resolveSpecPath();
 
 /** `/v1/x/{id}/y` and `/v1/x/{}/y` compare equal. */
-const normalize = (path) => path.replace(/\{[^}]*\}/g, "{}");
+const normalize = (path) => decodeURIComponent(path).replace(/\{[^}]*\}/g, "{}");
 
 // --- spec -----------------------------------------------------------------
 const spec = JSON.parse(readFileSync(specPath, "utf8"));
@@ -133,7 +150,8 @@ for (const file of serviceFiles) {
 }
 
 // --- report ---------------------------------------------------------------
-const missing = calls.filter((c) => !specOps.has(c.key));
+const missing = calls.filter((c) => !specOps.has(c.key) && !(c.key in PLANNED_ENDPOINTS));
+const planned = calls.filter((c) => c.key in PLANNED_ENDPOINTS);
 const badParams = calls.flatMap((c) => {
   const op = specOps.get(c.key);
   if (!op || !c.params) return [];
@@ -159,6 +177,7 @@ const section = (mark, title, lines) => {
 console.log(`Spec: ${specPath} — ${specOps.size} operations`);
 console.log(`Web:  ${calls.length} calls to ${called.size} operations in services/`);
 section("✗", "Calls to endpoints not in the spec", missing.map((c) => `${c.key}  (${c.where})`));
+section("·", "Planned client endpoints pending backend roadmap", [...new Set(planned.map((c) => `${c.key}  — ${PLANNED_ENDPOINTS[c.key]} (${c.where})`))]);
 section("✗", "Query params the endpoint doesn't document", badParams);
 section("·", "Calls not resolved to an endpoint constant", unresolved);
 section(

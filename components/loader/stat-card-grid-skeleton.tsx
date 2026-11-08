@@ -18,7 +18,7 @@ function StatCardSkeleton({
         data-slot="stat-card-skeleton"
         aria-hidden="true"
         className={cn(
-          "flex min-h-52 flex-col rounded-3xl border border-border bg-card p-5 shadow-xs",
+          "flex min-h-52 flex-col rounded-[1.25rem] bg-(--lp-surface,var(--card)) p-5",
           className,
         )}
       >
@@ -37,7 +37,7 @@ function StatCardSkeleton({
       data-slot="stat-card-skeleton"
       aria-hidden="true"
       className={cn(
-        "flex flex-col overflow-hidden rounded-[10px] border border-border bg-card shadow-xs",
+        "flex flex-col overflow-hidden rounded-[1.25rem] bg-(--lp-surface,var(--card))",
         className,
       )}
     >
@@ -46,7 +46,7 @@ function StatCardSkeleton({
         <Skeleton className="h-9 w-24" />
         <Skeleton className="h-4 w-36" />
       </div>
-      <div className="mt-auto border-t border-border px-5 py-4">
+      <div className="mt-auto px-5 py-4">
         <Skeleton className="h-4 w-24" />
       </div>
     </div>

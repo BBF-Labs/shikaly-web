@@ -5,6 +5,7 @@ path(s) you are about to touch before writing or editing code.
 
 | Glob | Rule file |
 |---|---|
+| `app/**`, `components/**` (UI markup & styling) | `ui.md` |
 | `app/**`, `components/**`, `hooks/**`, `interface/**` | `architecture.md`, `naming.md` (and `data-fetching.md` / `tooling.md` for an `interface/` file with `// <api:types>` markers) |
 | `services/**`, `lib/query-keys.ts`, `hooks/use-*.ts` | `data-fetching.md` |
 | `lib/auth-store.ts`, `lib/scope-store.ts`, `lib/local-storage.ts`, `hooks/use-local-storage.ts` | `state-and-storage.md` |
