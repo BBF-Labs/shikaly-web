@@ -6,6 +6,7 @@ import type { ITillIdentity } from "@/interface";
 
 import { useAuthStore } from "./auth-store";
 import { ROUTES } from "./constants";
+import { isTillPath } from "./customer-routes";
 import { useOutboxStore } from "./outbox-store";
 import { clearSessionQueries } from "./query-client";
 import { getTillIdentity, isTillDbAvailable, saveTillIdentity, wipeTillDb } from "./till-db";
@@ -78,6 +79,11 @@ export async function handleTillRevoked(): Promise<void> {
   if (revoking || typeof window === "undefined") return;
   revoking = true;
   await useTillStore.getState().wipe();
+  // Off the till (a public page, the dashboard) the browser stays put: only the till's data goes.
+  if (!isTillPath(window.location.pathname)) {
+    revoking = false;
+    return;
+  }
   useAuthStore.getState().clearAuth();
   clearSessionQueries();
   window.location.replace(`${ROUTES.TILL}?revoked=1`);

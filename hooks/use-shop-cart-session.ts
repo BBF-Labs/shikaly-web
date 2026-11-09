@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { ICustomerCartSession, IShopCartLine, IShopProduct, IShopVariant, ISubmitCustomerCartRequest, TCartSessionSource } from "@/interface";
 import { describeRequestError, diffToOps, getErrorStatus, quantitiesOfSession, quantitiesOfShopLines, sameQuantities, shopLinesFromSession } from "@/lib";
@@ -63,7 +63,9 @@ export function useShopCartSession(code: string, source: Exclude<TCartSessionSou
   const revision = useRef(0);
   const inFlight = useRef(false);
   const linesRef = useRef(lines);
-  linesRef.current = lines;
+  useLayoutEffect(() => {
+    linesRef.current = lines;
+  });
 
   const adopt = useCallback((session: ICustomerCartSession) => {
     revision.current = session.revision;
