@@ -3,9 +3,9 @@
 import { usePathname } from "next/navigation";
 
 import { useOfflineSync } from "@/hooks/use-offline-sync";
-import { isCustomerFacingPath } from "@/lib";
+import { isTillSyncPath } from "@/lib";
 
 export function OfflineSyncProvider({ children }: { children: React.ReactNode }) {
-  useOfflineSync(!isCustomerFacingPath(usePathname()));
+  useOfflineSync(isTillSyncPath(usePathname()));
   return children;
 }
