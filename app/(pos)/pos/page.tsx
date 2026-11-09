@@ -1206,19 +1206,6 @@ function PosSellScreen() {
     });
   };
 
-  // With customer self-payment allowed and a customer screen on, Pay puts the payment options on that screen by itself.
-  const autoOffered = useRef<string | null>(null);
-  const cartSignature = cart.lines.map((line) => `${line.item.variant_id}:${line.quantity}`).join("|");
-  useEffect(() => {
-    if (!tenderOpen || linkSession || !tillDisplay.connected || !online || !selfCheckoutOn || tenderOptions.blockedBy !== null || cart.lines.length === 0) return;
-    if (autoOffered.current === cartSignature) return;
-    autoOffered.current = cartSignature;
-    setScreenQrHidden(false);
-    void handleSendLinks([{ amount_minor: null, channel: "screen", value: "" }], [], { split: false });
-    // handleSendLinks is rebuilt every render; opening the payment is the only trigger.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tenderOpen, linkSession, tillDisplay.connected, online, selfCheckoutOn, tenderOptions.blockedBy, cartSignature]);
-
   const handleTakeBackToTill = () => {
     if (!linkSession) return;
     cancelLink.mutate(orderIdOf(linkSession.order), {
@@ -1344,6 +1331,19 @@ function PosSellScreen() {
       },
     );
   };
+
+  // With customer self-payment allowed and a customer screen on, Pay puts the payment options on that screen by itself.
+  const autoOffered = useRef<string | null>(null);
+  const cartSignature = cart.lines.map((line) => `${line.item.variant_id}:${line.quantity}`).join("|");
+  useEffect(() => {
+    if (!tenderOpen || linkSession || !tillDisplay.connected || !online || !selfCheckoutOn || tenderOptions.blockedBy !== null || cart.lines.length === 0) return;
+    if (autoOffered.current === cartSignature) return;
+    autoOffered.current = cartSignature;
+    setScreenQrHidden(false);
+    void handleSendLinks([{ amount_minor: null, channel: "screen", value: "" }], [], { split: false });
+    // handleSendLinks is rebuilt every render; opening the payment is the only trigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tenderOpen, linkSession, tillDisplay.connected, online, selfCheckoutOn, tenderOptions.blockedBy, cartSignature]);
 
   // Printing.
   const printers = listPrinters(counterStatus);

@@ -16,13 +16,18 @@ export interface WaterfallProps {
 /** From the first total, through what was taken away, to the last total. Bars sit where they start so the drop reads at a glance. */
 export function Waterfall({ steps, format, className }: WaterfallProps) {
   const max = Math.max(...steps.filter((step) => step.kind === "total").map((step) => step.value), 1);
-  let running = 0;
+  const starts = steps.reduce<{ running: number; starts: number[] }>(
+    (acc, step) => {
+      const start = step.kind === "total" ? 0 : acc.running - step.value;
+      const running = step.kind === "total" ? step.value : acc.running - step.value;
+      return { running, starts: [...acc.starts, start] };
+    },
+    { running: 0, starts: [] },
+  ).starts;
   return (
     <ol className={cn("flex flex-col gap-2", className)}>
       {steps.map((step, index) => {
-        const start = step.kind === "total" ? 0 : running - step.value;
-        if (step.kind === "total") running = step.value;
-        else running -= step.value;
+        const start = starts[index];
         const left = (Math.max(0, start) / max) * 100;
         const width = Math.max(1.5, (step.value / max) * 100);
         const isFinal = index === steps.length - 1;
