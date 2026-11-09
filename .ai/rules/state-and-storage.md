@@ -236,8 +236,10 @@ refunds and reprints) and `pin_verifiers` (offline PIN verifiers, keyed by phone
 - **The device token lives only in IndexedDB**, never in `localStorage`. It is a bearer-capable
   credential for the till's own endpoints; the rule above about tokens in web storage still applies
   to everything else. Revocation (`DEVICE_REVOKED`, or `DEVICE_TOKEN_INVALID` on a request that sent
-  the token) wipes the whole database and sends the browser to `/till` (`handleTillRevoked`, called
-  from the axios interceptor).
+  the token) wipes the whole database (`handleTillRevoked`, called from the axios interceptor). Only a
+  till page (`isTillPath`: `/till`, `/pos`) also signs the cashier out and goes to `/till?revoked=1`;
+  anywhere else the page stays put. The outbox only flushes on `isTillSyncPath` pages (the till pages
+  and `/dashboard`), so public pages never send the device token at all.
 - **Reads are asynchronous, so gates wait for them.** `useTillStore` (`lib/till-store.ts`) starts
   `unknown`, reads the identity once per page load, and becomes `paired` or `unpaired`. A till route
   shows only its neutral loader until then (directive 14); it never assumes "unpaired" before the
