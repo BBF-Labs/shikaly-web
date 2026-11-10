@@ -351,6 +351,7 @@ export const TENANCY_ENDPOINTS = {
   businesses: "/v1/businesses",
   business: (businessId: string) => `/v1/businesses/${businessId}`,
   branches: (businessId: string) => `/v1/businesses/${businessId}/branches`,
+  branch: (businessId: string, branchId: string) => `/v1/businesses/${businessId}/branches/${branchId}`,
   checklist: (businessId: string) => `/v1/businesses/${businessId}/checklist`,
   checklistToggle: (businessId: string) =>
     `/v1/businesses/${businessId}/checklist/toggle`,

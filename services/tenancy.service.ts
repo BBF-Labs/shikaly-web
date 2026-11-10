@@ -68,6 +68,15 @@ export async function getBranchesRequest(businessId: string): Promise<IBranch[]>
   return unwrapArray<IBranch>(res.data);
 }
 
+export async function updateBranchRequest(
+  businessId: string,
+  branchId: string,
+  data: Partial<ICreateBranchRequest>,
+): Promise<IBranch> {
+  const res = await Axios.put<IApiEnvelope<IBranch>>(TENANCY_ENDPOINTS.branch(businessId, branchId), data);
+  return res.data.data;
+}
+
 /** `POST /v1/businesses/{business}/branches` — adds a new retail or warehouse branch. */
 export async function createBranchRequest(businessId: string, data: ICreateBranchRequest): Promise<IBranch> {
   const res = await Axios.post<IApiEnvelope<IBranch>>(TENANCY_ENDPOINTS.branches(businessId), data);

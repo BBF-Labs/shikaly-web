@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys, useScopeStore } from "@/lib";
 import {
   createBranchRequest,
+  updateBranchRequest,
   createBusinessRequest,
   getBranchesRequest,
   getBusinessesRequest,
@@ -66,6 +67,18 @@ export function useCreateBusinessMutation() {
   return useMutation({
     mutationFn: (data: ICreateBusinessRequest) => createBusinessRequest(data),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.all });
+    },
+  });
+}
+
+export function useUpdateBranchMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ businessId, branchId, data }: { businessId: string; branchId: string; data: Partial<ICreateBranchRequest> }) =>
+      updateBranchRequest(businessId, branchId, data),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.branches(variables.businessId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.tenancy.all });
     },
   });
