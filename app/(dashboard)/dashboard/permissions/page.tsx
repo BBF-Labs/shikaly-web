@@ -752,7 +752,7 @@ function PermissionsContent() {
                       onClick={() => handleToggleRolePermission("owner", perm.key)}
                       title="Owner holds non-restrictable wildcard capabilities (*)"
                     >
-                      <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
+                      <span className="inline-grid place-items-center size-6 rounded-full bg-(--lp-mint) text-(--lp-mint-ink)">
                         <Check className="size-3.5 stroke-3" />
                       </span>
                     </TableCell>
@@ -768,7 +768,7 @@ function PermissionsContent() {
                     >
                       <span className="inline-grid place-items-center size-6 rounded-full transition-transform group-hover:scale-110">
                         {isRolePermitted("admin", perm.key) ? (
-                          <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-(--lp-mint) text-(--lp-mint-ink)">
                             <Check className="size-3.5 stroke-3" />
                           </span>
                         ) : (
@@ -790,7 +790,7 @@ function PermissionsContent() {
                     >
                       <span className="inline-grid place-items-center size-6 rounded-full transition-transform group-hover:scale-110">
                         {isRolePermitted("manager", perm.key) ? (
-                          <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-(--lp-mint) text-(--lp-mint-ink)">
                             <Check className="size-3.5 stroke-3" />
                           </span>
                         ) : (
@@ -812,7 +812,7 @@ function PermissionsContent() {
                     >
                       <span className="inline-grid place-items-center size-6 rounded-full transition-transform group-hover:scale-110">
                         {isRolePermitted("cashier", perm.key) ? (
-                          <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-(--lp-mint) text-(--lp-mint-ink)">
                             <Check className="size-3.5 stroke-3" />
                           </span>
                         ) : (
@@ -834,7 +834,7 @@ function PermissionsContent() {
                     >
                       <span className="inline-grid place-items-center size-6 rounded-full transition-transform group-hover:scale-110">
                         {isRolePermitted("stockClerk", perm.key) ? (
-                          <span className="inline-grid place-items-center size-6 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
+                          <span className="inline-grid place-items-center size-6 rounded-full bg-(--lp-mint) text-(--lp-mint-ink)">
                             <Check className="size-3.5 stroke-3" />
                           </span>
                         ) : (
