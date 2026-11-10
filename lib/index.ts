@@ -27,6 +27,7 @@ export * from "./capabilities";
 export * from "./tax-codes";
 export * from "./barcodes";
 export * from "./label-layout";
+export * from "./numbering-template";
 export * from "./cash-count";
 export * from "./pin-entry";
 export * from "./offline-pin";
