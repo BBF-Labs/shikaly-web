@@ -31,6 +31,18 @@ export type TRole = unknown[];
 
 // </api:types>
 
+export interface IPermissionItem {
+  key: string;
+  name: string;
+  description: string;
+}
+
+export interface IPermissionGroup {
+  group: string;
+  module: string;
+  permissions: IPermissionItem[];
+}
+
 export interface IAdminTenant {
   id: string;
   name: string;
