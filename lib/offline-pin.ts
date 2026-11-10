@@ -55,6 +55,32 @@ export function staffLoginEntryFor(sections: readonly ITillStoredSection[], phon
   };
 }
 
+export interface IStaffProfile {
+  name: string;
+  phone: string;
+  role: string;
+}
+
+function readableRole(role: unknown): string {
+  const text = typeof role === "string" ? role.replace(/[_-]+/g, " ").trim() : "";
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : "Staff";
+}
+
+export function listStaffProfiles(sections: readonly ITillStoredSection[]): IStaffProfile[] {
+  const staff = sections.find((section) => section.section === "staff_login")?.data?.staff;
+  if (!Array.isArray(staff)) return [];
+  return staff
+    .flatMap((member): IStaffProfile[] => {
+      const entry = member as Partial<IStaffLoginEntry> | null;
+      const phone = readString(entry?.phone);
+      const name = readString(entry?.display_name);
+      if (!phone || !name) return [];
+      const authorities = Array.isArray(entry?.authorities) ? entry.authorities : [];
+      return [{ name, phone, role: readableRole(authorities[0]?.role) }];
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export async function verifyServerPinHash(pin: string, pinHash: string): Promise<boolean> {
   try {
     if (pinHash.startsWith("$argon2")) return await argon2Verify({ password: pin, hash: pinHash });
