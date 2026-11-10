@@ -31,6 +31,7 @@ import {
   useBranchesQuery,
   useBusinessesQuery,
   useCreateBranchMutation,
+  useUpdateBranchMutation,
   useCreateBusinessMutation,
 } from "@/hooks/use-tenancy";
 import type {
@@ -50,6 +51,7 @@ import {
   PasskeyError,
   resolveEffectiveScope,
   seesAllBranches,
+  canManageSettings,
   usePlanLimitStore,
   ROUTES,
   SCOPE_ALL_VALUE,
@@ -147,6 +149,8 @@ export default function DashboardLayout({
   const [addBranchOpen, setAddBranchOpen] = useState(false);
   const [createBusinessOpen, setCreateBusinessOpen] = useState(false);
   const createBranch = useCreateBranchMutation();
+  const updateBranch = useUpdateBranchMutation();
+  const [editingBranch, setEditingBranch] = useState<IBranch | null>(null);
   const createBusiness = useCreateBusinessMutation();
   const registerPasskey = useRegisterPasskeyMutation();
 
@@ -309,6 +313,24 @@ export default function DashboardLayout({
     }
   };
 
+  const handleEditBranch = (branch: IBranch) => {
+    updateBranch.reset();
+    setEditingBranch(branch);
+  };
+
+  const handleUpdateBranch = (data: ICreateBranchRequest) => {
+    if (!editingBranch) return;
+    updateBranch.mutate(
+      { businessId, branchId: editingBranch.id, data },
+      {
+        onSuccess: (branch) => {
+          setEditingBranch(null);
+          toast.success(`${branch.name} updated.`);
+        },
+      },
+    );
+  };
+
   const handleCreateBranch = (data: ICreateBranchRequest) => {
     createBranch.mutate(
       { businessId, data },
@@ -346,6 +368,7 @@ export default function DashboardLayout({
 
   const switchableBranches = visibleBranchesFor(membership, branchList, userAuthorities);
   const allowAllBranches = canSeeAllBranches(userAuthorities) && switchableBranches.length > 1;
+  const canEditBranches = canManageSettings(userAuthorities);
   const branchBound =
     isBranchBound(membership, userAuthorities) ||
     (!canSeeAllBranches(userAuthorities) && switchableBranches.length < branchList.length);
@@ -361,6 +384,7 @@ export default function DashboardLayout({
       allowAll={allowAllBranches}
       isBranchBound={branchBound}
       onAddBranch={handleAddBranch}
+      onEditBranch={canEditBranches ? handleEditBranch : undefined}
       onCreateBusiness={() => {
         createBusiness.reset();
         setCreateBusinessOpen(true);
@@ -381,6 +405,7 @@ export default function DashboardLayout({
       allowAll={allowAllBranches}
       isBranchBound={branchBound}
       onAddBranch={handleAddBranch}
+      onEditBranch={canEditBranches ? handleEditBranch : undefined}
       onCreateBusiness={() => {
         createBusiness.reset();
         setCreateBusinessOpen(true);
@@ -424,6 +449,19 @@ export default function DashboardLayout({
         error={createBranch.error}
         onSubmit={handleCreateBranch}
       />
+      {editingBranch ? (
+        <AddBranchDialog
+          key={`edit-branch-${editingBranch.id}`}
+          open
+          onOpenChange={(next) => !next && setEditingBranch(null)}
+          businessName={membership.name}
+          countryCode={membership.country_code}
+          pending={updateBranch.isPending}
+          error={updateBranch.error}
+          onSubmit={handleUpdateBranch}
+          branch={editingBranch}
+        />
+      ) : null}
       <CreateBusinessDialog
         key={`create-business-${createBusinessOpen}`}
         open={createBusinessOpen}

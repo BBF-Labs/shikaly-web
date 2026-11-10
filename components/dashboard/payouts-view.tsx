@@ -198,7 +198,6 @@ export function PayoutsView({
           accountNumber: accountNumber.trim(),
           accountName: resolvedName || undefined,
         });
-        toast.success("Payout settlement account updated successfully");
       } catch {
         // Handled in parent
       }

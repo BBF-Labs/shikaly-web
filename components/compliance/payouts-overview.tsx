@@ -130,7 +130,7 @@ function StatusHero({ compliance, onVerify, onChangeAccount }: PayoutsOverviewPr
           </p>
           <ul className="mt-4 flex flex-wrap gap-2">
             {QUICK_FACTS.map(({ label, icon: Icon }) => (
-              <li key={label} className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1.5 text-xs font-semibold">
+              <li key={label} className="inline-flex items-center gap-1.5 rounded-full bg-(--lp-bg)/70 px-3 py-1.5 text-xs font-semibold">
                 <Icon className="size-3.5 text-ember" aria-hidden="true" />
                 {label}
               </li>

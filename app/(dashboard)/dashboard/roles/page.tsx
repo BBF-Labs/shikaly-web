@@ -17,28 +17,16 @@ import {
 } from "lucide-react";
 import React, { useId, useMemo, useState } from "react";
 
+import { CreateRoleDialog, type CreateRoleDraft } from "@/components/dashboard";
 import { Button, ButtonLink } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
+  useAdminPermissionsQuery,
   useAdminRolesQuery,
   useCreateAdminRoleMutation,
   useDeleteAdminRoleMutation,
 } from "@/hooks/use-admin";
+import type { IPermissionGroup } from "@/interface";
 import { describeRequestError, ROUTES } from "@/lib";
 import { cn } from "@/lib/utils";
 
@@ -128,12 +116,13 @@ export default function RolesPage() {
 
   const searchInputId = useId();
 
-  // Create Custom Role Modal
+  const adminPermissionsQuery = useAdminPermissionsQuery();
+  const permissionGroups = useMemo(
+    () => (Array.isArray(adminPermissionsQuery.data) ? (adminPermissionsQuery.data as IPermissionGroup[]) : []),
+    [adminPermissionsQuery.data],
+  );
   const [newRoleModalOpen, setNewRoleModalOpen] = useState(false);
-  const [newRoleName, setNewRoleName] = useState("");
-  const [newRoleDescription, setNewRoleDescription] = useState("");
-  const [newRoleScope, setNewRoleScope] = useState<"business" | "branch">("branch");
-  const [baseRoleTemplate, setBaseRoleTemplate] = useState("role-cashier");
+  const [createRoleKey, setCreateRoleKey] = useState(0);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -161,26 +150,17 @@ export default function RolesPage() {
     });
   }, [adminRolesQuery.data]);
 
-  const handleCreateRole = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newRoleName.trim()) return;
-
-    const template = roles.find((r) => r.id === baseRoleTemplate);
-    try {
-      await createRoleMutation.mutateAsync({
-        name: newRoleName.trim(),
-        description: newRoleDescription.trim() || undefined,
-        permissions: template?.permissions && template.permissions.length > 0 ? template.permissions : ["pos.checkout"],
-        copy_from_role_id: template?.isSystem ? undefined : template?.id,
-      });
-      setNewRoleModalOpen(false);
-      showToast(`Role "${newRoleName}" created successfully`);
-      setNewRoleName("");
-      setNewRoleDescription("");
-    } catch (error) {
-      const msg = describeRequestError(error);
-      showToast(msg || "Failed to create custom role");
-    }
+  const handleCreateRole = (draft: CreateRoleDraft) => {
+    createRoleMutation.mutate(
+      { name: draft.name, description: draft.description || undefined, permissions: draft.permissions },
+      {
+        onSuccess: () => {
+          setNewRoleModalOpen(false);
+          setCreateRoleKey((key) => key + 1);
+          showToast(`Role "${draft.name}" created`);
+        },
+      },
+    );
   };
 
   const handleDeleteRole = async (id: string, name: string) => {
@@ -376,7 +356,7 @@ export default function RolesPage() {
                     variant="ghost"
                     size="icon-xs"
                     onClick={() => handleDeleteRole(role.id, role.name)}
-                    className="text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40"
+                    className="text-destructive"
                     title="Delete role"
                     aria-label={`Delete role ${role.name}`}
                   >
@@ -389,123 +369,16 @@ export default function RolesPage() {
         ))}
       </div>
 
-      {/* Create Custom Role Modal */}
-      <Dialog open={newRoleModalOpen} onOpenChange={setNewRoleModalOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="font-heading text-lg font-semibold text-(--lp-ink)">
-              Create Custom Role
-            </DialogTitle>
-            <DialogDescription className="text-xs text-(--lp-muted) mt-0.5">
-              Define a tailored position with granular permissions.
-            </DialogDescription>
-          </DialogHeader>
-
-          <form onSubmit={handleCreateRole} className="mt-2 flex flex-col gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
-                Role Title
-              </label>
-              <Input
-                type="text"
-                required
-                value={newRoleName}
-                onChange={(e) => setNewRoleName(e.target.value)}
-                placeholder="e.g. Senior Shift Supervisor"
-                className="h-10 text-xs"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
-                Role Scope
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setNewRoleScope("branch")}
-                  className={cn(
-                    "p-3 rounded-[1rem] border text-xs font-semibold text-left transition-all cursor-pointer outline-none",
-                    newRoleScope === "branch"
-                      ? "border-border bg-card text-ink    dark:border-foreground "
-                      : "border-border bg-stone/5 text-(--lp-muted) hover:border-stone-400   dark:text-(--lp-muted)",
-                  )}
-                >
-                  Branch Scope
-                  <span className="block text-[10px] font-normal text-(--lp-muted) mt-0.5">
-                    Limited to designated branch
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setNewRoleScope("business")}
-                  className={cn(
-                    "p-3 rounded-[1rem] border text-xs font-semibold text-left transition-all cursor-pointer outline-none",
-                    newRoleScope === "business"
-                      ? "border-border bg-card text-ink    dark:border-foreground "
-                      : "border-border bg-stone/5 text-(--lp-muted) hover:border-stone-400   dark:text-(--lp-muted)",
-                  )}
-                >
-                  Business Scope
-                  <span className="block text-[10px] font-normal text-(--lp-muted) mt-0.5">
-                    Store-wide across all outlets
-                  </span>
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
-                Base Template
-              </label>
-              <Select
-                value={baseRoleTemplate}
-                onValueChange={(val) => val && setBaseRoleTemplate(val)}
-              >
-                <SelectTrigger size="sm">
-                  <SelectValue placeholder="Base template" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="role-cashier">Start from Cashier template</SelectItem>
-                  <SelectItem value="role-manager">Start from Manager template</SelectItem>
-                  <SelectItem value="role-stock-clerk">Start from Stock Clerk template</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-(--lp-ink) mb-1">
-                Description
-              </label>
-              <textarea
-                rows={2}
-                value={newRoleDescription}
-                onChange={(e) => setNewRoleDescription(e.target.value)}
-                placeholder="Outline responsibilities and till access expectations…"
-                className="w-full px-3.5 py-2 text-xs rounded-[1rem] border-0 bg-card text-ink outline-none transition-all placeholder:text-muted/60 hover:border-stone-400 focus-visible:border-border dark:focus-visible:border-foreground"
-              />
-            </div>
-
-            <DialogFooter className="pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setNewRoleModalOpen(false)}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                variant="forest"
-                size="sm"
-              >
-                Create Role
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <CreateRoleDialog
+        key={createRoleKey}
+        open={newRoleModalOpen}
+        onOpenChange={setNewRoleModalOpen}
+        groups={permissionGroups}
+        roles={adminRolesQuery.data && adminRolesQuery.data.length > 0 ? roles : []}
+        creating={createRoleMutation.isPending}
+        error={createRoleMutation.isError ? describeRequestError(createRoleMutation.error) || "The role could not be created." : null}
+        onCreate={handleCreateRole}
+      />
     </div>
   );
 }

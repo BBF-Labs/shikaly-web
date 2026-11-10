@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronsUpDown, Plus, Search, Store } from "lucide-react";
+import { Check, ChevronsUpDown, Pencil, Plus, Search, Store } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -27,6 +27,7 @@ export interface BranchBusinessSwitcherProps {
   /** Pinned to one branch: nothing to switch. */
   isBranchBound?: boolean;
   onAddBranch?: () => void;
+  onEditBranch?: (branch: IBranch) => void;
   onCreateBusiness?: () => void;
   branchLimitReached?: boolean;
   align?: "start" | "end" | "center";
@@ -75,6 +76,7 @@ export function BranchBusinessSwitcher({
   allowAll,
   isBranchBound = false,
   onAddBranch,
+  onEditBranch,
   onCreateBusiness,
   branchLimitReached = false,
   align = "start",
@@ -90,7 +92,6 @@ export function BranchBusinessSwitcher({
   const canSwitchBranch = branches.length > 1;
   const canSwitchBusiness = businesses.length > 1 || Boolean(onCreateBusiness);
   const interactive = canSwitchBranch || canSwitchBusiness || Boolean(onAddBranch);
-
   const query = search.trim().toLowerCase();
   const filteredBranches = useMemo(
     () => (query ? branches.filter((b) => b.name.toLowerCase().includes(query) || b.region?.toLowerCase().includes(query)) : branches),
@@ -209,6 +210,20 @@ export function BranchBusinessSwitcher({
               </>
             )}
           </p>
+        )}
+
+        {onEditBranch && activeBranch && (
+          <button
+            type="button"
+            onClick={() => {
+              onEditBranch(activeBranch);
+              setOpen(false);
+            }}
+            className="mt-1 flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-full px-4 text-left text-[0.9375rem] text-(--lp-muted) outline-none transition-colors hover:bg-(--lp-surface) hover:text-(--lp-ink) focus-visible:ring-4 focus-visible:ring-(--lp-ink)/30"
+          >
+            <Pencil className="size-4" aria-hidden="true" />
+            <span className="truncate">Edit {activeBranch.name}</span>
+          </button>
         )}
 
         {onAddBranch && (

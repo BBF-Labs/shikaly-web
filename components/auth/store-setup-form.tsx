@@ -6,7 +6,6 @@ import React, { useEffect, useState } from "react";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
 
 import {
-  BUSINESS_CODE_REGEX,
   EASINGS,
   getExchangeRateSummary,
   summarizeTaxCodes,
@@ -185,11 +184,6 @@ export function StoreSetupForm({
     }
   };
 
-  useEffect(() => {
-    if (!getFieldState("businessCode").isDirty && currentBusinessName) {
-      setValue("businessCode", slugifyBusinessCode(currentBusinessName));
-    }
-  }, [currentBusinessName, getFieldState, setValue]);
 
   useEffect(() => {
     if (!getFieldState("mainBranchName").isDirty) {
@@ -239,16 +233,6 @@ export function StoreSetupForm({
       setDirection(1);
       setStep(3);
     } else if (step === 3) {
-      const bc = getValues("businessCode")?.trim().toUpperCase().replace(/^SHKLY-?/i, "");
-      if (!bc || !/^[A-Z0-9](?:[A-Z0-9-]{0,18})[A-Z0-9]?$/.test(bc)) {
-        setError("businessCode", {
-          type: "manual",
-          message: "Use 2-20 capital letters, numbers, or dashes",
-        });
-        return;
-      }
-      clearErrors("businessCode");
-
       const ph = getValues("phone");
       if (!ph || !ph.trim() || !isValidPhone(ph, countryCode)) {
         setError("phone", {
@@ -339,13 +323,14 @@ export function StoreSetupForm({
             }
           }}
         >
-          <div className="flex-1 px-4 pt-10 pb-10 sm:px-8 sm:pt-14">
+          <div className="flex flex-1 flex-col px-4 pt-10 pb-10 sm:px-8 sm:pt-14">
           <RequestErrorBanner error={error} className="mb-6" />
 
-          <div className="relative">
+          <div className="relative flex flex-1 flex-col">
             <AnimatePresence mode="wait" custom={direction} initial={false}>
               <motion.div
                 key={step}
+                className="flex flex-1 flex-col"
                 custom={direction}
                 variants={stepVariants}
                 initial="enter"

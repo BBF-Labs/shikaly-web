@@ -127,8 +127,7 @@ export default function StoreSetupPage() {
     if (!business) return;
     const country = countries.data?.find((item) => item.code === values.countryCode);
     const phone = toE164(values.phone, values.countryCode);
-    const rawCode = (values.businessCode || "").trim().toUpperCase().replace(/^SHKLY-?/i, "");
-    const businessCode = rawCode ? `SHKLY-${rawCode}` : "";
+    const businessCode = business.business_code ?? values.businessCode ?? "";
     save.mutate(
       {
         businessId: business.id,
@@ -203,9 +202,7 @@ export default function StoreSetupPage() {
     countryCode: countryCode || business.country_code || "",
     currency: geoCurrency ?? detectedCountryObj?.currency ?? business.currency ?? "",
     businessName: business.name,
-    businessCode: business.business_code
-      ? business.business_code.replace(/^SHKLY-?/i, "")
-      : slugifyBusinessCode(business.name),
+    businessCode: business.business_code || slugifyBusinessCode(business.name),
     email: business.email || profile.data?.email || "",
     phone: business.phone || profile.data?.phone || "",
     mainBranchName: `${business.name} Main Branch`,

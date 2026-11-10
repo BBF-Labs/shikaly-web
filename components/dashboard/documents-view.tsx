@@ -384,7 +384,7 @@ export function DocumentsView({
                 onClick={() => onDownloadPdf(row.id, row.formatted_number)}
                 aria-label={`Download PDF ${row.formatted_number}`}
               >
-                <Download className="size-3.5 mr-1" aria-hidden="true" />
+                <Download className="size-3.5" aria-hidden="true" />
                 <span>PDF</span>
               </Button>
             )}
@@ -396,7 +396,7 @@ export function DocumentsView({
                 onClick={() => handleOpenSend(row)}
                 aria-label={`Send ${row.formatted_number}`}
               >
-                <Share2 className="size-3.5 mr-1" aria-hidden="true" />
+                <Share2 className="size-3.5" aria-hidden="true" />
                 <span>Send</span>
               </Button>
             )}
@@ -631,7 +631,7 @@ export function DocumentsView({
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-(--lp-muted)">Document Line Items</span>
                 <Button type="button" variant="outline" size="xs" onClick={handleAddLine}>
-                  <Plus className="size-3 mr-1" aria-hidden="true" />
+                  <Plus className="size-3" aria-hidden="true" />
                   <span>Add Line</span>
                 </Button>
               </div>

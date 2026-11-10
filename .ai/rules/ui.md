@@ -25,7 +25,15 @@ If a component exists under `@/components/ui/`, you **MUST** use it. Do not writ
   - `ember`: High-emphasis accent action or alert CTA (coral orange).
   - `outline`: Secondary actions, filters, navigation links, and standard toolbar buttons.
   - `secondary`: Subdued background action.
-  - `ghost`: Borderless, low-visual-weight interactive targets (e.g. table row actions).
+  - `ghost`: Borderless, low-visual-weight interactive targets (inline text actions, never table row actions).
+  - **Outline has a visible edge (decision)**: `outline` is `bg-(--lp-bg)` with a thin inset ring and a translucent ink
+    hover, so it stays visible on `--lp-surface` tables and while its row is hovered. Table row actions always use
+    `outline` (`size="sm"`/`"xs"`, icon-only ones `icon-sm`), and the cell stops click propagation when the row itself
+    is clickable.
+- **Switches**: use `Switch` from `@/components/ui/switch` (`checked`, `onCheckedChange`, `label`); don't hand-build
+  `role="switch"` buttons.
+- **Status pills**: `Badge` variants `success`, `info` and `violet` map to `--lp-mint`, `--lp-green` and `--lp-black`
+  tokens. Never use raw emerald/blue/violet classes for pills; use `Badge` or `chipClass`.
   - `destructive` / `danger`: Irreversible destructive actions (delete, void, cancel).
   - `link`: Inline text link styling with button accessibility.
 - **Flat feel (decision, replaces the old offset-shadow style)**: buttons are pill-shaped and flat, with a

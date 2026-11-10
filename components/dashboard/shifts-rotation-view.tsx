@@ -346,7 +346,7 @@ export function ShiftsRotationView({ shifts: shiftsProp = [], className }: Shift
                         Review count
                       </Button>
                     ) : (
-                      <Button type="button" variant="ghost" size="xs" onClick={() => setSelectedShift(shift)}>
+                      <Button type="button" variant="outline" size="xs" onClick={() => setSelectedShift(shift)}>
                         Details
                       </Button>
                     )}

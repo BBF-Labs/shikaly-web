@@ -122,6 +122,7 @@ export default function PayoutsPage() {
   const providerCard = (
     <PaymentProviderCard
       providers={(providersQuery.data ?? []).filter((provider) => provider.is_active && provider.code !== "simulated")}
+      currentProviderCode={membership?.payment_provider ?? null}
       integratedOn={membership?.payment_collection_mode === "integrated"}
       verified={isVerified}
       saving={updateBusiness.isPending}

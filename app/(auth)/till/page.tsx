@@ -31,6 +31,7 @@ import {
   getErrorCode,
   isCompletePin,
   isValidPhone,
+  listStaffProfiles,
   listTillSections,
   mapPinLoginFailure,
   normalizePairingCode,
@@ -48,6 +49,7 @@ import {
   useScopeStore,
   useTillStore,
   wrongOfflinePinMessage,
+  type IStaffProfile,
   type TOfflinePinFailures,
   type TPinLockouts,
 } from "@/lib";
@@ -128,6 +130,8 @@ function TillScreen() {
 
   const [phone, setPhone] = useState("");
   const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [profiles, setProfiles] = useState<IStaffProfile[]>([]);
+  const [selectedPhone, setSelectedPhone] = useState<string | null>(null);
   const [pin, setPin] = useState("");
   const [pinError, setPinError] = useState<string | null>(null);
   const [shakeSignal, setShakeSignal] = useState(0);
@@ -171,6 +175,19 @@ function TillScreen() {
   useEffect(() => {
     if (bootstrapped && sessionOpen) router.replace(ROUTES.POS);
   }, [bootstrapped, sessionOpen, router]);
+
+  useEffect(() => {
+    if (!bootstrapped) return;
+    let active = true;
+    void listTillSections()
+      .then((sections) => {
+        if (active) setProfiles(listStaffProfiles(sections));
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [bootstrapped]);
 
   useEffect(() => {
     startLockout(pinLockoutSecondsLeft(lockouts, e164, Date.now()));
@@ -371,6 +388,15 @@ function TillScreen() {
         lockedSeconds={lockout.secondsLeft}
         shakeSignal={shakeSignal}
         offline={!online}
+        profiles={profiles}
+        selectedPhone={selectedPhone}
+        onSelectProfile={(profile) => {
+          setSelectedPhone(profile?.phone ?? null);
+          setPhone(profile?.phone ?? "");
+          setPhoneError(null);
+          setPin("");
+          setPinError(null);
+        }}
       />
     );
   } else if (step === "confirm" && claimPreview) {

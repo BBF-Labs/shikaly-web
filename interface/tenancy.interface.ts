@@ -30,6 +30,7 @@ export interface IBusinessMembership {
   setup_complete: boolean;
   tax_pricing_mode?: string;
   payment_collection_mode?: "manual_only" | "integrated";
+  payment_provider?: string | null;
   vat_registered?: boolean;
   vat_number?: string | null;
   tin?: string | null;

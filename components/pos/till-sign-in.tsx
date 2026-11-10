@@ -1,12 +1,15 @@
 "use client";
 
 import { Delete, Lock } from "lucide-react";
-import { useEffect, useId } from "react";
+import { useEffect, useId, useState } from "react";
 
 import { AuthCard, AuthHeading, FormField, NoticeBanner, PillButton } from "@/components/auth";
+import { UserAvatar } from "@/components/dashboard";
+import { Button } from "@/components/ui/button";
+import { OptionCard } from "@/components/ui/option-card";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { useSound } from "@/hooks/use-sound";
-import { isValidPhone, OFFLINE_SIGN_IN_COPY, PIN_RULES } from "@/lib";
+import { isValidPhone, OFFLINE_SIGN_IN_COPY, PIN_RULES, type IStaffProfile } from "@/lib";
 import { cn, formatCountdown } from "@/lib/utils";
 
 export interface TillSignInProps {
@@ -25,6 +28,9 @@ export interface TillSignInProps {
   lockedSeconds: number;
   shakeSignal: number;
   offline: boolean;
+  profiles: IStaffProfile[];
+  selectedPhone: string | null;
+  onSelectProfile: (profile: IStaffProfile | null) => void;
 }
 
 const DIGIT_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
@@ -59,12 +65,18 @@ export function TillSignIn({
   lockedSeconds,
   shakeSignal,
   offline,
+  profiles,
+  selectedPhone,
+  onSelectProfile,
 }: TillSignInProps) {
   const phoneId = useId();
   const { play } = useSound();
   const locked = lockedSeconds > 0;
   const disabled = checking || locked;
   const phoneReady = isValidPhone(phone, phoneRegion);
+  const [typingPhone, setTypingPhone] = useState(false);
+  const selected = profiles.find((profile) => profile.phone === selectedPhone) ?? null;
+  const picking = profiles.length > 0 && !selected && !typingPhone;
 
   // Once the number is complete, typing moves on to the PIN without a click.
   useEffect(() => {
@@ -72,7 +84,7 @@ export function TillSignIn({
   }, [phoneReady]);
 
   useEffect(() => {
-    if (disabled) return;
+    if (disabled || picking) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(event.target)) return;
       if (/^\d$/.test(event.key)) onKey(event.key);
@@ -86,7 +98,7 @@ export function TillSignIn({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [disabled, onKey, onSubmit]);
+  }, [disabled, picking, onKey, onSubmit]);
 
   const keyClass = cn(KEY_BASE, "border-[1.5px] border-(--lp-ink)/45 bg-(--lp-surface) text-(--lp-ink)");
   const utilityClass = cn(KEY_BASE, "border-[1.5px] border-(--lp-ink)/35 bg-(--lp-raise) text-(--lp-muted)");
@@ -94,24 +106,72 @@ export function TillSignIn({
   return (
     <AuthCard className="mx-auto flex w-full max-w-full flex-col gap-4 py-4 sm:px-6 sm:py-5">
       <AuthHeading
-        title="Sign in to sell"
+        title={picking ? "Who's selling?" : "Sign in to sell"}
         description={`${tillName} · ${branchName}, ${businessName}`}
         descriptionClassName="max-w-md"
       />
-      <FormField label="Your phone number" htmlFor={phoneId} error={phoneError ?? undefined}>
-        <PhoneInput
-          id={phoneId}
-          value={phone}
-          onChange={onPhoneChange}
-          region={phoneRegion}
-          invalid={!!phoneError}
-          className="h-14 rounded-full bg-(--lp-bg) px-4 text-lg"
-          placeholder="024 412 3456"
-          disabled={checking}
-        />
-      </FormField>
+      {picking ? (
+        <>
+          <div role="radiogroup" aria-label="Staff on this till" className="grid max-h-[26rem] grid-cols-1 gap-2 overflow-y-auto p-1 sm:grid-cols-2">
+            {profiles.map((profile) => (
+              <OptionCard
+                key={profile.phone}
+                icon={<UserAvatar name={profile.name} size={40} />}
+                title={profile.name}
+                description={profile.role}
+                className="[&>div:first-child]:bg-transparent"
+                onClick={() => onSelectProfile(profile)}
+              />
+            ))}
+          </div>
+          <Button type="button" variant="outline" onClick={() => setTypingPhone(true)}>
+            Use phone number instead
+          </Button>
+        </>
+      ) : selected ? (
+        <div className="flex items-center gap-3 rounded-[1.25rem] bg-(--lp-surface) p-3">
+          <UserAvatar name={selected.name} size={44} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold text-(--lp-ink)">{selected.name}</p>
+            <p className="truncate text-sm text-(--lp-muted)">{selected.role}</p>
+          </div>
+          <Button type="button" variant="outline" size="sm" disabled={checking} onClick={() => onSelectProfile(null)}>
+            Switch
+          </Button>
+        </div>
+      ) : (
+        <>
+          <FormField label="Your phone number" htmlFor={phoneId} error={phoneError ?? undefined}>
+            <PhoneInput
+              id={phoneId}
+              value={phone}
+              onChange={onPhoneChange}
+              region={phoneRegion}
+              invalid={!!phoneError}
+              className="h-14 rounded-full bg-(--lp-bg) px-4 text-lg"
+              placeholder="024 412 3456"
+              disabled={checking}
+            />
+          </FormField>
+          {profiles.length > 0 ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="self-start"
+              disabled={checking}
+              onClick={() => {
+                setTypingPhone(false);
+                onSelectProfile(null);
+              }}
+            >
+              Choose from the staff list
+            </Button>
+          ) : null}
+        </>
+      )}
 
-      <section aria-label="PIN entry" className="flex w-full flex-col gap-3">
+      <section aria-label="PIN entry" className={cn("w-full flex-col gap-3", picking ? "hidden" : "flex")}>
         <div
           key={shakeSignal}
           aria-hidden="true"

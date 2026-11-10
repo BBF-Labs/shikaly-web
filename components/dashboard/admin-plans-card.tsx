@@ -361,7 +361,7 @@ export function AdminPlansCard({
                           <span>Prices</span>
                         </Button>
                         <Button
-                          variant="ghost"
+                          variant="outline"
                           size="xs"
                           onClick={() => handleOpenEdit(plan)}
                           title="Edit tier quotas and details"
@@ -369,7 +369,7 @@ export function AdminPlansCard({
                           <Edit2 className="size-3" />
                         </Button>
                         <Button
-                          variant="ghost"
+                          variant="outline"
                           size="xs"
                           onClick={() => setDeletingPlan(plan)}
                           className="text-(--lp-ember) hover:text-(--lp-ember)"

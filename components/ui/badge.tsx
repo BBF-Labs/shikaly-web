@@ -15,10 +15,10 @@ const badgeVariants = cva(
         warning:
           "bg-warning/15 text-warning dark:bg-warning/25",
         success:
-          "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400",
-        info: "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400",
+          "bg-(--lp-mint,var(--mint)) text-(--lp-mint-ink,var(--mint-ink))",
+        info: "bg-(--lp-green,var(--mint)) text-(--lp-green-ink,var(--mint-ink))",
         violet:
-          "bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-400",
+          "bg-(--lp-black,var(--bg-2)) text-(--lp-black-ink,var(--ink))",
         forest:
           "bg-(--lp-mint,var(--mint)) text-(--lp-mint-ink,var(--mint-ink))",
         muted: "bg-(--lp-raise,var(--bg-2)) text-(--lp-muted,var(--muted))",

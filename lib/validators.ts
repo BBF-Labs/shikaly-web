@@ -136,7 +136,7 @@ export function parseAvailableFactors(
 }
 
 /** A business code: 3-20 capital letters, digits or dashes, not starting or ending with a dash. */
-export const BUSINESS_CODE_REGEX = /^[A-Z0-9](?:[A-Z0-9-]{1,18})[A-Z0-9]$/;
+export const BUSINESS_CODE_REGEX = /^[A-Z0-9](?:[A-Z0-9-]{1,28})[A-Z0-9]$/;
 
 /** Suggests a business code from the business name: "Med Plus Pharmacy" → "MEDPLUS". */
 export function slugifyBusinessCode(name: string): string {
@@ -220,7 +220,7 @@ export function storeSetupSchema(options: {
       .string()
       .trim()
       .toUpperCase()
-      .regex(BUSINESS_CODE_REGEX, "Use 3-20 letters, numbers or dashes"),
+      .regex(BUSINESS_CODE_REGEX, "Use 3-30 letters, numbers or dashes"),
     category: z.string().min(1, "Choose what you sell"),
     region: z.string().min(1, "Choose the region of your main shop"),
     digitalAddress: options.optionalDigitalAddress
