@@ -53,7 +53,7 @@ export function StoreSetupLocationStep({
     "h-14 w-full rounded-[0.75rem] border-[1.5px] border-(--lp-ink)/35 bg-(--lp-surface) px-4 text-[18px] text-(--lp-ink) shadow-none hover:bg-(--lp-raise) focus-visible:ring-2 focus-visible:ring-(--lp-ink)";
 
   return (
-    <section className="flex flex-col gap-10">
+    <section className="flex flex-1 flex-col gap-10">
       <AuthHeading
         title="Where do you operate?"
         description="Detected from your connection. Change anything that looks off."
@@ -61,7 +61,8 @@ export function StoreSetupLocationStep({
         className="[&_h1]:text-[clamp(2rem,4vw,3.5rem)] [&_h1]:leading-[1.05]"
       />
 
-      <div className="flex max-w-2xl flex-col gap-10">
+      <div className="grid flex-1 gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-8">
         <span className="inline-flex w-fit items-center gap-2 rounded-full bg-(--lp-mint) px-4 py-1.5 text-[16px] font-medium text-(--lp-mint-ink)">
           <MapPin className="size-4" aria-hidden="true" />
           {currentCountryObj?.name ?? "Your country"} detected
@@ -142,8 +143,10 @@ export function StoreSetupLocationStep({
           </FormField>
         </div>
 
-        <div className="flex flex-col gap-5 rounded-[1.25rem] bg-(--lp-surface) p-5">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        </div>
+
+        <div className="flex flex-col justify-between gap-8 rounded-[1.25rem] bg-(--lp-surface) p-5 lg:p-7">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center lg:flex-col lg:items-stretch">
             <div className="flex items-center gap-4">
               <span className="grid size-12 shrink-0 place-items-center rounded-full bg-(--lp-raise) text-(--lp-ink)">
                 <Receipt className="size-6" aria-hidden="true" />
@@ -155,13 +158,13 @@ export function StoreSetupLocationStep({
                 </span>
               </div>
             </div>
-            <div className="flex flex-col gap-0.5 rounded-[0.75rem] bg-(--lp-raise) px-4 py-3 sm:text-right">
+            <div className="flex flex-col gap-0.5 rounded-[0.75rem] bg-(--lp-raise) px-4 py-3 sm:text-right lg:text-left">
               <span className="text-[16px] text-(--lp-muted)">Statutory tax defaults</span>
               <span className="text-[18px] font-semibold text-(--lp-ink)">{currentStatutoryTax}</span>
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-start">
             <div className="flex flex-wrap items-center gap-3">
               <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-(--lp-raise) px-3 py-1 font-mono text-[16px] font-semibold text-(--lp-ink)">
                 <ArrowLeftRight className="size-4" aria-hidden="true" />

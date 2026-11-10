@@ -3,12 +3,13 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Check, Users } from "lucide-react";
 import React from "react";
-import { Controller, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
+import { Controller, useWatch, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
 
 import { AuthHeading } from "@/components/auth/auth-heading";
 import { FormField, TextInput } from "@/components/auth/form-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PhoneInput } from "@/components/ui/phone-input";
+import { Switch } from "@/components/ui/switch";
 import type { ICountry } from "@/interface";
 import { EASINGS, formatNational, STAFF_SIZES, type StoreSetupValues } from "@/lib";
 import { cn } from "@/lib/utils";
@@ -49,9 +50,10 @@ export function StoreSetupDetailsStep({
   errors,
 }: StoreSetupDetailsStepProps) {
   const reduceMotion = useReducedMotion();
+  const [phone, email, branchName] = useWatch({ control, name: ["phone", "email", "mainBranchName"] });
 
   return (
-    <section className="flex flex-col gap-10">
+    <section className="flex flex-1 flex-col gap-10">
       <AuthHeading
         title="Business details"
         description="Your business code, team size, primary contact, and first branch."
@@ -59,33 +61,28 @@ export function StoreSetupDetailsStep({
         className="[&_h1]:text-[clamp(2rem,4vw,3.5rem)] [&_h1]:leading-[1.05]"
       />
 
-      <div className="flex max-w-2xl flex-col gap-10">
+      <div className="grid flex-1 gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className="flex flex-col gap-10">
         <div className="flex flex-col gap-2">
           <FormField label="Business code" htmlFor="bc-input" error={errors.businessCode?.message}>
-            <div className="flex">
-              <span className="inline-flex h-14 items-center rounded-l-[0.75rem] bg-(--lp-raise) px-4 text-[18px] font-semibold tracking-wider text-(--lp-ink) select-none">
-                SHKLY-
-              </span>
-              <TextInput
-                id="bc-input"
-                autoCapitalize="characters"
-                autoComplete="off"
-                spellCheck={false}
-                maxLength={20}
-                invalid={!!errors.businessCode}
-                placeholder={businessCode || "STORECODE"}
-                className="rounded-l-none font-semibold uppercase"
-                {...register("businessCode", {
-                  setValueAs: (v: string) => v.toUpperCase().replace(/^SHKLY-?/i, "").replace(/[^A-Z0-9-]/g, ""),
-                })}
-              />
-            </div>
+            <TextInput
+              id="bc-input"
+              readOnly
+              aria-readonly="true"
+              invalid={!!errors.businessCode}
+              className="bg-(--lp-surface) font-semibold uppercase tracking-wider"
+              {...register("businessCode")}
+            />
           </FormField>
           <p className="text-[17px] text-(--lp-muted)">
-            Permanent code for receipts &amp; cashier login:{" "}
-            <span className="font-semibold text-(--lp-ink)">
-              SHKLY-{(businessCode?.replace(/^SHKLY-?/i, "") || "STORECODE").toUpperCase()}
-            </span>
+            We made this from your business name. It is permanent and appears on receipts
+            {businessCode ? (
+              <>
+                {" "}
+                as <span className="font-semibold text-(--lp-ink)">{businessCode.toUpperCase()}</span>
+              </>
+            ) : null}
+            .
           </p>
         </div>
 
@@ -203,31 +200,10 @@ export function StoreSetupDetailsStep({
 
         <div className="flex flex-col gap-2">
           <FormField label="Main branch name" htmlFor="main-branch-input" action={
-            <button
-              type="button"
-              role="switch"
-              aria-checked={isMain}
-              onClick={() => onToggleIsMain(!isMain)}
-              className="group flex cursor-pointer items-center gap-3 outline-none"
-            >
-              <span className="text-[16px] font-medium text-(--lp-muted) transition-colors group-hover:text-(--lp-ink)">
-                Set as main branch
-              </span>
-              <span
-                className={cn(
-                  "relative inline-flex h-7 w-12 shrink-0 rounded-full transition-colors duration-200 group-focus-visible:ring-2 group-focus-visible:ring-(--lp-ink)",
-                  isMain ? "bg-(--lp-ember)" : "bg-(--lp-raise)",
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "pointer-events-none absolute top-1 left-1 size-5 rounded-full transition-transform duration-200",
-                    isMain ? "translate-x-5 bg-(--lp-ember-ink)" : "translate-x-0 bg-(--lp-muted)",
-                  )}
-                />
-              </span>
-            </button>
+            <span className="flex items-center gap-3">
+              <span className="text-[16px] font-medium text-(--lp-muted)">Set as main branch</span>
+              <Switch label="Set as main branch" checked={isMain} onCheckedChange={onToggleIsMain} />
+            </span>
           }>
             <TextInput
               id="main-branch-input"
@@ -239,6 +215,34 @@ export function StoreSetupDetailsStep({
             Your first branch is created as the designated Main Branch.
           </p>
         </div>
+      </div>
+
+      <aside aria-label="Receipt preview" className="flex flex-col gap-4 rounded-[1.25rem] bg-(--lp-surface) p-5 lg:p-7">
+        <p className="text-[16px] font-medium text-(--lp-muted)">How customers will see your shop on a receipt</p>
+        <div className="flex flex-1 flex-col gap-4 rounded-[1rem] bg-(--lp-bg) p-6">
+          <div className="text-center">
+            <p className="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-(--lp-ink)">
+              {branchName?.trim() || "Main Branch"}
+            </p>
+            {businessCode ? <p className="font-mono text-[16px] text-(--lp-muted)">{businessCode.toUpperCase()}</p> : null}
+          </div>
+          <dl className="flex flex-col gap-3 text-[17px]">
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="text-(--lp-muted)">Phone</dt>
+              <dd className="font-mono font-medium text-(--lp-ink)">{formatNational(phone, countryCode) || "Not added yet"}</dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="text-(--lp-muted)">Email</dt>
+              <dd className="min-w-0 truncate font-medium text-(--lp-ink)">{email?.trim() || "Not added yet"}</dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="text-(--lp-muted)">Team</dt>
+              <dd className="font-medium text-(--lp-ink)">{STAFF_SIZES.find((option) => option.value === staffSize)?.label ?? "Not chosen"}</dd>
+            </div>
+          </dl>
+          <p className="mt-auto text-center text-[16px] text-(--lp-muted)">Thank you for shopping with us</p>
+        </div>
+      </aside>
       </div>
     </section>
   );
