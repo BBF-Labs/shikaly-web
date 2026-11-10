@@ -2,7 +2,6 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowRight,
   Building2,
   Check,
   Clock,
@@ -14,25 +13,40 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+import { PageHeader, Panel, chipClass } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import type { IComplianceStatus } from "@/interface";
 import { EASINGS, FADE_UP, STAGGER_CONTAINER } from "@/lib";
-import { cn, formatDate } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 
 import { COMPLIANCE_SECTIONS, reviewNoteSectionLabel } from "./compliance-steps";
 import { VerificationTimeline } from "./verification-timeline";
 
 export interface ComplianceViewProps {
   compliance: IComplianceStatus;
-  /** Start, continue or edit the compliance verification filing. */
   onVerify: () => void;
 }
+
+const ICON_TILE = "grid size-11 shrink-0 place-items-center rounded-full [&_svg]:size-5";
+const FIELD_LABEL = "text-sm text-(--lp-muted)";
+const FIELD_VALUE = "mt-0.5 text-[0.9375rem] font-medium text-(--lp-ink)";
+
+const REGISTRATION_TYPES: Record<string, string> = {
+  company: "Company",
+  sole_proprietorship: "Sole proprietorship",
+  partnership: "Partnership",
+};
+
+const HEADER_ACTIONS: Partial<Record<IComplianceStatus["status"], string>> = {
+  needs_changes: "Fix and resubmit",
+  in_progress: "Continue verification",
+  not_started: "Start verification",
+};
 
 export function ComplianceView({ compliance, onVerify }: ComplianceViewProps) {
   const reduceMotion = useReducedMotion();
   const item = reduceMotion ? undefined : FADE_UP;
-  const approved = compliance.status === "approved";
+  const headerAction = HEADER_ACTIONS[compliance.status];
 
   return (
     <motion.div
@@ -41,100 +55,49 @@ export function ComplianceView({ compliance, onVerify }: ComplianceViewProps) {
       animate="visible"
       className="flex flex-col gap-6"
     >
-      {/* Page Title & Actions Header */}
-      <motion.div variants={item} className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="font-heading text-3xl font-semibold tracking-tight text-(--lp-ink) sm:text-4xl">
-            Business Compliance
-          </h1>
-
-          <div className="flex items-center gap-2">
-            {approved ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={onVerify}
-              >
-                <PencilLine className="size-3.5 text-(--lp-muted)" aria-hidden="true" />
+      <motion.div variants={item}>
+        <PageHeader
+          title="Business compliance"
+          description="Confirm your business registration and tax details so we can switch on card and mobile money payments for you."
+          actions={
+            compliance.status === "approved" ? (
+              <Button type="button" variant="outline" size="sm" onClick={onVerify}>
+                <PencilLine aria-hidden="true" />
                 <span>Update filing</span>
               </Button>
-            ) : compliance.status === "needs_changes" ? (
-              <Button
-                type="button"
-                variant="forest"
-                size="sm"
-                onClick={onVerify}
-              >
-                <span>Fix and resubmit</span>
-                <ArrowRight className="size-3.5" aria-hidden="true" />
+            ) : headerAction ? (
+              <Button type="button" variant="forest" size="sm" onClick={onVerify} arrow>
+                {headerAction}
               </Button>
-            ) : compliance.status === "in_progress" ? (
-              <Button
-                type="button"
-                variant="forest"
-                size="sm"
-                onClick={onVerify}
-              >
-                <span>Continue verification</span>
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                variant="forest"
-                size="sm"
-                onClick={onVerify}
-              >
-                <span>Start verification</span>
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Button>
-            )}
-          </div>
-        </div>
-        <p className="max-w-2xl text-sm leading-relaxed text-(--lp-muted) sm:text-base">
-          Confirm your business registration and tax details so we can switch on card and mobile money
-          payments for you.
-        </p>
+            ) : null
+          }
+        />
       </motion.div>
 
-      {/* Hero Status Banner */}
       <motion.div variants={item}>
         <ComplianceHero compliance={compliance} onVerify={onVerify} />
       </motion.div>
 
-      {/* Registration and tax details */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <motion.div variants={item}>
-          <EntityRegistrationCard compliance={compliance} onVerify={onVerify} />
+          <RegistrationPanel compliance={compliance} onVerify={onVerify} />
         </motion.div>
-
         <motion.div variants={item}>
-          <TaxIdentityCard compliance={compliance} onVerify={onVerify} />
+          <TaxPanel compliance={compliance} onVerify={onVerify} />
         </motion.div>
       </div>
 
-      {/* Verification history */}
       <motion.div variants={item}>
-        <Card variant="interactive" className="p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="font-heading text-lg font-semibold text-(--lp-ink) mt-1">
-                Where things stand
-              </h2>
-            </div>
-            {compliance.decided_at && (
-              <span className="text-xs text-(--lp-muted)">
-                Last verified: {formatDate(compliance.decided_at)}
-              </span>
-            )}
-          </div>
-          <VerificationTimeline
-            status={compliance.status}
-            events={compliance.timeline ?? []}
-            className="mt-2"
-          />
-        </Card>
+        <Panel
+          title="Where things stand"
+          actions={
+            compliance.decided_at ? (
+              <span className="text-sm text-(--lp-muted)">Last verified {formatDate(compliance.decided_at)}</span>
+            ) : null
+          }
+        >
+          <VerificationTimeline status={compliance.status} events={compliance.timeline ?? []} />
+        </Panel>
       </motion.div>
     </motion.div>
   );
@@ -146,131 +109,91 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
   switch (compliance.status) {
     case "approved":
       return (
-        <Card
-          variant="forest"
-          aria-labelledby="compliance-hero-title"
-          className="rounded-[1.25rem] p-6 sm:p-8"
-        >
-          <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 rounded-full bg-(--lp-ink)/10 px-3 py-1 text-sm font-semibold">
-                <ShieldCheck className="size-3.5" />
-                Verified
+        <Panel tone="green" aria-labelledby="compliance-hero-title" className="sm:p-8">
+          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-4">
+              <div className={`${ICON_TILE} bg-(--lp-green-ink)/10`}>
+                <ShieldCheck aria-hidden="true" />
               </div>
-              <h2
-                id="compliance-hero-title"
-                className="text-2xl sm:text-3xl font-semibold tracking-tight"
-              >
-                Your business is verified
-              </h2>
-              <p className="max-w-2xl text-sm leading-relaxed opacity-80">
-                We have checked your registration and tax details.
-                {compliance.decided_at ? ` Verified on ${formatDate(compliance.decided_at)}.` : ""}
-              </p>
+              <div>
+                <h2 id="compliance-hero-title" className="text-2xl font-semibold tracking-tight">
+                  Your business is verified
+                </h2>
+                <p className="mt-1 max-w-prose text-[0.9375rem]">
+                  We have checked your registration and tax details.
+                  {compliance.decided_at ? ` Verified on ${formatDate(compliance.decided_at)}.` : ""}
+                </p>
+              </div>
             </div>
-            <div className="shrink-0 flex items-center gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={onVerify}
-                className="bg-card text-(--lp-ink) hover:bg-white/90 border-0"
-              >
-                <span>Review details</span>
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Button>
-            </div>
+            <Button type="button" size="sm" variant="dark" onClick={onVerify} arrow className="shrink-0">
+              Review details
+            </Button>
           </div>
-        </Card>
+        </Panel>
       );
 
     case "needs_changes":
       return (
-        <Card
-          variant="interactive"
-          aria-labelledby="compliance-hero-title"
-          className="rounded-[1.25rem] border-2 border-red-500/30 bg-red-50/80 p-6 sm:p-7 dark:bg-red-950/20 dark:border-red-500/40"
-        >
+        <Panel aria-labelledby="compliance-hero-title">
           <div className="flex items-start gap-4">
-            <div className="size-10 rounded-[1rem] bg-red-100 flex items-center justify-center shrink-0 dark:bg-red-900/40">
-              <ShieldAlert className="size-5 text-red-600 dark:text-red-400" />
+            <div className={`${ICON_TILE} bg-(--lp-ember) text-(--lp-ember-ink)`}>
+              <ShieldAlert aria-hidden="true" />
             </div>
-            <div className="flex-1 min-w-0">
-              <h2
-                id="compliance-hero-title"
-                className="font-heading text-xl font-semibold text-(--lp-ink) mt-1"
-              >
+            <div className="min-w-0 flex-1">
+              <h2 id="compliance-hero-title" className="text-xl font-semibold tracking-tight">
                 A few details need your attention
               </h2>
-              <p className="mt-1 text-sm text-(--lp-muted)">
+              <p className="mt-1 text-[0.9375rem] text-(--lp-muted)">
                 We reviewed your details and need a few things fixed. Update them and send them back to us.
               </p>
 
-              <ul className="mt-4 space-y-2">
-                {(compliance.review_notes ?? []).map((note, index) => (
-                  <li
-                    key={`${note.step}-${note.field ?? index}`}
-                    className="flex items-start gap-2.5 rounded-[1rem] bg-white/90 p-3 text-xs font-medium text-red-900 border border-red-200 dark:bg-red-950/40 dark:text-red-200 dark:border-red-900/60"
-                  >
-                    <PencilLine className="size-4 shrink-0 text-red-600 dark:text-red-400 mt-0.5" />
-                    <div>
-                      <span className="font-semibold">
-                        {reviewNoteSectionLabel(note)}
-                        {reviewNoteSectionLabel(note) ? ":" : ""}
-                      </span>{" "}
-                      {note.message}
-                    </div>
-                  </li>
-                ))}
+              <ul className="mt-4 flex flex-col gap-2">
+                {(compliance.review_notes ?? []).map((note, index) => {
+                  const section = reviewNoteSectionLabel(note);
+                  return (
+                    <li
+                      key={`${note.step}-${note.field ?? index}`}
+                      className="flex items-start gap-2.5 rounded-[1rem] bg-(--lp-bg) p-3 text-sm text-(--lp-ink)"
+                    >
+                      <PencilLine className="mt-0.5 size-4 shrink-0 text-(--lp-muted)" aria-hidden="true" />
+                      <p>
+                        {section ? <span className="font-semibold">{section}: </span> : null}
+                        {note.message}
+                      </p>
+                    </li>
+                  );
+                })}
               </ul>
 
-              <div className="mt-5">
-                <Button
-                  type="button"
-                  variant="forest"
-                  size="sm"
-                  onClick={onVerify}
-                >
-                  <span>Fix and resubmit</span>
-                  <ArrowRight className="size-3.5" aria-hidden="true" />
-                </Button>
-              </div>
+              <Button type="button" variant="forest" size="sm" onClick={onVerify} arrow className="mt-5">
+                Fix and resubmit
+              </Button>
             </div>
           </div>
-        </Card>
+        </Panel>
       );
 
     case "submitted":
     case "under_review":
       return (
-        <Card
-          variant="interactive"
-          aria-labelledby="compliance-hero-title"
-          className="rounded-[1.25rem] border border-amber-500/30 bg-amber-50/70 p-6 sm:p-7 dark:bg-amber-950/20 dark:border-amber-500/40"
-        >
+        <Panel tone="sand" aria-labelledby="compliance-hero-title">
           <div className="flex items-start gap-4">
-            <div className="size-10 rounded-[1rem] bg-amber-100 flex items-center justify-center shrink-0 dark:bg-amber-900/40">
-              <Clock className="size-5 text-amber-700 dark:text-amber-400" />
+            <div className={`${ICON_TILE} bg-(--lp-bg)`}>
+              <Clock aria-hidden="true" />
             </div>
-            <div className="flex-1 min-w-0">
-              <h2
-                id="compliance-hero-title"
-                className="font-heading text-xl font-semibold text-(--lp-ink) mt-1"
-              >
+            <div className="min-w-0 flex-1">
+              <h2 id="compliance-hero-title" className="text-xl font-semibold tracking-tight">
                 We are checking your details
               </h2>
-              <p className="mt-1 text-sm text-(--lp-muted) leading-relaxed">
-                Your registration certificate and tax details have been sent to us. Reviews usually take
-                1-2 business days.
+              <p className="mt-1 max-w-prose text-[0.9375rem] text-(--lp-muted)">
+                Your registration certificate and tax details have been sent to us. Reviews usually take 1-2 business days.
               </p>
               {compliance.submitted_at && (
-                <p className="mt-2 text-xs font-semibold text-(--lp-ink)">
-                  Submitted on {formatDate(compliance.submitted_at)}
-                </p>
+                <p className="mt-2 text-sm font-medium">Submitted on {formatDate(compliance.submitted_at)}</p>
               )}
             </div>
           </div>
-        </Card>
+        </Panel>
       );
 
     case "in_progress": {
@@ -278,21 +201,12 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
       const percent = Math.round((done / COMPLIANCE_SECTIONS.length) * 100);
 
       return (
-        <Card
-          variant="interactive"
-          aria-labelledby="compliance-hero-title"
-          className="rounded-[1.25rem] p-6 sm:p-7"
-        >
+        <Panel aria-labelledby="compliance-hero-title">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <div>
-              <h2
-                id="compliance-hero-title"
-                className="font-heading text-xl font-semibold text-(--lp-ink) mt-1"
-              >
-                Finish verifying your business
-              </h2>
-            </div>
-            <p className="text-sm font-semibold text-(--lp-muted)">
+            <h2 id="compliance-hero-title" className="text-xl font-semibold tracking-tight">
+              Finish verifying your business
+            </h2>
+            <p className="text-sm font-medium text-(--lp-muted)">
               {done} of {COMPLIANCE_SECTIONS.length} sections completed
             </p>
           </div>
@@ -303,10 +217,10 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent}
-            className="mt-4 h-2 overflow-hidden rounded-full bg-(--lp-surface)"
+            className="mt-4 h-2 overflow-hidden rounded-full bg-(--lp-raise)"
           >
             <motion.div
-              className="h-full rounded-full bg-ember"
+              className="h-full rounded-full bg-(--lp-ember)"
               initial={reduceMotion ? false : { width: 0 }}
               animate={{ width: `${Math.max(percent, 4)}%` }}
               transition={{ duration: 0.6, ease: EASINGS.easeOut }}
@@ -314,273 +228,146 @@ function ComplianceHero({ compliance, onVerify }: ComplianceViewProps) {
           </div>
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-xs text-(--lp-muted)">
-              Save as you go. You can exit and return at any time.
-            </p>
-            <button
-              type="button"
-              onClick={onVerify}
-              className="btn btn-sm btn-primary inline-flex items-center gap-1.5"
-            >
-              <span>Continue verification</span>
-              <ArrowRight className="size-3.5" aria-hidden="true" />
-            </button>
+            <p className="text-sm text-(--lp-muted)">Your progress is saved as you go. You can leave and come back at any time.</p>
+            <Button type="button" variant="forest" size="sm" onClick={onVerify} arrow>
+              Continue verification
+            </Button>
           </div>
-        </Card>
+        </Panel>
       );
     }
 
     case "not_started":
     default:
       return (
-        <Card
-          variant="interactive"
-          aria-labelledby="compliance-hero-title"
-          className="rounded-[1.25rem] p-6 sm:p-7"
-        >
-          <h2
-            id="compliance-hero-title"
-            className="font-heading text-xl sm:text-2xl font-semibold text-(--lp-ink) mt-1"
-          >
+        <Panel aria-labelledby="compliance-hero-title">
+          <h2 id="compliance-hero-title" className="text-xl font-semibold tracking-tight sm:text-2xl">
             Verify your business to take card and mobile money payments
           </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-(--lp-muted)">
-            Upload your business registration certificate and enter your tax ID (TIN). We use these
-            details to switch on card and mobile money payments.
+          <p className="mt-2 max-w-prose text-[0.9375rem] text-(--lp-muted)">
+            Upload your business registration certificate and enter your tax ID (TIN). We use these details to switch on card
+            and mobile money payments.
           </p>
-
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={onVerify}
-              className="btn btn-sm btn-primary inline-flex items-center gap-1.5"
-            >
-              <span>Start verification</span>
-              <ArrowRight className="size-3.5" aria-hidden="true" />
-            </button>
-            <span className="text-xs text-(--lp-muted)">
-              Takes about 10 minutes
-            </span>
+            <Button type="button" variant="forest" size="sm" onClick={onVerify} arrow>
+              Start verification
+            </Button>
+            <span className="text-sm text-(--lp-muted)">Takes about 10 minutes</span>
           </div>
-        </Card>
+        </Panel>
       );
   }
 }
 
-function EntityRegistrationCard({
-  compliance,
-  onVerify,
+function SectionHeading({
+  icon,
+  title,
+  subtitle,
+  complete,
 }: {
-  compliance: IComplianceStatus;
-  onVerify: () => void;
+  icon: React.ReactNode;
+  title: string;
+  subtitle: string;
+  complete: boolean;
 }) {
-  const reg = compliance.business_registration;
-  const isComplete = Boolean(compliance.steps?.business_registration);
-
-  const typeLabel =
-    reg?.registration_type === "company"
-      ? "Company"
-      : reg?.registration_type === "sole_proprietorship"
-        ? "Sole Proprietorship"
-        : reg?.registration_type === "partnership"
-          ? "Partnership"
-          : "Not specified";
-
   return (
-    <Card variant="interactive" className="p-6 flex flex-col justify-between h-full">
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-[1rem] bg-(--lp-mint) text-(--lp-ink) flex items-center justify-center dark:bg-emerald-950/60 dark:text-emerald-400">
-              <Building2 className="size-5" />
-            </div>
-            <div>
-              <h2 className="font-heading text-base font-semibold text-(--lp-ink)">
-                Business registration
-              </h2>
-              <span className="text-xs text-(--lp-muted)">
-                How your business is registered
-              </span>
-            </div>
-          </div>
-          <span
-            className={cn(
-              "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
-              isComplete
-                ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                : "bg-(--lp-raise) text-(--lp-muted)  dark:text-(--lp-muted)",
-            )}
-          >
-            {isComplete ? (
-              <>
-                <Check className="size-3" strokeWidth={3} />
-                Received
-              </>
-            ) : (
-              "Pending"
-            )}
-          </span>
-        </div>
-
-        <div className="space-y-3.5 pt-2 border-t border-stone/10">
-          <div>
-            <label className="text-[11px] font-semibold text-(--lp-muted) block">
-              Registration number
-            </label>
-            <div className="mt-1 font-mono text-sm font-semibold text-(--lp-ink)">
-              {reg?.registration_number ? (
-                reg.registration_number
-              ) : (
-                <span className="text-(--lp-muted) dark:text-(--lp-muted) font-sans font-normal text-xs">
-                  Not yet submitted
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div>
-            <label className="text-[11px] font-semibold text-(--lp-muted) block">
-              Type of business
-            </label>
-            <div className="mt-1 text-sm font-medium text-(--lp-ink)">
-              {typeLabel}
-            </div>
-          </div>
-
-          <div>
-            <label className="text-[11px] font-semibold text-(--lp-muted) block">
-              Registration certificate
-            </label>
-            <div className="mt-1">
-              {reg?.certificate_document_id ? (
-                <div className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
-                  <FileCheck className="size-3.5" />
-                  Certificate uploaded
-                </div>
-              ) : (
-                <div className="inline-flex items-center gap-1.5 rounded-lg bg-(--lp-surface) px-2.5 py-1 text-xs font-medium text-(--lp-muted) dark:text-(--lp-muted)">
-                  <FileText className="size-3.5" />
-                  Certificate needed
-                </div>
-              )}
-            </div>
-          </div>
+    <div className="flex items-start justify-between gap-3">
+      <div className="flex items-center gap-3">
+        <div className={`${ICON_TILE} bg-(--lp-mint) text-(--lp-mint-ink)`}>{icon}</div>
+        <div>
+          <h2 className="font-semibold tracking-tight text-(--lp-ink)">{title}</h2>
+          <p className="text-sm text-(--lp-muted)">{subtitle}</p>
         </div>
       </div>
-
-      <div className="mt-5 pt-4 border-t border-stone/10">
-        <button
-          type="button"
-          onClick={onVerify}
-          className="text-xs font-semibold text-(--lp-ink) dark:text-emerald-400 hover:underline flex items-center gap-1"
-        >
-          {isComplete ? "Edit registration details" : "Add registration details"} &rarr;
-        </button>
-      </div>
-    </Card>
+      <span className={chipClass(complete ? "ok" : "neutral")}>
+        {complete ? <Check className="size-3.5" strokeWidth={3} aria-hidden="true" /> : null}
+        {complete ? "Received" : "Pending"}
+      </span>
+    </div>
   );
 }
 
-function TaxIdentityCard({
-  compliance,
-  onVerify,
-}: {
-  compliance: IComplianceStatus;
-  onVerify: () => void;
-}) {
-  const tax = compliance.tax;
-  const isComplete = Boolean(compliance.steps?.tax);
+function RegistrationPanel({ compliance, onVerify }: ComplianceViewProps) {
+  const registration = compliance.business_registration;
+  const complete = Boolean(compliance.steps?.business_registration);
 
   return (
-    <Card variant="interactive" className="p-6 flex flex-col justify-between h-full">
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-[1rem] bg-(--lp-mint) text-(--lp-ink) flex items-center justify-center dark:bg-emerald-950/60 dark:text-emerald-400">
-              <Landmark className="size-5" />
-            </div>
-            <div>
-              <h2 className="font-heading text-base font-semibold text-(--lp-ink)">
-                Tax details
-              </h2>
-              <span className="text-xs text-(--lp-muted)">
-                Your tax ID and VAT
+    <Panel className="flex h-full flex-col gap-5">
+      <SectionHeading
+        icon={<Building2 aria-hidden="true" />}
+        title="Business registration"
+        subtitle="How your business is registered"
+        complete={complete}
+      />
+
+      <dl className="flex flex-1 flex-col gap-4">
+        <div>
+          <dt className={FIELD_LABEL}>Registration number</dt>
+          <dd className={`${FIELD_VALUE} ${registration?.registration_number ? "font-mono" : "text-(--lp-muted)"}`}>
+            {registration?.registration_number || "Not yet submitted"}
+          </dd>
+        </div>
+        <div>
+          <dt className={FIELD_LABEL}>Type of business</dt>
+          <dd className={FIELD_VALUE}>{REGISTRATION_TYPES[registration?.registration_type ?? ""] ?? "Not specified"}</dd>
+        </div>
+        <div>
+          <dt className={FIELD_LABEL}>Registration certificate</dt>
+          <dd className="mt-1.5">
+            {registration?.certificate_document_id ? (
+              <span className={chipClass("ok")}>
+                <FileCheck className="size-3.5" aria-hidden="true" />
+                Certificate uploaded
               </span>
-            </div>
-          </div>
-          <span
-            className={cn(
-              "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
-              isComplete
-                ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                : "bg-(--lp-raise) text-(--lp-muted)  dark:text-(--lp-muted)",
-            )}
-          >
-            {isComplete ? (
-              <>
-                <Check className="size-3" strokeWidth={3} />
-                Received
-              </>
             ) : (
-              "Pending"
+              <span className={chipClass("neutral")}>
+                <FileText className="size-3.5" aria-hidden="true" />
+                Certificate needed
+              </span>
             )}
-          </span>
+          </dd>
         </div>
+      </dl>
 
-        <div className="space-y-3.5 pt-2 border-t border-stone/10">
-          <div>
-            <label className="text-[11px] font-semibold text-(--lp-muted) block">
-              Tax ID (TIN)
-            </label>
-            <div className="mt-1 font-mono text-sm font-semibold text-(--lp-ink)">
-              {tax?.tin ? (
-                tax.tin
-              ) : (
-                <span className="text-(--lp-muted) dark:text-(--lp-muted) font-sans font-normal text-xs">
-                  Not yet submitted
-                </span>
-              )}
-            </div>
-          </div>
+      <Button type="button" variant="outline" size="sm" onClick={onVerify} arrow className="self-start">
+        {complete ? "Edit registration details" : "Add registration details"}
+      </Button>
+    </Panel>
+  );
+}
 
-          <div>
-            <label className="text-[11px] font-semibold text-(--lp-muted) block">
-              VAT
-            </label>
-            <div className="mt-1 text-sm font-medium text-(--lp-ink)">
-              {tax?.vat_registered ? (
-                <div className="flex items-center gap-2">
-                  <span className="inline-block size-2 rounded-full bg-emerald-500" />
-                  <span>Registered for VAT</span>
-                  {tax.vat_number && (
-                    <span className="font-mono text-xs text-(--lp-muted)">
-                      ({tax.vat_number})
-                    </span>
-                  )}
-                </div>
-              ) : (
-                <span className="text-(--lp-muted) text-xs">
-                  Not registered for VAT
-                </span>
-              )}
-            </div>
-          </div>
+function TaxPanel({ compliance, onVerify }: ComplianceViewProps) {
+  const tax = compliance.tax;
+  const complete = Boolean(compliance.steps?.tax);
 
+  return (
+    <Panel className="flex h-full flex-col gap-5">
+      <SectionHeading icon={<Landmark aria-hidden="true" />} title="Tax details" subtitle="Your tax ID and VAT" complete={complete} />
+
+      <dl className="flex flex-1 flex-col gap-4">
+        <div>
+          <dt className={FIELD_LABEL}>Tax ID (TIN)</dt>
+          <dd className={`${FIELD_VALUE} ${tax?.tin ? "font-mono" : "text-(--lp-muted)"}`}>{tax?.tin || "Not yet submitted"}</dd>
         </div>
-      </div>
+        <div>
+          <dt className={FIELD_LABEL}>VAT</dt>
+          <dd className="mt-1.5">
+            {tax?.vat_registered ? (
+              <span className={chipClass("ok")}>
+                <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
+                Registered for VAT
+                {tax.vat_number ? <span className="font-mono">{tax.vat_number}</span> : null}
+              </span>
+            ) : (
+              <span className={chipClass("neutral")}>Not registered for VAT</span>
+            )}
+          </dd>
+        </div>
+      </dl>
 
-      <div className="mt-5 pt-4 border-t border-stone/10 flex justify-end">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onVerify}
-          className="gap-1.5"
-        >
-          <span>{isComplete ? "Update tax details" : "Add tax details"}</span>
-          <ArrowRight className="size-3.5" aria-hidden="true" />
-        </Button>
-      </div>
-    </Card>
+      <Button type="button" variant="outline" size="sm" onClick={onVerify} arrow className="self-start">
+        {complete ? "Update tax details" : "Add tax details"}
+      </Button>
+    </Panel>
   );
 }

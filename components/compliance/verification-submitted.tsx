@@ -31,7 +31,7 @@ export function VerificationSubmitted({ compliance, onViewPayouts, onBackToDashb
       variants={reduceMotion ? undefined : STAGGER_CONTAINER}
       initial={reduceMotion ? false : "hidden"}
       animate="visible"
-      className="mx-auto grid w-full max-w-5xl gap-5 sm:gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]"
+      className="grid w-full gap-5 sm:gap-6 lg:min-h-[calc(100dvh-11rem)] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"
     >
       <motion.section
         variants={item}
@@ -53,7 +53,7 @@ export function VerificationSubmitted({ compliance, onViewPayouts, onBackToDashb
         <h1
           id="submitted-title"
           role="status"
-          className="mt-2 text-[1.875rem] leading-[1.1] font-semibold tracking-tight text-balance sm:text-4xl"
+          className="mt-4 text-[1.875rem] leading-[1.1] font-semibold tracking-tight text-balance sm:text-4xl lg:text-5xl"
         >
           {approved ? "You're verified. Payouts are on." : "Thanks! We're reviewing your business."}
         </h1>
@@ -96,8 +96,9 @@ export function VerificationSubmitted({ compliance, onViewPayouts, onBackToDashb
         <VerificationTimeline className="mt-5" status={compliance.status} events={compliance.timeline} />
         <p className="mt-6 flex items-start gap-2 rounded-[1.25rem] bg-(--lp-bg) p-4 text-sm leading-relaxed text-(--lp-muted)">
           <ShieldCheck className="mt-px size-4 shrink-0 text-(--lp-mint-ink)" aria-hidden="true" />
-          Your details are locked while we review them. If something needs fixing, we&apos;ll say exactly what and you
-          can update just that part.
+          {approved
+            ? "Your details are verified. If your registration, tax or payout account changes, update them from the compliance page."
+            : "Your details are locked while we review them. If something needs fixing, we'll say exactly what and you can update just that part."}
         </p>
       </motion.section>
     </motion.div>
