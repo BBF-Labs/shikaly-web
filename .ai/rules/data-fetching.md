@@ -64,6 +64,11 @@ per concern" rule as everywhere else (`architecture.md`).
   another tab already rotated it, that token is used instead of spending the refresh token again
   (the backend also accepts a just-rotated token for a short grace window).
 
+**The health ping is the one request outside the shared client (decision).** `pingApiRequest`
+(`services/health.service.ts`) checks reachability with an opaque `no-cors` `fetch` of the API
+origin's `/up`: that route lives outside `/api`, sends no CORS headers and carries no session, so
+the interceptors have nothing to add. Don't copy the pattern for any request that reads a body.
+
 ## Retry policy
 
 React Query's default (3 retries with ~1s/2s/4s backoff on *every* error) turned a 403 into four

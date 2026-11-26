@@ -289,6 +289,17 @@ refunds and reprints) and `pin_verifiers` (offline PIN verifiers, keyed by phone
   `PersistQueryClientProvider`; `useTillSeed` fills the catalogue and current shift from the
   bootstrap data when the cache has nothing, marked stale so the network refreshes them when online.
   Offline, a shift gate treats seeded or persisted data as fetched. A shift read that got no response at all (server down while the browser is online) counts as offline too, so the kept open shift opens the till; an error reply (4xx/5xx) still never does.
+- **The till's catalogue is local-first (decision).** On a paired till `useSellCatalogueQuery` reads
+  the whole IndexedDB `products` store (`loadLocalFirstCatalogue`); online it first runs
+  `pullTillChanges` (the changes feed, one pull per tab at a time, a changed `products` section is
+  replaced whole so server deletes and archives drop out). A failed pull still returns the local
+  list; only an empty store surfaces the error, and the POS shows its "couldn't reach the server"
+  banner only then. Search filters that full list, so it is never limited to a first page. The query
+  runs with `networkMode: "always"`, the query client seeds `onlineManager` from
+  `navigator.onLine` at startup, `/pos` waits for `useTillSeed` before enabling the catalogue, and
+  `useTillRefresh` forgets its "already pulled" marker whenever it is disabled (offline), so every
+  reconnect pulls again. `useNetworkStatus` reports offline after an `online` event until a ping of
+  the API's `/up` gets through (`services/health.service.ts`).
 - **No migration of the old keys** (`pos.device`, `pos.offline_queue`): the app is not in production.
 
 ## Related

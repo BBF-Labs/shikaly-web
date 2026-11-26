@@ -56,6 +56,7 @@ export * from "./offline-queue";
 export * from "./cash-movements";
 export * from "./till-code";
 export * from "./till-bootstrap";
+export * from "./till-catalogue";
 export * from "./till-db";
 export * from "./till-store";
 export * from "./outbox-store";

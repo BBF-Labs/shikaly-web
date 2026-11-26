@@ -88,6 +88,26 @@ async function fetchSection(
   await saveTillSection({ section, version, data: { pages: lastPage }, fetched_at: fetchedAt });
 }
 
+let pulling: Promise<TTillSection[]> | null = null;
+
+// Re-downloads the sections that changed since the stored cursor (a changed product section is
+// replaced whole, so server deletes and archives drop out of IndexedDB). One pull at a time per tab.
+export function pullTillChanges(deviceToken: string): Promise<TTillSection[]> {
+  if (pulling) return pulling;
+  pulling = (async () => {
+    const since = await getTillMeta("changes_cursor");
+    const changes = await getTillChangesRequest({ since, deviceToken });
+    for (const section of changes.changed) {
+      await fetchSection(section, deviceToken, () => undefined);
+    }
+    await setTillMeta("changes_cursor", changes.cursor);
+    return changes.changed;
+  })().finally(() => {
+    pulling = null;
+  });
+  return pulling;
+}
+
 async function storeChangesCursor(deviceToken: string): Promise<void> {
   const changes = await getTillChangesRequest({ since: null, deviceToken });
   await setTillMeta("changes_cursor", changes.cursor);
@@ -197,23 +217,23 @@ export function useTillRefresh(enabled: boolean) {
   const [staffVersion, setStaffVersion] = useState(0);
 
   useEffect(() => {
-    if (!enabled || !identity || done.current === identity.device_id) return;
-    done.current = identity.device_id;
-    const deviceToken = identity.device_token;
-    void (async () => {
-      const since = await getTillMeta("changes_cursor");
-      const changes = await getTillChangesRequest({ since, deviceToken });
-      for (const section of changes.changed) {
-        await fetchSection(section, deviceToken, () => undefined);
-      }
-      await setTillMeta("changes_cursor", changes.cursor);
-      if (changes.changed.includes("products")) {
-        void queryClient.invalidateQueries({ queryKey: queryKeys.sell.catalogue() });
-      }
-      if (changes.changed.includes("staff_login")) setStaffVersion((version) => version + 1);
-    })().catch(() => {
+    // Going offline (or signing out) disables the refresh; clearing the marker makes every reconnect pull again.
+    if (!enabled) {
       done.current = null;
-    });
+      return;
+    }
+    if (!identity || done.current === identity.device_id) return;
+    done.current = identity.device_id;
+    void pullTillChanges(identity.device_token)
+      .then((changed) => {
+        if (changed.includes("products")) {
+          void queryClient.invalidateQueries({ queryKey: queryKeys.sell.catalogue() });
+        }
+        if (changed.includes("staff_login")) setStaffVersion((version) => version + 1);
+      })
+      .catch(() => {
+        done.current = null;
+      });
   }, [enabled, identity, queryClient]);
 
   return { staffVersion };
