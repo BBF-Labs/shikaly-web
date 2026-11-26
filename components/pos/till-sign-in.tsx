@@ -118,8 +118,9 @@ export function TillSignIn({
                 key={profile.phone}
                 icon={<UserAvatar name={profile.name} size={40} />}
                 title={profile.name}
-                description={profile.role}
-                className="[&>div:first-child]:bg-transparent"
+                description={profile.hasPin ? profile.role : `${profile.role} · PIN not set, ask a manager`}
+                disabled={!profile.hasPin}
+                className="[&>div:first-child]:bg-transparent disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
                 onClick={() => onSelectProfile(profile)}
               />
             ))}
@@ -201,6 +202,8 @@ export function TillSignIn({
             <NoticeBanner>Too many wrong PINs. Try again in {formatCountdown(lockedSeconds)}, or ask your manager.</NoticeBanner>
           ) : error ? (
             <NoticeBanner>{error}</NoticeBanner>
+          ) : selected && phoneError ? (
+            <NoticeBanner>{phoneError}</NoticeBanner>
           ) : checking ? (
             <p className="text-[17px] text-(--lp-muted)">Checking your PIN…</p>
           ) : offline ? (

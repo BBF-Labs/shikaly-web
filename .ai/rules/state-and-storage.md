@@ -280,6 +280,10 @@ refunds and reprints) and `pin_verifiers` (offline PIN verifiers, keyed by phone
   cashier signs in online. Every entry queued in it carries `offlineSession` (sent as
   `offline_session: true`); refunds are blocked in the UI and the server rejects them with
   `SYNC_OFFLINE_NOT_ALLOWED`.
+- **The staff picker follows the stored roster.** `/till` re-reads `listStaffProfiles` whenever
+  `useTillRefresh` rewrites `staff_login` (its `staffVersion`), on `online` and on window focus.
+  Phones are normalised to E.164 on read. Staff with `has_pin: false` (no hash) still get a tile,
+  disabled, with "PIN not set, ask a manager"; a bundle without `has_pin` counts a hash as a PIN.
 - **React Query hydrates from IndexedDB first.** `providers/query-provider.tsx` persists only the
   till's query roots (`identity`, `tenancy`, `reference`, `shifts`, `sell`, `payment-options`) with
   `PersistQueryClientProvider`; `useTillSeed` fills the catalogue and current shift from the

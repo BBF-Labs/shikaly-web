@@ -189,11 +189,12 @@ export function useTillSeed(deviceId: string | null | undefined, branchId: strin
   return key !== null && seeded === key;
 }
 
-/** Re-downloads only the sections that changed since the last visit, in the background. */
+/** Re-downloads only the sections that changed since the last visit, in the background; returns a counter bumped whenever the staff list changed. */
 export function useTillRefresh(enabled: boolean) {
   const identity = useTillStore((state) => state.identity);
   const queryClient = useQueryClient();
   const done = useRef<string | null>(null);
+  const [staffVersion, setStaffVersion] = useState(0);
 
   useEffect(() => {
     if (!enabled || !identity || done.current === identity.device_id) return;
@@ -209,8 +210,11 @@ export function useTillRefresh(enabled: boolean) {
       if (changes.changed.includes("products")) {
         void queryClient.invalidateQueries({ queryKey: queryKeys.sell.catalogue() });
       }
+      if (changes.changed.includes("staff_login")) setStaffVersion((version) => version + 1);
     })().catch(() => {
       done.current = null;
     });
   }, [enabled, identity, queryClient]);
+
+  return { staffVersion };
 }
