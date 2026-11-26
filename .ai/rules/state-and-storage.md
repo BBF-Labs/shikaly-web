@@ -295,3 +295,11 @@ refunds and reprints) and `pin_verifiers` (offline PIN verifiers, keyed by phone
 ## Locking a till or the back office
 
 Locking sets `locked` in the auth store (persisted at `auth.till_locked`), not only a navigation to `/till` (the paired till's phone and PIN screen; there is no staff picker). Every protected layout or page (POS pages, dashboard, admin) treats `isAuthenticated && locked` like signed out for the PIN screen: it disables session queries and redirects to the PIN sign-in. Any `setTokens` or `clearAuth` clears the flag. The store re-reads the flag on `storage` and `pageshow` so another tab or a page restored by Back cannot show an unlocked till. A new protected route must add the same check.
+
+**"Signed in" means holding tokens and not being locked (decision).** Read it with `useSignedIn()`
+(`selectSignedIn` in `lib/auth-store.ts`), never the bare `isAuthenticated`, anywhere that decides
+"signed in or not" (public pages' nav, `/login`'s already-signed-in redirect, `/portal`). A locked
+till is signed out everywhere but `/till`: public pages show the signed-out nav plus a "Return to
+till" link (`selectTillLocked`), `/login` shows the form (a password sign-in clears the lock through
+`setTokens`) and `/portal` sends a locked session to `/login`. A till revoked while the browser is
+off a till page still clears a locked session (it can no longer be unlocked), with no navigation.

@@ -12,6 +12,8 @@ declare const self: ServiceWorkerGlobalScope;
 declare const process: { env: { NODE_ENV?: string } };
 
 const DAY_SECONDS = 24 * 60 * 60;
+// Bump to replace every installed worker and drop its page caches (v2: older workers sent every page to /till).
+const CACHE_VERSION = "v2";
 const TILL_SHELL = "/till";
 const POS_SHELL = "/pos";
 
@@ -26,7 +28,7 @@ const productionCaching: RuntimeCaching[] = [
   {
     matcher: ({ request, sameOrigin }) => sameOrigin && request.mode === "navigate",
     handler: new NetworkFirst({
-      cacheName: "pages",
+      cacheName: `pages-${CACHE_VERSION}`,
       networkTimeoutSeconds: 4,
       plugins: [new ExpirationPlugin({ maxEntries: 64, maxAgeSeconds: 7 * DAY_SECONDS })],
     }),
@@ -34,7 +36,7 @@ const productionCaching: RuntimeCaching[] = [
   {
     matcher: ({ request, sameOrigin }) => sameOrigin && request.headers.get("RSC") === "1",
     handler: new NetworkFirst({
-      cacheName: "pages-rsc",
+      cacheName: `pages-rsc-${CACHE_VERSION}`,
       networkTimeoutSeconds: 4,
       plugins: [new ExpirationPlugin({ maxEntries: 128, maxAgeSeconds: 7 * DAY_SECONDS })],
     }),
@@ -42,7 +44,7 @@ const productionCaching: RuntimeCaching[] = [
   {
     matcher: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith("/_next/static/"),
     handler: new CacheFirst({
-      cacheName: "next-static",
+      cacheName: `next-static-${CACHE_VERSION}`,
       plugins: [new ExpirationPlugin({ maxEntries: 512, maxAgeSeconds: 30 * DAY_SECONDS })],
     }),
   },
@@ -50,14 +52,14 @@ const productionCaching: RuntimeCaching[] = [
     matcher: ({ request, sameOrigin }) =>
       sameOrigin && ["font", "image", "audio", "style", "script", "manifest"].includes(request.destination),
     handler: new StaleWhileRevalidate({
-      cacheName: "static-assets",
+      cacheName: `static-assets-${CACHE_VERSION}`,
       plugins: [new ExpirationPlugin({ maxEntries: 256, maxAgeSeconds: 30 * DAY_SECONDS })],
     }),
   },
   {
     matcher: ({ request, sameOrigin }) => !sameOrigin && (request.destination === "image" || request.destination === "font"),
     handler: new StaleWhileRevalidate({
-      cacheName: "remote-media",
+      cacheName: `remote-media-${CACHE_VERSION}`,
       plugins: [new ExpirationPlugin({ maxEntries: 400, maxAgeSeconds: 14 * DAY_SECONDS })],
     }),
   },
@@ -87,6 +89,18 @@ const serwist = new Serwist({
 });
 
 serwist.addEventListeners();
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => !key.endsWith(`-${CACHE_VERSION}`) && !key.startsWith("serwist-"))
+          .map((key) => caches.delete(key)),
+      ),
+    ),
+  );
+});
 
 interface IPushPayload {
   title?: string;

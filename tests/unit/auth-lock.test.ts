@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { useAuthStore } from "@/lib/auth-store";
+import { selectSignedIn, selectTillLocked, useAuthStore } from "@/lib/auth-store";
 
 test.describe("till lock flag", () => {
   test.beforeEach(() => {
@@ -31,5 +31,27 @@ test.describe("till lock flag", () => {
 
     expect(useAuthStore.getState().locked).toBe(false);
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
+  });
+});
+
+test.describe("selectSignedIn", () => {
+  test.afterEach(() => {
+    useAuthStore.getState().clearAuth();
+  });
+
+  test("a locked till counts as signed out", () => {
+    useAuthStore.getState().setTokens({ access_token: "token" });
+    expect(selectSignedIn(useAuthStore.getState())).toBe(true);
+    expect(selectTillLocked(useAuthStore.getState())).toBe(false);
+
+    useAuthStore.getState().lock();
+
+    expect(selectSignedIn(useAuthStore.getState())).toBe(false);
+    expect(selectTillLocked(useAuthStore.getState())).toBe(true);
+  });
+
+  test("no session is neither signed in nor locked", () => {
+    expect(selectSignedIn(useAuthStore.getState())).toBe(false);
+    expect(selectTillLocked(useAuthStore.getState())).toBe(false);
   });
 });

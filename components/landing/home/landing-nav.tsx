@@ -26,9 +26,10 @@ export interface LandingNavProps {
   signedIn: boolean;
   userName?: string | null;
   onSignOut: () => void;
+  tillLocked?: boolean;
 }
 
-export function LandingNav({ signedIn, userName, onSignOut }: LandingNavProps) {
+export function LandingNav({ signedIn, userName, onSignOut, tillLocked = false }: LandingNavProps) {
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const openRef = useRef(false);
@@ -112,6 +113,11 @@ export function LandingNav({ signedIn, userName, onSignOut }: LandingNavProps) {
             </>
           ) : (
             <>
+              {tillLocked && (
+                <Link href={ROUTES.TILL} className={linkClass}>
+                  Return to till
+                </Link>
+              )}
               <Link href={ROUTES.SIGN_IN} className={linkClass}>
                 Sign in
               </Link>
@@ -182,6 +188,15 @@ export function LandingNav({ signedIn, userName, onSignOut }: LandingNavProps) {
             </ButtonLink>
           ) : (
             <>
+              {tillLocked && (
+                <Link
+                  href={ROUTES.TILL}
+                  onClick={() => setOpen(false)}
+                  className="py-3 text-2xl font-semibold text-(--lp-black-ink)"
+                >
+                  Return to till
+                </Link>
+              )}
               <Link
                 href={ROUTES.SIGN_IN}
                 onClick={() => setOpen(false)}
