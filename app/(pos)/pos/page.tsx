@@ -154,6 +154,7 @@ import {
   orderIdOf,
   PAYOUTS,
   createOfflineEntry,
+  productCreateDependencies,
   cartReducer,
   catalogueCategories,
   computeCartTotals,
@@ -925,6 +926,11 @@ function PosSellScreen() {
       recordedAt,
     });
     const shiftId = request.shift_id ?? null;
+    // A sale waits for its offline-opened shift and for any product created offline that it sells.
+    const dependencies = [
+      ...(isLocalShiftId(shiftId) ? [(shiftId as string).slice(LOCAL_SHIFT_PREFIX.length)] : []),
+      ...productCreateDependencies(offlineQueue.entries, cart.lines.map((line) => line.item.product_id)),
+    ];
     void offlineQueue.enqueue(
       createOfflineEntry({
         operationId: idempotencyKey,
@@ -933,7 +939,8 @@ function PosSellScreen() {
         queuedAt: recordedAt,
         cashierUserId: profile.data?.id ?? null,
         offlineSession,
-        dependsOn: isLocalShiftId(shiftId) ? (shiftId as string).slice(LOCAL_SHIFT_PREFIX.length) : null,
+        dependsOn: dependencies[0] ?? null,
+        waitsFor: dependencies.slice(1),
       }),
     );
     finishSale(preview, true);
@@ -1240,7 +1247,10 @@ function PosSellScreen() {
     };
     const idempotencyKey = attemptKeys.keyFor("checkout", request);
     const queueable = !payByLink && canQueueOffline(paymentList);
-    if (!online) {
+    // A product created offline doesn't exist on the server until its create syncs, so its sale queues behind it.
+    const sellsLocalProduct =
+      productCreateDependencies(offlineQueue.entries, cart.lines.map((line) => line.item.product_id)).length > 0;
+    if (!online || (sellsLocalProduct && queueable)) {
       if (!queueable) {
         setTenderError(
           "Card and MoMo prompts need a connection. Take cash or manual MoMo instead.",

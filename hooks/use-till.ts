@@ -10,7 +10,10 @@ import {
   getTillMeta,
   getTillSection,
   initialBootstrapProgress,
+  keepPendingProducts,
+  listOutbox,
   listTillProducts,
+  pendingProductIds,
   openShiftFromSection,
   putTillProducts,
   queryKeys,
@@ -83,8 +86,12 @@ async function fetchSection(
     page += 1;
   } while (page <= lastPage);
 
+  const fresh = pages.flat();
+  // Products created offline and still waiting in the outbox survive a re-download.
+  const [local, outbox] = await Promise.all([listTillProducts(), listOutbox()]);
+  const kept = keepPendingProducts(local, fresh, pendingProductIds(outbox));
   await clearTillProducts();
-  await putTillProducts(pages.flat());
+  await putTillProducts([...fresh, ...kept]);
   await saveTillSection({ section, version, data: { pages: lastPage }, fetched_at: fetchedAt });
 }
 

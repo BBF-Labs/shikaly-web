@@ -246,7 +246,7 @@ refunds and reprints) and `pin_verifiers` (offline PIN verifiers, keyed by phone
   read resolves.
 - **The outbox replaces the old `pos.offline_queue` localStorage key.** `lib/outbox-store.ts` mirrors
   it in memory, writes through to IndexedDB on every change and tells other tabs over a
-  `BroadcastChannel`. Entries carry a `kind` (`sale`, `shift_open`, `shift_close`, `refund`, `cash_movement`), a
+  `BroadcastChannel`. Entries carry a `kind` (`sale`, `shift_open`, `shift_close`, `refund`, `cash_movement`, `product_create`), a
   human-readable `reference` and amount for the Sync screen, and `dependsOn` when they need an
   earlier entry first (a sale on a shift opened offline). Every entry records who rang it up when
   it is queued: `cashierUserId` (the signed-in cashier), `shiftId` and `queuedAt`, sent as
@@ -300,6 +300,16 @@ refunds and reprints) and `pin_verifiers` (offline PIN verifiers, keyed by phone
   `useTillRefresh` forgets its "already pulled" marker whenever it is disabled (offline), so every
   reconnect pulls again. `useNetworkStatus` reports offline after an `online` event until a ping of
   the API's `/up` gets through (`services/health.service.ts`).
+- **Products created offline (decision).** The product editor's create, offline (or with no response
+  at all) on a paired till, mints the product and variant UUIDs with `crypto.randomUUID()`, writes the
+  product to the IndexedDB `products` store with `pending_sync: true` and queues a `product_create`
+  entry (`lib/offline-products.ts`; payload `product_id`, `variant_id`, `name`, `sku`, `barcode`,
+  `category_id`, `category_name`, `unit`, `price_minor`, `cost_price_minor`, `currency`,
+  `opening_quantity`, `low_stock_threshold`; the server keeps the ids). Only plain products (no
+  options) can be created offline. A sale selling such a product queues behind its create even when
+  online: `dependsOn` (the one id sent as `depends_on`) is the offline shift if any, else the first
+  create, and `waitsFor` holds the rest, which only the device's flush order honours. A products
+  re-download keeps local products whose create is still in the outbox.
 - **No migration of the old keys** (`pos.device`, `pos.offline_queue`): the app is not in production.
 
 ## Related

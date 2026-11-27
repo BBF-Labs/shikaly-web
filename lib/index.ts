@@ -53,6 +53,7 @@ export * from "./categories";
 export * from "./name-key";
 export * from "./pos-gate";
 export * from "./offline-queue";
+export * from "./offline-products";
 export * from "./cash-movements";
 export * from "./till-code";
 export * from "./till-bootstrap";
