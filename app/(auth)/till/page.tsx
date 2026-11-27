@@ -170,24 +170,32 @@ function TillScreen() {
   const bootstrapped = status === "paired" && resumeFrom === null;
   const sessionOpen = hydrated && isAuthenticated && !locked;
 
-  useTillRefresh(bootstrapped && online);
+  const { staffVersion } = useTillRefresh(bootstrapped && online);
 
   useEffect(() => {
     if (bootstrapped && sessionOpen) router.replace(ROUTES.POS);
   }, [bootstrapped, sessionOpen, router]);
 
+  // The staff list follows the till's stored roster: after a refresh rewrites it, on reconnect and on focus.
   useEffect(() => {
     if (!bootstrapped) return;
     let active = true;
-    void listTillSections()
-      .then((sections) => {
-        if (active) setProfiles(listStaffProfiles(sections));
-      })
-      .catch(() => undefined);
+    const load = () => {
+      void listTillSections()
+        .then((sections) => {
+          if (active) setProfiles(listStaffProfiles(sections));
+        })
+        .catch(() => undefined);
+    };
+    load();
+    window.addEventListener("online", load);
+    window.addEventListener("focus", load);
     return () => {
       active = false;
+      window.removeEventListener("online", load);
+      window.removeEventListener("focus", load);
     };
-  }, [bootstrapped]);
+  }, [bootstrapped, staffVersion]);
 
   useEffect(() => {
     startLockout(pinLockoutSecondsLeft(lockouts, e164, Date.now()));

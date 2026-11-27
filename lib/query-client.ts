@@ -1,6 +1,6 @@
 "use client";
 
-import { isServer, MutationCache, QueryClient } from "@tanstack/react-query";
+import { isServer, MutationCache, onlineManager, QueryClient } from "@tanstack/react-query";
 
 import { getErrorStatus } from "./errors";
 import { usePlanLimitStore } from "./plan-limit-store";
@@ -65,6 +65,9 @@ export function getQueryClient() {
   }
 
   if (!browserQueryClient) {
+    // The online manager starts "online" and only learns otherwise from an `offline` event, which an
+    // offline reload never fires; seed it from the browser so offline-aware queries know at once.
+    if (typeof navigator !== "undefined") onlineManager.setOnline(navigator.onLine);
     browserQueryClient = makeQueryClient();
   }
   return browserQueryClient;

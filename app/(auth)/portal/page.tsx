@@ -20,6 +20,7 @@ import {
   ROUTES,
   useAuthStore,
   useScopeStore,
+  useSignedIn,
 } from "@/lib";
 
 /** Where a chosen business opens: its dashboard, or the store setup it hasn't finished. */
@@ -35,12 +36,13 @@ export default function PortalPage() {
   const router = useRouter();
   const hydrated = useIsHydrated();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isSignedIn = useSignedIn();
   const clearAuth = useAuthStore((state) => state.clearAuth);
   const businessId = useScopeStore((state) => state.businessId);
   const setBusinessId = useScopeStore((state) => state.setBusinessId);
   const resetScope = useScopeStore((state) => state.resetScope);
 
-  const signedIn = hydrated && isAuthenticated;
+  const signedIn = hydrated && isSignedIn;
   const businessesQuery = useBusinessesQuery(signedIn);
   const profileQuery = useProfileQuery(signedIn);
   const [pendingBusinessId, setPendingBusinessId] = useState<string | null>(
@@ -64,8 +66,14 @@ export default function PortalPage() {
       : null);
 
   useEffect(() => {
-    if (hydrated && !isAuthenticated) handleAuthFailure();
-  }, [hydrated, isAuthenticated]);
+    if (!hydrated) return;
+    if (!isAuthenticated) {
+      handleAuthFailure();
+      return;
+    }
+    // A locked till keeps its session for the PIN screen; choosing a business needs a password sign-in.
+    if (!isSignedIn) router.replace(`${ROUTES.SIGN_IN}?redirect=${encodeURIComponent(ROUTES.PORTAL)}`);
+  }, [hydrated, isAuthenticated, isSignedIn, router]);
 
   useEffect(() => {
     // Platform and system administrators solely route to the platform admin console.
@@ -98,7 +106,7 @@ export default function PortalPage() {
     signedIn && !profileQuery.isLoading && isPlatformAdmin;
   const isResolving =
     !hydrated ||
-    !isAuthenticated ||
+    !isSignedIn ||
     businessesQuery.isLoading ||
     profileQuery.isLoading;
 

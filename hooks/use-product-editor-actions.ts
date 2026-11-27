@@ -6,6 +6,9 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { useBusinessCapabilities } from "@/hooks/use-business-capabilities";
+import { useBusinessCurrency } from "@/hooks/use-business-currency";
+import { useNetworkStatus } from "@/hooks/use-network-status";
+import { useOfflineQueue } from "@/hooks/use-offline-queue";
 import {
   useCategoriesQuery,
   useCreateProductMutation,
@@ -20,11 +23,20 @@ import {
 } from "@/hooks/use-products";
 import { useIdentifierActions } from "@/hooks/use-identifier-actions";
 import { useProfileQuery } from "@/hooks/use-profile";
+import { useTillIdentity } from "@/hooks/use-till";
 import type { ICreateProductRequest, IProductWithVariants } from "@/interface";
 import {
   CAPABILITIES,
+  canCreateProductOffline,
   canManageProducts,
+  createProductOutboxEntry,
   describeRequestError,
+  getErrorStatus,
+  OFFLINE_PRODUCT_OPTIONS_MESSAGE,
+  OFFLINE_PRODUCT_UNPAIRED_MESSAGE,
+  offlineTillProduct,
+  putTillProducts,
+  toOfflineProductPayload,
   inventoryProductRoute,
   pendingPhotos,
   PRODUCT_EDITOR_LIMITS,
@@ -51,6 +63,10 @@ export function useProductEditorActions(productId?: string) {
   const profile = useProfileQuery();
   const categories = useCategoriesQuery();
   const productQuery = useProductQuery(productId ?? "", Boolean(productId));
+  const online = useNetworkStatus();
+  const { currency } = useBusinessCurrency();
+  const offlineQueue = useOfflineQueue();
+  const { identity: tillIdentity } = useTillIdentity();
 
   const createProduct = useCreateProductMutation();
   const updateProduct = useUpdateProductMutation();
@@ -93,13 +109,49 @@ export function useProductEditorActions(productId?: string) {
     return productId;
   };
 
+  // Offline on a paired till: the product goes into the till's catalogue now and its create syncs later.
+  const createOffline = async (data: ICreateProductRequest) => {
+    if (!tillIdentity) throw new Error(OFFLINE_PRODUCT_UNPAIRED_MESSAGE);
+    if (!canCreateProductOffline(data)) throw new Error(OFFLINE_PRODUCT_OPTIONS_MESSAGE);
+    const payload = toOfflineProductPayload({
+      request: data,
+      productId: crypto.randomUUID(),
+      variantId: crypto.randomUUID(),
+      currency,
+    });
+    const categoryName = (categories.data ?? []).find((category) => category.id === data.category_id)?.name ?? null;
+    await putTillProducts([offlineTillProduct(payload, data, categoryName)]);
+    await offlineQueue.enqueue(
+      createProductOutboxEntry({
+        operationId: crypto.randomUUID(),
+        payload,
+        queuedAt: new Date().toISOString(),
+        cashierUserId: profile.data?.id ?? null,
+      }),
+    );
+    void queryClient.invalidateQueries({ queryKey: queryKeys.sell.catalogue() });
+    toast.success(`"${data.name}" added on this till. It will sync when you're back online.`);
+    router.replace(ROUTES.INVENTORY);
+  };
+
   const actions: IProductEditorActions = {
     onCreate: async (data: ICreateProductRequest) => {
       try {
-        const created = await createProduct.mutateAsync(data);
-        toast.success(`"${data.name}" added. Now add photos.`);
-        router.replace(inventoryProductRoute(created.id));
+        if (!online) return await createOffline(data);
+        try {
+          const created = await createProduct.mutateAsync(data);
+          toast.success(`"${data.name}" added. Now add photos.`);
+          router.replace(inventoryProductRoute(created.id));
+        } catch (error) {
+          // No response at all: treat it like offline when this browser is a paired till.
+          if (getErrorStatus(error) !== undefined || !tillIdentity) throw error;
+          await createOffline(data);
+        }
       } catch (error) {
+        if (error instanceof Error && (error.message === OFFLINE_PRODUCT_OPTIONS_MESSAGE || error.message === OFFLINE_PRODUCT_UNPAIRED_MESSAGE)) {
+          toast.error(error.message);
+          throw error;
+        }
         fail(error, "Could not add this product.");
       }
     },

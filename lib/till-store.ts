@@ -7,8 +7,10 @@ import type { ITillIdentity } from "@/interface";
 import { useAuthStore } from "./auth-store";
 import { ROUTES } from "./constants";
 import { isTillPath } from "./customer-routes";
+import { removeItem } from "./local-storage";
 import { useOutboxStore } from "./outbox-store";
 import { clearSessionQueries } from "./query-client";
+import { STORAGE_KEYS } from "./storage-keys";
 import { getTillIdentity, isTillDbAvailable, saveTillIdentity, wipeTillDb } from "./till-db";
 
 export type TTillStatus = "unknown" | "loading" | "unpaired" | "paired";
@@ -81,6 +83,11 @@ export async function handleTillRevoked(): Promise<void> {
   await useTillStore.getState().wipe();
   // Off the till (a public page, the dashboard) the browser stays put: only the till's data goes.
   if (!isTillPath(window.location.pathname)) {
+    // A till locked for its PIN screen can't unlock any more, so its session goes too; no navigation.
+    if (useAuthStore.getState().locked) {
+      useAuthStore.getState().clearAuth();
+      clearSessionQueries();
+    } else removeItem(STORAGE_KEYS.TILL_LOCKED);
     revoking = false;
     return;
   }

@@ -35,7 +35,7 @@ function isStatus(value: unknown): value is TOutboxStatus {
   return value === "pending" || value === "syncing" || value === "failed" || value === "conflict";
 }
 
-const KINDS: readonly TOutboxKind[] = ["sale", "shift_open", "shift_close", "refund", "cash_movement"];
+const KINDS: readonly TOutboxKind[] = ["sale", "shift_open", "shift_close", "refund", "cash_movement", "product_create"];
 
 function isKind(value: unknown): value is TOutboxKind {
   return KINDS.includes(value as TOutboxKind);
@@ -66,6 +66,7 @@ export function normalizeQueue(raw: unknown): IOutboxEntry[] {
       amountMinor: candidate.amountMinor ?? candidate.preview?.total_minor ?? null,
       reference: candidate.reference ?? candidate.preview?.receipt_number ?? null,
       dependsOn: candidate.dependsOn ?? null,
+      ...(Array.isArray(candidate.waitsFor) && candidate.waitsFor.length > 0 ? { waitsFor: candidate.waitsFor } : {}),
       cashierUserId: candidate.cashierUserId ?? null,
       offlineSession: candidate.offlineSession === true,
     });
@@ -81,6 +82,7 @@ export function createOfflineEntry({
   cashierUserId,
   offlineSession = false,
   dependsOn = null,
+  waitsFor = [],
 }: {
   operationId: string;
   request: IPosCheckoutRequest;
@@ -89,6 +91,7 @@ export function createOfflineEntry({
   cashierUserId: string | null;
   offlineSession?: boolean;
   dependsOn?: string | null;
+  waitsFor?: string[];
 }): IOutboxEntry {
   return {
     operationId,
@@ -105,6 +108,7 @@ export function createOfflineEntry({
     amountMinor: preview.total_minor,
     reference: preview.receipt_number,
     dependsOn,
+    ...(waitsFor.length > 0 ? { waitsFor } : {}),
     cashierUserId,
     offlineSession,
   };
@@ -159,6 +163,7 @@ const KIND_LABELS: Record<TOutboxKind, string> = {
   shift_close: "Shift closed",
   refund: "Refund",
   cash_movement: "Cash in/out",
+  product_create: "Product added",
 };
 
 export function outboxLabel(entry: Pick<IOutboxEntry, "kind" | "reference">): string {
@@ -166,6 +171,7 @@ export function outboxLabel(entry: Pick<IOutboxEntry, "kind" | "reference">): st
   if (!entry.reference) return base;
   if (entry.kind === "refund") return `${base} for #${entry.reference}`;
   if (entry.kind === "cash_movement") return entry.reference;
+  if (entry.kind === "product_create") return `${base}: ${entry.reference}`;
   return `${base} #${entry.reference}`;
 }
 
@@ -187,6 +193,7 @@ const SYNC_TYPES: Record<TOutboxKind, string> = {
   shift_close: "shift_close",
   refund: "return",
   cash_movement: "cash_movement",
+  product_create: "product_create",
 };
 
 function withoutLocalShift<T extends Record<string, unknown>>(payload: T): T {
@@ -216,6 +223,7 @@ export function toSyncOperation(entry: IOutboxEntry): ISyncPushRequest["operatio
       }),
     };
   }
+  if (entry.kind === "product_create") return { ...base, payload: { ...(entry.payload ?? {}), ...attribution(entry) } };
   return { ...base, payload: withoutLocalShift({ shift_id: entry.shiftId, ...(entry.payload ?? {}), ...attribution(entry) }) };
 }
 
@@ -338,7 +346,8 @@ export function syncableEntries(entries: readonly IOutboxEntry[]): IOutboxEntry[
 }
 
 export function blockedByDependency(entry: IOutboxEntry, entries: readonly IOutboxEntry[]): boolean {
-  return !!entry.dependsOn && entries.some((other) => other.operationId === entry.dependsOn);
+  const waits = [entry.dependsOn, ...(entry.waitsFor ?? [])].filter((id): id is string => !!id);
+  return waits.length > 0 && entries.some((other) => waits.includes(other.operationId));
 }
 
 export function recoverInterrupted(entries: readonly IOutboxEntry[]): IOutboxEntry[] {

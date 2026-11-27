@@ -11,14 +11,15 @@ import {
   SYNC_ENDPOINTS,
   TILL_ENDPOINTS,
   UNAUTHENTICATED_ENDPOINTS,
-  clearSessionQueries,
   handleAuthFailure,
-  ROUTES,
   getItem,
   outboxAuthorization,
   STORAGE_KEYS,
   useAuthStore,
   useScopeStore,
+  bearerToken,
+  isRefreshRejected,
+  withRefreshLock,
 } from "@/lib";
 import { CONFIG } from "@/utils/config";
 
@@ -76,37 +77,34 @@ Axios.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
-// Coalesces concurrent 401s into a single refresh call instead of firing one
-// refresh request per failed request.
-let refreshPromise: Promise<string | null> | null = null;
+// One refresh at a time across tabs (`withRefreshLock`); a refresh that fails without the server
+// rejecting the refresh token (network error, timeout, 5xx) throws and keeps the tokens.
+function refreshAccessToken(staleAccessToken: string | null): Promise<string | null> {
+  return withRefreshLock(async () => {
+    // Another tab may have rotated the pair while this one waited for the lock.
+    const storedAccessToken = getItem<string>(STORAGE_KEYS.ACCESS_TOKEN);
+    if (storedAccessToken && storedAccessToken !== staleAccessToken) {
+      if (useAuthStore.getState().accessToken !== storedAccessToken) {
+        useAuthStore.setState({ accessToken: storedAccessToken });
+      }
+      return storedAccessToken;
+    }
 
-function refreshAccessToken(): Promise<string | null> {
-  if (refreshPromise) return refreshPromise;
+    const refreshToken = getItem<string>(STORAGE_KEYS.REFRESH_TOKEN);
+    if (!refreshToken) return null;
 
-  const refreshToken = getItem<string>(STORAGE_KEYS.REFRESH_TOKEN);
-  if (!refreshToken) return Promise.resolve(null);
-
-  // Plain axios (not the `Axios` instance above) so a failed refresh can't
-  // recurse back into this same response interceptor.
-  refreshPromise = axios
-    .post<IRefreshTokenResponse>(
+    // Plain axios (not the `Axios` instance above) so a failed refresh can't
+    // recurse back into this same response interceptor.
+    const { data } = await axios.post<IRefreshTokenResponse>(
       `${CONFIG.API_BASE_URL}${AUTH_ENDPOINTS.tokenRefresh}`,
       { refresh_token: refreshToken },
-    )
-    .then(({ data }) => {
-      const tokens = data.data;
-      if (!tokens?.access_token) return null;
-      // Let the store persist both tokens the same way everywhere else in
-      // the app does — no need to write to storage twice.
-      useAuthStore.getState().setTokens(tokens);
-      return tokens.access_token;
-    })
-    .catch(() => null)
-    .finally(() => {
-      refreshPromise = null;
-    });
-
-  return refreshPromise;
+      { timeout: 10000 },
+    );
+    const tokens = data.data;
+    if (!tokens?.access_token) return null;
+    useAuthStore.getState().setTokens(tokens);
+    return tokens.access_token;
+  });
 }
 
 Axios.interceptors.response.use(
@@ -144,7 +142,13 @@ Axios.interceptors.response.use(
     // (`lib/query-client.ts`) never retries a 4xx, which is what keeps this to one refresh per request.
     if (shouldAttemptRefresh) {
       originalRequest._retry = true;
-      const newToken = await refreshAccessToken();
+      let newToken: string | null;
+      try {
+        newToken = await refreshAccessToken(bearerToken(originalRequest.headers?.Authorization));
+      } catch (refreshError) {
+        if (isRefreshRejected(refreshError)) handleAuthFailure({ expired: true });
+        return Promise.reject(error);
+      }
 
       if (newToken) {
         originalRequest.headers = {

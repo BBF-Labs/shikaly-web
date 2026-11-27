@@ -246,7 +246,7 @@ refunds and reprints) and `pin_verifiers` (offline PIN verifiers, keyed by phone
   read resolves.
 - **The outbox replaces the old `pos.offline_queue` localStorage key.** `lib/outbox-store.ts` mirrors
   it in memory, writes through to IndexedDB on every change and tells other tabs over a
-  `BroadcastChannel`. Entries carry a `kind` (`sale`, `shift_open`, `shift_close`, `refund`, `cash_movement`), a
+  `BroadcastChannel`. Entries carry a `kind` (`sale`, `shift_open`, `shift_close`, `refund`, `cash_movement`, `product_create`), a
   human-readable `reference` and amount for the Sync screen, and `dependsOn` when they need an
   earlier entry first (a sale on a shift opened offline). Every entry records who rang it up when
   it is queued: `cashierUserId` (the signed-in cashier), `shiftId` and `queuedAt`, sent as
@@ -280,11 +280,36 @@ refunds and reprints) and `pin_verifiers` (offline PIN verifiers, keyed by phone
   cashier signs in online. Every entry queued in it carries `offlineSession` (sent as
   `offline_session: true`); refunds are blocked in the UI and the server rejects them with
   `SYNC_OFFLINE_NOT_ALLOWED`.
+- **The staff picker follows the stored roster.** `/till` re-reads `listStaffProfiles` whenever
+  `useTillRefresh` rewrites `staff_login` (its `staffVersion`), on `online` and on window focus.
+  Phones are normalised to E.164 on read. Staff with `has_pin: false` (no hash) still get a tile,
+  disabled, with "PIN not set, ask a manager"; a bundle without `has_pin` counts a hash as a PIN.
 - **React Query hydrates from IndexedDB first.** `providers/query-provider.tsx` persists only the
   till's query roots (`identity`, `tenancy`, `reference`, `shifts`, `sell`, `payment-options`) with
   `PersistQueryClientProvider`; `useTillSeed` fills the catalogue and current shift from the
   bootstrap data when the cache has nothing, marked stale so the network refreshes them when online.
   Offline, a shift gate treats seeded or persisted data as fetched. A shift read that got no response at all (server down while the browser is online) counts as offline too, so the kept open shift opens the till; an error reply (4xx/5xx) still never does.
+- **The till's catalogue is local-first (decision).** On a paired till `useSellCatalogueQuery` reads
+  the whole IndexedDB `products` store (`loadLocalFirstCatalogue`); online it first runs
+  `pullTillChanges` (the changes feed, one pull per tab at a time, a changed `products` section is
+  replaced whole so server deletes and archives drop out). A failed pull still returns the local
+  list; only an empty store surfaces the error, and the POS shows its "couldn't reach the server"
+  banner only then. Search filters that full list, so it is never limited to a first page. The query
+  runs with `networkMode: "always"`, the query client seeds `onlineManager` from
+  `navigator.onLine` at startup, `/pos` waits for `useTillSeed` before enabling the catalogue, and
+  `useTillRefresh` forgets its "already pulled" marker whenever it is disabled (offline), so every
+  reconnect pulls again. `useNetworkStatus` reports offline after an `online` event until a ping of
+  the API's `/up` gets through (`services/health.service.ts`).
+- **Products created offline (decision).** The product editor's create, offline (or with no response
+  at all) on a paired till, mints the product and variant UUIDs with `crypto.randomUUID()`, writes the
+  product to the IndexedDB `products` store with `pending_sync: true` and queues a `product_create`
+  entry (`lib/offline-products.ts`; payload `product_id`, `variant_id`, `name`, `sku`, `barcode`,
+  `category_id`, `category_name`, `unit`, `price_minor`, `cost_price_minor`, `currency`,
+  `opening_quantity`, `low_stock_threshold`; the server keeps the ids). Only plain products (no
+  options) can be created offline. A sale selling such a product queues behind its create even when
+  online: `dependsOn` (the one id sent as `depends_on`) is the offline shift if any, else the first
+  create, and `waitsFor` holds the rest, which only the device's flush order honours. A products
+  re-download keeps local products whose create is still in the outbox.
 - **No migration of the old keys** (`pos.device`, `pos.offline_queue`): the app is not in production.
 
 ## Related
@@ -295,3 +320,11 @@ refunds and reprints) and `pin_verifiers` (offline PIN verifiers, keyed by phone
 ## Locking a till or the back office
 
 Locking sets `locked` in the auth store (persisted at `auth.till_locked`), not only a navigation to `/till` (the paired till's phone and PIN screen; there is no staff picker). Every protected layout or page (POS pages, dashboard, admin) treats `isAuthenticated && locked` like signed out for the PIN screen: it disables session queries and redirects to the PIN sign-in. Any `setTokens` or `clearAuth` clears the flag. The store re-reads the flag on `storage` and `pageshow` so another tab or a page restored by Back cannot show an unlocked till. A new protected route must add the same check.
+
+**"Signed in" means holding tokens and not being locked (decision).** Read it with `useSignedIn()`
+(`selectSignedIn` in `lib/auth-store.ts`), never the bare `isAuthenticated`, anywhere that decides
+"signed in or not" (public pages' nav, `/login`'s already-signed-in redirect, `/portal`). A locked
+till is signed out everywhere but `/till`: public pages show the signed-out nav plus a "Return to
+till" link (`selectTillLocked`), `/login` shows the form (a password sign-in clears the lock through
+`setTokens`) and `/portal` sends a locked session to `/login`. A till revoked while the browser is
+off a till page still clears a locked session (it can no longer be unlocked), with no navigation.

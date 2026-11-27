@@ -6,6 +6,7 @@ import {
   createOutboxEntry,
   DEFAULT_OFFLINE_HOURS,
   isOfflineSignInExpired,
+  listStaffProfiles,
   OFFLINE_PIN_LOCKOUT,
   recordOfflinePinFailure,
   resolveOfflineHours,
@@ -89,4 +90,31 @@ test("staff login entry needs a pin_hash and matches by phone", () => {
   expect(staffLoginEntryFor(sections, PHONE)?.user_id).toBe("u1");
   expect(staffLoginEntryFor(sections, "+2330")).toBeNull();
   expect(staffLoginEntryFor(sections, "+999")).toBeNull();
+});
+
+test.describe("staff profiles on the till", () => {
+  test("normalises phones to E.164 so a picked tile matches the PIN check", () => {
+    const sections = [
+      section("staff_login", { staff: [{ user_id: "u1", display_name: "Ama", phone: "0244123456", pin_hash: "$2y$x", authorities: [] }] }),
+    ];
+    expect(listStaffProfiles(sections)[0]?.phone).toBe(PHONE);
+    expect(staffLoginEntryFor(sections, PHONE)?.user_id).toBe("u1");
+  });
+
+  test("lists staff without a PIN, marked so they can't be picked", () => {
+    const sections = [
+      section("staff_login", {
+        staff: [
+          { user_id: "u1", display_name: "Ama", phone: PHONE, pin_hash: "$2y$x", has_pin: true, authorities: [] },
+          { user_id: "u2", display_name: "Kofi", phone: "+233201234567", pin_hash: null, has_pin: false, authorities: [] },
+          { user_id: "u3", display_name: "Esi", phone: "+233271234567", pin_hash: "$2y$y", authorities: [] },
+        ],
+      }),
+    ];
+    expect(listStaffProfiles(sections).map((profile) => [profile.name, profile.hasPin])).toEqual([
+      ["Ama", true],
+      ["Esi", true],
+      ["Kofi", false],
+    ]);
+  });
 });
