@@ -9,7 +9,7 @@
 ##                  image, and by the self-hosted server (docker-compose.prod.yml)
 ##
 
-FROM node:22-alpine AS base
+FROM node:25-alpine AS base
 # Next.js's build toolchain (SWC's native binary) needs glibc compat on
 # musl-based Alpine, or the build fails — see Next.js's own Docker example.
 RUN apk add --no-cache libc6-compat
