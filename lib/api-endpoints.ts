@@ -299,6 +299,13 @@ export const CUSTOMER_CART_ENDPOINTS = {
   cancel: (session: string) => `/v1/cart-sessions/${encodeURIComponent(session)}/cancel`,
 } as const;
 
+// Laravel's health route, at the API's origin rather than under `/api`.
+export const API_HEALTH_PATH = "/up";
+
+export function apiHealthUrl(apiBaseUrl: string): string {
+  return `${apiBaseUrl.replace(/\/+$/, "").replace(/\/api$/, "")}${API_HEALTH_PATH}`;
+}
+
 export const UNAUTHENTICATED_ENDPOINTS: string[] = [
   SHOP_ENDPOINTS.base,
   CUSTOMER_CART_ENDPOINTS.base,
@@ -351,6 +358,7 @@ export const TENANCY_ENDPOINTS = {
   businesses: "/v1/businesses",
   business: (businessId: string) => `/v1/businesses/${businessId}`,
   branches: (businessId: string) => `/v1/businesses/${businessId}/branches`,
+  branch: (businessId: string, branchId: string) => `/v1/businesses/${businessId}/branches/${branchId}`,
   checklist: (businessId: string) => `/v1/businesses/${businessId}/checklist`,
   checklistToggle: (businessId: string) =>
     `/v1/businesses/${businessId}/checklist/toggle`,

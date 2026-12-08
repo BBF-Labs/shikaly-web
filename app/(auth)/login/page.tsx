@@ -22,6 +22,7 @@ import {
   PasskeyError,
   ROUTES,
   useAuthStore,
+  useSignedIn,
   type LoginErrorDetail,
   type LoginValues,
 } from "@/lib";
@@ -35,7 +36,7 @@ function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const hydrated = useIsHydrated();
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const signedIn = useSignedIn();
   const setTokens = useAuthStore((state) => state.setTokens);
   const setMfaTicket = useAuthStore((state) => state.setMfaTicket);
   const login = useLoginMutation();
@@ -58,10 +59,10 @@ function LoginContent() {
   }, [isExpired]);
 
   useEffect(() => {
-    if (hydrated && isAuthenticated) {
+    if (hydrated && signedIn) {
       router.replace(safeRedirect || ROUTES.PORTAL);
     }
-  }, [hydrated, isAuthenticated, router, safeRedirect]);
+  }, [hydrated, signedIn, router, safeRedirect]);
 
   // Memoised on the error itself: `mapLoginError` mints a fresh support reference on every call.
   const loginError = useMemo(() => (login.error ? mapLoginError(login.error) : null), [login.error]);
@@ -139,7 +140,7 @@ function LoginContent() {
   };
 
   // Guard: Not hydrated or already signed in -> Zero flash of login form while redirecting
-  if (!hydrated || isAuthenticated) {
+  if (!hydrated || signedIn) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-sand-light dark:bg-background">
         <LoaderCircle className="size-8 animate-spin text-(--lp-ink)" />

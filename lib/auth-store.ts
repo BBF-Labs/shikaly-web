@@ -143,6 +143,16 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 }));
 
+// "Signed in" means holding a session that isn't locked: a locked till counts as signed out everywhere
+// except the PIN screen, which unlocks it.
+export const selectSignedIn = (state: AuthState): boolean => state.isAuthenticated && !state.locked;
+
+export const selectTillLocked = (state: AuthState): boolean => state.isAuthenticated && state.locked;
+
+export function useSignedIn(): boolean {
+  return useAuthStore(selectSignedIn);
+}
+
 // A lock in another tab, or a page restored by Back from the browser cache, must not show stale unlocked state.
 if (typeof window !== "undefined") {
   const syncLocked = () => {

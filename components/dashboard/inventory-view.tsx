@@ -25,6 +25,7 @@ import type {
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "./page-header";
 import { ProductCsvActions } from "./product-csv-actions";
+import { ProductDetailSheet } from "./product-detail-sheet";
 import { PillTabs } from "./pill-tabs";
 import { StockSubnav } from "./stock-subnav";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -212,6 +213,8 @@ export function InventoryView({
   const { has } = useBusinessCapabilities();
   const tracksBatchExpiry = has("batch_expiry");
   const [activeTab, setActiveTab] = useState<TInventoryTab>(initialTab);
+  const [detailProductId, setDetailProductId] = useState<string | null>(null);
+  const detailItem = (items ?? []).find((item) => item.id === detailProductId) ?? null;
   const [internalSearchQuery, setInternalSearchQuery] = useState("");
   const [internalCategoryFilter, setInternalCategoryFilter] = useState("all");
   const [stockStatusFilter, setStockStatusFilter] = useState("all");
@@ -534,11 +537,13 @@ export function InventoryView({
   );
 
   const openReceive = (variantId: string) => {
+    setDetailProductId(null);
     setSelectedVariantId(variantId);
     setReceiveVariantId(variantId);
     setReceiveStockOpen(true);
   };
   const openAdjust = (variantId: string) => {
+    setDetailProductId(null);
     setSelectedVariantId(variantId);
     setAdjustVariantId(variantId);
     setAdjustStockOpen(true);
@@ -581,7 +586,10 @@ export function InventoryView({
                   size="icon-sm"
                   aria-expanded={expanded}
                   aria-label={`${expanded ? "Hide" : "Show"} variants of ${item.name}`}
-                  onClick={() => toggleExpanded(item.id)}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    toggleExpanded(item.id);
+                  }}
                   className="ml-auto size-11"
                 >
                   <ChevronRight className={cn("size-4 transition-transform", expanded && "rotate-90")} aria-hidden="true" />
@@ -657,19 +665,19 @@ export function InventoryView({
         cell: ({ row }) => {
           const target = row.kind === "variant" ? row.variant : row.item.variants.length === 1 ? row.item.variants[0] : null;
           return (
-            <div className="flex items-center justify-end gap-1.5">
+            <div className="flex items-center justify-end gap-1.5" onClick={(event) => event.stopPropagation()}>
               {target && canReceiveStock && (
                 <Button type="button" variant="outline" size="sm" onClick={() => openReceive(target.id)} className="px-3" title="Receive new delivery batch for this item">
                   Receive
                 </Button>
               )}
               {target && isManager && (
-                <Button type="button" variant="ghost" size="sm" onClick={() => openAdjust(target.id)} className="px-3" title="Adjust on-hand stock count or report damage">
+                <Button type="button" variant="outline" size="sm" onClick={() => openAdjust(target.id)} className="px-3" title="Adjust on-hand stock count or report damage">
                   Adjust
                 </Button>
               )}
               {row.kind === "product" && isManager && (
-                <ButtonLink href={inventoryProductRoute(row.item.id)} variant="ghost" size="icon" aria-label={`Edit ${row.item.name}`} title="Edit product">
+                <ButtonLink href={inventoryProductRoute(row.item.id)} variant="outline" size="icon-sm" aria-label={`Edit ${row.item.name}`} title="Edit product">
                   <Pencil className="size-4" aria-hidden="true" />
                 </ButtonLink>
               )}
@@ -903,12 +911,22 @@ export function InventoryView({
         </div>
       </div>
 
+      <ProductDetailSheet
+        item={detailItem}
+        onClose={() => setDetailProductId(null)}
+        formatPrice={formatPrice}
+        editHref={detailItem && isManager ? inventoryProductRoute(detailItem.id) : null}
+        onReceive={canReceiveStock ? openReceive : undefined}
+        onAdjust={isManager ? openAdjust : undefined}
+      />
+
       {/* 3. TAB 1: ITEMS (Reusable DataTable with Server/Client Pagination) */}
       {activeTab === "items" && (
         <DataTable
           columns={itemColumns}
           data={itemRows}
           rowClassName={(row) => (row.kind === "variant" ? "bg-(--lp-bg)/60" : "")}
+          onRowClick={(row) => setDetailProductId(row.item.id)}
           isLoading={isLoading}
           pageSize={itemPageSize}
           pageSizeOptions={[10, 25, 50]}

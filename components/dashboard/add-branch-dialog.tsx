@@ -22,7 +22,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useCountriesQuery, useRegionsQuery } from "@/hooks/use-reference";
-import type { ICreateBranchRequest } from "@/interface";
+import { Switch } from "@/components/ui/switch";
+import type { IBranch, ICreateBranchRequest } from "@/interface";
 import { DEFAULT_PHONE_REGION, describeRequestError, toE164 } from "@/lib";
 
 export interface AddBranchDialogProps {
@@ -33,6 +34,7 @@ export interface AddBranchDialogProps {
   pending: boolean;
   error: unknown;
   onSubmit: (data: ICreateBranchRequest) => void;
+  branch?: IBranch;
 }
 
 export function AddBranchDialog({
@@ -43,17 +45,21 @@ export function AddBranchDialog({
   pending,
   error,
   onSubmit,
+  branch,
 }: AddBranchDialogProps) {
   const regions = useRegionsQuery(countryCode ?? "");
   const countries = useCountriesQuery();
   const cityExample = countries.data?.find(
     (country) => country.code === countryCode,
   )?.city_example;
-  const [name, setName] = useState("");
-  const [city, setCity] = useState("");
-  const [region, setRegion] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
+  const [name, setName] = useState(branch?.name ?? "");
+  const [city, setCity] = useState(branch?.city ?? "");
+  const [region, setRegion] = useState(branch?.region ?? "");
+  const [phone, setPhone] = useState(branch?.phone ?? "");
+  const [email, setEmail] = useState(branch?.email ?? "");
+  const [code, setCode] = useState(branch?.code ?? "");
+  const [digitalAddress, setDigitalAddress] = useState(branch?.digital_address ?? "");
+  const [makeMain, setMakeMain] = useState(false);
   const trimmed = name.trim();
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -65,6 +71,13 @@ export function AddBranchDialog({
       region: region || null,
       phone: toE164(phone, countryCode ?? DEFAULT_PHONE_REGION),
       email: email.trim() || null,
+      ...(branch
+        ? {
+            code: code.trim() || null,
+            digital_address: digitalAddress.trim() || null,
+            ...(makeMain ? { is_main: true } : {}),
+          }
+        : {}),
     });
   };
 
@@ -73,10 +86,10 @@ export function AddBranchDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-(--lp-ink,var(--ink))">
-            Add a branch
+            {branch ? "Edit branch" : "Add a branch"}
           </DialogTitle>
           <DialogDescription className="text-sm text-(--lp-muted,var(--muted))">
-            A new location for {businessName}.
+            {branch ? `Change the details for ${branch.name}.` : `A new location for ${businessName}.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -171,8 +184,50 @@ export function AddBranchDialog({
             </div>
           </div>
 
+          {branch ? (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="edit-branch-code" className="mb-1.5 block text-sm font-semibold text-(--lp-ink,var(--ink))">
+                    Short code
+                  </label>
+                  <Input
+                    id="edit-branch-code"
+                    value={code}
+                    maxLength={20}
+                    className="font-mono uppercase"
+                    onChange={(event) => setCode(event.target.value.toUpperCase())}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="edit-branch-address" className="mb-1.5 block text-sm font-semibold text-(--lp-ink,var(--ink))">
+                    Digital address
+                  </label>
+                  <Input
+                    id="edit-branch-address"
+                    value={digitalAddress}
+                    maxLength={50}
+                    placeholder="GA-123-4567"
+                    onChange={(event) => setDigitalAddress(event.target.value)}
+                  />
+                </div>
+              </div>
+              {branch.is_main ? (
+                <p className="rounded-[1rem] bg-(--lp-surface) px-4 py-3 text-sm text-(--lp-muted)">This is your main branch.</p>
+              ) : (
+                <div className="flex items-center justify-between gap-4 rounded-[1rem] bg-(--lp-surface) px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-(--lp-ink)">Make this the main branch</p>
+                    <p className="text-sm text-(--lp-muted)">Your current main branch becomes a regular branch.</p>
+                  </div>
+                  <Switch label="Make this the main branch" checked={makeMain} onCheckedChange={setMakeMain} disabled={pending} />
+                </div>
+              )}
+            </>
+          ) : null}
+
           {error ? (
-            <p role="alert" className="text-sm font-semibold text-red-600">
+            <p role="alert" className="text-sm font-semibold text-destructive">
               {describeRequestError(error)}
             </p>
           ) : null}
@@ -196,7 +251,7 @@ export function AddBranchDialog({
               {pending ? (
                 <LoaderCircle className="animate-spin" aria-hidden="true" />
               ) : null}
-              Add branch
+              {branch ? "Save changes" : "Add branch"}
             </Button>
           </DialogFooter>
         </form>

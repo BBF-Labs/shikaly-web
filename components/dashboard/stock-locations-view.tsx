@@ -259,7 +259,7 @@ export function StockLocationsView({
         cell: ({ row }) =>
           isOwnerLike && !row.is_default_for_branch ? (
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={() => setLocationToArchive(row)}
               className="text-(--lp-muted) hover:text-destructive"

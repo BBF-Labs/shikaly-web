@@ -64,7 +64,7 @@ export function StoreSetupPaymentStep({
   );
 
   return (
-    <section className="flex flex-col gap-10">
+    <section className="flex flex-1 flex-col gap-10">
       <AuthHeading
         title="Tax & payments"
         description="Start selling with cash and MoMo now. Cards can come later."
@@ -72,7 +72,8 @@ export function StoreSetupPaymentStep({
         className="[&_h1]:text-[clamp(2rem,4vw,3.5rem)] [&_h1]:leading-[1.05]"
       />
 
-      <div className="flex max-w-3xl flex-col gap-10">
+      <div className="grid flex-1 gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-10">
         <div className="flex flex-col gap-3">
           <span className="text-[16px] font-medium text-(--lp-ink)">How are your shelf prices set?</span>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Tax pricing mode">
@@ -187,8 +188,12 @@ export function StoreSetupPaymentStep({
             })}
           </div>
 
+        </div>
+        </div>
+
+        <div className="flex flex-col">
           {paymentCollectionMode === "manual_only" && (
-            <div className="flex items-start gap-4 rounded-[1.25rem] bg-(--lp-surface) p-5 text-(--lp-ink)">
+            <div className="flex flex-1 items-start gap-4 rounded-[1.25rem] bg-(--lp-surface) p-5 text-(--lp-ink) lg:p-7">
               <span className="grid size-12 shrink-0 place-items-center rounded-full bg-(--lp-raise)">
                 <Banknote className="size-6" aria-hidden="true" />
               </span>

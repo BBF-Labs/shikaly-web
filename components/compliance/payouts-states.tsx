@@ -61,7 +61,7 @@ export function PayoutsLoadError({ message, onRetry, retrying }: PayoutsLoadErro
 
 /** Placeholder blocks in the shape of the payouts screens while they load. */
 export function PayoutsSkeleton({ variant = "overview" }: { variant?: "overview" | "wizard" }) {
-  const block = "animate-pulse rounded-[1.75rem] bg-white/70 motion-reduce:animate-none";
+  const block = "animate-pulse rounded-[1.75rem] bg-(--lp-bg)/70 motion-reduce:animate-none";
   return (
     <div role="status" aria-label="Loading payouts" className="flex flex-col gap-5 sm:gap-6">
       <div className="flex flex-col gap-2">

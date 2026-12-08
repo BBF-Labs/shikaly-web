@@ -7,8 +7,9 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { pullTillChanges } from "@/hooks/use-till";
 import type { IListOrdersParams } from "@/interface";
-import { queryKeys } from "@/lib";
+import { listTillProducts, loadLocalFirstCatalogue, queryKeys } from "@/lib";
 import {
   calculateCartRequest,
   cancelPaymentRequest,
@@ -35,18 +36,28 @@ import {
 /** The catalogue changes rarely mid-shift; the till keeps it warm for instant scans and search. */
 const CATALOGUE_STALE_MS = 5 * 60 * 1000;
 
-/** The branch's sellable products, cached for instant local scans and search. */
+/** The branch's sellable products, cached for instant local scans and search; a paired till reads its IndexedDB catalogue first. */
 export function useSellCatalogueQuery(
   enabled = true,
   branchId?: string | null,
+  deviceToken?: string | null,
 ) {
   return useQuery({
     queryKey: branchId
       ? [...queryKeys.sell.catalogue(), branchId]
       : queryKeys.sell.catalogue(),
-    queryFn: () => listProductsRequest(branchId ? { branch_id: branchId } : {}),
+    queryFn: () =>
+      deviceToken
+        ? loadLocalFirstCatalogue({
+            readLocal: listTillProducts,
+            pullChanges: () => pullTillChanges(deviceToken),
+            online: typeof navigator === "undefined" || navigator.onLine,
+          })
+        : listProductsRequest(branchId ? { branch_id: branchId } : {}),
     enabled,
     staleTime: CATALOGUE_STALE_MS,
+    // A till answers from IndexedDB offline, so the query must run instead of pausing for the network.
+    networkMode: deviceToken ? "always" : "online",
   });
 }
 

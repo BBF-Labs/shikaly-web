@@ -6,16 +6,16 @@ import LinkPrimitive from "next/link"
 import { ArrowRight, LoaderCircle } from "lucide-react"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center font-semibold whitespace-nowrap transition-[transform,background-color,color,border-color] duration-150 ease-out outline-none select-none cursor-pointer focus-visible:ring-4 focus-visible:ring-(--lp-ink,var(--accent))/30 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 disabled:transform-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center font-semibold whitespace-nowrap transition-[transform,background-color,color,box-shadow] duration-150 ease-out outline-none select-none cursor-pointer focus-visible:ring-4 focus-visible:ring-(--lp-ink,var(--accent))/30 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 disabled:transform-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default: "bg-(--lp-ink,var(--green-3)) text-(--lp-bg,#fff) hover:opacity-90",
         forest: "bg-(--lp-ink,#0F5132) text-(--lp-bg,#fff) hover:opacity-90",
         accent: "bg-(--lp-ember,var(--accent)) text-(--lp-ember-ink,var(--ink)) hover:brightness-105",
-        outline: "bg-(--lp-surface,var(--card)) text-(--lp-ink,var(--ink)) hover:bg-(--lp-raise,var(--bg-2))",
+        outline: "bg-(--lp-bg,var(--card)) text-(--lp-ink,var(--ink)) ring-1 ring-inset ring-(--lp-ink,var(--ink))/20 hover:bg-(--lp-ink,var(--ink))/10 hover:ring-(--lp-ink,var(--ink))/45",
         secondary: "bg-(--lp-raise,var(--bg-2)) text-(--lp-ink,var(--ink)) hover:brightness-95",
-        ghost: "bg-transparent text-(--lp-ink,var(--ink)) hover:bg-(--lp-surface,var(--bg-2))",
+        ghost: "bg-transparent text-(--lp-ink,var(--ink)) hover:bg-(--lp-ink,var(--ink))/10",
         destructive: "bg-danger text-white hover:brightness-110",
         dark: "bg-(--lp-ink,var(--charcoal)) text-(--lp-bg,var(--bg)) hover:opacity-90",
         soft: "bg-(--lp-mint,var(--mint)) text-(--lp-mint-ink,var(--mint-ink)) hover:brightness-95",

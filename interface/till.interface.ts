@@ -112,6 +112,8 @@ export interface ITillProduct {
   is_returnable: boolean;
   return_window_days: number | null;
   image_url: string | null;
+  // Created offline on this device and not on the server yet.
+  pending_sync?: boolean;
   variants: {
     id: string;
     label: string | null;
@@ -164,7 +166,7 @@ export interface IOfflineCashier {
   started_at: string;
 }
 
-export type TOutboxKind = "sale" | "shift_open" | "shift_close" | "refund" | "cash_movement";
+export type TOutboxKind = "sale" | "shift_open" | "shift_close" | "refund" | "cash_movement" | "product_create";
 
 export type TOutboxStatus = "pending" | "syncing" | "failed" | "conflict";
 
@@ -184,6 +186,8 @@ export interface IOutboxEntry {
   amountMinor: number | null;
   reference: string | null;
   dependsOn: string | null;
+  // Further queued entries this one waits for on this device; only `dependsOn` is sent to the server.
+  waitsFor?: string[];
   cashierUserId: string | null;
   // Rung up by a cashier who signed in offline; sent as `offline_session: true`.
   offlineSession?: boolean;

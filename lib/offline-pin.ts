@@ -11,6 +11,8 @@ import type {
   TMembershipRole,
 } from "@/interface";
 
+import { toE164 } from "./phone";
+
 /** Offline PIN sign-in on a paired till: the PIN is checked only against the staff section's current server `pin_hash` (argon2id or bcrypt). */
 /** How long a till may go without reaching the server before offline sign-in stops (`offline_hours`). */
 export const DEFAULT_OFFLINE_HOURS = 12;
@@ -38,13 +40,26 @@ export interface IStaffLoginEntry {
   display_name: string;
   phone: string;
   pin_hash: string;
+  // False for staff who have no PIN yet (their `pin_hash` is null); older bundles omit it.
+  has_pin?: boolean;
   authorities: IAuthority[];
+}
+
+// The bundle's phone in E.164, so it compares with what the cashier typed whatever format the server stored.
+function staffPhone(value: unknown): string | null {
+  const raw = readString(value);
+  return raw ? (toE164(raw) ?? raw) : null;
+}
+
+function findStaffByPhone(staff: unknown[], phone: string): unknown {
+  const target = staffPhone(phone);
+  return staff.find((member) => staffPhone((member as { phone?: unknown } | null)?.phone) === target);
 }
 
 export function staffLoginEntryFor(sections: readonly ITillStoredSection[], phone: string): IStaffLoginEntry | null {
   const staff = sections.find((section) => section.section === "staff_login")?.data?.staff;
   if (!Array.isArray(staff)) return null;
-  const match = staff.find((member) => (member as { phone?: unknown })?.phone === phone) as Partial<IStaffLoginEntry> | undefined;
+  const match = findStaffByPhone(staff, phone) as Partial<IStaffLoginEntry> | undefined;
   if (!match || !readString(match.pin_hash) || !readString(match.user_id)) return null;
   return {
     user_id: match.user_id as string,
@@ -53,6 +68,34 @@ export function staffLoginEntryFor(sections: readonly ITillStoredSection[], phon
     pin_hash: match.pin_hash as string,
     authorities: Array.isArray(match.authorities) ? match.authorities : [],
   };
+}
+
+export interface IStaffProfile {
+  name: string;
+  phone: string;
+  role: string;
+  hasPin: boolean;
+}
+
+function readableRole(role: unknown): string {
+  const text = typeof role === "string" ? role.replace(/[_-]+/g, " ").trim() : "";
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : "Staff";
+}
+
+export function listStaffProfiles(sections: readonly ITillStoredSection[]): IStaffProfile[] {
+  const staff = sections.find((section) => section.section === "staff_login")?.data?.staff;
+  if (!Array.isArray(staff)) return [];
+  return staff
+    .flatMap((member): IStaffProfile[] => {
+      const entry = member as Partial<IStaffLoginEntry> | null;
+      const phone = staffPhone(entry?.phone);
+      const name = readString(entry?.display_name);
+      if (!phone || !name) return [];
+      const authorities = Array.isArray(entry?.authorities) ? entry.authorities : [];
+      const hasPin = typeof entry?.has_pin === "boolean" ? entry.has_pin : !!readString(entry?.pin_hash);
+      return [{ name, phone, role: readableRole(authorities[0]?.role), hasPin }];
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function verifyServerPinHash(pin: string, pinHash: string): Promise<boolean> {
@@ -69,7 +112,7 @@ export async function verifyServerPinHash(pin: string, pinHash: string): Promise
 export function staffAuthoritiesFor(sections: readonly ITillStoredSection[], phone: string): IAuthority[] {
   const staff = sections.find((section) => section.section === "staff_login")?.data?.staff;
   if (!Array.isArray(staff)) return [];
-  const match = staff.find((member) => (member as { phone?: unknown })?.phone === phone) as
+  const match = findStaffByPhone(staff, phone) as
     | { authorities?: unknown }
     | undefined;
   return Array.isArray(match?.authorities) ? (match.authorities as IAuthority[]) : [];

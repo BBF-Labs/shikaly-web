@@ -590,7 +590,7 @@ export function StockTransfersView({
 
                 {(row.status === "draft" || row.status === "in_transit") && onCancelTransfer && (
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     onClick={() => {
                       setCancelReason("");

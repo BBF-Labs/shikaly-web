@@ -192,7 +192,7 @@ export function SuppliersView({
           canManage ? (
             <div className="flex justify-end gap-1">
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 onClick={() => openEditor(row)}
                 aria-label={`Edit ${row.name}`}
@@ -201,7 +201,7 @@ export function SuppliersView({
                 <Pencil className="size-4" aria-hidden="true" />
               </Button>
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 onClick={() => openMerge(row)}
                 disabled={suppliers.length < 2}

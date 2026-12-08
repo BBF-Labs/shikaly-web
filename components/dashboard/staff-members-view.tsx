@@ -214,7 +214,7 @@ export function StaffMembersView({
                 <DropdownMenuTrigger
                   render={
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="icon-xs"
                       className="size-8 text-(--lp-muted) hover:text-(--lp-ink)"
                       aria-label={`Actions for ${member.name}`}

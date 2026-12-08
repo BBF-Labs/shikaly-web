@@ -25,8 +25,6 @@ export { SyncQueuePanel } from "./sync-queue-panel";
 export type { SyncQueuePanelProps } from "./sync-queue-panel";
 export { PinKeypad } from "./pin-keypad";
 export type { PinKeypadProps } from "./pin-keypad";
-export { PinUnlockPanel } from "./pin-unlock-panel";
-export type { PinUnlockPanelProps } from "./pin-unlock-panel";
 export { KioskHeaderButton, KioskHeaderLink, KioskStatus, PosKioskFrame } from "./pos-kiosk-frame";
 export type { PosKioskFrameProps } from "./pos-kiosk-frame";
 export { PrinterAlert } from "./printer-alert";

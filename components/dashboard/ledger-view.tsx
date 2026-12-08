@@ -743,7 +743,7 @@ export function LedgerView({
                         <TableCell className="py-3.5 px-4 text-center">
                           {isOwnerLike && (
                             <Button
-                              variant="ghost"
+                              variant="outline"
                               size="xs"
                               onClick={() => handleOpenPostJournal(account.code)}
                               className="hover:text-(--lp-ink)"
